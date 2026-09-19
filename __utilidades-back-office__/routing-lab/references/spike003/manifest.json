@@ -1,0 +1,49 @@
+{
+  "referenceId": "spike003-individual",
+  "originTask": "TASK-SPIKE-003",
+  "title": "Referência Individual da SPIKE-003 (Multi-start determinístico)",
+  "commitBase": "5be4ca9b881bf2010e62d0968e7486668ad5de05",
+  "branch": "wip/spike-003",
+  "sourceFile": "__utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.ts",
+  "parameters": {
+    "variant": "individual",
+    "searchRadiusMeters": 60,
+    "maxLoopStreetMeters": 120,
+    "vehicleSpeedKmh": 25,
+    "walkingSpeedKmh": 4.5,
+    "primaryObjective": "vehicleDistance",
+    "secondaryMetric": "modeledTime"
+  },
+  "cases": [
+    {
+      "caseNumber": 1,
+      "code": "JQJE",
+      "neighborhood": "Lagoa",
+      "packages": 65,
+      "deliveries": 51,
+      "historicalResults": {
+        "individual": {
+          "stops": 51,
+          "vehicleDistanceMeters": 12800,
+          "walkDistanceMeters": 1700,
+          "modeledTimeSeconds": 6360
+        }
+      }
+    },
+    {
+      "caseNumber": 2,
+      "code": "HWGA",
+      "neighborhood": "Lagoa",
+      "packages": 77,
+      "deliveries": 59,
+      "historicalResults": {
+        "individual": {
+          "stops": 59,
+          "vehicleDistanceMeters": 13400,
+          "walkDistanceMeters": 1100,
+          "modeledTimeSeconds": 6660
+        }
+      }
+    }
+  ]
+}

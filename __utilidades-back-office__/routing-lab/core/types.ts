@@ -1,0 +1,136 @@
+/**
+ * Tipos fundamentais e canônicos do Laboratório de Roteirização Experimental (routing-lab).
+ *
+ * Contratos puros de dados sem dependência de React, DOM, IndexedDB ou Node fs.
+ */
+
+export interface Coordinate {
+  readonly lat: number;
+  readonly lng: number;
+}
+
+export interface PathEndpoint {
+  readonly position: Coordinate;
+  readonly segment?: readonly [Coordinate, Coordinate];
+  readonly streetName?: string;
+}
+
+export interface NormalizedPackage {
+  readonly id: string;
+  readonly trackingNumber?: string;
+  readonly sequence?: number;
+  readonly addressRaw?: string;
+  readonly originalIndex?: number;
+}
+
+export interface NormalizedDelivery {
+  readonly id: string;
+  readonly pointId: string;
+  readonly coordinate: Coordinate;
+  readonly roadProjection: PathEndpoint;
+  readonly estimatedAccessMeters: number;
+  readonly packages: readonly NormalizedPackage[];
+  readonly importedSequence: number;
+  readonly notes?: string;
+}
+
+export type EndpointPolicyKind = "free" | "fixedDelivery" | "externalCoordinate" | "returnToOrigin";
+
+export interface EndpointPolicy {
+  readonly kind: EndpointPolicyKind;
+  readonly deliveryId?: string;
+  readonly externalCoordinate?: Coordinate;
+  readonly roadProjection?: PathEndpoint;
+}
+
+export interface ScenarioEndpoints {
+  readonly start: EndpointPolicy;
+  readonly end: EndpointPolicy;
+}
+
+export type ExecutionState = "queued" | "running" | "completed" | "failed" | "cancelled" | "timedOut";
+
+export type TechnicalValidity = "valid" | "invalid" | "incomplete" | "unsupported";
+
+export type HumanConclusion = "pending" | "accepted" | "rejected";
+
+export interface RouteLeg {
+  readonly fromDeliveryId: string | null;
+  readonly toDeliveryId: string | null;
+  readonly vehiclePathCoordinates: readonly Coordinate[];
+  readonly vehicleDistanceMeters: number;
+  readonly vehicleDurationSeconds: number;
+  readonly walkDistanceMeters: number;
+  readonly status: "connected" | "missing" | "estimatedAccess";
+  readonly streetNames: readonly string[];
+}
+
+export interface CanonicalRouteMetrics {
+  readonly vehicleDistanceMeters: number;
+  readonly vehicleTravelSeconds: number;
+  readonly walkStreetMeters: number;
+  readonly estimatedAccessMeters: number;
+  readonly walkingSeconds: number;
+  readonly serviceSeconds: number;
+  readonly stopOverheadSeconds: number;
+  readonly stopCount: number;
+  readonly deliveryCount: number;
+  readonly packageCount: number;
+  readonly waitSeconds: number;
+  readonly totalModeledTimeSeconds: number;
+}
+
+export interface AttemptResult {
+  readonly attemptId: string;
+  readonly recipeId: string;
+  readonly startDeliveryId: string | null;
+  readonly sequence: readonly string[];
+  readonly legs: readonly RouteLeg[];
+  readonly metrics: CanonicalRouteMetrics;
+  readonly score: number;
+  readonly scoreUnit: string;
+  readonly executionState: ExecutionState;
+  readonly validity: TechnicalValidity;
+  readonly validityErrors?: readonly string[];
+  readonly durationMs: number;
+  readonly operationsEvaluated: number;
+  readonly limitReached: boolean;
+  readonly diagnostics: readonly string[];
+}
+
+export interface Scenario {
+  readonly id: string;
+  readonly revision: number;
+  readonly title: string;
+  readonly importedAt: string;
+  readonly deliveries: readonly NormalizedDelivery[];
+  readonly importedOrder: readonly string[];
+  readonly endpoints: ScenarioEndpoints;
+  readonly snapshotId?: string;
+  readonly snapshotHash?: string;
+}
+
+export interface RunManifest {
+  readonly runId: string;
+  readonly startedAt: string;
+  readonly completedAt: string | null;
+  readonly scenarioId: string;
+  readonly scenarioRevision: number;
+  readonly snapshotHash: string | null;
+  readonly recipesConfigured: readonly string[];
+  readonly formulaRevisionId: string;
+  readonly seed: number;
+  readonly budgetMaxOperations?: number;
+  readonly budgetTimeoutMs?: number;
+  readonly gitCommit: string | null;
+  readonly isCleanWorkingTree: boolean;
+}
+
+export interface LabExperiment {
+  readonly manifest: RunManifest;
+  readonly scenario: Scenario;
+  readonly attempts: readonly AttemptResult[];
+  readonly winningAttemptId: string | null;
+  readonly humanConclusion: HumanConclusion;
+  readonly humanNotes?: string;
+}

@@ -77,7 +77,7 @@
     "enunciado": "Oferecer o botao Auto-roteirizar sobre um motor local testavel sem UI. O padrao Menos conversoes combina distancia e penalidade D3 com peso de 400m. O motor escolhe paradas do veiculo em pontos livres das ruas, independentes dos enderecos, agrupa entregas dentro do raio geometrico da ancora e devolve roteiro editavel com caminhos de veiculo e circuitos a pe coerentes.",
     "historia": "Como entregador, quero que o app escolha onde parar o veiculo, inclusive em uma rua diferente das entregas, e monte o roteiro preferindo menos conversoes, para atender a pe os enderecos dentro do raio e poder ajustar o resultado.",
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Dadas entregas viaveis e raio configurado, quando gerar o roteiro, entao cada endereco resolvido aparece uma vez, todos os seus pacotes sao preservados e haversine(ancora, endereco) <= raio para todo agrupamento automatico.",
       "Dadas ruas adjacentes, quando escolher a parada do veiculo, entao ela pode ficar numa rua diferente das entregas e nao precisa coincidir com nenhum endereco; incluir caso sintetico de rua paralela.",
@@ -104,11 +104,12 @@
       "TASK-RF-034",
       "TASK-SPIKE-001",
       "TASK-TEST-004",
-      "TASK-SPIKE-002"
+      "TASK-SPIKE-002",
+      "TASK-RF-049"
     ],
     "adr": [],
     "criado_em": "01/09/26 15:27",
-    "implementado_em": null,
+    "implementado_em": "19/09/26 16:37",
     "pendente_de_validacao": false
   },
   {
