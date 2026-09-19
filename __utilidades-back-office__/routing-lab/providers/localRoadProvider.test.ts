@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import type { Edge, NodeId, RoadGraph } from "../../../src/utils/routing/graph";
+import { haversine } from "../../../src/utils/routing/geo";
+import { LocalRoadProvider } from "./localRoadProvider";
+
+/**
+ * Cria um grafo viário sintético com nós e arestas dirigidas.
+ */
+const createSyntheticRoadGraph = (): RoadGraph => {
+  const coords = new Map<NodeId, { lat: number; lng: number }>();
+  const adj = new Map<NodeId, Edge[]>();
+
+  // Definir nós
+  // nA: (-23.5500, -46.6300)
+  // nB: (-23.5510, -46.6300)  (~111 metros ao sul de nA)
+  // nC: (-23.5510, -46.6320)  (~200 metros a oeste de nB)
+  // nD: (-23.5500, -46.6320)  (~111 metros ao norte de nC)
+  const nA = { lat: -23.55, lng: -46.63 };
+  const nB = { lat: -23.551, lng: -46.63 };
+  const nC = { lat: -23.551, lng: -46.632 };
+  const nD = { lat: -23.55, lng: -46.632 };
+
+  coords.set("nA", nA);
+  coords.set("nB", nB);
+  coords.set("nC", nC);
+  coords.set("nD", nD);
+
+  const addDirEdge = (from: NodeId, to: NodeId, wayName: string) => {
+    const fromCoord = coords.get(from)!;
+    const toCoord = coords.get(to)!;
+    const dist = haversine(fromCoord, toCoord);
+    const edges = adj.get(from) ?? [];
+    edges.push({
+      to,
+      weight: dist,
+      wayName,
+    });
+    adj.set(from, edges);
+  };
+
+  // Mão única direta: nA -> nB (Rua Direta)
+  addDirEdge("nA", "nB", "Rua Direta");
+
+  // Volta assimétrica: nB -> nC (Rua Transversal), nC -> nD (Avenida Retorno), nD -> nA (Rua Conexao)
+  addDirEdge("nB", "nC", "Rua Transversal");
+  addDirEdge("nC", "nD", "Avenida Retorno");
+  addDirEdge("nD", "nA", "Rua Conexao");
+
+  return { coords, adj };
+};
+
+describe("localRoadProvider.ts - Provedor Viário com Grafo Dirigido", () => {
+  it("retorna distância 0 e conectado quando origem e destino são idênticos", () => {
+    const graph = createSyntheticRoadGraph();
+    const provider = new LocalRoadProvider(graph);
+    const coord = { lat: -23.55, lng: -46.63 };
+
+    const res = provider.findRoute(coord, coord);
+
+    expect(res.isConnected).toBe(true);
+    expect(res.distanceMeters).toBe(0);
+    expect(res.durationSeconds).toBe(0);
+    expect(res.path).toHaveLength(1);
+  });
+
+  it("retorna infinito e isConnected: false quando o grafo é nulo ou vazio", () => {
+    const provider = new LocalRoadProvider(null);
+    const c1 = { lat: -23.55, lng: -46.63 };
+    const c2 = { lat: -23.551, lng: -46.63 };
+
+    const res = provider.findRoute(c1, c2);
+
+    expect(res.isConnected).toBe(false);
+    expect(res.distanceMeters).toBe(Infinity);
+    expect(res.durationSeconds).toBe(Infinity);
+  });
+
+  it("calcula perna direta A -> B em mão única e extrai o nome da via", () => {
+    const graph = createSyntheticRoadGraph();
+    const provider = new LocalRoadProvider(graph, { vehicleSpeedKmH: 36 }); // 36 km/h = 10 m/s
+    const cA = { lat: -23.55, lng: -46.63 };
+    const cB = { lat: -23.551, lng: -46.63 };
+
+    const res = provider.findRoute(cA, cB);
+
+    expect(res.isConnected).toBe(true);
+    expect(res.distanceMeters).toBeGreaterThan(100);
+    expect(res.distanceMeters).toBeLessThan(125);
+    expect(res.durationSeconds).toBeCloseTo(res.distanceMeters / 10, 1);
+    expect(res.streetNames).toContain("Rua Direta");
+  });
+
+  it("demonstra assimetria: rota B -> A é significativamente mais longa devido à mão única", () => {
+    const graph = createSyntheticRoadGraph();
+    const provider = new LocalRoadProvider(graph);
+    const cA = { lat: -23.55, lng: -46.63 };
+    const cB = { lat: -23.551, lng: -46.63 };
+
+    const forward = provider.findRoute(cA, cB);
+    const reverse = provider.findRoute(cB, cA);
+
+    expect(forward.isConnected).toBe(true);
+    expect(reverse.isConnected).toBe(true);
+
+    // O retorno (B -> C -> D -> A) deve percorrer mais de 400m
+    expect(reverse.distanceMeters).toBeGreaterThan(forward.distanceMeters * 3);
+    expect(reverse.streetNames).toEqual(expect.arrayContaining(["Rua Transversal", "Avenida Retorno", "Rua Conexao"]));
+  });
+
+  it("detecta perna inacessível quando não há caminho dirigido na malha", () => {
+    const graph = createSyntheticRoadGraph();
+    // Quebrar o retorno removendo nD -> nA
+    graph.adj.set("nD", []);
+
+    const provider = new LocalRoadProvider(graph);
+    const cA = { lat: -23.55, lng: -46.63 };
+    const cB = { lat: -23.551, lng: -46.63 };
+
+    const forward = provider.findRoute(cA, cB);
+    expect(forward.isConnected).toBe(true);
+
+    const reverse = provider.findRoute(cB, cA);
+    expect(reverse.isConnected).toBe(false);
+    expect(reverse.distanceMeters).toBe(Infinity);
+  });
+});

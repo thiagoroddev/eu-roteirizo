@@ -52,3 +52,4 @@
 | 17/09/26 22:34 | [`TASK-RF-047`](./2026-09-17--22h34--TASK-RF-047--estudo-humano.md) | RF | Guardar o resumo do roteiro salvo (paradas, km, tempo, progresso) quando o app ja calcula os totais com malha | - | concluida | aprovado |
 | 19/09/26 12:27 | [`TASK-RF-048`](./2026-09-19--12h27--TASK-RF-048--estudo-humano.md) | RF | Nova tela de romaneios salvos no layout do Stitch: card por tipo de arquivo, rotas em linhas com busca interna, estado e resumo do roteiro, bairro principal e ordem por uso | - | concluida | aprovado |
 | 19/09/26 16:37 | [`TASK-RF-049`](./2026-09-19--16h37--TASK-RF-049--estudo-humano.md) | RF | Recuperar referencia individual da SPIKE-003 e modelos canonicos do cenario | - | concluida | aprovado |
+| 19/09/26 17:25 | [`TASK-RF-050`](./2026-09-19--17h25--TASK-RF-050--estudo-humano.md) | RF | Avaliador independente, malha viaria com matriz dirigida e endpoints do laboratorio | - | concluida | aprovado |
