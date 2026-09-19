@@ -174,9 +174,9 @@ export function resolverPlano(tarefa: Tarefa): PlanoResolvido {
   let prop = tarefa.plano?.proporcionalidade ?? null
   let faltaContrato = false
 
-  const contratoJson1 = abs.replace(/\.md$/, '.contrato.json')
-  const contratoJson2 = abs.replace(/\.md$/, '.json')
-  const caminhoContrato = existsSync(contratoJson1) ? contratoJson1 : (existsSync(contratoJson2) ? contratoJson2 : null)
+  const contratoJson1 = stat.isDirectory() ? join(abs, 'contrato.json') : abs.replace(/\.md$/, '.contrato.json')
+  const contratoJson2 = stat.isDirectory() ? null : abs.replace(/\.md$/, '.json')
+  const caminhoContrato = existsSync(contratoJson1) ? contratoJson1 : (contratoJson2 && existsSync(contratoJson2) ? contratoJson2 : null)
 
   if (caminhoContrato) {
     try {
@@ -386,7 +386,7 @@ export function vincularPlano(id: string, flags: Record<string, string | undefin
   }
 
   // Procura se tem contrato acompanhante
-  const contratoJson = abs.replace(/\.md$/, '.contrato.json')
+  const contratoJson = stat.isDirectory() ? join(abs, 'contrato.json') : abs.replace(/\.md$/, '.contrato.json')
   if (existsSync(contratoJson)) {
     try {
       const parsed = lerJson<ContratoPlano>(contratoJson)

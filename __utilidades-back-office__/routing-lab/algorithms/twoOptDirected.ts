@@ -1,0 +1,80 @@
+/**
+ * algorithms/twoOptDirected.ts - Refinador local 2-opt adaptado para malha viária dirigida.
+ *
+ * Em grafos dirigidos (com mãos únicas e conversões assimétricas), a inversão
+ * de um segmento [i ... j] inverte os arcos internos:
+ * cost(A -> B) != cost(B -> A)
+ *
+ * Este refinador reavalia o percurso completo ao testar a reversão, garantindo
+ * melhoria monotônica real sem assumir simetria viária.
+ */
+
+import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
+
+export const runTwoOptDirected = (initialSequence: readonly string[], context: RecipeExecutionContext): RecipeExecutionResult => {
+  const { matrix, endpoints, budget } = context;
+  let tour = [...initialSequence];
+  if (tour.length <= 3) {
+    return { sequence: tour, operationsCount: 0, budgetExhausted: false, diagnostics: ["Tour pequeno demais para 2-opt."] };
+  }
+
+  const maxOps = budget?.maxOperations ?? Infinity;
+  let opsCount = 0;
+  let budgetExhausted = false;
+
+  const hasFixedStart = endpoints.start.kind === "fixedDelivery";
+  const hasFixedEnd = endpoints.end.kind === "fixedDelivery";
+
+  // Intervalo de nós que podem ser invertidos
+  const minI = hasFixedStart ? 1 : 0;
+  const maxJ = hasFixedEnd ? tour.length - 2 : tour.length - 1;
+
+  const calculateCost = (seq: string[]): number => {
+    let cost = 0;
+    for (let i = 0; i < seq.length - 1; i++) {
+      cost += matrix.getDistance(seq[i], seq[i + 1]);
+    }
+    if (endpoints.end.kind === "returnToOrigin" && seq.length > 0) {
+      cost += matrix.getDistance(seq[seq.length - 1], seq[0]);
+    }
+    return cost;
+  };
+
+  let bestCost = calculateCost(tour);
+  let improved = true;
+
+  while (improved) {
+    improved = false;
+
+    for (let i = minI; i < maxJ; i++) {
+      for (let j = i + 1; j <= maxJ; j++) {
+        if (opsCount >= maxOps) {
+          budgetExhausted = true;
+          improved = false;
+          break;
+        }
+        opsCount++;
+
+        // Candidato com subsegmento invertido entre i e j
+        const candidate = [...tour.slice(0, i), ...tour.slice(i, j + 1).reverse(), ...tour.slice(j + 1)];
+
+        const candidateCost = calculateCost(candidate);
+        // Tolerância de 1e-4 para evitar ciclos infinitos por erro de precisão
+        if (candidateCost < bestCost - 1e-4) {
+          tour = candidate;
+          bestCost = candidateCost;
+          improved = true;
+          break;
+        }
+      }
+      if (improved || budgetExhausted) break;
+    }
+  }
+
+  return {
+    sequence: tour,
+    operationsCount: opsCount,
+    budgetExhausted,
+    diagnostics: [`2-opt dirigido finalizado (custo: ${bestCost.toFixed(1)}m, operações: ${opsCount}).`],
+  };
+};

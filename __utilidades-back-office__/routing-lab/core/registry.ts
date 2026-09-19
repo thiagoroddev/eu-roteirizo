@@ -1,0 +1,211 @@
+/**
+ * core/registry.ts - Catálogo central de receitas, fórmulas e capacidades do laboratório.
+ *
+ * Gerencia o registro, busca e duplicação de receitas e fórmulas,
+ * inicializado com a coleção de referência e heurísticas clássicas canônicas.
+ */
+
+import { runCheapestInsertion } from "../algorithms/cheapestInsertion";
+import { runImportedOrder } from "../algorithms/importedOrder";
+import { runNearestNeighbor } from "../algorithms/nearestNeighbor";
+import { runRelocate } from "../algorithms/relocate";
+import { runSpikeIndividualLab } from "../algorithms/spikeIndividualLab";
+import { runTwoOptDirected } from "../algorithms/twoOptDirected";
+import type { FormulaDefinition } from "../formulas/definition";
+import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
+import { solveIndividualMultiStart } from "../references/spike003/individualReference";
+import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import type { Recipe, RecipeExecutionContext, RecipeExecutionResult } from "./recipe";
+
+export class LabRegistry {
+  private readonly recipes = new Map<string, Recipe>();
+  private readonly formulas = new Map<string, FormulaDefinition>();
+
+  constructor() {
+    this.initDefaults();
+  }
+
+  public registerRecipe(recipe: Recipe): void {
+    if (this.recipes.has(recipe.id)) {
+      throw new Error(`Receita com id "${recipe.id}" já está registrada.`);
+    }
+    this.recipes.set(recipe.id, recipe);
+  }
+
+  public getRecipe(id: string): Recipe | undefined {
+    return this.recipes.get(id);
+  }
+
+  public listRecipes(): readonly Recipe[] {
+    return Array.from(this.recipes.values());
+  }
+
+  public duplicateRecipe(sourceId: string, newId: string, overrides: Partial<Omit<Recipe, "id">>): Recipe {
+    const source = this.recipes.get(sourceId);
+    if (!source) {
+      throw new Error(`Receita de origem "${sourceId}" não encontrada para duplicação.`);
+    }
+    if (this.recipes.has(newId)) {
+      throw new Error(`Já existe uma receita registrada com o id "${newId}".`);
+    }
+
+    const duplicated: Recipe = {
+      ...source,
+      ...overrides,
+      id: newId,
+      revision: (source.revision ?? 1) + 1,
+      parameters: {
+        ...source.parameters,
+        ...(overrides.parameters ?? {}),
+      },
+    };
+
+    this.recipes.set(newId, duplicated);
+    return duplicated;
+  }
+
+  public registerFormula(formula: FormulaDefinition): void {
+    if (this.formulas.has(formula.id)) {
+      throw new Error(`Fórmula com id "${formula.id}" já está registrada.`);
+    }
+    this.formulas.set(formula.id, formula);
+  }
+
+  public getFormula(id: string): FormulaDefinition | undefined {
+    return this.formulas.get(id);
+  }
+
+  public listFormulas(): readonly FormulaDefinition[] {
+    return Array.from(this.formulas.values());
+  }
+
+  private initDefaults(): void {
+    // 1. Presets de fórmulas
+    for (const f of ALL_CANONICAL_PRESETS) {
+      this.formulas.set(f.id, f);
+    }
+
+    // 2. Receitas canônicas
+
+    // 2.1 Baseline: Ordem original de importação
+    this.recipes.set("imported-order-individual", {
+      id: "imported-order-individual",
+      name: "Ordem Original de Importação",
+      description: "Linha de base neutra que preserva a sequência original de importação do cenário.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext) => runImportedOrder(ctx),
+    });
+
+    // 2.2 Referência histórica recuperada da SPIKE-003
+    this.recipes.set("spike003-individual-reference", {
+      id: "spike003-individual-reference",
+      name: "Referência SPIKE-003 (Histórica)",
+      description: "Heurística multi-start com NN, inserção e 2-opt recuperada fielmente da rodada histórica.",
+      revision: 1,
+      capabilities: {
+        ...DEFAULT_INDIVIDUAL_CAPABILITIES,
+        supportsFormulas: false, // Otimizava estritamente distância euclidiana da spike
+      },
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const res = solveIndividualMultiStart(ctx.scenario.deliveries);
+        return {
+          sequence: res.winner ? res.winner.sequence : [],
+          operationsCount: res.allAttempts.reduce((acc, a) => acc + a.operationsEvaluated, 0),
+          budgetExhausted: false,
+          diagnostics: ["Execução da referência histórica recuperada da SPIKE-003."],
+        };
+      },
+    });
+
+    // 2.3 Adaptador Lab da SPIKE-003
+    this.recipes.set("spike003-individual-lab-v1", {
+      id: "spike003-individual-lab-v1",
+      name: "SPIKE-003 Adaptada para o Lab (v1)",
+      description: "Variante do algoritmo composto da SPIKE-003 adaptada para operar sobre a matriz viária dirigida.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext) => runSpikeIndividualLab(ctx),
+    });
+
+    // 2.4 Nearest Neighbor
+    this.recipes.set("nearest-neighbor-road-v1", {
+      id: "nearest-neighbor-road-v1",
+      name: "Vizinho Mais Próximo (Nearest Neighbor)",
+      description: "Heurística construtora que seleciona iterativamente a entrega não visitada mais próxima.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: { multiStart: false },
+      execute: (ctx: RecipeExecutionContext) => runNearestNeighbor(ctx, { multiStart: false }),
+    });
+
+    // 2.5 Cheapest Insertion
+    this.recipes.set("cheapest-insertion-road-v1", {
+      id: "cheapest-insertion-road-v1",
+      name: "Inserção Mais Econômica (Cheapest Insertion)",
+      description: "Heurística construtora que insere cada entrega na posição de menor custo adicional na rota.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext) => runCheapestInsertion(ctx),
+    });
+
+    // 2.6 2-opt Dirigido (NN + 2-opt)
+    this.recipes.set("two-opt-directed-v1", {
+      id: "two-opt-directed-v1",
+      name: "2-opt Dirigido (com Construtor NN)",
+      description: "Constrói a rota via Nearest Neighbor e aplica busca local 2-opt com reavaliação dirigida.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext) => {
+        const construct = runNearestNeighbor(ctx);
+        const refine = runTwoOptDirected(construct.sequence, {
+          ...ctx,
+          budget: {
+            ...ctx.budget,
+            maxOperations: Math.max(0, (ctx.budget?.maxOperations ?? Infinity) - construct.operationsCount),
+          },
+        });
+        return {
+          sequence: refine.sequence,
+          operationsCount: construct.operationsCount + refine.operationsCount,
+          budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          diagnostics: [...construct.diagnostics, ...refine.diagnostics],
+        };
+      },
+    });
+
+    // 2.7 Relocate (NN + Relocate)
+    this.recipes.set("relocate-v1", {
+      id: "relocate-v1",
+      name: "Relocate / Or-opt 1 (com Construtor NN)",
+      description: "Constrói a rota via Nearest Neighbor e aplica busca local de realocação de entregas.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext) => {
+        const construct = runNearestNeighbor(ctx);
+        const refine = runRelocate(construct.sequence, {
+          ...ctx,
+          budget: {
+            ...ctx.budget,
+            maxOperations: Math.max(0, (ctx.budget?.maxOperations ?? Infinity) - construct.operationsCount),
+          },
+        });
+        return {
+          sequence: refine.sequence,
+          operationsCount: construct.operationsCount + refine.operationsCount,
+          budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          diagnostics: [...construct.diagnostics, ...refine.diagnostics],
+        };
+      },
+    });
+  }
+}
+
+/** Instância singleton padrão do registro */
+export const defaultLabRegistry = new LabRegistry();

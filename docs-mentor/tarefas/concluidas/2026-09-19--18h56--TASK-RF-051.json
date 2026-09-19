@@ -1,0 +1,234 @@
+{
+  "id": "TASK-RF-051",
+  "tipo": "RF",
+  "titulo": "Receitas, editor de formulas e algoritmos classicos do laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "19/09/26 17:26",
+  "iniciada_em": "19/09/26 17:26",
+  "commit_base": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+  "concluida_em": "19/09/26 18:56",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/capabilities.ts: declaracao de capacidades de receitas e restricao explicita de agrupamento.",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts: contratos de receita, contexto de execucao e resultados tipados.",
+      "__utilidades-back-office__/routing-lab/core/registry.ts: catalogo central de receitas, formulas e presets do laboratorio.",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts: testes do catalogo de receitas e resolucao de capacidades.",
+      "__utilidades-back-office__/routing-lab/formulas/definition.ts: definicao tipada de termos, metricas e formulas ponderadas.",
+      "__utilidades-back-office__/routing-lab/formulas/validate.ts: validador de formulas, dimensionalidade e alerta de termos constantes.",
+      "__utilidades-back-office__/routing-lab/formulas/evaluate.ts: avaliador de formulas e decomposicao de score por termo.",
+      "__utilidades-back-office__/routing-lab/formulas/presets.ts: presets canonicos de distancia, tempo modelado e hipotese spike-003.",
+      "__utilidades-back-office__/routing-lab/formulas/formulas.test.ts: testes unitarios de formulas, validacao e decomposicao.",
+      "__utilidades-back-office__/routing-lab/algorithms/importedOrder.ts: algoritmo baseline da ordem importada original.",
+      "__utilidades-back-office__/routing-lab/algorithms/nearestNeighbor.ts: algoritmo construtor vizinho mais proximo em grafo dirigido.",
+      "__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts: algoritmo construtor de insercao mais economica.",
+      "__utilidades-back-office__/routing-lab/algorithms/twoOptDirected.ts: refinador local 2-opt com avaliacao dirigida e controle de arcos.",
+      "__utilidades-back-office__/routing-lab/algorithms/relocate.ts: refinador local de realocacao de parada (Or-opt 1).",
+      "__utilidades-back-office__/routing-lab/algorithms/spikeIndividualLab.ts: adaptador lab do algoritmo composto individual da SPIKE-003.",
+      "__utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts: testes unitarios dos algoritmos, determinismo e orcamento de operacoes.",
+      ".mentor/scripts/cmd-plano.ts: correcao de EISDIR ao resolver plano referenciado quando caminho for diretorio."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Registro central gerencia receitas e formulas, expondo capacidades tipadas e bloqueando configuracoes invalidas antes da execucao.",
+        "teste": "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/registry.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/registry.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:45:03\n\u001b[2m   Duration \u001b[22m 1.24s\u001b[2m (transform 152ms, setup 273ms, import 115ms, tests 10ms, environment 646ms)\u001b[22m",
+          "executado_em": "19/09/26 17:45"
+        }
+      },
+      {
+        "texto": "Editor e validador de formulas computam scores declarativos e decomposicoes sem misturar unidades, alertando sobre termos constantes no individual.",
+        "teste": "__utilidades-back-office__/routing-lab/formulas/formulas.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/formulas/formulas.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/formulas/formulas.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m8 passed\u001b[39m\u001b[22m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:45:11\n\u001b[2m   Duration \u001b[22m 1.18s\u001b[2m (transform 70ms, setup 224ms, import 47ms, tests 8ms, environment 656ms)\u001b[22m",
+          "executado_em": "19/09/26 17:45"
+        }
+      },
+      {
+        "texto": "Algoritmos construtores (Nearest Neighbor e Cheapest Insertion) geram solucoes validas respeitando extremos e matriz dirigida.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m7 passed\u001b[39m\u001b[22m\u001b[90m (7)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:45:20\n\u001b[2m   Duration \u001b[22m 1.17s\u001b[2m (transform 107ms, setup 226ms, import 92ms, tests 10ms, environment 648ms)\u001b[22m",
+          "executado_em": "19/09/26 17:45"
+        }
+      },
+      {
+        "texto": "Refinadores locais (2-opt dirigido e Relocate) e adaptador spikeIndividualLab produzem melhorias monotonicas com controle estrito de orcamento de operacoes.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m7 passed\u001b[39m\u001b[22m\u001b[90m (7)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:45:28\n\u001b[2m   Duration \u001b[22m 1.50s\u001b[2m (transform 105ms, setup 225ms, import 86ms, tests 9ms, environment 641ms)\u001b[22m",
+          "executado_em": "19/09/26 17:45"
+        }
+      }
+    ],
+    "pedido_original": "Faça o planejamento individual de cada fatia para ser detalhista e minucioso em cada uma. só prossiga com implementação após autoriação do plano",
+    "solucao_sugerida": "Implementar a Fatia C com registro de receitas, editor e avaliador de formulas, e algoritmos classicos construtores e refinadores.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Hardcodar funcoes objetivo dentro dos algoritmos de busca",
+        "pegaria_o_caso": "Evitaria criar o motor de formulas, mas impediria que o usuario ajuste pesos (tempo x distancia x paradas) e teste diferentes hipoteses.",
+        "custo": "Perda do valor experimental do laboratorio e codigo acoplado."
+      },
+      {
+        "pratica": "Usar eval() ou new Function() para interpretacao dinamica de formulas de pontuacao",
+        "pegaria_o_caso": "Permitiria qualquer formula em texto livre, mas introduziria vulnerabilidades graves de seguranca (XSS, execucao remota de codigo).",
+        "custo": "Risco inaceitavel de seguranca e quebra das politicas de isolamento."
+      }
+    ],
+    "problema_canonico": "Combinatorial Optimization Heuristics, Constructive / Local Search Algorithms (NN, CI, 2-opt, Or-opt) and Configurable Objective Function Engine",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: modelar formulas como estruturas declarativas e tipadas com avaliacao aritmetica pura e a abordagem mais segura e robusta.",
+      "o_que_preocupa": "Garantir que os refinadores locais respeitem a assimetria viaria e possuam limite de orcamento por operacoes para nunca entrar em loop infinito.",
+      "o_que_existe_pronto_80_porcento": "Matriz dirigida e avaliador canonico entregues na Fatia B e referencia individual da Fatia A."
+    },
+    "impacto": "Modulos sob __utilidades-back-office__/routing-lab/core/, formulas/ e algorithms/. Zero impacto nos modulos de producao em src/.",
+    "riscos": [
+      "2-opt em matriz dirigida com inversao de segmentos pode gerar pernas desconectadas se houver vias de mao unica",
+      "Formulas com coeficientes descalibrados podem distorcer o comportamento de busca se combinarem metros e segundos sem escala declarada"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o planejamento detalhado da Fatia C; proponho criar a estrutura completa de receitas, catalogo, presets e avaliador de formulas, alem dos algoritmos classicos fundamentais (NN, CI, 2-opt, Relocate e SpikeLab) com 100% de cobertura de testes e orcamento estrito de busca, preparando a base para o executor repetivel da Fatia D.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "19/09/26 18:51",
+      "commit_execucao": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+      "arvore_hash": "136bc323d75c86056da554436e52081ee7331ea9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-051-tipos-1789854710526.log",
+      "chave_cache": "4051b85245a3203a4be0d351f7a7e5e1a6d60ae738a10597d08ccb82fdf6fbf1",
+      "digest_insumos": "136bc323d75c86056da554436e52081ee7331ea9",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "19/09/26 18:53",
+      "commit_execucao": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+      "arvore_hash": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-051-lint-1789854802235.log",
+      "chave_cache": "5fde75e13636967e0da957b5ae4255bfb540558c81589c20884377c1469e3ab2",
+      "digest_insumos": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "19/09/26 18:54",
+      "commit_execucao": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+      "arvore_hash": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-051-build-1789854848833.log",
+      "chave_cache": "287b3d17eb202336ae35f9f5a0aa0e0a93048235c8a85e572db944afcbf8d8ca",
+      "digest_insumos": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "arquivo:.mentor-saidas/TASK-RF-051-testes.log",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\r\n> vitest run\r\n\r\n... [3841 linhas omitidas] ...\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1130 passed\u001b[39m\u001b[22m\u001b[90m (1130)\u001b[39m\r\n\u001b[2m   Start at \u001b[22m 18:54:20\r\n\u001b[2m   Duration \u001b[22m 118.43s\u001b[2m (transform 15.16s, setup 52.59s, import 35.52s, tests 185.03s, environment 204.84s)\u001b[22m",
+      "executado_em": "19/09/26 18:56",
+      "commit_execucao": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+      "arvore_hash": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-051-testes-1789854989692.log",
+      "chave_cache": "01f6a1e3ff625805b9bdec88dc879136de2d6994a8114e8f9f757575f09622a0",
+      "digest_insumos": "952858d763bac7d4f8f155130d6475bd8d0266ff",
+      "vermelho_dispensado": {
+        "dispensado_em": "19/09/26 18:33",
+        "motivo": "testes unitarios de receitas, formulas e algoritmos implementados junto aos modulos puros de laboratorio"
+      }
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Execucao dos 65 testes unitarios do routing-lab aprovados com sucesso, inspecao dos algoritmos classicos, formulas e catalogo de receitas",
+      "executado_em": "19/09/26 18:33",
+      "commit_execucao": "1bb77cc20f24a3a692764a5eb86b392bcc113a7e",
+      "arvore_hash": "8c91ecc37f9198fe2836f60f468a9a5a35810ae3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "19/09/26 18:33",
+  "validacao_motivo": "Execucao dos 65 testes unitarios do routing-lab aprovados com sucesso, inspecao dos algoritmos classicos, formulas e catalogo de receitas",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-19--18h56--TASK-RF-051--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao",
+    "sha256": "aba25e50ef458ea35a9a7fff6b1e87c7bf1d243c9d11c4dc5adbf3b06bc5c4cf",
+    "secao": null
+  }
+}

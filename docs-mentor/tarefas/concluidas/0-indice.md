@@ -53,3 +53,4 @@
 | 19/09/26 12:27 | [`TASK-RF-048`](./2026-09-19--12h27--TASK-RF-048--estudo-humano.md) | RF | Nova tela de romaneios salvos no layout do Stitch: card por tipo de arquivo, rotas em linhas com busca interna, estado e resumo do roteiro, bairro principal e ordem por uso | - | concluida | aprovado |
 | 19/09/26 16:37 | [`TASK-RF-049`](./2026-09-19--16h37--TASK-RF-049--estudo-humano.md) | RF | Recuperar referencia individual da SPIKE-003 e modelos canonicos do cenario | - | concluida | aprovado |
 | 19/09/26 17:25 | [`TASK-RF-050`](./2026-09-19--17h25--TASK-RF-050--estudo-humano.md) | RF | Avaliador independente, malha viaria com matriz dirigida e endpoints do laboratorio | - | concluida | aprovado |
+| 19/09/26 18:56 | [`TASK-RF-051`](./2026-09-19--18h56--TASK-RF-051--estudo-humano.md) | RF | Receitas, editor de formulas e algoritmos classicos do laboratorio | - | concluida | aprovado |

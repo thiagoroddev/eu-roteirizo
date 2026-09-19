@@ -93,6 +93,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **Testes:** Suíte F07 (`F07-1`, `F07-2`, `F07-3`) em `docs-mentor/melhorias-do-pacote.test.ts` garantindo recusa sem a seção, recusa com seção vazia, e aprovação quando preenchida com geração de `--estudo-humano.md`.
 - **No pacote:** Incorporar as regras de processo em `nucleo.md` e `processos/tarefa.md`, os templates em `cmd-tarefa.ts:iniciar` e a trava em `cmd-tarefa.ts:finalizar`.
 
+### 7 · Tratamento de diretório em `resolverPlano` para evitar erro `EISDIR`
+
+- **Estado:** aplicada aqui em 19/09/26, na TASK-RF-051, sobre o pacote 0.12.0. Falta levar ao pacote.
+- **Problema:** Ao vincular plano apontando para pasta de planejamento (`--arquivo docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao`), `resolverPlano()` em `.mentor/scripts/cmd-plano.ts` executava `abs.replace(/\.md$/, '.json')`, mantendo o caminho da pasta inalterado. Como `existsSync(caminho)` retornava verdadeiro para diretórios, o código tentava ler o diretório com `readFileSync`, disparando `EISDIR: illegal operation on a directory, read`.
+- **O que mudou:** `resolverPlano()` agora verifica se o caminho resolvido é diretório com `statSync(abs).isDirectory()`. Se for diretório, procura `contrato.json` dentro da pasta (`join(abs, 'contrato.json')`) e evita carregar JSON da própria pasta diretamente.
+- **Arquivos:** `.mentor/scripts/cmd-plano.ts`.
+- **Teste:** Suíte F08 em `docs-mentor/melhorias-do-pacote.test.ts`.
+- **No pacote:** Incorporar a checagem `stat.isDirectory()` em `resolverPlano()` no repositório upstream do `mentor-agent`.
+
 ## Anotadas
 
 As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este arquivo. A 0.12.0 (TASK-CHORE-024) aplicou as sete notas de 12/09 a 14/09/26 (Frentes A a G). As duas notas de 15/09/26 viraram as correções 1 e 2 acima. Anotações novas entram abaixo desta linha.

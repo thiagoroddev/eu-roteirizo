@@ -1046,3 +1046,36 @@ describe("F07: secao de desfecho obrigatoria na narrativa de estudo humano (TASK
     expect(conteudoEstudo).toContain("Comportamento validado nos testes unitarios");
   }, 25_000);
 });
+
+describe("F08: vincular plano em diretorio nao lanca EISDIR (TASK-RF-051)", () => {
+  let projeto = "";
+
+  beforeAll(() => {
+    projeto = mkdtempSync(join(tmpdir(), "mentor-plano-dir-"));
+    mentor(projeto, "init");
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "docs: estado inicial");
+  });
+
+  afterAll(() => {
+    try {
+      rmSync(projeto, { recursive: true, force: true });
+    } catch {
+      // noop
+    }
+  });
+
+  it("F08-1: vincular plano apontando para diretorio resolve sem erro EISDIR", () => {
+    const pastaPlano = join(projeto, "docs-mentor", "rascunhos", "planejamento-teste");
+    mkdirSync(pastaPlano, { recursive: true });
+    writeFileSync(join(pastaPlano, "README.md"), "# Visao Geral\n", "utf8");
+
+    mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", "Teste plano dir", "--esforco", "P/P", "--origem", "titulo-autossuficiente");
+    const resVincular = mentorComStatus(projeto, "task", "vincular-plano", "TASK-CHORE-001", "--arquivo", "docs-mentor/rascunhos/planejamento-teste");
+    expect(resVincular.status).toBe(0);
+    expect(resVincular.saida).toContain("vinculada ao plano");
+  }, 25_000);
+});

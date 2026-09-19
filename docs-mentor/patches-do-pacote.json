@@ -131,10 +131,10 @@
       "arquivo": "scripts/cmd-plano.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "40cc73a77f2fcb3c",
-      "tarefa_ref": "TASK-CHORE-028",
+      "digest_local": "0d1f715f2cbbed02",
+      "tarefa_ref": "TASK-RF-051",
       "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "registrado_em": "19/09/26 18:35"
     },
     {
       "arquivo": "scripts/executor-gates.ts",
