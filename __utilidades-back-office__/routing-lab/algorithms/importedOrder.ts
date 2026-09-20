@@ -6,7 +6,7 @@
  */
 
 import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
-import { type CandidateEvaluation, type StepDecisionTrace } from "../core/trace";
+import { type CandidateEvaluation, type StepDecisionTrace, computeHaversineMeters } from "../core/trace";
 
 export const runImportedOrder = (context: RecipeExecutionContext): RecipeExecutionResult => {
   const { scenario, endpoints, matrix, captureDecisionTrace = true } = context;
@@ -68,12 +68,14 @@ export const runImportedOrder = (context: RecipeExecutionContext): RecipeExecuti
         const d = deliveryMap.get(c.id);
         const isChosen = c.id === toId;
         const deltaMeters = c.dist - actualDist;
+        const straightDist = fromDel?.coordinate && d?.coordinate ? computeHaversineMeters(fromDel.coordinate, d.coordinate) : undefined;
         return {
           deliveryId: c.id,
           pointId: d?.pointId,
           coordinate: d?.coordinate,
           notes: d?.notes,
           distanceMeters: c.dist,
+          straightLineDistanceMeters: straightDist,
           durationSeconds: c.dur,
           cost: c.dist,
           chosen: isChosen,
@@ -88,12 +90,14 @@ export const runImportedOrder = (context: RecipeExecutionContext): RecipeExecuti
       });
 
       if (!candidateEvals.some((c) => c.deliveryId === toId)) {
+        const chosenStraight = fromDel?.coordinate && toDel?.coordinate ? computeHaversineMeters(fromDel.coordinate, toDel.coordinate) : undefined;
         candidateEvals.push({
           deliveryId: toId,
           pointId: toDel?.pointId,
           coordinate: toDel?.coordinate,
           notes: toDel?.notes,
           distanceMeters: actualDist,
+          straightLineDistanceMeters: chosenStraight,
           durationSeconds: actualDur,
           cost: actualDist,
           chosen: true,

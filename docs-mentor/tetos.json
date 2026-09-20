@@ -10,6 +10,11 @@
       "caminho": "docs-mentor/tarefas/concluidas/*--estudo-humano.md",
       "teto": 20000,
       "motivo": "Documentos de estudo humano contem o planejamento rico voltado para estudo humano e documentacao tecnica aprofundada da sessao."
+    },
+    {
+      "caminho": "docs-mentor/tarefas/concluidas/0-indice.md",
+      "teto": 25000,
+      "motivo": "Indice gerado automaticamente por mentor gerar listando todas as tarefas concluidas do projeto (55+ tarefas)."
     }
   ]
 }

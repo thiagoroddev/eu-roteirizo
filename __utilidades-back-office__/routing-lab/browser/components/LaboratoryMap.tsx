@@ -12,6 +12,7 @@ import { Layers, X } from "lucide-react";
 import type { Scenario, ScenarioEndpoints, RouteLeg } from "../../core/types";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
+import { computeHaversineMeters } from "../../core/trace";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
@@ -363,12 +364,14 @@ export const LaboratoryMap = ({
         // B. Linha Reta Aérea do Vencedor (para comparação direta e transparente com a rua)
         if (effectiveStraightDiscarded) {
           const winnerCand = activeStepTrace.candidatesEvaluated.find((c) => c.chosen);
+          const straightMeters = winnerCand?.straightLineDistanceMeters ?? computeHaversineMeters({ lat: fromCoord[0], lng: fromCoord[1] }, { lat: chosenCoord[0], lng: chosenCoord[1] });
+
           const straightLine = L.polyline([fromCoord, chosenCoord], {
             color: "#0ea5e9", // Ciano tracejado
             weight: 2.5,
             opacity: 0.85,
             dashArray: "5, 5",
-          }).bindTooltip(`<strong>Passo ${activeStepTrace.stepIndex}: Linha Reta Aérea</strong><br/>` + `Distância Aérea: ${formatDist(winnerCand?.straightLineDistanceMeters)}`, {
+          }).bindTooltip(`<strong>Passo ${activeStepTrace.stepIndex}: Linha Reta Aérea</strong><br/>` + `Distância Aérea: ${formatDist(straightMeters)}`, {
             direction: "center",
             sticky: true,
           });
@@ -408,6 +411,7 @@ export const LaboratoryMap = ({
             // C.2. Linha Reta Aérea dos Descartados (Pontilhado Âmbar)
             if (effectiveStraightDiscarded) {
               stepBounds.extend(toCoord);
+              const candStraightMeters = c.straightLineDistanceMeters ?? computeHaversineMeters({ lat: fromCoord[0], lng: fromCoord[1] }, candCoord);
               const straightRay = L.polyline([fromCoord, toCoord], {
                 color: "#f59e0b", // Âmbar
                 weight: 2,
@@ -415,7 +419,7 @@ export const LaboratoryMap = ({
                 dashArray: "6, 6",
               }).bindTooltip(
                 `<strong>Opção Descartada em Linha Reta: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
-                  `Distância Aérea: ${formatDist(c.straightLineDistanceMeters ?? c.distanceMeters)}<br/>` +
+                  `Distância Aérea: ${formatDist(candStraightMeters)}<br/>` +
                   `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
                 { direction: "center", sticky: true }
               );
@@ -424,12 +428,12 @@ export const LaboratoryMap = ({
           });
         }
 
-        // Ao selecionar ou navegar por passos, enquadra 4 vezes mais perto do chão (zoom 17, nível de rua)
+        // Ao selecionar ou navegar por passos, enquadra 2 níveis mais próximo do chão (zoom 19, nível de rua/lote)
         const fitTimeout = setTimeout(() => {
           try {
             map.invalidateSize();
             if (stepBounds.isValid()) {
-              map.fitBounds(stepBounds, { padding: [100, 100], maxZoom: 17 });
+              map.fitBounds(stepBounds, { padding: [40, 40], maxZoom: 19 });
             }
           } catch {
             // ignore
