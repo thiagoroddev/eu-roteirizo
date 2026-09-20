@@ -11,6 +11,8 @@ import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import type { StepDecisionTrace, CandidateEvaluation } from "../core/trace";
+import { computeHaversineMeters } from "../core/trace";
 import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
@@ -68,6 +70,7 @@ export const LaboratoryPage = () => {
   const [showDiscardedCandidates, setShowDiscardedCandidates] = useState<boolean>(true);
   const [showRoadDiscarded, setShowRoadDiscarded] = useState<boolean>(true);
   const [showStraightDiscarded, setShowStraightDiscarded] = useState<boolean>(true);
+  const [pinNumberingMode, setPinNumberingMode] = useState<"route" | "original">("route");
 
   // 4. Persistência Isolada
   const { savedRuns, isLoading: isLoadingHistory, isQuotaExceeded, persistRun, removeRun } = useLabStorage();
@@ -254,7 +257,64 @@ export const LaboratoryPage = () => {
     return displayedAttempts.find((a) => a.status === "completed") ?? null;
   }, [activeAttemptId, displayedAttempts]);
 
-  const activeTraces = focusedAttempt?.decisionTrace;
+  const activeTraces = useMemo<readonly StepDecisionTrace[] | undefined>(() => {
+    if (!focusedAttempt) return undefined;
+    if (focusedAttempt.decisionTrace && focusedAttempt.decisionTrace.length > 0) {
+      return focusedAttempt.decisionTrace;
+    }
+    // Fallback resiliente: sintetiza trilha passo a passo a partir dos trechos (legs) calculados
+    if (focusedAttempt.legs && focusedAttempt.legs.length > 0) {
+      let cumDist = 0;
+      let cumDur = 0;
+      const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+
+      return focusedAttempt.legs.map((leg, idx) => {
+        const fromId = leg.fromDeliveryId ?? "origin";
+        const toId = leg.toDeliveryId ?? `stop_${idx + 1}`;
+        const fromDel = leg.fromDeliveryId ? deliveryMap.get(leg.fromDeliveryId) : undefined;
+        const toDel = leg.toDeliveryId ? deliveryMap.get(leg.toDeliveryId) : undefined;
+        const legDist = leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0);
+        const legDur = leg.vehicleDurationSeconds;
+        cumDist += legDist;
+        cumDur += legDur;
+
+        const straightDist = fromDel?.coordinate && toDel?.coordinate ? computeHaversineMeters(fromDel.coordinate, toDel.coordinate) : undefined;
+
+        const fromLabel = fromDel ? (fromDel.pointId ?? fromDel.id.replace("del_", "")) : fromId.replace("del_", "");
+        const toLabel = toDel ? (toDel.pointId ?? toDel.id.replace("del_", "")) : toId.replace("del_", "");
+
+        const candidate: CandidateEvaluation = {
+          deliveryId: toId,
+          pointId: toDel?.pointId,
+          coordinate: toDel?.coordinate,
+          notes: toDel?.notes,
+          distanceMeters: leg.vehicleDistanceMeters,
+          straightLineDistanceMeters: straightDist,
+          roadPathCoordinates: leg.vehiclePathCoordinates,
+          metricUsed: "road" as const,
+          durationSeconds: leg.vehicleDurationSeconds,
+          cost: leg.vehicleDistanceMeters,
+          chosen: true,
+          rank: 1,
+          deltaMeters: 0,
+          reason: "Sequência percorrida na rodada da receita",
+        };
+
+        const distStr = legDist >= 1000 ? `${(legDist / 1000).toFixed(2)} km` : `${Math.round(legDist)} m`;
+
+        return {
+          stepIndex: idx + 1,
+          fromDeliveryId: fromId,
+          chosenDeliveryId: toId,
+          candidatesEvaluated: [candidate],
+          rationale: `Trecho #${idx + 1}: De Parada #${fromLabel} ➔ Para Parada #${toLabel} (${distStr}).`,
+          cumulativeDistanceMeters: cumDist,
+          cumulativeDurationSeconds: cumDur,
+        };
+      });
+    }
+    return undefined;
+  }, [focusedAttempt, scenario.deliveries]);
 
   const activeStepTrace = useMemo(() => {
     if (!activeTraces || activeTraces.length === 0) return null;
@@ -359,6 +419,9 @@ export const LaboratoryPage = () => {
               attempts={displayedAttempts}
               selectedAttemptId={activeAttemptId}
               activeStepTrace={activeStepTrace}
+              activeSequence={focusedAttempt?.routeSequence}
+              pinNumberingMode={pinNumberingMode}
+              onTogglePinNumberingMode={setPinNumberingMode}
               showRoadDiscarded={showRoadDiscarded}
               showStraightDiscarded={showStraightDiscarded}
               showDiscardedCandidates={showDiscardedCandidates}

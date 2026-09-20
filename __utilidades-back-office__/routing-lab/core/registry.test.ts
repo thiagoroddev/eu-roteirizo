@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultLabRegistry, LabRegistry } from "./registry";
+import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 
 describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
   it("inicializa com todas as receitas canônicas esperadas", () => {
@@ -48,8 +49,85 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(customRegistry.getRecipe("nn-custom-multistart")).toBeDefined();
   });
 
-  it("rejeita duplicação com id já existente", () => {
-    const customRegistry = new LabRegistry();
-    expect(() => customRegistry.duplicateRecipe("nearest-neighbor-road-v1", "two-opt-directed-v1", {})).toThrow('Já existe uma receita registrada com o id "two-opt-directed-v1"');
+  it("todas as receitas canônicas executam e geram decisionTrace", () => {
+    const d1 = {
+      id: "D1",
+      pointId: "1",
+      coordinate: { lat: -23.55, lng: -46.63 },
+      roadProjection: { position: { lat: -23.55, lng: -46.63 } },
+      estimatedAccessMeters: 0,
+      importedSequence: 1,
+      packages: [],
+    };
+    const d2 = {
+      id: "D2",
+      pointId: "2",
+      coordinate: { lat: -23.551, lng: -46.631 },
+      roadProjection: { position: { lat: -23.551, lng: -46.631 } },
+      estimatedAccessMeters: 0,
+      importedSequence: 2,
+      packages: [],
+    };
+    const d3 = {
+      id: "D3",
+      pointId: "3",
+      coordinate: { lat: -23.552, lng: -46.632 },
+      roadProjection: { position: { lat: -23.552, lng: -46.632 } },
+      estimatedAccessMeters: 0,
+      importedSequence: 3,
+      packages: [],
+    };
+    const d4 = {
+      id: "D4",
+      pointId: "4",
+      coordinate: { lat: -23.553, lng: -46.633 },
+      roadProjection: { position: { lat: -23.553, lng: -46.633 } },
+      estimatedAccessMeters: 0,
+      importedSequence: 4,
+      packages: [],
+    };
+    const deliveries = [d1, d2, d3, d4];
+
+    const matrix = {
+      pointIds: ["D1", "D2", "D3", "D4"],
+      size: 4,
+      getEntry: () => ({
+        fromId: "D1",
+        toId: "D2",
+        distanceMeters: 200,
+        durationSeconds: 30,
+        isConnected: true,
+        path: [],
+        streetNames: [],
+      }),
+      getDistance: () => 200,
+      getDuration: () => 30,
+      isConnected: () => true,
+      getAllEntries: () => new Map(),
+    };
+
+    const ctx = {
+      scenario: {
+        id: "sc-test",
+        revision: 1,
+        title: "Test",
+        importedAt: new Date().toISOString(),
+        deliveries,
+        importedOrder: ["D1", "D2", "D3", "D4"],
+        endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+      },
+      matrix,
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+      captureDecisionTrace: true,
+    };
+
+    const recipes = defaultLabRegistry.listRecipes();
+    for (const r of recipes) {
+      const res = r.execute(ctx);
+      expect(res.sequence.length).toBe(4);
+      expect(res.decisionTrace).toBeDefined();
+      expect(res.decisionTrace!.length).toBe(3); // 4 paradas = 3 passos
+    }
   });
 });

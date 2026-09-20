@@ -178,8 +178,12 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
       {/* Tabela Comparativa de Opções Avaliadas */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold text-foreground">Opções Avaliadas pelo Algoritmo ({currentTrace.candidatesEvaluated.length}):</h4>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">● Em verde: métrica utilizada pelo algoritmo neste passo</span>
+          <h4 className="text-xs font-semibold text-foreground">
+            {currentTrace.candidatesEvaluated.length > 1 ? `Opções Avaliadas pelo Algoritmo (${currentTrace.candidatesEvaluated.length}):` : "Trecho Percorrido na Rota:"}
+          </h4>
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+            {currentTrace.candidatesEvaluated.length > 1 ? "● Em verde: métrica utilizada pelo algoritmo neste passo" : "● Trilha sequencial estruturada a partir dos trechos da rota"}
+          </span>
         </div>
 
         <div className="overflow-x-auto border border-border rounded-md">

@@ -5,7 +5,7 @@
  * permitindo inspeção visual direta de trechos sem acoplar ao mapa de produção.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Layers, X } from "lucide-react";
@@ -19,6 +19,11 @@ export interface LaboratoryMapProps {
   readonly attempts?: readonly LabRunAttempt[];
   readonly selectedAttemptId?: string | null;
   readonly activeStepTrace?: StepDecisionTrace | null;
+  /** Sequência ordenada de entregas da receita ativa */
+  readonly activeSequence?: readonly string[];
+  /** Modo de numeração dos pinos no mapa */
+  readonly pinNumberingMode?: "route" | "original";
+  readonly onTogglePinNumberingMode?: (mode: "route" | "original") => void;
   readonly showRoadDiscarded?: boolean;
   readonly showStraightDiscarded?: boolean;
   /** Compatibilidade legado */
@@ -48,6 +53,9 @@ export const LaboratoryMap = ({
   attempts = [],
   selectedAttemptId,
   activeStepTrace,
+  activeSequence,
+  pinNumberingMode,
+  onTogglePinNumberingMode,
   showRoadDiscarded = true,
   showStraightDiscarded = true,
   showDiscardedCandidates,
@@ -60,9 +68,41 @@ export const LaboratoryMap = ({
   const layersGroupRef = useRef<L.LayerGroup | null>(null);
   const allBoundsRef = useRef<L.LatLngBounds | null>(null);
   const [isLegendOpen, setIsLegendOpen] = useState(false);
+  const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
+
+  const effectivePinMode = pinNumberingMode ?? internalPinMode;
+
+  const handleTogglePinMode = (mode: "route" | "original") => {
+    if (onTogglePinNumberingMode) {
+      onTogglePinNumberingMode(mode);
+    } else {
+      setInternalPinMode(mode);
+    }
+  };
 
   const effectiveRoadDiscarded = showRoadDiscarded ?? showDiscardedCandidates ?? true;
   const effectiveStraightDiscarded = showStraightDiscarded ?? showDiscardedCandidates ?? true;
+
+  // Determina a sequência ativa da rota para ordenar os pinos dinamicamente
+  const effectiveSequence = useMemo(() => {
+    if (activeSequence && activeSequence.length > 0) return activeSequence;
+    if (selectedAttemptId) {
+      const att = attempts.find((a) => a.attemptId === selectedAttemptId);
+      if (att?.routeSequence && att.routeSequence.length > 0) return att.routeSequence;
+    }
+    const completed = attempts.find((a) => a.status === "completed");
+    return completed?.routeSequence ?? undefined;
+  }, [activeSequence, selectedAttemptId, attempts]);
+
+  const sequenceIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    if (effectiveSequence && effectiveSequence.length > 0) {
+      effectiveSequence.forEach((delId, idx) => {
+        map.set(delId, idx + 1);
+      });
+    }
+    return map;
+  }, [effectiveSequence]);
 
   // Inicialização do mapa Leaflet
   useEffect(() => {
@@ -138,31 +178,45 @@ export const LaboratoryMap = ({
 
     const bounds = L.latLngBounds([]);
 
-    // 1. Renderiza marcadores de entregas com numeração visível direta
+    // 1. Renderiza marcadores de entregas com numeração dinâmica pela rota ativa
     scenario.deliveries.forEach((delivery, index) => {
       const latlng: L.LatLngExpression = [delivery.coordinate.lat, delivery.coordinate.lng];
       bounds.extend(latlng);
 
-      const isStart = endpoints?.start.deliveryId === delivery.id || (index === 0 && !endpoints?.start.deliveryId);
-      const isEnd = endpoints?.end.deliveryId === delivery.id || (index === scenario.deliveries.length - 1 && !endpoints?.end.deliveryId);
+      const originalOrder = delivery.importedSequence ?? index + 1;
+      const routeOrder = sequenceIndexMap.get(delivery.id);
+
+      const isRouteMode = effectivePinMode === "route" && routeOrder !== undefined;
+      const seqNumber = isRouteMode ? routeOrder : originalOrder;
+
+      let isStart = false;
+      let isEnd = false;
+
+      if (isRouteMode && effectiveSequence) {
+        isStart = routeOrder === 1;
+        isEnd = routeOrder === effectiveSequence.length;
+      } else {
+        isStart = endpoints?.start.deliveryId === delivery.id || (index === 0 && !endpoints?.start.deliveryId);
+        isEnd = endpoints?.end.deliveryId === delivery.id || (index === scenario.deliveries.length - 1 && !endpoints?.end.deliveryId);
+      }
 
       let fillColor = "#2563eb"; // blue
       if (isStart) fillColor = "#10b981"; // green
       if (isEnd) fillColor = "#ef4444"; // red
 
-      const seqNumber = delivery.importedSequence ?? index + 1;
-
       // Pin circular numerado visível no mapa
       const pinIcon = L.divIcon({
         className: "routing-lab-stop-pin",
-        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: ${seqNumber >= 100 ? "9px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;">${seqNumber}</div>`,
+        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: ${seqNumber >= 100 ? "9px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber}">${seqNumber}</div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11],
       });
 
       const marker = L.marker(latlng, { icon: pinIcon });
 
-      const tooltipContent = `<strong>#${seqNumber}</strong>${delivery.notes ? ` - ${delivery.notes}` : ` (${delivery.pointId})`}<br/>Pacotes: ${delivery.packages.length}`;
+      const tooltipContent = `<strong>Parada #${seqNumber}</strong>${
+        isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
+      }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>Pacotes: ${delivery.packages.length}`;
       marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
 
       layers.addLayer(marker);
@@ -287,7 +341,7 @@ export const LaboratoryMap = ({
             lineJoin: "round",
           }).bindTooltip(
             `<strong>Passo ${activeStepTrace.stepIndex}: Trajeto na Malha Viária</strong><br/>` +
-              `De: #${fromDel.pointId ?? fromDel.id.replace("del_", "")} ➔ Para: #${chosenDel.pointId ?? chosenDel.id.replace("del_", "")}<br/>` +
+              `De: #${sequenceIndexMap.get(fromDel.id) ?? fromDel.pointId ?? fromDel.id.replace("del_", "")} ➔ Para: #${sequenceIndexMap.get(chosenDel.id) ?? chosenDel.pointId ?? chosenDel.id.replace("del_", "")}<br/>` +
               `Distância Ruas: ${formatDist(correspondingLeg?.vehicleDistanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}<br/>` +
               `<span style="font-size: 10px; color: #444;">${activeStepTrace.rationale}</span>`,
             { direction: "top", offset: [0, -10] }
@@ -329,7 +383,9 @@ export const LaboratoryMap = ({
             if (!candCoord) return;
 
             const toCoord: [number, number] = [candCoord.lat, candCoord.lng];
-            const label = c.pointId ?? c.deliveryId.replace("del_", "");
+            const originalCandOrder = scenario.deliveries.find((d) => d.id === c.deliveryId)?.importedSequence;
+            const routeCandOrder = sequenceIndexMap.get(c.deliveryId);
+            const label = effectivePinMode === "route" && routeCandOrder !== undefined ? `${routeCandOrder}` : (c.pointId ?? c.deliveryId.replace("del_", ""));
 
             // C.1. Trajeto na Malha Viária dos Descartados (Pontilhado Roxo)
             if (effectiveRoadDiscarded && c.roadPathCoordinates && c.roadPathCoordinates.length > 1) {
@@ -341,7 +397,7 @@ export const LaboratoryMap = ({
                 opacity: 0.85,
                 dashArray: "5, 5",
               }).bindTooltip(
-                `<strong>Opção Descartada na Malha Viária: #${label}</strong><br/>` +
+                `<strong>Opção Descartada na Malha Viária: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
                   `Distância Ruas: ${formatDist(c.distanceMeters)} (${c.deltaMeters !== undefined && c.deltaMeters > 0 ? `+${Math.round(c.deltaMeters)}m` : ""})<br/>` +
                   `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
                 { direction: "center", sticky: true }
@@ -358,7 +414,7 @@ export const LaboratoryMap = ({
                 opacity: 0.75,
                 dashArray: "6, 6",
               }).bindTooltip(
-                `<strong>Opção Descartada em Linha Reta: #${label}</strong><br/>` +
+                `<strong>Opção Descartada em Linha Reta: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
                   `Distância Aérea: ${formatDist(c.straightLineDistanceMeters ?? c.distanceMeters)}<br/>` +
                   `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
                 { direction: "center", sticky: true }
@@ -397,7 +453,7 @@ export const LaboratoryMap = ({
     }, 60);
 
     return () => clearTimeout(fitTimeout);
-  }, [scenario, endpoints, attempts, selectedAttemptId, onSelectLeg, activeStepTrace, effectiveRoadDiscarded, effectiveStraightDiscarded]);
+  }, [scenario, endpoints, attempts, selectedAttemptId, onSelectLeg, activeStepTrace, effectiveRoadDiscarded, effectiveStraightDiscarded, effectivePinMode, sequenceIndexMap, effectiveSequence]);
 
   return (
     <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "580px", minHeight: "580px" }}>
@@ -459,6 +515,36 @@ export const LaboratoryMap = ({
                 })}
               </div>
 
+              {/* Alternador de Numeração dos Pinos */}
+              <div className="border-t border-border pt-2 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-foreground block text-[10px]">Numeração dos Pinos:</span>
+                  <span className="text-[9px] text-muted-foreground font-mono">{effectivePinMode === "route" ? "Ordem da Rota" : "Original"}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1 bg-muted p-0.5 rounded border border-border">
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePinMode("route")}
+                    className={`px-1.5 py-1 text-[10px] font-medium rounded transition-colors cursor-pointer text-center ${
+                      effectivePinMode === "route" ? "bg-background text-foreground shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    title="Exibe o número da parada na sequência do algoritmo ativo (1, 2, 3...)"
+                  >
+                    Ordem da Rota
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePinMode("original")}
+                    className={`px-1.5 py-1 text-[10px] font-medium rounded transition-colors cursor-pointer text-center ${
+                      effectivePinMode === "original" ? "bg-background text-foreground shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    title="Exibe a numeração original de importação"
+                  >
+                    Original Bruta
+                  </button>
+                </div>
+              </div>
+
               {/* Legenda explicativa das camadas de decisão */}
               <div className="border-t border-border pt-2 space-y-1.5">
                 <span className="font-semibold text-foreground block text-[10px]">Trilha do Passo Selecionado:</span>
@@ -485,15 +571,15 @@ export const LaboratoryMap = ({
                 <span className="font-semibold text-foreground block text-[10px]">Círculos de Parada:</span>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">1</span>
-                  <span>Ponto inicial / 1ª parada</span>
+                  <span>{effectivePinMode === "route" ? "1ª parada da rota ativa" : "Ponto inicial original"}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="w-4 h-4 rounded-full bg-blue-600 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">N</span>
-                  <span>Paradas intermediárias</span>
+                  <span>{effectivePinMode === "route" ? "Paradas sequenciais da rota" : "Paradas intermediárias"}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="w-4 h-4 rounded-full bg-red-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">F</span>
-                  <span>Ponto final / Última parada</span>
+                  <span>{effectivePinMode === "route" ? "Última parada da rota ativa" : "Ponto final original"}</span>
                 </div>
               </div>
             </div>

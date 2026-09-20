@@ -83,4 +83,36 @@ describe("StepNavigator component", () => {
     fireEvent.click(checkboxes[0]);
     expect(handleToggleDiscarded).toHaveBeenCalledWith(false);
   });
+
+  it("renderiza trilha sintetizada de fallback de forma fluida e sem bloqueio", () => {
+    const singleTrace: StepDecisionTrace[] = [
+      {
+        stepIndex: 1,
+        fromDeliveryId: "del_A",
+        chosenDeliveryId: "del_B",
+        rationale: "Trecho #1: De Parada #A ➔ Para Parada #B (500 m).",
+        cumulativeDistanceMeters: 500,
+        cumulativeDurationSeconds: 120,
+        candidatesEvaluated: [
+          {
+            deliveryId: "del_B",
+            pointId: "B",
+            distanceMeters: 500,
+            cost: 500,
+            chosen: true,
+            rank: 1,
+            deltaMeters: 0,
+            reason: "Sequência percorrida na rodada da receita",
+          },
+        ],
+      },
+    ];
+
+    render(<StepNavigator traces={singleTrace} currentStepIndex={1} onStepChange={() => {}} />);
+
+    expect(screen.getByText("Passo 1 de 1")).toBeDefined();
+    expect(screen.getByText("Trecho Percorrido na Rota:")).toBeDefined();
+    expect(screen.getByText(/Trilha sequencial estruturada a partir dos trechos da rota/i)).toBeDefined();
+    expect(screen.getByText("500 m")).toBeDefined();
+  });
 });
