@@ -107,11 +107,12 @@
       "TASK-SPIKE-002",
       "TASK-RF-049",
       "TASK-RF-050",
-      "TASK-RF-051"
+      "TASK-RF-051",
+      "TASK-RF-052"
     ],
     "adr": [],
     "criado_em": "01/09/26 15:27",
-    "implementado_em": "19/09/26 18:56",
+    "implementado_em": "19/09/26 21:10",
     "pendente_de_validacao": false
   },
   {

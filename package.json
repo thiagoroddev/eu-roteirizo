@@ -39,7 +39,9 @@
     "preview": "vite preview",
     "deploy:test": "npm run build && npx wrangler pages deploy dist --project-name=teste-prototipo",
     "analise-risco": "ts-node --esm __utilidades-back-office__/consultaRiscoCorreios.ts",
-    "extrair-complementos": "ts-node --esm __utilidades-back-office__/extrairComplementos.ts"
+    "extrair-complementos": "ts-node --esm __utilidades-back-office__/extrairComplementos.ts",
+    "test:lab": "vitest run __utilidades-back-office__/routing-lab/",
+    "lab:run": "npx tsx __utilidades-back-office__/routing-lab/node/run.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",
