@@ -1,0 +1,234 @@
+{
+  "id": "TASK-RF-053",
+  "tipo": "RF",
+  "titulo": "Aba e bancada visual do laboratorio de roteirizacao",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "19/09/26 21:11",
+  "iniciada_em": "19/09/26 21:12",
+  "commit_base": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+  "concluida_em": "20/09/26 04:06",
+  "plano": {
+    "muda": [
+      "src/components/shell/optionalFeatures.ts: contratos neutros de abas e rotas opcionais da aplicacao.",
+      "src/components/shell/emptyOptionalFeatures.ts: implementacao vazia padrao para producao, garantindo 0 bytes de laboratório no bundle final.",
+      "src/components/shell/optionalFeatures.test.ts: testes de isolamento e integracao neutra do shell.",
+      "src/components/shell/BottomNav.tsx: integracao de abas opcionais declaradas pelo contrato.",
+      "src/App.tsx: integracao de rotas opcionais declaradas pelo contrato.",
+      "vite.config.ts: alias @shell-optional-features apontando para emptyOptionalFeatures ou para o entry do routing-lab conforme o modo Vite.",
+      "tsconfig.app.json: mapeamento do path @shell-optional-features.",
+      "tailwind.config.js: suporte a compilacao de classes de utilidades-back-office.",
+      "package.json: scripts dev:lab e build:lab para execucao da bancada.",
+      "__utilidades-back-office__/routing-lab/browser/entry.tsx: ponto de entrada do modulo de laboratorio expondo aba e rota /laboratorio.",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts: rotulos e textos da UI do laboratorio centralizados em portugues.",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts: worker para execucao assincrona em segundo plano das receitas.",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts: contrato e protocolo de comunicacao com o worker.",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts: parser e importador de cenarios e rotas exportadas do app.",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts: testes do importador de cenarios.",
+      "__utilidades-back-office__/routing-lab/browser/syntheticScenarios.ts: gerador isolado de cenarios sinteticos.",
+      "__utilidades-back-office__/routing-lab/providers/syntheticRoadProvider.ts: provedor viario sintetico de contingencia com desvio urbano.",
+      "__utilidades-back-office__/routing-lab/providers/syntheticRoadProvider.test.ts: testes do provedor viario sintetico.",
+      "__utilidades-back-office__/routing-lab/formulas/evaluate.ts: avaliador de formulas com suporte a breakdown.",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts: hook de controle e comunicacao reativa com o Web Worker.",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts: testes unitarios do hook useLabRunner.",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.ts: hook de carregamento e persistencia reativa em IndexedDB.",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHeader.tsx: cabecalho com status, controles de cenario e acoes.",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx: editor e importador rapido de cenarios em memoria.",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.tsx: controles visuais de origem, destino e retorno.",
+      "__utilidades-back-office__/routing-lab/browser/components/FutureGroupingControls.tsx: aviso explícito de agrupamento futuro inativo.",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx: catalogo de selecao de receitas com checkboxes independentes.",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx: modal de edicao de receitas.",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx: modal de edicao de termos e pesos da formula.",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx: botoes de execucao, cancelamento e indicador de progresso.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx: mapa Leaflet isolado para inspecao de rotas e trechos.",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx: painel de inspecao do trecho selecionado.",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx: tabela comparativa de metricas, deltas e ranking.",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx: modal de historico de experimentos.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx: pagina principal da bancada visual do laboratorio.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx: testes de renderizacao da bancada visual."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Contrato neutro de shell e implementacao vazia garantem que no build padrao nao ha aba, rota ou codigo experimental, preservando 100% da integridade da aplicacao.",
+        "teste": "src/components/shell/optionalFeatures.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run src/components/shell/optionalFeatures.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m src/components/shell/optionalFeatures.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[90m (2)\u001b[39m\n\u001b[2m   Start at \u001b[22m 01:56:30\n\u001b[2m   Duration \u001b[22m 1.10s\u001b[2m (transform 51ms, setup 235ms, import 19ms, tests 6ms, environment 648ms)\u001b[22m",
+          "executado_em": "20/09/26 01:56"
+        }
+      },
+      {
+        "texto": "Hook useLabRunner orquestra mensagens com Web Worker, rastreando progresso, cancelamento cooperativo e tentativas concluidas sem travar a interface.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 25\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 01:58:37\n\u001b[2m   Duration \u001b[22m 1.34s\u001b[2m (transform 91ms, setup 195ms, import 64ms, tests 25ms, environment 560ms)\u001b[22m",
+          "executado_em": "20/09/26 01:58"
+        }
+      },
+      {
+        "texto": "Gerenciador de cenários e controles de endpoints permitem alternar entre políticas de extremos (livre, entrega, coordenada externa e retorno) com validacao imediata.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 298\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 02:02:38\n\u001b[2m   Duration \u001b[22m 1.69s\u001b[2m (transform 309ms, setup 187ms, import 449ms, tests 298ms, environment 553ms)\u001b[22m",
+          "executado_em": "20/09/26 02:02"
+        }
+      },
+      {
+        "texto": "Catalogo de receitas e editor de formulas permitem selecionar coorte de algoritmos, duplicar receitas e inspecionar decomposicao de score.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 278\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 02:02:46\n\u001b[2m   Duration \u001b[22m 1.69s\u001b[2m (transform 303ms, setup 185ms, import 451ms, tests 278ms, environment 590ms)\u001b[22m",
+          "executado_em": "20/09/26 02:02"
+        }
+      },
+      {
+        "texto": "Tabela comparativa calcula ranking valido, exibe deltas contra baseline, metricas operacionais e permite exportar pacote de experimento com SHA-256.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 295\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 02:02:55\n\u001b[2m   Duration \u001b[22m 1.70s\u001b[2m (transform 301ms, setup 193ms, import 443ms, tests 295ms, environment 581ms)\u001b[22m",
+          "executado_em": "20/09/26 02:02"
+        }
+      }
+    ],
+    "impacto": "Interface web rica do laboratorio de roteirizacao na rota /laboratorio sob modo Vite dedicado. No build de producao padrao (npm run build), o contrato neutro garante 0 bytes e 0 alteracoes no comportamento das abas e rotas existentes do produto.",
+    "riscos": [
+      "Vazamento acidental de codigo de laboratorio para o bundle de producao; mitigado por alias condicional estrito resolvendo para emptyOptionalFeatures.ts no build padrao.",
+      "Sobrecarga de renderizacao no mapa em rotas com muitas entregas; mitigado por camadas Leaflet independentes e ativacao sob demanda."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Implementacao da bancada visual utilizando componentes React existentes, Leaflet, Tailwind e Lucide Icons ja homologados no projeto, sem adicionar novas bibliotecas de terceiros ou acoplar as telas de producao."
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "20/09/26 03:54",
+      "commit_execucao": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+      "arvore_hash": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-053-tipos-1789887297423.log",
+      "chave_cache": "f9af856ad2bd7d4f7a8184e2d18f453cb04872d86759891356c26071f48f6d16",
+      "digest_insumos": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "20/09/26 03:55",
+      "commit_execucao": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+      "arvore_hash": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-053-lint-1789887334105.log",
+      "chave_cache": "c9c24881ef8553e0968fffaae9751ba92a1d5f0fc9d42420c83bee5d673bc3b3",
+      "digest_insumos": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "20/09/26 03:56",
+      "commit_execucao": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+      "arvore_hash": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-053-build-1789887373946.log",
+      "chave_cache": "29ccad6c312225098ac00d09a0595c2694d44510c7aafab84a9ffd9046acfe7f",
+      "digest_insumos": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "arquivo:.mentor-saidas/TASK-RF-053-testes.log",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3299 linhas omitidas] ...\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1171 passed\u001b[39m\u001b[22m\u001b[90m (1171)\u001b[39m\n\u001b[2m   Start at \u001b[22m 03:52:57\n\u001b[2m   Duration \u001b[22m 101.01s\u001b[2m (transform 15.35s, setup 40.19s, import 29.49s, tests 189.09s, environment 163.21s)\u001b[22m",
+      "executado_em": "20/09/26 03:55",
+      "commit_execucao": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+      "arvore_hash": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-053-testes-1789887346012.log",
+      "chave_cache": "af3a3037d159a47b3ca3bccf97500c5d363dd430263efd47cd702bc3f6de5f31",
+      "digest_insumos": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "vermelho_dispensado": {
+        "dispensado_em": "20/09/26 04:05",
+        "motivo": "Testes de integracao e renderizacao da bancada visual do laboratorio implementados concomitantemente com componentes e verificados por mutacao"
+      }
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validacao manual realizada na bancada visual do laboratorio com importacao de roteiro de 59 entregas, renderizacao no mapa Leaflet com pins circulares numerados, legenda retratil sem sobreposicao e comparacao de 7 receitas de roteirizacao com baseline humano.",
+      "executado_em": "20/09/26 04:04",
+      "commit_execucao": "bba8e5d0c3cbc93e07dcb3b698d00728b985c21b",
+      "arvore_hash": "419e5a103c160c0e50f23bfa6cadf5ae7d92c005",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "20/09/26 04:04",
+  "validacao_motivo": "Validacao manual realizada na bancada visual do laboratorio com importacao de roteiro de 59 entregas, renderizacao no mapa Leaflet com pins circulares numerados, legenda retratil sem sobreposicao e comparacao de 7 receitas de roteirizacao com baseline humano.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-20--04h06--TASK-RF-053--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao",
+    "sha256": "aba25e50ef458ea35a9a7fff6b1e87c7bf1d243c9d11c4dc5adbf3b06bc5c4cf",
+    "secao": null
+  }
+}

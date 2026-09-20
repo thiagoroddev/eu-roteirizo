@@ -7,6 +7,7 @@
 
 import type { CanonicalRouteMetrics } from "../core/types";
 import type { FormulaDefinition, FormulaUnit, MetricField } from "./definition";
+import type { LabRunManifest } from "../core/manifest";
 
 export interface TermContribution {
   readonly metric: MetricField;
@@ -60,3 +61,23 @@ export const evaluateFormula = (metrics: CanonicalRouteMetrics, formula: Formula
     constantContribution,
   };
 };
+
+export function reevaluateManifestWithFormula(manifest: LabRunManifest, newFormula: FormulaDefinition): LabRunManifest {
+  const updatedAttempts = manifest.attempts.map((attempt) => {
+    if (!attempt.metrics || attempt.status !== "completed") {
+      return attempt;
+    }
+    const evalRes = evaluateFormula(attempt.metrics, newFormula);
+    return {
+      ...attempt,
+      score: evalRes.score,
+      scoreBreakdown: evalRes,
+    };
+  });
+
+  return {
+    ...manifest,
+    formula: newFormula,
+    attempts: updatedAttempts,
+  };
+}

@@ -9,6 +9,7 @@ import { executeLabRun } from "../core/runner";
 import { LabRegistry } from "../core/registry";
 import { evaluateFormula } from "../formulas/evaluate";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
+import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 
 const registry = new LabRegistry();
@@ -29,10 +30,11 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, formula, endpoints, budget, seed } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, formula, endpoints, budget, seed, roadGraph } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
+      console.info(`[routing-lab/worker] Iniciando rodada "${runId}" com ${recipeIds.length} receita(s) e ${scenario.deliveries.length} entrega(s)...`);
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
@@ -42,8 +44,14 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           throw new Error("Nenhuma receita válida encontrada para execução.");
         }
 
-        // Provedor viário local em modo fallback ou vazio se não fornecido
-        const roadProvider = new LocalRoadProvider(null);
+        // Provedor viário: usa malha viária real se fornecida, ou provedor sintético/geodésico
+        const roadProvider = roadGraph && roadGraph.coords && roadGraph.coords.size > 0 ? new LocalRoadProvider(roadGraph) : new SyntheticRoadProvider();
+
+        if (roadGraph && roadGraph.coords && roadGraph.coords.size > 0) {
+          console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);
+        } else {
+          console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico (haversine corrigido 1.25x).");
+        }
 
         const manifest = await executeLabRun({
           runId,
@@ -62,16 +70,22 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             postToMain({ type: "PROGRESS", progress });
           },
           onAttemptComplete: (attempt) => {
+            console.info(
+              `[routing-lab/worker] Receita "${attempt.recipeName}" (${attempt.recipeId}) concluída: status=${attempt.status}, score=${attempt.score ?? "n/a"}, operações=${attempt.operationsUsed}, tempo=${attempt.durationMs}ms`
+            );
             postToMain({ type: "ATTEMPT_COMPLETED", attempt });
           },
         });
 
         if (manifest.status === "cancelled") {
+          console.warn(`[routing-lab/worker] Rodada "${runId}" foi cancelada.`);
           postToMain({ type: "RUN_CANCELLED", runId, manifest });
         } else {
+          console.info(`[routing-lab/worker] Rodada "${runId}" finalizada com sucesso. ${manifest.attempts.length} tentativas geradas.`);
           postToMain({ type: "RUN_COMPLETED", manifest });
         }
       } catch (err) {
+        console.error(`[routing-lab/worker] Erro na rodada "${runId}":`, err);
         postToMain({
           type: "ERROR",
           runId,

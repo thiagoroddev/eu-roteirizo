@@ -7,6 +7,7 @@
 
 import type { Scenario, ScenarioEndpoints } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { BudgetOptions } from "../core/budget";
 import type { LabAttemptProgress } from "../core/runner";
 import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
@@ -29,6 +30,7 @@ export interface StartRunPayload {
   readonly endpoints?: ScenarioEndpoints;
   readonly budget?: BudgetOptions;
   readonly seed?: number;
+  readonly roadGraph?: RoadGraph | null;
 }
 
 export interface CancelRunPayload {

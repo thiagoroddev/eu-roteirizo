@@ -1,0 +1,257 @@
+import { describe, it, expect, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { useLabRunner } from "./useLabRunner";
+import { createIndividualScenario } from "../../core/scenario";
+import { PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME } from "../../formulas/presets";
+import type { LabRunManifest } from "../../core/manifest";
+
+describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
+  const scenario = createIndividualScenario({
+    id: "scen_mock",
+    title: "Cenário de Teste",
+    deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } }],
+  });
+
+  it("inicia em estado idle", () => {
+    const { result } = renderHook(() => useLabRunner());
+    expect(result.current.status).toBe("idle");
+    expect(result.current.manifest).toBeNull();
+    expect(result.current.progress).toBeNull();
+    expect(result.current.completedAttempts).toEqual([]);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("gerencia o ciclo de vida de startRun e respostas do worker", () => {
+    let workerPostMessage: (data: unknown) => void = () => {};
+    let terminateCalled = false;
+
+    const mockWorker = {
+      onmessage: null as ((ev: MessageEvent) => void) | null,
+      onerror: null as ((ev: ErrorEvent) => void) | null,
+      postMessage: (data: unknown) => {
+        workerPostMessage(data);
+      },
+      terminate: () => {
+        terminateCalled = true;
+      },
+    };
+
+    const workerFactory = () => mockWorker as unknown as Worker;
+
+    const { result } = renderHook(() => useLabRunner({ workerFactory }));
+
+    workerPostMessage = (data: unknown) => {
+      const req = data as { type: string; payload: { runId: string } };
+      if (req.type === "START_RUN") {
+        mockWorker.onmessage?.({
+          data: { type: "RUN_STARTED", runId: req.payload.runId },
+        } as MessageEvent);
+
+        mockWorker.onmessage?.({
+          data: {
+            type: "PROGRESS",
+            progress: {
+              runId: req.payload.runId,
+              recipeId: "mock-recipe",
+              currentRecipeIndex: 0,
+              totalRecipes: 1,
+              operationsUsed: 10,
+              percentComplete: 50,
+            },
+          },
+        } as MessageEvent);
+
+        const mockManifest: LabRunManifest = {
+          runId: req.payload.runId,
+          createdAt: new Date().toISOString(),
+          status: "completed",
+          totalDurationMs: 15,
+          commonPreparationMs: 5,
+          scenarioFingerprint: "scen_hash",
+          roadGraphFingerprint: "graph_hash",
+          scenarioName: scenario.title,
+          deliveryCount: 1,
+          packageCount: 1,
+          endpoints: scenario.endpoints,
+          formula: PRESET_VEHICLE_DISTANCE,
+          attempts: [
+            {
+              attemptId: "att_1",
+              recipeId: "mock-recipe",
+              recipeName: "Mock Recipe",
+              recipeVersion: "1",
+              status: "completed",
+              score: 100,
+              metrics: {
+                vehicleDistanceMeters: 1000,
+                vehicleTravelSeconds: 120,
+                walkingSeconds: 0,
+                serviceSeconds: 0,
+                stopOverheadSeconds: 30,
+                waitSeconds: 0,
+                walkStreetMeters: 0,
+                estimatedAccessMeters: 0,
+                stopCount: 1,
+                deliveryCount: 1,
+                packageCount: 1,
+                totalModeledTimeSeconds: 150,
+              },
+              operationsUsed: 10,
+              stepsUsed: 1,
+              durationMs: 10,
+            },
+          ],
+        };
+
+        mockWorker.onmessage?.({
+          data: {
+            type: "RUN_COMPLETED",
+            manifest: mockManifest,
+          },
+        } as MessageEvent);
+      }
+    };
+
+    act(() => {
+      result.current.startRun({
+        runId: "run_test_001",
+        scenario,
+        roadGraphFingerprint: "graph_123",
+        recipeIds: ["mock-recipe"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+    });
+
+    expect(result.current.status).toBe("completed");
+    expect(result.current.manifest).not.toBeNull();
+    expect(result.current.manifest?.runId).toBe("run_test_001");
+    expect(terminateCalled).toBe(true);
+  });
+
+  it("envia mensagem de CANCEL_RUN ao worker e atualiza status para cancelled", () => {
+    let lastPostedMessage: unknown = null;
+
+    const mockWorker = {
+      onmessage: null as ((ev: MessageEvent) => void) | null,
+      onerror: null as ((ev: ErrorEvent) => void) | null,
+      postMessage: (data: unknown) => {
+        lastPostedMessage = data;
+      },
+      terminate: vi.fn(),
+    };
+
+    const { result } = renderHook(() => useLabRunner({ workerFactory: () => mockWorker as unknown as Worker }));
+
+    act(() => {
+      result.current.startRun({
+        runId: "run_cancel_001",
+        scenario,
+        roadGraphFingerprint: "graph_123",
+        recipeIds: ["mock-recipe"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+    });
+
+    expect(result.current.status).toBe("running");
+
+    act(() => {
+      result.current.cancelRun("Parada solicitada");
+    });
+
+    expect(lastPostedMessage).toEqual({
+      type: "CANCEL_RUN",
+      payload: {
+        runId: "run_cancel_001",
+        reason: "Parada solicitada",
+      },
+    });
+
+    const cancelledManifest: LabRunManifest = {
+      runId: "run_cancel_001",
+      createdAt: new Date().toISOString(),
+      status: "cancelled",
+      totalDurationMs: 20,
+      commonPreparationMs: 5,
+      scenarioFingerprint: "scen_hash",
+      roadGraphFingerprint: "graph_hash",
+      scenarioName: scenario.title,
+      deliveryCount: 1,
+      packageCount: 1,
+      endpoints: scenario.endpoints,
+      formula: PRESET_VEHICLE_DISTANCE,
+      attempts: [],
+    };
+
+    act(() => {
+      mockWorker.onmessage?.({
+        data: {
+          type: "RUN_CANCELLED",
+          runId: "run_cancel_001",
+          manifest: cancelledManifest,
+        },
+      } as MessageEvent);
+    });
+
+    expect(result.current.status).toBe("cancelled");
+    expect(result.current.manifest?.status).toBe("cancelled");
+  });
+
+  it("reavalia manifest existente com nova fórmula", () => {
+    const { result } = renderHook(() => useLabRunner());
+
+    const initialManifest: LabRunManifest = {
+      runId: "run_eval_001",
+      createdAt: new Date().toISOString(),
+      status: "completed",
+      totalDurationMs: 10,
+      commonPreparationMs: 2,
+      scenarioFingerprint: "scen_hash",
+      roadGraphFingerprint: "graph_hash",
+      scenarioName: scenario.title,
+      deliveryCount: 1,
+      packageCount: 1,
+      endpoints: scenario.endpoints,
+      formula: PRESET_VEHICLE_DISTANCE,
+      attempts: [
+        {
+          attemptId: "att_1",
+          recipeId: "r1",
+          recipeName: "R1",
+          recipeVersion: "1",
+          status: "completed",
+          score: 5000,
+          metrics: {
+            vehicleDistanceMeters: 5000,
+            vehicleTravelSeconds: 600,
+            walkingSeconds: 0,
+            serviceSeconds: 0,
+            stopOverheadSeconds: 0,
+            waitSeconds: 0,
+            walkStreetMeters: 0,
+            estimatedAccessMeters: 0,
+            stopCount: 1,
+            deliveryCount: 1,
+            packageCount: 1,
+            totalModeledTimeSeconds: 600,
+          },
+          operationsUsed: 5,
+          stepsUsed: 1,
+          durationMs: 2,
+        },
+      ],
+    };
+
+    act(() => {
+      result.current.setManifest(initialManifest);
+    });
+
+    expect(result.current.manifest?.formula.id).toBe(PRESET_VEHICLE_DISTANCE.id);
+
+    act(() => {
+      result.current.reevaluateRun(PRESET_MODELED_TIME);
+    });
+
+    expect(result.current.manifest?.formula.id).toBe(PRESET_MODELED_TIME.id);
+    expect(result.current.manifest?.attempts[0].score).toBe(600);
+  });
+});

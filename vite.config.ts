@@ -87,4 +87,20 @@ const config = {
   },
 };
 
-export default defineConfig(config);
+export default defineConfig(({ mode }) => {
+  const isLabMode = mode === "laboratory" || process.env.VITE_LABORATORY === "true";
+  const optionalFeaturesPath = isLabMode
+    ? path.resolve(__dirname, "__utilidades-back-office__/routing-lab/browser/entry.tsx")
+    : path.resolve(__dirname, "src/components/shell/emptyOptionalFeatures.ts");
+
+  return {
+    ...config,
+    resolve: {
+      ...config.resolve,
+      alias: {
+        ...config.resolve.alias,
+        "@shell-optional-features": optionalFeaturesPath,
+      },
+    },
+  };
+});

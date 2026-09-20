@@ -43,7 +43,8 @@
       "@/*": ["./src/*"], // Main alias
       "@assets/*": ["./src/assets/*"], // Assets (images, styles, etc.)
       "@components/*": ["./src/components/*"], // React components
-      "@utils/*": ["./src/utils/*"] //
+      "@utils/*": ["./src/utils/*"], //
+      "@shell-optional-features": ["./src/components/shell/emptyOptionalFeatures.ts"]
     },
 
     // -----------------------------------------------------
