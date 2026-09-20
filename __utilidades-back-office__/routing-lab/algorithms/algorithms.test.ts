@@ -140,4 +140,19 @@ describe("algorithms - Algoritmos Construtores, Refinadores e Adaptador SpikeLab
     expect(run1.operationsCount).toBe(run2.operationsCount);
     expect(run1.budgetExhausted).toBe(false);
   });
+
+  it("algoritmos geram trilha de decisões (decisionTrace) detalhada com candidatos e justificativa", () => {
+    const resNN = runNearestNeighbor(defaultContext);
+    expect(resNN.decisionTrace).toBeDefined();
+    expect(resNN.decisionTrace!.length).toBe(4); // 5 entregas = 4 passos
+    expect(resNN.decisionTrace![0].stepIndex).toBe(1);
+    expect(resNN.decisionTrace![0].candidatesEvaluated.length).toBeGreaterThan(0);
+    expect(resNN.decisionTrace![0].candidatesEvaluated[0].chosen).toBe(true);
+    expect(resNN.decisionTrace![0].rationale).toContain("menor distância viária");
+
+    const resImported = runImportedOrder(defaultContext);
+    expect(resImported.decisionTrace).toBeDefined();
+    expect(resImported.decisionTrace!.length).toBe(4);
+    expect(resImported.decisionTrace![0].rationale).toContain("romaneio humano");
+  });
 });

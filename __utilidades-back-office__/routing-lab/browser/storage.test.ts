@@ -12,6 +12,9 @@ import {
   isStorageQuotaExceeded,
   resetQuotaStatus,
   LAB_DATABASE_NAME,
+  saveActiveLabSession,
+  loadActiveLabSession,
+  clearActiveLabSession,
 } from "./storage";
 import { createIndividualScenario } from "../core/scenario";
 import { createLabRunManifest } from "../core/manifest";
@@ -94,5 +97,29 @@ describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
     const prodRoutes = await prodDbRoteiros.getAll("routes");
     expect(prodRoutes).toHaveLength(0);
     prodDbRoteiros.close();
+  });
+
+  it("persiste e recupera a sessão ativa do laboratório (sobrevive à troca de telas)", () => {
+    clearActiveLabSession();
+    expect(loadActiveLabSession()).toBeNull();
+
+    const sessionData = {
+      scenario,
+      endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      selectedRecipeIds: ["nearest-neighbor-road-v1"],
+      manifest,
+      selectedAttemptId: "att-1",
+      currentStepIndex: 2,
+    };
+
+    saveActiveLabSession(sessionData);
+    const loaded = loadActiveLabSession();
+    expect(loaded).toBeDefined();
+    expect(loaded?.scenario.title).toBe("Cenário Persistência");
+    expect(loaded?.currentStepIndex).toBe(2);
+
+    clearActiveLabSession();
+    expect(loadActiveLabSession()).toBeNull();
   });
 });

@@ -11,12 +11,18 @@ import "leaflet/dist/leaflet.css";
 import { Layers, X } from "lucide-react";
 import type { Scenario, ScenarioEndpoints, RouteLeg } from "../../core/types";
 import type { LabRunAttempt } from "../../core/manifest";
+import type { StepDecisionTrace } from "../../core/trace";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
   readonly endpoints?: ScenarioEndpoints;
   readonly attempts?: readonly LabRunAttempt[];
   readonly selectedAttemptId?: string | null;
+  readonly activeStepTrace?: StepDecisionTrace | null;
+  readonly showRoadDiscarded?: boolean;
+  readonly showStraightDiscarded?: boolean;
+  /** Compatibilidade legado */
+  readonly showDiscardedCandidates?: boolean;
   readonly onSelectLeg?: (leg: RouteLeg, index: number) => void;
   readonly onSelectAttempt?: (attemptId: string) => void;
   readonly className?: string;
@@ -31,11 +37,20 @@ const ROUTE_COLORS = [
   "#db2777", // pink-600
 ];
 
+const formatDist = (meters?: number): string => {
+  if (meters === undefined || isNaN(meters)) return "—";
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+};
+
 export const LaboratoryMap = ({
   scenario,
   endpoints,
   attempts = [],
   selectedAttemptId,
+  activeStepTrace,
+  showRoadDiscarded = true,
+  showStraightDiscarded = true,
+  showDiscardedCandidates,
   onSelectLeg,
   onSelectAttempt,
   className = "w-full rounded-lg border border-border overflow-hidden",
@@ -43,7 +58,11 @@ export const LaboratoryMap = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layersGroupRef = useRef<L.LayerGroup | null>(null);
+  const allBoundsRef = useRef<L.LatLngBounds | null>(null);
   const [isLegendOpen, setIsLegendOpen] = useState(false);
+
+  const effectiveRoadDiscarded = showRoadDiscarded ?? showDiscardedCandidates ?? true;
+  const effectiveStraightDiscarded = showStraightDiscarded ?? showDiscardedCandidates ?? true;
 
   // Inicialização do mapa Leaflet
   useEffect(() => {
@@ -56,9 +75,17 @@ export const LaboratoryMap = ({
         zoomControl: true,
         attributionControl: false,
         preferCanvas: true,
+        doubleClickZoom: false, // Desativa zoom duplo padrão para suportar re-enquadramento no duplo clique
       });
 
-      // OpenStreetMap mirror sem marca d'água e com CORS liberado
+      // Duplo clique em qualquer lugar do mapa re-enquadra todas as paradas do cenário
+      map.on("dblclick", () => {
+        if (allBoundsRef.current && allBoundsRef.current.isValid()) {
+          map.fitBounds(allBoundsRef.current, { padding: [35, 35], maxZoom: 16 });
+        }
+      });
+
+      // OpenStreetMap mirror com alta disponibilidade e CORS liberado
       const tileLayer = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
         maxZoom: 19,
         updateWhenIdle: true,
@@ -70,7 +97,7 @@ export const LaboratoryMap = ({
       layersGroupRef.current = layerGroup;
       mapRef.current = map;
 
-      // Invalidação periódica e observação de redimensionamento do container
+      // Observação de redimensionamento do container
       const resizeObserver = new ResizeObserver(() => {
         try {
           map.invalidateSize();
@@ -169,8 +196,6 @@ export const LaboratoryMap = ({
     }
 
     // 3. Trajetos das tentativas
-    // Se selectedAttemptId estiver preenchido, desenhamos todas (com destaque para a selecionada),
-    // ou se for null, desenhamos todas com espessura padrão para comparação simultânea
     const completedAttempts = attempts.filter((a) => a.status === "completed");
 
     completedAttempts.forEach((attempt) => {
@@ -179,7 +204,6 @@ export const LaboratoryMap = ({
       const isSelected = selectedAttemptId === attempt.attemptId;
       const hasSpecificSelection = !!selectedAttemptId;
 
-      // Se uma tentativa específica foi escolhida, ocultamos ou atenuamos as demais
       const isVisible = !hasSpecificSelection || isSelected;
       if (!isVisible) return;
 
@@ -191,8 +215,7 @@ export const LaboratoryMap = ({
         if (leg.vehiclePathCoordinates && leg.vehiclePathCoordinates.length > 1) {
           pathPoints = leg.vehiclePathCoordinates.map((c) => [c.lat, c.lng]);
         } else {
-          // Fallback visual: se as coordenadas viárias estiverem vazias ou tiverem <= 1 ponto,
-          // conecta diretamente as coordenadas reais das entregas para visibilidade garantida
+          // Fallback visual
           const fromDel = scenario.deliveries.find((d) => d.id === leg.fromDeliveryId);
           const toDel = scenario.deliveries.find((d) => d.id === leg.toDeliveryId);
           if (fromDel && toDel) {
@@ -223,7 +246,145 @@ export const LaboratoryMap = ({
       });
     });
 
-    // Ajusta o enquadramento do mapa com invalidateSize para garantir renderização
+    allBoundsRef.current = bounds;
+
+    // 4. Renderização do passo ativo e opções descartadas para explicabilidade algorítmica
+    if (activeStepTrace) {
+      const fromDel = activeStepTrace.fromDeliveryId ? scenario.deliveries.find((d) => d.id === activeStepTrace.fromDeliveryId) : scenario.deliveries[0];
+      const chosenDel = scenario.deliveries.find((d) => d.id === activeStepTrace.chosenDeliveryId);
+
+      if (fromDel && chosenDel) {
+        const fromCoord: [number, number] = [fromDel.coordinate.lat, fromDel.coordinate.lng];
+        const chosenCoord: [number, number] = [chosenDel.coordinate.lat, chosenDel.coordinate.lng];
+
+        // Bounds dedicados exclusivamente para o enquadramento do passo atual
+        const stepBounds = L.latLngBounds([fromCoord, chosenCoord]);
+
+        // Localiza a perna correspondente na tentativa ativa para extrair o trajeto viário real
+        const activeAttempt = attempts.find((a) => a.attemptId === selectedAttemptId) || attempts.find((a) => a.status === "completed");
+        const correspondingLeg =
+          activeAttempt?.legs?.[activeStepTrace.stepIndex - 1] ??
+          activeAttempt?.legs?.find((l) => l.fromDeliveryId === activeStepTrace.fromDeliveryId && l.toDeliveryId === activeStepTrace.chosenDeliveryId);
+
+        // A. Trajeto do Vencedor na Malha Viária (Ruas reais)
+        let winnerRoadCoords: [number, number][] = [];
+        if (correspondingLeg?.vehiclePathCoordinates && correspondingLeg.vehiclePathCoordinates.length > 1) {
+          winnerRoadCoords = correspondingLeg.vehiclePathCoordinates.map((c) => [c.lat, c.lng]);
+        } else {
+          const chosenCand = activeStepTrace.candidatesEvaluated.find((c) => c.chosen);
+          if (chosenCand?.roadPathCoordinates && chosenCand.roadPathCoordinates.length > 1) {
+            winnerRoadCoords = chosenCand.roadPathCoordinates.map((c) => [c.lat, c.lng]);
+          }
+        }
+
+        if (winnerRoadCoords.length >= 2) {
+          winnerRoadCoords.forEach((p) => stepBounds.extend(p));
+          const roadLine = L.polyline(winnerRoadCoords, {
+            color: "#ef4444", // Vermelho vibrante para rota na malha viária
+            weight: 6,
+            opacity: 0.95,
+            lineCap: "round",
+            lineJoin: "round",
+          }).bindTooltip(
+            `<strong>Passo ${activeStepTrace.stepIndex}: Trajeto na Malha Viária</strong><br/>` +
+              `De: #${fromDel.pointId ?? fromDel.id.replace("del_", "")} ➔ Para: #${chosenDel.pointId ?? chosenDel.id.replace("del_", "")}<br/>` +
+              `Distância Ruas: ${formatDist(correspondingLeg?.vehicleDistanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}<br/>` +
+              `<span style="font-size: 10px; color: #444;">${activeStepTrace.rationale}</span>`,
+            { direction: "top", offset: [0, -10] }
+          );
+          layers.addLayer(roadLine);
+        } else {
+          // Fallback em linha reta se não houver coordenadas viárias intermediárias
+          const fallbackLine = L.polyline([fromCoord, chosenCoord], {
+            color: "#ef4444",
+            weight: 6,
+            opacity: 0.95,
+          }).bindTooltip(`Passo ${activeStepTrace.stepIndex}: ${activeStepTrace.rationale}`, {
+            direction: "top",
+            offset: [0, -10],
+          });
+          layers.addLayer(fallbackLine);
+        }
+
+        // B. Linha Reta Aérea do Vencedor (para comparação direta e transparente com a rua)
+        if (effectiveStraightDiscarded) {
+          const winnerCand = activeStepTrace.candidatesEvaluated.find((c) => c.chosen);
+          const straightLine = L.polyline([fromCoord, chosenCoord], {
+            color: "#0ea5e9", // Ciano tracejado
+            weight: 2.5,
+            opacity: 0.85,
+            dashArray: "5, 5",
+          }).bindTooltip(`<strong>Passo ${activeStepTrace.stepIndex}: Linha Reta Aérea</strong><br/>` + `Distância Aérea: ${formatDist(winnerCand?.straightLineDistanceMeters)}`, {
+            direction: "center",
+            sticky: true,
+          });
+          layers.addLayer(straightLine);
+        }
+
+        // C. Opções Concorrentes Descartadas pelo Algoritmo
+        if (activeStepTrace.candidatesEvaluated) {
+          activeStepTrace.candidatesEvaluated.forEach((c) => {
+            if (c.chosen) return;
+            const candCoord = c.coordinate ?? scenario.deliveries.find((d) => d.id === c.deliveryId)?.coordinate;
+            if (!candCoord) return;
+
+            const toCoord: [number, number] = [candCoord.lat, candCoord.lng];
+            const label = c.pointId ?? c.deliveryId.replace("del_", "");
+
+            // C.1. Trajeto na Malha Viária dos Descartados (Pontilhado Roxo)
+            if (effectiveRoadDiscarded && c.roadPathCoordinates && c.roadPathCoordinates.length > 1) {
+              const candRoadPath: [number, number][] = c.roadPathCoordinates.map((p) => [p.lat, p.lng]);
+              candRoadPath.forEach((p) => stepBounds.extend(p));
+              const roadRay = L.polyline(candRoadPath, {
+                color: "#9333ea", // Roxo
+                weight: 3.5,
+                opacity: 0.85,
+                dashArray: "5, 5",
+              }).bindTooltip(
+                `<strong>Opção Descartada na Malha Viária: #${label}</strong><br/>` +
+                  `Distância Ruas: ${formatDist(c.distanceMeters)} (${c.deltaMeters !== undefined && c.deltaMeters > 0 ? `+${Math.round(c.deltaMeters)}m` : ""})<br/>` +
+                  `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
+                { direction: "center", sticky: true }
+              );
+              layers.addLayer(roadRay);
+            }
+
+            // C.2. Linha Reta Aérea dos Descartados (Pontilhado Âmbar)
+            if (effectiveStraightDiscarded) {
+              stepBounds.extend(toCoord);
+              const straightRay = L.polyline([fromCoord, toCoord], {
+                color: "#f59e0b", // Âmbar
+                weight: 2,
+                opacity: 0.75,
+                dashArray: "6, 6",
+              }).bindTooltip(
+                `<strong>Opção Descartada em Linha Reta: #${label}</strong><br/>` +
+                  `Distância Aérea: ${formatDist(c.straightLineDistanceMeters ?? c.distanceMeters)}<br/>` +
+                  `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
+                { direction: "center", sticky: true }
+              );
+              layers.addLayer(straightRay);
+            }
+          });
+        }
+
+        // Ao selecionar ou navegar por passos, enquadra 4 vezes mais perto do chão (zoom 17, nível de rua)
+        const fitTimeout = setTimeout(() => {
+          try {
+            map.invalidateSize();
+            if (stepBounds.isValid()) {
+              map.fitBounds(stepBounds, { padding: [100, 100], maxZoom: 17 });
+            }
+          } catch {
+            // ignore
+          }
+        }, 60);
+
+        return () => clearTimeout(fitTimeout);
+      }
+    }
+
+    // Se nenhum passo específico estiver ativo, enquadra todo o cenário
     const fitTimeout = setTimeout(() => {
       try {
         map.invalidateSize();
@@ -236,11 +397,17 @@ export const LaboratoryMap = ({
     }, 60);
 
     return () => clearTimeout(fitTimeout);
-  }, [scenario, endpoints, attempts, selectedAttemptId, onSelectLeg]);
+  }, [scenario, endpoints, attempts, selectedAttemptId, onSelectLeg, activeStepTrace, effectiveRoadDiscarded, effectiveStraightDiscarded]);
 
   return (
-    <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "480px", minHeight: "480px" }}>
-      <div ref={containerRef} className={className} style={{ height: "100%", minHeight: "480px", width: "100%" }} role="region" aria-label="Mapa do Laboratório de Roteirização" />
+    <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "580px", minHeight: "580px" }}>
+      <div ref={containerRef} className={className} style={{ height: "100%", minHeight: "580px", width: "100%" }} role="region" aria-label="Mapa do Laboratório de Roteirização" />
+
+      {/* Dica discreta de interação */}
+      <div className="absolute bottom-2 right-2 z-[300] bg-background/80 backdrop-blur text-[10px] text-muted-foreground px-2 py-0.5 rounded border border-border pointer-events-none select-none">
+        Duplo clique no mapa enquadra todas as paradas
+      </div>
+
       {attempts.length > 0 && (
         <div className="absolute top-3 right-3 z-[400] flex flex-col items-end">
           <button
@@ -256,9 +423,9 @@ export const LaboratoryMap = ({
           </button>
 
           {isLegendOpen && (
-            <div className="mt-1.5 bg-background/95 backdrop-blur border border-border p-2.5 rounded-md shadow-lg text-[11px] space-y-2 w-64 animate-in fade-in">
+            <div className="mt-1.5 bg-background/95 backdrop-blur border border-border p-2.5 rounded-md shadow-lg text-[11px] space-y-2 w-72 animate-in fade-in">
               <div className="flex items-center justify-between border-b border-border pb-1">
-                <span className="font-semibold text-foreground">Legenda de Rotas:</span>
+                <span className="font-semibold text-foreground">Legenda do Laboratório:</span>
                 <div className="flex items-center gap-2">
                   {selectedAttemptId && (
                     <button type="button" onClick={() => onSelectAttempt?.("")} className="text-[10px] text-primary hover:underline font-medium cursor-pointer">
@@ -270,7 +437,9 @@ export const LaboratoryMap = ({
                   </button>
                 </div>
               </div>
-              <div className="space-y-1 max-h-56 overflow-y-auto">
+
+              {/* Lista de Receitas Executadas */}
+              <div className="space-y-1 max-h-44 overflow-y-auto">
                 {attempts.map((att, i) => {
                   const isSelected = selectedAttemptId === att.attemptId;
                   return (
@@ -290,9 +459,30 @@ export const LaboratoryMap = ({
                 })}
               </div>
 
+              {/* Legenda explicativa das camadas de decisão */}
+              <div className="border-t border-border pt-2 space-y-1.5">
+                <span className="font-semibold text-foreground block text-[10px]">Trilha do Passo Selecionado:</span>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="w-4 h-1 bg-red-500 rounded flex-shrink-0" />
+                  <span>Vencedor na Malha Viária (Ruas)</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="w-4 h-1 bg-sky-500 rounded flex-shrink-0" />
+                  <span>Linha Reta Aérea (Referência)</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="w-4 h-1 bg-purple-600 rounded flex-shrink-0" />
+                  <span>Descartado na Malha Viária</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="w-4 h-1 bg-amber-500 rounded flex-shrink-0" />
+                  <span>Descartado em Linha Reta</span>
+                </div>
+              </div>
+
               {/* Legenda explicativa dos círculos */}
-              <div className="border-t border-border pt-2 mt-2 space-y-1.5">
-                <span className="font-semibold text-foreground block text-[10px]">Legenda dos Círculos (Paradas):</span>
+              <div className="border-t border-border pt-2 space-y-1.5">
+                <span className="font-semibold text-foreground block text-[10px]">Círculos de Parada:</span>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">1</span>
                   <span>Ponto inicial / 1ª parada</span>

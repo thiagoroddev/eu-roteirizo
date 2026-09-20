@@ -8,6 +8,7 @@
 import type { FormulaDefinition } from "../formulas/definition";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { RecipeCapabilities } from "./capabilities";
+import type { StepDecisionTrace } from "./trace";
 import type { Scenario, ScenarioEndpoints } from "./types";
 
 export interface RecipeBudget {
@@ -22,6 +23,8 @@ export interface RecipeExecutionContext {
   readonly endpoints: ScenarioEndpoints;
   readonly budget?: RecipeBudget;
   readonly seed?: number;
+  /** Se verdadeiro, o algoritmo captura e estrutura a trilha de decisões passo a passo. */
+  readonly captureDecisionTrace?: boolean;
 }
 
 export interface RecipeExecutionResult {
@@ -29,6 +32,8 @@ export interface RecipeExecutionResult {
   readonly operationsCount: number;
   readonly budgetExhausted: boolean;
   readonly diagnostics: readonly string[];
+  /** Trilha detalhada de candidatos avaliados e escolhas passo a passo. */
+  readonly decisionTrace?: readonly StepDecisionTrace[];
 }
 
 export interface Recipe {

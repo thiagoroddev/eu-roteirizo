@@ -24,6 +24,7 @@ export const runSpikeIndividualLab = (context: RecipeExecutionContext): RecipeEx
       sequence: constructRes.sequence,
       operationsCount: totalOps,
       budgetExhausted: true,
+      decisionTrace: constructRes.decisionTrace,
       diagnostics: ["SpikeIndividualLab: orçamento esgotado na fase de construção Multi-Start NN.", ...constructRes.diagnostics],
     };
   }
@@ -42,6 +43,7 @@ export const runSpikeIndividualLab = (context: RecipeExecutionContext): RecipeEx
     sequence: refineRes.sequence,
     operationsCount: totalOps,
     budgetExhausted: refineRes.budgetExhausted,
+    decisionTrace: refineRes.decisionTrace ?? constructRes.decisionTrace,
     diagnostics: [`SpikeIndividualLab concluído (operações totais: ${totalOps}).`, ...constructRes.diagnostics, ...refineRes.diagnostics],
   };
 };

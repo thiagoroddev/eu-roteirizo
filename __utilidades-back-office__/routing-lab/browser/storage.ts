@@ -11,7 +11,7 @@
 import { openDB, type IDBPDatabase } from "idb";
 import type { LabRunManifest } from "../core/manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import type { Scenario } from "../core/types";
+import type { Scenario, ScenarioEndpoints } from "../core/types";
 
 export const LAB_DATABASE_NAME = "eu-roteirizo-routing-lab";
 export const LAB_DATABASE_VERSION = 1;
@@ -75,6 +75,9 @@ export async function saveLabRun(manifest: LabRunManifest): Promise<void> {
   try {
     const db = await openLabDatabase();
     await db.put(LAB_STORES.RUNS, manifest);
+    if (manifest.scenario) {
+      await db.put(LAB_STORES.SCENARIOS, manifest.scenario);
+    }
     inMemoryFallbackRuns.delete(manifest.runId);
   } catch (err: unknown) {
     // Tratamento de quota excedida
@@ -167,4 +170,97 @@ export async function clearLabDatabase(): Promise<void> {
     tx.objectStore(LAB_STORES.CUSTOM_FORMULAS).clear(),
     tx.done,
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// Persistência da Sessão Ativa do Laboratório (sobrevive à troca de abas)
+// ---------------------------------------------------------------------------
+
+export interface ActiveLabSession {
+  readonly scenario: Scenario;
+  readonly endpoints: ScenarioEndpoints;
+  readonly formula: FormulaDefinition;
+  readonly selectedRecipeIds: readonly string[];
+  readonly manifest?: LabRunManifest | null;
+  readonly selectedAttemptId?: string | null;
+  readonly currentStepIndex?: number;
+}
+
+const ACTIVE_LAB_SESSION_KEY = "eu-roteirizo-lab-active-session";
+let inMemoryActiveSession: ActiveLabSession | null = null;
+
+function getSafeStorage(kind: "local" | "session"): Storage | null {
+  try {
+    const globalObj = typeof window !== "undefined" ? window : globalThis;
+    const storageCandidate = kind === "local" ? (globalObj as unknown as { localStorage?: Storage }).localStorage : (globalObj as unknown as { sessionStorage?: Storage }).sessionStorage;
+    if (storageCandidate && typeof storageCandidate.getItem === "function" && typeof storageCandidate.setItem === "function") {
+      return storageCandidate;
+    }
+  } catch {
+    // Storage desabilitado ou restrito por sandbox
+  }
+  return null;
+}
+
+export function saveActiveLabSession(session: ActiveLabSession): void {
+  inMemoryActiveSession = session;
+  const local = getSafeStorage("local");
+  if (local) {
+    try {
+      local.setItem(ACTIVE_LAB_SESSION_KEY, JSON.stringify(session));
+      return;
+    } catch {
+      // Quota ou erro
+    }
+  }
+  const sessionStore = getSafeStorage("session");
+  if (sessionStore) {
+    try {
+      sessionStore.setItem(ACTIVE_LAB_SESSION_KEY, JSON.stringify(session));
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function loadActiveLabSession(): ActiveLabSession | null {
+  const local = getSafeStorage("local");
+  if (local) {
+    try {
+      const raw = local.getItem(ACTIVE_LAB_SESSION_KEY);
+      if (raw) return JSON.parse(raw) as ActiveLabSession;
+    } catch {
+      // ignore
+    }
+  }
+  const sessionStore = getSafeStorage("session");
+  if (sessionStore) {
+    try {
+      const raw = sessionStore.getItem(ACTIVE_LAB_SESSION_KEY);
+      if (raw) return JSON.parse(raw) as ActiveLabSession;
+    } catch {
+      // ignore
+    }
+  }
+  return inMemoryActiveSession;
+}
+
+export function clearActiveLabSession(): void {
+  inMemoryActiveSession = null;
+  const local = getSafeStorage("local");
+  if (local) {
+    try {
+      local.removeItem(ACTIVE_LAB_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
+  const sessionStore = getSafeStorage("session");
+  if (sessionStore) {
+    try {
+      sessionStore.removeItem(ACTIVE_LAB_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
 }

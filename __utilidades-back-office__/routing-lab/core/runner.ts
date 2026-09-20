@@ -38,6 +38,7 @@ export interface LabRunRequest {
   readonly endpoints?: ScenarioEndpoints;
   readonly budget?: BudgetOptions;
   readonly seed?: number;
+  readonly captureDecisionTrace?: boolean;
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
@@ -140,6 +141,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           timeoutMs: request.budget?.timeoutMs,
         },
         seed: request.seed,
+        captureDecisionTrace: request.captureDecisionTrace ?? true,
       };
 
       const execResult = recipe.execute(ctx);
@@ -162,8 +164,9 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         score: formulaResult.score,
         scoreBreakdown: formulaResult,
         legs: evalResult.legs,
+        decisionTrace: execResult.decisionTrace,
         operationsUsed: execResult.operationsCount,
-        stepsUsed: 0,
+        stepsUsed: execResult.decisionTrace?.length ?? 0,
         durationMs: Date.now() - attemptStart,
       };
 
@@ -234,6 +237,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     scenarioName: request.scenario.title,
     deliveryCount: request.scenario.deliveries.length,
     packageCount: request.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0),
+    scenario: request.scenario,
     roadGraphFingerprint: request.roadGraphFingerprint,
     endpoints: activeEndpoints,
     formula: request.formula,

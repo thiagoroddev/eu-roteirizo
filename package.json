@@ -42,6 +42,7 @@
     "extrair-complementos": "ts-node --esm __utilidades-back-office__/extrairComplementos.ts",
     "test:lab": "vitest run __utilidades-back-office__/routing-lab/",
     "lab:run": "npx tsx __utilidades-back-office__/routing-lab/node/run.ts",
+    "lab:explain": "npx tsx __utilidades-back-office__/routing-lab/node/explain.ts",
     "dev:lab": "vite --mode laboratory",
     "build:lab": "vite build --mode laboratory"
   },

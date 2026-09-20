@@ -5,7 +5,7 @@
  * painel de execução com Web Worker desacoplado, mapa interativo e tabela comparativa de deltas.
  */
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import type { Scenario, ScenarioEndpoints, RouteLeg } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
@@ -32,18 +32,21 @@ import { LaboratoryMap } from "./components/LaboratoryMap";
 import { LegInspector } from "./components/LegInspector";
 import { ComparisonTable } from "./components/ComparisonTable";
 import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
+import { StepNavigator } from "./components/StepNavigator";
+import { RouteDetailsList } from "./components/RouteDetailsList";
+
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios } from "./storage";
 
 export const LaboratoryPage = () => {
-  // 1. Estado do Cenário e Extremos
-  const [scenario, setScenario] = useState<Scenario>(() => generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
+  const initialSession = useMemo(() => loadActiveLabSession(), []);
 
-  const [endpoints, setEndpoints] = useState<ScenarioEndpoints>({
-    start: { kind: "free" },
-    end: { kind: "free" },
-  });
+  // 1. Estado do Cenário e Extremos (persistidos contra navegação entre abas)
+  const [scenario, setScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
+
+  const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
 
   // 2. Estado de Fórmulas e Registro de Receitas
-  const [formula, setFormula] = useState<FormulaDefinition>(PRESET_VEHICLE_DISTANCE);
+  const [formula, setFormula] = useState<FormulaDefinition>(() => initialSession?.formula ?? PRESET_VEHICLE_DISTANCE);
   const [customRecipes, setCustomRecipes] = useState<readonly Recipe[]>([]);
   const baseRegistry = useMemo(() => new LabRegistry(), []);
 
@@ -51,14 +54,20 @@ export const LaboratoryPage = () => {
     return [...baseRegistry.listRecipes(), ...customRecipes];
   }, [baseRegistry, customRecipes]);
 
-  const [selectedRecipeIds, setSelectedRecipeIds] = useState<readonly string[]>(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
+  const [selectedRecipeIds, setSelectedRecipeIds] = useState<readonly string[]>(
+    () => initialSession?.selectedRecipeIds ?? ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]
+  );
 
   // 3. Modais e Seleções Interativas
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isFormulaEditorOpen, setIsFormulaEditorOpen] = useState(false);
-  const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(null);
+  const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(() => initialSession?.selectedAttemptId ?? null);
   const [selectedLeg, setSelectedLeg] = useState<RouteLeg | null>(null);
   const [selectedLegIndex, setSelectedLegIndex] = useState<number | null>(null);
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => initialSession?.currentStepIndex ?? 1);
+  const [showDiscardedCandidates, setShowDiscardedCandidates] = useState<boolean>(true);
+  const [showRoadDiscarded, setShowRoadDiscarded] = useState<boolean>(true);
+  const [showStraightDiscarded, setShowStraightDiscarded] = useState<boolean>(true);
 
   // 4. Persistência Isolada
   const { savedRuns, isLoading: isLoadingHistory, isQuotaExceeded, persistRun, removeRun } = useLabStorage();
@@ -69,6 +78,26 @@ export const LaboratoryPage = () => {
       void persistRun(manifest);
     },
   });
+
+  // Restaura manifesto salvo da sessão ativa se existir
+  useEffect(() => {
+    if (initialSession?.manifest && !labRunner.manifest) {
+      labRunner.setManifest(initialSession.manifest);
+    }
+  }, [initialSession, labRunner]);
+
+  // Persiste a sessão ativa continuamente para não perder estado ao trocar de abas
+  useEffect(() => {
+    saveActiveLabSession({
+      scenario,
+      endpoints,
+      formula,
+      selectedRecipeIds,
+      manifest: labRunner.manifest,
+      selectedAttemptId,
+      currentStepIndex,
+    });
+  }, [scenario, endpoints, formula, selectedRecipeIds, labRunner.manifest, selectedAttemptId, currentStepIndex]);
 
   // 6. Handlers de Ações
   const handleToggleRecipe = (recipeId: string) => {
@@ -86,6 +115,20 @@ export const LaboratoryPage = () => {
   const handleSaveCustomRecipe = (newRecipe: Recipe) => {
     setCustomRecipes((prev) => [...prev, newRecipe]);
     setSelectedRecipeIds((prev) => [...prev, newRecipe.id]);
+  };
+
+  const handleResetSession = () => {
+    clearActiveLabSession();
+    labRunner.resetRun();
+    const defaultScenario = generateSyntheticScenario(15, "Cenário Médio (15 entregas)");
+    setScenario(defaultScenario);
+    setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+    setFormula(PRESET_VEHICLE_DISTANCE);
+    setSelectedRecipeIds(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
+    setSelectedAttemptId(null);
+    setSelectedLeg(null);
+    setSelectedLegIndex(null);
+    setCurrentStepIndex(1);
   };
 
   const handleStartRun = async () => {
@@ -145,7 +188,8 @@ export const LaboratoryPage = () => {
 
   const handleExportHistoryRun = (manifestToExport: typeof labRunner.manifest) => {
     if (!manifestToExport) return;
-    const pkgJson = exportExperimentPackage(manifestToExport, scenario);
+    const targetScenario = manifestToExport.scenario ?? scenario;
+    const pkgJson = exportExperimentPackage(manifestToExport, targetScenario);
 
     const blob = new Blob([pkgJson], {
       type: "application/json",
@@ -166,6 +210,13 @@ export const LaboratoryPage = () => {
       // Carrega para o estado atual
       setScenario(pkg.scenario);
       setFormula(pkg.manifest.formula);
+      if (pkg.manifest.endpoints) {
+        setEndpoints(pkg.manifest.endpoints);
+      }
+      setSelectedAttemptId(null);
+      setSelectedLeg(null);
+      setSelectedLegIndex(null);
+      setCurrentStepIndex(1);
       labRunner.setManifest(pkg.manifest);
       await persistRun(pkg.manifest);
       setIsHistoryOpen(false);
@@ -178,6 +229,7 @@ export const LaboratoryPage = () => {
   const handleSelectLeg = useCallback((leg: RouteLeg, index: number) => {
     setSelectedLeg(leg);
     setSelectedLegIndex(index);
+    setCurrentStepIndex(index + 1);
   }, []);
 
   const displayedAttempts = useMemo(() => {
@@ -195,15 +247,44 @@ export const LaboratoryPage = () => {
     return null;
   }, [selectedAttemptId, displayedAttempts]);
 
+  const focusedAttempt = useMemo(() => {
+    if (activeAttemptId) {
+      return displayedAttempts.find((a) => a.attemptId === activeAttemptId) ?? null;
+    }
+    return displayedAttempts.find((a) => a.status === "completed") ?? null;
+  }, [activeAttemptId, displayedAttempts]);
+
+  const activeTraces = focusedAttempt?.decisionTrace;
+
+  const activeStepTrace = useMemo(() => {
+    if (!activeTraces || activeTraces.length === 0) return null;
+    const clamped = Math.max(1, Math.min(currentStepIndex, activeTraces.length));
+    return activeTraces[clamped - 1] ?? null;
+  }, [activeTraces, currentStepIndex]);
+
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
+    <div className="routing-lab-page flex flex-col min-h-screen bg-background text-foreground w-full">
+      {/* Remove o limite de 900px da casca móvel (.app-frame) para expandir o laboratório na tela do PC */}
+      <style>{`
+        body:has(.routing-lab-page) .app-frame {
+          max-inline-size: 100% !important;
+          max-width: 100% !important;
+          width: 100% !important;
+        }
+        body:has(.routing-lab-page) nav.app-frame {
+          max-inline-size: 100% !important;
+          max-width: 100% !important;
+          width: 100% !important;
+        }
+      `}</style>
+
       {/* 1. Cabeçalho */}
       <ExperimentHeader
         scenario={scenario}
         status={labRunner.status}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onExport={handleExportCurrentRun}
-        onReset={labRunner.resetRun}
+        onReset={handleResetSession}
         canExport={!!labRunner.manifest}
       />
 
@@ -215,16 +296,30 @@ export const LaboratoryPage = () => {
       )}
 
       {/* 2. Conteúdo Principal */}
-      <main className="flex-1 p-4 md:p-6 space-y-6 max-w-7xl mx-auto w-full">
-        {/* Painel Superior: Configuração em Grade */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="space-y-4">
-            <ScenarioEditor currentScenario={scenario} onSelectScenario={setScenario} disabled={labRunner.status === "running"} />
-            <EndpointControls scenario={scenario} endpoints={endpoints} onChange={setEndpoints} disabled={labRunner.status === "running"} />
-            <FutureGroupingControls />
+      <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6 w-full max-w-[1920px] mx-auto">
+        {/* Painel Superior: Configuração e Controle em Grade Ampla de PC */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Coluna da Esquerda: Cenário, Extremos e Políticas (5 colunas no xl) */}
+          <div className="xl:col-span-5 space-y-4">
+            <ScenarioEditor
+              currentScenario={scenario}
+              onSelectScenario={(newScen) => {
+                setScenario(newScen);
+                setSelectedAttemptId(null);
+                setSelectedLeg(null);
+                setSelectedLegIndex(null);
+                setCurrentStepIndex(1);
+              }}
+              disabled={labRunner.status === "running"}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <EndpointControls scenario={scenario} endpoints={endpoints} onChange={setEndpoints} disabled={labRunner.status === "running"} />
+              <FutureGroupingControls />
+            </div>
           </div>
 
-          <div className="space-y-4">
+          {/* Coluna da Direita: Catálogo de Receitas e Painel de Execução (7 colunas no xl) */}
+          <div className="xl:col-span-7 space-y-4">
             <RecipeCatalog
               allRecipes={allRecipes}
               selectedRecipeIds={selectedRecipeIds}
@@ -246,32 +341,90 @@ export const LaboratoryPage = () => {
           </div>
         </div>
 
-        {/* Painel do Meio: Mapa e Inspeção */}
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">Visualização Espacial dos Trajetos</h2>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <LaboratoryMap
-                scenario={scenario}
-                endpoints={endpoints}
-                attempts={displayedAttempts}
-                selectedAttemptId={activeAttemptId}
-                onSelectLeg={handleSelectLeg}
-                onSelectAttempt={setSelectedAttemptId}
-              />
+        {/* Painel do Meio: Mapa em Largura Total e Inspeção Flutuante */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-foreground">Visualização Espacial dos Trajetos</h2>
+            {selectedLeg && selectedLegIndex !== null && (
+              <span className="text-xs text-primary font-medium">
+                Trecho #{selectedLegIndex + 1} em inspeção ({((selectedLeg.vehicleDistanceMeters + (selectedLeg.walkDistanceMeters || 0)) / 1000).toFixed(2)} km)
+              </span>
+            )}
+          </div>
+
+          <div className="relative w-full rounded-lg border border-border overflow-hidden">
+            <LaboratoryMap
+              scenario={scenario}
+              endpoints={endpoints}
+              attempts={displayedAttempts}
+              selectedAttemptId={activeAttemptId}
+              activeStepTrace={activeStepTrace}
+              showRoadDiscarded={showRoadDiscarded}
+              showStraightDiscarded={showStraightDiscarded}
+              showDiscardedCandidates={showDiscardedCandidates}
+              onSelectLeg={handleSelectLeg}
+              onSelectAttempt={setSelectedAttemptId}
+            />
+
+            {/* Inspeção do Trecho Flutuante Sobre o Mapa (não aperta o mapa lateralmente) */}
+            {selectedLeg && selectedLegIndex !== null && (
+              <div className="absolute bottom-4 left-4 z-[400] max-w-sm w-full shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <LegInspector
+                  leg={selectedLeg}
+                  legIndex={selectedLegIndex}
+                  onClose={() => {
+                    setSelectedLeg(null);
+                    setSelectedLegIndex(null);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Painel de Explicabilidade Algorítmica e Sequência Completa */}
+        {focusedAttempt && focusedAttempt.status === "completed" && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-foreground">Explicabilidade Algorítmica e Sequência Completa ({focusedAttempt.recipeName})</h2>
+              <span className="text-xs text-muted-foreground font-mono">{focusedAttempt.routeSequence?.length ?? 0} paradas percorridas</span>
             </div>
-            <div>
-              <LegInspector
-                leg={selectedLeg}
-                legIndex={selectedLegIndex}
-                onClose={() => {
-                  setSelectedLeg(null);
-                  setSelectedLegIndex(null);
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <StepNavigator
+                traces={activeTraces}
+                currentStepIndex={currentStepIndex}
+                onStepChange={(newStep) => {
+                  setCurrentStepIndex(newStep);
+                  if (focusedAttempt.legs && focusedAttempt.legs.length >= newStep) {
+                    setSelectedLeg(focusedAttempt.legs[newStep - 1]);
+                    setSelectedLegIndex(newStep - 1);
+                  }
+                }}
+                showRoadDiscarded={showRoadDiscarded}
+                onToggleRoadDiscarded={setShowRoadDiscarded}
+                showStraightDiscarded={showStraightDiscarded}
+                onToggleStraightDiscarded={setShowStraightDiscarded}
+                showDiscardedCandidates={showDiscardedCandidates}
+                onToggleDiscardedCandidates={setShowDiscardedCandidates}
+              />
+
+              <RouteDetailsList
+                scenario={scenario}
+                routeSequence={focusedAttempt.routeSequence}
+                legs={focusedAttempt.legs}
+                currentStepIndex={currentStepIndex}
+                onSelectStep={(step) => {
+                  setCurrentStepIndex(step);
+                  if (focusedAttempt.legs && focusedAttempt.legs.length >= step) {
+                    setSelectedLeg(focusedAttempt.legs[step - 1]);
+                    setSelectedLegIndex(step - 1);
+                  }
                 }}
               />
             </div>
           </div>
-        </div>
+        )}
 
         {/* Painel Inferior: Resultados Comparativos */}
         <div className="space-y-3">
@@ -297,9 +450,29 @@ export const LaboratoryPage = () => {
         savedRuns={savedRuns}
         isLoading={isLoadingHistory}
         onClose={() => setIsHistoryOpen(false)}
-        onLoadRun={(loadedManifest) => {
+        onLoadRun={async (loadedManifest) => {
           labRunner.setManifest(loadedManifest);
           setFormula(loadedManifest.formula);
+          if (loadedManifest.scenario) {
+            setScenario(loadedManifest.scenario);
+          } else {
+            try {
+              const allScenarios = await listScenarios();
+              const matched = allScenarios.find((s) => s.title === loadedManifest.scenarioName || s.deliveries.length === loadedManifest.deliveryCount);
+              if (matched) {
+                setScenario(matched);
+              }
+            } catch {
+              // ignore
+            }
+          }
+          if (loadedManifest.endpoints) {
+            setEndpoints(loadedManifest.endpoints);
+          }
+          setSelectedAttemptId(null);
+          setSelectedLeg(null);
+          setSelectedLegIndex(null);
+          setCurrentStepIndex(1);
         }}
         onDeleteRun={removeRun}
         onExportRun={handleExportHistoryRun}

@@ -11,9 +11,11 @@ import { executeLabRun } from "../core/runner";
 import { LabRegistry } from "../core/registry";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
-import { computeRoadGraphFingerprint, createRoadProviderFromGraph } from "./snapshotAdapter";
+import { computeRoadGraphFingerprint } from "./snapshotAdapter";
 import type { LabRunManifest } from "../core/manifest";
 import type { Scenario } from "../core/types";
+
+import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 
 export interface LabCliOptions {
   readonly runId?: string;
@@ -59,8 +61,8 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     if (found) formula = found;
   }
 
-  // 4. Provedor viário
-  const roadProvider = createRoadProviderFromGraph(null);
+  // 4. Provedor viário (usa provedor sintético/geodésico se nenhum grafo for fornecido)
+  const roadProvider = new SyntheticRoadProvider();
   const roadGraphFingerprint = computeRoadGraphFingerprint(null);
 
   // 5. Execução
@@ -74,6 +76,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     budget: {
       maxOperations: options.maxOperations,
     },
+    captureDecisionTrace: true,
   });
 
   // 6. Gravação de artefatos
@@ -100,9 +103,9 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   ];
 
   for (const a of manifest.attempts) {
-    const dist = a.metrics ? a.metrics.vehicleDistanceMeters.toFixed(1) : "-";
-    const time = a.metrics ? a.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
-    const score = a.score !== undefined ? a.score.toFixed(1) : "-";
+    const dist = a.metrics && a.metrics.vehicleDistanceMeters != null ? a.metrics.vehicleDistanceMeters.toFixed(1) : "-";
+    const time = a.metrics && a.metrics.totalModeledTimeSeconds != null ? a.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
+    const score = a.score != null ? a.score.toFixed(1) : "-";
     mdLines.push(`| ${a.recipeName} | ${a.status} | ${score} | ${dist} | ${time} | ${a.operationsUsed} | ${a.durationMs}ms |`);
   }
 

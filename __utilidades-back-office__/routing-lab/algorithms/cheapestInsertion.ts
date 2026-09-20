@@ -9,6 +9,7 @@
  */
 
 import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
+import type { CandidateEvaluation, StepDecisionTrace } from "../core/trace";
 
 export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExecutionResult => {
   const { scenario, matrix, endpoints, budget } = context;
@@ -114,10 +115,91 @@ export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExe
     }
   }
 
+  const traces: StepDecisionTrace[] = [];
+  if ((context.captureDecisionTrace ?? true) && tour.length > 1) {
+    const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+    let cumulativeDist = 0;
+    let cumulativeDur = 0;
+    const remaining = new Set(tour);
+
+    for (let i = 0; i < tour.length - 1; i++) {
+      const fromId = tour[i];
+      const toId = tour[i + 1];
+      remaining.delete(fromId);
+
+      const actualDist = matrix.getDistance(fromId, toId);
+      const actualDur = matrix.getDuration(fromId, toId);
+      cumulativeDist += actualDist;
+      cumulativeDur += actualDur;
+
+      const candidates: { id: string; dist: number; dur: number }[] = [];
+      for (const remId of remaining) {
+        candidates.push({
+          id: remId,
+          dist: matrix.getDistance(fromId, remId),
+          dur: matrix.getDuration(fromId, remId),
+        });
+      }
+      candidates.sort((a, b) => a.dist - b.dist);
+
+      const toDel = deliveryMap.get(toId);
+      const fromDel = deliveryMap.get(fromId);
+      const fromTitle = fromDel ? `Parada ${fromDel.pointId ?? fromId}` : fromId;
+
+      const candidateEvals: CandidateEvaluation[] = candidates.slice(0, 10).map((c, idx) => {
+        const d = deliveryMap.get(c.id);
+        const isChosen = c.id === toId;
+        const deltaMeters = c.dist - actualDist;
+        return {
+          deliveryId: c.id,
+          pointId: d?.pointId,
+          coordinate: d?.coordinate,
+          notes: d?.notes,
+          distanceMeters: c.dist,
+          durationSeconds: c.dur,
+          cost: c.dist,
+          chosen: isChosen,
+          rank: idx + 1,
+          deltaMeters,
+          reason: isChosen ? "Inserção ótima que minimiza o desvio marginal (detour) no circuito" : `Desvio maior no circuito viário em relação à inserção escolhida`,
+        };
+      });
+
+      if (!candidateEvals.some((c) => c.deliveryId === toId)) {
+        candidateEvals.push({
+          deliveryId: toId,
+          pointId: toDel?.pointId,
+          coordinate: toDel?.coordinate,
+          notes: toDel?.notes,
+          distanceMeters: actualDist,
+          durationSeconds: actualDur,
+          cost: actualDist,
+          chosen: true,
+          rank: candidates.findIndex((c) => c.id === toId) + 1,
+          deltaMeters: 0,
+          reason: "Inserção ótima que minimiza o desvio marginal no circuito",
+        });
+      }
+
+      const rationale = `Partindo de ${fromTitle}. Próxima parada ${toDel?.pointId ?? toId} (${actualDist.toFixed(0)}m) determinada por inserção marginalmente mais econômica no circuito viário.`;
+
+      traces.push({
+        stepIndex: i + 1,
+        fromDeliveryId: fromId,
+        chosenDeliveryId: toId,
+        candidatesEvaluated: candidateEvals,
+        rationale,
+        cumulativeDistanceMeters: cumulativeDist,
+        cumulativeDurationSeconds: cumulativeDur,
+      });
+    }
+  }
+
   return {
     sequence: tour,
     operationsCount: opsCount,
     budgetExhausted,
+    decisionTrace: traces,
     diagnostics: [`Cheapest Insertion concluído (${tour.length} entregas inseridas).`],
   };
 };

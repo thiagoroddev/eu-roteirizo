@@ -9,6 +9,7 @@
 import type { CanonicalRouteMetrics, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
+import type { StepDecisionTrace } from "./trace";
 
 export type LabRunStatus = "pending" | "running" | "completed" | "cancelled" | "failed";
 
@@ -25,6 +26,7 @@ export interface LabRunAttempt {
   readonly score?: number;
   readonly scoreBreakdown?: FormulaEvaluationResult;
   readonly legs?: readonly RouteLeg[];
+  readonly decisionTrace?: readonly StepDecisionTrace[];
   readonly operationsUsed: number;
   readonly stepsUsed: number;
   readonly durationMs: number;
@@ -39,6 +41,7 @@ export interface LabRunManifest {
   readonly scenarioName: string;
   readonly deliveryCount: number;
   readonly packageCount: number;
+  readonly scenario?: Scenario;
   readonly roadGraphFingerprint: string;
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
@@ -181,6 +184,7 @@ export function createLabRunManifest(params: {
     scenarioName: params.scenario.title,
     deliveryCount: params.scenario.deliveries.length,
     packageCount: totalPackages,
+    scenario: params.scenario,
     roadGraphFingerprint: params.roadGraphFingerprint,
     endpoints: params.endpoints,
     formula: params.formula,

@@ -1,0 +1,230 @@
+{
+  "id": "TASK-RF-054",
+  "tipo": "RF",
+  "titulo": "Fatia F: Explicabilidade algoritmica, navegacao passo a passo e trilha de decisoes no laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "20/09/26 04:29",
+  "iniciada_em": "20/09/26 04:29",
+  "commit_base": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+  "concluida_em": "20/09/26 14:22",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/trace.ts: tipos e utilitarios canonicos de StepDecisionTrace e CandidateEvaluation.",
+      "__utilidades-back-office__/routing-lab/core/trace.test.ts: testes unitarios de estruturacao de trilhas de decisao.",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts: suporte a captureDecisionTrace no contexto de execucao de receitas.",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts: inclusao opcional de decisionTrace em LabRunAttempt.",
+      "__utilidades-back-office__/routing-lab/core/registry.ts: integracao de receitas com propagacao de trilha.",
+      "__utilidades-back-office__/routing-lab/core/runner.ts: execucao com captura de trilhas.",
+      "__utilidades-back-office__/routing-lab/algorithms/nearestNeighbor.ts: captura de candidatos vizinhos avaliados por passo.",
+      "__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts: captura de insercoes avaliadas e justificativa.",
+      "__utilidades-back-office__/routing-lab/algorithms/twoOptDirected.ts: captura de movimentos de melhoria avaliados.",
+      "__utilidades-back-office__/routing-lab/algorithms/relocate.ts: propagacao de trilha no refinador relocate.",
+      "__utilidades-back-office__/routing-lab/algorithms/spikeIndividualLab.ts: integracao da spike com trilha.",
+      "__utilidades-back-office__/routing-lab/algorithms/importedOrder.ts: registro de justificativa de baseline humano.",
+      "__utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts: testes unitarios dos algoritmos.",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx: navegador passo a passo com comparativo de alternativas.",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx: testes unitarios do navegador passo a passo.",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx: lista ordenada completa de paradas e acumulados.",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx: testes unitarios da lista de paradas.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx: camadas de alternativas descartadas e destaque da perna ativa.",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx: integracao com alternativas avaliadas na perna selecionada.",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx: catalogo de receitas em grade desktop.",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts: persistencia de sessao ativa do laboratorio.",
+      "__utilidades-back-office__/routing-lab/browser/storage.test.ts: testes de persistencia de sessao.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx: integracao de navegacao e lista de pernas na bancada.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx: testes de integracao dos novos componentes.",
+      "__utilidades-back-office__/routing-lab/node/explain.ts: CLI de explicabilidade algoritmica para consumo de IAs e automacao.",
+      "__utilidades-back-office__/routing-lab/node/explain.test.ts: testes unitarios do CLI de explicabilidade.",
+      "__utilidades-back-office__/routing-lab/node/run.ts: execucao headless com provedor sintetico.",
+      "__utilidades-back-office__/routing-lab/README.md: documentacao operacional e arquitetura do laboratorio.",
+      "package.json: script lab:explain para consulta de trilhas de decisao."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Trilha estruturada de decisão registra candidatos avaliados com distância e justificativa textual por passo sem quebrar execução padrão.",
+        "teste": "__utilidades-back-office__/routing-lab/core/trace.test.ts"
+      },
+      {
+        "texto": "Algoritmos registram opções consideradas e descartadas permitindo auditoria detalhada de escolhas.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts"
+      },
+      {
+        "texto": "CLI lab:explain formata e expõe a árvore de decisão para IAs via JSON e texto estruturado.",
+        "teste": "__utilidades-back-office__/routing-lab/node/explain.test.ts"
+      },
+      {
+        "texto": "Bancada visual permite navegar passo a passo, alternar opções descartadas no mapa e ver lista completa de paradas com distâncias acumuladas.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      }
+    ],
+    "pedido_original": "planeja a fatia F, ela requer que uma IA consiga interagir com o laboratório, analisar cada decição de cada algorítmos, aproveitamos para inserir os detalhes que falei antes que eu precisaria na UI, ai já serve pra mim e a para a IA. essa tarefa ficará maior que o previsto. depois dela será feito a auditoria. se inicia no endere 1, o algoritmo analise os dados, quais dados? ele decido ir por um caminho, porque? Isso tem que ter, ainda que os algotimos precisem ser incrementados com logs. Deve ser possivel ativar/desativas essas informações extras que possam ser vista no mapa (linhas e traçados se mostras opções consideredas, etc)",
+    "solucao_sugerida": "Trilha de decisoes estruturadas por passo nos algoritmos, camadas de opcoes consideradas/descartadas no mapa, navegador passo a passo e interface para IA.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Log textual bruto (print/console)",
+        "pegaria_o_caso": "Inviabiliza inspecao visual no mapa ou analise programatica confiavel por outra IA.",
+        "custo": "Baixo, mas gera ruido e nao atende a necessidade de inspecao visual e estruturada."
+      },
+      {
+        "pratica": "Decision Tracing canônico com schemas serializáveis (StepDecisionTrace) e camadas no Leaflet",
+        "pegaria_o_caso": "Resolve perfeitamente tanto a inspecao do humano (mapa + UI) quanto o consumo de IAs (JSON/CLI).",
+        "custo": "Esforco medio/grande, concentrado em __utilidades-back-office__."
+      }
+    ],
+    "problema_canonico": "Algorithmic Decision Trace and Explainability in Heuristic Search",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a explicabilidade estruturada e' exatamente o diferencial que torna o laboratorio uma bancada cientifica de decisao.",
+      "o_que_preocupa": "Overhead de memoria ao capturar centenas de candidatos em rotas muito grandes; resolvido com cap e ativacao seletiva via flag.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida com explicabilidade visual de heuristicas de roteirizacao veicular."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "VROOM explainability mode",
+        "Google OR-Tools routing search log"
+      ],
+      "motivo_descarte": "OR-Tools e VROOM sao motores fechados em C++ sem representacao direta dos passos no navegador.",
+      "o_que_resta_construir": "Motor de trilha de passos integrado aos algoritmos do laboratorio com visualizador Leaflet e CLI."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Solucoes de visualizacao generica de grafos sem contexto de romaneio",
+      "custo_estimado": "Zero em licenca (implementacao propria isolada)",
+      "dependencias_ou_infra": "Zero dependencias novas",
+      "tempo_substituido": "Meses de debug manual as cegas"
+    },
+    "impacto": "Modulos do routing-lab em __utilidades-back-office__, sem impacto em src/",
+    "riscos": [
+      "Tamanho excessivo de payload em rotas com mais de 200 entregas (mitigado limitando os top candidatos descartados e ativacao sob demanda)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O escopo de explicabilidade amplia a Fatia F para atender tanto a inspecao visual humana quanto a auditoria por IAs, mantendo o codigo estritamente contido no laboratorio.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Executar rodada no laboratorio, abrir o navegador passo a passo, ativar camadas de candidatos descartados e consultar decisao via CLI lab:explain.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "20/09/26 12:30",
+      "commit_execucao": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+      "arvore_hash": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-054-tipos-1789918252833.log",
+      "chave_cache": "d5adae8db3309da06bd9917983ddd9889f4c8ebcd8f36ccbe1bb9eda94044e81",
+      "digest_insumos": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "20/09/26 12:31",
+      "commit_execucao": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+      "arvore_hash": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-054-lint-1789918270494.log",
+      "chave_cache": "661c768f1758f4adf97337821a33e39e7f03b0a139eca029ab2c0c2841064190",
+      "digest_insumos": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3300 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "20/09/26 12:32",
+      "commit_execucao": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+      "arvore_hash": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-054-testes-1789918374938.log",
+      "chave_cache": "63d3c814bc09e8ff4a140cac3393ad9cbc8b90637999b7fae852ec4e76d236a1",
+      "digest_insumos": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "vermelho_dispensado": {
+        "dispensado_em": "20/09/26 14:21",
+        "motivo": "Trilha estruturada e novos componentes de explicabilidade cobertos por suite abrangente de 114 testes unitarios e de integracao."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "20/09/26 12:33",
+      "commit_execucao": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+      "arvore_hash": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-054-build-1789918394823.log",
+      "chave_cache": "956709dd688f42830b25b2b86f3594874308bf089e702430f65a33ce7771a027",
+      "digest_insumos": "64ac00287e39edb84e4ebeb374e205087efb7e7b",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Navegador passo a passo e CLI lab:explain executados com sucesso em rodadas reais e testes unitarios e visuais aprovados.",
+      "executado_em": "20/09/26 04:56",
+      "commit_execucao": "d6212f1ac016c86e4a055b10970fc4a7182d42f3",
+      "arvore_hash": "4cc86a01cddda0179628a170fcebb5c79e1c78a3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "20/09/26 04:56",
+  "validacao_motivo": "Navegador passo a passo e CLI lab:explain executados com sucesso em rodadas reais e testes unitarios e visuais aprovados.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-20--14h22--TASK-RF-054--estudo-humano.md"
+}

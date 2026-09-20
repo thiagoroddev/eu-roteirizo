@@ -7,9 +7,10 @@
  */
 
 import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
+import { generateSequenceDecisionTraces } from "../core/trace";
 
 export const runRelocate = (initialSequence: readonly string[], context: RecipeExecutionContext): RecipeExecutionResult => {
-  const { matrix, endpoints, budget } = context;
+  const { matrix, endpoints, budget, captureDecisionTrace = true } = context;
   let tour = [...initialSequence];
   if (tour.length <= 2) {
     return { sequence: tour, operationsCount: 0, budgetExhausted: false, diagnostics: ["Tour pequeno demais para Relocate."] };
@@ -71,10 +72,13 @@ export const runRelocate = (initialSequence: readonly string[], context: RecipeE
     }
   }
 
+  const decisionTrace = captureDecisionTrace ? generateSequenceDecisionTraces(tour, context.scenario.deliveries, matrix, "Posição otimizada por realocação direta (Relocate)") : undefined;
+
   return {
     sequence: tour,
     operationsCount: opsCount,
     budgetExhausted,
+    decisionTrace,
     diagnostics: [`Relocate finalizado (custo: ${bestCost.toFixed(1)}m, operações: ${opsCount}).`],
   };
 };

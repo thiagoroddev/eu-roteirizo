@@ -10,9 +10,10 @@
  */
 
 import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
+import { generateSequenceDecisionTraces } from "../core/trace";
 
 export const runTwoOptDirected = (initialSequence: readonly string[], context: RecipeExecutionContext): RecipeExecutionResult => {
-  const { matrix, endpoints, budget } = context;
+  const { matrix, endpoints, budget, captureDecisionTrace = true } = context;
   let tour = [...initialSequence];
   if (tour.length <= 3) {
     return { sequence: tour, operationsCount: 0, budgetExhausted: false, diagnostics: ["Tour pequeno demais para 2-opt."] };
@@ -71,10 +72,13 @@ export const runTwoOptDirected = (initialSequence: readonly string[], context: R
     }
   }
 
+  const decisionTrace = captureDecisionTrace ? generateSequenceDecisionTraces(tour, context.scenario.deliveries, matrix, "Aresta refinada por inversão 2-opt direcionada") : undefined;
+
   return {
     sequence: tour,
     operationsCount: opsCount,
     budgetExhausted,
+    decisionTrace,
     diagnostics: [`2-opt dirigido finalizado (custo: ${bestCost.toFixed(1)}m, operações: ${opsCount}).`],
   };
 };

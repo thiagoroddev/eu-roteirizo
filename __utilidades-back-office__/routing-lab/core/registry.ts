@@ -16,6 +16,7 @@ import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
 import type { Recipe, RecipeExecutionContext, RecipeExecutionResult } from "./recipe";
+import { generateSequenceDecisionTraces } from "./trace";
 
 export class LabRegistry {
   private readonly recipes = new Map<string, Recipe>();
@@ -111,10 +112,16 @@ export class LabRegistry {
       parameters: {},
       execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
         const res = solveIndividualMultiStart(ctx.scenario.deliveries);
+        const winnerSeq = res.winner ? res.winner.sequence : [];
+        const decisionTrace =
+          (ctx.captureDecisionTrace ?? true) && winnerSeq.length > 1
+            ? generateSequenceDecisionTraces(winnerSeq, ctx.scenario.deliveries, ctx.matrix, "Sequência da melhor tentativa da SPIKE-003")
+            : undefined;
         return {
-          sequence: res.winner ? res.winner.sequence : [],
+          sequence: winnerSeq,
           operationsCount: res.allAttempts.reduce((acc, a) => acc + a.operationsEvaluated, 0),
           budgetExhausted: false,
+          decisionTrace,
           diagnostics: ["Execução da referência histórica recuperada da SPIKE-003."],
         };
       },
@@ -174,6 +181,7 @@ export class LabRegistry {
           sequence: refine.sequence,
           operationsCount: construct.operationsCount + refine.operationsCount,
           budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          decisionTrace: refine.decisionTrace ?? construct.decisionTrace,
           diagnostics: [...construct.diagnostics, ...refine.diagnostics],
         };
       },
@@ -200,6 +208,7 @@ export class LabRegistry {
           sequence: refine.sequence,
           operationsCount: construct.operationsCount + refine.operationsCount,
           budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          decisionTrace: refine.decisionTrace ?? construct.decisionTrace,
           diagnostics: [...construct.diagnostics, ...refine.diagnostics],
         };
       },

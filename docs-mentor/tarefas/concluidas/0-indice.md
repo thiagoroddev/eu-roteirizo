@@ -56,3 +56,4 @@
 | 19/09/26 18:56 | [`TASK-RF-051`](./2026-09-19--18h56--TASK-RF-051--estudo-humano.md) | RF | Receitas, editor de formulas e algoritmos classicos do laboratorio | - | concluida | aprovado |
 | 19/09/26 21:10 | [`TASK-RF-052`](./2026-09-19--21h10--TASK-RF-052--estudo-humano.md) | RF | Executor repetivel, persistencia isolada e runner do laboratorio | - | concluida | aprovado |
 | 20/09/26 04:06 | [`TASK-RF-053`](./2026-09-20--04h06--TASK-RF-053--estudo-humano.md) | RF | Aba e bancada visual do laboratorio de roteirizacao | - | concluida | aprovado |
+| 20/09/26 14:22 | [`TASK-RF-054`](./2026-09-20--14h22--TASK-RF-054--estudo-humano.md) | RF | Fatia F: Explicabilidade algoritmica, navegacao passo a passo e trilha de decisoes no laboratorio | - | concluida | aprovado |
