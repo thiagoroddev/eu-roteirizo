@@ -6,9 +6,11 @@
  * Inclui o ponto de partida do veículo e o retorno à base quando configurados.
  */
 
-import React from "react";
-import { ListOrdered, Package, MapPin } from "lucide-react";
+import React, { useState } from "react";
+import { ListOrdered, Package, MapPin, Copy, Check } from "lucide-react";
 import type { Scenario, RouteLeg, ScenarioEndpoints } from "../../core/types";
+import { generateSequenceReport } from "../../core/exportReport";
+import { copyToClipboard } from "../exportUtils";
 
 export interface RouteDetailsListProps {
   readonly scenario: Scenario;
@@ -36,6 +38,8 @@ interface ItineraryRow {
 }
 
 export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, routeSequence = [], legs = [], currentStepIndex, onSelectStep, endpoints, className = "" }) => {
+  const [isCopied, setIsCopied] = useState(false);
+
   if (routeSequence.length === 0) {
     return <div className={`p-4 rounded-lg border border-border bg-card text-muted-foreground text-xs text-center ${className}`}>Nenhuma rota disponível para listagem.</div>;
   }
@@ -157,7 +161,25 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
           <ListOrdered className="h-4 w-4 text-primary" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-foreground">Sequência Completa de Paradas ({rows.length})</h3>
         </div>
-        <span className="text-[11px] text-muted-foreground">Clique numa parada para focar o trecho</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              const text = generateSequenceReport(scenario, routeSequence, legs, activeEndpoints);
+              const ok = await copyToClipboard(text);
+              if (ok) {
+                setIsCopied(true);
+                setTimeout(() => setIsCopied(false), 2000);
+              }
+            }}
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+            title="Copiar sequência ordenada completa de paradas em Markdown para IA"
+          >
+            {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+            <span>{isCopied ? "Copiado!" : "Copiar Sequência"}</span>
+          </button>
+          <span className="text-[11px] text-muted-foreground hidden sm:inline">Clique numa parada para focar</span>
+        </div>
       </div>
 
       <div className="max-h-72 overflow-y-auto border border-border rounded-md">

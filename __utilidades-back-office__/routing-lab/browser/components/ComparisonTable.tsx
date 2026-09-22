@@ -6,7 +6,9 @@ import { useState } from "react";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { LAB_LABELS } from "../labels";
-import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock } from "lucide-react";
+import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check } from "lucide-react";
+import { generateComparisonReport } from "../../core/exportReport";
+import { copyToClipboard } from "../exportUtils";
 
 export interface ComparisonTableProps {
   readonly attempts: readonly LabRunAttempt[];
@@ -17,6 +19,7 @@ export interface ComparisonTableProps {
 
 export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
 
   if (attempts.length === 0) {
     return (
@@ -85,6 +88,22 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
           <div>
             Baseline de comparação: <span className="font-semibold text-foreground">{baselineAttempt?.recipeName ?? "Nenhum"}</span>
           </div>
+          <button
+            type="button"
+            onClick={async () => {
+              const text = generateComparisonReport(attempts, formula);
+              const ok = await copyToClipboard(text);
+              if (ok) {
+                setIsCopied(true);
+                setTimeout(() => setIsCopied(false), 2000);
+              }
+            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+            title="Copiar relatório comparativo dos resultados em Markdown para IA"
+          >
+            {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+            <span>{isCopied ? "Copiado!" : "Copiar Log"}</span>
+          </button>
         </div>
       </div>
 

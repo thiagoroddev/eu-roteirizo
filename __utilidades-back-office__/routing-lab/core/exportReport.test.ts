@@ -1,0 +1,273 @@
+import { describe, it, expect } from "vitest";
+import { generateFullLabReport, generateComparisonReport, generateSequenceReport, generateStepTraceReport, generateLegInspectionReport } from "./exportReport";
+import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
+import type { LabRunAttempt, LabRunManifest } from "./manifest";
+import type { FormulaDefinition } from "../formulas/definition";
+import type { StepDecisionTrace } from "./trace";
+
+describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
+  const mockScenario: Scenario = {
+    id: "scen_rio_sul",
+    revision: 1,
+    importedAt: "2026-09-22T04:20:00.000Z",
+    importedOrder: ["del_1", "del_2", "del_3"],
+    endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    title: "Romaneio Zona Sul (14-11-2025)",
+    sourceFileName: "14-11-2025.xlsx",
+    atCodes: ["AT20251114001"],
+    deliveries: [
+      {
+        id: "del_1",
+        pointId: "101",
+        coordinate: { lat: -22.9845, lng: -43.2045 },
+        roadProjection: { position: { lat: -22.9845, lng: -43.2045 } },
+        estimatedAccessMeters: 0,
+        packages: [{ id: "pkg_1" }, { id: "pkg_2" }],
+        importedSequence: 1,
+        notes: "Rua Visconde de Pirajá, 150",
+      },
+      {
+        id: "del_2",
+        pointId: "102",
+        coordinate: { lat: -22.9855, lng: -43.2055 },
+        roadProjection: { position: { lat: -22.9855, lng: -43.2055 } },
+        estimatedAccessMeters: 0,
+        packages: [{ id: "pkg_3" }],
+        importedSequence: 2,
+        notes: "Rua Garcia D'Ávila, 80",
+      },
+      {
+        id: "del_3",
+        pointId: "103",
+        coordinate: { lat: -22.9865, lng: -43.2065 },
+        roadProjection: { position: { lat: -22.9865, lng: -43.2065 } },
+        estimatedAccessMeters: 0,
+        packages: [{ id: "pkg_4" }, { id: "pkg_5" }, { id: "pkg_6" }],
+        importedSequence: 3,
+        notes: "Rua Aníbal de Mendonça, 40",
+      },
+    ],
+  };
+
+  const mockFormula: FormulaDefinition = {
+    id: "distancia_pura_v1",
+    revision: 1,
+    name: "Distância Pura em Metros",
+    description: "Minimiza exclusivamente a quilometragem do veículo",
+    unit: "meters",
+    terms: [
+      { metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m" },
+      { metric: "vehicleTravelSeconds", weight: 0.1, unitLabel: "s" },
+    ],
+    constantTerm: 50,
+  };
+
+  const mockAttempts: LabRunAttempt[] = [
+    {
+      attemptId: "att_nn",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo Viário",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 1850.5,
+      scoreBreakdown: {
+        score: 1850.5,
+        unit: "meters",
+        terms: [
+          { metric: "vehicleDistanceMeters", rawValue: 1800, weight: 1.0, contribution: 1800 },
+          { metric: "vehicleTravelSeconds", rawValue: 5.0, weight: 0.1, contribution: 0.5 },
+        ],
+        constantContribution: 50,
+      },
+      durationMs: 42,
+      operationsUsed: 15,
+      stepsUsed: 3,
+      metrics: {
+        vehicleDistanceMeters: 1800,
+        vehicleTravelSeconds: 360,
+        walkStreetMeters: 0,
+        estimatedAccessMeters: 0,
+        walkingSeconds: 0,
+        serviceSeconds: 0,
+        stopOverheadSeconds: 0,
+        stopCount: 3,
+        waitSeconds: 0,
+        deliveryCount: 3,
+        packageCount: 6,
+        totalModeledTimeSeconds: 360,
+      },
+      routeSequence: ["del_1", "del_2", "del_3"],
+      legs: [
+        {
+          fromDeliveryId: "del_1",
+          toDeliveryId: "del_2",
+          vehicleDistanceMeters: 600,
+          vehicleDurationSeconds: 120,
+          walkDistanceMeters: 0,
+          vehiclePathCoordinates: [
+            { lat: -22.9845, lng: -43.2045 },
+            { lat: -22.9855, lng: -43.2055 },
+          ],
+          streetNames: ["Rua Visconde de Pirajá", "Rua Garcia D'Ávila"],
+          status: "connected",
+        },
+        {
+          fromDeliveryId: "del_2",
+          toDeliveryId: "del_3",
+          vehicleDistanceMeters: 1200,
+          vehicleDurationSeconds: 240,
+          walkDistanceMeters: 0,
+          vehiclePathCoordinates: [
+            { lat: -22.9855, lng: -43.2055 },
+            { lat: -22.9865, lng: -43.2065 },
+          ],
+          streetNames: ["Rua Garcia D'Ávila", "Rua Aníbal de Mendonça"],
+          status: "connected",
+        },
+      ],
+    },
+  ];
+
+  it("generateComparisonReport gera tabela com receitas, métricas e breakdown de pesos", () => {
+    const report = generateComparisonReport(mockAttempts, mockFormula);
+
+    expect(report).toContain("### Resultados Comparativos da Rodada");
+    expect(report).toContain("Vizinho Mais Próximo Viário");
+    expect(report).toContain("`1850.50 meters`");
+    expect(report).toContain("1.80 km");
+    expect(report).toContain("42 ms");
+    expect(report).toContain("Decomposição das Variáveis de Cálculo");
+    expect(report).toContain("`vehicleDistanceMeters`: valor bruto = **1800**");
+  });
+
+  it("generateSequenceReport numera paradas e inclui partida e retorno em circuito fechado", () => {
+    const circularEndpoints: ScenarioEndpoints = {
+      start: { kind: "externalCoordinate", externalCoordinate: { lat: -22.98, lng: -43.2 } },
+      end: { kind: "returnToOrigin" },
+    };
+
+    const report = generateSequenceReport(mockScenario, ["del_1", "del_2", "del_3"], mockAttempts[0].legs, circularEndpoints);
+
+    expect(report).toContain("### Sequência Completa de Paradas (5 paradas/pontos)");
+    expect(report).toContain("Circuito Fechado 🔄");
+    expect(report).toContain("Ponto de Partida do Veículo");
+    expect(report).toContain("Rua Visconde de Pirajá, 150");
+    expect(report).toContain("Retorno ao Ponto de Partida / Base");
+  });
+
+  it("generateStepTraceReport documenta decisões algorítmicas e candidatos avaliados com desvios", () => {
+    const mockTraces: StepDecisionTrace[] = [
+      {
+        stepIndex: 1,
+        fromDeliveryId: "start-external",
+        chosenDeliveryId: "del_1",
+        rationale: "Menor custo viário a partir do veículo",
+        cumulativeDistanceMeters: 650,
+        cumulativeDurationSeconds: 130,
+        candidatesEvaluated: [
+          {
+            deliveryId: "del_1",
+            pointId: "101",
+            distanceMeters: 650,
+            straightLineDistanceMeters: 500,
+            durationSeconds: 130,
+            cost: 650,
+            chosen: true,
+            rank: 1,
+            deltaMeters: 0,
+            reason: "Candidato mais próximo da base",
+          },
+          {
+            deliveryId: "del_2",
+            pointId: "102",
+            distanceMeters: 1200,
+            straightLineDistanceMeters: 900,
+            durationSeconds: 240,
+            cost: 1200,
+            chosen: false,
+            rank: 2,
+            deltaMeters: 550,
+            reason: "Distância viária 550m superior ao escolhido",
+          },
+        ],
+      },
+    ];
+
+    const report = generateStepTraceReport(mockTraces, "Vizinho Mais Próximo");
+
+    expect(report).toContain("### Explicabilidade Algorítmica Passo a Passo (Vizinho Mais Próximo)");
+    expect(report).toContain("Passo #1: De `start-external` ➔ Para `del_1`");
+    expect(report).toContain("⭐ **ESCOLHIDO**");
+    expect(report).toContain("❌ Descartado");
+    expect(report).toContain("1.30x"); // 650 / 500
+    expect(report).toContain("+550 m");
+    expect(report).toContain("Distância viária 550m superior ao escolhido");
+  });
+
+  it("generateLegInspectionReport resume um trecho viário inspecionado", () => {
+    const leg: RouteLeg = mockAttempts[0].legs![0];
+    const report = generateLegInspectionReport(leg, 0);
+
+    expect(report).toContain("### Inspeção do Trecho #1");
+    expect(report).toContain("`del_1`");
+    expect(report).toContain("`del_2`");
+    expect(report).toContain("600 m");
+    expect(report).toContain("Rua Visconde de Pirajá ➔ Rua Garcia D'Ávila");
+    expect(report).toContain("2 coordenadas");
+  });
+
+  it("generateFullLabReport consolida todas as variáveis do experimento em um documento único", () => {
+    const mockManifest: LabRunManifest = {
+      runId: "run_test_123",
+      createdAt: "2026-09-22T04:20:00.000Z",
+      scenarioFingerprint: "fingerprint_scen",
+      scenarioName: mockScenario.title,
+      deliveryCount: 3,
+      packageCount: 6,
+      roadGraphFingerprint: "fingerprint_road_osm",
+      endpoints: {
+        start: { kind: "externalCoordinate", externalCoordinate: { lat: -22.98, lng: -43.2 } },
+        end: { kind: "returnToOrigin" },
+      },
+      formula: mockFormula,
+      status: "completed",
+      commonPreparationMs: 15,
+      totalDurationMs: 120,
+      attempts: mockAttempts,
+    };
+
+    const fullReport = generateFullLabReport({
+      manifest: mockManifest,
+      scenario: mockScenario,
+      endpoints: mockManifest.endpoints,
+      formula: mockFormula,
+      attempts: mockAttempts,
+      focusedAttemptId: "att_nn",
+      roadGraphInfo: {
+        nodeCount: 1500,
+        edgeCount: 2200,
+        bbox: { minLat: -23.0, minLng: -43.3, maxLat: -22.9, maxLng: -43.1 },
+        durationMs: 400,
+      },
+      roadGraphStatus: "ready",
+    });
+
+    expect(fullReport).toContain("# Dossiê Analítico de Roteirização · Relatório Completo para IA");
+    expect(fullReport).toContain("run_test_123");
+    expect(fullReport).toContain("Romaneio Zona Sul (14-11-2025)");
+    expect(fullReport).toContain("- **Arquivo Importado**: `14-11-2025.xlsx`");
+    expect(fullReport).toContain("- **Código(s) AT / Manifesto**: `AT20251114001`");
+    expect(fullReport).toContain("- **Ponto de Partida**: Veículo Independente Posicionado no Mapa 🚗 (`-22.980000, -43.200000`)");
+    expect(fullReport).toContain("- **Modalidade do Circuito**: **Rota Circular Fechada 🔄**");
+    expect(fullReport).toContain("**3** entregas");
+    expect(fullReport).toContain("**6** pacotes");
+    expect(fullReport).toContain("**1500** nós viários e **2200** arestas");
+    expect(fullReport).toContain("fingerprint_road_osm");
+    expect(fullReport).toContain("Rota Circular Fechada 🔄");
+    expect(fullReport).toContain("Distância Pura em Metros");
+    expect(fullReport).toContain("`vehicleDistanceMeters`");
+    expect(fullReport).toContain("Vizinho Mais Próximo Viário");
+    expect(fullReport).toContain("Itinerário Detalhado da Receita em Foco: Vizinho Mais Próximo Viário");
+    expect(fullReport).toContain("Relação de Trechos Viários e Vias Percorridas");
+  });
+});

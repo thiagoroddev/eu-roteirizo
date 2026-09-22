@@ -113,11 +113,12 @@
       "TASK-RF-054",
       "TASK-RF-055",
       "TASK-RF-056",
-      "TASK-RF-057"
+      "TASK-RF-057",
+      "TASK-RF-058"
     ],
     "adr": [],
     "criado_em": "01/09/26 15:27",
-    "implementado_em": "22/09/26 04:09",
+    "implementado_em": "22/09/26 08:48",
     "pendente_de_validacao": false
   },
   {

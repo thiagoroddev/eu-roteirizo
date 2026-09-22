@@ -617,7 +617,6 @@ export const LaboratoryMap = ({
             // C.1. Trajeto na Malha Viária dos Descartados (Pontilhado Roxo)
             if (effectiveRoadDiscarded && c.roadPathCoordinates && c.roadPathCoordinates.length > 1) {
               const candRoadPath: [number, number][] = c.roadPathCoordinates.map((p) => [p.lat, p.lng]);
-              candRoadPath.forEach((p) => stepBounds.extend(p));
               const roadRay = L.polyline(candRoadPath, {
                 color: "#9333ea", // Roxo
                 weight: 3.5,
@@ -634,7 +633,6 @@ export const LaboratoryMap = ({
 
             // C.2. Linha Reta Aérea dos Descartados (Pontilhado Âmbar)
             if (effectiveStraightDiscarded) {
-              stepBounds.extend(toCoord);
               const candStraightMeters = c.straightLineDistanceMeters ?? computeHaversineMeters({ lat: fromCoord[0], lng: fromCoord[1] }, candCoord);
               const straightRay = L.polyline([fromCoord, toCoord], {
                 color: "#f59e0b", // Âmbar

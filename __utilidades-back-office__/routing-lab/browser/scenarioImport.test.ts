@@ -161,7 +161,7 @@ describe("scenarioImport.ts", () => {
     expect(result.scenario.deliveries[2].pointId).toBe("PED_003");
   });
 
-  it("importa planilha real Shopee (19-06-2026.xlsx) preservando 85 pacotes e múltiplas paradas físicas sem colapso por AT ID", async () => {
+  it("importa planilha real Shopee (19-06-2026.xlsx) preservando 85 pacotes, código AT e nome do arquivo", async () => {
     const fs = await import("node:fs");
     const path = await import("node:path");
     const filePath = path.resolve(process.cwd(), "__utilidades-back-office__/romaneios/19-06-2026.xlsx");
@@ -176,9 +176,32 @@ describe("scenarioImport.ts", () => {
     // Verifica que o total de pacotes consolidados soma exatamente os 85 pacotes da planilha
     const totalPackages = result.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0);
     expect(totalPackages).toBe(85);
+    // Preserva o nome do arquivo original
+    expect(result.scenario.sourceFileName).toBe("19-06-2026.xlsx");
+    // Identifica e extrai o código AT da planilha real
+    expect(result.scenario.atCodes).toBeDefined();
+    expect(result.scenario.atCodes!.length).toBeGreaterThan(0);
+    expect(result.scenario.atCodes![0]).toMatch(/^AT/i);
     // Extremos neutros por padrão
     expect(result.scenario.endpoints.start.kind).toBe("free");
     expect(result.scenario.endpoints.end.kind).toBe("free");
+  });
+
+  it("extractAtCodesFromRows extrai códigos AT únicos com múltiplas colunas e formatos", async () => {
+    const { extractAtCodesFromRows } = await import("./scenarioImport");
+    const rows = [
+      { "Planned AT": "AT20251114001", Endereço: "Rua A" },
+      { "AT ID": "AT20251114001", Endereço: "Rua B" }, // duplicado, deve consolidar
+      { "Manifest Number": "AT20251114002", Endereço: "Rua C" },
+      { "Outra Coluna": "remessa_normal", Endereço: "Rua D" },
+      { Notas: "pacote AT2025999", Endereço: "Rua E" }, // formato AT detectado
+    ];
+
+    const codes = extractAtCodesFromRows(rows);
+    expect(codes).toContain("AT20251114001");
+    expect(codes).toContain("AT20251114002");
+    expect(codes).toContain("AT2025999");
+    expect(codes.filter((c) => c === "AT20251114001")).toHaveLength(1);
   });
 
   it("rejeita com mensagem amigável quando JSON não corresponde a nenhum formato", () => {

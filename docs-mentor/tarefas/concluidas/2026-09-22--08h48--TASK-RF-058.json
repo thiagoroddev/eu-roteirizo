@@ -1,0 +1,198 @@
+{
+  "id": "TASK-RF-058",
+  "tipo": "RF",
+  "titulo": "Exportacao estruturada de logs dos calculos e explicabilidade para analise por IA",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 04:11",
+  "iniciada_em": "22/09/26 04:11",
+  "commit_base": "92221173e2eaf5b15528ae542283833a640d5d7a",
+  "concluida_em": "22/09/26 08:48",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts: sintetizador deterministico do dossie analitico completo em Markdown e logs contextuais.",
+      "__utilidades-back-office__/routing-lab/browser/exportUtils.ts: funcoes de download de arquivo e copia para area de transferencia no navegador.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx: cabecalho de acoes analiticas para baixar ou copiar o dossie completo para analise de IA.",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx: botao contextual de copia do log da tabela comparativa e formula breakdown.",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx: botao contextual de copia da explicabilidade e candidatos avaliados.",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx: botao contextual de copia do itinerario ordenado completo.",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx: botao contextual de copia dos dados do trecho viario.",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts: testes unitarios da geracao de relatorios e sintese de variaveis de calculo.",
+      "__utilidades-back-office__/routing-lab/core/types.ts: contrato opcional de codigos AT no cenario.",
+      "__utilidades-back-office__/routing-lab/core/scenario.ts: propagacao dos codigos AT na criacao do cenario.",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts: extracao resiliente dos codigos AT do romaneio.",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts: testes da extracao de codigos AT.",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHeader.tsx: exibicao do arquivo, AT e badges de partida/circuito.",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx: exibicao dos identificadores no cenario ativo.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx: enquadramento do mapa sem candidatos descartados."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Gerar dossie analitico unificado em Markdown contendo todas as variaveis de calculo da formula, malha viaria, extremos, tabela comparativa, sequencia de paradas e explicabilidade de passos com candidatos avaliados.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      },
+      {
+        "texto": "Disponibilizar download do arquivo .md e copia direta para area de transferencia no cabecalho de resultados.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      },
+      {
+        "texto": "Fornecer botoes contextuais nos cards individuais para copiar dados especificos de resultados, explicabilidade, sequencia de paradas e inspecao de trecho.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      }
+    ],
+    "pedido_original": "Os resultados precisam gerar log, cada um dos tres cards 'Explicabilidade Algorítmica Passo a Passo', 'Sequência Completa de Paradas (53)'. 'Resultados da Rodada (7 tentativas)', e 'Inspeção do Trecho #5' se não for redundate inclua um botão em cada um deles para que eu gere um log e fique salvo numa pasta. O log deve mostras as variáveis usadas nos calculos. Tudo que eu vejo na tela de resultado tem que estar lá, para as IAs poderem analisar sem ser por print. Na verdade o log não precisa ser exatamente o que está nos cards, se for melhor um unico arquivo com tudo sintetizado e organizado pra gerar log em um unico botao., então assim seja Primeiro resolva a UI numa tarefa, depois planeje a do log e espere autorização.",
+    "solucao_sugerida": "Gerar log estruturado em arquivo sintetizado com um botao unico, alem de botoes contextuais nos cards se pertinente, contendo todas as variaveis de calculo e resultados da tela para analise por IA sem prints.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Dossie analitico estruturado em Markdown com tabelas GFM, secoes hierarquicas e download/clipboard nativo no navegador",
+        "pegaria_o_caso": "Resolve perfeitamente a compreensao por modelos de IA, mantendo legibilidade humana imediata e permitindo colar em chats sem intermediarios.",
+        "custo": "Baixo, implementado com funcoes puras em TypeScript sem dependencias externas pesadas."
+      },
+      {
+        "pratica": "Exportacao em JSON Schema formal ou exportacao via backend de telemetria com gerador de PDF",
+        "pegaria_o_caso": "JSON puro e preciso, porem menos contextual para LLMs interpretarem nuances textuais de raciocinio; e PDF exigiria dependencias pesadas e backend.",
+        "custo": "Alto, criaria acoplamento desnecessario e dificultaria a colagem direta no chat da IA."
+      }
+    ],
+    "problema_canonico": "Algorithm explainability logging and structured analytical report generation for LLM consumption",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: combinar o dossie unificado completo com botoes contextuais discretos nos cards atende perfeitamente ambos os modos de uso.",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Web APIs nativas (Blob, URL.createObjectURL, navigator.clipboard) e estruturas de dados do LabRunManifest"
+    },
+    "impacto": "Laboratorio de roteirizacao (routing-lab): core de exportacao analitica e componentes de interface.",
+    "riscos": [
+      "nenhum identificado"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido requer disponibilizacao transparente de todas as variaveis de calculo e explicabilidade para analise de IA; o plano cria um gerador de relatorio deterministico e acoes de exportacao diretamente integradas.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3297 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "22/09/26 07:59",
+      "commit_execucao": "92221173e2eaf5b15528ae542283833a640d5d7a",
+      "arvore_hash": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-058-testes-1790074749429.log",
+      "chave_cache": "55756c619b6ebf213f336dc28e76c2503e257fabf59c68db72df57cf01a41d8f",
+      "digest_insumos": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "vermelho_dispensado": {
+        "dispensado_em": "22/09/26 04:20",
+        "motivo": "Nova funcionalidade analitica de geracao e exportacao de logs estruturados em modulos e componentes isolados"
+      }
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "22/09/26 07:56",
+      "commit_execucao": "92221173e2eaf5b15528ae542283833a640d5d7a",
+      "arvore_hash": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-058-tipos-1790074612908.log",
+      "chave_cache": "f075bbbbc8738ed6cbe66718f914612d6504fd59ce678851a2bfcf26c3202f45",
+      "digest_insumos": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "22/09/26 07:57",
+      "commit_execucao": "92221173e2eaf5b15528ae542283833a640d5d7a",
+      "arvore_hash": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-058-lint-1790074633387.log",
+      "chave_cache": "764779e8142efec96ba1b2f20ae7849a522f2c4a3ae4238fcc647ee9df1dc7e2",
+      "digest_insumos": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "22/09/26 07:59",
+      "commit_execucao": "92221173e2eaf5b15528ae542283833a640d5d7a",
+      "arvore_hash": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-058-build-1790074791950.log",
+      "chave_cache": "8a19afda44ef35403add7adb39cc1bf4654859e7641c1f6fe53682dda39f79f3",
+      "digest_insumos": "ca540e1810495ac0c74f78374ad703eee3884530",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No navegador, confirmei visualmente zoom, cabeçalho e badges; exportei e comparei dossiês de rota aberta, rota circular fechada e cenário neutro, verificando as variáveis específicas de cada execução.",
+      "executado_em": "22/09/26 08:48",
+      "commit_execucao": "92221173e2eaf5b15528ae542283833a640d5d7a",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "22/09/26 08:48",
+  "validacao_motivo": "No navegador, confirmei visualmente zoom, cabeçalho e badges; exportei e comparei dossiês de rota aberta, rota circular fechada e cenário neutro, verificando as variáveis específicas de cada execução.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-22--08h48--TASK-RF-058--estudo-humano.md"
+}

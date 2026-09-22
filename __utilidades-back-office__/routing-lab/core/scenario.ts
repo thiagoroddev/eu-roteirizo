@@ -19,6 +19,8 @@ export interface CreateScenarioOptions {
   readonly snapshotId?: string;
   readonly snapshotHash?: string;
   readonly importedAt?: string;
+  readonly atCodes?: readonly string[];
+  readonly sourceFileName?: string;
 }
 
 const DEFAULT_ENDPOINTS: ScenarioEndpoints = {
@@ -32,7 +34,7 @@ const DEFAULT_ENDPOINTS: ScenarioEndpoints = {
  * Múltiplos pacotes no mesmo ponto de entrega são consolidados no array `packages` desse ponto.
  */
 export function createIndividualScenario(options: CreateScenarioOptions): Scenario {
-  const { id, revision = 1, title, deliveries: rawDeliveries, endpoints = DEFAULT_ENDPOINTS, snapshotId, snapshotHash, importedAt = new Date().toISOString() } = options;
+  const { id, revision = 1, title, deliveries: rawDeliveries, endpoints = DEFAULT_ENDPOINTS, snapshotId, snapshotHash, importedAt = new Date().toISOString(), atCodes, sourceFileName } = options;
 
   const normalizedDeliveries: NormalizedDelivery[] = [];
   const importedOrder: string[] = [];
@@ -95,6 +97,8 @@ export function createIndividualScenario(options: CreateScenarioOptions): Scenar
     endpoints,
     snapshotId,
     snapshotHash,
+    atCodes,
+    sourceFileName,
   };
 }
 

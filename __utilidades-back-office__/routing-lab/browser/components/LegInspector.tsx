@@ -2,8 +2,11 @@
  * browser/components/LegInspector.tsx - Painel de inspeção detalhada de um trecho viário.
  */
 
+import { useState } from "react";
 import type { RouteLeg } from "../../core/types";
-import { Info, X, AlertTriangle, ArrowRight } from "lucide-react";
+import { Info, X, AlertTriangle, ArrowRight, Copy, Check } from "lucide-react";
+import { generateLegInspectionReport } from "../../core/exportReport";
+import { copyToClipboard } from "../exportUtils";
 
 export interface LegInspectorProps {
   readonly leg: RouteLeg | null;
@@ -12,6 +15,8 @@ export interface LegInspectorProps {
 }
 
 export const LegInspector = ({ leg, legIndex, onClose }: LegInspectorProps) => {
+  const [isCopied, setIsCopied] = useState(false);
+
   if (!leg || legIndex === null) return null;
 
   return (
@@ -21,9 +26,27 @@ export const LegInspector = ({ leg, legIndex, onClose }: LegInspectorProps) => {
           <Info className="h-4 w-4 text-primary" aria-hidden="true" />
           <span>Inspeção do Trecho #{legIndex + 1}</span>
         </div>
-        <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted">
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={async () => {
+              const text = generateLegInspectionReport(leg, legIndex);
+              const ok = await copyToClipboard(text);
+              if (ok) {
+                setIsCopied(true);
+                setTimeout(() => setIsCopied(false), 2000);
+              }
+            }}
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer text-[10px]"
+            title="Copiar dados deste trecho em Markdown para IA"
+          >
+            {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+            <span>{isCopied ? "Copiado!" : "Copiar"}</span>
+          </button>
+          <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted cursor-pointer" aria-label="Fechar inspeção">
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-2 font-mono text-[11px] bg-muted/40 p-2 rounded">

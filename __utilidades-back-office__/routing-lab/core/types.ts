@@ -108,6 +108,8 @@ export interface Scenario {
   readonly endpoints: ScenarioEndpoints;
   readonly snapshotId?: string;
   readonly snapshotHash?: string;
+  readonly atCodes?: readonly string[];
+  readonly sourceFileName?: string;
 }
 
 export interface RunManifest {

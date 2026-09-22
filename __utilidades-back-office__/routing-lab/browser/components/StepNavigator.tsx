@@ -5,9 +5,11 @@
  * as alternativas concorrentes analisadas e o motivo da escolha ou descarte.
  */
 
-import React from "react";
-import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
+import React, { useState } from "react";
+import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle2, XCircle, AlertTriangle, Copy, Check } from "lucide-react";
 import type { StepDecisionTrace } from "../../core/trace";
+import { generateStepTraceReport } from "../../core/exportReport";
+import { copyToClipboard } from "../exportUtils";
 
 export interface StepNavigatorProps {
   readonly traces?: readonly StepDecisionTrace[];
@@ -35,6 +37,8 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
   onToggleDiscardedCandidates,
   className = "",
 }) => {
+  const [isCopied, setIsCopied] = useState(false);
+
   if (!traces || traces.length === 0) {
     return <div className={`p-4 rounded-lg border border-border bg-card text-muted-foreground text-xs text-center ${className}`}>Nenhuma trilha de decisão algorítmica capturada para esta rota.</div>;
   }
@@ -86,6 +90,23 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              const text = generateStepTraceReport(traces);
+              const ok = await copyToClipboard(text);
+              if (ok) {
+                setIsCopied(true);
+                setTimeout(() => setIsCopied(false), 2000);
+              }
+            }}
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+            title="Copiar trilha completa de explicabilidade em Markdown para IA"
+          >
+            {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+            <span>{isCopied ? "Copiado!" : "Copiar Trilha"}</span>
+          </button>
+
           <button
             type="button"
             onClick={handlePrev}

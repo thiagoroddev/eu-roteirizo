@@ -1,0 +1,471 @@
+/**
+ * core/exportReport.ts - Geração determinística de relatórios e logs analíticos estruturados
+ * para auditoria, inspeção matemática e consumo direto por modelos de IA (sem necessidade de prints).
+ */
+
+import type { LabRunAttempt, LabRunManifest } from "./manifest";
+import type { FormulaDefinition } from "../formulas/definition";
+import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
+import type { StepDecisionTrace } from "./trace";
+
+export interface LabReportParams {
+  readonly manifest?: LabRunManifest | null;
+  readonly scenario: Scenario;
+  readonly endpoints?: ScenarioEndpoints;
+  readonly formula: FormulaDefinition;
+  readonly attempts?: readonly LabRunAttempt[];
+  readonly focusedAttemptId?: string | null;
+  readonly activeTraces?: readonly StepDecisionTrace[];
+  readonly roadGraphInfo?:
+    | string
+    | {
+        readonly nodeCount: number;
+        readonly edgeCount: number;
+        readonly bbox?: {
+          readonly minLat: number;
+          readonly minLng: number;
+          readonly maxLat: number;
+          readonly maxLng: number;
+        };
+        readonly durationMs?: number;
+      }
+    | null;
+  readonly roadGraphStatus?: "idle" | "loading" | "ready" | "fallback" | "failed";
+}
+
+/** Formata metros em km ou m */
+function fmtDist(meters?: number | null): string {
+  if (meters === undefined || meters === null || Number.isNaN(meters)) return "0 m";
+  if (!Number.isFinite(meters)) return "Infinito";
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+}
+
+/** Formata segundos em min ou s */
+function fmtDur(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "0 s";
+  if (!Number.isFinite(seconds)) return "Infinito";
+  if (seconds >= 3600) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.round((seconds % 3600) / 60);
+    return `${h}h ${m}min`;
+  }
+  if (seconds >= 60) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.round(seconds % 60);
+    return s > 0 ? `${m}min ${s}s` : `${m} min`;
+  }
+  return `${Math.round(seconds)} s`;
+}
+
+/**
+ * Gera a tabela comparativa isolada (Markdown).
+ */
+export function generateComparisonReport(attempts: readonly LabRunAttempt[], formula: FormulaDefinition): string {
+  if (!attempts || attempts.length === 0) {
+    return "_Nenhuma tentativa registrada nesta rodada._";
+  }
+
+  const lines: string[] = [];
+  lines.push("### Resultados Comparativos da Rodada");
+  lines.push("");
+  lines.push(`- **Fórmula de Avaliação**: ${formula.name} (ID: \`${formula.id}\`, Unidade: \`${formula.unit}\`)`);
+  if (formula.description) {
+    lines.push(`  - _Descrição_: ${formula.description}`);
+  }
+  lines.push("");
+  lines.push("| # | Receita | Status | Score Final | Distância Veículo | Distância a Pé | Duração Total | Tempo CPU | Operações |");
+  lines.push("|---|---|---|---|---|---|---|---|---|");
+
+  // Ordena pelo score menor primeiro (concluídos) e depois os demais
+  const sorted = [...attempts].sort((a, b) => {
+    if (a.status === "completed" && b.status === "completed") {
+      return (a.score ?? Infinity) - (b.score ?? Infinity);
+    }
+    if (a.status === "completed") return -1;
+    if (b.status === "completed") return 1;
+    return 0;
+  });
+
+  sorted.forEach((att, idx) => {
+    const rank = att.status === "completed" ? `${idx + 1}º` : "-";
+    const statusText =
+      att.status === "completed"
+        ? "✅ Concluída"
+        : att.status === "budget-exhausted"
+          ? "⏱️ Orçamento Esgotado"
+          : att.status === "incompatible"
+            ? "⚠️ Incompatível"
+            : att.status === "cancelled"
+              ? "❌ Cancelada"
+              : att.status;
+
+    const scoreText = att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D";
+    const distVeic = fmtDist(att.metrics?.vehicleDistanceMeters);
+    const distPe = fmtDist(att.metrics?.walkStreetMeters);
+    const durTotal = fmtDur(att.metrics?.vehicleTravelSeconds);
+    const cpuMs = `${att.durationMs.toFixed(0)} ms`;
+    const ops = `${att.operationsUsed} ops (${att.stepsUsed} passos)`;
+
+    lines.push(`| ${rank} | **${att.recipeName}** | ${statusText} | \`${scoreText}\` | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
+  });
+
+  lines.push("");
+
+  // Detalhes da decomposição da fórmula para as tentativas concluídas
+  const completed = sorted.filter((a) => a.status === "completed" && a.scoreBreakdown);
+  if (completed.length > 0) {
+    lines.push("#### Decomposição das Variáveis de Cálculo da Fórmula por Receita");
+    lines.push("");
+    completed.forEach((att) => {
+      const scoreStr = att.scoreBreakdown ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : String(att.score);
+      lines.push(`- **${att.recipeName}** (Score: \`${scoreStr}\`):`);
+      att.scoreBreakdown?.terms.forEach((term) => {
+        lines.push(`  - \`${term.metric}\`: valor bruto = **${term.rawValue}**, peso = **${term.weight}**, contribuição = **${term.contribution.toFixed(2)}**`);
+      });
+      if (formula.constantTerm) {
+        lines.push(`  - Termo constante: **${formula.constantTerm}**`);
+      }
+    });
+    lines.push("");
+  }
+
+  return lines.join("\n");
+}
+
+/**
+ * Gera a tabela da sequência completa de paradas do itinerário (Markdown).
+ */
+export function generateSequenceReport(scenario: Scenario, routeSequence: readonly string[], legs?: readonly RouteLeg[], endpoints?: ScenarioEndpoints): string {
+  if (!routeSequence || routeSequence.length === 0) {
+    return "_Nenhuma rota disponível para listagem._";
+  }
+
+  const activeEndpoints = endpoints ?? scenario.endpoints;
+  const isExternalStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
+  const isCircular = isExternalStart && activeEndpoints?.end.kind === "returnToOrigin";
+  const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+
+  let cumDist = 0;
+  let cumDur = 0;
+  const lines: string[] = [];
+
+  const totalItems = routeSequence.length + (isExternalStart ? 1 : 0) + (isCircular ? 1 : 0);
+  lines.push(`### Sequência Completa de Paradas (${totalItems} paradas/pontos)`);
+  lines.push("");
+  if (isCircular) {
+    lines.push("> **Modo**: Circuito Fechado 🔄 (partida do veículo independente com retorno à base)");
+  } else if (isExternalStart) {
+    lines.push("> **Modo**: Rota Aberta com Partida Independente 🚗");
+  } else {
+    lines.push("> **Modo**: Rota Aberta Convencional");
+  }
+  lines.push("");
+  lines.push("| Passo | Tipo | Identificador | Endereço / Notas | Coordenadas | Pacotes | Distância Trecho | Tempo Trecho | Distância Acumulada | Tempo Acumulado |");
+  lines.push("|---|---|---|---|---|---|---|---|---|---|");
+
+  let legIndex = 0;
+  let stepNumber = 1;
+
+  // 1. Ponto de partida do veículo se externo
+  if (isExternalStart && activeEndpoints?.start.externalCoordinate) {
+    const coord = activeEndpoints.start.externalCoordinate;
+    lines.push(`| 1 | 🚗 Partida | \`start-external\` | Ponto de Partida do Veículo | \`${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}\` | - | 0 m | 0 s | 0 m | 0 s |`);
+    stepNumber++;
+  }
+
+  // 2. Entregas ordenadas
+  routeSequence.forEach((delId) => {
+    const del = deliveryMap.get(delId);
+    const leg = legs && legs.length > legIndex ? legs[legIndex] : undefined;
+    const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
+    const legDur = leg ? leg.vehicleDurationSeconds : 0;
+    cumDist += legDist;
+    cumDur += legDur;
+
+    const label = del?.pointId ?? delId.replace("del_", "");
+    const address = del?.notes || "Parada de entrega";
+    const coordStr = del ? `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\`` : "N/D";
+    const pkgCount = del?.packages?.length ?? 1;
+
+    lines.push(`| ${stepNumber} | 📦 Entrega | \`${label}\` | ${address} | ${coordStr} | ${pkgCount} | ${fmtDist(legDist)} | ${fmtDur(legDur)} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`);
+
+    legIndex++;
+    stepNumber++;
+  });
+
+  // 3. Retorno ao ponto de partida se circular
+  if (isCircular && activeEndpoints?.start.externalCoordinate) {
+    const leg = legs && legs.length > legIndex ? legs[legIndex] : undefined;
+    const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
+    const legDur = leg ? leg.vehicleDurationSeconds : 0;
+    cumDist += legDist;
+    cumDur += legDur;
+
+    const coord = activeEndpoints.start.externalCoordinate;
+    lines.push(
+      `| ${stepNumber} | 🏁 Retorno | \`return-base\` | Retorno ao Ponto de Partida / Base | \`${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}\` | - | ${fmtDist(legDist)} | ${fmtDur(legDur)} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`
+    );
+  }
+
+  lines.push("");
+  lines.push(`- **Distância Total Percorrida**: ${fmtDist(cumDist)}`);
+  lines.push(`- **Tempo Total em Deslocamento**: ${fmtDur(cumDur)}`);
+  lines.push("");
+
+  return lines.join("\n");
+}
+
+/**
+ * Gera a explicabilidade passo a passo detalhada (Markdown).
+ */
+export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], recipeName?: string): string {
+  if (!traces || traces.length === 0) {
+    return "_Nenhuma trilha de explicabilidade algorítmica disponível para esta rota._";
+  }
+
+  const lines: string[] = [];
+  lines.push(`### Explicabilidade Algorítmica Passo a Passo${recipeName ? ` (${recipeName})` : ""}`);
+  lines.push("");
+  lines.push(`Total de decisões sequenciais registradas: **${traces.length} passos**.`);
+  lines.push("");
+
+  traces.forEach((trace) => {
+    lines.push(`#### Passo #${trace.stepIndex}: De \`${trace.fromDeliveryId}\` ➔ Para \`${trace.chosenDeliveryId}\``);
+    lines.push(`- **Justificativa Algorítmica**: ${trace.rationale}`);
+    lines.push(`- **Progresso Acumulado**: ${fmtDist(trace.cumulativeDistanceMeters)} · ${fmtDur(trace.cumulativeDurationSeconds)}`);
+
+    if (trace.candidatesEvaluated && trace.candidatesEvaluated.length > 0) {
+      lines.push("");
+      lines.push("| Rank | Candidato / Destino | Dist. Viária | Linha Reta | Desvio Urbano | Tempo Est. | Custo | Delta | Veredito | Motivo / Raciocínio |");
+      lines.push("|---|---|---|---|---|---|---|---|---|---|");
+
+      trace.candidatesEvaluated.forEach((c) => {
+        const detour = c.distanceMeters && c.straightLineDistanceMeters && c.straightLineDistanceMeters > 0 ? `${(c.distanceMeters / c.straightLineDistanceMeters).toFixed(2)}x` : "1.00x";
+
+        const veredito = c.chosen ? "⭐ **ESCOLHIDO**" : "❌ Descartado";
+        const deltaStr = c.deltaMeters ? `+${fmtDist(c.deltaMeters)}` : "-";
+        const costStr = c.cost !== undefined ? c.cost.toFixed(1) : "-";
+
+        lines.push(
+          `| ${c.rank} | \`${c.pointId ?? c.deliveryId}\` | ${fmtDist(c.distanceMeters)} | ${fmtDist(c.straightLineDistanceMeters)} | ${detour} | ${fmtDur(c.durationSeconds)} | ${costStr} | ${deltaStr} | ${veredito} | ${c.reason ?? "-"} |`
+        );
+      });
+      lines.push("");
+    }
+  });
+
+  return lines.join("\n");
+}
+
+/**
+ * Gera os dados de inspeção de um trecho viário específico (Markdown).
+ */
+export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): string {
+  const lines: string[] = [];
+  lines.push(`### Inspeção do Trecho #${legIndex + 1}`);
+  lines.push("");
+  lines.push(`- **Origem**: \`${leg.fromDeliveryId ?? "Ponto de Partida 🚗"}\``);
+  lines.push(`- **Destino**: \`${leg.toDeliveryId ?? "Retorno à Base 🏁"}\``);
+  lines.push(`- **Distância de Veículo**: ${fmtDist(leg.vehicleDistanceMeters)} (${leg.vehicleDistanceMeters.toFixed(0)} m)`);
+  if (leg.walkDistanceMeters) {
+    lines.push(`- **Distância a Pé**: ${fmtDist(leg.walkDistanceMeters)}`);
+  }
+  lines.push(`- **Tempo Estimado**: ${fmtDur(leg.vehicleDurationSeconds)}`);
+  lines.push(`- **Vértices Viários no Traçado (Polilinha Leaflet)**: ${leg.vehiclePathCoordinates.length} coordenadas`);
+  lines.push(`- **Status da Conectividade Viária**: \`${leg.status}\``);
+
+  if (leg.streetNames && leg.streetNames.length > 0) {
+    lines.push(`- **Vias Percorridas**: ${leg.streetNames.join(" ➔ ")}`);
+  }
+
+  lines.push("");
+  return lines.join("\n");
+}
+
+/**
+ * Gera o Dossiê Analítico Completo Unificado em Markdown.
+ * Contém TODAS as variáveis de cálculo, metadados, malha viária, ranking, sequência e explicabilidade.
+ */
+export function generateFullLabReport(params: LabReportParams): string {
+  const { scenario, endpoints, formula, attempts = [], focusedAttemptId, activeTraces, roadGraphInfo, roadGraphStatus } = params;
+
+  const activeEndpoints = endpoints ?? scenario.endpoints;
+  const isExternalStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
+  const isCircular = isExternalStart && activeEndpoints?.end.kind === "returnToOrigin";
+
+  const focusedAttempt = (focusedAttemptId ? attempts.find((a) => a.attemptId === focusedAttemptId) : undefined) ?? attempts.find((a) => a.status === "completed") ?? attempts[0];
+
+  const nowIso = new Date().toISOString();
+  const runId = params.manifest?.runId ?? `manual_${nowIso.replace(/[:.]/g, "-")}`;
+
+  const lines: string[] = [];
+
+  lines.push(`# Dossiê Analítico de Roteirização · Relatório Completo para IA`);
+  lines.push("");
+  lines.push(
+    `> Este documento contém a síntese matemática, variáveis de cálculo, explicabilidade algorítmica e sequência de paradas geradas pelo **Laboratório de Roteirização Experimental** (\`routing-lab\`). Foi estruturado especificamente para auditoria e raciocínio por modelos de linguagem (IA) sem necessidade de capturas de tela.`
+  );
+  lines.push("");
+
+  // 1. Metadados do Experimento
+  lines.push("## 1. Metadados do Experimento");
+  lines.push("");
+  lines.push(`- **ID da Rodada**: \`${runId}\``);
+  lines.push(`- **Data e Hora de Geração**: \`${nowIso}\``);
+  lines.push(`- **Cenário / Romaneio**: **${scenario.title}** (ID: \`${scenario.id}\`)`);
+  if (scenario.sourceFileName) {
+    lines.push(`- **Arquivo Importado**: \`${scenario.sourceFileName}\``);
+  }
+  const atDisplay = scenario.atCodes && scenario.atCodes.length > 0 ? `\`${scenario.atCodes.join(", ")}\`` : "_Não identificado / Romaneio sem código AT_";
+  lines.push(`- **Código(s) AT / Manifesto**: ${atDisplay}`);
+  if (isExternalStart && activeEndpoints?.start.externalCoordinate) {
+    const c = activeEndpoints.start.externalCoordinate;
+    lines.push(`- **Ponto de Partida**: Veículo Independente Posicionado no Mapa 🚗 (\`${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}\`)`);
+  } else {
+    lines.push(`- **Ponto de Partida**: Neutro / Primeira Parada Livre (definida autonomamente pelo algoritmo)`);
+  }
+  if (isCircular) {
+    lines.push(`- **Modalidade do Circuito**: **Rota Circular Fechada 🔄** (o veículo inicia na base externa e retorna ao mesmo ponto ao final)`);
+  } else {
+    lines.push(`- **Modalidade do Circuito**: **Rota Aberta** (o roteiro encerra na última entrega programada)`);
+  }
+  lines.push(`- **Total de Paradas Físicas**: **${scenario.deliveries.length}** entregas`);
+  const totalPackages = scenario.deliveries.reduce((acc, d) => acc + (d.packages?.length || 1), 0);
+  lines.push(`- **Total de Pacotes Transportados**: **${totalPackages}** pacotes`);
+  if (params.manifest?.totalDurationMs) {
+    lines.push(`- **Tempo Total de Processamento da Rodada**: ${params.manifest.totalDurationMs.toFixed(0)} ms`);
+  }
+  lines.push("");
+
+  // 2. Parâmetros e Variáveis de Cálculo
+  lines.push("## 2. Parâmetros e Variáveis de Cálculo");
+  lines.push("");
+
+  // 2.1 Fórmula de Custo
+  lines.push("### 2.1 Fórmula de Avaliação e Pontuação de Rotas");
+  lines.push(`- **Nome**: ${formula.name} (ID: \`${formula.id}\`, Revisão: ${formula.revision})`);
+  lines.push(`- **Unidade de Saída**: \`${formula.unit}\``);
+  lines.push(`- **Definição**: Score = Constante + ∑ (Peso × Métrica)`);
+  if (formula.constantTerm) {
+    lines.push(`- **Termo Constante**: ${formula.constantTerm}`);
+  }
+  lines.push("");
+  lines.push("| Métrica | Peso Aplicado | Unidade da Métrica | Significado Operacional |");
+  lines.push("|---|---|---|---|");
+  formula.terms.forEach((term) => {
+    const desc =
+      term.metric === "vehicleDistanceMeters"
+        ? "Distância viária percorrida pelo veículo"
+        : term.metric === "vehicleTravelSeconds"
+          ? "Tempo de deslocamento veicular estimado"
+          : term.metric === "walkStreetMeters"
+            ? "Deslocamento a pé em vias públicas"
+            : term.metric === "estimatedAccessMeters"
+              ? "Distância interna de acesso predial"
+              : term.metric === "stopOverheadSeconds"
+                ? "Sobretaxa de parada de estacionamento"
+                : term.metric === "stopCount"
+                  ? "Penalidade por parada física"
+                  : term.metric;
+    lines.push(`| \`${term.metric}\` | **${term.weight}** | ${term.unitLabel || "-"} | ${desc} |`);
+  });
+  lines.push("");
+
+  // 2.2 Malha Viária
+  lines.push("### 2.2 Malha Viária e Topologia Urbana");
+  if (typeof roadGraphInfo === "string") {
+    lines.push(`- **Provedor**: Malha Viária OSM (${roadGraphInfo})`);
+    if (params.manifest?.roadGraphFingerprint) {
+      lines.push(`- **Fingerprint SHA-256 do Grafo**: \`${params.manifest.roadGraphFingerprint}\``);
+    }
+  } else if (roadGraphInfo && roadGraphStatus === "ready") {
+    lines.push(`- **Provedor**: Malha Viária Real Local OSM (Overpass API / Cache Local)`);
+    lines.push(`- **Topologia Carregada**: **${roadGraphInfo.nodeCount}** nós viários e **${roadGraphInfo.edgeCount}** arestas`);
+    if (roadGraphInfo.bbox) {
+      lines.push(
+        `- **Bounding Box Geográfico**: Lat [${roadGraphInfo.bbox.minLat.toFixed(5)}, ${roadGraphInfo.bbox.maxLat.toFixed(5)}], Lng [${roadGraphInfo.bbox.minLng.toFixed(5)}, ${roadGraphInfo.bbox.maxLng.toFixed(5)}]`
+      );
+    }
+    if (params.manifest?.roadGraphFingerprint) {
+      lines.push(`- **Fingerprint SHA-256 do Grafo**: \`${params.manifest.roadGraphFingerprint}\``);
+    }
+  } else {
+    lines.push(`- **Provedor**: Sintético / Geodésico Estimado (Haversine com fator de desvio urbano)`);
+  }
+  lines.push(`- **Política de Roteamento**: Tolerância a descontinuidades urbanas com fallback haversine calibrado (1.35x).`);
+  lines.push("");
+
+  // 2.3 Extremos e Circuito
+  lines.push("### 2.3 Extremos de Circuito e Ponto de Partida");
+  if (isExternalStart && activeEndpoints?.start.externalCoordinate) {
+    const c = activeEndpoints.start.externalCoordinate;
+    lines.push(`- **Ponto de Partida**: Veículo Independente Posicionado no Mapa 🚗 (\`${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}\`)`);
+  } else {
+    lines.push(`- **Ponto de Partida**: Neutro / Primeira Parada Livre (definida autonomamente pelo algoritmo)`);
+  }
+
+  if (isCircular) {
+    lines.push(`- **Modo do Circuito**: **Rota Circular Fechada 🔄** (o veículo inicia na base externa e retorna ao mesmo ponto ao final)`);
+  } else {
+    lines.push(`- **Modo do Circuito**: **Rota Aberta** (o roteiro encerra na última entrega programada)`);
+  }
+  lines.push("");
+
+  // 3. Resultados Comparativos das Tentativas
+  lines.push("## 3. Resultados Comparativos das Receitas");
+  lines.push("");
+  lines.push(generateComparisonReport(attempts, formula));
+  lines.push("");
+
+  // 4. Detalhes da Rota em Foco (Vencedora ou Selecionada)
+  if (focusedAttempt && focusedAttempt.routeSequence && focusedAttempt.routeSequence.length > 0) {
+    lines.push(`## 4. Itinerário Detalhado da Receita em Foco: ${focusedAttempt.recipeName}`);
+    lines.push("");
+    lines.push(`- **Status da Rota**: \`${focusedAttempt.status}\``);
+    const scoreVal = focusedAttempt.scoreBreakdown
+      ? `${focusedAttempt.scoreBreakdown.score.toFixed(2)} ${focusedAttempt.scoreBreakdown.unit}`
+      : focusedAttempt.score !== undefined
+        ? focusedAttempt.score.toFixed(2)
+        : "N/D";
+    lines.push(`- **Score**: \`${scoreVal}\``);
+    lines.push(`- **Total de Trechos Viários (Legs)**: ${focusedAttempt.legs?.length ?? 0}`);
+    lines.push("");
+    lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints));
+    lines.push("");
+
+    // 5. Explicabilidade Algorítmica Passo a Passo
+    const tracesToUse = activeTraces ?? focusedAttempt.decisionTrace;
+    if (tracesToUse && tracesToUse.length > 0) {
+      lines.push("## 5. Explicabilidade Algorítmica Passo a Passo");
+      lines.push("");
+      lines.push(generateStepTraceReport(tracesToUse, focusedAttempt.recipeName));
+      lines.push("");
+    }
+
+    // 6. Relação de Trechos Viários e Logradouros
+    if (focusedAttempt.legs && focusedAttempt.legs.length > 0) {
+      lines.push("## 6. Relação de Trechos Viários e Vias Percorridas");
+      lines.push("");
+      lines.push("| Trecho # | De | Para | Distância | Tempo | Vértices Polilinha | Status Viário | Vias Percorridas |");
+      lines.push("|---|---|---|---|---|---|---|---|");
+
+      focusedAttempt.legs.forEach((leg, idx) => {
+        const fromName = leg.fromDeliveryId ?? "Ponto de Partida 🚗";
+        const toName = leg.toDeliveryId ?? "Retorno à Base 🏁";
+        const distStr = fmtDist(leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0));
+        const durStr = fmtDur(leg.vehicleDurationSeconds);
+        const polyPoints = leg.vehiclePathCoordinates.length;
+        const statusStr = leg.status === "connected" ? "Conectado" : "Estimado";
+        const viasStr = leg.streetNames && leg.streetNames.length > 0 ? leg.streetNames.join(" ➔ ") : "-";
+
+        lines.push(`| ${idx + 1} | \`${fromName}\` | \`${toName}\` | ${distStr} | ${durStr} | ${polyPoints} | ${statusStr} | ${viasStr} |`);
+      });
+      lines.push("");
+    }
+  }
+
+  lines.push("---");
+  lines.push(`*Dossiê gerado automaticamente pelo Routing Lab (eu-roteirizo) em ${nowIso} para suporte analítico de IAs.*`);
+
+  return lines.join("\n");
+}

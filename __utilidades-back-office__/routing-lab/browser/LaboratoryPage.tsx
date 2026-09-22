@@ -19,6 +19,9 @@ import { exportExperimentPackage, importExperimentPackage } from "./importExport
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
 import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { computeRoadGraphFingerprint } from "../node/snapshotAdapter";
+import { FileText, Download, Copy, Check } from "lucide-react";
+import { generateFullLabReport } from "../core/exportReport";
+import { downloadFile, copyToClipboard } from "./exportUtils";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 // Componentes da Bancada
@@ -430,6 +433,39 @@ export const LaboratoryPage = () => {
     return activeTraces[clamped - 1] ?? null;
   }, [activeTraces, currentStepIndex]);
 
+  const [isFullReportCopied, setIsFullReportCopied] = useState(false);
+
+  const getFullMarkdownReport = useCallback((): string => {
+    return generateFullLabReport({
+      manifest: labRunner.manifest,
+      scenario,
+      endpoints,
+      formula,
+      attempts: displayedAttempts,
+      focusedAttemptId: activeAttemptId,
+      activeTraces,
+      roadGraphInfo,
+      roadGraphStatus,
+    });
+  }, [labRunner.manifest, scenario, endpoints, formula, displayedAttempts, activeAttemptId, activeTraces, roadGraphInfo, roadGraphStatus]);
+
+  const handleDownloadFullReport = useCallback(() => {
+    const reportText = getFullMarkdownReport();
+    const cleanScenarioName = (scenario.title || "cenario").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const runTimestamp = labRunner.manifest?.runId ?? new Date().toISOString().replace(/[:.]/g, "-");
+    const filename = `dossie-roteirizacao-${cleanScenarioName}-${runTimestamp}.md`;
+    downloadFile(filename, reportText);
+  }, [getFullMarkdownReport, scenario.title, labRunner.manifest?.runId]);
+
+  const handleCopyFullReport = useCallback(async () => {
+    const reportText = getFullMarkdownReport();
+    const ok = await copyToClipboard(reportText);
+    if (ok) {
+      setIsFullReportCopied(true);
+      setTimeout(() => setIsFullReportCopied(false), 2500);
+    }
+  }, [getFullMarkdownReport]);
+
   return (
     <div className="routing-lab-page flex flex-col min-h-screen bg-background text-foreground w-full">
       {/* Remove o limite de 900px da casca móvel (.app-frame) para expandir o laboratório na tela do PC */}
@@ -449,6 +485,7 @@ export const LaboratoryPage = () => {
       {/* 1. Cabeçalho */}
       <ExperimentHeader
         scenario={scenario}
+        endpoints={endpoints}
         status={labRunner.status}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onExport={handleExportCurrentRun}
@@ -555,6 +592,43 @@ export const LaboratoryPage = () => {
             )}
           </div>
         </div>
+
+        {/* Barra de Ações Analíticas e Dossiê para IA */}
+        {displayedAttempts.some((a) => a.status === "completed") && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-md bg-primary/10 text-primary">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-xs font-semibold text-foreground">Dossiê Analítico da Rodada (Logs para IA e Auditoria)</h3>
+                <p className="text-[11px] text-muted-foreground">
+                  Documento unificado em Markdown com todas as variáveis matemáticas da fórmula, malha viária, ranking comparativo, sequência e explicabilidade de passos.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleDownloadFullReport}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer shadow-sm"
+                title="Baixar dossiê analítico completo em Markdown (.md) para o computador"
+              >
+                <Download className="h-3.5 w-3.5 text-primary" />
+                <span>Baixar Dossiê (.md)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyFullReport}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer shadow-sm"
+                title="Copiar dossiê completo para a área de transferência para colar no chat da IA"
+              >
+                {isFullReportCopied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{isFullReportCopied ? "Dossiê Copiado!" : "Copiar Dossiê para IA"}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Painel de Explicabilidade Algorítmica e Sequência Completa */}
         {focusedAttempt && focusedAttempt.status === "completed" && (

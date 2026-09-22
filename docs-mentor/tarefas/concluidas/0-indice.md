@@ -60,3 +60,4 @@
 | 20/09/26 15:52 | [`TASK-RF-055`](./2026-09-20--15h52--TASK-RF-055--estudo-humano.md) | RF | Numeracao dinamica de paradas por rota e navegacao resiliente no laboratorio | - | concluida | aprovado |
 | 22/09/26 03:10 | [`TASK-RF-056`](./2026-09-22--03h10--TASK-RF-056--estudo-humano.md) | RF | Importacao de romaneio bruto e selecao interativa de ponto inicial e rota circular no laboratorio | - | concluida | aprovado |
 | 22/09/26 04:09 | [`TASK-RF-057`](./2026-09-22--04h09--TASK-RF-057--estudo-humano.md) | RF | Ajustes de zoom e destaque visual de paradas ativas no mapa do laboratorio | - | concluida | aprovado |
+| 22/09/26 08:48 | [`TASK-RF-058`](./2026-09-22--08h48--TASK-RF-058--estudo-humano.md) | RF | Exportacao estruturada de logs dos calculos e explicabilidade para analise por IA | - | concluida | aprovado |

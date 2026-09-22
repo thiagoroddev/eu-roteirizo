@@ -270,9 +270,26 @@ export const ScenarioEditor = ({ currentScenario, onSelectScenario, endpoints, o
       )}
 
       {/* Cartão de Cenário Ativo */}
-      <div className="text-xs bg-muted/40 p-2.5 rounded border border-border flex items-center justify-between">
-        <div className="truncate pr-2">
-          <span className="text-muted-foreground">Cenário ativo:</span> <strong className="text-foreground">{currentScenario.title}</strong>
+      <div className="text-xs bg-muted/40 p-2.5 rounded border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-muted-foreground">Cenário ativo:</span>
+          <strong className="text-foreground">{currentScenario.title}</strong>
+          {currentScenario.sourceFileName && (
+            <span
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background font-mono text-[11px] text-foreground border border-border"
+              title={`Arquivo: ${currentScenario.sourceFileName}`}
+            >
+              📁 {currentScenario.sourceFileName}
+            </span>
+          )}
+          {currentScenario.atCodes && currentScenario.atCodes.length > 0 && (
+            <span
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono text-[11px] font-bold border border-blue-500/25"
+              title={`Código(s) AT: ${currentScenario.atCodes.join(", ")}`}
+            >
+              🏷️ AT: {currentScenario.atCodes.join(", ")}
+            </span>
+          )}
         </div>
         <div className="text-[11px] font-mono text-muted-foreground flex-shrink-0">{currentPresetValue === "custom" ? "Importado do Usuário" : "Sintético Gerado"}</div>
       </div>

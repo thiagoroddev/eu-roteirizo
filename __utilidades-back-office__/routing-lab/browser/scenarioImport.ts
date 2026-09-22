@@ -128,9 +128,67 @@ function extractRowFields(
 }
 
 /**
+ * Extrai códigos AT únicos das linhas brutas da planilha ou romaneio.
+ * Tolera nomes de colunas variados (Planned AT, AT ID, Manifesto, etc.)
+ * e valores no padrão AT (ex: AT20251114..., AT01, etc.).
+ */
+export function extractAtCodesFromRows(rows: Array<Record<string, unknown>>): string[] {
+  const atSet = new Set<string>();
+  const AT_REGEX = /^AT[A-Z0-9_-]+/i;
+
+  for (const row of rows) {
+    for (const [key, val] of Object.entries(row)) {
+      if (val === null || val === undefined) continue;
+      const strVal = String(val).trim();
+      if (!strVal) continue;
+
+      const cleanKey = key
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[_\s-]+/g, "");
+
+      const isKnownAtCol =
+        cleanKey === "plannedat" ||
+        cleanKey === "atid" ||
+        cleanKey === "codigoat" ||
+        cleanKey === "at" ||
+        cleanKey === "manifest" ||
+        cleanKey === "manifesto" ||
+        cleanKey === "codigodomanifesto" ||
+        cleanKey === "manifestnumber";
+
+      const parts = strVal
+        .split(/[,;\s/]+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      for (const part of parts) {
+        if (isKnownAtCol) {
+          atSet.add(part);
+        } else if (AT_REGEX.test(part)) {
+          atSet.add(part);
+        }
+      }
+    }
+  }
+
+  return Array.from(atSet);
+}
+
+/**
  * Converte DeliveryPoint[] gerados pelos utilitários nativos em um Scenario para o laboratório.
  */
-export function convertDeliveryPointsToScenario(points: ReturnType<typeof buildDeliveryPoints>, title: string, extraInfo?: { routeName?: string; totalRoutes?: number }): ScenarioImportResult {
+export function convertDeliveryPointsToScenario(
+  points: ReturnType<typeof buildDeliveryPoints>,
+  title: string,
+  extraInfo?: {
+    routeName?: string;
+    totalRoutes?: number;
+    atCodes?: string[];
+    sourceFileName?: string;
+  }
+): ScenarioImportResult {
   if (points.length === 0) {
     throw new Error(`O romaneio "${title}" não contém pontos com coordenadas geográficas válidas dentro dos limites operacionais.`);
   }
@@ -157,6 +215,9 @@ export function convertDeliveryPointsToScenario(points: ReturnType<typeof buildD
 
   const totalPackages = points.reduce((acc, p) => acc + p.packageCount, 0);
 
+  const rawRowsFromPackages = points.flatMap((p) => p.packages.map((pkg) => pkg.rawData).filter((r): r is Record<string, unknown> => !!r && typeof r === "object"));
+  const inferredAtCodes = extraInfo?.atCodes && extraInfo.atCodes.length > 0 ? extraInfo.atCodes : extractAtCodesFromRows(rawRowsFromPackages);
+
   const scenario = createIndividualScenario({
     id: `romaneio_${Date.now()}_${title.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
     title: `Romaneio: ${title} (${points.length} paradas, ${totalPackages} pacotes)`,
@@ -165,6 +226,8 @@ export function convertDeliveryPointsToScenario(points: ReturnType<typeof buildD
       start: { kind: "free" },
       end: { kind: "free" },
     },
+    atCodes: inferredAtCodes.length > 0 ? inferredAtCodes : undefined,
+    sourceFileName: extraInfo?.sourceFileName,
   });
 
   const routeDetail = extraInfo?.routeName
@@ -183,7 +246,9 @@ export function convertDeliveryPointsToScenario(points: ReturnType<typeof buildD
 /**
  * Constrói um cenário a partir de linhas de romaneio cru reutilizando utilitários do sistema.
  */
-export function parseRawRows(rows: Array<Record<string, unknown>>, title = "Romaneio"): ScenarioImportResult {
+export function parseRawRows(rows: Array<Record<string, unknown>>, title = "Romaneio", options?: { sourceFileName?: string }): ScenarioImportResult {
+  const atCodes = extractAtCodesFromRows(rows);
+
   const mappedRows: RowData[] = rows.map((row, idx) => {
     const fields = extractRowFields(row, idx);
     return {
@@ -200,7 +265,10 @@ export function parseRawRows(rows: Array<Record<string, unknown>>, title = "Roma
   const points = buildDeliveryPoints(normalized);
 
   if (points.length > 0) {
-    return convertDeliveryPointsToScenario(points, title);
+    return convertDeliveryPointsToScenario(points, title, {
+      atCodes: atCodes.length > 0 ? atCodes : undefined,
+      sourceFileName: options?.sourceFileName,
+    });
   }
 
   // Fallback resiliente caso as coordenadas estejam fora do Rio (ex: testes sintéticos ou mock)
@@ -232,6 +300,8 @@ export function parseRawRows(rows: Array<Record<string, unknown>>, title = "Roma
       start: { kind: "free" },
       end: { kind: "free" },
     },
+    atCodes: atCodes.length > 0 ? atCodes : undefined,
+    sourceFileName: options?.sourceFileName,
   });
 
   return {
@@ -264,7 +334,7 @@ export function parseRawSpreadsheet(arrayBuffer: ArrayBuffer | Uint8Array, fileN
     throw new Error(`A aba "${firstSheetName}" da planilha está vazia.`);
   }
 
-  return parseRawRows(rawData, fileName.replace(/\.[^.]+$/, ""));
+  return parseRawRows(rawData, fileName.replace(/\.[^.]+$/, ""), { sourceFileName: fileName });
 }
 
 export function parseScenarioJson(jsonString: string, fileName = "arquivo.json"): ScenarioImportResult {
@@ -339,10 +409,18 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
       throw new Error(`Roteiro exportado "${routeName}" não contém pontos de entrega válidos.`);
     }
 
+    const sourceFileName = payload.meta?.manifestFileName || fileName;
+    const atCodesFromRows = payload.rows ? extractAtCodesFromRows(payload.rows) : [];
+    const directAt = payload.meta?.at ? [payload.meta.at.trim()] : [];
+    const manifestAt = payload.manifestId && /^AT/i.test(payload.manifestId) ? [payload.manifestId.trim()] : [];
+    const combinedAts = Array.from(new Set([...directAt, ...manifestAt, ...atCodesFromRows]));
+
     const scenario = createIndividualScenario({
       id: `route_${payload.manifestId || Date.now()}_${routeName.replace(/\s+/g, "_")}`,
       title: `Roteiro: ${routeName} (${rawDeliveries.length} entregas)`,
       deliveries: rawDeliveries,
+      atCodes: combinedAts.length > 0 ? combinedAts : undefined,
+      sourceFileName,
     });
 
     console.info(`[routing-lab] Roteiro exportado "${routeName}" importado com sucesso: ${rawDeliveries.length} entregas.`);
@@ -371,6 +449,8 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
       id: (typeof data.id === "string" ? data.id : null) ?? `scenario_${Date.now()}`,
       title: (typeof data.title === "string" ? data.title : null) ?? fileName,
       deliveries: rawDeliveries,
+      atCodes: Array.isArray(data.atCodes) ? (data.atCodes as string[]) : undefined,
+      sourceFileName: typeof data.sourceFileName === "string" ? data.sourceFileName : fileName,
     });
 
     return {
@@ -384,7 +464,7 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
   const candidateRows = Array.isArray(data.rows) ? data.rows : Array.isArray(data.entregas) ? data.entregas : Array.isArray(data.points) ? data.points : null;
 
   if (candidateRows && candidateRows.length > 0) {
-    return parseRawRows(candidateRows as Array<Record<string, unknown>>, fileName.replace(/\.[^.]+$/, ""));
+    return parseRawRows(candidateRows as Array<Record<string, unknown>>, fileName.replace(/\.[^.]+$/, ""), { sourceFileName: fileName });
   }
 
   throw new Error(
@@ -405,11 +485,14 @@ export async function parseScenarioFile(file: File): Promise<ScenarioImportResul
         const routeNames = Object.keys(result.routes);
         const chosenRoute = routeNames[0];
         const rows = result.routes[chosenRoute];
+        const atCodes = extractAtCodesFromRows(rows);
         const points = buildDeliveryPoints(rows);
         if (points.length > 0) {
           return convertDeliveryPointsToScenario(points, file.name.replace(/\.[^.]+$/, ""), {
             routeName: chosenRoute,
             totalRoutes: routeNames.length,
+            atCodes: atCodes.length > 0 ? atCodes : undefined,
+            sourceFileName: file.name,
           });
         }
       }

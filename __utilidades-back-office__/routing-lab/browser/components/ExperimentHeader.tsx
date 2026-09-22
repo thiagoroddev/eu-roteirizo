@@ -2,13 +2,14 @@
  * browser/components/ExperimentHeader.tsx - Cabeçalho do laboratório de roteirização.
  */
 
-import type { Scenario } from "../../core/types";
+import type { Scenario, ScenarioEndpoints } from "../../core/types";
 import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import { LAB_LABELS } from "../labels";
-import { FlaskConical, History, Download, RefreshCw } from "lucide-react";
+import { FlaskConical, History, Download, RefreshCw, FileSpreadsheet, Tag } from "lucide-react";
 
 export interface ExperimentHeaderProps {
   readonly scenario: Scenario;
+  readonly endpoints?: ScenarioEndpoints;
   readonly status: LabRunnerStatus;
   readonly onOpenHistory: () => void;
   readonly onExport: () => void;
@@ -16,7 +17,7 @@ export interface ExperimentHeaderProps {
   readonly canExport: boolean;
 }
 
-export const ExperimentHeader = ({ scenario, status, onOpenHistory, onExport, onReset, canExport }: ExperimentHeaderProps) => {
+export const ExperimentHeader = ({ scenario, endpoints, status, onOpenHistory, onExport, onReset, canExport }: ExperimentHeaderProps) => {
   const getStatusBadge = () => {
     switch (status) {
       case "running":
@@ -32,6 +33,11 @@ export const ExperimentHeader = ({ scenario, status, onOpenHistory, onExport, on
     }
   };
 
+  const activeEndpoints = endpoints ?? scenario.endpoints;
+  const isVehicleStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
+  const isCircular = isVehicleStart && activeEndpoints?.end.kind === "returnToOrigin";
+  const totalPackages = scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0);
+
   return (
     <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 border-b border-border bg-card">
       <div className="flex items-start gap-3">
@@ -43,10 +49,42 @@ export const ExperimentHeader = ({ scenario, status, onOpenHistory, onExport, on
             <h1 className="text-lg font-bold tracking-tight text-foreground">{LAB_LABELS.TITLE}</h1>
             {getStatusBadge()}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Cenário: <span className="font-semibold text-foreground">{scenario.title}</span> ({scenario.deliveries.length} entregas,{" "}
-            {scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0)} pacotes)
-          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5 text-xs text-muted-foreground">
+            <span>
+              Cenário: <span className="font-semibold text-foreground">{scenario.title}</span>
+            </span>
+            {scenario.sourceFileName && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted/80 font-mono text-[11px] text-foreground border border-border"
+                title={`Arquivo de romaneio importado: ${scenario.sourceFileName}`}
+              >
+                <FileSpreadsheet className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                <span>{scenario.sourceFileName}</span>
+              </span>
+            )}
+            {scenario.atCodes && scenario.atCodes.length > 0 && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-mono text-[11px] font-bold border border-blue-500/25"
+                title={`Código(s) AT do manifesto: ${scenario.atCodes.join(", ")}`}
+              >
+                <Tag className="h-3 w-3 text-blue-500" />
+                <span>AT: {scenario.atCodes.join(", ")}</span>
+              </span>
+            )}
+            {isVehicleStart && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-medium border border-emerald-500/25">
+                🚗 Partida Veículo
+              </span>
+            )}
+            {isCircular && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 font-mono text-[11px] font-bold border border-rose-500/25">
+                🔄 Circuito Fechado
+              </span>
+            )}
+            <span>
+              ({scenario.deliveries.length} entregas, {totalPackages} pacotes)
+            </span>
+          </div>
         </div>
       </div>
 
