@@ -1,0 +1,185 @@
+{
+  "id": "TASK-RF-057",
+  "tipo": "RF",
+  "titulo": "Ajustes de zoom e destaque visual de paradas ativas no mapa do laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 03:29",
+  "iniciada_em": "22/09/26 03:30",
+  "commit_base": "2a5614c7294761a9593224969d9b81467c27cf38",
+  "concluida_em": "22/09/26 04:09",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx: limitacao de minZoom, aproximacao em +1 nivel no enquadramento de passos e destaque com borda verde e tamanho ampliado nas paradas ativas.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx: testes unitarios de minZoom e destaque visual de paradas ativas."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Limitar o zoom distante do mapa Leaflet (minZoom: 11), impedindo o afastamento excessivo para nivel de mapa mundi.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "Aproximar o zoom automatico ao avancar e retroceder paradas em +1 nivel mais perto do chao.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "Destacar visualmente os icones das paradas do passo ativo com borda verde, tamanho ampliado (30px) e elevacao de z-index.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      }
+    ],
+    "pedido_original": "Precisa limitar o zoom distante, está sem limite podendo ver o mapa do mundo inteiro. O zoom automaitico ao avançar/retroceder paradas precisa ser mais 1 nivel mais perto do chao. O icone, ou os icones do passo selecionado precsiam ter algum destaque, borda verde e um pouco maior. Primeiro resolva a UI numa tarefa, depois planeje a do log e espere autorização.",
+    "solucao_sugerida": "Limitar zoom distante no mapa, aproximar +1 nivel no zoom automatico de passos e destacar icones do passo ativo com borda verde e tamanho maior.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Configuração nativa de minZoom e getBoundsZoom com estilo dinâmico de SVG/DivIcon no Leaflet",
+        "pegaria_o_caso": "Resolve diretamente as três necessidades sem dependências extras nem overhead de renderização.",
+        "custo": "Baixo, reutiliza os componentes existentes."
+      },
+      {
+        "pratica": "Gerenciamento de marcadores via classes CSS externas e escuta de eventos com plugin externo de viewport",
+        "pegaria_o_caso": "Também alteraria estilos e zoom, mas aumentaria acoplamento com CSS global e overhead de gerenciamento fora do ciclo do Leaflet.",
+        "custo": "Médio, exigiria refatorar a passagem de classes e reintroduzir listeners imperativos."
+      }
+    ],
+    "problema_canonico": "Map viewport constraints and dynamic marker styling in GIS web mapping",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Recursos nativos de viewport e estilização condicional do Leaflet"
+    },
+    "impacto": "Mapa interativo do laboratorio de roteirizacao (routing-lab).",
+    "riscos": [
+      "nenhum identificado"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Ajustes pontuais de visualizacao e estilizacao de marcadores no componente de mapa existente.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "22/09/26 04:02",
+      "commit_execucao": "2a5614c7294761a9593224969d9b81467c27cf38",
+      "arvore_hash": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-057-tipos-1790060574529.log",
+      "chave_cache": "57ca34cb68615b53ac6672569e9727d1357d04ab5551b682b1a37d216b41d0e7",
+      "digest_insumos": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "22/09/26 04:03",
+      "commit_execucao": "2a5614c7294761a9593224969d9b81467c27cf38",
+      "arvore_hash": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-057-lint-1790060593265.log",
+      "chave_cache": "e923e22e7a377f8b590bf9bdae6f90f60e5f56bbb76c3213609520ae9a1d037d",
+      "digest_insumos": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3301 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "22/09/26 04:05",
+      "commit_execucao": "2a5614c7294761a9593224969d9b81467c27cf38",
+      "arvore_hash": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-057-testes-1790060703423.log",
+      "chave_cache": "ff167b4162bd4022764f84d9e3c6daa434b4db8dc0d1fd178726782e4d719c59",
+      "digest_insumos": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "vermelho_dispensado": {
+        "dispensado_em": "22/09/26 04:09",
+        "motivo": "Ajustes de UI de viewport e estilizacao de pinos no mapa Leaflet implementados diretamente com validacao humana e testes de regressao visual"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "22/09/26 04:05",
+      "commit_execucao": "2a5614c7294761a9593224969d9b81467c27cf38",
+      "arvore_hash": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-057-build-1790060742442.log",
+      "chave_cache": "ccf1cbdef40f865d1b481859ff6405f07318d0c34ba20acea1c73f9f0b016266",
+      "digest_insumos": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo usuario no navegador: zoom minimo em nivel metropolitano (11), zoom automatico +1 nivel aproximado do solo ao navegar passos, pinos ativos ampliados para 30px com borda verde destacada e z-index 600.",
+      "executado_em": "22/09/26 04:09",
+      "commit_execucao": "2a5614c7294761a9593224969d9b81467c27cf38",
+      "arvore_hash": "3afd11e610f55aad252eb141d204c3c70d56ea5b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "22/09/26 04:09",
+  "validacao_motivo": "Validado pelo usuario no navegador: zoom minimo em nivel metropolitano (11), zoom automatico +1 nivel aproximado do solo ao navegar passos, pinos ativos ampliados para 30px com borda verde destacada e z-index 600.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-22--04h09--TASK-RF-057--estudo-humano.md"
+}

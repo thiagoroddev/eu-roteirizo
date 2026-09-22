@@ -122,6 +122,8 @@ export const LaboratoryMap = ({
       const map = L.map(containerRef.current, {
         center: [-22.97, -43.2],
         zoom: 13,
+        minZoom: 11,
+        maxZoom: 19,
         zoomControl: true,
         attributionControl: false,
         preferCanvas: true,
@@ -137,6 +139,7 @@ export const LaboratoryMap = ({
 
       // OpenStreetMap mirror com alta disponibilidade e CORS liberado
       const tileLayer = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+        minZoom: 11,
         maxZoom: 19,
         updateWhenIdle: true,
       });
@@ -223,15 +226,43 @@ export const LaboratoryMap = ({
       if (isStart) fillColor = "#10b981"; // green vibrante para início
       if (isEnd && !isStart) fillColor = "#ef4444"; // red para término (apenas quando não for rota circular)
 
-      // Pin circular numerado visível no mapa (destacado e ligeiramente maior para o ponto inicial)
+      // Identificação se a parada faz parte do passo ativo (origem ou destino)
+      const isStepOrigin = !!(activeStepTrace && (activeStepTrace.fromDeliveryId === delivery.id || (!activeStepTrace.fromDeliveryId && index === 0)));
+      const isStepDestination = !!(activeStepTrace && activeStepTrace.chosenDeliveryId === delivery.id);
+      const isStepActive = isStepOrigin || isStepDestination;
+
+      // Tamanho e estilo visual do marcador (maior e com borda verde destacada no passo ativo)
+      let pinSize = 22;
+      let borderWidth = "2px";
+      let borderColor = "#ffffff";
+      let boxShadow = "0 1px 4px rgba(0,0,0,0.4)";
+      let zIndexOffset = 100;
+
+      if (isStepActive) {
+        pinSize = 30;
+        borderWidth = "3.5px";
+        borderColor = "#10b981"; // Borda verde vibrante destacada
+        boxShadow = "0 0 0 4px rgba(16, 185, 129, 0.5), 0 4px 12px rgba(0,0,0,0.6)";
+        zIndexOffset = 600; // Eleva acima de outros pinos
+      } else if (isExplicitFixedStart) {
+        pinSize = 26;
+        borderWidth = "3px";
+        borderColor = "#ffffff";
+        boxShadow = "0 0 0 3px #10b981, 0 2px 8px rgba(0,0,0,0.5)";
+        zIndexOffset = 400;
+      }
+
+      const pinAnchor = Math.round(pinSize / 2);
+
+      // Pin circular numerado visível no mapa
       const pinIcon = L.divIcon({
-        className: "routing-lab-stop-pin",
-        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: ${isExplicitFixedStart ? "26px" : "22px"}; height: ${isExplicitFixedStart ? "26px" : "22px"}; border-radius: 50%; border: ${isExplicitFixedStart ? "3px solid #ffffff" : "2px solid #ffffff"}; box-shadow: ${isExplicitFixedStart ? "0 0 0 3px #10b981, 0 2px 8px rgba(0,0,0,0.5)" : "0 1px 4px rgba(0,0,0,0.4)"}; display: flex; align-items: center; justify-content: center; font-size: ${seqNumber >= 100 ? "9px" : isExplicitFixedStart ? "12px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber}${isStart ? (isCircularRoute ? " (Início e Retorno)" : " (Ponto de Partida)") : ""}">${seqNumber}</div>`,
-        iconSize: isExplicitFixedStart ? [26, 26] : [22, 22],
-        iconAnchor: isExplicitFixedStart ? [13, 13] : [11, 11],
+        className: `routing-lab-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
+        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 30 ? "13px" : seqNumber >= 100 ? "9px" : isExplicitFixedStart ? "12px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber}${isStepOrigin ? " (Origem do Passo Ativo)" : isStepDestination ? " (Destino do Passo Ativo)" : isStart ? (isCircularRoute ? " (Início e Retorno)" : " (Ponto de Partida)") : ""}">${seqNumber}</div>`,
+        iconSize: [pinSize, pinSize],
+        iconAnchor: [pinAnchor, pinAnchor],
       });
 
-      const marker = L.marker(latlng, { icon: pinIcon });
+      const marker = L.marker(latlng, { icon: pinIcon, zIndexOffset });
 
       const startActionHint = onSetStartEndpoint
         ? isStart
@@ -243,7 +274,13 @@ export const LaboratoryMap = ({
       const isLastStopBeforeReturn = isCircularRoute && isRouteMode && effectiveSequence && routeOrder === effectiveSequence.length;
       const lastStopHint = isLastStopBeforeReturn ? `<br/><span style="color: #0ea5e9; font-size: 10px; font-weight: 600;">↩️ Última entrega antes do retorno ao ponto de partida</span>` : "";
 
-      const tooltipContent = `<strong>Parada #${seqNumber}</strong>${
+      const stepBadge = isStepOrigin
+        ? ` <span style="background: #10b981; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">ORIGEM DO PASSO 🚩</span>`
+        : isStepDestination
+          ? ` <span style="background: #059669; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">DESTINO DO PASSO 🎯</span>`
+          : "";
+
+      const tooltipContent = `<strong>Parada #${seqNumber}</strong>${stepBadge}${
         isStart ? ` <span style="background: #10b981; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${startBadgeText}</span>` : ""
       }${
         isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
@@ -268,12 +305,20 @@ export const LaboratoryMap = ({
       const startCoord = endpoints.start.externalCoordinate;
       bounds.extend([startCoord.lat, startCoord.lng]);
 
+      const isStepVehicleOrigin = !!(activeStepTrace && (activeStepTrace.fromDeliveryId === "start-external" || (!activeStepTrace.fromDeliveryId && activeStepTrace.stepIndex === 1)));
+      const isStepVehicleDest = !!(activeStepTrace && activeStepTrace.chosenDeliveryId === "start-external");
+      const isVehicleStepActive = isStepVehicleOrigin || isStepVehicleDest;
+
       const isCircular = isCircularRoute;
-      const borderColor = isCircular ? "#ef4444" : "#ffffff";
-      const borderWidth = isCircular ? "4px" : "3px";
-      const ringGlow = isCircular ? "0 0 0 5px rgba(239, 68, 68, 0.7), 0 3px 10px rgba(0,0,0,0.55)" : "0 0 0 4px rgba(16, 185, 129, 0.45), 0 3px 8px rgba(0,0,0,0.5)";
-      const pinSize = isCircular ? 38 : 34;
-      const pinAnchor = isCircular ? 19 : 17;
+      const borderColor = isVehicleStepActive ? "#10b981" : isCircular ? "#ef4444" : "#ffffff";
+      const borderWidth = isVehicleStepActive ? "4.5px" : isCircular ? "4px" : "3px";
+      const ringGlow = isVehicleStepActive
+        ? "0 0 0 6px rgba(16, 185, 129, 0.65), 0 4px 12px rgba(0,0,0,0.6)"
+        : isCircular
+          ? "0 0 0 5px rgba(239, 68, 68, 0.7), 0 3px 10px rgba(0,0,0,0.55)"
+          : "0 0 0 4px rgba(16, 185, 129, 0.45), 0 3px 8px rgba(0,0,0,0.5)";
+      const pinSize = isVehicleStepActive ? 42 : isCircular ? 38 : 34;
+      const pinAnchor = Math.round(pinSize / 2);
 
       // Ícone dedicado e destacado para o ponto de partida do veículo / base (borda vermelha quando rota circular)
       const vehicleStartIcon = L.divIcon({
@@ -304,7 +349,7 @@ export const LaboratoryMap = ({
 
       const vehicleMarker = L.marker([startCoord.lat, startCoord.lng], {
         icon: vehicleStartIcon,
-        zIndexOffset: 1000,
+        zIndexOffset: isVehicleStepActive ? 1000 : 800,
       });
 
       const vehicleTooltip = isCircular
@@ -607,12 +652,18 @@ export const LaboratoryMap = ({
           });
         }
 
-        // Ao selecionar ou navegar por passos, enquadra 2 níveis mais próximo do chão (zoom 19, nível de rua/lote)
+        // Ao selecionar ou navegar por passos, enquadra 1 nível mais próximo do chão
         const fitTimeout = setTimeout(() => {
           try {
             map.invalidateSize();
             if (stepBounds.isValid()) {
-              map.fitBounds(stepBounds, { padding: [40, 40], maxZoom: 19 });
+              const boundsZoom = typeof map.getBoundsZoom === "function" ? map.getBoundsZoom(stepBounds, false, L.point(25, 25)) : 17;
+              const targetZoom = Math.min(19, boundsZoom + 1);
+              if (typeof map.setView === "function") {
+                map.setView(stepBounds.getCenter(), targetZoom);
+              } else {
+                map.fitBounds(stepBounds, { padding: [25, 25], maxZoom: 19 });
+              }
             }
           } catch {
             // ignore

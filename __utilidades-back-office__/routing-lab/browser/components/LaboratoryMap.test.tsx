@@ -338,4 +338,61 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const redPathCall = polylineCalls.find((c) => (c[1] as { color?: string })?.color === "#ef4444");
     expect(redPathCall).toBeDefined();
   });
+
+  it("configura minZoom: 11 no L.map para limitar afastamento excessivo do zoom", () => {
+    render(<LaboratoryMap scenario={mockScenario} />);
+
+    expect(L.map).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        minZoom: 11,
+      })
+    );
+  });
+
+  it("destaca marcadores de origem e destino do passo ativo com borda verde de 3.5px e tamanho 30px", () => {
+    const activeStepTrace: StepDecisionTrace = {
+      stepIndex: 2,
+      fromDeliveryId: "del_1",
+      chosenDeliveryId: "del_2",
+      candidatesEvaluated: [
+        {
+          deliveryId: "del_2",
+          pointId: "pt-del_2",
+          coordinate: { lat: -22.952, lng: -43.192 },
+          distanceMeters: 500,
+          metricUsed: "road",
+          durationSeconds: 60,
+          cost: 500,
+          chosen: true,
+          rank: 1,
+          deltaMeters: 0,
+        },
+      ],
+      rationale: "Seguiu para parada mais próxima",
+      cumulativeDistanceMeters: 1000,
+      cumulativeDurationSeconds: 120,
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} activeStepTrace={activeStepTrace} activeSequence={["del_1", "del_2", "del_3", "del_4"]} />);
+
+    const calls = vi.mocked(L.divIcon).mock.calls;
+    const htmlSnippets = calls.map((c) => (c[0] as { html?: string })?.html ?? "");
+
+    // Ambos os pinos do passo ativo (#1 e #2) devem receber borda verde #10b981 e tamanho 30px
+    const del1Html = htmlSnippets.find((h) => h.includes(">1</div>"));
+    expect(del1Html).toBeDefined();
+    expect(del1Html).toContain("30px");
+    expect(del1Html).toContain("border: 3.5px solid #10b981");
+
+    const del2Html = htmlSnippets.find((h) => h.includes(">2</div>"));
+    expect(del2Html).toBeDefined();
+    expect(del2Html).toContain("30px");
+    expect(del2Html).toContain("border: 3.5px solid #10b981");
+
+    // Um pino não envolvido (#3) deve permanecer com tamanho padrão (22px)
+    const del3Html = htmlSnippets.find((h) => h.includes(">3</div>"));
+    expect(del3Html).toBeDefined();
+    expect(del3Html).toContain("22px");
+  });
 });
