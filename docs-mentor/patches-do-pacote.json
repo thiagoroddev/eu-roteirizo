@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.12.0",
       "digest_base": "5ea2e9b95009767b",
-      "digest_local": "dfeee372ba660fce",
-      "tarefa_ref": "TASK-CHORE-028",
+      "digest_local": "0bce79a1096591b3",
+      "tarefa_ref": "TASK-RF-056",
       "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "registrado_em": "20/09/26 19:33"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -140,10 +140,10 @@
       "arquivo": "scripts/executor-gates.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "9dad0b885b20ca9d",
-      "tarefa_ref": "TASK-CHORE-028",
+      "digest_local": "b800ba5beef4419d",
+      "tarefa_ref": "TASK-RF-056",
       "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "registrado_em": "20/09/26 19:33"
     },
     {
       "arquivo": "scripts/fingerprint.ts",
@@ -158,19 +158,19 @@
       "arquivo": "nucleo.md",
       "versao_base": "0.12.0",
       "digest_base": "18b7f8dd23e835e7",
-      "digest_local": "8e761944067ccbcb",
-      "tarefa_ref": "TASK-CHORE-028",
+      "digest_local": "4451497dcce16cff",
+      "tarefa_ref": "TASK-RF-056",
       "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "registrado_em": "20/09/26 17:55"
     },
     {
       "arquivo": "processos/tarefa.md",
       "versao_base": "0.12.0",
       "digest_base": "d2122d3ad6e504ee",
-      "digest_local": "cb8880b2dcfd42a6",
-      "tarefa_ref": "TASK-CHORE-028",
+      "digest_local": "d53d3ed9226f6736",
+      "tarefa_ref": "TASK-RF-056",
       "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "registrado_em": "20/09/26 17:55"
     },
     {
       "arquivo": "scripts/sensivel.ts",
@@ -180,6 +180,15 @@
       "tarefa_ref": "TASK-CHORE-028",
       "evidencia_teste": null,
       "registrado_em": "17/09/26 09:27"
+    },
+    {
+      "arquivo": "tetos.json",
+      "versao_base": "0.12.0",
+      "digest_base": "7ebfc58d1ee8c7f1",
+      "digest_local": "ed6010c3b947ed6a",
+      "tarefa_ref": "TASK-RF-056",
+      "evidencia_teste": null,
+      "registrado_em": "20/09/26 17:56"
     }
   ]
 }

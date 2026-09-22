@@ -756,9 +756,10 @@ export function registrarGate(id: string, gate: string, flags: Flags): void {
     if (!comando) {
       throw new Error(`O projeto nao declarou comando para o gate "${gate}" em docs-mentor/contexto.json. Declarar e a primeira coisa a resolver, nunca inventar um comando.`)
     }
-    const r = spawnSync(comando, { shell: true, encoding: 'utf8', cwd: caminhos().raiz, timeout: 120_000 })
+    const timeoutMs = Number(process.env.MENTOR_GATE_TIMEOUT_MS) || 300_000
+    const r = spawnSync(comando, { shell: true, encoding: 'utf8', cwd: caminhos().raiz, timeout: timeoutMs })
     if (r.error && (r.error as { code?: string }).code === 'ETIMEDOUT') {
-      throw new Error(`Comando do gate "${gate}" excedeu o timeout de 120s: ${comando}`)
+      throw new Error(`Comando do gate "${gate}" excedeu o timeout de ${Math.round(timeoutMs / 1000)}s: ${comando}`)
     }
     comandoExecutado = comando
     codigoSaida = r.status

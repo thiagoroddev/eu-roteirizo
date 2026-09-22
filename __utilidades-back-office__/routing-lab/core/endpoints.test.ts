@@ -52,7 +52,7 @@ describe("endpoints.ts - Validação e Resolução de Extremos", () => {
       expect(res.errors).toHaveLength(0);
     });
 
-    it("rejeita início e fim fixados na mesma entrega se houver mais de uma parada", () => {
+    it("valida com sucesso início e fim fixados na mesma entrega como circuito circular", () => {
       const endpoints: ScenarioEndpoints = {
         start: { kind: "fixedDelivery", deliveryId: "D1" },
         end: { kind: "fixedDelivery", deliveryId: "D1" },
@@ -60,8 +60,8 @@ describe("endpoints.ts - Validação e Resolução de Extremos", () => {
       const scenario = createMockScenario([d1, d2, d3], endpoints);
       const res = validateEndpoints(endpoints, scenario);
 
-      expect(res.valid).toBe(false);
-      expect(res.errors[0]).toContain("Início e término fixos não podem apontar para a mesma entrega");
+      expect(res.valid).toBe(true);
+      expect(res.errors).toHaveLength(0);
     });
 
     it('rejeita "returnToOrigin" como política de partida', () => {

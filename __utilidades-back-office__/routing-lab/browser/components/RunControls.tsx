@@ -6,23 +6,53 @@ import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { LAB_LABELS } from "../labels";
-import { Play, Square, Sliders, Loader2 } from "lucide-react";
+import { Play, Square, Sliders, Loader2, Globe, AlertTriangle } from "lucide-react";
 
 export interface RunControlsProps {
   readonly status: LabRunnerStatus;
   readonly progress: LabAttemptProgress | null;
   readonly selectedCount: number;
   readonly formula: FormulaDefinition;
+  readonly roadGraphStatus?: "idle" | "loading" | "ready" | "fallback";
+  readonly roadGraphInfo?: string | null;
+  readonly onDownloadRoadGraph?: () => void;
   readonly onRun: () => void;
   readonly onCancel: () => void;
   readonly onOpenFormulaEditor: () => void;
 }
 
-export const RunControls = ({ status, progress, selectedCount, formula, onRun, onCancel, onOpenFormulaEditor }: RunControlsProps) => {
+export const RunControls = ({ status, progress, selectedCount, formula, roadGraphStatus, roadGraphInfo, onDownloadRoadGraph, onRun, onCancel, onOpenFormulaEditor }: RunControlsProps) => {
   const isRunning = status === "running";
 
   return (
     <div className="p-4 rounded-lg border border-border bg-card space-y-4">
+      {/* Indicador de Status da Malha Viária OSM */}
+      {roadGraphInfo && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-md bg-muted/40 border border-border">
+          <div className="flex items-center gap-2">
+            {roadGraphStatus === "loading" && <Loader2 className="h-4 w-4 animate-spin text-primary flex-shrink-0" />}
+            {roadGraphStatus === "ready" && <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />}
+            {roadGraphStatus === "fallback" && <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0" />}
+            <span
+              className={
+                roadGraphStatus === "ready"
+                  ? "text-emerald-700 dark:text-emerald-300 font-medium"
+                  : roadGraphStatus === "fallback"
+                    ? "text-amber-700 dark:text-amber-300 font-medium"
+                    : "text-muted-foreground"
+              }
+            >
+              {roadGraphInfo}
+            </span>
+          </div>
+          {roadGraphStatus === "fallback" && onDownloadRoadGraph && !isRunning && (
+            <button type="button" onClick={onDownloadRoadGraph} className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors">
+              Baixar Malha OSM
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Informações da Fórmula Ativa */}
         <div className="flex items-center gap-2">

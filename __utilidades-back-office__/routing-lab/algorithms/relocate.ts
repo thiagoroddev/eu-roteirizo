@@ -26,13 +26,21 @@ export const runRelocate = (initialSequence: readonly string[], context: RecipeE
   const minIdx = hasFixedStart ? 1 : 0;
   const maxIdx = hasFixedEnd ? tour.length - 2 : tour.length - 1;
 
+  const isExternalStart = endpoints.start.kind === "externalCoordinate";
+
   const calculateCost = (seq: string[]): number => {
     let cost = 0;
+    if (isExternalStart && seq.length > 0) {
+      cost += matrix.getDistance("start-external", seq[0]);
+    }
     for (let i = 0; i < seq.length - 1; i++) {
       cost += matrix.getDistance(seq[i], seq[i + 1]);
     }
-    if (endpoints.end.kind === "returnToOrigin" && seq.length > 0) {
-      cost += matrix.getDistance(seq[seq.length - 1], seq[0]);
+    const isCircular =
+      endpoints.end.kind === "returnToOrigin" || (endpoints.end.kind === "fixedDelivery" && endpoints.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId);
+    if (isCircular && seq.length > 0) {
+      const returnTarget = isExternalStart ? "start-external" : hasFixedStart && endpoints.start.deliveryId ? endpoints.start.deliveryId : seq[0];
+      cost += matrix.getDistance(seq[seq.length - 1], returnTarget);
     }
     return cost;
   };
@@ -72,7 +80,9 @@ export const runRelocate = (initialSequence: readonly string[], context: RecipeE
     }
   }
 
-  const decisionTrace = captureDecisionTrace ? generateSequenceDecisionTraces(tour, context.scenario.deliveries, matrix, "Posição otimizada por realocação direta (Relocate)") : undefined;
+  const decisionTrace = captureDecisionTrace
+    ? generateSequenceDecisionTraces(tour, context.scenario.deliveries, matrix, "Posição otimizada por realocação direta (Relocate)", context.endpoints)
+    : undefined;
 
   return {
     sequence: tour,

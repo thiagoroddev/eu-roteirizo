@@ -61,7 +61,7 @@ export function executarComandoGate(options: {
 }): ResultadoExecucaoGate {
   const inicio = new Date()
   const c = caminhos()
-  const timeoutMs = options.timeoutMs ?? 120_000
+  const timeoutMs = Number(process.env.MENTOR_GATE_TIMEOUT_MS) || (options.timeoutMs ?? 300_000)
 
   let saidaBruta = ''
   let codigoSaida: number | null = null

@@ -5,8 +5,8 @@
   "excecoes": [
     {
       "caminho": ".mentor/nucleo.md",
-      "teto": 9200,
-      "motivo": "Incorpora o principio 8: o dever de contrariar, persona ativa e exigencias de merito tecnico no Portao 1. Na 0.10.0: sugestao do humano como hipotese no Portao 1 e o carregamento do processo de laboratorio."
+      "teto": 11000,
+      "motivo": "Incorpora o principio 8: o dever de contrariar, persona ativa, merito tecnico no Portao 1 e preservacao integral do plano tecnico de implementacao na narrativa para estudo humano."
     },
     {
       "caminho": ".mentor/guia/06-persistencia.md",
@@ -20,8 +20,8 @@
     },
     {
       "caminho": ".mentor/processos/tarefa.md",
-      "teto": 17500,
-      "motivo": "Documenta merito tecnico do plano, fatiamento independente com contrato, composicao do epico, validacao estruturada com catalogo de casos e governanca de restricoes fundadoras com ADRs (v0.11/v0.12)."
+      "teto": 21000,
+      "motivo": "Documenta merito tecnico do plano, fatiamento independente com contrato, composicao do epico, validacao estruturada com catalogo de casos, governanca de restricoes fundadoras com ADRs e preservacao integral do plano de implementacao tecnico com normalizacao de links."
     }
   ],
   "regras": [

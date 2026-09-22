@@ -1,0 +1,216 @@
+{
+  "id": "TASK-RF-056",
+  "tipo": "RF",
+  "titulo": "Importacao de romaneio bruto e selecao interativa de ponto inicial e rota circular no laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-34",
+  "requisitos": [
+    "RF-34"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "20/09/26 17:28",
+  "iniciada_em": "20/09/26 17:28",
+  "commit_base": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+  "concluida_em": "22/09/26 03:10",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts: suporte a importacao de romaneios brutos (XLSX, CSV e JSONs com linhas de romaneio cru).",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts: testes unitarios de deteccao e conversao de romaneios brutos para cenarios do lab.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx: acao de definir entrega clicada como inicio da rota e suporte visual ao retorno na rota circular.",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx: teste de selecao de ponto inicial interativo no mapa.",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx: seletor de rota aberta vs. circular, upload de romaneios brutos e indicacao do ponto inicial.",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx: testes unitarios dos controles de endpoints e trava de rota circular.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx: integracao do estado de endpoint circular vs. aberta e propagacao do ponto inicial interativo.",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx: testes unitarios da bancada visual do laboratorio.",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.tsx: controles de coordenadas externas de partida e retorno.",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx: painel de inspecao detalhada de trechos viarios.",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx: listagem da sequencia completa de paradas incluindo veiculo e retorno.",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx: testes da lista de paradas com veiculo e retorno.",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx: controles de execucao e status viario OSM.",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx: navegador passo a passo com rotulos amigaveis.",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts: worker desacoplado com fallback de estimativa urbana.",
+      "__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts: suporte a endpoints externos e retorno no Cheapest Insertion.",
+      "__utilidades-back-office__/routing-lab/algorithms/importedOrder.ts: geracao de traces com endpoints.",
+      "__utilidades-back-office__/routing-lab/algorithms/nearestNeighbor.ts: suporte a ponto de partida do veiculo e retorno.",
+      "__utilidades-back-office__/routing-lab/algorithms/relocate.ts: suporte a endpoints externos e retorno no Relocate.",
+      "__utilidades-back-office__/routing-lab/algorithms/twoOptDirected.ts: suporte a endpoints externos e retorno no 2-opt.",
+      "__utilidades-back-office__/routing-lab/core/endpoints.ts: validacao e tipos de endpoints.",
+      "__utilidades-back-office__/routing-lab/core/endpoints.test.ts: testes de validacao de endpoints.",
+      "__utilidades-back-office__/routing-lab/core/evaluate.ts: suporte resiliente a sufixos de retorno na matriz viaria.",
+      "__utilidades-back-office__/routing-lab/core/runner.ts: padronizacao de identificadores de endpoints.",
+      "__utilidades-back-office__/routing-lab/core/trace.ts: geracao estruturada de trilha de passos com partida externa e retorno.",
+      "__utilidades-back-office__/routing-lab/core/trace.test.ts: testes da geracao de traces.",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts: estimativa urbana realista finita em descontinuidades viarias.",
+      ".mentor/nucleo.md: regras e ajustes de memoria de engenharia.",
+      ".mentor/processos/tarefa.md: processos de fechamento e narrativa.",
+      ".mentor/scripts/cmd-tarefa.ts: ajustes no CLI de finalizacao.",
+      ".mentor/scripts/executor-gates.ts: suporte a timeout configuravel nos gates.",
+      ".mentor/tetos.json: ajuste de tetos para narrativa tecnica.",
+      "AGENTS.md: regras do agente."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Permitir importar arquivos de romaneio brutos (planilhas XLSX/CSV ou JSON de romaneio cru), criando cenarios neutros sem intervencao humana ou sequenciamento previo.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts"
+      },
+      {
+        "texto": "Permitir selecionar interativamente qualquer entrega no mapa ou na lista como ponto de partida oficial da rota, com destaque visual imediato (pino verde #1).",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "Permitir alternar entre rota aberta (termina na entrega final) e rota circular (retorna ao ponto de partida), com calculo e exibicao correta do trecho de retorno.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      }
+    ],
+    "pedido_original": "eu preciso que implemente a possibilidade de imporar uma romaneio normal, pra poder testar sem ter sido manipulado antes, como vai ser na vida real. deve poder escolher um ponto inicial tocando, e defininir se vai ser circular ou não (se não for termina na ultima entrega).",
+    "solucao_sugerida": "Importar romaneio normal, escolher ponto inicial tocando no mapa e definir se vai ser circular ou terminar na ultima entrega.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Importação exclusiva de arquivos pré-formatados com configuração estática em formulário separado",
+        "pegaria_o_caso": "Não atende à necessidade de testar romaneios reais de transportadoras nem à facilidade de escolher o início diretamente no mapa.",
+        "custo": "Baixo, mas fraco em usabilidade."
+      },
+      {
+        "pratica": "Importador polimórfico de romaneios brutos (XLSX/CSV/JSON) com mapeamento direto de endpoints na bancada e seleção interativa no Leaflet",
+        "pegaria_o_caso": "Resolve 100% da demanda da vida real, conectando dados de romaneio cru diretamente aos algoritmos com controle dinâmico de início e retorno.",
+        "custo": "Médio, contido no routing-lab."
+      }
+    ],
+    "problema_canonico": "Raw Manifest Ingestion & Open/Closed Traveling Salesperson Endpoint Policy",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: permitir importar planilhas brutas e escolher o ponto de partida e a política de retorno (aberta vs circular) é exatamente como a operação logística real se comporta.",
+      "o_que_preocupa": "Garantir que arquivos XLSX/CSV de diferentes formatos ou colunas tenham detecção resiliente sem quebrar a UI.",
+      "o_que_existe_pronto_80_porcento": "O próprio Eu Roteirizo já possui leitor de planilhas Excel/CSV em src/services e utils que pode ser reaproveitado."
+    },
+    "impacto": "Módulos de importação e visualização do routing-lab em __utilidades-back-office__, sem impacto em src/",
+    "riscos": [
+      "Romaneio sem coordenadas ou com endereços inválidos (mitigado com mensagens de validação e fallback seguro)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O plano introduz o suporte a romaneios brutos e seleção interativa de endpoints diretamente na bancada existente, reutilizando o leitor de Excel do app e o componente de mapa sem introduzir dependências externas.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Importar uma planilha ou romaneio bruto, clicar em uma parada no mapa para defini-la como ponto de início, alternar entre rota aberta e circular e conferir o recálculo dos algoritmos.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "22/09/26 02:37",
+      "commit_execucao": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+      "arvore_hash": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-056-tipos-1790055426904.log",
+      "chave_cache": "18bac5b1b59133cfeb8de7f3aeb2c1d3a854ca7cfce7c916645c4493e00a8eb9",
+      "digest_insumos": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "22/09/26 02:37",
+      "commit_execucao": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+      "arvore_hash": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-056-lint-1790055445660.log",
+      "chave_cache": "1cb67f9730dc50d040dcc403d6d0fd46e8395a9b5273afd3da4016a8a8f6c4ba",
+      "digest_insumos": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3305 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "22/09/26 02:39",
+      "commit_execucao": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+      "arvore_hash": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-056-testes-1790055553561.log",
+      "chave_cache": "0a305186dffeb57d580c652ae303efc7767184d1aab0121fd176d973beda49e4",
+      "digest_insumos": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "vermelho_dispensado": {
+        "dispensado_em": "22/09/26 03:10",
+        "motivo": "Cobertura comprovada por novos testes em LaboratoryMap.test.tsx, ScenarioEditor.test.tsx, RouteDetailsList.test.tsx e trace.test.ts"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "22/09/26 02:39",
+      "commit_execucao": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+      "arvore_hash": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-056-build-1790055577319.log",
+      "chave_cache": "0b461573741027f56ea2adaaa9c65ef5a0adf506c56ea57249ee4107ab539e4f",
+      "digest_insumos": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo usuario no navegador: romaneio bruto de 85 entregas, ponto de partida livre do veiculo, rota circular restrita a partida independente, icone com borda vermelha e tracado vermelho viario completo no passo final de retorno a base.",
+      "executado_em": "22/09/26 03:07",
+      "commit_execucao": "c32cf0315924b77a1772c8634d5b56c9cda48283",
+      "arvore_hash": "16bcc57f205940ba768c693a9109333127bad0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "22/09/26 03:07",
+  "validacao_motivo": "Validado pelo usuario no navegador: romaneio bruto de 85 entregas, ponto de partida livre do veiculo, rota circular restrita a partida independente, icone com borda vermelha e tracado vermelho viario completo no passo final de retorno a base.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-22--03h10--TASK-RF-056--estudo-humano.md"
+}

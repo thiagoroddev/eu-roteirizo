@@ -5,8 +5,8 @@
  * painel de execução com Web Worker desacoplado, mapa interativo e tabela comparativa de deltas.
  */
 
-import { useState, useMemo, useCallback, useEffect } from "react";
-import type { Scenario, ScenarioEndpoints, RouteLeg } from "../core/types";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
@@ -17,7 +17,7 @@ import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
-import { getCachedGraph } from "../../../src/services/graphCache";
+import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { computeRoadGraphFingerprint } from "../node/snapshotAdapter";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 
@@ -46,6 +46,11 @@ export const LaboratoryPage = () => {
   const [scenario, setScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
+
+  // 1.1 Estado da Malha Viária OSM da Região
+  const [roadGraph, setRoadGraph] = useState<RoadGraph | null>(null);
+  const [roadGraphStatus, setRoadGraphStatus] = useState<"idle" | "loading" | "ready" | "fallback">("idle");
+  const [roadGraphInfo, setRoadGraphInfo] = useState<string | null>(null);
 
   // 2. Estado de Fórmulas e Registro de Receitas
   const [formula, setFormula] = useState<FormulaDefinition>(() => initialSession?.formula ?? PRESET_VEHICLE_DISTANCE);
@@ -82,10 +87,15 @@ export const LaboratoryPage = () => {
     },
   });
 
-  // Restaura manifesto salvo da sessão ativa se existir
+  const hasRestoredSessionRef = useRef(false);
+
+  // Restaura manifesto salvo da sessão ativa apenas uma vez na montagem inicial
   useEffect(() => {
-    if (initialSession?.manifest && !labRunner.manifest) {
-      labRunner.setManifest(initialSession.manifest);
+    if (!hasRestoredSessionRef.current) {
+      hasRestoredSessionRef.current = true;
+      if (initialSession?.manifest) {
+        labRunner.setManifest(initialSession.manifest);
+      }
     }
   }, [initialSession, labRunner]);
 
@@ -134,33 +144,120 @@ export const LaboratoryPage = () => {
     setCurrentStepIndex(1);
   };
 
+  const loadGraphForScenario = useCallback(async (scen: Scenario, forceDownload = false): Promise<RoadGraph | null> => {
+    if (!scen.deliveries || scen.deliveries.length === 0) {
+      setRoadGraph(null);
+      setRoadGraphStatus("idle");
+      setRoadGraphInfo(null);
+      return null;
+    }
+
+    const coords = scen.deliveries.map((d) => ({
+      lat: d.coordinate.lat,
+      lng: d.coordinate.lng,
+    }));
+    const bbox = bboxFromPoints(coords, 600);
+    if (!bbox) return null;
+
+    setRoadGraphStatus("loading");
+    setRoadGraphInfo("Verificando malha viária...");
+
+    try {
+      if (!forceDownload) {
+        const cached = await getCachedGraph(bbox);
+        if (cached && cached.coords.size > 0) {
+          setRoadGraph(cached);
+          setRoadGraphStatus("ready");
+          setRoadGraphInfo(`Malha OSM em cache (${cached.coords.size} nós viários)`);
+          return cached;
+        }
+      }
+
+      setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
+      const result = await loadRoadGraph(bbox);
+      if (result.graph && result.graph.coords.size > 0) {
+        setRoadGraph(result.graph);
+        setRoadGraphStatus("ready");
+        setRoadGraphInfo(`Malha OSM pronta (${result.graph.coords.size} nós viários)`);
+        return result.graph;
+      } else {
+        setRoadGraph(null);
+        setRoadGraphStatus("fallback");
+        setRoadGraphInfo(result.error ? `Sem malha OSM (${result.error}). Modo sintético ativo.` : "Nenhuma rua encontrada na região. Modo sintético ativo.");
+        return null;
+      }
+    } catch (err) {
+      console.warn("[routing-lab] Falha ao carregar malha viária OSM:", err);
+      setRoadGraph(null);
+      setRoadGraphStatus("fallback");
+      setRoadGraphInfo("Falha ao baixar malha OSM. Modo sintético ativo.");
+      return null;
+    }
+  }, []);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    void loadGraphForScenario(scenario);
+  }, [scenario, loadGraphForScenario]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const handleSelectScenario = useCallback(
+    (newScen: Scenario) => {
+      clearActiveLabSession();
+      setScenario(newScen);
+      labRunner.resetRun();
+      setSelectedAttemptId(null);
+      setSelectedLeg(null);
+      setSelectedLegIndex(null);
+      setCurrentStepIndex(1);
+      setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+    },
+    [labRunner]
+  );
+
+  const handleSetStartEndpoint = useCallback((deliveryId: string) => {
+    setEndpoints((prev) => ({
+      ...prev,
+      start: { kind: "fixedDelivery", deliveryId },
+      end: prev.end.kind === "returnToOrigin" ? { kind: "free" } : prev.end,
+    }));
+  }, []);
+
+  const handleSetExternalStartCoordinate = useCallback((coord: Coordinate) => {
+    setEndpoints((prev) => ({
+      ...prev,
+      start: {
+        kind: "externalCoordinate",
+        externalCoordinate: coord,
+      },
+    }));
+  }, []);
+
+  const handleClearStartEndpoint = useCallback(() => {
+    setEndpoints((prev) => ({
+      ...prev,
+      start: {
+        kind: "free",
+      },
+      end: prev.end.kind === "returnToOrigin" ? { kind: "free" } : prev.end,
+    }));
+  }, []);
+
   const handleStartRun = async () => {
     const runId = `run_${new Date().toISOString().replace(/[:.]/g, "-")}`;
     console.info(`[routing-lab] Preparando rodada "${runId}" para o cenário "${scenario.title}"...`);
 
-    let roadGraph: RoadGraph | null = null;
-    let fingerprint = "synthetic_geodesic_v1";
+    let currentGraph = roadGraph;
+    if (!currentGraph && scenario.deliveries.length > 0 && roadGraphStatus !== "fallback") {
+      currentGraph = await loadGraphForScenario(scenario);
+    }
 
-    try {
-      if (scenario.deliveries.length > 0) {
-        const coords = scenario.deliveries.map((d) => ({
-          lat: d.coordinate.lat,
-          lng: d.coordinate.lng,
-        }));
-        const bbox = bboxFromPoints(coords, 600);
-        if (bbox) {
-          console.info(`[routing-lab] Verificando malha viária em cache para bbox (${bbox.south.toFixed(4)}, ${bbox.west.toFixed(4)}, ${bbox.north.toFixed(4)}, ${bbox.east.toFixed(4)})...`);
-          roadGraph = await getCachedGraph(bbox);
-          if (roadGraph && roadGraph.coords.size > 0) {
-            fingerprint = computeRoadGraphFingerprint(roadGraph);
-            console.info(`[routing-lab] Malha viária em cache encontrada (${roadGraph.coords.size} nós). Fingerprint: ${fingerprint.slice(0, 8)}...`);
-          } else {
-            console.info("[routing-lab] Nenhuma malha viária OSM em cache para esta região. O executor utilizará o provedor sintético/geodésico estimado.");
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("[routing-lab] Não foi possível consultar o cache de malha viária:", err);
+    let fingerprint = "synthetic_geodesic_v1";
+    if (currentGraph && currentGraph.coords && currentGraph.coords.size > 0) {
+      fingerprint = computeRoadGraphFingerprint(currentGraph);
+      console.info(`[routing-lab] Rodada com malha viária OSM (${currentGraph.coords.size} nós). Fingerprint: ${fingerprint.slice(0, 8)}...`);
+    } else {
+      console.info("[routing-lab] Nenhuma malha viária OSM disponível. O executor utilizará o provedor sintético/geodésico estimado.");
     }
 
     labRunner.startRun({
@@ -170,7 +267,7 @@ export const LaboratoryPage = () => {
       recipeIds: selectedRecipeIds,
       formula,
       endpoints,
-      roadGraph,
+      roadGraph: currentGraph,
     });
   };
 
@@ -259,8 +356,11 @@ export const LaboratoryPage = () => {
 
   const activeTraces = useMemo<readonly StepDecisionTrace[] | undefined>(() => {
     if (!focusedAttempt) return undefined;
+    // Se o attempt tiver decisionTrace completo coincidindo com as pernas da rota
     if (focusedAttempt.decisionTrace && focusedAttempt.decisionTrace.length > 0) {
-      return focusedAttempt.decisionTrace;
+      if (!focusedAttempt.legs || focusedAttempt.decisionTrace.length >= focusedAttempt.legs.length) {
+        return focusedAttempt.decisionTrace;
+      }
     }
     // Fallback resiliente: sintetiza trilha passo a passo a partir dos trechos (legs) calculados
     if (focusedAttempt.legs && focusedAttempt.legs.length > 0) {
@@ -269,8 +369,8 @@ export const LaboratoryPage = () => {
       const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
 
       return focusedAttempt.legs.map((leg, idx) => {
-        const fromId = leg.fromDeliveryId ?? "origin";
-        const toId = leg.toDeliveryId ?? `stop_${idx + 1}`;
+        const fromId = leg.fromDeliveryId ?? (endpoints.start.kind === "externalCoordinate" ? "start-external" : "origin");
+        const toId = leg.toDeliveryId ?? (endpoints.start.kind === "externalCoordinate" ? "start-external" : `stop_${idx + 1}`);
         const fromDel = leg.fromDeliveryId ? deliveryMap.get(leg.fromDeliveryId) : undefined;
         const toDel = leg.toDeliveryId ? deliveryMap.get(leg.toDeliveryId) : undefined;
         const legDist = leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0);
@@ -278,15 +378,19 @@ export const LaboratoryPage = () => {
         cumDist += legDist;
         cumDur += legDur;
 
-        const straightDist = fromDel?.coordinate && toDel?.coordinate ? computeHaversineMeters(fromDel.coordinate, toDel.coordinate) : undefined;
+        const isReturnHop = leg.toDeliveryId === null;
+        const returnTargetName = endpoints.start.kind === "externalCoordinate" ? "Retorno ao Veículo / Base 🏁" : "Ponto de Partida Inicial 🚩";
+        const fromLabel = fromDel ? (fromDel.pointId ?? fromDel.id.replace("del_", "")) : endpoints.start.kind === "externalCoordinate" ? "Ponto de Partida do Veículo 🚗" : fromId.replace("del_", "");
+        const toLabel = isReturnHop ? returnTargetName : toDel ? (toDel.pointId ?? toDel.id.replace("del_", "")) : toId.replace("del_", "");
 
-        const fromLabel = fromDel ? (fromDel.pointId ?? fromDel.id.replace("del_", "")) : fromId.replace("del_", "");
-        const toLabel = toDel ? (toDel.pointId ?? toDel.id.replace("del_", "")) : toId.replace("del_", "");
+        const fromCoord = fromDel?.coordinate ?? (endpoints.start.kind === "externalCoordinate" ? endpoints.start.externalCoordinate : undefined);
+        const toCoord = toDel?.coordinate ?? (isReturnHop ? (endpoints.start.kind === "externalCoordinate" ? endpoints.start.externalCoordinate : scenario.deliveries[0]?.coordinate) : undefined);
+        const straightDist = fromCoord && toCoord ? computeHaversineMeters(fromCoord, toCoord) : undefined;
 
         const candidate: CandidateEvaluation = {
           deliveryId: toId,
-          pointId: toDel?.pointId,
-          coordinate: toDel?.coordinate,
+          pointId: toDel?.pointId ?? (isReturnHop ? "Veículo / Base 🚗" : undefined),
+          coordinate: toDel?.coordinate ?? (isReturnHop ? endpoints.start.externalCoordinate : undefined),
           notes: toDel?.notes,
           distanceMeters: leg.vehicleDistanceMeters,
           straightLineDistanceMeters: straightDist,
@@ -297,7 +401,7 @@ export const LaboratoryPage = () => {
           chosen: true,
           rank: 1,
           deltaMeters: 0,
-          reason: "Sequência percorrida na rodada da receita",
+          reason: isReturnHop ? "Retorno ao ponto de partida do veículo (circuito fechado)" : "Sequência percorrida na rodada da receita",
         };
 
         const distStr = legDist >= 1000 ? `${(legDist / 1000).toFixed(2)} km` : `${Math.round(legDist)} m`;
@@ -307,14 +411,18 @@ export const LaboratoryPage = () => {
           fromDeliveryId: fromId,
           chosenDeliveryId: toId,
           candidatesEvaluated: [candidate],
-          rationale: `Trecho #${idx + 1}: De Parada #${fromLabel} ➔ Para Parada #${toLabel} (${distStr}).`,
+          rationale: isReturnHop
+            ? `Passo Final #${idx + 1}: Retorno de Parada #${fromLabel} ➔ ${toLabel} (${distStr}).`
+            : idx === 0 && endpoints.start.kind === "externalCoordinate"
+              ? `Passo #1: Deslocamento inicial de ${fromLabel} ➔ Parada #${toLabel} (${distStr}).`
+              : `Trecho #${idx + 1}: De Parada #${fromLabel} ➔ Para Parada #${toLabel} (${distStr}).`,
           cumulativeDistanceMeters: cumDist,
           cumulativeDurationSeconds: cumDur,
         };
       });
     }
     return undefined;
-  }, [focusedAttempt, scenario.deliveries]);
+  }, [focusedAttempt, scenario.deliveries, endpoints]);
 
   const activeStepTrace = useMemo(() => {
     if (!activeTraces || activeTraces.length === 0) return null;
@@ -363,13 +471,10 @@ export const LaboratoryPage = () => {
           <div className="xl:col-span-5 space-y-4">
             <ScenarioEditor
               currentScenario={scenario}
-              onSelectScenario={(newScen) => {
-                setScenario(newScen);
-                setSelectedAttemptId(null);
-                setSelectedLeg(null);
-                setSelectedLegIndex(null);
-                setCurrentStepIndex(1);
-              }}
+              onSelectScenario={handleSelectScenario}
+              endpoints={endpoints}
+              onChangeEndpoints={setEndpoints}
+              onSetStartEndpoint={handleSetStartEndpoint}
               disabled={labRunner.status === "running"}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -394,6 +499,9 @@ export const LaboratoryPage = () => {
               progress={labRunner.progress}
               selectedCount={selectedRecipeIds.length}
               formula={formula}
+              roadGraphStatus={roadGraphStatus}
+              roadGraphInfo={roadGraphInfo}
+              onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
               onOpenFormulaEditor={() => setIsFormulaEditorOpen(true)}
@@ -427,6 +535,9 @@ export const LaboratoryPage = () => {
               showDiscardedCandidates={showDiscardedCandidates}
               onSelectLeg={handleSelectLeg}
               onSelectAttempt={setSelectedAttemptId}
+              onSetStartEndpoint={handleSetStartEndpoint}
+              onSetExternalStartCoordinate={handleSetExternalStartCoordinate}
+              onClearStartEndpoint={handleClearStartEndpoint}
             />
 
             {/* Inspeção do Trecho Flutuante Sobre o Mapa (não aperta o mapa lateralmente) */}
@@ -450,7 +561,13 @@ export const LaboratoryPage = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-foreground">Explicabilidade Algorítmica e Sequência Completa ({focusedAttempt.recipeName})</h2>
-              <span className="text-xs text-muted-foreground font-mono">{focusedAttempt.routeSequence?.length ?? 0} paradas percorridas</span>
+              <span className="text-xs text-muted-foreground font-mono">
+                {(focusedAttempt.routeSequence?.length ?? 0) +
+                  (endpoints.start.kind === "externalCoordinate" ? 1 : 0) +
+                  (endpoints.start.kind === "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? 1 : 0)}{" "}
+                itens no itinerário {endpoints.start.kind === "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? "(circuito fechado 🔄)" : ""} · {focusedAttempt.legs?.length ?? 0}{" "}
+                trechos
+              </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -477,6 +594,7 @@ export const LaboratoryPage = () => {
                 routeSequence={focusedAttempt.routeSequence}
                 legs={focusedAttempt.legs}
                 currentStepIndex={currentStepIndex}
+                endpoints={endpoints}
                 onSelectStep={(step) => {
                   setCurrentStepIndex(step);
                   if (focusedAttempt.legs && focusedAttempt.legs.length >= step) {

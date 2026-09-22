@@ -21,6 +21,9 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
       lng: scenario.deliveries[0]?.coordinate.lng ?? -43.19,
     };
 
+    // Rota circular só é permitida com ponto de partida independente (externalCoordinate)
+    const newEnd = kind !== "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? { kind: "free" as const } : endpoints.end;
+
     onChange({
       ...endpoints,
       start: {
@@ -28,10 +31,16 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
         deliveryId: kind === "fixedDelivery" ? (endpoints.start.deliveryId ?? firstDeliveryId) : undefined,
         externalCoordinate: kind === "externalCoordinate" ? currentCoord : undefined,
       },
+      end: newEnd,
     });
   };
 
   const handleEndKindChange = (kind: EndpointPolicyKind) => {
+    if (kind === "returnToOrigin" && endpoints.start.kind !== "externalCoordinate") {
+      alert("Para selecionar a política de retorno ao início (rota circular), defina primeiro o ponto de partida do veículo no mapa.");
+      return;
+    }
+
     const lastDeliveryId = scenario.deliveries[scenario.deliveries.length - 1]?.id;
     const currentCoord = endpoints.end.externalCoordinate ?? {
       lat: scenario.deliveries[0]?.coordinate.lat ?? -22.95,
@@ -98,6 +107,35 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
               </select>
             </div>
           )}
+
+          {endpoints.start.kind === "externalCoordinate" && (
+            <div className="mt-2 space-y-1 bg-muted/40 p-2 rounded border border-border text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <span>🚗</span> Ponto de Partida do Veículo:
+                </span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onChange({ ...endpoints, start: { kind: "free" }, end: endpoints.end.kind === "returnToOrigin" ? { kind: "free" } : endpoints.end })}
+                  className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer underline"
+                >
+                  Liberar
+                </button>
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {endpoints.start.externalCoordinate ? (
+                  <span>
+                    Lat: <strong className="text-foreground">{endpoints.start.externalCoordinate.lat.toFixed(5)}</strong>, Lng:{" "}
+                    <strong className="text-foreground">{endpoints.start.externalCoordinate.lng.toFixed(5)}</strong>
+                  </span>
+                ) : (
+                  <span className="italic">Nenhuma coordenada definida (clique no mapa para posicionar)</span>
+                )}
+              </div>
+              <p className="text-[10px] text-muted-foreground">Clique em qualquer local do mapa para reposicionar o veículo.</p>
+            </div>
+          )}
         </div>
 
         {/* Política de Chegada */}
@@ -113,10 +151,18 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
             className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="free">{LAB_LABELS.ENDPOINTS.FREE}</option>
-            <option value="returnToOrigin">{LAB_LABELS.ENDPOINTS.RETURN_TO_ORIGIN}</option>
+            <option value="returnToOrigin" disabled={endpoints.start.kind !== "externalCoordinate"}>
+              {LAB_LABELS.ENDPOINTS.RETURN_TO_ORIGIN} {endpoints.start.kind !== "externalCoordinate" ? "(requer ponto independente 🚗)" : ""}
+            </option>
             <option value="fixedDelivery">{LAB_LABELS.ENDPOINTS.FIXED_DELIVERY}</option>
             <option value="externalCoordinate">{LAB_LABELS.ENDPOINTS.EXTERNAL_COORD}</option>
           </select>
+
+          {endpoints.end.kind === "returnToOrigin" && (
+            <div className="mt-2 p-1.5 bg-red-500/10 border border-red-500/30 rounded text-[11px] text-red-700 dark:text-red-300">
+              🔄 Rota Circular (Borda Vermelha): o veículo retorna ao ponto de partida ao concluir todas as entregas.
+            </div>
+          )}
 
           {endpoints.end.kind === "fixedDelivery" && (
             <div className="mt-2">

@@ -111,6 +111,76 @@ describe("scenarioImport.ts", () => {
     expect(result.scenario.deliveries[0].pointId).toBe("P_01");
   });
 
+  it("importa romaneio bruto a partir de um array JSON com colunas variantes e coordenadas com vírgula", () => {
+    const rawArray = [
+      {
+        Latitude: "-22,9500",
+        Longitude: "-43,1900",
+        Endereço: "Rua das Flores, 123",
+        Tracking: "BR123456",
+      },
+      {
+        lat: -22.96,
+        lng: -43.2,
+        notes: "Av Principal, 456",
+        id: "PT_02",
+      },
+    ];
+
+    const result = parseScenarioJson(JSON.stringify(rawArray), "romaneio_bruto.json");
+
+    expect(result.formatDetected).toBe("romaneio-bruto");
+    expect(result.scenario.deliveries).toHaveLength(2);
+    expect(result.scenario.deliveries[0].coordinate.lat).toBe(-22.95);
+    expect(result.scenario.deliveries[0].coordinate.lng).toBe(-43.19);
+    expect(result.scenario.deliveries[0].notes).toBe("Rua das Flores, 123");
+    expect(result.scenario.deliveries[0].packages[0].id).toBe("BR123456");
+    expect(result.scenario.deliveries[1].pointId).toBe("PT_02");
+    expect(result.scenario.importedOrder).toEqual(["del_BR123456", "del_PT_02"]);
+  });
+
+  it("importa romaneio bruto em formato de planilha XLSX via parseRawSpreadsheet", async () => {
+    const XLSX = await import("xlsx");
+    const rows = [
+      { Latitude: -22.95, Longitude: -43.19, Endereço: "Rua das Laranjeiras, 50", Pedido: "PED_001" },
+      { Latitude: -22.96, Longitude: -43.2, Endereço: "Rua do Catete, 120", Pedido: "PED_002" },
+      { Latitude: -22.97, Longitude: -43.21, Endereço: "Praia de Botafogo, 300", Pedido: "PED_003" },
+    ];
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, "Entregas");
+    const buffer = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+
+    const { parseRawSpreadsheet } = await import("./scenarioImport");
+    const result = parseRawSpreadsheet(buffer, "romaneio_transportadora.xlsx");
+
+    expect(result.formatDetected).toBe("romaneio-bruto");
+    expect(result.scenario.deliveries).toHaveLength(3);
+    expect(result.scenario.deliveries[0].notes).toBe("Rua das Laranjeiras, 50");
+    expect(result.scenario.deliveries[2].pointId).toBe("PED_003");
+  });
+
+  it("importa planilha real Shopee (19-06-2026.xlsx) preservando 85 pacotes e múltiplas paradas físicas sem colapso por AT ID", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const filePath = path.resolve(process.cwd(), "__utilidades-back-office__/romaneios/19-06-2026.xlsx");
+    const buffer = fs.readFileSync(filePath);
+
+    const { parseRawSpreadsheet } = await import("./scenarioImport");
+    const result = parseRawSpreadsheet(buffer, "19-06-2026.xlsx");
+
+    expect(result.formatDetected).toBe("romaneio-bruto");
+    // Verifica que não colapsou em 1 única parada (todas as paradas físicas geolocalizadas são mantidas)
+    expect(result.scenario.deliveries.length).toBeGreaterThan(50);
+    // Verifica que o total de pacotes consolidados soma exatamente os 85 pacotes da planilha
+    const totalPackages = result.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0);
+    expect(totalPackages).toBe(85);
+    // Extremos neutros por padrão
+    expect(result.scenario.endpoints.start.kind).toBe("free");
+    expect(result.scenario.endpoints.end.kind).toBe("free");
+  });
+
   it("rejeita com mensagem amigável quando JSON não corresponde a nenhum formato", () => {
     expect(() => parseScenarioJson(JSON.stringify({ foo: "bar" }))).toThrowError(/Formato de arquivo não reconhecido/);
   });

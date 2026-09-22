@@ -75,14 +75,14 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
 
   if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
     points.push({
-      id: "start_external",
+      id: "start-external",
       coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
     });
   }
 
   if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
     points.push({
-      id: "end_external",
+      id: "end-external",
       coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
     });
   }

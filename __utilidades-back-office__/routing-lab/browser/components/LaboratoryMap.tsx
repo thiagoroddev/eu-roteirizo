@@ -9,7 +9,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Layers, X } from "lucide-react";
-import type { Scenario, ScenarioEndpoints, RouteLeg } from "../../core/types";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate } from "../../core/types";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
 import { computeHaversineMeters } from "../../core/trace";
@@ -31,6 +31,12 @@ export interface LaboratoryMapProps {
   readonly showDiscardedCandidates?: boolean;
   readonly onSelectLeg?: (leg: RouteLeg, index: number) => void;
   readonly onSelectAttempt?: (attemptId: string) => void;
+  /** Callback acionado ao clicar/tocar em uma entrega para defini-la como ponto inicial */
+  readonly onSetStartEndpoint?: (deliveryId: string) => void;
+  /** Callback acionado ao clicar livremente no mapa para definir coordenada externa de partida do veículo */
+  readonly onSetExternalStartCoordinate?: (coord: Coordinate) => void;
+  /** Callback para liberar/limpar o ponto inicial ativo */
+  readonly onClearStartEndpoint?: () => void;
   readonly className?: string;
 }
 
@@ -62,6 +68,9 @@ export const LaboratoryMap = ({
   showDiscardedCandidates,
   onSelectLeg,
   onSelectAttempt,
+  onSetStartEndpoint,
+  onSetExternalStartCoordinate,
+  onClearStartEndpoint,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -179,6 +188,10 @@ export const LaboratoryMap = ({
 
     const bounds = L.latLngBounds([]);
 
+    // Detecção de circuito fechado (rota circular ou extremos idênticos)
+    const isCircularRoute =
+      endpoints?.end.kind === "returnToOrigin" || (endpoints?.end.kind === "fixedDelivery" && endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId);
+
     // 1. Renderiza marcadores de entregas com numeração dinâmica pela rota ativa
     scenario.deliveries.forEach((delivery, index) => {
       const latlng: L.LatLngExpression = [delivery.coordinate.lat, delivery.coordinate.lng];
@@ -190,35 +203,62 @@ export const LaboratoryMap = ({
       const isRouteMode = effectivePinMode === "route" && routeOrder !== undefined;
       const seqNumber = isRouteMode ? routeOrder : originalOrder;
 
+      // Ponto explicitamente fixado como início
+      const isExplicitFixedStart = endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId === delivery.id;
+
       let isStart = false;
       let isEnd = false;
 
-      if (isRouteMode && effectiveSequence) {
+      if (isExplicitFixedStart) {
+        isStart = true;
+      } else if (isRouteMode && effectiveSequence) {
         isStart = routeOrder === 1;
-        isEnd = routeOrder === effectiveSequence.length;
+        isEnd = !isCircularRoute && routeOrder === effectiveSequence.length;
       } else {
-        isStart = endpoints?.start.deliveryId === delivery.id || (index === 0 && !endpoints?.start.deliveryId);
-        isEnd = endpoints?.end.deliveryId === delivery.id || (index === scenario.deliveries.length - 1 && !endpoints?.end.deliveryId);
+        isStart = index === 0 && (!endpoints?.start.kind || endpoints.start.kind === "free");
+        isEnd = !isCircularRoute && (endpoints?.end.deliveryId === delivery.id || (index === scenario.deliveries.length - 1 && !endpoints?.end.deliveryId));
       }
 
-      let fillColor = "#2563eb"; // blue
-      if (isStart) fillColor = "#10b981"; // green
-      if (isEnd) fillColor = "#ef4444"; // red
+      let fillColor = "#2563eb"; // blue padrão
+      if (isStart) fillColor = "#10b981"; // green vibrante para início
+      if (isEnd && !isStart) fillColor = "#ef4444"; // red para término (apenas quando não for rota circular)
 
-      // Pin circular numerado visível no mapa
+      // Pin circular numerado visível no mapa (destacado e ligeiramente maior para o ponto inicial)
       const pinIcon = L.divIcon({
         className: "routing-lab-stop-pin",
-        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: ${seqNumber >= 100 ? "9px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber}">${seqNumber}</div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
+        html: `<div style="background-color: ${fillColor}; color: #ffffff; width: ${isExplicitFixedStart ? "26px" : "22px"}; height: ${isExplicitFixedStart ? "26px" : "22px"}; border-radius: 50%; border: ${isExplicitFixedStart ? "3px solid #ffffff" : "2px solid #ffffff"}; box-shadow: ${isExplicitFixedStart ? "0 0 0 3px #10b981, 0 2px 8px rgba(0,0,0,0.5)" : "0 1px 4px rgba(0,0,0,0.4)"}; display: flex; align-items: center; justify-content: center; font-size: ${seqNumber >= 100 ? "9px" : isExplicitFixedStart ? "12px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber}${isStart ? (isCircularRoute ? " (Início e Retorno)" : " (Ponto de Partida)") : ""}">${seqNumber}</div>`,
+        iconSize: isExplicitFixedStart ? [26, 26] : [22, 22],
+        iconAnchor: isExplicitFixedStart ? [13, 13] : [11, 11],
       });
 
       const marker = L.marker(latlng, { icon: pinIcon });
 
+      const startActionHint = onSetStartEndpoint
+        ? isStart
+          ? `<br/><span style="color: #10b981; font-size: 10px; font-weight: 600;">🚩 Ponto de partida ativo (toque em outro pino para mudar)</span>`
+          : `<br/><span style="color: #059669; font-size: 10px; font-weight: 600;">👆 Toque para definir como ponto de partida</span>`
+        : "";
+
+      const startBadgeText = isCircularRoute && isStart ? "INÍCIO & RETORNO 🔄" : "INÍCIO";
+      const isLastStopBeforeReturn = isCircularRoute && isRouteMode && effectiveSequence && routeOrder === effectiveSequence.length;
+      const lastStopHint = isLastStopBeforeReturn ? `<br/><span style="color: #0ea5e9; font-size: 10px; font-weight: 600;">↩️ Última entrega antes do retorno ao ponto de partida</span>` : "";
+
       const tooltipContent = `<strong>Parada #${seqNumber}</strong>${
+        isStart ? ` <span style="background: #10b981; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${startBadgeText}</span>` : ""
+      }${
         isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
-      }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>Pacotes: ${delivery.packages.length}`;
+      }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>Pacotes: ${delivery.packages.length}${startActionHint}${lastStopHint}`;
+
       marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
+
+      if (onSetStartEndpoint && typeof marker.on === "function") {
+        marker.on("click", (e: L.LeafletMouseEvent) => {
+          if (L.DomEvent) {
+            L.DomEvent.stopPropagation(e);
+          }
+          onSetStartEndpoint(delivery.id);
+        });
+      }
 
       layers.addLayer(marker);
     });
@@ -227,14 +267,62 @@ export const LaboratoryMap = ({
     if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
       const startCoord = endpoints.start.externalCoordinate;
       bounds.extend([startCoord.lat, startCoord.lng]);
-      const marker = L.circleMarker([startCoord.lat, startCoord.lng], {
-        radius: 10,
-        fillColor: "#059669",
-        color: "#ffffff",
-        weight: 3,
-        fillOpacity: 0.9,
-      }).bindTooltip("Origem Externa (Hub)", { permanent: true, direction: "bottom" });
-      layers.addLayer(marker);
+
+      const isCircular = isCircularRoute;
+      const borderColor = isCircular ? "#ef4444" : "#ffffff";
+      const borderWidth = isCircular ? "4px" : "3px";
+      const ringGlow = isCircular ? "0 0 0 5px rgba(239, 68, 68, 0.7), 0 3px 10px rgba(0,0,0,0.55)" : "0 0 0 4px rgba(16, 185, 129, 0.45), 0 3px 8px rgba(0,0,0,0.5)";
+      const pinSize = isCircular ? 38 : 34;
+      const pinAnchor = isCircular ? 19 : 17;
+
+      // Ícone dedicado e destacado para o ponto de partida do veículo / base (borda vermelha quando rota circular)
+      const vehicleStartIcon = L.divIcon({
+        className: "routing-lab-vehicle-start-pin",
+        html: `<div style="
+          background-color: #10b981;
+          color: #ffffff;
+          width: ${pinSize}px;
+          height: ${pinSize}px;
+          border-radius: 50%;
+          border: ${borderWidth} solid ${borderColor};
+          box-shadow: ${ringGlow};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        " title="${isCircular ? "Ponto de Partida e Retorno do Veículo (Rota Circular - Borda Vermelha) - Clique para liberar" : "Ponto de Partida Ativo (Veículo / Base) - Clique para liberar"}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="${isCircular ? 22 : 19}" height="${isCircular ? 22 : 19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 10.9 2 11.2 2 11.5V16c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>`,
+        iconSize: [pinSize, pinSize],
+        iconAnchor: [pinAnchor, pinAnchor],
+      });
+
+      const vehicleMarker = L.marker([startCoord.lat, startCoord.lng], {
+        icon: vehicleStartIcon,
+        zIndexOffset: 1000,
+      });
+
+      const vehicleTooltip = isCircular
+        ? "🚗 <strong>Ponto de Partida e Retorno</strong> <span style='background: #ef4444; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;'>INÍCIO & RETORNO 🔄 (Borda Vermelha)</span><br/><span style='font-size: 11px;'>Veículo / Base (Circuito Fechado)</span><br/><span style='font-size: 10px; color: #ef4444; font-weight: 600;'>A rota inicia e finaliza neste ponto. Clique para liberar.</span>"
+        : "🚗 <strong>Ponto de Partida Ativo</strong><br/><span style='font-size: 11px;'>Veículo / Base / Garagem</span><br/><span style='font-size: 10px; color: #10b981;'>Clique no mapa para mover ou toque no ícone para liberar</span>";
+
+      vehicleMarker.bindTooltip(vehicleTooltip, { direction: "top", offset: [0, -pinAnchor] });
+
+      if (onClearStartEndpoint && typeof vehicleMarker.on === "function") {
+        vehicleMarker.on("click", (e: L.LeafletMouseEvent) => {
+          if (L.DomEvent) {
+            L.DomEvent.stopPropagation(e);
+          }
+          onClearStartEndpoint();
+        });
+      }
+
+      layers.addLayer(vehicleMarker);
     }
 
     if (endpoints?.end.kind === "externalCoordinate" && endpoints.end.externalCoordinate) {
@@ -249,6 +337,17 @@ export const LaboratoryMap = ({
       }).bindTooltip("Destino Externo", { permanent: true, direction: "bottom" });
       layers.addLayer(marker);
     }
+
+    // Listener de clique livre no mapa para definir coordenada externa de partida do veículo
+    const handleMapClick = (e: L.LeafletMouseEvent) => {
+      if (onSetExternalStartCoordinate) {
+        onSetExternalStartCoordinate({
+          lat: Number(e.latlng.lat.toFixed(6)),
+          lng: Number(e.latlng.lng.toFixed(6)),
+        });
+      }
+    };
+    map.on("click", handleMapClick);
 
     // 3. Trajetos das tentativas
     const completedAttempts = attempts.filter((a) => a.status === "completed");
@@ -270,13 +369,39 @@ export const LaboratoryMap = ({
         if (leg.vehiclePathCoordinates && leg.vehiclePathCoordinates.length > 1) {
           pathPoints = leg.vehiclePathCoordinates.map((c) => [c.lat, c.lng]);
         } else {
-          // Fallback visual
-          const fromDel = scenario.deliveries.find((d) => d.id === leg.fromDeliveryId);
-          const toDel = scenario.deliveries.find((d) => d.id === leg.toDeliveryId);
-          if (fromDel && toDel) {
+          // Fallback visual com suporte a ponto inicial externo e retorno à base
+          let fromCoord: { lat: number; lng: number } | undefined;
+          let toCoord: { lat: number; lng: number } | undefined;
+
+          if (leg.fromDeliveryId) {
+            const fromDel = scenario.deliveries.find((d) => d.id === leg.fromDeliveryId);
+            fromCoord = fromDel ? fromDel.coordinate : undefined;
+          } else if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+            fromCoord = endpoints.start.externalCoordinate;
+          }
+
+          if (leg.toDeliveryId) {
+            const toDel = scenario.deliveries.find((d) => d.id === leg.toDeliveryId);
+            toCoord = toDel ? toDel.coordinate : undefined;
+          } else if (endpoints?.end.kind === "returnToOrigin" || leg.toDeliveryId === null || isCircularRoute) {
+            if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+              toCoord = endpoints.start.externalCoordinate;
+            } else if (endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId) {
+              const startDel = scenario.deliveries.find((d) => d.id === endpoints.start.deliveryId);
+              toCoord = startDel?.coordinate;
+            } else {
+              const firstDelId = effectiveSequence?.[0] ?? scenario.deliveries[0]?.id;
+              const firstDel = scenario.deliveries.find((d) => d.id === firstDelId);
+              toCoord = firstDel?.coordinate;
+            }
+          } else if (endpoints?.end.kind === "externalCoordinate" && endpoints.end.externalCoordinate) {
+            toCoord = endpoints.end.externalCoordinate;
+          }
+
+          if (fromCoord && toCoord) {
             pathPoints = [
-              [fromDel.coordinate.lat, fromDel.coordinate.lng],
-              [toDel.coordinate.lat, toDel.coordinate.lng],
+              [fromCoord.lat, fromCoord.lng],
+              [toCoord.lat, toCoord.lng],
             ];
             isDashed = true;
           }
@@ -305,31 +430,85 @@ export const LaboratoryMap = ({
 
     // 4. Renderização do passo ativo e opções descartadas para explicabilidade algorítmica
     if (activeStepTrace) {
-      const fromDel = activeStepTrace.fromDeliveryId ? scenario.deliveries.find((d) => d.id === activeStepTrace.fromDeliveryId) : scenario.deliveries[0];
-      const chosenDel = scenario.deliveries.find((d) => d.id === activeStepTrace.chosenDeliveryId);
+      const activeAttempt = attempts.find((a) => a.attemptId === selectedAttemptId) || attempts.find((a) => a.status === "completed");
 
-      if (fromDel && chosenDel) {
-        const fromCoord: [number, number] = [fromDel.coordinate.lat, fromDel.coordinate.lng];
-        const chosenCoord: [number, number] = [chosenDel.coordinate.lat, chosenDel.coordinate.lng];
+      // 4.1. Resolução da coordenada e rótulo de origem (from)
+      let fromCoord: [number, number] | undefined;
+      let fromLabel = "Partida";
 
+      if (activeStepTrace.fromDeliveryId === "start-external" || (!activeStepTrace.fromDeliveryId && endpoints?.start.kind === "externalCoordinate")) {
+        if (endpoints?.start.externalCoordinate) {
+          fromCoord = [endpoints.start.externalCoordinate.lat, endpoints.start.externalCoordinate.lng];
+          fromLabel = "Ponto de Partida do Veículo 🚗";
+        }
+      } else {
+        const fromDel = activeStepTrace.fromDeliveryId ? scenario.deliveries.find((d) => d.id === activeStepTrace.fromDeliveryId) : scenario.deliveries[0];
+        if (fromDel) {
+          fromCoord = [fromDel.coordinate.lat, fromDel.coordinate.lng];
+          fromLabel = `#${sequenceIndexMap.get(fromDel.id) ?? fromDel.pointId ?? fromDel.id.replace("del_", "")}`;
+        } else if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+          fromCoord = [endpoints.start.externalCoordinate.lat, endpoints.start.externalCoordinate.lng];
+          fromLabel = "Ponto de Partida do Veículo 🚗";
+        }
+      }
+
+      // 4.2. Resolução da coordenada e rótulo de destino (chosen)
+      let chosenCoord: [number, number] | undefined;
+      let chosenLabel = "Destino";
+
+      const chosenCand = activeStepTrace.candidatesEvaluated.find((c) => c.chosen);
+      if (
+        activeStepTrace.chosenDeliveryId === "start-external" ||
+        activeStepTrace.chosenDeliveryId === null ||
+        (isCircularRoute && activeAttempt?.legs && activeStepTrace.stepIndex === activeAttempt.legs.length)
+      ) {
+        if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+          chosenCoord = [endpoints.start.externalCoordinate.lat, endpoints.start.externalCoordinate.lng];
+          chosenLabel = "Retorno ao Veículo / Base 🏁";
+        } else if (endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId) {
+          const startDel = scenario.deliveries.find((d) => d.id === endpoints.start.deliveryId);
+          if (startDel) {
+            chosenCoord = [startDel.coordinate.lat, startDel.coordinate.lng];
+            chosenLabel = `#${sequenceIndexMap.get(startDel.id) ?? startDel.pointId ?? startDel.id.replace("del_", "")} (Retorno à Origem)`;
+          }
+        } else {
+          const firstDelId = effectiveSequence?.[0] ?? scenario.deliveries[0]?.id;
+          const firstDel = scenario.deliveries.find((d) => d.id === firstDelId);
+          if (firstDel) {
+            chosenCoord = [firstDel.coordinate.lat, firstDel.coordinate.lng];
+            chosenLabel = `#${sequenceIndexMap.get(firstDel.id) ?? firstDel.pointId ?? firstDel.id.replace("del_", "")} (Retorno à Origem)`;
+          }
+        }
+      } else {
+        const chosenDel = scenario.deliveries.find((d) => d.id === activeStepTrace.chosenDeliveryId);
+        if (chosenDel) {
+          chosenCoord = [chosenDel.coordinate.lat, chosenDel.coordinate.lng];
+          chosenLabel = `#${sequenceIndexMap.get(chosenDel.id) ?? chosenDel.pointId ?? chosenDel.id.replace("del_", "")}`;
+        } else if (chosenCand?.coordinate) {
+          chosenCoord = [chosenCand.coordinate.lat, chosenCand.coordinate.lng];
+          chosenLabel = chosenCand.pointId ? `#${chosenCand.pointId}` : "Destino";
+        }
+      }
+
+      if (fromCoord && chosenCoord) {
         // Bounds dedicados exclusivamente para o enquadramento do passo atual
         const stepBounds = L.latLngBounds([fromCoord, chosenCoord]);
 
         // Localiza a perna correspondente na tentativa ativa para extrair o trajeto viário real
-        const activeAttempt = attempts.find((a) => a.attemptId === selectedAttemptId) || attempts.find((a) => a.status === "completed");
         const correspondingLeg =
           activeAttempt?.legs?.[activeStepTrace.stepIndex - 1] ??
-          activeAttempt?.legs?.find((l) => l.fromDeliveryId === activeStepTrace.fromDeliveryId && l.toDeliveryId === activeStepTrace.chosenDeliveryId);
+          activeAttempt?.legs?.find(
+            (l) =>
+              (l.fromDeliveryId === activeStepTrace.fromDeliveryId || (!l.fromDeliveryId && activeStepTrace.fromDeliveryId === "start-external")) &&
+              (l.toDeliveryId === activeStepTrace.chosenDeliveryId || (!l.toDeliveryId && activeStepTrace.chosenDeliveryId === "start-external"))
+          );
 
         // A. Trajeto do Vencedor na Malha Viária (Ruas reais)
         let winnerRoadCoords: [number, number][] = [];
         if (correspondingLeg?.vehiclePathCoordinates && correspondingLeg.vehiclePathCoordinates.length > 1) {
           winnerRoadCoords = correspondingLeg.vehiclePathCoordinates.map((c) => [c.lat, c.lng]);
-        } else {
-          const chosenCand = activeStepTrace.candidatesEvaluated.find((c) => c.chosen);
-          if (chosenCand?.roadPathCoordinates && chosenCand.roadPathCoordinates.length > 1) {
-            winnerRoadCoords = chosenCand.roadPathCoordinates.map((c) => [c.lat, c.lng]);
-          }
+        } else if (chosenCand?.roadPathCoordinates && chosenCand.roadPathCoordinates.length > 1) {
+          winnerRoadCoords = chosenCand.roadPathCoordinates.map((c) => [c.lat, c.lng]);
         }
 
         if (winnerRoadCoords.length >= 2) {
@@ -342,8 +521,8 @@ export const LaboratoryMap = ({
             lineJoin: "round",
           }).bindTooltip(
             `<strong>Passo ${activeStepTrace.stepIndex}: Trajeto na Malha Viária</strong><br/>` +
-              `De: #${sequenceIndexMap.get(fromDel.id) ?? fromDel.pointId ?? fromDel.id.replace("del_", "")} ➔ Para: #${sequenceIndexMap.get(chosenDel.id) ?? chosenDel.pointId ?? chosenDel.id.replace("del_", "")}<br/>` +
-              `Distância Ruas: ${formatDist(correspondingLeg?.vehicleDistanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}<br/>` +
+              `De: ${fromLabel} ➔ Para: ${chosenLabel}<br/>` +
+              `Distância Ruas: ${formatDist(correspondingLeg?.vehicleDistanceMeters ?? chosenCand?.distanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}<br/>` +
               `<span style="font-size: 10px; color: #444;">${activeStepTrace.rationale}</span>`,
             { direction: "top", offset: [0, -10] }
           );
@@ -457,7 +636,22 @@ export const LaboratoryMap = ({
     }, 60);
 
     return () => clearTimeout(fitTimeout);
-  }, [scenario, endpoints, attempts, selectedAttemptId, onSelectLeg, activeStepTrace, effectiveRoadDiscarded, effectiveStraightDiscarded, effectivePinMode, sequenceIndexMap, effectiveSequence]);
+  }, [
+    scenario,
+    endpoints,
+    attempts,
+    selectedAttemptId,
+    onSelectLeg,
+    onSetStartEndpoint,
+    activeStepTrace,
+    effectiveRoadDiscarded,
+    effectiveStraightDiscarded,
+    effectivePinMode,
+    sequenceIndexMap,
+    effectiveSequence,
+    onClearStartEndpoint,
+    onSetExternalStartCoordinate,
+  ]);
 
   return (
     <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "580px", minHeight: "580px" }}>
@@ -465,7 +659,7 @@ export const LaboratoryMap = ({
 
       {/* Dica discreta de interação */}
       <div className="absolute bottom-2 right-2 z-[300] bg-background/80 backdrop-blur text-[10px] text-muted-foreground px-2 py-0.5 rounded border border-border pointer-events-none select-none">
-        Duplo clique no mapa enquadra todas as paradas
+        Clique no mapa define ponto de partida · Duplo clique enquadra tudo
       </div>
 
       {attempts.length > 0 && (
@@ -572,7 +766,11 @@ export const LaboratoryMap = ({
 
               {/* Legenda explicativa dos círculos */}
               <div className="border-t border-border pt-2 space-y-1.5">
-                <span className="font-semibold text-foreground block text-[10px]">Círculos de Parada:</span>
+                <span className="font-semibold text-foreground block text-[10px]">Marcadores no Mapa:</span>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[10px] text-white flex-shrink-0">🚗</span>
+                  <span>Ponto de Partida Livre (Veículo)</span>
+                </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">1</span>
                   <span>{effectivePinMode === "route" ? "1ª parada da rota ativa" : "Ponto inicial original"}</span>
@@ -585,6 +783,22 @@ export const LaboratoryMap = ({
                   <span className="w-4 h-4 rounded-full bg-red-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">F</span>
                   <span>{effectivePinMode === "route" ? "Última parada da rota ativa" : "Ponto final original"}</span>
                 </div>
+              </div>
+
+              {/* Configuração de Extremos Ativa */}
+              <div className="border-t border-border pt-2 space-y-1">
+                <span className="font-semibold text-foreground block text-[10px]">Configuração da Rota:</span>
+                <div className="text-[10px] text-muted-foreground">
+                  Circuito: <strong className="text-foreground">{endpoints?.end.kind === "returnToOrigin" ? "🔄 Circular (Retorno à Origem)" : "🚪 Rota Aberta (Termina na última entrega)"}</strong>
+                </div>
+                {endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate && (
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    🚗 Partida livre ativa ({endpoints.start.externalCoordinate.lat.toFixed(4)}, {endpoints.start.externalCoordinate.lng.toFixed(4)})
+                  </div>
+                )}
+                {endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId && (
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">🚩 Ponto inicial fixado em entrega específica</div>
+                )}
               </div>
             </div>
           )}

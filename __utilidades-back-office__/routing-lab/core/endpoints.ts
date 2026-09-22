@@ -78,17 +78,8 @@ export const validateEndpoints = (endpoints: ScenarioEndpoints, scenario: Scenar
     }
   }
 
-  // Conflito entre início fixo e término fixo na mesma entrega
-  if (
-    endpoints.start.kind === "fixedDelivery" &&
-    endpoints.end.kind === "fixedDelivery" &&
-    endpoints.start.deliveryId &&
-    endpoints.end.deliveryId &&
-    endpoints.start.deliveryId === endpoints.end.deliveryId &&
-    scenario.deliveries.length > 1
-  ) {
-    errors.push(`Início e término fixos não podem apontar para a mesma entrega ("${endpoints.start.deliveryId}") em cenários com mais de 1 parada.`);
-  }
+  // Nota: se início fixo e término fixo apontarem para a mesma entrega, trata-se de um circuito
+  // circular válido fechando na mesma parada de origem. Não deve ser considerado erro.
 
   return {
     valid: errors.length === 0,
@@ -160,11 +151,20 @@ export const resolveRouteEndpoints = (endpoints: ScenarioEndpoints, orderedDeliv
   } else if (endpoints.end.kind === "externalCoordinate" && endpoints.end.externalCoordinate) {
     end = externalCoordinateToPhysicalEndpoint("end-external", endpoints.end.externalCoordinate, endpoints.end.roadProjection, "Destino / Ponto de Chegada Externo");
   } else if (endpoints.end.kind === "fixedDelivery" && endpoints.end.deliveryId) {
-    const found = orderedDeliveries.find((d) => d.id === endpoints.end.deliveryId);
-    if (!found) {
-      throw new Error(`Entrega final fixa "${endpoints.end.deliveryId}" não encontrada na rota.`);
+    if (endpoints.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId) {
+      // Início e término na mesma entrega representam rota circular retornando ao ponto inicial
+      end = {
+        ...start,
+        id: `${start.id}-return`,
+        label: `Retorno ao Início (${start.label})`,
+      };
+    } else {
+      const found = orderedDeliveries.find((d) => d.id === endpoints.end.deliveryId);
+      if (!found) {
+        throw new Error(`Entrega final fixa "${endpoints.end.deliveryId}" não encontrada na rota.`);
+      }
+      end = deliveryToPhysicalEndpoint(found);
     }
-    end = deliveryToPhysicalEndpoint(found);
   } else {
     // "free"
     end = deliveryToPhysicalEndpoint(lastDelivery);

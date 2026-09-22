@@ -27,9 +27,9 @@ export const LegInspector = ({ leg, legIndex, onClose }: LegInspectorProps) => {
       </div>
 
       <div className="flex items-center justify-between gap-2 font-mono text-[11px] bg-muted/40 p-2 rounded">
-        <span>{leg.fromDeliveryId ?? "ORIGEM"}</span>
+        <span className="truncate">{leg.fromDeliveryId ?? "Ponto de Partida 🚗"}</span>
         <ArrowRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
-        <span>{leg.toDeliveryId ?? "DESTINO"}</span>
+        <span className="truncate">{leg.toDeliveryId ?? "Retorno à Base 🏁"}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
@@ -47,7 +47,9 @@ export const LegInspector = ({ leg, legIndex, onClose }: LegInspectorProps) => {
         </div>
         <div>
           <span>Status:</span>{" "}
-          <strong className={leg.status === "connected" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600"}>{leg.status === "connected" ? "Conectado à via" : "Estimado"}</strong>
+          <strong className={leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}>
+            {leg.streetNames?.includes("Conexão Geodésica Estimada") ? "Estimativa Geodésica (Linha Reta)" : leg.status === "connected" ? "Conectado à via" : "Estimado"}
+          </strong>
         </div>
       </div>
 
@@ -55,6 +57,13 @@ export const LegInspector = ({ leg, legIndex, onClose }: LegInspectorProps) => {
         <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
           <span className="font-medium text-foreground">Vias percorridas: </span>
           <span>{leg.streetNames.join(" ➔ ")}</span>
+        </div>
+      )}
+
+      {leg.streetNames?.includes("Conexão Geodésica Estimada") && (
+        <div className="p-2 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-start gap-1.5 font-medium">
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-500 flex-shrink-0" />
+          <span>Malha viária OSM não carregada para esta região: este trecho é uma linha reta aproximada.</span>
         </div>
       )}
 

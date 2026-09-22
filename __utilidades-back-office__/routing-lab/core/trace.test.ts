@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildStepRationale, formatDecisionTraceSummary, type StepDecisionTrace } from "./trace";
+import { buildStepRationale, formatDecisionTraceSummary, generateSequenceDecisionTraces, type StepDecisionTrace } from "./trace";
 
 describe("core/trace.ts - Trilha de Decisão e Explicabilidade", () => {
   it("constrói justificativa clara comparando melhor opção com segunda colocada", () => {
@@ -56,5 +56,44 @@ describe("core/trace.ts - Trilha de Decisão e Explicabilidade", () => {
     expect(summary).toContain("Passo | Origem -> Destino | Distância | Candidatos Avaliados | Justificativa");
     expect(summary).toContain("1 | 1 ➔ 2 | 100m | 2 opções | Menor distância");
     expect(summary).toContain("2 | 2 ➔ 3 | 120m | 1 opções | Única opção restante");
+  });
+
+  it("generateSequenceDecisionTraces inclui deslocamento do veículo e retorno à base", () => {
+    const sequence = ["del_1", "del_2"];
+    const deliveries = [
+      { id: "del_1", pointId: "P1", coordinate: { lat: -23.55, lng: -46.63 } },
+      { id: "del_2", pointId: "P2", coordinate: { lat: -23.56, lng: -46.64 } },
+    ];
+    const mockMatrix = {
+      getDistance: (from: string, to: string) => {
+        if (from === "start-external" && to === "del_1") return 500;
+        if (from === "del_1" && to === "del_2") return 1000;
+        if (from === "del_2" && to === "start-external") return 1200;
+        return 800;
+      },
+      getDuration: () => 60,
+    };
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -23.54, lng: -46.62 } },
+      end: { kind: "returnToOrigin" as const },
+    };
+
+    const traces = generateSequenceDecisionTraces(sequence, deliveries, mockMatrix, "Otimizado", endpoints);
+
+    // 1 salto do veículo + 1 salto entre entregas + 1 salto de retorno = 3 passos
+    expect(traces).toHaveLength(3);
+    expect(traces[0].stepIndex).toBe(1);
+    expect(traces[0].fromDeliveryId).toBe("start-external");
+    expect(traces[0].chosenDeliveryId).toBe("del_1");
+    expect(traces[0].rationale).toContain("Ponto de Partida do Veículo 🚗");
+
+    expect(traces[1].stepIndex).toBe(2);
+    expect(traces[1].fromDeliveryId).toBe("del_1");
+    expect(traces[1].chosenDeliveryId).toBe("del_2");
+
+    expect(traces[2].stepIndex).toBe(3);
+    expect(traces[2].fromDeliveryId).toBe("del_2");
+    expect(traces[2].chosenDeliveryId).toBe("start-external");
+    expect(traces[2].rationale).toContain("Retorno");
   });
 });

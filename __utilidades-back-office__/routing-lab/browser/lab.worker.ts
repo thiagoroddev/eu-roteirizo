@@ -44,8 +44,8 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           throw new Error("Nenhuma receita válida encontrada para execução.");
         }
 
-        // Provedor viário: usa malha viária real se fornecida, ou provedor sintético/geodésico
-        const roadProvider = roadGraph && roadGraph.coords && roadGraph.coords.size > 0 ? new LocalRoadProvider(roadGraph) : new SyntheticRoadProvider();
+        // Provedor viário: usa malha viária real com resiliência urbana se fornecida, ou provedor sintético/geodésico
+        const roadProvider = roadGraph && roadGraph.coords && roadGraph.coords.size > 0 ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true }) : new SyntheticRoadProvider();
 
         if (roadGraph && roadGraph.coords && roadGraph.coords.size > 0) {
           console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);

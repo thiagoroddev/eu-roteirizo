@@ -5,6 +5,8 @@
  * seus custos e o motivo da escolha ou descarte a cada passo.
  */
 
+import type { ScenarioEndpoints } from "./types";
+
 export interface CandidateEvaluation {
   /** Identificador da entrega candidata avaliada. */
   readonly deliveryId: string;
@@ -108,16 +110,99 @@ export function generateSequenceDecisionTraces(
   matrix: {
     getDistance: (from: string, to: string) => number;
     getDuration: (from: string, to: string) => number;
-    getEntry?: (from: string, to: string) => { path?: readonly { lat: number; lng: number }[] };
+    getEntry?: (from: string, to: string) => { path?: readonly { lat: number; lng: number }[]; streetNames?: readonly string[] };
   },
-  algorithmNote?: string
+  algorithmNote?: string,
+  endpoints?: ScenarioEndpoints
 ): StepDecisionTrace[] {
-  if (sequence.length <= 1) return [];
+  if (sequence.length === 0) return [];
 
   const deliveryMap = new Map(deliveries.map((d) => [d.id, d]));
   const traces: StepDecisionTrace[] = [];
   let cumulativeDist = 0;
   let cumulativeDur = 0;
+  let stepIndex = 1;
+  const isExternalStart = endpoints?.start.kind === "externalCoordinate" && !!endpoints.start.externalCoordinate;
+  const isCircular = isExternalStart && endpoints?.end.kind === "returnToOrigin";
+
+  // Passo 1 (se início externo): Deslocamento do veículo 🚗 até a primeira parada
+  if (isExternalStart && sequence.length > 0) {
+    const firstId = sequence[0];
+    const firstDel = deliveryMap.get(firstId);
+    const startCoord = endpoints.start.externalCoordinate!;
+    const dist = matrix.getDistance("start-external", firstId);
+    const dur = matrix.getDuration("start-external", firstId);
+    cumulativeDist += dist;
+    cumulativeDur += dur;
+
+    const candidates: { id: string; dist: number; dur: number }[] = [];
+    for (const sId of sequence) {
+      candidates.push({
+        id: sId,
+        dist: matrix.getDistance("start-external", sId),
+        dur: matrix.getDuration("start-external", sId),
+      });
+    }
+    candidates.sort((a, b) => a.dist - b.dist);
+
+    const candidateEvals: CandidateEvaluation[] = candidates.slice(0, 10).map((c, idx) => {
+      const d = deliveryMap.get(c.id);
+      const isChosen = c.id === firstId;
+      const deltaMeters = c.dist - dist;
+      const straightDist = d?.coordinate ? computeHaversineMeters(startCoord, d.coordinate) : undefined;
+      const roadPath = matrix.getEntry ? matrix.getEntry("start-external", c.id)?.path : undefined;
+
+      return {
+        deliveryId: c.id,
+        pointId: d?.pointId,
+        coordinate: d?.coordinate,
+        notes: d?.notes,
+        distanceMeters: c.dist,
+        straightLineDistanceMeters: straightDist,
+        roadPathCoordinates: roadPath,
+        metricUsed: "road" as const,
+        durationSeconds: c.dur,
+        cost: c.dist,
+        chosen: isChosen,
+        rank: idx + 1,
+        deltaMeters,
+        reason: isChosen ? "Deslocamento inicial do veículo até a 1ª entrega da rota" : `+${Math.round(deltaMeters)}m em relação à 1ª entrega selecionada`,
+      };
+    });
+
+    if (!candidateEvals.some((c) => c.deliveryId === firstId)) {
+      const straightDist = firstDel?.coordinate ? computeHaversineMeters(startCoord, firstDel.coordinate) : undefined;
+      const roadPath = matrix.getEntry ? matrix.getEntry("start-external", firstId)?.path : undefined;
+      candidateEvals.unshift({
+        deliveryId: firstId,
+        pointId: firstDel?.pointId,
+        coordinate: firstDel?.coordinate,
+        notes: firstDel?.notes,
+        distanceMeters: dist,
+        straightLineDistanceMeters: straightDist,
+        roadPathCoordinates: roadPath,
+        metricUsed: "road" as const,
+        durationSeconds: dur,
+        cost: dist,
+        chosen: true,
+        rank: 1,
+        deltaMeters: 0,
+        reason: "Deslocamento inicial do veículo até a 1ª entrega da rota",
+      });
+    }
+
+    traces.push({
+      stepIndex: stepIndex++,
+      fromDeliveryId: "start-external",
+      chosenDeliveryId: firstId,
+      candidatesEvaluated: candidateEvals,
+      rationale: `Partindo de Ponto de Partida do Veículo 🚗. Deslocamento inicial até Parada #${firstDel?.pointId ?? firstId} (${dist.toFixed(0)}m).`,
+      cumulativeDistanceMeters: cumulativeDist,
+      cumulativeDurationSeconds: cumulativeDur,
+    });
+  }
+
+  // Passos intermediários entre as entregas
   const remaining = new Set(sequence);
 
   for (let i = 0; i < sequence.length - 1; i++) {
@@ -206,11 +291,51 @@ export function generateSequenceDecisionTraces(
     }
 
     traces.push({
-      stepIndex: i + 1,
+      stepIndex: stepIndex++,
       fromDeliveryId: fromId,
       chosenDeliveryId: toId,
       candidatesEvaluated: candidateEvals,
       rationale,
+      cumulativeDistanceMeters: cumulativeDist,
+      cumulativeDurationSeconds: cumulativeDur,
+    });
+  }
+
+  // Passo Final (se circuito circular com veículo): Retorno de volta ao veículo 🚗
+  if (isCircular && sequence.length > 0) {
+    const lastId = sequence[sequence.length - 1];
+    const lastDel = deliveryMap.get(lastId);
+    const startCoord = endpoints.start.externalCoordinate!;
+    const returnDist = matrix.getDistance(lastId, "start-external");
+    const returnDur = matrix.getDuration(lastId, "start-external");
+    cumulativeDist += returnDist;
+    cumulativeDur += returnDur;
+
+    const straightDist = lastDel?.coordinate ? computeHaversineMeters(lastDel.coordinate, startCoord) : undefined;
+    const roadPath = matrix.getEntry ? matrix.getEntry(lastId, "start-external")?.path : undefined;
+
+    traces.push({
+      stepIndex: stepIndex++,
+      fromDeliveryId: lastId,
+      chosenDeliveryId: "start-external",
+      candidatesEvaluated: [
+        {
+          deliveryId: "start-external",
+          pointId: "Veículo / Base 🚗",
+          coordinate: startCoord,
+          distanceMeters: returnDist,
+          straightLineDistanceMeters: straightDist,
+          roadPathCoordinates: roadPath,
+          metricUsed: "road" as const,
+          durationSeconds: returnDur,
+          cost: returnDist,
+          chosen: true,
+          rank: 1,
+          deltaMeters: 0,
+          reason: "Retorno ao ponto de partida do veículo (circuito fechado)",
+        },
+      ],
+      rationale: `Passo Final: Retorno de Parada #${lastDel?.pointId ?? lastId} ➔ Ponto de Partida do Veículo 🚗 (${returnDist >= 1000 ? `${(returnDist / 1000).toFixed(2)} km` : `${Math.round(returnDist)} m`}).`,
       cumulativeDistanceMeters: cumulativeDist,
       cumulativeDurationSeconds: cumulativeDur,
     });

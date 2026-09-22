@@ -12,6 +12,7 @@ import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { pathToLatLngs } from "../../../src/utils/routing/graph";
 import { matchToGraph } from "../../../src/utils/routing/match";
 import { aStar } from "../../../src/utils/routing/aStar";
+import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate } from "../core/types";
 
 export interface RoadRouteSegment {
@@ -29,16 +30,42 @@ export interface RoadRoutingProvider {
 export interface LocalRoadProviderOptions {
   /** Velocidade média do veículo em km/h (padrão: 25 km/h para rotas urbanas). */
   readonly vehicleSpeedKmH?: number;
+  /** Se verdadeiro, usa estimativa urbana finita quando o par é inacessível no grafo OSM. */
+  readonly fallbackOnUnreachable?: boolean;
 }
 
 export class LocalRoadProvider implements RoadRoutingProvider {
   private readonly graph: RoadGraph | null;
   private readonly vehicleSpeedMetersPerSec: number;
+  private readonly fallbackOnUnreachable: boolean;
 
   constructor(graph: RoadGraph | null, options?: LocalRoadProviderOptions) {
     this.graph = graph;
     const speedKmH = options?.vehicleSpeedKmH ?? 25;
     this.vehicleSpeedMetersPerSec = (speedKmH * 1000) / 3600;
+    this.fallbackOnUnreachable = options?.fallbackOnUnreachable ?? false;
+  }
+
+  private createFallbackSegment(from: Coordinate, to: Coordinate): RoadRouteSegment {
+    if (!this.fallbackOnUnreachable) {
+      return {
+        distanceMeters: Infinity,
+        durationSeconds: Infinity,
+        path: [],
+        streetNames: [],
+        isConnected: false,
+      };
+    }
+    const straightMeters = haversine(from as LatLng, to as LatLng);
+    const distanceMeters = Math.max(10, Math.round(straightMeters * 1.35));
+    const durationSeconds = Math.max(2, Math.round(distanceMeters / this.vehicleSpeedMetersPerSec));
+    return {
+      distanceMeters,
+      durationSeconds,
+      path: [from, to],
+      streetNames: ["Conexão Urbana Estimada"],
+      isConnected: true,
+    };
   }
 
   public findRoute(from: Coordinate, to: Coordinate): RoadRouteSegment {
@@ -54,46 +81,22 @@ export class LocalRoadProvider implements RoadRoutingProvider {
     }
 
     if (!this.graph || this.graph.coords.size === 0) {
-      return {
-        distanceMeters: Infinity,
-        durationSeconds: Infinity,
-        path: [],
-        streetNames: [],
-        isConnected: false,
-      };
+      return this.createFallbackSegment(from, to);
     }
 
     const fromMatch = matchToGraph(this.graph, from as LatLng);
     if (!fromMatch) {
-      return {
-        distanceMeters: Infinity,
-        durationSeconds: Infinity,
-        path: [],
-        streetNames: [],
-        isConnected: false,
-      };
+      return this.createFallbackSegment(from, to);
     }
 
     const toMatch = matchToGraph(fromMatch.graph, to as LatLng);
     if (!toMatch) {
-      return {
-        distanceMeters: Infinity,
-        durationSeconds: Infinity,
-        path: [],
-        streetNames: [],
-        isConnected: false,
-      };
+      return this.createFallbackSegment(from, to);
     }
 
     const { path, distance } = aStar(toMatch.graph, fromMatch.node, toMatch.node);
     if (!path) {
-      return {
-        distanceMeters: Infinity,
-        durationSeconds: Infinity,
-        path: [],
-        streetNames: [],
-        isConnected: false,
-      };
+      return this.createFallbackSegment(from, to);
     }
 
     const streetPath = pathToLatLngs(toMatch.graph, path);

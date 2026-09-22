@@ -102,6 +102,30 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **Teste:** Suíte F08 em `docs-mentor/melhorias-do-pacote.test.ts`.
 - **No pacote:** Incorporar a checagem `stat.isDirectory()` em `resolverPlano()` no repositório upstream do `mentor-agent`.
 
+### 8 · Preservação integral do plano de implementação técnico nas narrativas de estudo humano
+
+- **Estado:** aplicada aqui em 20/09/26, na TASK-RF-056, sobre o pacote 0.12.0. Falta levar ao pacote.
+- **Problema:** IAs assistentes frequentemente geram planos técnicos ricos e detalhados em artefatos de planejamento (`implementation_plan.md`), com decisões arquiteturais, mapeamento de arquivos e planos de teste. Ao transferir esse plano para a narrativa da tarefa (`docs-mentor/tarefas/abertas/<ID>.md`), as IAs resumiam drasticamente ou descartavam detalhes técnicos para evitar erros de `mentor verificar` (causados por links com prefixo `file:///` gerados por ferramentas de chat/IDE que não resolvem no linter de Markdown). Isso forçava o desenvolvedor humano a copiar e colar o plano manualmente para não perder a memória técnica no arquivo final `--estudo-humano.md`.
+- **O que mudou:**
+  - O processo em `.mentor/nucleo.md` (§ 2) e `.mentor/processos/tarefa.md` padroniza a obrigatoriedade de preservação integral do plano de implementação técnico na narrativa da tarefa.
+  - Estabeleceu-se a regra canônica de sanitização de links: links de artefatos com protocolo `file:///` ou caminhos absolutos da máquina devem ser expressos como referências em código inline (`` `caminho/arquivo` ``) ou links relativos ao repositório, os quais passam pelo `mentor verificar` com zero erros.
+  - A narrativa mantém integralmente o detalhamento técnico do Portão 1 e, ao ser finalizada com `mentor task finalizar`, é automaticamente promovida para `<ID>--estudo-humano.md`.
+- **Arquivos:** `.mentor/nucleo.md`, `.mentor/processos/tarefa.md`, `AGENTS.md`.
+- **Teste:** Suíte F09 em `docs-mentor/melhorias-do-pacote.test.ts`.
+- **No pacote:** Incorporar em `nucleo.md` e `processos/tarefa.md` a regra e orientações de preservação do plano técnico e sanitização de links.
+
+### 9 · Timeout configurável e padrão estendido de 300s para gates em suítes extensas
+
+- **Estado:** aplicada aqui em 20/09/26, na TASK-RF-056, sobre o pacote 0.12.0. Falta levar ao pacote.
+- **Problema:** Em repositórios que ultrapassam 100 suítes ou 1.000 testes automatizados, e particularmente em ambientes Windows ou esteiras locais com testes de mutação/subprocessos intensivos (como os próprios testes do mentor que sobem múltiplos ambientes temporários), a execução do gate `testes` frequentemente ultrapassa 120 segundos. Com o timeout rígidamente fixado em 120_000ms em `executor-gates.ts` e `cmd-tarefa.ts`, a bateria de gates falhava prematuramente por `ETIMEDOUT` mesmo quando a suíte de testes do projeto estava 100% verde e sem defeitos funcionais.
+- **O que mudou:**
+  - O timeout padrão para execução de comandos de gates foi elevado para 300_000ms (5 minutos).
+  - Adicionado suporte à variável de ambiente `MENTOR_GATE_TIMEOUT_MS`, permitindo que o desenvolvedor ou esteira customize o teto máximo de execução sem necessidade de alteração no código.
+  - Atualizadas as mensagens de erro em `executor-gates.ts` e `cmd-tarefa.ts` para reportar dinamicamente os segundos calculados a partir de `timeoutMs`.
+- **Arquivos:** `.mentor/scripts/executor-gates.ts`, `.mentor/scripts/cmd-tarefa.ts`.
+- **Teste:** Suíte de gates `node mentor.mjs task gates <ID>` e `node mentor.mjs task gate <ID> testes` com execução superior a 120s aprovada sem estouro de timeout.
+- **No pacote:** Incorporar `Number(process.env.MENTOR_GATE_TIMEOUT_MS) || (options.timeoutMs ?? 300_000)` como padrão nos executores de gates do repositório upstream do `mentor-agent`.
+
 ## Anotadas
 
 As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este arquivo. A 0.12.0 (TASK-CHORE-024) aplicou as sete notas de 12/09 a 14/09/26 (Frentes A a G). As duas notas de 15/09/26 viraram as correções 1 e 2 acima. Anotações novas entram abaixo desta linha.

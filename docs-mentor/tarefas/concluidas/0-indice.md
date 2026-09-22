@@ -58,3 +58,4 @@
 | 20/09/26 04:06 | [`TASK-RF-053`](./2026-09-20--04h06--TASK-RF-053--estudo-humano.md) | RF | Aba e bancada visual do laboratorio de roteirizacao | - | concluida | aprovado |
 | 20/09/26 14:22 | [`TASK-RF-054`](./2026-09-20--14h22--TASK-RF-054--estudo-humano.md) | RF | Fatia F: Explicabilidade algoritmica, navegacao passo a passo e trilha de decisoes no laboratorio | - | concluida | aprovado |
 | 20/09/26 15:52 | [`TASK-RF-055`](./2026-09-20--15h52--TASK-RF-055--estudo-humano.md) | RF | Numeracao dinamica de paradas por rota e navegacao resiliente no laboratorio | - | concluida | aprovado |
+| 22/09/26 03:10 | [`TASK-RF-056`](./2026-09-22--03h10--TASK-RF-056--estudo-humano.md) | RF | Importacao de romaneio bruto e selecao interativa de ponto inicial e rota circular no laboratorio | - | concluida | aprovado |

@@ -6,7 +6,7 @@
  */
 
 import React from "react";
-import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle2, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
 import type { StepDecisionTrace } from "../../core/trace";
 
 export interface StepNavigatorProps {
@@ -158,9 +158,15 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
       <div className="rounded-md border border-primary/20 bg-primary/5 p-3 space-y-2 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="font-semibold text-foreground">
-            {currentTrace.fromDeliveryId ? `Origem: ${currentTrace.fromDeliveryId.replace("del_", "")}` : "Origem da Rota"}
+            Origem:{" "}
+            {!currentTrace.fromDeliveryId || currentTrace.fromDeliveryId === "start-external" || currentTrace.fromDeliveryId === "origin"
+              ? "Ponto de Partida do Veículo 🚗"
+              : currentTrace.fromDeliveryId.replace("del_", "")}
             {" ➔ "}
-            Destino Escolhido: {currentTrace.chosenDeliveryId.replace("del_", "")}
+            Destino Escolhido:{" "}
+            {currentTrace.chosenDeliveryId === "start-external" || currentTrace.chosenDeliveryId.endsWith("-return")
+              ? "Retorno ao Veículo / Base 🏁"
+              : currentTrace.chosenDeliveryId.replace("del_", "")}
           </div>
           <div className="flex items-center gap-3 text-muted-foreground">
             <span>
@@ -177,6 +183,16 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
 
       {/* Tabela Comparativa de Opções Avaliadas */}
       <div className="space-y-2">
+        {currentTrace.candidatesEvaluated.some((c) => c.metricUsed === "straight_line" || c.reason?.includes("sem malha") || c.reason?.includes("geodésica")) && (
+          <div className="flex items-start gap-2 p-2.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium">
+            <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Atenção:</strong> Esta rodada foi calculada sem malha viária OSM carregada. As distâncias abaixo são estimativas geodésicas (Haversine 1.25x) e os traçados no mapa seguem linhas
+              retas diretas entre as paradas.
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-xs font-semibold text-foreground">
             {currentTrace.candidatesEvaluated.length > 1 ? `Opções Avaliadas pelo Algoritmo (${currentTrace.candidatesEvaluated.length}):` : "Trecho Percorrido na Rota:"}
@@ -192,7 +208,9 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
               <tr>
                 <th className="py-2 px-2.5 font-medium">Rank</th>
                 <th className="py-2 px-2.5 font-medium">Parada</th>
-                <th className="py-2 px-2.5 font-medium">Malha Viária (Ruas)</th>
+                <th className="py-2 px-2.5 font-medium">
+                  {currentTrace.candidatesEvaluated.some((c) => c.metricUsed === "straight_line" || c.reason?.includes("geodésica")) ? "Distância Estimada (Geodésica 1.25x)" : "Malha Viária (Ruas)"}
+                </th>
                 <th className="py-2 px-2.5 font-medium">Linha Reta (Aérea)</th>
                 <th className="py-2 px-2.5 font-medium">Diferença (Δ)</th>
                 <th className="py-2 px-2.5 font-medium">Justificativa / Motivo</th>
@@ -200,7 +218,7 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
             </thead>
             <tbody className="divide-y divide-border">
               {currentTrace.candidatesEvaluated.map((c) => {
-                const label = c.pointId ?? c.deliveryId.replace("del_", "");
+                const label = c.pointId ?? (c.deliveryId === "start-external" ? "Veículo / Base 🚗" : c.deliveryId.endsWith("-return") ? "Retorno ao Veículo 🏁" : c.deliveryId.replace("del_", ""));
                 const isWinner = c.chosen;
                 const isRoadDecisive = c.metricUsed !== "straight_line";
                 const deltaStr =

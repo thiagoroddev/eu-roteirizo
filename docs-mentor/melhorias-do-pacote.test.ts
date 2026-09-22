@@ -1079,3 +1079,95 @@ describe("F08: vincular plano em diretorio nao lanca EISDIR (TASK-RF-051)", () =
     expect(resVincular.saida).toContain("vinculada ao plano");
   }, 25_000);
 });
+
+describe("F09: preservacao integral do implementation_plan na narrativa e estudo humano", () => {
+  let projeto = "";
+
+  beforeAll(() => {
+    projeto = mkdtempSync(join(tmpdir(), "mentor-plano-narrativa-"));
+    mentor(projeto, "init");
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+
+    // Sincroniza patches e tetos da raiz para que o projeto temporario tenha integridade do pacote
+    writeFileSync(join(projeto, "docs-mentor", "patches-do-pacote.json"), readFileSync(join(RAIZ, "docs-mentor", "patches-do-pacote.json"), "utf8"), "utf8");
+    writeFileSync(join(projeto, "docs-mentor", "tetos.json"), readFileSync(join(RAIZ, "docs-mentor", "tetos.json"), "utf8"), "utf8");
+
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "docs: estado inicial");
+  });
+
+  afterAll(() => {
+    try {
+      rmSync(projeto, { recursive: true, force: true });
+    } catch {
+      // noop
+    }
+  });
+
+  it("F09-1: link markdown bruto file:/// reprova no verificar com 'link nao resolve'", () => {
+    mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", "Teste link bruto", "--esforco", "P/P", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard", "--perfil", "compacto");
+    mentor(projeto, "task", "puxar", "TASK-CHORE-001");
+    mentor(projeto, "task", "iniciar", "TASK-CHORE-001");
+
+    const camTarefa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-CHORE-001.json");
+    const t = JSON.parse(readFileSync(camTarefa, "utf8"));
+    t.plano.muda = ["docs-mentor/tarefas/abertas/TASK-CHORE-001.md - teste de link"];
+    t.plano.criterios_aceite = [{ texto: "criterio 1", teste: 'node -e "process.exit(0)"' }];
+    t.plano.impacto = "nenhum";
+    t.plano.riscos = ["nenhum"];
+    writeFileSync(camTarefa, JSON.stringify(t, null, 2) + "\n", "utf8");
+
+    const camNarrativa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-CHORE-001.md");
+    writeFileSync(
+      camNarrativa,
+      "# TASK-CHORE-001 · Teste link bruto\n\n## Plano\nVeja [arquivo](file:///C:/Users/thiag/repos/src/index.ts) para detalhes.\n\n## Desfecho e Validacao Real\nValidado sem ressalvas.\n",
+      "utf8"
+    );
+
+    const resVerificar = mentorComStatus(projeto, "verificar");
+    expect(resVerificar.status).not.toBe(0);
+    expect(resVerificar.saida).toContain('link "file:///C:/Users/thiag/repos/src/index.ts" nao resolve');
+  }, 25_000);
+
+  it("F09-2: narrativa com plano tecnico integral e links normalizados em backtick aprova no verificar e e preservada em estudo humano", () => {
+    const camNarrativa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-CHORE-001.md");
+    const planoTecnicoIntegral = [
+      "# TASK-CHORE-001 · Teste link bruto",
+      "",
+      "## Proposed Changes",
+      "",
+      "### Componente Central",
+      "",
+      "#### [MODIFY] `src/index.ts`",
+      "- Implementar parser de romaneio bruto",
+      "- Adicionar selecao de ponto inicial",
+      "",
+      "## Verification Plan",
+      "- Teste unitario: `npm run test:lab`",
+      "",
+      "## Desfecho e Validacao Real",
+      "Comportamento real observado nos testes manuais: importacao validada com sucesso, pin #1 verde e sem regressoes.",
+    ].join("\n");
+
+    writeFileSync(camNarrativa, planoTecnicoIntegral, "utf8");
+
+    const resVerificar = mentorComStatus(projeto, "verificar");
+    expect(resVerificar.status).toBe(0);
+    expect(resVerificar.saida).toContain("APROVADO");
+
+    const resFinalizar = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001", "--validacao-dispensada");
+    expect(resFinalizar.status).toBe(0);
+
+    const concluidas = join(projeto, "docs-mentor", "tarefas", "concluidas");
+    const arqs = readdirSync(concluidas);
+    const estudoHumano = arqs.find((f) => f.includes("TASK-CHORE-001") && f.endsWith("--estudo-humano.md"));
+    expect(estudoHumano).toBeDefined();
+
+    const conteudoEstudo = readFileSync(join(concluidas, estudoHumano!), "utf8");
+    expect(conteudoEstudo).toContain("#### [MODIFY] `src/index.ts`");
+    expect(conteudoEstudo).toContain("- Implementar parser de romaneio bruto");
+    expect(conteudoEstudo).toContain("## Desfecho e Validacao Real");
+  }, 25_000);
+});

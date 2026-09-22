@@ -1,5 +1,118 @@
 # TASK-RF-054 · Fatia F: Explicabilidade algoritmica, navegacao passo a passo e trilha de decisoes no laboratorio
 
+--
+Plano de Implementação · Fatia F: Explicabilidade Algorítmica, Navegação Passo a Passo e Trilha de Decisões no Laboratório (TASK-RF-054)
+Este documento detalha o planejamento técnico e arquitetural da Fatia F do Laboratório de Roteirização Experimental (routing-lab), formalizada na tarefa aberta TASK-RF-054.
+
+IMPORTANT
+
+Regra de Execução: Nenhum código desta fatia será implementado antes da autorização expressa deste plano pelo usuário (Portão 1), mantendo o rigor técnico por fatia, integridade UTF-8 e isolamento do código de produção em src/.
+
+1. Escopo e Objetivos da Fatia F
+A Fatia F transforma o laboratório em uma ferramenta de explicabilidade transparente e interativa, permitindo que tanto o humano quanto uma IA compreendam o processo decisório de cada algoritmo, passo a passo:
+
+Trilha Estruturada de Decisão (StepDecisionTrace):
+Registro detalhado de cada escolha do algoritmo:
+Qual era o ponto de partida do passo?
+Quais candidatos foram avaliados?
+Quais os custos de cada um (distância, tempo, delta de inserção ou troca)?
+Qual candidato foi escolhido e qual a justificativa clara (ex: "Menor distância viária de 61m vs 2ª opção de 220m" ou "Inversão 2-opt reduziu 450m no percurso").
+Quais foram descartados e por qual diferença de custo?
+Camadas Visuais Configuráveis no Mapa (LaboratoryMap.tsx):
+Checkbox / alternador de depuração: [ ] Mostrar alternativas descartadas no mapa.
+Quando ativado para o passo atual, traça linhas pontilhadas/translúcidas em cor âmbar ligando a parada atual aos principais candidatos descartados, tornando visível a área de busca do algoritmo.
+Destaque da perna ativa (stroke mais espesso) e rótulo de distância visível sobre o trecho.
+Navegação Passo a Passo e Inspeção (StepNavigator.tsx e RouteDetailsList.tsx):
+Controles [< Anterior] e [Próximo >] com seletor deslizante ou dropdown para percorrer a rota perna por perna.
+Lista completa ordenada de paradas com endereço, notas, pacotes, distância do trecho e distância acumulada.
+Clicar em qualquer parada da lista foca a câmera do mapa e o passo correspondente.
+Interface Programática para IA e CLI (node/explain.ts e manifest.ts):
+Inclusão do decisionTrace no payload exportável eu-roteirizo/lab-experiment/v1.
+Script CLI npm run lab:explain para que qualquer IA ou script consulte programaticamente as decisões de uma rodada sem depender da interface gráfica.
+Documentação Operacional e Protocolo (routing-lab/README.md):
+Documentação de arquitetura, contratos de explicabilidade e guia passo a passo para adicionar novos algoritmos com rastreamento de decisões.
+2. Arquitetura e Modelos de Dados
+A. Modelo Canônico de Trilha de Decisão (core/trace.ts)
+typescript
+
+export interface CandidateEvaluation {
+  readonly deliveryId: string;
+  readonly distanceMeters: number;
+  readonly durationSeconds?: number;
+  readonly cost: number;
+  readonly chosen: boolean;
+  readonly rank: number;
+  readonly discardReason?: string;
+}
+export interface StepDecisionTrace {
+  readonly stepIndex: number;
+  readonly fromDeliveryId: string | null;
+  readonly chosenDeliveryId: string;
+  readonly candidatesEvaluated: readonly CandidateEvaluation[];
+  readonly rationale: string;
+  readonly cumulativeDistanceMeters?: number;
+  readonly cumulativeDurationSeconds?: number;
+}
+B. Integração nos Construtores Heurísticos
+Em RecipeExecutionContext, adiciona-se o campo opcional captureDecisionTrace?: boolean.
+No nearestNeighbor.ts: a cada iteração do laço while (unvisited.size > 0), captura-se o ranking dos candidatos vizinhos avaliados.
+No cheapestInsertion.ts: captura-se as melhores posições de inserção avaliadas e a vencedora.
+No twoOptDirected.ts e relocate.ts: captura-se os movimentos de melhoria local testados e aplicados.
+No importedOrder.ts: registra-se a preservação da rota do usuário como baseline humano.
+3. Arquivos Propostos para Criação / Modificação
+text
+
+__utilidades-back-office__/routing-lab/
+├── core/
+│   ├── trace.ts                          [NEW: tipos e utilitarios canônicos de StepDecisionTrace]
+│   ├── trace.test.ts                     [NEW: testes unitarios de estruturação e formatação de trilhas]
+│   ├── recipe.ts                         [MODIFY: adiciona captureDecisionTrace no contexto]
+│   └── manifest.ts                       [MODIFY: adiciona decisionTrace opcional em LabRunAttempt]
+├── algorithms/
+│   ├── nearestNeighbor.ts                [MODIFY: captura trilha de candidatos avaliados por passo]
+│   ├── cheapestInsertion.ts              [MODIFY: captura trilha de inserções avaliadas]
+│   ├── twoOptDirected.ts                 [MODIFY: captura trilha de trocas e refinamentos]
+│   ├── importedOrder.ts                  [MODIFY: registra justificativa da sequência humana]
+│   └── algorithms.test.ts                [MODIFY: asserções de integridade da trilha de decisão]
+├── browser/
+│   ├── components/
+│   │   ├── StepNavigator.tsx             [NEW: controlador passo a passo com resumo explicativo]
+│   │   ├── RouteDetailsList.tsx          [NEW: lista completa ordenada de paradas e métricas acumuladas]
+│   │   ├── LaboratoryMap.tsx             [MODIFY: camadas de candidatos descartados e perna ativa]
+│   │   └── LegInspector.tsx              [MODIFY: integra candidatos avaliados no trecho selecionado]
+│   ├── LaboratoryPage.tsx                [MODIFY: integra StepNavigator e RouteDetailsList na bancada]
+│   └── LaboratoryPage.test.tsx           [MODIFY: testes de interação dos novos componentes]
+├── node/
+│   ├── explain.ts                        [NEW: CLI de explicabilidade programática para IA]
+│   └── explain.test.ts                   [NEW: testes do CLI de explicabilidade]
+├── README.md                             [NEW: documentação operacional e arquitetura do laboratório]
+└── package.json                          [MODIFY: adiciona script lab:explain]
+4. Plano de Verificação e Critérios de Aceite da Fatia F
+Critérios de Aceite Automatizados
+Rastreamento Estruturado de Decisão (core/trace.test.ts):
+StepDecisionTrace serializa e desserializa perfeitamente no JSON do experimento sem corromper o checksum SHA-256.
+Quando captureDecisionTrace está desligado, o algoritmo roda com custo de operações idêntico.
+Explicabilidade dos Algoritmos (algorithms/algorithms.test.ts):
+Nearest Neighbor gera trilha com cada parada, listando os candidatos avaliados e marcando o vencedor como chosen: true.
+A justificativa (rationale) contém números compreensíveis (distância comparada com o 2º colocado).
+CLI de Explicabilidade para IA (node/explain.test.ts):
+O comando node explain.ts <experimento.json> --passo 1 emite a árvore decisória em JSON e texto puro legível para outra IA.
+Bancada Visual e Mapa (browser/LaboratoryPage.test.tsx):
+O navegador passo a passo avança e retrocede pernas.
+O alternador de alternativas descartadas liga e desliga as linhas visuais no mapa.
+A lista de paradas reflete a ordem exata da receita selecionada com distâncias parciais e totais.
+Critérios de Aceite Manuais (Validação pelo Usuário)
+Abrir a rota de 59 entregas na bancada visual.
+Navegar pelos passos e ver:
+A perna ativa destacada no mapa.
+As opções que o algoritmo considerou e descartou desenhadas como raios tracejados na tela.
+A lista completa de paradas com endereços e quilometragem acumulada.
+5. Questões para Confirmação do Usuário (Portão 1)
+Você aprova a arquitetura de Trilha de Decisão (StepDecisionTrace) registrando tanto a opção escolhida quanto as opções descartadas para cada parada?
+A inclusão do Navegador Passo a Passo, da Lista Completa de Paradas e do CLI lab:explain (para IAs) atende perfeitamente ao que você e outras IAs precisam para entender e auditar as decisões?
+
+--
+
 Plano de referencia: docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao
 
 ## Planejamento e Escopo

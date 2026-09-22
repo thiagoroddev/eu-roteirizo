@@ -112,7 +112,9 @@ export const evaluateRoute = (
 
     if (isMatrix) {
       try {
-        const entry: MatrixEntry = routingSource.getEntry(fromHop.id, toHop.id);
+        const lookupFromId = fromHop.id.replace(/-return$/, "");
+        const lookupToId = toHop.id.replace(/-return$/, "");
+        const entry: MatrixEntry = routingSource.getEntry(lookupFromId, lookupToId);
         legData = {
           distanceMeters: entry.distanceMeters,
           durationSeconds: entry.durationSeconds,

@@ -15,6 +15,16 @@
       "caminho": "docs-mentor/tarefas/concluidas/0-indice.md",
       "teto": 25000,
       "motivo": "Indice gerado automaticamente por mentor gerar listando todas as tarefas concluidas do projeto (55+ tarefas)."
+    },
+    {
+      "caminho": ".mentor/nucleo.md",
+      "teto": 11000,
+      "motivo": "Incorpora o principio 8: o dever de contrariar, persona ativa, merito tecnico no Portao 1 e preservacao integral do plano tecnico de implementacao na narrativa para estudo humano."
+    },
+    {
+      "caminho": ".mentor/processos/tarefa.md",
+      "teto": 21000,
+      "motivo": "Documenta merito tecnico do plano, fatiamento independente com contrato, composicao do epico, validacao estruturada com catalogo de casos, governanca de restricoes fundadoras com ADRs e preservacao integral do plano de implementacao tecnico com normalizacao de links."
     }
   ]
 }

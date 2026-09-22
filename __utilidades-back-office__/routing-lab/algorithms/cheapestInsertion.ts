@@ -9,7 +9,7 @@
  */
 
 import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/recipe";
-import { type CandidateEvaluation, type StepDecisionTrace, computeHaversineMeters } from "../core/trace";
+import { generateSequenceDecisionTraces } from "../core/trace";
 
 export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExecutionResult => {
   const { scenario, matrix, endpoints, budget } = context;
@@ -37,7 +37,24 @@ export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExe
   const tour: string[] = [];
 
   // Ponto inicial
-  const startId = fixedStartId ?? deliveries[0].id;
+  let startId: string;
+  if (fixedStartId) {
+    startId = fixedStartId;
+  } else if (endpoints.start.kind === "externalCoordinate") {
+    let nearestToExt: string | null = null;
+    let minD = Infinity;
+    for (const d of deliveries) {
+      opsCount++;
+      const dist = matrix.getDistance("start-external", d.id);
+      if (dist < minD) {
+        minD = dist;
+        nearestToExt = d.id;
+      }
+    }
+    startId = nearestToExt ?? deliveries[0].id;
+  } else {
+    startId = deliveries[0].id;
+  }
   tour.push(startId);
   unvisited.delete(startId);
 
@@ -75,14 +92,17 @@ export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExe
     let minDelta = Infinity;
 
     // Posições válidas de inserção: entre tour[i] e tour[i+1]
-    // Se fixedEndId estiver na última posição, a inserção deve ocorrer estritamente antes dele
-    const maxInsertIndex = fixedEndId && tour[tour.length - 1] === fixedEndId ? tour.length - 1 : tour.length;
+    // Se fixedEndId for distinto do início e estiver na última posição, a inserção deve ocorrer antes dele
+    const isCircular =
+      endpoints.end.kind === "returnToOrigin" || (endpoints.end.kind === "fixedDelivery" && endpoints.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId);
+    const hasDistinctFixedEnd = fixedEndId && fixedEndId !== fixedStartId && tour[tour.length - 1] === fixedEndId;
+    const maxInsertIndex = hasDistinctFixedEnd ? tour.length - 1 : tour.length;
 
     for (const k of unvisited) {
       for (let i = 0; i < maxInsertIndex; i++) {
         opsCount++;
         const u = tour[i];
-        const v = i < tour.length - 1 ? tour[i + 1] : endpoints.end.kind === "returnToOrigin" ? tour[0] : null;
+        const v = i < tour.length - 1 ? tour[i + 1] : isCircular ? tour[0] : null;
 
         let delta: number;
         if (v !== null) {
@@ -115,89 +135,7 @@ export const runCheapestInsertion = (context: RecipeExecutionContext): RecipeExe
     }
   }
 
-  const traces: StepDecisionTrace[] = [];
-  if ((context.captureDecisionTrace ?? true) && tour.length > 1) {
-    const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
-    let cumulativeDist = 0;
-    let cumulativeDur = 0;
-    const remaining = new Set(tour);
-
-    for (let i = 0; i < tour.length - 1; i++) {
-      const fromId = tour[i];
-      const toId = tour[i + 1];
-      remaining.delete(fromId);
-
-      const actualDist = matrix.getDistance(fromId, toId);
-      const actualDur = matrix.getDuration(fromId, toId);
-      cumulativeDist += actualDist;
-      cumulativeDur += actualDur;
-
-      const candidates: { id: string; dist: number; dur: number }[] = [];
-      for (const remId of remaining) {
-        candidates.push({
-          id: remId,
-          dist: matrix.getDistance(fromId, remId),
-          dur: matrix.getDuration(fromId, remId),
-        });
-      }
-      candidates.sort((a, b) => a.dist - b.dist);
-
-      const toDel = deliveryMap.get(toId);
-      const fromDel = deliveryMap.get(fromId);
-      const fromTitle = fromDel ? `Parada ${fromDel.pointId ?? fromId}` : fromId;
-
-      const candidateEvals: CandidateEvaluation[] = candidates.slice(0, 10).map((c, idx) => {
-        const d = deliveryMap.get(c.id);
-        const isChosen = c.id === toId;
-        const deltaMeters = c.dist - actualDist;
-        const straightDist = fromDel?.coordinate && d?.coordinate ? computeHaversineMeters(fromDel.coordinate, d.coordinate) : undefined;
-        return {
-          deliveryId: c.id,
-          pointId: d?.pointId,
-          coordinate: d?.coordinate,
-          notes: d?.notes,
-          distanceMeters: c.dist,
-          straightLineDistanceMeters: straightDist,
-          durationSeconds: c.dur,
-          cost: c.dist,
-          chosen: isChosen,
-          rank: idx + 1,
-          deltaMeters,
-          reason: isChosen ? "Inserção ótima que minimiza o desvio marginal (detour) no circuito" : `Desvio maior no circuito viário em relação à inserção escolhida`,
-        };
-      });
-
-      if (!candidateEvals.some((c) => c.deliveryId === toId)) {
-        const chosenStraight = fromDel?.coordinate && toDel?.coordinate ? computeHaversineMeters(fromDel.coordinate, toDel.coordinate) : undefined;
-        candidateEvals.push({
-          deliveryId: toId,
-          pointId: toDel?.pointId,
-          coordinate: toDel?.coordinate,
-          notes: toDel?.notes,
-          distanceMeters: actualDist,
-          straightLineDistanceMeters: chosenStraight,
-          durationSeconds: actualDur,
-          cost: actualDist,
-          chosen: true,
-          rank: candidates.findIndex((c) => c.id === toId) + 1,
-          deltaMeters: 0,
-          reason: "Inserção ótima que minimiza o desvio marginal no circuito",
-        });
-      }
-
-      const rationale = `Partindo de ${fromTitle}. Próxima parada ${toDel?.pointId ?? toId} (${actualDist.toFixed(0)}m) determinada por inserção marginalmente mais econômica no circuito viário.`;
-
-      traces.push({
-        stepIndex: i + 1,
-        fromDeliveryId: fromId,
-        chosenDeliveryId: toId,
-        candidatesEvaluated: candidateEvals,
-        rationale,
-        cumulativeDistanceMeters: cumulativeDist,
-        cumulativeDurationSeconds: cumulativeDur,
-      });
-    }
-  }
+  const traces = (context.captureDecisionTrace ?? true) ? generateSequenceDecisionTraces(tour, scenario.deliveries, matrix, "Inserção marginalmente ótima no circuito viário", endpoints) : undefined;
 
   return {
     sequence: tour,

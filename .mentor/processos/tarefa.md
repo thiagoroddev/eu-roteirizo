@@ -76,6 +76,15 @@ O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da a
 
 **Planejamento portátil:** quando houver plano prévio aprovado ou importado (`mentor plano registrar` / `mentor plano importar`), vincule com `mentor task vincular-plano <ID> <PLANO-ID>` para reutilizar critérios e referências sem duplicar a narrativa.
 
+### Preservação Integral do Plano Técnico (implementation_plan na Narrativa)
+
+Para evitar desperdício de tokens com reescrita ou perda de profundidade técnica por resumos artificiais, o plano de implementação técnico detalhado gerado na sessão de planejamento (`implementation_plan.md` ou artefato equivalente) deve ser transferido **integralmente** para a narrativa da tarefa (`docs-mentor/tarefas/abertas/<ID>.md`).
+
+1. **Cópia Sem Resumos:** Transfira todo o conteúdo de engenharia — detalhes por componente/arquivo (`[MODIFY]`, `[NEW]`), decisões de arquitetura, contratos e plano de verificação.
+2. **Normalização de Links:** Links markdown locais gerados por chat/IDE no formato `[nome](file:///...)` ou caminhos absolutos devem ser convertidos em código em linha (ex.: `` `caminho/arquivo.ext` ``) ou links relativos ao repositório. O linter `mentor verificar` valida links relativos e ignora código entre crases, garantindo zero falsos-positivos de link não resolvido.
+3. **Estrutura Complementar:** A narrativa retém as seções padrão do processo, mantendo o cabeçalho `# <ID> · <Título>` e exigindo a seção `## Desfecho e Validação Real` antes do Portão 2.
+4. **Promoção Automática:** Ao finalizar a tarefa (`mentor task finalizar`), o arquivo da narrativa é promovido diretamente para `docs-mentor/tarefas/concluidas/<ID>--estudo-humano.md`, preservando 100% da riqueza técnica para aprendizado e investigação de regressões sem trabalho manual do desenvolvedor.
+
 ### Campos Obrigatórios de Mérito no Plano
 
 1. **`problema_canonico`**: Se o problema tem nome na literatura científica ou de engenharia (ex: TSP, VRP, CRDT, LR parser, rate limiting, sincronização offline), declare o nome canônico. Se genuinamente não tiver, declare explicitamente `"sem nome canonico"`. Nome canônico traz literatura, bibliotecas testadas e benchmarks conhecidos.

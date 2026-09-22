@@ -69,4 +69,96 @@ describe("RouteDetailsList component", () => {
       expect(handleSelectStep).toHaveBeenCalledWith(1);
     }
   });
+
+  it("renderiza ponto de partida independente do veículo quando configurado (3 itens no itinerário)", () => {
+    const handleSelectStep = vi.fn();
+    const endpointsWithVehicle = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -23.54, lng: -46.62 } },
+      end: { kind: "free" as const },
+    };
+    const legsFromVehicle: RouteLeg[] = [
+      {
+        fromDeliveryId: null,
+        toDeliveryId: "del_1",
+        vehicleDistanceMeters: 800,
+        vehicleDurationSeconds: 120,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehicleDistanceMeters: 1500,
+        vehicleDurationSeconds: 180,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+    ];
+
+    render(<RouteDetailsList scenario={mockScenario} routeSequence={["del_1", "del_2"]} legs={legsFromVehicle} endpoints={endpointsWithVehicle} onSelectStep={handleSelectStep} />);
+
+    // 1 ponto do veículo + 2 entregas = 3 itens
+    expect(screen.getByText(/Sequência Completa de Paradas \(3\)/i)).toBeDefined();
+    expect(screen.getByText(/Ponto de Partida do Veículo/i)).toBeDefined();
+    expect(screen.getByText("Ponto 1")).toBeDefined();
+    expect(screen.getByText("Ponto 2")).toBeDefined();
+  });
+
+  it("renderiza retorno ao veículo em rota circular (4 itens no itinerário)", () => {
+    const handleSelectStep = vi.fn();
+    const circularEndpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -23.54, lng: -46.62 } },
+      end: { kind: "returnToOrigin" as const },
+    };
+    const circularLegs: RouteLeg[] = [
+      {
+        fromDeliveryId: null,
+        toDeliveryId: "del_1",
+        vehicleDistanceMeters: 800,
+        vehicleDurationSeconds: 120,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehicleDistanceMeters: 1500,
+        vehicleDurationSeconds: 180,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+      {
+        fromDeliveryId: "del_2",
+        toDeliveryId: null,
+        vehicleDistanceMeters: 1200,
+        vehicleDurationSeconds: 150,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+    ];
+
+    render(<RouteDetailsList scenario={mockScenario} routeSequence={["del_1", "del_2"]} legs={circularLegs} endpoints={circularEndpoints} onSelectStep={handleSelectStep} />);
+
+    // 1 veículo partida + 2 entregas + 1 veículo retorno = 4 itens
+    expect(screen.getByText(/Sequência Completa de Paradas \(4\)/i)).toBeDefined();
+    expect(screen.getByText(/Ponto de Partida do Veículo/i)).toBeDefined();
+    expect(screen.getByText(/Retorno ao Veículo \/ Base/i)).toBeDefined();
+
+    // Clicar no retorno seleciona o passo final
+    const returnRow = screen.getByText(/Retorno ao Veículo \/ Base/i).closest("tr");
+    if (returnRow) {
+      fireEvent.click(returnRow);
+      expect(handleSelectStep).toHaveBeenCalledWith(3);
+    }
+  });
 });
