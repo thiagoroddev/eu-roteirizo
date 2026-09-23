@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { FormulaEditorModal } from "./FormulaEditorModal";
+import { PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS, PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
+import type { FormulaDefinition, MetricField } from "../../formulas/definition";
+
+const terms: readonly [MetricField, string][] = [
+  ["vehicleDistanceMeters", "Distância percorrida pelo veículo"],
+  ["vehicleTravelSeconds", "Tempo de deslocamento do veículo"],
+  ["walkStreetMeters", "Distância a pé pela rede de ruas"],
+  ["estimatedAccessMeters", "Distância estimada de acesso às entregas"],
+  ["walkingSeconds", "Tempo de caminhada"],
+  ["serviceSeconds", "Tempo de atendimento das entregas"],
+  ["stopOverheadSeconds", "Tempo adicional por parada do veículo"],
+  ["stopCount", "Número de paradas do veículo"],
+  ["waitSeconds", "Tempo de espera"],
+];
+const allTerms: FormulaDefinition = { ...PRESET_MODELED_TIME, terms: terms.map(([metric]) => ({ metric, weight: 1 })) };
+
+describe("FormulaEditorModal", () => {
+  it("explica a fórmula sem converter tempo em metros nem prometer busca por tempo", () => {
+    render(<FormulaEditorModal isOpen formula={PRESET_MODELED_TIME} onClose={vi.fn()} onSave={vi.fn()} />);
+    const help = screen.getByRole("button", { name: "Como funciona esta fórmula" });
+    expect(help).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(help);
+    expect(help).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/Não há conversão automática de segundos em metros/)).toBeInTheDocument();
+    expect(screen.getByText(/peso 1 mantém o tempo calculado/)).toBeInTheDocument();
+    expect(screen.getByText(/As receitas atuais que fazem busca escolhem a sequência por distância/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hipótese SPIKE-003" }));
+    expect(screen.getByText(/400 metros equivalentes por parada/)).toBeInTheDocument();
+  });
+
+  it("explica atendimento caminhada e espera sem alterar pesos", () => {
+    const onSave = vi.fn();
+    render(<FormulaEditorModal isOpen formula={PRESET_MODELED_TIME} onClose={vi.fn()} onSave={onSave} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sobre Tempo de atendimento das entregas" }));
+    expect(screen.getByText(/60 segundos por entrega/)).toBeInTheDocument();
+    expect(screen.getByText(/600 segundos/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sobre Tempo de caminhada" }));
+    expect(screen.getByText(/1,2 m\/s/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sobre Tempo de espera" }));
+    expect(screen.getByText(/não é a espera pelo cliente/)).toBeInTheDocument();
+    expect(screen.getByText(/fixado em zero/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
+    expect(onSave).toHaveBeenCalledWith(PRESET_MODELED_TIME);
+  });
+
+  it("oferece ajuda para os nove termos e separa metadado legado do peso", () => {
+    render(<FormulaEditorModal isOpen formula={allTerms} onClose={vi.fn()} onSave={vi.fn()} />);
+    for (const [, label] of terms) {
+      const help = screen.getByRole("button", { name: `Sobre ${label}` });
+      fireEvent.click(help);
+      expect(document.getElementById(help.getAttribute("aria-controls")!)).toBeVisible();
+      fireEvent.click(help);
+      expect(help).toHaveAttribute("aria-expanded", "false");
+    }
+    expect(screen.getByText(/1× mantém o valor calculado/)).toBeInTheDocument();
+    expect(screen.queryByText(/Unidade registrada do coeficiente/)).not.toBeInTheDocument();
+  });
+
+  it("traduz todos os termos e unidades sem trocar suas chaves", () => {
+    const onSave = vi.fn();
+    render(<FormulaEditorModal isOpen formula={allTerms} onClose={vi.fn()} onSave={onSave} />);
+    for (const [, label] of terms) expect(screen.getByRole("spinbutton", { name: `Peso: ${label}` })).toHaveValue(1);
+    expect(screen.getByText("Segundos", { exact: true })).toBeInTheDocument();
+    expect(screen.queryByText(/O termo 'stopCount'/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
+    expect(onSave).toHaveBeenCalledWith(allTerms);
+  });
+
+  it("não aplica fórmula inválida", () => {
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+    render(<FormulaEditorModal isOpen formula={PRESET_VEHICLE_DISTANCE} onClose={onClose} onSave={onSave} />);
+    const input = screen.getByRole("spinbutton");
+    fireEvent.change(input, { target: { value: "-2" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("não pode ser negativo");
+    expect(screen.getByRole("alert")).toHaveTextContent("Distância percorrida pelo veículo");
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "" } });
+    expect(input).toHaveDisplayValue("");
+    expect(screen.getByRole("button", { name: "Aplicar pesos" })).toBeDisabled();
+    fireEvent.change(input, { target: { value: "2.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
+    expect(onSave.mock.calls[0][0].terms[0].weight).toBe(2.5);
+  });
+
+  it.each([NaN, Infinity])("bloqueia peso não finito %s recebido na fórmula", (weight) => {
+    render(<FormulaEditorModal isOpen formula={{ ...PRESET_VEHICLE_DISTANCE, terms: [{ metric: "vehicleDistanceMeters", weight }] }} onClose={vi.fn()} onSave={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Aplicar pesos" })).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("número finito");
+  });
+
+  it("traduz unidades dos presets sem confundir custo com distância física", () => {
+    const view = render(<FormulaEditorModal isOpen formula={PRESET_VEHICLE_DISTANCE} onClose={vi.fn()} onSave={vi.fn()} />);
+    expect(screen.getByText("Metros", { exact: true })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hipótese SPIKE-003" }));
+    expect(screen.getByText("Metros equivalentes (custo)", { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Peso: Número de paradas do veículo" })).toHaveValue(PRESET_SPIKE003_HYPOTHESIS.terms.find((term) => term.metric === "stopCount")!.weight);
+    view.unmount();
+  });
+});

@@ -1,0 +1,55 @@
+{
+  "id": "TASK-RF-065",
+  "tipo": "RF",
+  "titulo": "Compor agrupamento inicial configurável com as receitas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "aberta",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-074"
+  ],
+  "ordem_motivo": "C3 integra adaptação e compatibilidade sobre C2/F0; o agrupador deve consumir esse contrato antes de compor receitas completas.",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md",
+    "sha256": "7452b391d8864b3a1e2fe462d5d5ffa744efd014ac74960ceedb9c78342fd86e",
+    "secao": null
+  }
+}

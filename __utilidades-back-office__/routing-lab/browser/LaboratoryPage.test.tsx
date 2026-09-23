@@ -90,16 +90,16 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   it("abre e fecha o editor de fórmulas", () => {
     render(<LaboratoryPage />);
 
-    const editFormulaBtn = screen.getByText("Editar Fórmula");
+    const editFormulaBtn = screen.getByText("Ajustar pesos da avaliação");
     fireEvent.click(editFormulaBtn);
 
-    expect(screen.getByText("Editor de Fórmula de Avaliação")).toBeDefined();
-    expect(screen.getByText("Carregar Preset Canônico:")).toBeDefined();
+    expect(screen.getByText("Pesos da avaliação da rodada")).toBeDefined();
+    expect(screen.getByText("Carregar modelo de fórmula:")).toBeDefined();
 
     const cancelBtn = screen.getByText("Cancelar");
     fireEvent.click(cancelBtn);
 
-    expect(screen.queryByText("Editor de Fórmula de Avaliação")).toBeNull();
+    expect(screen.queryByText("Pesos da avaliação da rodada")).toBeNull();
   });
 
   it("abre e fecha o modal de histórico de experimentos", () => {

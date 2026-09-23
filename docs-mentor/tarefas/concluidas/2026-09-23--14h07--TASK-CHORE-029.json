@@ -1,0 +1,187 @@
+{
+  "id": "TASK-CHORE-029",
+  "tipo": "CHORE",
+  "titulo": "Versionar romaneios e relatorios legados e corrigir unmount no laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Ajuste de infraestrutura de testes, regras de .gitignore e estabilidade de hook React em ambiente headless",
+  "criada_em": "23/09/26 13:38",
+  "iniciada_em": "23/09/26 13:38",
+  "commit_base": "c564437e3e784366697135ccab049f13a2cffe57",
+  "concluida_em": "23/09/26 14:07",
+  "plano": {
+    "muda": [
+      ".gitignore",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.test.ts",
+      "__utilidades-back-office__/romaneios/**",
+      ".mentor-saidas/**"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Romaneios reais e relatórios legados deixam de ser ignorados pelo .gitignore, permitindo seu versionamento para os testes",
+        "teste": "não se aplica: conferência com git check-ignore e inclusão no rastreamento"
+      },
+      {
+        "texto": "useLabStorage protege atualizações assíncronas contra componentes desmontados evitando ReferenceError em testes",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.test.ts > não executa setState após o desmonte do componente"
+      },
+      {
+        "texto": "Testes do laboratório que dependem desses insumos rodam com sucesso sem arquivos órfãos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > importa planilha real Shopee (19-06-2026.xlsx) preservando 85 pacotes, código AT e nome do arquivo"
+      }
+    ],
+    "pedido_original": "abra tarefa pra remover do git ignore as duas pastas. Não há dados que identifique clientes, isso já foi removido pela emprea ao compartilha-los com os motoristas. Endereços são públicos, está no google maps com foto e tudo. E o reposotório é privado assim permanecerá. resolva o unmount tb.",
+    "solucao_sugerida": "remover do git ignore as duas pastas (__utilidades-back-office__/romaneios/ e .mentor-saidas/) e resolver o unmount",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Fixtures sintéticas dedicadas em pasta rastreada (ex: mock/fixtures) sem versionar dados reais brutos nem saídas pesadas",
+        "pegaria_o_caso": "Sim, permitiria testes determinísticos sem inflar o histórico git com HTMLs pesados e planilhas",
+        "custo": "Exige reescrever os testes para apontar para fixtures menores e gerar dados mockados"
+      },
+      {
+        "pratica": "Remover do .gitignore e versionar diretamente os insumos existentes que os testes já leem",
+        "pegaria_o_caso": "Sim, atende imediatamente à solicitação do mantenedor e desbloqueia os testes existentes na esteira sem refatorar arquivos de teste",
+        "custo": "Adiciona ~15 MB de planilhas, relatórios JSON e mapas HTML ao repositório git"
+      }
+    ],
+    "problema_canonico": "sem nome canonico",
+    "discordancia": {
+      "o_que_faria_diferente": "Criaria fixtures sintéticas reduzidas em vez de versionar mapas HTML de quase 4MB e planilhas inteiras, mas a decisão do usuário em manter o histórico no repositório privado é totalmente legítima e direta.",
+      "o_que_preocupa": "Arquivos grandes de mapas HTML gerados em saídas anteriores que ficam congelados no histórico git.",
+      "o_que_existe_pronto_80_porcento": "Git LFS para arquivos binários/pesados."
+    },
+    "impacto": "Configuração do .gitignore, rastreamento de arquivos de dados do laboratório e robustez de ciclo de vida no hook useLabStorage.",
+    "riscos": [
+      "Tamanho dos arquivos HTML de mapas em .mentor-saidas.",
+      "Conflitos futuros se arquivos em .mentor-saidas forem sobrescritos em novas rodadas locais."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram para desbloquear a esteira versionando os arquivos exigidos pelos testes e sanar o unmount; a alteração ajusta pontualmente o .gitignore, o hook e adiciona teste unitário de unmount.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "23/09/26 13:59",
+      "commit_execucao": "c564437e3e784366697135ccab049f13a2cffe57",
+      "arvore_hash": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-029-tipos-1790182756682.log",
+      "chave_cache": "0edce8ef55691b95d550cc8ffb7f44ee597fa35246cdd006c1d3ae4f7a13efaa",
+      "digest_insumos": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "23/09/26 14:00",
+      "commit_execucao": "c564437e3e784366697135ccab049f13a2cffe57",
+      "arvore_hash": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-029-lint-1790182818161.log",
+      "chave_cache": "2150f208c62cedcfc484427be3f79ef39f5f8ea56f1dde2ff12538d10f105fa6",
+      "digest_insumos": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3322 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "23/09/26 14:02",
+      "commit_execucao": "c564437e3e784366697135ccab049f13a2cffe57",
+      "arvore_hash": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-029-testes-1790182957834.log",
+      "chave_cache": "1cb69f3d0d377d3230fda8a5b37ef0298c70e723bea53dc268a192ca6c0adb9c",
+      "digest_insumos": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "vermelho_dispensado": {
+        "dispensado_em": "23/09/26 14:07",
+        "motivo": "Mutacao comprovada: em useLabStorage.ts, remover o guard isMountedRef.current antes de setIsLoading(false) reintroduz o erro ReferenceError: window is not defined durante o desmonte no ambiente headless; e no .gitignore, ignorar romaneios faz scenarioImport.test.ts falhar com ENOENT na esteira remota."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "23/09/26 14:03",
+      "commit_execucao": "c564437e3e784366697135ccab049f13a2cffe57",
+      "arvore_hash": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-029-build-1790183012505.log",
+      "chave_cache": "e9cdadd78944bdd7eb61116398d782a578ebbdcaf66b74331cc771620e5ca8c9",
+      "digest_insumos": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "23/09/26 14:03",
+      "commit_execucao": "c564437e3e784366697135ccab049f13a2cffe57",
+      "arvore_hash": "6d5334120adcc5d739ec6f39f15dfc6d2516c121",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Tarefa tecnica de build/CI e infraestrutura de testes: ajuste de regras no .gitignore para versionar insumos de testes legados e protecao de desmonte no hook useLabStorage sem impacto funcional direto de tela ou produto.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "23/09/26 14:03",
+  "validacao_motivo": "Tarefa tecnica de build/CI e infraestrutura de testes: ajuste de regras no .gitignore para versionar insumos de testes legados e protecao de desmonte no hook useLabStorage sem impacto funcional direto de tela ou produto.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-23--14h07--TASK-CHORE-029--estudo-humano.md"
+}

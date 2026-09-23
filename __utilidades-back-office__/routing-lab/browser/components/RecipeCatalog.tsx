@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Recipe } from "../../core/recipe";
 import { LAB_LABELS } from "../labels";
 import { RecipeEditorModal } from "./RecipeEditorModal";
+import { RecipeHelpDialog } from "./RecipeHelpDialog";
 import { Cpu, Settings } from "lucide-react";
 
 export interface RecipeCatalogProps {
@@ -64,15 +65,19 @@ export const RecipeCatalog = ({ allRecipes, selectedRecipeIds, onToggleRecipe, o
                 </div>
               </label>
 
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => setEditingRecipe(recipe)}
-                title={LAB_LABELS.ACTIONS.CUSTOMIZE_RECIPE}
-                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors"
-              >
-                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <div className="flex shrink-0 items-center">
+                <RecipeHelpDialog recipe={recipe} catalog={allRecipes} />
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setEditingRecipe(recipe)}
+                  title={LAB_LABELS.ACTIONS.CUSTOMIZE_RECIPE}
+                  aria-label={`${LAB_LABELS.ACTIONS.CUSTOMIZE_RECIPE} ${recipe.name}`}
+                  className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-colors"
+                >
+                  <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           );
         })}

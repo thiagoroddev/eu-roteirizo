@@ -1,0 +1,27 @@
+{
+  "at": "2026-09-07T03:47:50.904Z",
+  "url": "https://bg-011-carregamento-malha.eu-roteirizo-prototipo.pages.dev",
+  "deployment": "https://95bf73f7.eu-roteirizo-prototipo.pages.dev",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "matches": true
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "matches": true
+    },
+    {
+      "path": "/assets/index-CmHUcFf-.js",
+      "status": 200,
+      "matches": true
+    },
+    {
+      "path": "/assets/vendor-giTtp3H-.js",
+      "status": 200,
+      "matches": true
+    }
+  ]
+}

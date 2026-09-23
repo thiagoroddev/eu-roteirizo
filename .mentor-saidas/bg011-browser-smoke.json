@@ -1,0 +1,62 @@
+{
+  "at": "2026-09-07T01:07:46.493Z",
+  "kind": "Chromium local, rede simulada; nao comprova disponibilidade Overpass",
+  "browser": "Chrome/152.0.7977.54",
+  "recovery": {
+    "nodes": 3,
+    "attempts": [
+      {
+        "category": "http",
+        "httpStatus": 503
+      },
+      {
+        "category": "ok",
+        "httpStatus": 200
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-09-07T01:07:55.331Z",
+        "source": "rede",
+        "bboxKm2": 0.1,
+        "networkMs": 2,
+        "totalMs": 21,
+        "responseKb": 0,
+        "nodes": 3,
+        "edges": 4,
+        "schemaVersion": 1,
+        "cacheState": "miss",
+        "cacheWrite": "stored",
+        "diagnostics": {
+          "version": 1,
+          "attempts": [
+            {
+              "category": "http",
+              "httpStatus": 503,
+              "headersMs": 14,
+              "bodyMs": null,
+              "totalMs": 15,
+              "responseBytes": null
+            },
+            {
+              "category": "ok",
+              "httpStatus": 200,
+              "headersMs": 2,
+              "bodyMs": 0,
+              "totalMs": 6,
+              "responseBytes": 181
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "offline": {
+    "nodes": 3,
+    "pathPoints": 5,
+    "distance": 213.56252508909043,
+    "source": "cache"
+  },
+  "requests": 2,
+  "passed": true
+}

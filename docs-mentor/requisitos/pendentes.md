@@ -20,3 +20,4 @@
 | `RNF-16` | RNF | Preparar empacotamento TWA para distribuicao Android/Play Store mantendo origem web/PWA como base. | importante | - |
 | `RNF-17` | RNF | Integrar Play Billing e entitlement premium com estrategia de validacao adequada ao MVP e ao risco de cobranca real. | importante | - |
 | `RNF-20` | RNF | Cumprir LGPD e consentimento de anuncios: dados de terceiros ficam locais e UMP/consentimento ocorre antes de carregar SDK de ads. | essencial | - |
+| `RF-64` | RF | Comparar no laboratório receitas individuais e agrupadas sobre romaneios brutos e roteiros humanos completos ou parciais, com fórmulas extensíveis, parâmetros editáveis e explicação das estratégias | importante | TASK-BG-025, TASK-BG-026, TASK-BG-027, TASK-RF-059, TASK-RF-061, TASK-RF-062, TASK-RF-063, TASK-RF-064, TASK-RF-065, TASK-RF-066, TASK-RF-067, TASK-RF-068, TASK-RF-069, TASK-RF-070, TASK-RF-071, TASK-RF-072, TASK-RF-073, TASK-RF-074, TASK-RF-075, TASK-RF-060 |

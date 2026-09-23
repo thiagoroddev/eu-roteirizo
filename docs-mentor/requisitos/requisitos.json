@@ -865,5 +865,48 @@
     "criado_em": "14/09/26 19:56",
     "implementado_em": "19/09/26 12:27",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-64",
+    "tipo": "RF",
+    "enunciado": "Comparar no laboratório receitas individuais e agrupadas sobre romaneios brutos e roteiros humanos completos ou parciais, com fórmulas extensíveis, parâmetros editáveis e explicação das estratégias",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Geradores executam sem referência humana e conservam pontos e pacotes",
+      "Referências humanas completas parciais ou vazias preservam escolhas e cobertura",
+      "Agrupamento inicial compõe com sequenciadores e contabiliza caminhada atendimento e parada",
+      "Catálogo de métricas admite novas variáveis e ativação de termos preserva pesos",
+      "Receitas têm ajuda acessível e fórmulas têm rótulos em português",
+      "Configuração versionada é reproduzida no Worker e CLI e relatórios reconciliam parcelas",
+      "Comparação usa escopo e pressupostos comuns com vencedores por modalidade"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "22/09/26 15:05",
+    "implementado_em": null,
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-65",
+    "tipo": "RF",
+    "enunciado": "Explicar receitas e pesos da avaliação do laboratório em português com ajuda acessível e bloqueio de pesos inválidos",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Ajuda acessível para receitas e variáveis com exemplos e limites reais",
+      "Rótulos portugueses preservam identificadores técnicos",
+      "Pesos inválidos não são aplicados",
+      "Painel distingue avaliação comum de personalização da receita"
+    ],
+    "tarefas": [
+      "TASK-RF-060"
+    ],
+    "adr": null,
+    "criado_em": "23/09/26 06:13",
+    "implementado_em": "23/09/26 10:37",
+    "pendente_de_validacao": false
   }
 ]

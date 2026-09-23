@@ -1,0 +1,56 @@
+{
+  "id": "TASK-RF-074",
+  "tipo": "RF",
+  "titulo": "Adaptar algoritmos em receitas com custos pedestres completos e compatibilidade validada",
+  "fatia_de": "TASK-RF-059",
+  "estado": "aberta",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-063",
+    "TASK-RF-064"
+  ],
+  "ordem_motivo": "Consome avaliacao fisica C2 e contrato de formulas F0 antes de compor agrupador e sequenciador.",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 11:37",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md",
+    "sha256": "c9eb568a321ce2090f1f77503fd63bf15adf4a742665115c4e7d2907e2597a63",
+    "secao": null
+  }
+}

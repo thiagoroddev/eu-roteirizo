@@ -1,0 +1,204 @@
+{
+  "id": "TASK-RF-060",
+  "tipo": "RF",
+  "titulo": "Rótulos de fórmula em português e ajuda acessível das receitas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-65"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": "22/09/26 15:07",
+  "commit_base": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+  "concluida_em": "23/09/26 10:37",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Ajuda não altera seleção nem abre edição, inclusive durante execução",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx > abrir ajuda mantém seleção e edição intactas"
+      },
+      {
+        "texto": "Diálogo acessível fecha por Escape e retorna foco ao botão",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx > fecha por Escape e retorna foco ao botão"
+      },
+      {
+        "texto": "Nove termos e unidades em português preservam IDs técnicos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx > traduz todos os termos e unidades sem trocar suas chaves"
+      },
+      {
+        "texto": "Fórmula inválida mostra erro e não é aplicada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx > não aplica fórmula inválida"
+      },
+      {
+        "texto": "Ajuda da fórmula distingue avaliação de busca e não promete conversão automática de tempo em metros",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx > explica a fórmula sem converter tempo em metros nem prometer busca por tempo"
+      },
+      {
+        "texto": "Ajuda das métricas distingue pesos, atendimento, caminhada e espera sem alterar a fórmula",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx > explica atendimento caminhada e espera sem alterar pesos"
+      }
+    ],
+    "impacto": "UI local do laboratório; sem alteração dos algoritmos, schema, protocolos ou banco do produto.",
+    "riscos": [
+      "Ajuda não pode prometer capacidade que a execução atual ignora.",
+      "Chaves persistidas devem permanecer estáveis; traduções são apresentação."
+    ],
+    "dependencias_novas": [],
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Radix Dialog 1.1.23 (MIT), já instalado e encapsulado em src/components/ui/dialog.tsx: adotado para modal, Escape e gestão de foco.",
+        "Elementos HTML details/summary e button com aria-expanded: recursos nativos já disponíveis; adotados para detalhes técnicos e ajuda expansível local."
+      ],
+      "motivo_descarte": "Nenhuma das primitivas foi descartada: cada uma foi reutilizada no contexto adequado. Modal artesanal e nova biblioteca de popover foram descartados porque o projeto já cobre foco/teclado e a ajuda deve permanecer legível dentro da rolagem.",
+      "o_que_resta_construir": "Conteúdo fiel ao código, tradução dos nove termos, estado local da ajuda, layout vertical e ligação aos erros do validador existente."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Dialog Radix do projeto, ícones lucide e componentes HTML nativos, todos já disponíveis neste checkout.",
+      "custo_estimado": "Nenhuma aquisição ou dependência adicional; licença MIT do pacote Radix conferida localmente.",
+      "dependencias_ou_infra": "Usa apenas o frontend e dependências existentes; não exige serviço, backend ou novo runtime.",
+      "tempo_substituido": "Reúso elimina implementar manualmente captura de foco, Escape e portal. Economia não medida em semanas; não foi realizada pesquisa comercial porque esta é uma extensão localizada de UI existente."
+    },
+    "proporcionalidade": "Fatia aprovada limita-se aos dois componentes existentes, catálogo de textos e diálogo reutilizando Radix já instalado, com testes dos fluxos.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Vocabulário português e explicação contextual fiel às receitas atuais; prepara interface para as fatias de domínio sem antecipá-las.",
+      "a_direcao_se_mantem": true,
+      "porque": "Rótulos e ajuda entregues sem alterar domínio ou algoritmos; quatro gates aprovados, build do laboratório e inspeção da IA em desktop/celular realizados. Confirmação manual humana pendente."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "23/09/26 05:34",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:17856) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "23/09/26 06:27",
+      "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+      "arvore_hash": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-060-testes-1790155674391.log",
+      "chave_cache": "be5ef39dc53caed02a19aaa22337659c9e20dd32d0f5b5ee6f20dd49b13f6072",
+      "digest_insumos": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "23/09/26 06:25",
+      "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+      "arvore_hash": "8a1e55776d26d27cfb0729e90b982f508566b540",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-060-tipos-1790155535231.log",
+      "chave_cache": "12292631563a3841a04f49fc567ecdc19b1265d6fcf9c7d674b08f8fa1d4d6bb",
+      "digest_insumos": "8a1e55776d26d27cfb0729e90b982f508566b540",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "23/09/26 06:25",
+      "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+      "arvore_hash": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-060-lint-1790155554826.log",
+      "chave_cache": "359a1789427126522d2d54e84a521ff38b7367e36129ab3d0e11182b94120b0c",
+      "digest_insumos": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "23/09/26 06:28",
+      "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+      "arvore_hash": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": "https://github.com/thiagoroddev/eu-roteirizo/pull/71",
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-060-build-1790155694493.log",
+      "chave_cache": "9a8ae7045e976affa31c00333bb3883c9bd951735d232343e222af5ffc4fbdb9",
+      "digest_insumos": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "No chat, o mantenedor aprovou as explicacoes das receitas, deu feedback sobre a ajuda de pesos e autorizou expressamente fechar apos renomear o controle. A IA verificou ajuda, teclado e layout desktop/celular; a renomeacao passou nos testes. Aceite de fechamento confirmado por pode fechar esta tarefa, sem atribuir ao humano execucao de todos os testes automatizados.",
+      "executado_em": "23/09/26 10:37",
+      "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
+      "arvore_hash": "7da3376cbe224d801d178713a52b0024150e66ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "23/09/26 10:37",
+  "validacao_motivo": "No chat, o mantenedor aprovou as explicacoes das receitas, deu feedback sobre a ajuda de pesos e autorizou expressamente fechar apos renomear o controle. A IA verificou ajuda, teclado e layout desktop/celular; a renomeacao passou nos testes. Aceite de fechamento confirmado por pode fechar esta tarefa, sem atribuir ao humano execucao de todos os testes automatizados.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-23--10h37--TASK-RF-060--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/a-rotulos-ajuda.md",
+    "sha256": "00779417d96927e1975466dd56978fe383bb5fdc07b8a151fd17f62af68da865",
+    "secao": null
+  }
+}

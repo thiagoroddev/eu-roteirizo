@@ -25,3 +25,4 @@
 | `RF-61` | RF | Guardar o resumo de cada roteiro salvo (paradas, km do veiculo, km a pe, tempo total e progresso de construcao) para exibir e comparar roteiros na lista de romaneios salvos | importante | TASK-RF-047, TASK-RF-048 |
 | `RF-62` | RF | Exibir em cada rota da lista de romaneios salvos o nome do bairro com mais entregas, sem a contagem, reaproveitando o calculo de bairros do Sumario | desejavel | TASK-RF-048 |
 | `RF-63` | RF | Pesquisar romaneios salvos por nome da rota ou codigo AT, mostrando dentro de cada card apenas as rotas correspondentes (X de N rotas) | importante | TASK-REF-013, TASK-RF-048 |
+| `RF-65` | RF | Explicar receitas e pesos da avaliação do laboratório em português com ajuda acessível e bloqueio de pesos inválidos | importante | TASK-RF-060 |

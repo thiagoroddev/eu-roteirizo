@@ -1,0 +1,61 @@
+{
+  "id": "TASK-RF-059",
+  "tipo": "RF",
+  "titulo": "Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "XG"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": "Épico agregador; executar apenas as fatias. Direção e detalhes aprovados nos rascunhos de agrupamento-formulas-laboratorio.",
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido atravessa domínio, cálculos e interface; fatias independentes limitam contexto e risco."
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": {
+    "objetivo": "Comparar receitas individuais e agrupadas sobre bruto e referências humanas opcionais; priorizar menor duração total modelada com todas as parcelas temporais obrigatórias e cobertura íntegra. Consolidar composições validadas como receitas próprias e candidatas ao app após resultados consistentes.",
+    "problema_canonico": "Roteirização veículo/caminhada com agrupamento sob restrições e experimentos comparáveis.",
+    "hipotese": "Paradas com membros e avaliação comum permitem compor sequenciadores sem perder entregas ou depender da solução humana.",
+    "sinal_de_desvio": "Perda ou duplicação de entregas; parcial vencedora; fórmula sem efeito no caso discriminante; Worker e CLI discordantes com os mesmos insumos.",
+    "contrato_entre_fatias": {
+      "forma": "Cenário imutável; referência opcional; paradas com membros; custos com proveniência; fórmula própria; avaliação comum e manifesto versionado. Rascunhos 08 e 09: C1 define domínio, F0 fórmulas/perfil temporal, C3/TASK-RF-074 adaptação e compatibilidade, F1/TASK-RF-075 catálogo. Candidatura exige todas as parcelas temporais do perfil e validação consistente; maturidade da receita não se confunde com agrupamento nativo/adaptado.",
+      "tipo": "codigo",
+      "onde_vive": "__utilidades-back-office__/routing-lab/core/types.ts, core/grouping.ts, core/recipe.ts, core/manifest.ts e formulas/definition.ts",
+      "fatia_que_cria": "TASK-RF-061",
+      "dados_compartilhados": "IDs de pontos/pacotes; membros e âncoras; cobertura e escopo; perfis; métricas; parâmetros e versões; snapshot de objetivo por receita e régua comum de avaliação com papéis separados."
+    }
+  }
+}

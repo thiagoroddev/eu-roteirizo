@@ -2,11 +2,38 @@
  * browser/components/FormulaEditorModal.tsx - Modal de inspeção e edição de fórmula de score.
  */
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS } from "../../formulas/presets";
 import { validateFormula } from "../../formulas/validate";
-import { Sliders, X, AlertTriangle, Check } from "lucide-react";
+import { Sliders, AlertTriangle, Check, CircleHelp } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FORMULA_METRIC_HELP, FORMULA_METRIC_LABELS, LAB_LABELS, formulaCoefficientUnitLabel, formulaPresetHelp, formulaUnitLabel, localizeFormulaMessage } from "../labels";
+
+function FormulaHelp({ label, buttonText = "Entenda o cálculo", children }: { readonly label: string; readonly buttonText?: string; readonly children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={expanded}
+        aria-controls={contentId}
+        onClick={() => setExpanded(!expanded)}
+        className="inline-flex min-h-9 items-center gap-2 rounded-md px-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <CircleHelp className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {buttonText}
+      </button>
+      {expanded && (
+        <div id={contentId} className="space-y-2 rounded-lg bg-muted p-3 text-xs leading-relaxed text-foreground">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface FormulaEditorModalProps {
   readonly isOpen: boolean;
@@ -21,6 +48,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
   if (!isOpen) return null;
 
   const validation = validateFormula(currentFormula);
+  const labels = LAB_LABELS.FORMULA_EDITOR;
 
   const handleApplyPreset = (preset: FormulaDefinition) => {
     setCurrentFormula(preset);
@@ -36,124 +64,184 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-border pb-3">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="flex h-dvh max-h-dvh w-full max-w-3xl flex-col gap-0 rounded-none bg-card p-0 sm:rounded-none">
+        <div className="shrink-0 border-b border-border px-6 py-5">
           <div className="flex items-center gap-2">
             <Sliders className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h2 className="text-base font-bold text-foreground">Editor de Fórmula de Avaliação</h2>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-muted-foreground hover:bg-muted transition-colors">
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Presets Rápidos */}
-        <div>
-          <label className="block text-xs font-medium text-foreground mb-1.5">Carregar Preset Canônico:</label>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => handleApplyPreset(PRESET_VEHICLE_DISTANCE)}
-              className={`px-2.5 py-1 text-xs rounded-md border ${
-                currentFormula.id === PRESET_VEHICLE_DISTANCE.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
-              }`}
-            >
-              Distância Veicular (m)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset(PRESET_MODELED_TIME)}
-              className={`px-2.5 py-1 text-xs rounded-md border ${
-                currentFormula.id === PRESET_MODELED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
-              }`}
-            >
-              Tempo Modelado (s)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset(PRESET_SPIKE003_HYPOTHESIS)}
-              className={`px-2.5 py-1 text-xs rounded-md border ${
-                currentFormula.id === PRESET_SPIKE003_HYPOTHESIS.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
-              }`}
-            >
-              Hipótese SPIKE-003
-            </button>
+            <DialogTitle className="pr-6 text-base font-bold text-foreground">{labels.TITLE}</DialogTitle>
           </div>
         </div>
+        <DialogDescription className="sr-only">Ajuste os pesos dos termos usados para avaliar os resultados.</DialogDescription>
 
-        {/* Metadados da Fórmula */}
-        <div className="rounded-md bg-muted/40 p-3 space-y-1 text-xs">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Nome:</span>
-            <span className="font-medium text-foreground">{currentFormula.name}</span>
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          {/* Presets Rápidos */}
+          <div>
+            <p className="block text-xs font-medium text-foreground mb-1.5">{labels.PRESETS}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => handleApplyPreset(PRESET_VEHICLE_DISTANCE)}
+                className={`px-2.5 py-1 text-xs rounded-md border ${
+                  currentFormula.id === PRESET_VEHICLE_DISTANCE.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
+                }`}
+              >
+                Distância Veicular (m)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset(PRESET_MODELED_TIME)}
+                className={`px-2.5 py-1 text-xs rounded-md border ${
+                  currentFormula.id === PRESET_MODELED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
+                }`}
+              >
+                Tempo Modelado (s)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset(PRESET_SPIKE003_HYPOTHESIS)}
+                className={`px-2.5 py-1 text-xs rounded-md border ${
+                  currentFormula.id === PRESET_SPIKE003_HYPOTHESIS.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
+                }`}
+              >
+                Hipótese SPIKE-003
+              </button>
+            </div>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Unidade de Medida:</span>
-            <span className="font-mono font-medium text-foreground">{currentFormula.unit}</span>
-          </div>
-        </div>
 
-        {/* Termos e Coeficientes */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-medium text-foreground">Termos Ponderados (Coeficientes):</h3>
-          <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
-            {currentFormula.terms.map((term, index) => (
-              <div key={term.metric} className="flex items-center justify-between gap-3 p-2 rounded-md border border-input bg-background text-xs">
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-foreground truncate">{term.metric}</div>
-                  <div className="text-[11px] text-muted-foreground">Unidade: {term.unitLabel ?? currentFormula.unit}</div>
+          {/* Metadados da Fórmula */}
+          <div className="rounded-md bg-muted/40 p-3 space-y-1 text-xs">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{labels.NAME}</span>
+              <span className="font-medium text-foreground">{currentFormula.name}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{labels.UNIT}</span>
+              <span className="font-medium text-foreground">{formulaUnitLabel(currentFormula)}</span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-sm text-foreground">Os campos são pesos: 1× mantém o valor calculado; 2× dobra sua contribuição. Eles não configuram segundos por entrega ou velocidade.</p>
+            <p className="text-xs text-muted-foreground">
+              Esta avaliação é compartilhada pelas receitas da rodada: o peso de cada métrica é aplicado ao resultado de cada uma. Este painel não edita uma receita individual.
+            </p>
+            <FormulaHelp label="Como funciona esta fórmula" buttonText="Como funciona esta fórmula">
+              <p>{formulaPresetHelp(currentFormula)}</p>
+              <p>Score = soma de (valor calculado de cada métrica × peso) + constante, quando houver. Menor score é melhor dentro da mesma fórmula e de condições comparáveis.</p>
+              <p>Não há conversão automática de segundos em metros. O modelo calcula os tempos; a fórmula apenas pondera e soma as parcelas escolhidas.</p>
+              <p>
+                As receitas atuais que fazem busca escolhem a sequência por distância (a referência histórica usa distância euclidiana). A ordem de importação apenas preserva a sequência de entrada,
+                respeitando os extremos. A fórmula avalia a rota depois da busca; trocar para Tempo Modelado ainda não faz essas receitas procurarem a rota mais rápida.
+              </p>
+              <p>
+                Com velocidade constante e as outras parcelas iguais entre rotas, distância e tempo podem dar a mesma ordem de preferência. Com velocidades diferentes, esperas ou agrupamentos, essa
+                equivalência deixa de ser garantida.
+              </p>
+              <p>
+                Os padrões descritos nos termos pertencem ao avaliador atual do laboratório. Parâmetros de atendimento configurados no app ainda não são aplicados automaticamente aqui. Tempo modelado
+                como objetivo padrão e configuração desses parâmetros estão planejados para as próximas fatias.
+              </p>
+            </FormulaHelp>
+          </div>
+
+          {/* Termos e Coeficientes */}
+          <div className="space-y-2">
+            <h3 className="text-xs font-medium text-foreground">{labels.TERMS}</h3>
+            <div className="space-y-3">
+              {currentFormula.terms.map((term, index) => (
+                <div key={term.metric} className="space-y-2 rounded-lg border border-input bg-background p-3 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-foreground">{FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {labels.METRIC_UNIT} {FORMULA_METRIC_LABELS[term.metric]?.unit ?? formulaUnitLabel(currentFormula)}
+                      </div>
+                      <details className="text-[11px] text-muted-foreground">
+                        <summary className="cursor-pointer">{labels.TECHNICAL_KEY}</summary>
+                        <code className="break-all">{term.metric}</code>
+                        {term.unitLabel && (
+                          <p>
+                            {labels.COEFFICIENT_UNIT} {formulaCoefficientUnitLabel(term.unitLabel)}. Este metadado não define a unidade do peso nem configura o modelo físico.
+                          </p>
+                        )}
+                      </details>
+                    </div>
+                    <div className="shrink-0 space-y-1">
+                      <span className="block text-[11px] text-muted-foreground">Peso (×)</span>
+                      <label htmlFor={`term-weight-${index}`} className="sr-only">
+                        {labels.WEIGHT} {FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}
+                      </label>
+                      <input
+                        id={`term-weight-${index}`}
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={Number.isFinite(term.weight) ? term.weight : ""}
+                        aria-invalid={!Number.isFinite(term.weight) || term.weight < 0}
+                        aria-describedby={!validation.isValid ? "formula-validation-errors" : undefined}
+                        onChange={(e) => handleWeightChange(index, e.target.value.trim() === "" ? NaN : Number(e.target.value))}
+                        className="w-20 rounded border border-input bg-background px-2 py-1 text-right font-mono text-xs text-foreground focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                  </div>
+                  <FormulaHelp label={`Sobre ${FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}`}>
+                    {(FORMULA_METRIC_HELP[term.metric] ?? ["Métrica sem explicação cadastrada. Consulte o modelo que produz este valor antes de interpretar seu peso."]).map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </FormulaHelp>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <label htmlFor={`term-weight-${index}`} className="sr-only">
-                    Peso do termo {term.metric}
-                  </label>
-                  <input
-                    id={`term-weight-${index}`}
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={term.weight}
-                    onChange={(e) => handleWeightChange(index, parseFloat(e.target.value) || 0)}
-                    className="w-20 rounded border border-input px-2 py-1 text-right font-mono text-xs focus:ring-1 focus:ring-primary"
-                  />
-                  <span className="text-[11px] text-muted-foreground w-6">x</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Avisos de Validação */}
-        {validation.warnings.length > 0 && (
-          <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
-            <ul className="list-disc list-inside space-y-0.5">
-              {validation.warnings.map((w) => (
-                <li key={w}>{w}</li>
               ))}
-            </ul>
+            </div>
           </div>
-        )}
+
+          {/* Avisos de Validação */}
+          {!validation.isValid && (
+            <div id="formula-validation-errors" role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+              <ul className="list-disc list-inside space-y-1">
+                {validation.errors.map((error) => (
+                  <li key={error}>{localizeFormulaMessage(error)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {validation.warnings.length > 0 && (
+            <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <ul className="list-disc list-inside space-y-0.5">
+                {validation.warnings.map((w) => (
+                  <li key={w}>{localizeFormulaMessage(w)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
 
         {/* Ações */}
-        <div className="flex justify-end gap-2 pt-2 border-t border-border">
+        <div className="flex shrink-0 justify-end gap-2 border-t border-border bg-card px-6 py-4">
           <button type="button" onClick={onClose} className="px-3 py-1.5 text-xs font-medium rounded-md border border-input bg-background hover:bg-muted text-foreground transition-colors">
-            Cancelar
+            {labels.CANCEL}
           </button>
           <button
             type="button"
+            disabled={!validation.isValid}
             onClick={() => {
+              if (!validation.isValid) return;
               onSave(currentFormula);
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
-            Aplicar Fórmula
+            {labels.APPLY}
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

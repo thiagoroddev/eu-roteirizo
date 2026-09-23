@@ -5,7 +5,7 @@
  * 'eu-roteirizo-routing-lab', mantendo total isolamento dos bancos de dados do produto.
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type { LabRunManifest } from "../../core/manifest";
 import { listLabRuns, saveLabRun, deleteLabRun, isStorageQuotaExceeded } from "../storage";
 
@@ -19,27 +19,41 @@ export interface UseLabStorageReturn {
 }
 
 export function useLabStorage(): UseLabStorageReturn {
+  const isMountedRef = useRef(true);
   const [savedRuns, setSavedRuns] = useState<readonly LabRunManifest[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
 
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const refreshRuns = useCallback(async () => {
+    if (!isMountedRef.current) return;
     setIsLoading(true);
     try {
       const runs = await listLabRuns();
+      if (!isMountedRef.current) return;
       setSavedRuns(runs);
       setIsQuotaExceeded(isStorageQuotaExceeded());
     } catch {
       // Ignora falhas temporárias mantendo lista anterior
     } finally {
-      setIsLoading(false);
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   const persistRun = useCallback(
     async (manifest: LabRunManifest) => {
       await saveLabRun(manifest);
-      await refreshRuns();
+      if (isMountedRef.current) {
+        await refreshRuns();
+      }
     },
     [refreshRuns]
   );
@@ -47,7 +61,9 @@ export function useLabStorage(): UseLabStorageReturn {
   const removeRun = useCallback(
     async (runId: string) => {
       await deleteLabRun(runId);
-      await refreshRuns();
+      if (isMountedRef.current) {
+        await refreshRuns();
+      }
     },
     [refreshRuns]
   );
