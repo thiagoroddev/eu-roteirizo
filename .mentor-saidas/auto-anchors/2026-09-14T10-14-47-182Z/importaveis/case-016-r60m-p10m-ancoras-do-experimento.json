@@ -1,0 +1,3601 @@
+{
+  "schema": "eu-roteirizo/roteiro/v1",
+  "version": 1,
+  "exportedAt": "2026-09-14T10:18:22.936Z",
+  "manifestId": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9",
+  "routeName": "INSPEÇÃO RF-030 | ANCORAS DO EXPERIMENTO | case-016 | R60m P10m | NÃO OTIMIZADO",
+  "route": {
+    "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-route",
+    "createdAt": "2026-09-14T10:18:22.935Z",
+    "startPoint": null,
+    "config": {
+      "walkingSpeedKmh": 5,
+      "deliveryBaseSeconds": 120,
+      "deliveryPerPackageSeconds": 30,
+      "vehicleSpeedKmh": 25,
+      "autoRadiusMeters": 60
+    },
+    "ignoredPointIds": [],
+    "stops": [
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-1",
+        "order": 1,
+        "vehicleStop": {
+          "lat": -22.983939697006157,
+          "lng": -43.2208181635044
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98400,-43.22093",
+          "pt_-22.98406,-43.22079",
+          "pt_-22.98427,-43.22069",
+          "pt_-22.98379,-43.22042",
+          "pt_-22.98373,-43.22080",
+          "pt_-22.98379,-43.22127"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-2",
+        "order": 2,
+        "vehicleStop": {
+          "lat": -22.98478625,
+          "lng": -43.224834650000005
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98483,-43.22518",
+          "pt_-22.98467,-43.22523",
+          "pt_-22.98456,-43.22522",
+          "pt_-22.98456,-43.22514",
+          "pt_-22.98459,-43.22443"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-3",
+        "order": 3,
+        "vehicleStop": {
+          "lat": -22.983837430050155,
+          "lng": -43.224287341090005
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98396,-43.22399",
+          "pt_-22.98418,-43.22410",
+          "pt_-22.98436,-43.22424",
+          "pt_-22.98356,-43.22446",
+          "pt_-22.98332,-43.22425"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-4",
+        "order": 4,
+        "vehicleStop": {
+          "lat": -22.983565757877322,
+          "lng": -43.22536575190729
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98350,-43.22552",
+          "pt_-22.98393,-43.22535",
+          "pt_-22.98360,-43.22510",
+          "pt_-22.98351,-43.22494"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-5",
+        "order": 5,
+        "vehicleStop": {
+          "lat": -22.98426341761651,
+          "lng": -43.22257644691966
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98444,-43.22274",
+          "pt_-22.98424,-43.22286",
+          "pt_-22.98448,-43.22233"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-6",
+        "order": 6,
+        "vehicleStop": {
+          "lat": -22.986558904088838,
+          "lng": -43.22257438020837
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98625,-43.22271",
+          "pt_-22.98621,-43.22266",
+          "pt_-22.98675,-43.22223"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-7",
+        "order": 7,
+        "vehicleStop": {
+          "lat": -22.98602052958901,
+          "lng": -43.225048738535484
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98570,-43.22520",
+          "pt_-22.98572,-43.22480",
+          "pt_-22.98603,-43.22544"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-8",
+        "order": 8,
+        "vehicleStop": {
+          "lat": -22.98679941900182,
+          "lng": -43.22435748659375
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98653,-43.22451",
+          "pt_-22.98640,-43.22440",
+          "pt_-22.98711,-43.22408"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-9",
+        "order": 9,
+        "vehicleStop": {
+          "lat": -22.985316545886697,
+          "lng": -43.21972330917871
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98528,-43.21971",
+          "pt_-22.98500,-43.22000",
+          "pt_-22.98570,-43.21965"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-10",
+        "order": 10,
+        "vehicleStop": {
+          "lat": -22.98238188149929,
+          "lng": -43.22472114344968
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98281,-43.22461",
+          "pt_-22.98280,-43.22500",
+          "pt_-22.98195,-43.22494"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-11",
+        "order": 11,
+        "vehicleStop": {
+          "lat": -22.985748323719257,
+          "lng": -43.22120139377494
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98561,-43.22118",
+          "pt_-22.98590,-43.22110"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-12",
+        "order": 12,
+        "vehicleStop": {
+          "lat": -22.98766612606532,
+          "lng": -43.22574185158903
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98751,-43.22576",
+          "pt_-22.98759,-43.22594"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-13",
+        "order": 13,
+        "vehicleStop": {
+          "lat": -22.986426766727842,
+          "lng": -43.22351369278557
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98658,-43.22343",
+          "pt_-22.98618,-43.22359"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-14",
+        "order": 14,
+        "vehicleStop": {
+          "lat": -22.982343955015654,
+          "lng": -43.22366411286139
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98197,-43.22383",
+          "pt_-22.98247,-43.22318"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-15",
+        "order": 15,
+        "vehicleStop": {
+          "lat": -22.984668703615927,
+          "lng": -43.22403503132224
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98436,-43.22366",
+          "pt_-22.98515,-43.22400"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-16",
+        "order": 16,
+        "vehicleStop": {
+          "lat": -22.98535861382345,
+          "lng": -43.222504009802925
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98537,-43.22250"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-17",
+        "order": 17,
+        "vehicleStop": {
+          "lat": -22.9859931565509,
+          "lng": -43.22627941820984
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98600,-43.22630"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-18",
+        "order": 18,
+        "vehicleStop": {
+          "lat": -22.986891854275093,
+          "lng": -43.22509237280318
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98687,-43.22502"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-19",
+        "order": 19,
+        "vehicleStop": {
+          "lat": -22.981827608884288,
+          "lng": -43.224890909862395
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98177,-43.22509"
+        ]
+      },
+      {
+        "id": "auto-inspection-6a2f6e0a8f30e41f5efe74de3d455b6859d40b846e0a5b9d714882fa19cae1f9-stop-20",
+        "order": 20,
+        "vehicleStop": {
+          "lat": -22.985967664625292,
+          "lng": -43.2196446491647
+        },
+        "vehicleStopIsDefault": false,
+        "radiusMeters": 60,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.98594,-43.21929"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "Sequence": "-",
+      "Stop": "-",
+      "SPX TN": "BR250630326043Y",
+      "Destination Address": "Avenida Ataulfo de Paiva, 470, Apartamento 603",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983791,
+      "Longitude": -43.220416,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 1,
+      "Stop": 1,
+      "SPX TN": "BR250412793881S",
+      "Destination Address": "Rua General Urquiza, 223, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819546,
+      "Longitude": -43.2249413,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 2,
+      "Stop": 1,
+      "SPX TN": "BR2571540124081",
+      "Destination Address": "Rua General Urquiza, 223, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819546,
+      "Longitude": -43.2249413,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 3,
+      "Stop": 1,
+      "SPX TN": "BR251035313119Q",
+      "Destination Address": "Rua General Urquiza, 223, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819546,
+      "Longitude": -43.2249413,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 4,
+      "Stop": 1,
+      "SPX TN": "BR252563975067W",
+      "Destination Address": "Rua General Urquiza, 235, #602",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9817734,
+      "Longitude": -43.2250938,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 5,
+      "Stop": 2,
+      "SPX TN": "BR250423330899T",
+      "Destination Address": "Rua General Venâncio Flores, 411, 701",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9834957,
+      "Longitude": -43.2255249,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 6,
+      "Stop": 3,
+      "SPX TN": "BR256539831383H",
+      "Destination Address": "Rua General Urquiza, 114, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9835567,
+      "Longitude": -43.2244568,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 7,
+      "Stop": 4,
+      "SPX TN": "BR255380910677H",
+      "Destination Address": "Rua João de Barros, 143",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9835052,
+      "Longitude": -43.2249413,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-100",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 8,
+      "Stop": 4,
+      "SPX TN": "BR251342569399Z",
+      "Destination Address": "Rua João de Barros, 143",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9835052,
+      "Longitude": -43.2249413,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-100",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 10,
+      "Stop": 4,
+      "SPX TN": "BR257962166744G",
+      "Destination Address": "Rua João de Barros, 154, Portaria/200",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9836006,
+      "Longitude": -43.2251015,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-100",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 11,
+      "Stop": 5,
+      "SPX TN": "BR258145020599W",
+      "Destination Address": "Rua General Venâncio Flores, 371, Apartamento 801",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839325,
+      "Longitude": -43.2253532,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 12,
+      "Stop": 6,
+      "SPX TN": "BR257081549460S",
+      "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9846725,
+      "Longitude": -43.2252274,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 13,
+      "Stop": 6,
+      "SPX TN": "BR250379107300D",
+      "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9846725,
+      "Longitude": -43.2252274,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 14,
+      "Stop": 6,
+      "SPX TN": "BR251756187745U",
+      "Destination Address": "Rua General Venâncio Flores, 305, Sala 507",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9845562,
+      "Longitude": -43.2252159,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 15,
+      "Stop": 6,
+      "SPX TN": "BR2545636936196",
+      "Destination Address": "Rua General Venâncio Flores, 300",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9845619,
+      "Longitude": -43.2251434,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 16,
+      "Stop": 7,
+      "SPX TN": "BR2584479827025",
+      "Destination Address": "Avenida Ataulfo de Paiva, 765, Apto 304",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9845923,
+      "Longitude": -43.2244299,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-034",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 17,
+      "Stop": 8,
+      "SPX TN": "BR257317595675E",
+      "Destination Address": "Avenida Ataulfo de Paiva, 814",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9843597,
+      "Longitude": -43.2236557,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-035",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 18,
+      "Stop": 8,
+      "SPX TN": "BR252574991026G",
+      "Destination Address": "Avenida Ataulfo de Paiva, 814",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9843597,
+      "Longitude": -43.2236557,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-035",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 19,
+      "Stop": 9,
+      "SPX TN": "BR2567983965738",
+      "Destination Address": "Rua João Líra, 95, TOP APART LEBLON",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9844837,
+      "Longitude": -43.222332,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22430-210",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 20,
+      "Stop": 10,
+      "SPX TN": "BR256641373771J",
+      "Destination Address": "Avenida General San Martin, 646, Apto 402",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9853745,
+      "Longitude": -43.2224998,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-013",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 21,
+      "Stop": 10,
+      "SPX TN": "BR252584480533Y",
+      "Destination Address": "Avenida General San Martin, 646, 502",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9853745,
+      "Longitude": -43.2224998,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-013",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 23,
+      "Stop": 11,
+      "SPX TN": "BR256626007174I",
+      "Destination Address": "Avenida Ataulfo de Paiva, 734, Clínica Cortrel",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9842434,
+      "Longitude": -43.2228622,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 24,
+      "Stop": 11,
+      "SPX TN": "BR258917031552K",
+      "Destination Address": "Avenida Ataulfo de Paiva, 725, Loja First class",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9844379,
+      "Longitude": -43.222744,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-901",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 26,
+      "Stop": 13,
+      "SPX TN": "BR250218822381R",
+      "Destination Address": "Avenida Ataulfo de Paiva, 517, Sala 503 504",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9840031,
+      "Longitude": -43.2209282,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-032",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 28,
+      "Stop": 13,
+      "SPX TN": "BR2544577256368",
+      "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 109- My face Studio",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837906,
+      "Longitude": -43.2212661,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 29,
+      "Stop": 13,
+      "SPX TN": "BR255472320132R",
+      "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 202",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837906,
+      "Longitude": -43.2212661,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 30,
+      "Stop": 13,
+      "SPX TN": "BR2533630230363",
+      "Destination Address": "Avenida Ataulfo de Paiva, 566, Ponto & pesponto 211",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837906,
+      "Longitude": -43.2212661,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 31,
+      "Stop": 13,
+      "SPX TN": "BR258690011028X",
+      "Destination Address": "Avenida: Ataulfo de Paiva, 517, Restaurante degrau",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9840031,
+      "Longitude": -43.2209282,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 32,
+      "Stop": 13,
+      "SPX TN": "BR259366959420X",
+      "Destination Address": "Rua Cupertino Durão, 96, 701",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837284,
+      "Longitude": -43.2208023,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-030",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 33,
+      "Stop": 14,
+      "SPX TN": "BR258119146787R",
+      "Destination Address": "Rua Carlos Gois, 64, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9857006,
+      "Longitude": -43.2196503,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 34,
+      "Stop": 14,
+      "SPX TN": "BR256930650948P",
+      "Destination Address": "Rua Carlos Gois, 64, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9857006,
+      "Longitude": -43.2196503,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 35,
+      "Stop": 14,
+      "SPX TN": "BR253220545494U",
+      "Destination Address": "Avenida Delfim Moreira, 316, apartamento 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9859356,
+      "Longitude": -43.2192862,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 37,
+      "Stop": 14,
+      "SPX TN": "BR2539528203986",
+      "Destination Address": "Rua Carlos Gois, 131, Deixar  na portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9852791,
+      "Longitude": -43.2197075,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 38,
+      "Stop": 15,
+      "SPX TN": "BR257721248325D",
+      "Destination Address": "Avenida General San Martin, 398",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9850006,
+      "Longitude": -43.2200012,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-013",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 39,
+      "Stop": 16,
+      "SPX TN": "BR257865760382D",
+      "Destination Address": "Avenida Ataulfo de Paiva, 505, Loja big pólis",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9840627,
+      "Longitude": -43.2207947,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-033",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 41,
+      "Stop": 16,
+      "SPX TN": "BR2532702162667",
+      "Destination Address": "Rua Cupertino Durão, 79A, Bar do Bacana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9842739,
+      "Longitude": -43.2206917,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-030",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 42,
+      "Stop": 17,
+      "SPX TN": "BR251620323440J",
+      "Destination Address": "Rua José Linhares, 36, 101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9856052,
+      "Longitude": -43.2211761,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22430-220",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 43,
+      "Stop": 17,
+      "SPX TN": "BR253093094141A",
+      "Destination Address": "Rua José Linhares, 28, Play graund",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9859009,
+      "Longitude": -43.2210999,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22430-220",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 45,
+      "Stop": 18,
+      "SPX TN": "BR254523920515J",
+      "Destination Address": "Avenida Delfim Moreira, :662, Apartamento 901",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9867519,
+      "Longitude": -43.2222338,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 46,
+      "Stop": 19,
+      "SPX TN": "BR254638909226H",
+      "Destination Address": "Avenida Bartolomeu Mitre, 33, apartamento 1101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9862499,
+      "Longitude": -43.2227135,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-001",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 47,
+      "Stop": 19,
+      "SPX TN": "BR257651197548V",
+      "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9862499,
+      "Longitude": -43.2227135,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-001",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 48,
+      "Stop": 19,
+      "SPX TN": "BR254747896793E",
+      "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9862499,
+      "Longitude": -43.2227135,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-001",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 49,
+      "Stop": 19,
+      "SPX TN": "BR250544549167C",
+      "Destination Address": "Avenida Bartolomeu Mitre, 33, Deixar na portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9862499,
+      "Longitude": -43.2227135,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-001",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 50,
+      "Stop": 19,
+      "SPX TN": "BR2585382181876",
+      "Destination Address": "Avenida Bartolomeu Mitre, 72, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9862137,
+      "Longitude": -43.2226601,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-002",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 51,
+      "Stop": 20,
+      "SPX TN": "BR2532032950514",
+      "Destination Address": "Rua General Artigas, 14, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9868679,
+      "Longitude": -43.2250214,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-140",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 52,
+      "Stop": 21,
+      "SPX TN": "BR256588995790L",
+      "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9875946,
+      "Longitude": -43.2259369,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 53,
+      "Stop": 21,
+      "SPX TN": "BR257951425150R",
+      "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9875946,
+      "Longitude": -43.2259369,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 54,
+      "Stop": 22,
+      "SPX TN": "BR251357420337W",
+      "Destination Address": "Avenida Ataulfo de Paiva, 980, Agencia do Banco do Brasil",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9848251,
+      "Longitude": -43.2251778,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22440-035",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 55,
+      "Stop": 23,
+      "SPX TN": "BR251797458414W",
+      "Destination Address": "Rua General Venâncio Flores, 170, Apartamento 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9857178,
+      "Longitude": -43.2248001,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 56,
+      "Stop": 23,
+      "SPX TN": "BR252129352638T",
+      "Destination Address": "Rua General Venâncio Flores, 170, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9857178,
+      "Longitude": -43.2248001,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 57,
+      "Stop": 24,
+      "SPX TN": "BR253582154061F",
+      "Destination Address": "Rua general venancio flores, 76",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9865303,
+      "Longitude": -43.2245102,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 58,
+      "Stop": 24,
+      "SPX TN": "BR2577710357477",
+      "Destination Address": "Rua General Venâncio Flores, 84, Portaria ramal 3",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9864006,
+      "Longitude": -43.2243996,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-090",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 60,
+      "Stop": 25,
+      "SPX TN": "BR258507906700F",
+      "Destination Address": "Avenida Delfim Moreira, 830, Deixar na portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.987114,
+      "Longitude": -43.2240791,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 61,
+      "Stop": 26,
+      "SPX TN": "BR2564239601321",
+      "Destination Address": "Avenida Delfim Moreira, 1026, 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9875145,
+      "Longitude": -43.2257614,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-000",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 62,
+      "Stop": 27,
+      "SPX TN": "BR254676481473B",
+      "Destination Address": "Rua Rainha Guilhermina, 75, Térreo",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9860001,
+      "Longitude": -43.2262993,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-120",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 63,
+      "Stop": 28,
+      "SPX TN": "BR258531147196R",
+      "Destination Address": "Avenida General San Martin, 966, apto 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9860268,
+      "Longitude": -43.2254448,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-014",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 64,
+      "Stop": 28,
+      "SPX TN": "BR258807554145V",
+      "Destination Address": "Rua General Artigas, 174, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9857006,
+      "Longitude": -43.2252007,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-140",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 67,
+      "Stop": 31,
+      "SPX TN": "BR2542252213583",
+      "Destination Address": "Rua General Urquiza, 21, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.986578,
+      "Longitude": -43.2234344,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 68,
+      "Stop": 31,
+      "SPX TN": "BR250383025351N",
+      "Destination Address": "Rua General Urquiza, 44, 602",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9861832,
+      "Longitude": -43.2235909,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 69,
+      "Stop": 32,
+      "SPX TN": "BR258603143178U",
+      "Destination Address": "Rua General Urquiza, 67, Apt 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9851456,
+      "Longitude": -43.223999,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 70,
+      "Stop": 33,
+      "SPX TN": "BR2545673877094",
+      "Destination Address": "Rua General Urquiza, 98, 805",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9841843,
+      "Longitude": -43.2240982,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 71,
+      "Stop": 33,
+      "SPX TN": "BR251329494305Z",
+      "Destination Address": "Rua General Urquiza, 117, Loja A restaurante bella blu",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9843564,
+      "Longitude": -43.2242424,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 72,
+      "Stop": 34,
+      "SPX TN": "BR259178761707I",
+      "Destination Address": "Rua Professor Arthur Ramos, 63",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839627,
+      "Longitude": -43.2239866,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22441-110",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 73,
+      "Stop": 35,
+      "SPX TN": "BR2551769840695",
+      "Destination Address": "Rua General Urquiza, 124",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9833174,
+      "Longitude": -43.2242468,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 74,
+      "Stop": 36,
+      "SPX TN": "BR254712059752I",
+      "Destination Address": "Rua General Urquiza, 165, 402",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9828091,
+      "Longitude": -43.2246094,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-040",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 75,
+      "Stop": 37,
+      "SPX TN": "BR2504299518092",
+      "Destination Address": "Avenida Bartolomeu Mitre, 553, Loja maria açaí",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819679,
+      "Longitude": -43.2238312,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-003",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 76,
+      "Stop": 37,
+      "SPX TN": "BR256966011043O",
+      "Destination Address": "Avenida Bartolomeu Mitre, 553, Apt 403",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819679,
+      "Longitude": -43.2238312,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22431-003",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 77,
+      "Stop": 38,
+      "SPX TN": "BR250251174300U",
+      "Destination Address": "Rua Humberto de Campos, 1003, apartamento 101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9827995,
+      "Longitude": -43.2249985,
+      "Neighborhood": "leblon",
+      "Zipcode": "22430-190",
+      "Planned AT": "AT202511288VIYS"
+    },
+    {
+      "Sequence": 80,
+      "Stop": 39,
+      "SPX TN": "BR255609896829D",
+      "Destination Address": "Rua Humberto de Campos, 827, Apto 314",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9824696,
+      "Longitude": -43.2231789,
+      "Neighborhood": "Leblon",
+      "Zipcode": "22430-190",
+      "Planned AT": "AT202511288VIYS"
+    }
+  ],
+  "routes": {
+    "INSPEÇÃO RF-030 | ANCORAS DO EXPERIMENTO | case-016 | R60m P10m | NÃO OTIMIZADO": [
+      {
+        "Sequence": "-",
+        "Stop": "-",
+        "SPX TN": "BR250630326043Y",
+        "Destination Address": "Avenida Ataulfo de Paiva, 470, Apartamento 603",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983791,
+        "Longitude": -43.220416,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 1,
+        "Stop": 1,
+        "SPX TN": "BR250412793881S",
+        "Destination Address": "Rua General Urquiza, 223, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819546,
+        "Longitude": -43.2249413,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 2,
+        "Stop": 1,
+        "SPX TN": "BR2571540124081",
+        "Destination Address": "Rua General Urquiza, 223, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819546,
+        "Longitude": -43.2249413,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 3,
+        "Stop": 1,
+        "SPX TN": "BR251035313119Q",
+        "Destination Address": "Rua General Urquiza, 223, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819546,
+        "Longitude": -43.2249413,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 4,
+        "Stop": 1,
+        "SPX TN": "BR252563975067W",
+        "Destination Address": "Rua General Urquiza, 235, #602",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9817734,
+        "Longitude": -43.2250938,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 5,
+        "Stop": 2,
+        "SPX TN": "BR250423330899T",
+        "Destination Address": "Rua General Venâncio Flores, 411, 701",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9834957,
+        "Longitude": -43.2255249,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 6,
+        "Stop": 3,
+        "SPX TN": "BR256539831383H",
+        "Destination Address": "Rua General Urquiza, 114, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9835567,
+        "Longitude": -43.2244568,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 7,
+        "Stop": 4,
+        "SPX TN": "BR255380910677H",
+        "Destination Address": "Rua João de Barros, 143",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9835052,
+        "Longitude": -43.2249413,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-100",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 8,
+        "Stop": 4,
+        "SPX TN": "BR251342569399Z",
+        "Destination Address": "Rua João de Barros, 143",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9835052,
+        "Longitude": -43.2249413,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-100",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 10,
+        "Stop": 4,
+        "SPX TN": "BR257962166744G",
+        "Destination Address": "Rua João de Barros, 154, Portaria/200",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9836006,
+        "Longitude": -43.2251015,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-100",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 11,
+        "Stop": 5,
+        "SPX TN": "BR258145020599W",
+        "Destination Address": "Rua General Venâncio Flores, 371, Apartamento 801",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839325,
+        "Longitude": -43.2253532,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 12,
+        "Stop": 6,
+        "SPX TN": "BR257081549460S",
+        "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9846725,
+        "Longitude": -43.2252274,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 13,
+        "Stop": 6,
+        "SPX TN": "BR250379107300D",
+        "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9846725,
+        "Longitude": -43.2252274,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 14,
+        "Stop": 6,
+        "SPX TN": "BR251756187745U",
+        "Destination Address": "Rua General Venâncio Flores, 305, Sala 507",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9845562,
+        "Longitude": -43.2252159,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 15,
+        "Stop": 6,
+        "SPX TN": "BR2545636936196",
+        "Destination Address": "Rua General Venâncio Flores, 300",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9845619,
+        "Longitude": -43.2251434,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 16,
+        "Stop": 7,
+        "SPX TN": "BR2584479827025",
+        "Destination Address": "Avenida Ataulfo de Paiva, 765, Apto 304",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9845923,
+        "Longitude": -43.2244299,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-034",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 17,
+        "Stop": 8,
+        "SPX TN": "BR257317595675E",
+        "Destination Address": "Avenida Ataulfo de Paiva, 814",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9843597,
+        "Longitude": -43.2236557,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-035",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 18,
+        "Stop": 8,
+        "SPX TN": "BR252574991026G",
+        "Destination Address": "Avenida Ataulfo de Paiva, 814",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9843597,
+        "Longitude": -43.2236557,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-035",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 19,
+        "Stop": 9,
+        "SPX TN": "BR2567983965738",
+        "Destination Address": "Rua João Líra, 95, TOP APART LEBLON",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9844837,
+        "Longitude": -43.222332,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22430-210",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 20,
+        "Stop": 10,
+        "SPX TN": "BR256641373771J",
+        "Destination Address": "Avenida General San Martin, 646, Apto 402",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9853745,
+        "Longitude": -43.2224998,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-013",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 21,
+        "Stop": 10,
+        "SPX TN": "BR252584480533Y",
+        "Destination Address": "Avenida General San Martin, 646, 502",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9853745,
+        "Longitude": -43.2224998,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-013",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 23,
+        "Stop": 11,
+        "SPX TN": "BR256626007174I",
+        "Destination Address": "Avenida Ataulfo de Paiva, 734, Clínica Cortrel",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9842434,
+        "Longitude": -43.2228622,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 24,
+        "Stop": 11,
+        "SPX TN": "BR258917031552K",
+        "Destination Address": "Avenida Ataulfo de Paiva, 725, Loja First class",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9844379,
+        "Longitude": -43.222744,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-901",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 26,
+        "Stop": 13,
+        "SPX TN": "BR250218822381R",
+        "Destination Address": "Avenida Ataulfo de Paiva, 517, Sala 503 504",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9840031,
+        "Longitude": -43.2209282,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-032",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 28,
+        "Stop": 13,
+        "SPX TN": "BR2544577256368",
+        "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 109- My face Studio",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837906,
+        "Longitude": -43.2212661,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 29,
+        "Stop": 13,
+        "SPX TN": "BR255472320132R",
+        "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 202",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837906,
+        "Longitude": -43.2212661,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 30,
+        "Stop": 13,
+        "SPX TN": "BR2533630230363",
+        "Destination Address": "Avenida Ataulfo de Paiva, 566, Ponto & pesponto 211",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837906,
+        "Longitude": -43.2212661,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 31,
+        "Stop": 13,
+        "SPX TN": "BR258690011028X",
+        "Destination Address": "Avenida: Ataulfo de Paiva, 517, Restaurante degrau",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9840031,
+        "Longitude": -43.2209282,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 32,
+        "Stop": 13,
+        "SPX TN": "BR259366959420X",
+        "Destination Address": "Rua Cupertino Durão, 96, 701",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837284,
+        "Longitude": -43.2208023,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-030",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 33,
+        "Stop": 14,
+        "SPX TN": "BR258119146787R",
+        "Destination Address": "Rua Carlos Gois, 64, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9857006,
+        "Longitude": -43.2196503,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 34,
+        "Stop": 14,
+        "SPX TN": "BR256930650948P",
+        "Destination Address": "Rua Carlos Gois, 64, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9857006,
+        "Longitude": -43.2196503,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 35,
+        "Stop": 14,
+        "SPX TN": "BR253220545494U",
+        "Destination Address": "Avenida Delfim Moreira, 316, apartamento 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9859356,
+        "Longitude": -43.2192862,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 37,
+        "Stop": 14,
+        "SPX TN": "BR2539528203986",
+        "Destination Address": "Rua Carlos Gois, 131, Deixar  na portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9852791,
+        "Longitude": -43.2197075,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 38,
+        "Stop": 15,
+        "SPX TN": "BR257721248325D",
+        "Destination Address": "Avenida General San Martin, 398",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9850006,
+        "Longitude": -43.2200012,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-013",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 39,
+        "Stop": 16,
+        "SPX TN": "BR257865760382D",
+        "Destination Address": "Avenida Ataulfo de Paiva, 505, Loja big pólis",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9840627,
+        "Longitude": -43.2207947,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-033",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 41,
+        "Stop": 16,
+        "SPX TN": "BR2532702162667",
+        "Destination Address": "Rua Cupertino Durão, 79A, Bar do Bacana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9842739,
+        "Longitude": -43.2206917,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-030",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 42,
+        "Stop": 17,
+        "SPX TN": "BR251620323440J",
+        "Destination Address": "Rua José Linhares, 36, 101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9856052,
+        "Longitude": -43.2211761,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22430-220",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 43,
+        "Stop": 17,
+        "SPX TN": "BR253093094141A",
+        "Destination Address": "Rua José Linhares, 28, Play graund",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9859009,
+        "Longitude": -43.2210999,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22430-220",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 45,
+        "Stop": 18,
+        "SPX TN": "BR254523920515J",
+        "Destination Address": "Avenida Delfim Moreira, :662, Apartamento 901",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9867519,
+        "Longitude": -43.2222338,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 46,
+        "Stop": 19,
+        "SPX TN": "BR254638909226H",
+        "Destination Address": "Avenida Bartolomeu Mitre, 33, apartamento 1101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9862499,
+        "Longitude": -43.2227135,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-001",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 47,
+        "Stop": 19,
+        "SPX TN": "BR257651197548V",
+        "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9862499,
+        "Longitude": -43.2227135,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-001",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 48,
+        "Stop": 19,
+        "SPX TN": "BR254747896793E",
+        "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9862499,
+        "Longitude": -43.2227135,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-001",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 49,
+        "Stop": 19,
+        "SPX TN": "BR250544549167C",
+        "Destination Address": "Avenida Bartolomeu Mitre, 33, Deixar na portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9862499,
+        "Longitude": -43.2227135,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-001",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 50,
+        "Stop": 19,
+        "SPX TN": "BR2585382181876",
+        "Destination Address": "Avenida Bartolomeu Mitre, 72, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9862137,
+        "Longitude": -43.2226601,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-002",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 51,
+        "Stop": 20,
+        "SPX TN": "BR2532032950514",
+        "Destination Address": "Rua General Artigas, 14, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9868679,
+        "Longitude": -43.2250214,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-140",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 52,
+        "Stop": 21,
+        "SPX TN": "BR256588995790L",
+        "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9875946,
+        "Longitude": -43.2259369,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 53,
+        "Stop": 21,
+        "SPX TN": "BR257951425150R",
+        "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9875946,
+        "Longitude": -43.2259369,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 54,
+        "Stop": 22,
+        "SPX TN": "BR251357420337W",
+        "Destination Address": "Avenida Ataulfo de Paiva, 980, Agencia do Banco do Brasil",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9848251,
+        "Longitude": -43.2251778,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22440-035",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 55,
+        "Stop": 23,
+        "SPX TN": "BR251797458414W",
+        "Destination Address": "Rua General Venâncio Flores, 170, Apartamento 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9857178,
+        "Longitude": -43.2248001,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 56,
+        "Stop": 23,
+        "SPX TN": "BR252129352638T",
+        "Destination Address": "Rua General Venâncio Flores, 170, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9857178,
+        "Longitude": -43.2248001,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 57,
+        "Stop": 24,
+        "SPX TN": "BR253582154061F",
+        "Destination Address": "Rua general venancio flores, 76",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9865303,
+        "Longitude": -43.2245102,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 58,
+        "Stop": 24,
+        "SPX TN": "BR2577710357477",
+        "Destination Address": "Rua General Venâncio Flores, 84, Portaria ramal 3",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9864006,
+        "Longitude": -43.2243996,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-090",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 60,
+        "Stop": 25,
+        "SPX TN": "BR258507906700F",
+        "Destination Address": "Avenida Delfim Moreira, 830, Deixar na portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.987114,
+        "Longitude": -43.2240791,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 61,
+        "Stop": 26,
+        "SPX TN": "BR2564239601321",
+        "Destination Address": "Avenida Delfim Moreira, 1026, 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9875145,
+        "Longitude": -43.2257614,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-000",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 62,
+        "Stop": 27,
+        "SPX TN": "BR254676481473B",
+        "Destination Address": "Rua Rainha Guilhermina, 75, Térreo",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9860001,
+        "Longitude": -43.2262993,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-120",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 63,
+        "Stop": 28,
+        "SPX TN": "BR258531147196R",
+        "Destination Address": "Avenida General San Martin, 966, apto 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9860268,
+        "Longitude": -43.2254448,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-014",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 64,
+        "Stop": 28,
+        "SPX TN": "BR258807554145V",
+        "Destination Address": "Rua General Artigas, 174, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9857006,
+        "Longitude": -43.2252007,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-140",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 67,
+        "Stop": 31,
+        "SPX TN": "BR2542252213583",
+        "Destination Address": "Rua General Urquiza, 21, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.986578,
+        "Longitude": -43.2234344,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 68,
+        "Stop": 31,
+        "SPX TN": "BR250383025351N",
+        "Destination Address": "Rua General Urquiza, 44, 602",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9861832,
+        "Longitude": -43.2235909,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 69,
+        "Stop": 32,
+        "SPX TN": "BR258603143178U",
+        "Destination Address": "Rua General Urquiza, 67, Apt 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9851456,
+        "Longitude": -43.223999,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 70,
+        "Stop": 33,
+        "SPX TN": "BR2545673877094",
+        "Destination Address": "Rua General Urquiza, 98, 805",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9841843,
+        "Longitude": -43.2240982,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 71,
+        "Stop": 33,
+        "SPX TN": "BR251329494305Z",
+        "Destination Address": "Rua General Urquiza, 117, Loja A restaurante bella blu",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9843564,
+        "Longitude": -43.2242424,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 72,
+        "Stop": 34,
+        "SPX TN": "BR259178761707I",
+        "Destination Address": "Rua Professor Arthur Ramos, 63",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839627,
+        "Longitude": -43.2239866,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22441-110",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 73,
+        "Stop": 35,
+        "SPX TN": "BR2551769840695",
+        "Destination Address": "Rua General Urquiza, 124",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9833174,
+        "Longitude": -43.2242468,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 74,
+        "Stop": 36,
+        "SPX TN": "BR254712059752I",
+        "Destination Address": "Rua General Urquiza, 165, 402",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9828091,
+        "Longitude": -43.2246094,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-040",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 75,
+        "Stop": 37,
+        "SPX TN": "BR2504299518092",
+        "Destination Address": "Avenida Bartolomeu Mitre, 553, Loja maria açaí",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819679,
+        "Longitude": -43.2238312,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-003",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 76,
+        "Stop": 37,
+        "SPX TN": "BR256966011043O",
+        "Destination Address": "Avenida Bartolomeu Mitre, 553, Apt 403",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819679,
+        "Longitude": -43.2238312,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22431-003",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 77,
+        "Stop": 38,
+        "SPX TN": "BR250251174300U",
+        "Destination Address": "Rua Humberto de Campos, 1003, apartamento 101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9827995,
+        "Longitude": -43.2249985,
+        "Neighborhood": "leblon",
+        "Zipcode": "22430-190",
+        "Planned AT": "AT202511288VIYS"
+      },
+      {
+        "Sequence": 80,
+        "Stop": 39,
+        "SPX TN": "BR255609896829D",
+        "Destination Address": "Rua Humberto de Campos, 827, Apto 314",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9824696,
+        "Longitude": -43.2231789,
+        "Neighborhood": "Leblon",
+        "Zipcode": "22430-190",
+        "Planned AT": "AT202511288VIYS"
+      }
+    ]
+  },
+  "availableCols": [
+    "Sequence",
+    "Stop",
+    "SPX TN",
+    "Destination Address",
+    "City",
+    "Latitude",
+    "Longitude",
+    "Neighborhood",
+    "Zipcode",
+    "Planned AT"
+  ],
+  "missingCols": [],
+  "isSingleRoute": true,
+  "points": [
+    {
+      "id": "pt_-22.98379,-43.22042",
+      "lat": -22.983791,
+      "lng": -43.220416,
+      "address": "Avenida Ataulfo de Paiva, 470, Apartamento 603",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR250630326043Y",
+          "rawData": {
+            "Sequence": "-",
+            "Stop": "-",
+            "SPX TN": "BR250630326043Y",
+            "Destination Address": "Avenida Ataulfo de Paiva, 470, Apartamento 603",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983791,
+            "Longitude": -43.220416,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250630326043Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98195,-43.22494",
+      "lat": -22.9819546,
+      "lng": -43.2249413,
+      "address": "Rua General Urquiza, 223, Portaria",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR250412793881S",
+          "rawData": {
+            "Sequence": 1,
+            "Stop": 1,
+            "SPX TN": "BR250412793881S",
+            "Destination Address": "Rua General Urquiza, 223, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819546,
+            "Longitude": -43.2249413,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250412793881S"
+        },
+        {
+          "id": "BR2571540124081",
+          "rawData": {
+            "Sequence": 2,
+            "Stop": 1,
+            "SPX TN": "BR2571540124081",
+            "Destination Address": "Rua General Urquiza, 223, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819546,
+            "Longitude": -43.2249413,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2571540124081"
+        },
+        {
+          "id": "BR251035313119Q",
+          "rawData": {
+            "Sequence": 3,
+            "Stop": 1,
+            "SPX TN": "BR251035313119Q",
+            "Destination Address": "Rua General Urquiza, 223, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819546,
+            "Longitude": -43.2249413,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251035313119Q"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98177,-43.22509",
+      "lat": -22.9817734,
+      "lng": -43.2250938,
+      "address": "Rua General Urquiza, 235, #602",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR252563975067W",
+          "rawData": {
+            "Sequence": 4,
+            "Stop": 1,
+            "SPX TN": "BR252563975067W",
+            "Destination Address": "Rua General Urquiza, 235, #602",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9817734,
+            "Longitude": -43.2250938,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR252563975067W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98350,-43.22552",
+      "lat": -22.9834957,
+      "lng": -43.2255249,
+      "address": "Rua General Venâncio Flores, 411, 701",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR250423330899T",
+          "rawData": {
+            "Sequence": 5,
+            "Stop": 2,
+            "SPX TN": "BR250423330899T",
+            "Destination Address": "Rua General Venâncio Flores, 411, 701",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9834957,
+            "Longitude": -43.2255249,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250423330899T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98356,-43.22446",
+      "lat": -22.9835567,
+      "lng": -43.2244568,
+      "address": "Rua General Urquiza, 114, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR256539831383H",
+          "rawData": {
+            "Sequence": 6,
+            "Stop": 3,
+            "SPX TN": "BR256539831383H",
+            "Destination Address": "Rua General Urquiza, 114, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9835567,
+            "Longitude": -43.2244568,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256539831383H"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98351,-43.22494",
+      "lat": -22.9835052,
+      "lng": -43.2249413,
+      "address": "Rua João de Barros, 143",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR255380910677H",
+          "rawData": {
+            "Sequence": 7,
+            "Stop": 4,
+            "SPX TN": "BR255380910677H",
+            "Destination Address": "Rua João de Barros, 143",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9835052,
+            "Longitude": -43.2249413,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-100",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR255380910677H"
+        },
+        {
+          "id": "BR251342569399Z",
+          "rawData": {
+            "Sequence": 8,
+            "Stop": 4,
+            "SPX TN": "BR251342569399Z",
+            "Destination Address": "Rua João de Barros, 143",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9835052,
+            "Longitude": -43.2249413,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-100",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251342569399Z"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98360,-43.22510",
+      "lat": -22.9836006,
+      "lng": -43.2251015,
+      "address": "Rua João de Barros, 154, Portaria/200",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR257962166744G",
+          "rawData": {
+            "Sequence": 10,
+            "Stop": 4,
+            "SPX TN": "BR257962166744G",
+            "Destination Address": "Rua João de Barros, 154, Portaria/200",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9836006,
+            "Longitude": -43.2251015,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-100",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257962166744G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98393,-43.22535",
+      "lat": -22.9839325,
+      "lng": -43.2253532,
+      "address": "Rua General Venâncio Flores, 371, Apartamento 801",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258145020599W",
+          "rawData": {
+            "Sequence": 11,
+            "Stop": 5,
+            "SPX TN": "BR258145020599W",
+            "Destination Address": "Rua General Venâncio Flores, 371, Apartamento 801",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839325,
+            "Longitude": -43.2253532,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258145020599W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98467,-43.22523",
+      "lat": -22.9846725,
+      "lng": -43.2252274,
+      "address": "Rua R GenVenâncio Flores, 305, Portaria",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR257081549460S",
+          "rawData": {
+            "Sequence": 12,
+            "Stop": 6,
+            "SPX TN": "BR257081549460S",
+            "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9846725,
+            "Longitude": -43.2252274,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257081549460S"
+        },
+        {
+          "id": "BR250379107300D",
+          "rawData": {
+            "Sequence": 13,
+            "Stop": 6,
+            "SPX TN": "BR250379107300D",
+            "Destination Address": "Rua R GenVenâncio Flores, 305, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9846725,
+            "Longitude": -43.2252274,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250379107300D"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98456,-43.22522",
+      "lat": -22.9845562,
+      "lng": -43.2252159,
+      "address": "Rua General Venâncio Flores, 305, Sala 507",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR251756187745U",
+          "rawData": {
+            "Sequence": 14,
+            "Stop": 6,
+            "SPX TN": "BR251756187745U",
+            "Destination Address": "Rua General Venâncio Flores, 305, Sala 507",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9845562,
+            "Longitude": -43.2252159,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251756187745U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98456,-43.22514",
+      "lat": -22.9845619,
+      "lng": -43.2251434,
+      "address": "Rua General Venâncio Flores, 300",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2545636936196",
+          "rawData": {
+            "Sequence": 15,
+            "Stop": 6,
+            "SPX TN": "BR2545636936196",
+            "Destination Address": "Rua General Venâncio Flores, 300",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9845619,
+            "Longitude": -43.2251434,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2545636936196"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98459,-43.22443",
+      "lat": -22.9845923,
+      "lng": -43.2244299,
+      "address": "Avenida Ataulfo de Paiva, 765, Apto 304",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2584479827025",
+          "rawData": {
+            "Sequence": 16,
+            "Stop": 7,
+            "SPX TN": "BR2584479827025",
+            "Destination Address": "Avenida Ataulfo de Paiva, 765, Apto 304",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9845923,
+            "Longitude": -43.2244299,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-034",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2584479827025"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98436,-43.22366",
+      "lat": -22.9843597,
+      "lng": -43.2236557,
+      "address": "Avenida Ataulfo de Paiva, 814",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR257317595675E",
+          "rawData": {
+            "Sequence": 17,
+            "Stop": 8,
+            "SPX TN": "BR257317595675E",
+            "Destination Address": "Avenida Ataulfo de Paiva, 814",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9843597,
+            "Longitude": -43.2236557,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-035",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257317595675E"
+        },
+        {
+          "id": "BR252574991026G",
+          "rawData": {
+            "Sequence": 18,
+            "Stop": 8,
+            "SPX TN": "BR252574991026G",
+            "Destination Address": "Avenida Ataulfo de Paiva, 814",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9843597,
+            "Longitude": -43.2236557,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-035",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR252574991026G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98448,-43.22233",
+      "lat": -22.9844837,
+      "lng": -43.222332,
+      "address": "Rua João Líra, 95, TOP APART LEBLON",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2567983965738",
+          "rawData": {
+            "Sequence": 19,
+            "Stop": 9,
+            "SPX TN": "BR2567983965738",
+            "Destination Address": "Rua João Líra, 95, TOP APART LEBLON",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9844837,
+            "Longitude": -43.222332,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22430-210",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2567983965738"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98537,-43.22250",
+      "lat": -22.9853745,
+      "lng": -43.2224998,
+      "address": "Avenida General San Martin, 646, Apto 402",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR256641373771J",
+          "rawData": {
+            "Sequence": 20,
+            "Stop": 10,
+            "SPX TN": "BR256641373771J",
+            "Destination Address": "Avenida General San Martin, 646, Apto 402",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9853745,
+            "Longitude": -43.2224998,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-013",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256641373771J"
+        },
+        {
+          "id": "BR252584480533Y",
+          "rawData": {
+            "Sequence": 21,
+            "Stop": 10,
+            "SPX TN": "BR252584480533Y",
+            "Destination Address": "Avenida General San Martin, 646, 502",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9853745,
+            "Longitude": -43.2224998,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-013",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR252584480533Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98424,-43.22286",
+      "lat": -22.9842434,
+      "lng": -43.2228622,
+      "address": "Avenida Ataulfo de Paiva, 734, Clínica Cortrel",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR256626007174I",
+          "rawData": {
+            "Sequence": 23,
+            "Stop": 11,
+            "SPX TN": "BR256626007174I",
+            "Destination Address": "Avenida Ataulfo de Paiva, 734, Clínica Cortrel",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9842434,
+            "Longitude": -43.2228622,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256626007174I"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98444,-43.22274",
+      "lat": -22.9844379,
+      "lng": -43.222744,
+      "address": "Avenida Ataulfo de Paiva, 725, Loja First class",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258917031552K",
+          "rawData": {
+            "Sequence": 24,
+            "Stop": 11,
+            "SPX TN": "BR258917031552K",
+            "Destination Address": "Avenida Ataulfo de Paiva, 725, Loja First class",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9844379,
+            "Longitude": -43.222744,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-901",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258917031552K"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98400,-43.22093",
+      "lat": -22.9840031,
+      "lng": -43.2209282,
+      "address": "Avenida Ataulfo de Paiva, 517, Sala 503 504",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR250218822381R",
+          "rawData": {
+            "Sequence": 26,
+            "Stop": 13,
+            "SPX TN": "BR250218822381R",
+            "Destination Address": "Avenida Ataulfo de Paiva, 517, Sala 503 504",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9840031,
+            "Longitude": -43.2209282,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-032",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250218822381R"
+        },
+        {
+          "id": "BR258690011028X",
+          "rawData": {
+            "Sequence": 31,
+            "Stop": 13,
+            "SPX TN": "BR258690011028X",
+            "Destination Address": "Avenida: Ataulfo de Paiva, 517, Restaurante degrau",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9840031,
+            "Longitude": -43.2209282,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258690011028X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98379,-43.22127",
+      "lat": -22.9837906,
+      "lng": -43.2212661,
+      "address": "Avenida Ataulfo de Paiva, 566, Loja 109- My face Studio",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR2544577256368",
+          "rawData": {
+            "Sequence": 28,
+            "Stop": 13,
+            "SPX TN": "BR2544577256368",
+            "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 109- My face Studio",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837906,
+            "Longitude": -43.2212661,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2544577256368"
+        },
+        {
+          "id": "BR255472320132R",
+          "rawData": {
+            "Sequence": 29,
+            "Stop": 13,
+            "SPX TN": "BR255472320132R",
+            "Destination Address": "Avenida Ataulfo de Paiva, 566, Loja 202",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837906,
+            "Longitude": -43.2212661,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR255472320132R"
+        },
+        {
+          "id": "BR2533630230363",
+          "rawData": {
+            "Sequence": 30,
+            "Stop": 13,
+            "SPX TN": "BR2533630230363",
+            "Destination Address": "Avenida Ataulfo de Paiva, 566, Ponto & pesponto 211",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837906,
+            "Longitude": -43.2212661,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2533630230363"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98373,-43.22080",
+      "lat": -22.9837284,
+      "lng": -43.2208023,
+      "address": "Rua Cupertino Durão, 96, 701",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR259366959420X",
+          "rawData": {
+            "Sequence": 32,
+            "Stop": 13,
+            "SPX TN": "BR259366959420X",
+            "Destination Address": "Rua Cupertino Durão, 96, 701",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837284,
+            "Longitude": -43.2208023,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-030",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR259366959420X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98570,-43.21965",
+      "lat": -22.9857006,
+      "lng": -43.2196503,
+      "address": "Rua Carlos Gois, 64, Portaria",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR258119146787R",
+          "rawData": {
+            "Sequence": 33,
+            "Stop": 14,
+            "SPX TN": "BR258119146787R",
+            "Destination Address": "Rua Carlos Gois, 64, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9857006,
+            "Longitude": -43.2196503,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258119146787R"
+        },
+        {
+          "id": "BR256930650948P",
+          "rawData": {
+            "Sequence": 34,
+            "Stop": 14,
+            "SPX TN": "BR256930650948P",
+            "Destination Address": "Rua Carlos Gois, 64, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9857006,
+            "Longitude": -43.2196503,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256930650948P"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98594,-43.21929",
+      "lat": -22.9859356,
+      "lng": -43.2192862,
+      "address": "Avenida Delfim Moreira, 316, apartamento 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR253220545494U",
+          "rawData": {
+            "Sequence": 35,
+            "Stop": 14,
+            "SPX TN": "BR253220545494U",
+            "Destination Address": "Avenida Delfim Moreira, 316, apartamento 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9859356,
+            "Longitude": -43.2192862,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR253220545494U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98528,-43.21971",
+      "lat": -22.9852791,
+      "lng": -43.2197075,
+      "address": "Rua Carlos Gois, 131, Deixar  na portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2539528203986",
+          "rawData": {
+            "Sequence": 37,
+            "Stop": 14,
+            "SPX TN": "BR2539528203986",
+            "Destination Address": "Rua Carlos Gois, 131, Deixar  na portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9852791,
+            "Longitude": -43.2197075,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2539528203986"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98500,-43.22000",
+      "lat": -22.9850006,
+      "lng": -43.2200012,
+      "address": "Avenida General San Martin, 398",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR257721248325D",
+          "rawData": {
+            "Sequence": 38,
+            "Stop": 15,
+            "SPX TN": "BR257721248325D",
+            "Destination Address": "Avenida General San Martin, 398",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9850006,
+            "Longitude": -43.2200012,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-013",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257721248325D"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98406,-43.22079",
+      "lat": -22.9840627,
+      "lng": -43.2207947,
+      "address": "Avenida Ataulfo de Paiva, 505, Loja big pólis",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR257865760382D",
+          "rawData": {
+            "Sequence": 39,
+            "Stop": 16,
+            "SPX TN": "BR257865760382D",
+            "Destination Address": "Avenida Ataulfo de Paiva, 505, Loja big pólis",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9840627,
+            "Longitude": -43.2207947,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-033",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257865760382D"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98427,-43.22069",
+      "lat": -22.9842739,
+      "lng": -43.2206917,
+      "address": "Rua Cupertino Durão, 79A, Bar do Bacana",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2532702162667",
+          "rawData": {
+            "Sequence": 41,
+            "Stop": 16,
+            "SPX TN": "BR2532702162667",
+            "Destination Address": "Rua Cupertino Durão, 79A, Bar do Bacana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9842739,
+            "Longitude": -43.2206917,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-030",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2532702162667"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98561,-43.22118",
+      "lat": -22.9856052,
+      "lng": -43.2211761,
+      "address": "Rua José Linhares, 36, 101",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR251620323440J",
+          "rawData": {
+            "Sequence": 42,
+            "Stop": 17,
+            "SPX TN": "BR251620323440J",
+            "Destination Address": "Rua José Linhares, 36, 101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9856052,
+            "Longitude": -43.2211761,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22430-220",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251620323440J"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98590,-43.22110",
+      "lat": -22.9859009,
+      "lng": -43.2210999,
+      "address": "Rua José Linhares, 28, Play graund",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR253093094141A",
+          "rawData": {
+            "Sequence": 43,
+            "Stop": 17,
+            "SPX TN": "BR253093094141A",
+            "Destination Address": "Rua José Linhares, 28, Play graund",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9859009,
+            "Longitude": -43.2210999,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22430-220",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR253093094141A"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98675,-43.22223",
+      "lat": -22.9867519,
+      "lng": -43.2222338,
+      "address": "Avenida Delfim Moreira, :662, Apartamento 901",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR254523920515J",
+          "rawData": {
+            "Sequence": 45,
+            "Stop": 18,
+            "SPX TN": "BR254523920515J",
+            "Destination Address": "Avenida Delfim Moreira, :662, Apartamento 901",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9867519,
+            "Longitude": -43.2222338,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR254523920515J"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98625,-43.22271",
+      "lat": -22.9862499,
+      "lng": -43.2227135,
+      "address": "Avenida Bartolomeu Mitre, 33, apartamento 1101",
+      "packageCount": 4,
+      "packages": [
+        {
+          "id": "BR254638909226H",
+          "rawData": {
+            "Sequence": 46,
+            "Stop": 19,
+            "SPX TN": "BR254638909226H",
+            "Destination Address": "Avenida Bartolomeu Mitre, 33, apartamento 1101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9862499,
+            "Longitude": -43.2227135,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-001",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR254638909226H"
+        },
+        {
+          "id": "BR257651197548V",
+          "rawData": {
+            "Sequence": 47,
+            "Stop": 19,
+            "SPX TN": "BR257651197548V",
+            "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9862499,
+            "Longitude": -43.2227135,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-001",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257651197548V"
+        },
+        {
+          "id": "BR254747896793E",
+          "rawData": {
+            "Sequence": 48,
+            "Stop": 19,
+            "SPX TN": "BR254747896793E",
+            "Destination Address": "Avenida Bartolomeu Mitre, 33, 1001",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9862499,
+            "Longitude": -43.2227135,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-001",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR254747896793E"
+        },
+        {
+          "id": "BR250544549167C",
+          "rawData": {
+            "Sequence": 49,
+            "Stop": 19,
+            "SPX TN": "BR250544549167C",
+            "Destination Address": "Avenida Bartolomeu Mitre, 33, Deixar na portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9862499,
+            "Longitude": -43.2227135,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-001",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250544549167C"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98621,-43.22266",
+      "lat": -22.9862137,
+      "lng": -43.2226601,
+      "address": "Avenida Bartolomeu Mitre, 72, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2585382181876",
+          "rawData": {
+            "Sequence": 50,
+            "Stop": 19,
+            "SPX TN": "BR2585382181876",
+            "Destination Address": "Avenida Bartolomeu Mitre, 72, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9862137,
+            "Longitude": -43.2226601,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-002",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2585382181876"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98687,-43.22502",
+      "lat": -22.9868679,
+      "lng": -43.2250214,
+      "address": "Rua General Artigas, 14, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2532032950514",
+          "rawData": {
+            "Sequence": 51,
+            "Stop": 20,
+            "SPX TN": "BR2532032950514",
+            "Destination Address": "Rua General Artigas, 14, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9868679,
+            "Longitude": -43.2250214,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-140",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2532032950514"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98759,-43.22594",
+      "lat": -22.9875946,
+      "lng": -43.2259369,
+      "address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR256588995790L",
+          "rawData": {
+            "Sequence": 52,
+            "Stop": 21,
+            "SPX TN": "BR256588995790L",
+            "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9875946,
+            "Longitude": -43.2259369,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256588995790L"
+        },
+        {
+          "id": "BR257951425150R",
+          "rawData": {
+            "Sequence": 53,
+            "Stop": 21,
+            "SPX TN": "BR257951425150R",
+            "Destination Address": "Avenida Delfim Moreira, 1044, Posto 12 da praia",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9875946,
+            "Longitude": -43.2259369,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR257951425150R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98483,-43.22518",
+      "lat": -22.9848251,
+      "lng": -43.2251778,
+      "address": "Avenida Ataulfo de Paiva, 980, Agencia do Banco do Brasil",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR251357420337W",
+          "rawData": {
+            "Sequence": 54,
+            "Stop": 22,
+            "SPX TN": "BR251357420337W",
+            "Destination Address": "Avenida Ataulfo de Paiva, 980, Agencia do Banco do Brasil",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9848251,
+            "Longitude": -43.2251778,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22440-035",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251357420337W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98572,-43.22480",
+      "lat": -22.9857178,
+      "lng": -43.2248001,
+      "address": "Rua General Venâncio Flores, 170, Apartamento 301",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR251797458414W",
+          "rawData": {
+            "Sequence": 55,
+            "Stop": 23,
+            "SPX TN": "BR251797458414W",
+            "Destination Address": "Rua General Venâncio Flores, 170, Apartamento 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9857178,
+            "Longitude": -43.2248001,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251797458414W"
+        },
+        {
+          "id": "BR252129352638T",
+          "rawData": {
+            "Sequence": 56,
+            "Stop": 23,
+            "SPX TN": "BR252129352638T",
+            "Destination Address": "Rua General Venâncio Flores, 170, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9857178,
+            "Longitude": -43.2248001,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR252129352638T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98653,-43.22451",
+      "lat": -22.9865303,
+      "lng": -43.2245102,
+      "address": "Rua general venancio flores, 76",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR253582154061F",
+          "rawData": {
+            "Sequence": 57,
+            "Stop": 24,
+            "SPX TN": "BR253582154061F",
+            "Destination Address": "Rua general venancio flores, 76",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9865303,
+            "Longitude": -43.2245102,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR253582154061F"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98640,-43.22440",
+      "lat": -22.9864006,
+      "lng": -43.2243996,
+      "address": "Rua General Venâncio Flores, 84, Portaria ramal 3",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2577710357477",
+          "rawData": {
+            "Sequence": 58,
+            "Stop": 24,
+            "SPX TN": "BR2577710357477",
+            "Destination Address": "Rua General Venâncio Flores, 84, Portaria ramal 3",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9864006,
+            "Longitude": -43.2243996,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-090",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2577710357477"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98711,-43.22408",
+      "lat": -22.987114,
+      "lng": -43.2240791,
+      "address": "Avenida Delfim Moreira, 830, Deixar na portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258507906700F",
+          "rawData": {
+            "Sequence": 60,
+            "Stop": 25,
+            "SPX TN": "BR258507906700F",
+            "Destination Address": "Avenida Delfim Moreira, 830, Deixar na portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.987114,
+            "Longitude": -43.2240791,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258507906700F"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98751,-43.22576",
+      "lat": -22.9875145,
+      "lng": -43.2257614,
+      "address": "Avenida Delfim Moreira, 1026, 201",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2564239601321",
+          "rawData": {
+            "Sequence": 61,
+            "Stop": 26,
+            "SPX TN": "BR2564239601321",
+            "Destination Address": "Avenida Delfim Moreira, 1026, 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9875145,
+            "Longitude": -43.2257614,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-000",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2564239601321"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98600,-43.22630",
+      "lat": -22.9860001,
+      "lng": -43.2262993,
+      "address": "Rua Rainha Guilhermina, 75, Térreo",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR254676481473B",
+          "rawData": {
+            "Sequence": 62,
+            "Stop": 27,
+            "SPX TN": "BR254676481473B",
+            "Destination Address": "Rua Rainha Guilhermina, 75, Térreo",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9860001,
+            "Longitude": -43.2262993,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-120",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR254676481473B"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98603,-43.22544",
+      "lat": -22.9860268,
+      "lng": -43.2254448,
+      "address": "Avenida General San Martin, 966, apto 201",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258531147196R",
+          "rawData": {
+            "Sequence": 63,
+            "Stop": 28,
+            "SPX TN": "BR258531147196R",
+            "Destination Address": "Avenida General San Martin, 966, apto 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9860268,
+            "Longitude": -43.2254448,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-014",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258531147196R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98570,-43.22520",
+      "lat": -22.9857006,
+      "lng": -43.2252007,
+      "address": "Rua General Artigas, 174, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258807554145V",
+          "rawData": {
+            "Sequence": 64,
+            "Stop": 28,
+            "SPX TN": "BR258807554145V",
+            "Destination Address": "Rua General Artigas, 174, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9857006,
+            "Longitude": -43.2252007,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-140",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258807554145V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98658,-43.22343",
+      "lat": -22.986578,
+      "lng": -43.2234344,
+      "address": "Rua General Urquiza, 21, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2542252213583",
+          "rawData": {
+            "Sequence": 67,
+            "Stop": 31,
+            "SPX TN": "BR2542252213583",
+            "Destination Address": "Rua General Urquiza, 21, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.986578,
+            "Longitude": -43.2234344,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2542252213583"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98618,-43.22359",
+      "lat": -22.9861832,
+      "lng": -43.2235909,
+      "address": "Rua General Urquiza, 44, 602",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR250383025351N",
+          "rawData": {
+            "Sequence": 68,
+            "Stop": 31,
+            "SPX TN": "BR250383025351N",
+            "Destination Address": "Rua General Urquiza, 44, 602",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9861832,
+            "Longitude": -43.2235909,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250383025351N"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98515,-43.22400",
+      "lat": -22.9851456,
+      "lng": -43.223999,
+      "address": "Rua General Urquiza, 67, Apt 204",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR258603143178U",
+          "rawData": {
+            "Sequence": 69,
+            "Stop": 32,
+            "SPX TN": "BR258603143178U",
+            "Destination Address": "Rua General Urquiza, 67, Apt 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9851456,
+            "Longitude": -43.223999,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR258603143178U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98418,-43.22410",
+      "lat": -22.9841843,
+      "lng": -43.2240982,
+      "address": "Rua General Urquiza, 98, 805",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2545673877094",
+          "rawData": {
+            "Sequence": 70,
+            "Stop": 33,
+            "SPX TN": "BR2545673877094",
+            "Destination Address": "Rua General Urquiza, 98, 805",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9841843,
+            "Longitude": -43.2240982,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2545673877094"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98436,-43.22424",
+      "lat": -22.9843564,
+      "lng": -43.2242424,
+      "address": "Rua General Urquiza, 117, Loja A restaurante bella blu",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR251329494305Z",
+          "rawData": {
+            "Sequence": 71,
+            "Stop": 33,
+            "SPX TN": "BR251329494305Z",
+            "Destination Address": "Rua General Urquiza, 117, Loja A restaurante bella blu",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9843564,
+            "Longitude": -43.2242424,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR251329494305Z"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98396,-43.22399",
+      "lat": -22.9839627,
+      "lng": -43.2239866,
+      "address": "Rua Professor Arthur Ramos, 63",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR259178761707I",
+          "rawData": {
+            "Sequence": 72,
+            "Stop": 34,
+            "SPX TN": "BR259178761707I",
+            "Destination Address": "Rua Professor Arthur Ramos, 63",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839627,
+            "Longitude": -43.2239866,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22441-110",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR259178761707I"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98332,-43.22425",
+      "lat": -22.9833174,
+      "lng": -43.2242468,
+      "address": "Rua General Urquiza, 124",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2551769840695",
+          "rawData": {
+            "Sequence": 73,
+            "Stop": 35,
+            "SPX TN": "BR2551769840695",
+            "Destination Address": "Rua General Urquiza, 124",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9833174,
+            "Longitude": -43.2242468,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2551769840695"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98281,-43.22461",
+      "lat": -22.9828091,
+      "lng": -43.2246094,
+      "address": "Rua General Urquiza, 165, 402",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR254712059752I",
+          "rawData": {
+            "Sequence": 74,
+            "Stop": 36,
+            "SPX TN": "BR254712059752I",
+            "Destination Address": "Rua General Urquiza, 165, 402",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9828091,
+            "Longitude": -43.2246094,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-040",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR254712059752I"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98197,-43.22383",
+      "lat": -22.9819679,
+      "lng": -43.2238312,
+      "address": "Avenida Bartolomeu Mitre, 553, Loja maria açaí",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2504299518092",
+          "rawData": {
+            "Sequence": 75,
+            "Stop": 37,
+            "SPX TN": "BR2504299518092",
+            "Destination Address": "Avenida Bartolomeu Mitre, 553, Loja maria açaí",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819679,
+            "Longitude": -43.2238312,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-003",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR2504299518092"
+        },
+        {
+          "id": "BR256966011043O",
+          "rawData": {
+            "Sequence": 76,
+            "Stop": 37,
+            "SPX TN": "BR256966011043O",
+            "Destination Address": "Avenida Bartolomeu Mitre, 553, Apt 403",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819679,
+            "Longitude": -43.2238312,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22431-003",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR256966011043O"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98280,-43.22500",
+      "lat": -22.9827995,
+      "lng": -43.2249985,
+      "address": "Rua Humberto de Campos, 1003, apartamento 101",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR250251174300U",
+          "rawData": {
+            "Sequence": 77,
+            "Stop": 38,
+            "SPX TN": "BR250251174300U",
+            "Destination Address": "Rua Humberto de Campos, 1003, apartamento 101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9827995,
+            "Longitude": -43.2249985,
+            "Neighborhood": "leblon",
+            "Zipcode": "22430-190",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR250251174300U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98247,-43.22318",
+      "lat": -22.9824696,
+      "lng": -43.2231789,
+      "address": "Rua Humberto de Campos, 827, Apto 314",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR255609896829D",
+          "rawData": {
+            "Sequence": 80,
+            "Stop": 39,
+            "SPX TN": "BR255609896829D",
+            "Destination Address": "Rua Humberto de Campos, 827, Apto 314",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9824696,
+            "Longitude": -43.2231789,
+            "Neighborhood": "Leblon",
+            "Zipcode": "22430-190",
+            "Planned AT": "AT202511288VIYS"
+          },
+          "tracking": "BR255609896829D"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "manifestFileName": "28-11-2025.xlsx",
+    "addressCount": 53,
+    "packageCount": 69,
+    "stopCount": 20,
+    "at": "AT202511288VIYS"
+  }
+}

@@ -1,0 +1,3610 @@
+{
+  "schema": "eu-roteirizo/roteiro/v1",
+  "version": 1,
+  "exportedAt": "2026-09-14T10:13:22.998Z",
+  "manifestId": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d",
+  "routeName": "INSPEÇÃO RF-030 | case-015 | R120m P10m | NÃO OTIMIZADO",
+  "route": {
+    "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-route",
+    "createdAt": "2026-09-14T10:13:22.998Z",
+    "startPoint": null,
+    "config": {
+      "walkingSpeedKmh": 5,
+      "deliveryBaseSeconds": 120,
+      "deliveryPerPackageSeconds": 30,
+      "vehicleSpeedKmh": 25,
+      "autoRadiusMeters": 120
+    },
+    "ignoredPointIds": [],
+    "stops": [
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-1",
+        "order": 1,
+        "vehicleStop": {
+          "lat": -22.9587822,
+          "lng": -43.2039566
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.95878,-43.20396",
+          "pt_-22.95900,-43.20362",
+          "pt_-22.95936,-43.20339",
+          "pt_-22.95935,-43.20345",
+          "pt_-22.95926,-43.20356",
+          "pt_-22.95945,-43.20356",
+          "pt_-22.96068,-43.20501",
+          "pt_-22.96069,-43.20502",
+          "pt_-22.96050,-43.20520",
+          "pt_-22.96000,-43.20506",
+          "pt_-22.95983,-43.20518",
+          "pt_-22.95974,-43.20514",
+          "pt_-22.95909,-43.20509"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-2",
+        "order": 2,
+        "vehicleStop": {
+          "lat": -22.9606972,
+          "lng": -43.2071228
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96070,-43.20712",
+          "pt_-22.96117,-43.20630",
+          "pt_-22.96200,-43.20620",
+          "pt_-22.96121,-43.20677",
+          "pt_-22.96196,-43.20649",
+          "pt_-22.96166,-43.20773",
+          "pt_-22.96174,-43.20782",
+          "pt_-22.96172,-43.20786"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-3",
+        "order": 3,
+        "vehicleStop": {
+          "lat": -22.9599857,
+          "lng": -43.2025757
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.95999,-43.20258",
+          "pt_-22.96000,-43.20270",
+          "pt_-22.96000,-43.20266",
+          "pt_-22.96142,-43.20255",
+          "pt_-22.96086,-43.20253",
+          "pt_-22.96210,-43.20232",
+          "pt_-22.96088,-43.20247",
+          "pt_-22.96028,-43.20229"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-4",
+        "order": 4,
+        "vehicleStop": {
+          "lat": -22.962965,
+          "lng": -43.2028732
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96297,-43.20287",
+          "pt_-22.96300,-43.20295",
+          "pt_-22.96393,-43.20355",
+          "pt_-22.96350,-43.20298",
+          "pt_-22.96450,-43.20220",
+          "pt_-22.96451,-43.20219",
+          "pt_-22.96317,-43.20178"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-5",
+        "order": 5,
+        "vehicleStop": {
+          "lat": -22.9589386,
+          "lng": -43.2078667
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.95894,-43.20787",
+          "pt_-22.95947,-43.20715",
+          "pt_-22.95958,-43.20712",
+          "pt_-22.95980,-43.20720",
+          "pt_-22.96011,-43.20916",
+          "pt_-22.95956,-43.20909"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-6",
+        "order": 6,
+        "vehicleStop": {
+          "lat": -22.9650574,
+          "lng": -43.2018967
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96506,-43.20190",
+          "pt_-22.96517,-43.20173",
+          "pt_-22.96600,-43.20110",
+          "pt_-22.96630,-43.20210"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-7",
+        "order": 7,
+        "vehicleStop": {
+          "lat": -22.9608364,
+          "lng": -43.2087898
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96084,-43.20879",
+          "pt_-22.96140,-43.20820",
+          "pt_-22.96210,-43.20950",
+          "pt_-22.96182,-43.21000"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-8",
+        "order": 8,
+        "vehicleStop": {
+          "lat": -22.9583073,
+          "lng": -43.2040024
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.95831,-43.20400",
+          "pt_-22.95897,-43.20349"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-9",
+        "order": 9,
+        "vehicleStop": {
+          "lat": -22.9610004,
+          "lng": -43.2046013
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96100,-43.20460",
+          "pt_-22.96170,-43.20550"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-10",
+        "order": 10,
+        "vehicleStop": {
+          "lat": -22.9622993,
+          "lng": -43.2028999
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96230,-43.20290",
+          "pt_-22.96255,-43.20132"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-11",
+        "order": 11,
+        "vehicleStop": {
+          "lat": -22.960218,
+          "lng": -43.2136
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96022,-43.21360"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-12",
+        "order": 12,
+        "vehicleStop": {
+          "lat": -22.9619751,
+          "lng": -43.2106323
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.96198,-43.21063"
+        ]
+      },
+      {
+        "id": "auto-inspection-498fd7abf33164df1618d28b4858f8a9ad9d081486832e1b29d36642bef9a67d-stop-13",
+        "order": 13,
+        "vehicleStop": {
+          "lat": -22.9596977,
+          "lng": -43.2061272
+        },
+        "vehicleStopIsDefault": true,
+        "radiusMeters": 120,
+        "reversed": false,
+        "pointIds": [
+          "pt_-22.95970,-43.20613"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "Sequence": 1,
+      "Stop": 1,
+      "SPX TN": "BR2616970053165",
+      "Destination Address": "Rua Professor Saldanha, 124, Ramal 507 portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9597416,
+      "Longitude": -43.2051392,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22461-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 2,
+      "Stop": 1,
+      "SPX TN": "BR2600781505674",
+      "Destination Address": "Rua Professor Saldanha, 120, 304",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9600029,
+      "Longitude": -43.2050591,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22461-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 3,
+      "Stop": 1,
+      "SPX TN": "BR263228522041G",
+      "Destination Address": "Rua Professor Saldanha, 119, apto 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9598274,
+      "Longitude": -43.2051773,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22461-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 5,
+      "Stop": 2,
+      "SPX TN": "BR2677968817780",
+      "Destination Address": "Rua R PrfSaldanha, 154, S404",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9590855,
+      "Longitude": -43.2050896,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22461-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 7,
+      "Stop": 3,
+      "SPX TN": "BR264733849180G",
+      "Destination Address": "Rua Getúlio das Neves, 26, Apto 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9596977,
+      "Longitude": -43.2061272,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 9,
+      "Stop": 4,
+      "SPX TN": "BR2676276283011",
+      "Destination Address": "Rua Eurico Cruz, 44, 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9594707,
+      "Longitude": -43.2071533,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-200",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 10,
+      "Stop": 4,
+      "SPX TN": "BR2660017225155",
+      "Destination Address": "Rua Eurico Cruz, 33, 202",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9598007,
+      "Longitude": -43.2071991,
+      "Neighborhood": "JARDIM BOTÂNICO",
+      "Zipcode": "22461-200",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 12,
+      "Stop": 4,
+      "SPX TN": "BR2658199911051",
+      "Destination Address": "Rua Eurico Cruz, 39",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9595757,
+      "Longitude": -43.2071228,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-200",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 13,
+      "Stop": 5,
+      "SPX TN": "BR267489073605T",
+      "Destination Address": "Rua Ministro João Alberto, 100, Apto SS304",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9583073,
+      "Longitude": -43.2040024,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-260",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 15,
+      "Stop": 6,
+      "SPX TN": "BR264878392247U",
+      "Destination Address": "Rua Araucaria, 251, Casa",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589386,
+      "Longitude": -43.2078667,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-160",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 17,
+      "Stop": 8,
+      "SPX TN": "BR2609328497691",
+      "Destination Address": "Praça Jacarandas, 15, Ap. 102",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.960108,
+      "Longitude": -43.2091613,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-140",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 18,
+      "Stop": 9,
+      "SPX TN": "BR262990008595P",
+      "Destination Address": "Rua Araucaria, 42, Apt 101 - Predio amarelo",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9595553,
+      "Longitude": -43.2090927,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-160",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 20,
+      "Stop": 11,
+      "SPX TN": "BR2616736292645",
+      "Destination Address": "Rua Jardim Botânico, 153, Padaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9606972,
+      "Longitude": -43.2071228,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 21,
+      "Stop": 11,
+      "SPX TN": "BR260987901132U",
+      "Destination Address": "Rua Jardim Botânico, 157, ap 601",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9606972,
+      "Longitude": -43.2071228,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 23,
+      "Stop": 12,
+      "SPX TN": "BR264998120728V",
+      "Destination Address": "Rua Professor Abelardo Lobo, 50, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9617004,
+      "Longitude": -43.2055016,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 24,
+      "Stop": 13,
+      "SPX TN": "BR266622582837Y",
+      "Destination Address": "Avenida Alexandre Ferreira, 110",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9619617,
+      "Longitude": -43.2064934,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 25,
+      "Stop": 14,
+      "SPX TN": "BR2651544793767",
+      "Destination Address": "Avenida Alexandre Ferreira, 444, 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9620991,
+      "Longitude": -43.2094994,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 26,
+      "Stop": 15,
+      "SPX TN": "BR261147042634S",
+      "Destination Address": "Avenida Lineu de Paula Machado, 38, Ap601",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9619751,
+      "Longitude": -43.2106323,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-040",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 28,
+      "Stop": 16,
+      "SPX TN": "BR260100797790F",
+      "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9618206,
+      "Longitude": -43.2099953,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-170",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 29,
+      "Stop": 16,
+      "SPX TN": "BR261943273322H",
+      "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9618206,
+      "Longitude": -43.2099953,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-170",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 30,
+      "Stop": 17,
+      "SPX TN": "BR260869741295U",
+      "Destination Address": "Rua Jardim Botânico, 414, Parque laje.. ICMBio",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.960218,
+      "Longitude": -43.2136,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-000",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 31,
+      "Stop": 18,
+      "SPX TN": "BR2619901302620",
+      "Destination Address": "Rua Maria Angélica, 113, Liga G The Slow Bakery",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9616642,
+      "Longitude": -43.2077332,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-201",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 32,
+      "Stop": 18,
+      "SPX TN": "BR267997925917P",
+      "Destination Address": "Rua Maria Angélica, 129, É uma pizzaria .",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9617443,
+      "Longitude": -43.2078209,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-201",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 33,
+      "Stop": 18,
+      "SPX TN": "BR267634572452A",
+      "Destination Address": "Rua Maria Angélica, 171, Potaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9613991,
+      "Longitude": -43.2081985,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-201",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 34,
+      "Stop": 18,
+      "SPX TN": "BR2674734776703",
+      "Destination Address": "Rua Maria Angélica, 114, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9617233,
+      "Longitude": -43.2078552,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-201",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 35,
+      "Stop": 19,
+      "SPX TN": "BR262849093827T",
+      "Destination Address": "Rua Jardim Botânico, 227, Ap 101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9608364,
+      "Longitude": -43.2087898,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 36,
+      "Stop": 19,
+      "SPX TN": "BR2658942377112",
+      "Destination Address": "Rua Jardim Botânico, 227, Apartamento 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9608364,
+      "Longitude": -43.2087898,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 37,
+      "Stop": 20,
+      "SPX TN": "BR2606286810686",
+      "Destination Address": "Rua Jardim Botânico, 81, Mercado Zona Sul",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9605045,
+      "Longitude": -43.205204,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 39,
+      "Stop": 21,
+      "SPX TN": "BR2670412896429",
+      "Destination Address": "Rua Professor Saldanha, 80, Apto 506",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9606857,
+      "Longitude": -43.2050209,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22461-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 40,
+      "Stop": 21,
+      "SPX TN": "BR268231883535R",
+      "Destination Address": "Rua Jardim Botânico, 67, Almir ( Drogaria Max )",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.96068,
+      "Longitude": -43.2050133,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22470-050",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 41,
+      "Stop": 22,
+      "SPX TN": "BR265468843938M",
+      "Destination Address": "Rua Professor Abelardo Lobo, 24",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9610004,
+      "Longitude": -43.2046013,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 42,
+      "Stop": 23,
+      "SPX TN": "BR2637516861725",
+      "Destination Address": "Rua Custódio Serrão, 49, Apto 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9611705,
+      "Longitude": -43.2063016,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-230",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 44,
+      "Stop": 24,
+      "SPX TN": "BR2677146302781",
+      "Destination Address": "Rua Frei Leandro, 22, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9612083,
+      "Longitude": -43.206768,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 45,
+      "Stop": 25,
+      "SPX TN": "BR267856412531X",
+      "Destination Address": "Avenida Alexandre Ferreira, 57, 302",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9619999,
+      "Longitude": -43.2061996,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22470-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 46,
+      "Stop": 26,
+      "SPX TN": "BR265815822502N",
+      "Destination Address": "Rua Fonte da Saudade, 132, Ap 604",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9630013,
+      "Longitude": -43.2029457,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 47,
+      "Stop": 27,
+      "SPX TN": "BR260087132678L",
+      "Destination Address": "Rua Fonte da Saudade, 156, prédio branco e azul",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9635029,
+      "Longitude": -43.20298,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 48,
+      "Stop": 28,
+      "SPX TN": "BR262963503064B",
+      "Destination Address": "Rua Almirante Guilobel, 37, 102",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9662991,
+      "Longitude": -43.2020988,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-150",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 50,
+      "Stop": 30,
+      "SPX TN": "BR266053833479V",
+      "Destination Address": "Rua Fonte da Saudade, 129",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.962965,
+      "Longitude": -43.2028732,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 51,
+      "Stop": 30,
+      "SPX TN": "BR267438732059S",
+      "Destination Address": "Rua Fonte da Saudade, 129",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.962965,
+      "Longitude": -43.2028732,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 52,
+      "Stop": 31,
+      "SPX TN": "BR265626084717Z",
+      "Destination Address": "Rua Baronesa de Poconé, 231, Ap 205 bloco 02",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9625492,
+      "Longitude": -43.2013168,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-270",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 55,
+      "Stop": 32,
+      "SPX TN": "BR266213043661Z",
+      "Destination Address": "Rua Baronesa de Poconé, 71, Apt 604",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9621048,
+      "Longitude": -43.2023201,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-270",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 56,
+      "Stop": 33,
+      "SPX TN": "BR2639535480441",
+      "Destination Address": "Rua Fonte da Saudade, 31, ap 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9608822,
+      "Longitude": -43.2024651,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 57,
+      "Stop": 33,
+      "SPX TN": "BR267462027130Y",
+      "Destination Address": "Rua Fonte da Saudade, 31, Central park",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.960865,
+      "Longitude": -43.2025261,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-211",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 60,
+      "Stop": 35,
+      "SPX TN": "BR2639782795760",
+      "Destination Address": "Avenida Epitácio Pessoa, 4976, Portaria entregar pro alex",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9639315,
+      "Longitude": -43.2035475,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-006",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 61,
+      "Stop": 36,
+      "SPX TN": "BR2600317739134",
+      "Destination Address": "Rua  Sacopa, 250, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9659996,
+      "Longitude": -43.2010994,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-180",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 62,
+      "Stop": 37,
+      "SPX TN": "BR266146987410P",
+      "Destination Address": "Rua Sacopa, 86, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9650574,
+      "Longitude": -43.2018967,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-180",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 64,
+      "Stop": 37,
+      "SPX TN": "BR265039333468C",
+      "Destination Address": "Rua Sacopa, 86, Trabalho portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9650574,
+      "Longitude": -43.2018967,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-180",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 65,
+      "Stop": 37,
+      "SPX TN": "BR260206470128C",
+      "Destination Address": "Rua Sacopa, 109, Apto 905",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9651718,
+      "Longitude": -43.201725,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-180",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 66,
+      "Stop": 38,
+      "SPX TN": "BR2630698331379",
+      "Destination Address": "Rua Ferreira de Resende, 27, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9645061,
+      "Longitude": -43.2021866,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-170",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 67,
+      "Stop": 38,
+      "SPX TN": "BR263258925641T",
+      "Destination Address": "Rua Ferreira de Resende, 19",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9645004,
+      "Longitude": -43.2022018,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-170",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 68,
+      "Stop": 39,
+      "SPX TN": "BR266596251031E",
+      "Destination Address": "Rua Carvalho Azevedo, 71",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.963171,
+      "Longitude": -43.201784,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-220",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 70,
+      "Stop": 41,
+      "SPX TN": "BR267430919899Y",
+      "Destination Address": "Rua Fonte da Saudade, 93, Apt 502",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9622993,
+      "Longitude": -43.2028999,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 71,
+      "Stop": 42,
+      "SPX TN": "BR266330067196H",
+      "Destination Address": "Rua Fonte da Saudade, 61, 202",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9614201,
+      "Longitude": -43.202549,
+      "Neighborhood": "Lagoa",
+      "Zipcode": "22471-210",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 72,
+      "Stop": 43,
+      "SPX TN": "BR2689350228940",
+      "Destination Address": "Rua do Humaitá, 275, Lagoa Corporate 14° andar.",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9602795,
+      "Longitude": -43.2022896,
+      "Neighborhood": "Humaitá",
+      "Zipcode": "22261-005",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 73,
+      "Stop": 44,
+      "SPX TN": "BR2687630727634",
+      "Destination Address": "Rua do Humaitá, 318, Apartamento 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.960001,
+      "Longitude": -43.2026596,
+      "Neighborhood": "Humaitá",
+      "Zipcode": "22261-004",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 74,
+      "Stop": 44,
+      "SPX TN": "BR2698039950373",
+      "Destination Address": "R do Humaitá 318, 318, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.960001,
+      "Longitude": -43.2026596,
+      "Neighborhood": "Humaitá",
+      "Zipcode": "22261-004",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 75,
+      "Stop": 44,
+      "SPX TN": "BR263250190336N",
+      "Destination Address": "Rua do Humaitá, 318, Apto 804",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9599857,
+      "Longitude": -43.2025757,
+      "Neighborhood": "Humaitá",
+      "Zipcode": "22261-001",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 76,
+      "Stop": 44,
+      "SPX TN": "BR261431063795Q",
+      "Destination Address": "Rua do Humaitá, 334, Apto 509",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9599991,
+      "Longitude": -43.2027016,
+      "Neighborhood": "Humaitá",
+      "Zipcode": "22261-001",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 78,
+      "Stop": 45,
+      "SPX TN": "BR2612224833790",
+      "Destination Address": "Rua Pio Correia, 72, 901",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9594498,
+      "Longitude": -43.2035637,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 79,
+      "Stop": 45,
+      "SPX TN": "BR2600060328536",
+      "Destination Address": "Rua Pio Correia, 98, Apt 107",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589653,
+      "Longitude": -43.203495,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 80,
+      "Stop": 45,
+      "SPX TN": "BR260222933849X",
+      "Destination Address": "Rua Pio Correia, 92, Apto 806 bloco 1",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9592609,
+      "Longitude": -43.2035561,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 81,
+      "Stop": 45,
+      "SPX TN": "BR264597502748J",
+      "Destination Address": "Rua Pio Correia, 92, Bloco 2 apt 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9593506,
+      "Longitude": -43.2034492,
+      "Neighborhood": "Jardim Botanico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 83,
+      "Stop": 45,
+      "SPX TN": "BR265391529639R",
+      "Destination Address": "Rua Pio Correia, 80, Bloco 2 apartamento 1103",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9593563,
+      "Longitude": -43.203392,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 84,
+      "Stop": 45,
+      "SPX TN": "BR260699094921E",
+      "Destination Address": "Rua Pio Correia, 98, 408",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589653,
+      "Longitude": -43.203495,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 85,
+      "Stop": 45,
+      "SPX TN": "BR262286037894K",
+      "Destination Address": "Rua Pio Correia, 110, Apto 609",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589996,
+      "Longitude": -43.2036171,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 86,
+      "Stop": 45,
+      "SPX TN": "BR262720508357A",
+      "Destination Address": "Rua Pio Correia, 110, 505",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589996,
+      "Longitude": -43.2036171,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 87,
+      "Stop": 45,
+      "SPX TN": "BR267311486327V",
+      "Destination Address": "Rua Pio Correia, 110, 505",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589996,
+      "Longitude": -43.2036171,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 88,
+      "Stop": 45,
+      "SPX TN": "BR260425764811Z",
+      "Destination Address": "Rua Pio Correia, 98, 108",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589653,
+      "Longitude": -43.203495,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 89,
+      "Stop": 45,
+      "SPX TN": "BR2680939919286",
+      "Destination Address": "Rua Pio Correia, 98, 108",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9589653,
+      "Longitude": -43.203495,
+      "Neighborhood": "Jardim Botânico",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    },
+    {
+      "Sequence": 90,
+      "Stop": 46,
+      "SPX TN": "BR2643557479892",
+      "Destination Address": "Rua Pio Correia, 136",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9587822,
+      "Longitude": -43.2039566,
+      "Neighborhood": "Jardim botânico ",
+      "Zipcode": "22461-240",
+      "Planned AT": "AT2026042440OVR"
+    }
+  ],
+  "routes": {
+    "INSPEÇÃO RF-030 | case-015 | R120m P10m | NÃO OTIMIZADO": [
+      {
+        "Sequence": 1,
+        "Stop": 1,
+        "SPX TN": "BR2616970053165",
+        "Destination Address": "Rua Professor Saldanha, 124, Ramal 507 portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9597416,
+        "Longitude": -43.2051392,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22461-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 2,
+        "Stop": 1,
+        "SPX TN": "BR2600781505674",
+        "Destination Address": "Rua Professor Saldanha, 120, 304",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9600029,
+        "Longitude": -43.2050591,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22461-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 3,
+        "Stop": 1,
+        "SPX TN": "BR263228522041G",
+        "Destination Address": "Rua Professor Saldanha, 119, apto 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9598274,
+        "Longitude": -43.2051773,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22461-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 5,
+        "Stop": 2,
+        "SPX TN": "BR2677968817780",
+        "Destination Address": "Rua R PrfSaldanha, 154, S404",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9590855,
+        "Longitude": -43.2050896,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22461-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 7,
+        "Stop": 3,
+        "SPX TN": "BR264733849180G",
+        "Destination Address": "Rua Getúlio das Neves, 26, Apto 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9596977,
+        "Longitude": -43.2061272,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 9,
+        "Stop": 4,
+        "SPX TN": "BR2676276283011",
+        "Destination Address": "Rua Eurico Cruz, 44, 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9594707,
+        "Longitude": -43.2071533,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-200",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 10,
+        "Stop": 4,
+        "SPX TN": "BR2660017225155",
+        "Destination Address": "Rua Eurico Cruz, 33, 202",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9598007,
+        "Longitude": -43.2071991,
+        "Neighborhood": "JARDIM BOTÂNICO",
+        "Zipcode": "22461-200",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 12,
+        "Stop": 4,
+        "SPX TN": "BR2658199911051",
+        "Destination Address": "Rua Eurico Cruz, 39",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9595757,
+        "Longitude": -43.2071228,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-200",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 13,
+        "Stop": 5,
+        "SPX TN": "BR267489073605T",
+        "Destination Address": "Rua Ministro João Alberto, 100, Apto SS304",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9583073,
+        "Longitude": -43.2040024,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-260",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 15,
+        "Stop": 6,
+        "SPX TN": "BR264878392247U",
+        "Destination Address": "Rua Araucaria, 251, Casa",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589386,
+        "Longitude": -43.2078667,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-160",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 17,
+        "Stop": 8,
+        "SPX TN": "BR2609328497691",
+        "Destination Address": "Praça Jacarandas, 15, Ap. 102",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.960108,
+        "Longitude": -43.2091613,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-140",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 18,
+        "Stop": 9,
+        "SPX TN": "BR262990008595P",
+        "Destination Address": "Rua Araucaria, 42, Apt 101 - Predio amarelo",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9595553,
+        "Longitude": -43.2090927,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-160",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 20,
+        "Stop": 11,
+        "SPX TN": "BR2616736292645",
+        "Destination Address": "Rua Jardim Botânico, 153, Padaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9606972,
+        "Longitude": -43.2071228,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 21,
+        "Stop": 11,
+        "SPX TN": "BR260987901132U",
+        "Destination Address": "Rua Jardim Botânico, 157, ap 601",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9606972,
+        "Longitude": -43.2071228,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 23,
+        "Stop": 12,
+        "SPX TN": "BR264998120728V",
+        "Destination Address": "Rua Professor Abelardo Lobo, 50, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9617004,
+        "Longitude": -43.2055016,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 24,
+        "Stop": 13,
+        "SPX TN": "BR266622582837Y",
+        "Destination Address": "Avenida Alexandre Ferreira, 110",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9619617,
+        "Longitude": -43.2064934,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 25,
+        "Stop": 14,
+        "SPX TN": "BR2651544793767",
+        "Destination Address": "Avenida Alexandre Ferreira, 444, 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9620991,
+        "Longitude": -43.2094994,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 26,
+        "Stop": 15,
+        "SPX TN": "BR261147042634S",
+        "Destination Address": "Avenida Lineu de Paula Machado, 38, Ap601",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9619751,
+        "Longitude": -43.2106323,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-040",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 28,
+        "Stop": 16,
+        "SPX TN": "BR260100797790F",
+        "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9618206,
+        "Longitude": -43.2099953,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-170",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 29,
+        "Stop": 16,
+        "SPX TN": "BR261943273322H",
+        "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9618206,
+        "Longitude": -43.2099953,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-170",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 30,
+        "Stop": 17,
+        "SPX TN": "BR260869741295U",
+        "Destination Address": "Rua Jardim Botânico, 414, Parque laje.. ICMBio",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.960218,
+        "Longitude": -43.2136,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-000",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 31,
+        "Stop": 18,
+        "SPX TN": "BR2619901302620",
+        "Destination Address": "Rua Maria Angélica, 113, Liga G The Slow Bakery",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9616642,
+        "Longitude": -43.2077332,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-201",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 32,
+        "Stop": 18,
+        "SPX TN": "BR267997925917P",
+        "Destination Address": "Rua Maria Angélica, 129, É uma pizzaria .",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9617443,
+        "Longitude": -43.2078209,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-201",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 33,
+        "Stop": 18,
+        "SPX TN": "BR267634572452A",
+        "Destination Address": "Rua Maria Angélica, 171, Potaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9613991,
+        "Longitude": -43.2081985,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-201",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 34,
+        "Stop": 18,
+        "SPX TN": "BR2674734776703",
+        "Destination Address": "Rua Maria Angélica, 114, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9617233,
+        "Longitude": -43.2078552,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-201",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 35,
+        "Stop": 19,
+        "SPX TN": "BR262849093827T",
+        "Destination Address": "Rua Jardim Botânico, 227, Ap 101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9608364,
+        "Longitude": -43.2087898,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 36,
+        "Stop": 19,
+        "SPX TN": "BR2658942377112",
+        "Destination Address": "Rua Jardim Botânico, 227, Apartamento 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9608364,
+        "Longitude": -43.2087898,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 37,
+        "Stop": 20,
+        "SPX TN": "BR2606286810686",
+        "Destination Address": "Rua Jardim Botânico, 81, Mercado Zona Sul",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9605045,
+        "Longitude": -43.205204,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 39,
+        "Stop": 21,
+        "SPX TN": "BR2670412896429",
+        "Destination Address": "Rua Professor Saldanha, 80, Apto 506",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9606857,
+        "Longitude": -43.2050209,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22461-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 40,
+        "Stop": 21,
+        "SPX TN": "BR268231883535R",
+        "Destination Address": "Rua Jardim Botânico, 67, Almir ( Drogaria Max )",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.96068,
+        "Longitude": -43.2050133,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22470-050",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 41,
+        "Stop": 22,
+        "SPX TN": "BR265468843938M",
+        "Destination Address": "Rua Professor Abelardo Lobo, 24",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9610004,
+        "Longitude": -43.2046013,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 42,
+        "Stop": 23,
+        "SPX TN": "BR2637516861725",
+        "Destination Address": "Rua Custódio Serrão, 49, Apto 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9611705,
+        "Longitude": -43.2063016,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-230",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 44,
+        "Stop": 24,
+        "SPX TN": "BR2677146302781",
+        "Destination Address": "Rua Frei Leandro, 22, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9612083,
+        "Longitude": -43.206768,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 45,
+        "Stop": 25,
+        "SPX TN": "BR267856412531X",
+        "Destination Address": "Avenida Alexandre Ferreira, 57, 302",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9619999,
+        "Longitude": -43.2061996,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22470-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 46,
+        "Stop": 26,
+        "SPX TN": "BR265815822502N",
+        "Destination Address": "Rua Fonte da Saudade, 132, Ap 604",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9630013,
+        "Longitude": -43.2029457,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 47,
+        "Stop": 27,
+        "SPX TN": "BR260087132678L",
+        "Destination Address": "Rua Fonte da Saudade, 156, prédio branco e azul",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9635029,
+        "Longitude": -43.20298,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 48,
+        "Stop": 28,
+        "SPX TN": "BR262963503064B",
+        "Destination Address": "Rua Almirante Guilobel, 37, 102",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9662991,
+        "Longitude": -43.2020988,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-150",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 50,
+        "Stop": 30,
+        "SPX TN": "BR266053833479V",
+        "Destination Address": "Rua Fonte da Saudade, 129",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.962965,
+        "Longitude": -43.2028732,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 51,
+        "Stop": 30,
+        "SPX TN": "BR267438732059S",
+        "Destination Address": "Rua Fonte da Saudade, 129",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.962965,
+        "Longitude": -43.2028732,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 52,
+        "Stop": 31,
+        "SPX TN": "BR265626084717Z",
+        "Destination Address": "Rua Baronesa de Poconé, 231, Ap 205 bloco 02",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9625492,
+        "Longitude": -43.2013168,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-270",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 55,
+        "Stop": 32,
+        "SPX TN": "BR266213043661Z",
+        "Destination Address": "Rua Baronesa de Poconé, 71, Apt 604",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9621048,
+        "Longitude": -43.2023201,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-270",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 56,
+        "Stop": 33,
+        "SPX TN": "BR2639535480441",
+        "Destination Address": "Rua Fonte da Saudade, 31, ap 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9608822,
+        "Longitude": -43.2024651,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 57,
+        "Stop": 33,
+        "SPX TN": "BR267462027130Y",
+        "Destination Address": "Rua Fonte da Saudade, 31, Central park",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.960865,
+        "Longitude": -43.2025261,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-211",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 60,
+        "Stop": 35,
+        "SPX TN": "BR2639782795760",
+        "Destination Address": "Avenida Epitácio Pessoa, 4976, Portaria entregar pro alex",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9639315,
+        "Longitude": -43.2035475,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-006",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 61,
+        "Stop": 36,
+        "SPX TN": "BR2600317739134",
+        "Destination Address": "Rua  Sacopa, 250, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9659996,
+        "Longitude": -43.2010994,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-180",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 62,
+        "Stop": 37,
+        "SPX TN": "BR266146987410P",
+        "Destination Address": "Rua Sacopa, 86, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9650574,
+        "Longitude": -43.2018967,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-180",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 64,
+        "Stop": 37,
+        "SPX TN": "BR265039333468C",
+        "Destination Address": "Rua Sacopa, 86, Trabalho portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9650574,
+        "Longitude": -43.2018967,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-180",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 65,
+        "Stop": 37,
+        "SPX TN": "BR260206470128C",
+        "Destination Address": "Rua Sacopa, 109, Apto 905",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9651718,
+        "Longitude": -43.201725,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-180",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 66,
+        "Stop": 38,
+        "SPX TN": "BR2630698331379",
+        "Destination Address": "Rua Ferreira de Resende, 27, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9645061,
+        "Longitude": -43.2021866,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-170",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 67,
+        "Stop": 38,
+        "SPX TN": "BR263258925641T",
+        "Destination Address": "Rua Ferreira de Resende, 19",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9645004,
+        "Longitude": -43.2022018,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-170",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 68,
+        "Stop": 39,
+        "SPX TN": "BR266596251031E",
+        "Destination Address": "Rua Carvalho Azevedo, 71",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.963171,
+        "Longitude": -43.201784,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-220",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 70,
+        "Stop": 41,
+        "SPX TN": "BR267430919899Y",
+        "Destination Address": "Rua Fonte da Saudade, 93, Apt 502",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9622993,
+        "Longitude": -43.2028999,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 71,
+        "Stop": 42,
+        "SPX TN": "BR266330067196H",
+        "Destination Address": "Rua Fonte da Saudade, 61, 202",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9614201,
+        "Longitude": -43.202549,
+        "Neighborhood": "Lagoa",
+        "Zipcode": "22471-210",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 72,
+        "Stop": 43,
+        "SPX TN": "BR2689350228940",
+        "Destination Address": "Rua do Humaitá, 275, Lagoa Corporate 14° andar.",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9602795,
+        "Longitude": -43.2022896,
+        "Neighborhood": "Humaitá",
+        "Zipcode": "22261-005",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 73,
+        "Stop": 44,
+        "SPX TN": "BR2687630727634",
+        "Destination Address": "Rua do Humaitá, 318, Apartamento 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.960001,
+        "Longitude": -43.2026596,
+        "Neighborhood": "Humaitá",
+        "Zipcode": "22261-004",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 74,
+        "Stop": 44,
+        "SPX TN": "BR2698039950373",
+        "Destination Address": "R do Humaitá 318, 318, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.960001,
+        "Longitude": -43.2026596,
+        "Neighborhood": "Humaitá",
+        "Zipcode": "22261-004",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 75,
+        "Stop": 44,
+        "SPX TN": "BR263250190336N",
+        "Destination Address": "Rua do Humaitá, 318, Apto 804",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9599857,
+        "Longitude": -43.2025757,
+        "Neighborhood": "Humaitá",
+        "Zipcode": "22261-001",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 76,
+        "Stop": 44,
+        "SPX TN": "BR261431063795Q",
+        "Destination Address": "Rua do Humaitá, 334, Apto 509",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9599991,
+        "Longitude": -43.2027016,
+        "Neighborhood": "Humaitá",
+        "Zipcode": "22261-001",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 78,
+        "Stop": 45,
+        "SPX TN": "BR2612224833790",
+        "Destination Address": "Rua Pio Correia, 72, 901",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9594498,
+        "Longitude": -43.2035637,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 79,
+        "Stop": 45,
+        "SPX TN": "BR2600060328536",
+        "Destination Address": "Rua Pio Correia, 98, Apt 107",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589653,
+        "Longitude": -43.203495,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 80,
+        "Stop": 45,
+        "SPX TN": "BR260222933849X",
+        "Destination Address": "Rua Pio Correia, 92, Apto 806 bloco 1",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9592609,
+        "Longitude": -43.2035561,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 81,
+        "Stop": 45,
+        "SPX TN": "BR264597502748J",
+        "Destination Address": "Rua Pio Correia, 92, Bloco 2 apt 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9593506,
+        "Longitude": -43.2034492,
+        "Neighborhood": "Jardim Botanico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 83,
+        "Stop": 45,
+        "SPX TN": "BR265391529639R",
+        "Destination Address": "Rua Pio Correia, 80, Bloco 2 apartamento 1103",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9593563,
+        "Longitude": -43.203392,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 84,
+        "Stop": 45,
+        "SPX TN": "BR260699094921E",
+        "Destination Address": "Rua Pio Correia, 98, 408",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589653,
+        "Longitude": -43.203495,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 85,
+        "Stop": 45,
+        "SPX TN": "BR262286037894K",
+        "Destination Address": "Rua Pio Correia, 110, Apto 609",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589996,
+        "Longitude": -43.2036171,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 86,
+        "Stop": 45,
+        "SPX TN": "BR262720508357A",
+        "Destination Address": "Rua Pio Correia, 110, 505",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589996,
+        "Longitude": -43.2036171,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 87,
+        "Stop": 45,
+        "SPX TN": "BR267311486327V",
+        "Destination Address": "Rua Pio Correia, 110, 505",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589996,
+        "Longitude": -43.2036171,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 88,
+        "Stop": 45,
+        "SPX TN": "BR260425764811Z",
+        "Destination Address": "Rua Pio Correia, 98, 108",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589653,
+        "Longitude": -43.203495,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 89,
+        "Stop": 45,
+        "SPX TN": "BR2680939919286",
+        "Destination Address": "Rua Pio Correia, 98, 108",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9589653,
+        "Longitude": -43.203495,
+        "Neighborhood": "Jardim Botânico",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      },
+      {
+        "Sequence": 90,
+        "Stop": 46,
+        "SPX TN": "BR2643557479892",
+        "Destination Address": "Rua Pio Correia, 136",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9587822,
+        "Longitude": -43.2039566,
+        "Neighborhood": "Jardim botânico ",
+        "Zipcode": "22461-240",
+        "Planned AT": "AT2026042440OVR"
+      }
+    ]
+  },
+  "availableCols": [
+    "Sequence",
+    "Stop",
+    "SPX TN",
+    "Destination Address",
+    "City",
+    "Latitude",
+    "Longitude",
+    "Neighborhood",
+    "Zipcode",
+    "Planned AT"
+  ],
+  "missingCols": [],
+  "isSingleRoute": true,
+  "points": [
+    {
+      "id": "pt_-22.95974,-43.20514",
+      "lat": -22.9597416,
+      "lng": -43.2051392,
+      "address": "Rua Professor Saldanha, 124, Ramal 507 portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2616970053165",
+          "rawData": {
+            "Sequence": 1,
+            "Stop": 1,
+            "SPX TN": "BR2616970053165",
+            "Destination Address": "Rua Professor Saldanha, 124, Ramal 507 portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9597416,
+            "Longitude": -43.2051392,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22461-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2616970053165"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96000,-43.20506",
+      "lat": -22.9600029,
+      "lng": -43.2050591,
+      "address": "Rua Professor Saldanha, 120, 304",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2600781505674",
+          "rawData": {
+            "Sequence": 2,
+            "Stop": 1,
+            "SPX TN": "BR2600781505674",
+            "Destination Address": "Rua Professor Saldanha, 120, 304",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9600029,
+            "Longitude": -43.2050591,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22461-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2600781505674"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95983,-43.20518",
+      "lat": -22.9598274,
+      "lng": -43.2051773,
+      "address": "Rua Professor Saldanha, 119, apto 204",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR263228522041G",
+          "rawData": {
+            "Sequence": 3,
+            "Stop": 1,
+            "SPX TN": "BR263228522041G",
+            "Destination Address": "Rua Professor Saldanha, 119, apto 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9598274,
+            "Longitude": -43.2051773,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22461-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR263228522041G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95909,-43.20509",
+      "lat": -22.9590855,
+      "lng": -43.2050896,
+      "address": "Rua R PrfSaldanha, 154, S404",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2677968817780",
+          "rawData": {
+            "Sequence": 5,
+            "Stop": 2,
+            "SPX TN": "BR2677968817780",
+            "Destination Address": "Rua R PrfSaldanha, 154, S404",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9590855,
+            "Longitude": -43.2050896,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22461-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2677968817780"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95970,-43.20613",
+      "lat": -22.9596977,
+      "lng": -43.2061272,
+      "address": "Rua Getúlio das Neves, 26, Apto 401",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264733849180G",
+          "rawData": {
+            "Sequence": 7,
+            "Stop": 3,
+            "SPX TN": "BR264733849180G",
+            "Destination Address": "Rua Getúlio das Neves, 26, Apto 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9596977,
+            "Longitude": -43.2061272,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR264733849180G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95947,-43.20715",
+      "lat": -22.9594707,
+      "lng": -43.2071533,
+      "address": "Rua Eurico Cruz, 44, 401",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2676276283011",
+          "rawData": {
+            "Sequence": 9,
+            "Stop": 4,
+            "SPX TN": "BR2676276283011",
+            "Destination Address": "Rua Eurico Cruz, 44, 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9594707,
+            "Longitude": -43.2071533,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-200",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2676276283011"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95980,-43.20720",
+      "lat": -22.9598007,
+      "lng": -43.2071991,
+      "address": "Rua Eurico Cruz, 33, 202",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2660017225155",
+          "rawData": {
+            "Sequence": 10,
+            "Stop": 4,
+            "SPX TN": "BR2660017225155",
+            "Destination Address": "Rua Eurico Cruz, 33, 202",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9598007,
+            "Longitude": -43.2071991,
+            "Neighborhood": "JARDIM BOTÂNICO",
+            "Zipcode": "22461-200",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2660017225155"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95958,-43.20712",
+      "lat": -22.9595757,
+      "lng": -43.2071228,
+      "address": "Rua Eurico Cruz, 39",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2658199911051",
+          "rawData": {
+            "Sequence": 12,
+            "Stop": 4,
+            "SPX TN": "BR2658199911051",
+            "Destination Address": "Rua Eurico Cruz, 39",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9595757,
+            "Longitude": -43.2071228,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-200",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2658199911051"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95831,-43.20400",
+      "lat": -22.9583073,
+      "lng": -43.2040024,
+      "address": "Rua Ministro João Alberto, 100, Apto SS304",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267489073605T",
+          "rawData": {
+            "Sequence": 13,
+            "Stop": 5,
+            "SPX TN": "BR267489073605T",
+            "Destination Address": "Rua Ministro João Alberto, 100, Apto SS304",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9583073,
+            "Longitude": -43.2040024,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-260",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267489073605T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95894,-43.20787",
+      "lat": -22.9589386,
+      "lng": -43.2078667,
+      "address": "Rua Araucaria, 251, Casa",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264878392247U",
+          "rawData": {
+            "Sequence": 15,
+            "Stop": 6,
+            "SPX TN": "BR264878392247U",
+            "Destination Address": "Rua Araucaria, 251, Casa",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589386,
+            "Longitude": -43.2078667,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-160",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR264878392247U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96011,-43.20916",
+      "lat": -22.960108,
+      "lng": -43.2091613,
+      "address": "Praça Jacarandas, 15, Ap. 102",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2609328497691",
+          "rawData": {
+            "Sequence": 17,
+            "Stop": 8,
+            "SPX TN": "BR2609328497691",
+            "Destination Address": "Praça Jacarandas, 15, Ap. 102",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.960108,
+            "Longitude": -43.2091613,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-140",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2609328497691"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95956,-43.20909",
+      "lat": -22.9595553,
+      "lng": -43.2090927,
+      "address": "Rua Araucaria, 42, Apt 101 - Predio amarelo",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR262990008595P",
+          "rawData": {
+            "Sequence": 18,
+            "Stop": 9,
+            "SPX TN": "BR262990008595P",
+            "Destination Address": "Rua Araucaria, 42, Apt 101 - Predio amarelo",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9595553,
+            "Longitude": -43.2090927,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-160",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR262990008595P"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96070,-43.20712",
+      "lat": -22.9606972,
+      "lng": -43.2071228,
+      "address": "Rua Jardim Botânico, 153, Padaria",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2616736292645",
+          "rawData": {
+            "Sequence": 20,
+            "Stop": 11,
+            "SPX TN": "BR2616736292645",
+            "Destination Address": "Rua Jardim Botânico, 153, Padaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9606972,
+            "Longitude": -43.2071228,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2616736292645"
+        },
+        {
+          "id": "BR260987901132U",
+          "rawData": {
+            "Sequence": 21,
+            "Stop": 11,
+            "SPX TN": "BR260987901132U",
+            "Destination Address": "Rua Jardim Botânico, 157, ap 601",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9606972,
+            "Longitude": -43.2071228,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260987901132U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96170,-43.20550",
+      "lat": -22.9617004,
+      "lng": -43.2055016,
+      "address": "Rua Professor Abelardo Lobo, 50, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264998120728V",
+          "rawData": {
+            "Sequence": 23,
+            "Stop": 12,
+            "SPX TN": "BR264998120728V",
+            "Destination Address": "Rua Professor Abelardo Lobo, 50, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9617004,
+            "Longitude": -43.2055016,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR264998120728V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96196,-43.20649",
+      "lat": -22.9619617,
+      "lng": -43.2064934,
+      "address": "Avenida Alexandre Ferreira, 110",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266622582837Y",
+          "rawData": {
+            "Sequence": 24,
+            "Stop": 13,
+            "SPX TN": "BR266622582837Y",
+            "Destination Address": "Avenida Alexandre Ferreira, 110",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9619617,
+            "Longitude": -43.2064934,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266622582837Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96210,-43.20950",
+      "lat": -22.9620991,
+      "lng": -43.2094994,
+      "address": "Avenida Alexandre Ferreira, 444, 201",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2651544793767",
+          "rawData": {
+            "Sequence": 25,
+            "Stop": 14,
+            "SPX TN": "BR2651544793767",
+            "Destination Address": "Avenida Alexandre Ferreira, 444, 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9620991,
+            "Longitude": -43.2094994,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2651544793767"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96198,-43.21063",
+      "lat": -22.9619751,
+      "lng": -43.2106323,
+      "address": "Avenida Lineu de Paula Machado, 38, Ap601",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR261147042634S",
+          "rawData": {
+            "Sequence": 26,
+            "Stop": 15,
+            "SPX TN": "BR261147042634S",
+            "Destination Address": "Avenida Lineu de Paula Machado, 38, Ap601",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9619751,
+            "Longitude": -43.2106323,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-040",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR261147042634S"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96182,-43.21000",
+      "lat": -22.9618206,
+      "lng": -43.2099953,
+      "address": "Rua General Tasso Fragoso, 24, Prédio",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR260100797790F",
+          "rawData": {
+            "Sequence": 28,
+            "Stop": 16,
+            "SPX TN": "BR260100797790F",
+            "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9618206,
+            "Longitude": -43.2099953,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-170",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260100797790F"
+        },
+        {
+          "id": "BR261943273322H",
+          "rawData": {
+            "Sequence": 29,
+            "Stop": 16,
+            "SPX TN": "BR261943273322H",
+            "Destination Address": "Rua General Tasso Fragoso, 24, Prédio",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9618206,
+            "Longitude": -43.2099953,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-170",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR261943273322H"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96022,-43.21360",
+      "lat": -22.960218,
+      "lng": -43.2136,
+      "address": "Rua Jardim Botânico, 414, Parque laje.. ICMBio",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260869741295U",
+          "rawData": {
+            "Sequence": 30,
+            "Stop": 17,
+            "SPX TN": "BR260869741295U",
+            "Destination Address": "Rua Jardim Botânico, 414, Parque laje.. ICMBio",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.960218,
+            "Longitude": -43.2136,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-000",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260869741295U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96166,-43.20773",
+      "lat": -22.9616642,
+      "lng": -43.2077332,
+      "address": "Rua Maria Angélica, 113, Liga G The Slow Bakery",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2619901302620",
+          "rawData": {
+            "Sequence": 31,
+            "Stop": 18,
+            "SPX TN": "BR2619901302620",
+            "Destination Address": "Rua Maria Angélica, 113, Liga G The Slow Bakery",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9616642,
+            "Longitude": -43.2077332,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-201",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2619901302620"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96174,-43.20782",
+      "lat": -22.9617443,
+      "lng": -43.2078209,
+      "address": "Rua Maria Angélica, 129, É uma pizzaria .",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267997925917P",
+          "rawData": {
+            "Sequence": 32,
+            "Stop": 18,
+            "SPX TN": "BR267997925917P",
+            "Destination Address": "Rua Maria Angélica, 129, É uma pizzaria .",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9617443,
+            "Longitude": -43.2078209,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-201",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267997925917P"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96140,-43.20820",
+      "lat": -22.9613991,
+      "lng": -43.2081985,
+      "address": "Rua Maria Angélica, 171, Potaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267634572452A",
+          "rawData": {
+            "Sequence": 33,
+            "Stop": 18,
+            "SPX TN": "BR267634572452A",
+            "Destination Address": "Rua Maria Angélica, 171, Potaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9613991,
+            "Longitude": -43.2081985,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-201",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267634572452A"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96172,-43.20786",
+      "lat": -22.9617233,
+      "lng": -43.2078552,
+      "address": "Rua Maria Angélica, 114, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2674734776703",
+          "rawData": {
+            "Sequence": 34,
+            "Stop": 18,
+            "SPX TN": "BR2674734776703",
+            "Destination Address": "Rua Maria Angélica, 114, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9617233,
+            "Longitude": -43.2078552,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-201",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2674734776703"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96084,-43.20879",
+      "lat": -22.9608364,
+      "lng": -43.2087898,
+      "address": "Rua Jardim Botânico, 227, Ap 101",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR262849093827T",
+          "rawData": {
+            "Sequence": 35,
+            "Stop": 19,
+            "SPX TN": "BR262849093827T",
+            "Destination Address": "Rua Jardim Botânico, 227, Ap 101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9608364,
+            "Longitude": -43.2087898,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR262849093827T"
+        },
+        {
+          "id": "BR2658942377112",
+          "rawData": {
+            "Sequence": 36,
+            "Stop": 19,
+            "SPX TN": "BR2658942377112",
+            "Destination Address": "Rua Jardim Botânico, 227, Apartamento 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9608364,
+            "Longitude": -43.2087898,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2658942377112"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96050,-43.20520",
+      "lat": -22.9605045,
+      "lng": -43.205204,
+      "address": "Rua Jardim Botânico, 81, Mercado Zona Sul",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2606286810686",
+          "rawData": {
+            "Sequence": 37,
+            "Stop": 20,
+            "SPX TN": "BR2606286810686",
+            "Destination Address": "Rua Jardim Botânico, 81, Mercado Zona Sul",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9605045,
+            "Longitude": -43.205204,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2606286810686"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96069,-43.20502",
+      "lat": -22.9606857,
+      "lng": -43.2050209,
+      "address": "Rua Professor Saldanha, 80, Apto 506",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2670412896429",
+          "rawData": {
+            "Sequence": 39,
+            "Stop": 21,
+            "SPX TN": "BR2670412896429",
+            "Destination Address": "Rua Professor Saldanha, 80, Apto 506",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9606857,
+            "Longitude": -43.2050209,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22461-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2670412896429"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96068,-43.20501",
+      "lat": -22.96068,
+      "lng": -43.2050133,
+      "address": "Rua Jardim Botânico, 67, Almir ( Drogaria Max )",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR268231883535R",
+          "rawData": {
+            "Sequence": 40,
+            "Stop": 21,
+            "SPX TN": "BR268231883535R",
+            "Destination Address": "Rua Jardim Botânico, 67, Almir ( Drogaria Max )",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.96068,
+            "Longitude": -43.2050133,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22470-050",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR268231883535R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96100,-43.20460",
+      "lat": -22.9610004,
+      "lng": -43.2046013,
+      "address": "Rua Professor Abelardo Lobo, 24",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265468843938M",
+          "rawData": {
+            "Sequence": 41,
+            "Stop": 22,
+            "SPX TN": "BR265468843938M",
+            "Destination Address": "Rua Professor Abelardo Lobo, 24",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9610004,
+            "Longitude": -43.2046013,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR265468843938M"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96117,-43.20630",
+      "lat": -22.9611705,
+      "lng": -43.2063016,
+      "address": "Rua Custódio Serrão, 49, Apto 201",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2637516861725",
+          "rawData": {
+            "Sequence": 42,
+            "Stop": 23,
+            "SPX TN": "BR2637516861725",
+            "Destination Address": "Rua Custódio Serrão, 49, Apto 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9611705,
+            "Longitude": -43.2063016,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-230",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2637516861725"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96121,-43.20677",
+      "lat": -22.9612083,
+      "lng": -43.206768,
+      "address": "Rua Frei Leandro, 22, Apto 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2677146302781",
+          "rawData": {
+            "Sequence": 44,
+            "Stop": 24,
+            "SPX TN": "BR2677146302781",
+            "Destination Address": "Rua Frei Leandro, 22, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9612083,
+            "Longitude": -43.206768,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2677146302781"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96200,-43.20620",
+      "lat": -22.9619999,
+      "lng": -43.2061996,
+      "address": "Avenida Alexandre Ferreira, 57, 302",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267856412531X",
+          "rawData": {
+            "Sequence": 45,
+            "Stop": 25,
+            "SPX TN": "BR267856412531X",
+            "Destination Address": "Avenida Alexandre Ferreira, 57, 302",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9619999,
+            "Longitude": -43.2061996,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22470-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267856412531X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96300,-43.20295",
+      "lat": -22.9630013,
+      "lng": -43.2029457,
+      "address": "Rua Fonte da Saudade, 132, Ap 604",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265815822502N",
+          "rawData": {
+            "Sequence": 46,
+            "Stop": 26,
+            "SPX TN": "BR265815822502N",
+            "Destination Address": "Rua Fonte da Saudade, 132, Ap 604",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9630013,
+            "Longitude": -43.2029457,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR265815822502N"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96350,-43.20298",
+      "lat": -22.9635029,
+      "lng": -43.20298,
+      "address": "Rua Fonte da Saudade, 156, prédio branco e azul",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260087132678L",
+          "rawData": {
+            "Sequence": 47,
+            "Stop": 27,
+            "SPX TN": "BR260087132678L",
+            "Destination Address": "Rua Fonte da Saudade, 156, prédio branco e azul",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9635029,
+            "Longitude": -43.20298,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260087132678L"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96630,-43.20210",
+      "lat": -22.9662991,
+      "lng": -43.2020988,
+      "address": "Rua Almirante Guilobel, 37, 102",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR262963503064B",
+          "rawData": {
+            "Sequence": 48,
+            "Stop": 28,
+            "SPX TN": "BR262963503064B",
+            "Destination Address": "Rua Almirante Guilobel, 37, 102",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9662991,
+            "Longitude": -43.2020988,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-150",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR262963503064B"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96297,-43.20287",
+      "lat": -22.962965,
+      "lng": -43.2028732,
+      "address": "Rua Fonte da Saudade, 129",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR266053833479V",
+          "rawData": {
+            "Sequence": 50,
+            "Stop": 30,
+            "SPX TN": "BR266053833479V",
+            "Destination Address": "Rua Fonte da Saudade, 129",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.962965,
+            "Longitude": -43.2028732,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266053833479V"
+        },
+        {
+          "id": "BR267438732059S",
+          "rawData": {
+            "Sequence": 51,
+            "Stop": 30,
+            "SPX TN": "BR267438732059S",
+            "Destination Address": "Rua Fonte da Saudade, 129",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.962965,
+            "Longitude": -43.2028732,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267438732059S"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96255,-43.20132",
+      "lat": -22.9625492,
+      "lng": -43.2013168,
+      "address": "Rua Baronesa de Poconé, 231, Ap 205 bloco 02",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265626084717Z",
+          "rawData": {
+            "Sequence": 52,
+            "Stop": 31,
+            "SPX TN": "BR265626084717Z",
+            "Destination Address": "Rua Baronesa de Poconé, 231, Ap 205 bloco 02",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9625492,
+            "Longitude": -43.2013168,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-270",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR265626084717Z"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96210,-43.20232",
+      "lat": -22.9621048,
+      "lng": -43.2023201,
+      "address": "Rua Baronesa de Poconé, 71, Apt 604",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266213043661Z",
+          "rawData": {
+            "Sequence": 55,
+            "Stop": 32,
+            "SPX TN": "BR266213043661Z",
+            "Destination Address": "Rua Baronesa de Poconé, 71, Apt 604",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9621048,
+            "Longitude": -43.2023201,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-270",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266213043661Z"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96088,-43.20247",
+      "lat": -22.9608822,
+      "lng": -43.2024651,
+      "address": "Rua Fonte da Saudade, 31, ap 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2639535480441",
+          "rawData": {
+            "Sequence": 56,
+            "Stop": 33,
+            "SPX TN": "BR2639535480441",
+            "Destination Address": "Rua Fonte da Saudade, 31, ap 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9608822,
+            "Longitude": -43.2024651,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2639535480441"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96086,-43.20253",
+      "lat": -22.960865,
+      "lng": -43.2025261,
+      "address": "Rua Fonte da Saudade, 31, Central park",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267462027130Y",
+          "rawData": {
+            "Sequence": 57,
+            "Stop": 33,
+            "SPX TN": "BR267462027130Y",
+            "Destination Address": "Rua Fonte da Saudade, 31, Central park",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.960865,
+            "Longitude": -43.2025261,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-211",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267462027130Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96393,-43.20355",
+      "lat": -22.9639315,
+      "lng": -43.2035475,
+      "address": "Avenida Epitácio Pessoa, 4976, Portaria entregar pro alex",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2639782795760",
+          "rawData": {
+            "Sequence": 60,
+            "Stop": 35,
+            "SPX TN": "BR2639782795760",
+            "Destination Address": "Avenida Epitácio Pessoa, 4976, Portaria entregar pro alex",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9639315,
+            "Longitude": -43.2035475,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-006",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2639782795760"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96600,-43.20110",
+      "lat": -22.9659996,
+      "lng": -43.2010994,
+      "address": "Rua  Sacopa, 250, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2600317739134",
+          "rawData": {
+            "Sequence": 61,
+            "Stop": 36,
+            "SPX TN": "BR2600317739134",
+            "Destination Address": "Rua  Sacopa, 250, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9659996,
+            "Longitude": -43.2010994,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-180",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2600317739134"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96506,-43.20190",
+      "lat": -22.9650574,
+      "lng": -43.2018967,
+      "address": "Rua Sacopa, 86, Portaria",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR266146987410P",
+          "rawData": {
+            "Sequence": 62,
+            "Stop": 37,
+            "SPX TN": "BR266146987410P",
+            "Destination Address": "Rua Sacopa, 86, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9650574,
+            "Longitude": -43.2018967,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-180",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266146987410P"
+        },
+        {
+          "id": "BR265039333468C",
+          "rawData": {
+            "Sequence": 64,
+            "Stop": 37,
+            "SPX TN": "BR265039333468C",
+            "Destination Address": "Rua Sacopa, 86, Trabalho portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9650574,
+            "Longitude": -43.2018967,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-180",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR265039333468C"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96517,-43.20173",
+      "lat": -22.9651718,
+      "lng": -43.201725,
+      "address": "Rua Sacopa, 109, Apto 905",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260206470128C",
+          "rawData": {
+            "Sequence": 65,
+            "Stop": 37,
+            "SPX TN": "BR260206470128C",
+            "Destination Address": "Rua Sacopa, 109, Apto 905",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9651718,
+            "Longitude": -43.201725,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-180",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260206470128C"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96451,-43.20219",
+      "lat": -22.9645061,
+      "lng": -43.2021866,
+      "address": "Rua Ferreira de Resende, 27, Apto 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2630698331379",
+          "rawData": {
+            "Sequence": 66,
+            "Stop": 38,
+            "SPX TN": "BR2630698331379",
+            "Destination Address": "Rua Ferreira de Resende, 27, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9645061,
+            "Longitude": -43.2021866,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-170",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2630698331379"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96450,-43.20220",
+      "lat": -22.9645004,
+      "lng": -43.2022018,
+      "address": "Rua Ferreira de Resende, 19",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR263258925641T",
+          "rawData": {
+            "Sequence": 67,
+            "Stop": 38,
+            "SPX TN": "BR263258925641T",
+            "Destination Address": "Rua Ferreira de Resende, 19",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9645004,
+            "Longitude": -43.2022018,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-170",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR263258925641T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96317,-43.20178",
+      "lat": -22.963171,
+      "lng": -43.201784,
+      "address": "Rua Carvalho Azevedo, 71",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266596251031E",
+          "rawData": {
+            "Sequence": 68,
+            "Stop": 39,
+            "SPX TN": "BR266596251031E",
+            "Destination Address": "Rua Carvalho Azevedo, 71",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.963171,
+            "Longitude": -43.201784,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-220",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266596251031E"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96230,-43.20290",
+      "lat": -22.9622993,
+      "lng": -43.2028999,
+      "address": "Rua Fonte da Saudade, 93, Apt 502",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267430919899Y",
+          "rawData": {
+            "Sequence": 70,
+            "Stop": 41,
+            "SPX TN": "BR267430919899Y",
+            "Destination Address": "Rua Fonte da Saudade, 93, Apt 502",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9622993,
+            "Longitude": -43.2028999,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267430919899Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96142,-43.20255",
+      "lat": -22.9614201,
+      "lng": -43.202549,
+      "address": "Rua Fonte da Saudade, 61, 202",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266330067196H",
+          "rawData": {
+            "Sequence": 71,
+            "Stop": 42,
+            "SPX TN": "BR266330067196H",
+            "Destination Address": "Rua Fonte da Saudade, 61, 202",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9614201,
+            "Longitude": -43.202549,
+            "Neighborhood": "Lagoa",
+            "Zipcode": "22471-210",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR266330067196H"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96028,-43.20229",
+      "lat": -22.9602795,
+      "lng": -43.2022896,
+      "address": "Rua do Humaitá, 275, Lagoa Corporate 14° andar.",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2689350228940",
+          "rawData": {
+            "Sequence": 72,
+            "Stop": 43,
+            "SPX TN": "BR2689350228940",
+            "Destination Address": "Rua do Humaitá, 275, Lagoa Corporate 14° andar.",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9602795,
+            "Longitude": -43.2022896,
+            "Neighborhood": "Humaitá",
+            "Zipcode": "22261-005",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2689350228940"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96000,-43.20266",
+      "lat": -22.960001,
+      "lng": -43.2026596,
+      "address": "Rua do Humaitá, 318, Apartamento 201",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2687630727634",
+          "rawData": {
+            "Sequence": 73,
+            "Stop": 44,
+            "SPX TN": "BR2687630727634",
+            "Destination Address": "Rua do Humaitá, 318, Apartamento 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.960001,
+            "Longitude": -43.2026596,
+            "Neighborhood": "Humaitá",
+            "Zipcode": "22261-004",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2687630727634"
+        },
+        {
+          "id": "BR2698039950373",
+          "rawData": {
+            "Sequence": 74,
+            "Stop": 44,
+            "SPX TN": "BR2698039950373",
+            "Destination Address": "R do Humaitá 318, 318, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.960001,
+            "Longitude": -43.2026596,
+            "Neighborhood": "Humaitá",
+            "Zipcode": "22261-004",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2698039950373"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95999,-43.20258",
+      "lat": -22.9599857,
+      "lng": -43.2025757,
+      "address": "Rua do Humaitá, 318, Apto 804",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR263250190336N",
+          "rawData": {
+            "Sequence": 75,
+            "Stop": 44,
+            "SPX TN": "BR263250190336N",
+            "Destination Address": "Rua do Humaitá, 318, Apto 804",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9599857,
+            "Longitude": -43.2025757,
+            "Neighborhood": "Humaitá",
+            "Zipcode": "22261-001",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR263250190336N"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.96000,-43.20270",
+      "lat": -22.9599991,
+      "lng": -43.2027016,
+      "address": "Rua do Humaitá, 334, Apto 509",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR261431063795Q",
+          "rawData": {
+            "Sequence": 76,
+            "Stop": 44,
+            "SPX TN": "BR261431063795Q",
+            "Destination Address": "Rua do Humaitá, 334, Apto 509",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9599991,
+            "Longitude": -43.2027016,
+            "Neighborhood": "Humaitá",
+            "Zipcode": "22261-001",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR261431063795Q"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95945,-43.20356",
+      "lat": -22.9594498,
+      "lng": -43.2035637,
+      "address": "Rua Pio Correia, 72, 901",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2612224833790",
+          "rawData": {
+            "Sequence": 78,
+            "Stop": 45,
+            "SPX TN": "BR2612224833790",
+            "Destination Address": "Rua Pio Correia, 72, 901",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9594498,
+            "Longitude": -43.2035637,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2612224833790"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95897,-43.20349",
+      "lat": -22.9589653,
+      "lng": -43.203495,
+      "address": "Rua Pio Correia, 98, Apt 107",
+      "packageCount": 4,
+      "packages": [
+        {
+          "id": "BR2600060328536",
+          "rawData": {
+            "Sequence": 79,
+            "Stop": 45,
+            "SPX TN": "BR2600060328536",
+            "Destination Address": "Rua Pio Correia, 98, Apt 107",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589653,
+            "Longitude": -43.203495,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2600060328536"
+        },
+        {
+          "id": "BR260699094921E",
+          "rawData": {
+            "Sequence": 84,
+            "Stop": 45,
+            "SPX TN": "BR260699094921E",
+            "Destination Address": "Rua Pio Correia, 98, 408",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589653,
+            "Longitude": -43.203495,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260699094921E"
+        },
+        {
+          "id": "BR260425764811Z",
+          "rawData": {
+            "Sequence": 88,
+            "Stop": 45,
+            "SPX TN": "BR260425764811Z",
+            "Destination Address": "Rua Pio Correia, 98, 108",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589653,
+            "Longitude": -43.203495,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260425764811Z"
+        },
+        {
+          "id": "BR2680939919286",
+          "rawData": {
+            "Sequence": 89,
+            "Stop": 45,
+            "SPX TN": "BR2680939919286",
+            "Destination Address": "Rua Pio Correia, 98, 108",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589653,
+            "Longitude": -43.203495,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2680939919286"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95926,-43.20356",
+      "lat": -22.9592609,
+      "lng": -43.2035561,
+      "address": "Rua Pio Correia, 92, Apto 806 bloco 1",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260222933849X",
+          "rawData": {
+            "Sequence": 80,
+            "Stop": 45,
+            "SPX TN": "BR260222933849X",
+            "Destination Address": "Rua Pio Correia, 92, Apto 806 bloco 1",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9592609,
+            "Longitude": -43.2035561,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR260222933849X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95935,-43.20345",
+      "lat": -22.9593506,
+      "lng": -43.2034492,
+      "address": "Rua Pio Correia, 92, Bloco 2 apt 204",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264597502748J",
+          "rawData": {
+            "Sequence": 81,
+            "Stop": 45,
+            "SPX TN": "BR264597502748J",
+            "Destination Address": "Rua Pio Correia, 92, Bloco 2 apt 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9593506,
+            "Longitude": -43.2034492,
+            "Neighborhood": "Jardim Botanico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR264597502748J"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95936,-43.20339",
+      "lat": -22.9593563,
+      "lng": -43.203392,
+      "address": "Rua Pio Correia, 80, Bloco 2 apartamento 1103",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265391529639R",
+          "rawData": {
+            "Sequence": 83,
+            "Stop": 45,
+            "SPX TN": "BR265391529639R",
+            "Destination Address": "Rua Pio Correia, 80, Bloco 2 apartamento 1103",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9593563,
+            "Longitude": -43.203392,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR265391529639R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95900,-43.20362",
+      "lat": -22.9589996,
+      "lng": -43.2036171,
+      "address": "Rua Pio Correia, 110, Apto 609",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR262286037894K",
+          "rawData": {
+            "Sequence": 85,
+            "Stop": 45,
+            "SPX TN": "BR262286037894K",
+            "Destination Address": "Rua Pio Correia, 110, Apto 609",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589996,
+            "Longitude": -43.2036171,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR262286037894K"
+        },
+        {
+          "id": "BR262720508357A",
+          "rawData": {
+            "Sequence": 86,
+            "Stop": 45,
+            "SPX TN": "BR262720508357A",
+            "Destination Address": "Rua Pio Correia, 110, 505",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589996,
+            "Longitude": -43.2036171,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR262720508357A"
+        },
+        {
+          "id": "BR267311486327V",
+          "rawData": {
+            "Sequence": 87,
+            "Stop": 45,
+            "SPX TN": "BR267311486327V",
+            "Destination Address": "Rua Pio Correia, 110, 505",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9589996,
+            "Longitude": -43.2036171,
+            "Neighborhood": "Jardim Botânico",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR267311486327V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.95878,-43.20396",
+      "lat": -22.9587822,
+      "lng": -43.2039566,
+      "address": "Rua Pio Correia, 136",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2643557479892",
+          "rawData": {
+            "Sequence": 90,
+            "Stop": 46,
+            "SPX TN": "BR2643557479892",
+            "Destination Address": "Rua Pio Correia, 136",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9587822,
+            "Longitude": -43.2039566,
+            "Neighborhood": "Jardim botânico ",
+            "Zipcode": "22461-240",
+            "Planned AT": "AT2026042440OVR"
+          },
+          "tracking": "BR2643557479892"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "manifestFileName": "24-04-2026.xlsx",
+    "addressCount": 59,
+    "packageCount": 70,
+    "stopCount": 13,
+    "at": "AT2026042440OVR"
+  }
+}

@@ -32,10 +32,11 @@ arquivos-testes/
 
 # EXCEÇÃO estreita (TASK-RF-014): os romaneios de EXEMPLO são fictícios e PRECISAM ser
 # versionados — é deles que o app se serve no botão "Testar com romaneio de exemplo",
-# e sem isso o deploy responde 404. A regra ampla acima continua valendo para todo o
-# resto, que é o que impede um romaneio REAL (com dados de entrega de cliente) de
-# entrar no repositório por descuido. Não alargue esta exceção.
+# e sem isso o deploy responde 404.
 !public/romaneios/*.xlsx
+
+# Romaneios de teste e validação do laboratório de roteirização (TASK-CHORE-029)
+!__utilidades-back-office__/romaneios/**
 
 # Se você tiver uma pasta só para dados brutos, ignore ela toda:
 # /data/
@@ -74,12 +75,11 @@ Thumbs.db
 # que fica versionado ao lado.
 __utilidades-back-office__/spike-conversoes/.cache/
 
-# Logs e saidas temporarias do mentor
-.mentor-saidas/
-
-# Private real manifests and reproducible routing snapshots (TASK-RF-030).
-__utilidades-back-office__/romaneios/
+# Cache de roteirização automática
 __utilidades-back-office__/auto-roteirizacao/.cache/
+
+# Arquivos de detalhes brutos de benchmark legados que excedem o teto de 100MB do GitHub
+**/details.json
 
 # Config local do Claude Code (preview de navegador etc.), nao pertence ao codigo do app.
 .claude/

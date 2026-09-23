@@ -1,0 +1,55 @@
+{
+  "schema": "auto-fundamentals/multistart-manifest/v2",
+  "runId": "roteiro-1-2026-09-12T12-05-08-693Z",
+  "routeNumber": "1",
+  "corpusHash": "c1d05ceca571074dec11051df5c531c115ded0df8a5dffba635a85d5fd7471a8",
+  "inventoryCases": 20,
+  "evaluatedCase": {
+    "caseId": "case-003",
+    "workbook": "1/19-11-2025.xlsx",
+    "sourceHash": "68fb9d898efdc21feba3dd78c0ea48a1da3ec07c7f9a25d05413f8b1dea2e925",
+    "graphHash": "f9b1bd97cee3ad77d2f3e931cbbe557b5002774cd0b636996fe2ab6af8779480"
+  },
+  "files": [
+    {
+      "routeNumber": "1",
+      "caseId": "case-003",
+      "file": "1-r60-c120-com-agrupamento-inicial.json",
+      "sha256": "e55f52500dda33cdd61e7bcb502e7f0acf2c1109a2b7eaea904542bf0d21d2ef",
+      "strategy": "seeded-revisable",
+      "startPointId": "pt_-22.98078,-43.20625",
+      "manifestId": "auto-fundamentals-b9d408f566b6197e11ea675d38e22d2fdafc0aa0b5d7def269faf8cd09417330",
+      "status": "complete",
+      "vehicleDistanceMeters": 9907.26234000161,
+      "modeledTimeSeconds": 10795.673400318552
+    },
+    {
+      "routeNumber": "1",
+      "caseId": "case-003",
+      "file": "1-r60-c120-sem-agrupamento-inicial.json",
+      "sha256": "2ac4cc8d2aa102fb1211fb97608a6c6953f36175284a426ded1bcef192b3f991",
+      "strategy": "unseeded-revisable",
+      "startPointId": "pt_-22.98078,-43.20625",
+      "manifestId": "auto-fundamentals-3fc1ec19f10807781ba1922b734608d8935898b58f8f9ad5ebdb6f69c939c1c1",
+      "status": "complete",
+      "vehicleDistanceMeters": 10009.43544672499,
+      "modeledTimeSeconds": 11221.165701980623
+    },
+    {
+      "routeNumber": "1",
+      "caseId": "case-003",
+      "file": "1-r60-c120-sem-agrupamento.json",
+      "sha256": "680b618bf583d466dda2c890264f9f0048161e34f20abc46a94835997fc7d5bc",
+      "strategy": "individual",
+      "startPointId": "pt_-22.98154,-43.20528",
+      "manifestId": "auto-fundamentals-5e4a6dbd206e141696f8150e117b610f6c770e740b594c9119744eb241770859",
+      "status": "complete",
+      "vehicleDistanceMeters": 11514.75014367694,
+      "modeledTimeSeconds": 8923.375616650781
+    }
+  ],
+  "map": {
+    "file": "1-vencedores.html",
+    "sha256": "380f828c293c313a34450b56647052554ab1bfa4d8076991d3cb54882266ef45"
+  }
+}

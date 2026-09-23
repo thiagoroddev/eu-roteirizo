@@ -162,7 +162,7 @@
       "commit_execucao": "e41b8a12d6e05766eb58dec456750c29a17abd65",
       "arvore_hash": "7da3376cbe224d801d178713a52b0024150e66ea",
       "arvore_sem_documentos": true,
-      "evidencia_url": null,
+      "evidencia_url": "https://github.com/thiagoroddev/eu-roteirizo/pull/71",
       "motivo": null,
       "ressalva": null,
       "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-060-build-1790155694493.log",

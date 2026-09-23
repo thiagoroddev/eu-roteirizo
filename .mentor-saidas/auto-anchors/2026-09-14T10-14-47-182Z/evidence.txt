@@ -1,0 +1,8 @@
+Command: npm run test:auto-anchors
+Report: .mentor-saidas/auto-anchors/2026-09-14T10-14-47-182Z/report.json
+Report SHA256: de6f17d0635e0f7d24587e8a579204e7726fd4e9225de38a5669be79a094c93e
+Corpus SHA256: c1d05ceca571074dec11051df5c531c115ded0df8a5dffba635a85d5fd7471a8
+Status: complete-spatial-evaluation
+Cases: 20/20; scenarios: 240/240; other-street assertions: 117
+Importable inspections verified with the app importer and isolated IndexedDB: 80/80
+Only spatial validity was evaluated; the process exit code must be checked separately.

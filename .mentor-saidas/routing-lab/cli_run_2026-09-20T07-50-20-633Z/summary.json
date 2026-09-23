@@ -1,0 +1,3869 @@
+{
+  "runId": "cli_run_2026-09-20T07-50-20-633Z",
+  "createdAt": "2026-09-20T07:50:20.635Z",
+  "completedAt": "2026-09-20T07:50:20.642Z",
+  "scenarioFingerprint": "30cf1d2e44ff4e81e591e905b896508093438b80f9b3286afde4398f5bc3a3a1",
+  "scenarioName": "Cenário Padrão CLI (15 pontos)",
+  "deliveryCount": 15,
+  "packageCount": 15,
+  "roadGraphFingerprint": "4e99c8bdaa631623c3a0e31ee1faf3f7d513d35fd3ef0bed91b0ecec0c1faaf1",
+  "endpoints": {
+    "start": {
+      "kind": "free"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "formula": {
+    "id": "preset-modeled-time",
+    "revision": 1,
+    "name": "Tempo Operacional Modelado",
+    "description": "Tempo total da operação: condução veicular, caminhada a pé, tempo de serviço e overhead de parada.",
+    "unit": "seconds",
+    "terms": [
+      {
+        "metric": "vehicleTravelSeconds",
+        "weight": 1,
+        "unitLabel": "s"
+      },
+      {
+        "metric": "walkingSeconds",
+        "weight": 1,
+        "unitLabel": "s"
+      },
+      {
+        "metric": "serviceSeconds",
+        "weight": 1,
+        "unitLabel": "s"
+      },
+      {
+        "metric": "stopOverheadSeconds",
+        "weight": 1,
+        "unitLabel": "s"
+      },
+      {
+        "metric": "waitSeconds",
+        "weight": 1,
+        "unitLabel": "s"
+      }
+    ]
+  },
+  "status": "completed",
+  "commonPreparationMs": 1,
+  "totalDurationMs": 7,
+  "attempts": [
+    {
+      "attemptId": "cli_run_2026-09-20T07-50-20-633Z_imported-order-individual",
+      "recipeId": "imported-order-individual",
+      "recipeName": "Ordem Original de Importação",
+      "recipeVersion": "1",
+      "status": "completed",
+      "routeSequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004",
+        "del_syn_pt_005",
+        "del_syn_pt_006",
+        "del_syn_pt_007",
+        "del_syn_pt_008",
+        "del_syn_pt_009",
+        "del_syn_pt_010",
+        "del_syn_pt_011",
+        "del_syn_pt_012",
+        "del_syn_pt_013",
+        "del_syn_pt_014",
+        "del_syn_pt_015"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": null,
+        "vehicleTravelSeconds": null,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 900,
+        "stopOverheadSeconds": 450,
+        "stopCount": 15,
+        "deliveryCount": 15,
+        "packageCount": 15,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": null
+      },
+      "score": null,
+      "scoreBreakdown": {
+        "score": null,
+        "unit": "seconds",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": null,
+            "weight": 1,
+            "contribution": null,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 900,
+            "weight": 1,
+            "contribution": 900,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 450,
+            "weight": 1,
+            "contribution": 450,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_syn_pt_001",
+          "toDeliveryId": "del_syn_pt_002",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_002",
+          "toDeliveryId": "del_syn_pt_003",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_003",
+          "toDeliveryId": "del_syn_pt_004",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_004",
+          "toDeliveryId": "del_syn_pt_005",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_005",
+          "toDeliveryId": "del_syn_pt_006",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_006",
+          "toDeliveryId": "del_syn_pt_007",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_007",
+          "toDeliveryId": "del_syn_pt_008",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_008",
+          "toDeliveryId": "del_syn_pt_009",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_009",
+          "toDeliveryId": "del_syn_pt_010",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_010",
+          "toDeliveryId": "del_syn_pt_011",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_011",
+          "toDeliveryId": "del_syn_pt_012",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_012",
+          "toDeliveryId": "del_syn_pt_013",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_013",
+          "toDeliveryId": "del_syn_pt_014",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_014",
+          "toDeliveryId": "del_syn_pt_015",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        }
+      ],
+      "decisionTrace": [
+        {
+          "stepIndex": 1,
+          "fromDeliveryId": "del_syn_pt_001",
+          "chosenDeliveryId": "del_syn_pt_002",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_002",
+              "pointId": "syn_pt_002",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_001. Seguiu para Parada syn_pt_002 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 2,
+          "fromDeliveryId": "del_syn_pt_002",
+          "chosenDeliveryId": "del_syn_pt_003",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_002. Seguiu para Parada syn_pt_003 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 3,
+          "fromDeliveryId": "del_syn_pt_003",
+          "chosenDeliveryId": "del_syn_pt_004",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_003. Seguiu para Parada syn_pt_004 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 4,
+          "fromDeliveryId": "del_syn_pt_004",
+          "chosenDeliveryId": "del_syn_pt_005",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_004. Seguiu para Parada syn_pt_005 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 5,
+          "fromDeliveryId": "del_syn_pt_005",
+          "chosenDeliveryId": "del_syn_pt_006",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_005. Seguiu para Parada syn_pt_006 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 6,
+          "fromDeliveryId": "del_syn_pt_006",
+          "chosenDeliveryId": "del_syn_pt_007",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_006. Seguiu para Parada syn_pt_007 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 7,
+          "fromDeliveryId": "del_syn_pt_007",
+          "chosenDeliveryId": "del_syn_pt_008",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_007. Seguiu para Parada syn_pt_008 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 8,
+          "fromDeliveryId": "del_syn_pt_008",
+          "chosenDeliveryId": "del_syn_pt_009",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_008. Seguiu para Parada syn_pt_009 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 9,
+          "fromDeliveryId": "del_syn_pt_009",
+          "chosenDeliveryId": "del_syn_pt_010",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_009. Seguiu para Parada syn_pt_010 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 10,
+          "fromDeliveryId": "del_syn_pt_010",
+          "chosenDeliveryId": "del_syn_pt_011",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_010. Seguiu para Parada syn_pt_011 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 11,
+          "fromDeliveryId": "del_syn_pt_011",
+          "chosenDeliveryId": "del_syn_pt_012",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_011. Seguiu para Parada syn_pt_012 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 12,
+          "fromDeliveryId": "del_syn_pt_012",
+          "chosenDeliveryId": "del_syn_pt_013",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_012. Seguiu para Parada syn_pt_013 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 13,
+          "fromDeliveryId": "del_syn_pt_013",
+          "chosenDeliveryId": "del_syn_pt_014",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_013. Seguiu para Parada syn_pt_014 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 14,
+          "fromDeliveryId": "del_syn_pt_014",
+          "chosenDeliveryId": "del_syn_pt_015",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_014. Seguiu para Parada syn_pt_015 (Infinitym) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        }
+      ],
+      "operationsUsed": 1,
+      "stepsUsed": 14,
+      "durationMs": 3
+    },
+    {
+      "attemptId": "cli_run_2026-09-20T07-50-20-633Z_nearest-neighbor-road-v1",
+      "recipeId": "nearest-neighbor-road-v1",
+      "recipeName": "Vizinho Mais Próximo (Nearest Neighbor)",
+      "recipeVersion": "1",
+      "status": "completed",
+      "routeSequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004",
+        "del_syn_pt_005",
+        "del_syn_pt_006",
+        "del_syn_pt_007",
+        "del_syn_pt_008",
+        "del_syn_pt_009",
+        "del_syn_pt_010",
+        "del_syn_pt_011",
+        "del_syn_pt_012",
+        "del_syn_pt_013",
+        "del_syn_pt_014",
+        "del_syn_pt_015"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": null,
+        "vehicleTravelSeconds": null,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 900,
+        "stopOverheadSeconds": 450,
+        "stopCount": 15,
+        "deliveryCount": 15,
+        "packageCount": 15,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": null
+      },
+      "score": null,
+      "scoreBreakdown": {
+        "score": null,
+        "unit": "seconds",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": null,
+            "weight": 1,
+            "contribution": null,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 900,
+            "weight": 1,
+            "contribution": 900,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 450,
+            "weight": 1,
+            "contribution": 450,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_syn_pt_001",
+          "toDeliveryId": "del_syn_pt_002",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_002",
+          "toDeliveryId": "del_syn_pt_003",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_003",
+          "toDeliveryId": "del_syn_pt_004",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_004",
+          "toDeliveryId": "del_syn_pt_005",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_005",
+          "toDeliveryId": "del_syn_pt_006",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_006",
+          "toDeliveryId": "del_syn_pt_007",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_007",
+          "toDeliveryId": "del_syn_pt_008",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_008",
+          "toDeliveryId": "del_syn_pt_009",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_009",
+          "toDeliveryId": "del_syn_pt_010",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_010",
+          "toDeliveryId": "del_syn_pt_011",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_011",
+          "toDeliveryId": "del_syn_pt_012",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_012",
+          "toDeliveryId": "del_syn_pt_013",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_013",
+          "toDeliveryId": "del_syn_pt_014",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_014",
+          "toDeliveryId": "del_syn_pt_015",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        }
+      ],
+      "decisionTrace": [
+        {
+          "stepIndex": 1,
+          "fromDeliveryId": "del_syn_pt_001",
+          "chosenDeliveryId": "del_syn_pt_002",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_002",
+              "pointId": "syn_pt_002",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_001. Dentre 14 candidatas não visitadas, escolheu syn_pt_002 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_003) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 2,
+          "fromDeliveryId": "del_syn_pt_002",
+          "chosenDeliveryId": "del_syn_pt_003",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_002. Dentre 13 candidatas não visitadas, escolheu syn_pt_003 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_004) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 3,
+          "fromDeliveryId": "del_syn_pt_003",
+          "chosenDeliveryId": "del_syn_pt_004",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_003. Dentre 12 candidatas não visitadas, escolheu syn_pt_004 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_005) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 4,
+          "fromDeliveryId": "del_syn_pt_004",
+          "chosenDeliveryId": "del_syn_pt_005",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_005",
+              "pointId": "syn_pt_005",
+              "coordinate": {
+                "lat": -22.95,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_004. Dentre 11 candidatas não visitadas, escolheu syn_pt_005 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_006) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 5,
+          "fromDeliveryId": "del_syn_pt_005",
+          "chosenDeliveryId": "del_syn_pt_006",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_006",
+              "pointId": "syn_pt_006",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 10,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_005. Dentre 10 candidatas não visitadas, escolheu syn_pt_006 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_007) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 6,
+          "fromDeliveryId": "del_syn_pt_006",
+          "chosenDeliveryId": "del_syn_pt_007",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_007",
+              "pointId": "syn_pt_007",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 9,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_006. Dentre 9 candidatas não visitadas, escolheu syn_pt_007 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_008) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 7,
+          "fromDeliveryId": "del_syn_pt_007",
+          "chosenDeliveryId": "del_syn_pt_008",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_008",
+              "pointId": "syn_pt_008",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 8,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_007. Dentre 8 candidatas não visitadas, escolheu syn_pt_008 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_009) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 8,
+          "fromDeliveryId": "del_syn_pt_008",
+          "chosenDeliveryId": "del_syn_pt_009",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_009",
+              "pointId": "syn_pt_009",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 7,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_008. Dentre 7 candidatas não visitadas, escolheu syn_pt_009 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_010) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 9,
+          "fromDeliveryId": "del_syn_pt_009",
+          "chosenDeliveryId": "del_syn_pt_010",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_010",
+              "pointId": "syn_pt_010",
+              "coordinate": {
+                "lat": -22.955,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 6,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_009. Dentre 6 candidatas não visitadas, escolheu syn_pt_010 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_011) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 10,
+          "fromDeliveryId": "del_syn_pt_010",
+          "chosenDeliveryId": "del_syn_pt_011",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_011",
+              "pointId": "syn_pt_011",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.19
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 5,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_010. Dentre 5 candidatas não visitadas, escolheu syn_pt_011 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_012) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 11,
+          "fromDeliveryId": "del_syn_pt_011",
+          "chosenDeliveryId": "del_syn_pt_012",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_012",
+              "pointId": "syn_pt_012",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.184999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 4,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_011. Dentre 4 candidatas não visitadas, escolheu syn_pt_012 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_013) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 12,
+          "fromDeliveryId": "del_syn_pt_012",
+          "chosenDeliveryId": "del_syn_pt_013",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_013",
+              "pointId": "syn_pt_013",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.18
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_012. Dentre 3 candidatas não visitadas, escolheu syn_pt_013 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_014) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 13,
+          "fromDeliveryId": "del_syn_pt_013",
+          "chosenDeliveryId": "del_syn_pt_014",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_014",
+              "pointId": "syn_pt_014",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.175
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            },
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": null,
+              "reason": "+NaNm em relação ao vizinho mais próximo escolhido"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_013. Dentre 2 candidatas não visitadas, escolheu syn_pt_014 com menor distância viária (Infinitym). A 2ª melhor opção (syn_pt_015) estava a Infinitym (+NaNm / +NaN%).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        },
+        {
+          "stepIndex": 14,
+          "fromDeliveryId": "del_syn_pt_014",
+          "chosenDeliveryId": "del_syn_pt_015",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_015",
+              "pointId": "syn_pt_015",
+              "coordinate": {
+                "lat": -22.96,
+                "lng": -43.169999999999995
+              },
+              "distanceMeters": null,
+              "durationSeconds": null,
+              "cost": null,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": null,
+              "reason": "Menor distância viária a partir do ponto atual"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_014. Dentre 1 candidatas não visitadas, syn_pt_015 foi a única opção viável avaliada (Infinitym).",
+          "cumulativeDistanceMeters": null,
+          "cumulativeDurationSeconds": null
+        }
+      ],
+      "operationsUsed": 105,
+      "stepsUsed": 14,
+      "durationMs": 1
+    },
+    {
+      "attemptId": "cli_run_2026-09-20T07-50-20-633Z_two-opt-directed-v1",
+      "recipeId": "two-opt-directed-v1",
+      "recipeName": "2-opt Dirigido (com Construtor NN)",
+      "recipeVersion": "1",
+      "status": "completed",
+      "routeSequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004",
+        "del_syn_pt_005",
+        "del_syn_pt_006",
+        "del_syn_pt_007",
+        "del_syn_pt_008",
+        "del_syn_pt_009",
+        "del_syn_pt_010",
+        "del_syn_pt_011",
+        "del_syn_pt_012",
+        "del_syn_pt_013",
+        "del_syn_pt_014",
+        "del_syn_pt_015"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": null,
+        "vehicleTravelSeconds": null,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 900,
+        "stopOverheadSeconds": 450,
+        "stopCount": 15,
+        "deliveryCount": 15,
+        "packageCount": 15,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": null
+      },
+      "score": null,
+      "scoreBreakdown": {
+        "score": null,
+        "unit": "seconds",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": null,
+            "weight": 1,
+            "contribution": null,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 900,
+            "weight": 1,
+            "contribution": 900,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 450,
+            "weight": 1,
+            "contribution": 450,
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "contribution": 0,
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_syn_pt_001",
+          "toDeliveryId": "del_syn_pt_002",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_002",
+          "toDeliveryId": "del_syn_pt_003",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_003",
+          "toDeliveryId": "del_syn_pt_004",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_004",
+          "toDeliveryId": "del_syn_pt_005",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_005",
+          "toDeliveryId": "del_syn_pt_006",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_006",
+          "toDeliveryId": "del_syn_pt_007",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_007",
+          "toDeliveryId": "del_syn_pt_008",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_008",
+          "toDeliveryId": "del_syn_pt_009",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_009",
+          "toDeliveryId": "del_syn_pt_010",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_010",
+          "toDeliveryId": "del_syn_pt_011",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_011",
+          "toDeliveryId": "del_syn_pt_012",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_012",
+          "toDeliveryId": "del_syn_pt_013",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_013",
+          "toDeliveryId": "del_syn_pt_014",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_014",
+          "toDeliveryId": "del_syn_pt_015",
+          "vehiclePathCoordinates": [],
+          "vehicleDistanceMeters": null,
+          "vehicleDurationSeconds": null,
+          "walkDistanceMeters": 0,
+          "status": "missing",
+          "streetNames": []
+        }
+      ],
+      "operationsUsed": 210,
+      "stepsUsed": 0,
+      "durationMs": 2
+    }
+  ]
+}

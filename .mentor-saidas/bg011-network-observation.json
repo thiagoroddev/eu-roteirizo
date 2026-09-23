@@ -1,0 +1,21 @@
+{
+  "scope": "Observacoes desta execucao; nao equivalem a validacao no aparelho do usuario",
+  "publishedSite": {
+    "status": 200,
+    "assets": [
+      "index-0VY0j7wg.js",
+      "vendor-Mko95bnI.js"
+    ],
+    "endpoint": "https://overpass-api.de/api/interpreter",
+    "timeoutMs": 30000,
+    "maxAttempts": 3
+  },
+  "overpassStatusProbe": {
+    "url": "https://overpass-api.de/api/status",
+    "runtime": "Node Windows",
+    "error": "UND_ERR_CONNECT_TIMEOUT",
+    "timeoutMs": 10000,
+    "httpStatus": null
+  },
+  "conclusion": "Conexao expirou antes de resposta HTTP neste ambiente. Nao comprova fila, bloqueio no servidor ou a causa exata no PC/M35 do usuario."
+}
