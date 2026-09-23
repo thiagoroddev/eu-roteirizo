@@ -59,10 +59,10 @@
       "arquivo": "scripts/cmd-hooks.ts",
       "versao_base": "0.12.0",
       "digest_base": "173633a8c8a3a195",
-      "digest_local": "81e483c7e36e51f1",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "9d2972e99ab250c0",
+      "tarefa_ref": "TASK-CHORE-030",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C04-1",
+      "registrado_em": "23/09/26 16:10"
     },
     {
       "arquivo": "scripts/cmd-merge.ts",

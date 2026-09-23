@@ -76,6 +76,18 @@ function hookAntigoJaRodouGates(raiz: string): boolean {
   return existe(arquivo) && lerTexto(arquivo).split('\n').some((l) => l.trim().startsWith('node mentor.mjs gates'))
 }
 
+function shaEstaEmWorktree(raiz: string, sha: string): boolean {
+  try {
+    const r = spawnSync('git', ['worktree', 'list', '--porcelain'], { cwd: raiz, encoding: 'utf8' })
+    if (r.status === 0 && r.stdout) {
+      return r.stdout.split('\n').some((linha) => linha.startsWith('HEAD ') && linha.slice(5).trim() === sha)
+    }
+  } catch {
+    // ignora se git worktree falhar
+  }
+  return false
+}
+
 /**
  * Ordem do pre-push (V5):
  * 1. Exclusao de ramos remotos (sem gates)
@@ -187,11 +199,15 @@ export function prePush(): number {
     const headAtual = rHead.status === 0 ? (rHead.stdout ?? '').trim() : null
     const naoCasam = enviando.filter((r) => !r.remoto.startsWith(PREFIXO_WIP) && r.shaLocal !== headAtual)
     if (naoCasam.length > 0) {
-      console.error(
-        `\nEnvio barrado: o commit enviado para ${naoCasam[0]!.remoto} (${naoCasam[0]!.shaLocal.slice(0, 7)}) difere do HEAD local (${headAtual ? headAtual.slice(0, 7) : 'indefinido'}).\n` +
-        `Faca checkout do commit que esta sendo enviado antes do push para garantir que os gates testem o conteudo correto.\n`,
-      )
-      return 1
+      const emWorktree = shaEstaEmWorktree(c.raiz, naoCasam[0]!.shaLocal)
+      if (emWorktree) {
+        console.log(`\nEnvio de ramo em worktree: commit ${naoCasam[0]!.shaLocal.slice(0, 7)} ativo em worktree secundario.`)
+      } else {
+        console.warn(
+          `\nAviso: o commit enviado para ${naoCasam[0]!.remoto} (${naoCasam[0]!.shaLocal.slice(0, 7)}) difere do HEAD local (${headAtual ? headAtual.slice(0, 7) : 'indefinido'}).\n` +
+          `Os gates locais avaliam o working tree atual. A esteira remota do GitHub validara o conteudo do PR.\n`,
+        )
+      }
     }
   }
 

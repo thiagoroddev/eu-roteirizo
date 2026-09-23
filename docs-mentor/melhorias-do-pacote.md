@@ -126,6 +126,18 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **Teste:** Suíte de gates `node mentor.mjs task gates <ID>` e `node mentor.mjs task gate <ID> testes` com execução superior a 120s aprovada sem estouro de timeout.
 - **No pacote:** Incorporar `Number(process.env.MENTOR_GATE_TIMEOUT_MS) || (options.timeoutMs ?? 300_000)` como padrão nos executores de gates do repositório upstream do `mentor-agent`.
 
+### 10 · Flexibilização do hook de pre-push: tolerância a commit divergente do HEAD e suporte a git worktree
+
+- **Estado:** aplicada aqui em 23/09/26, na TASK-CHORE-030, sobre o pacote 0.12.0 (reestruturação V5). Falta levar ao pacote.
+- **Problema:** No hook de pre-push (`.mentor/scripts/cmd-hooks.ts`), a verificação de consistência entre o commit enviado (`shaLocal`) e o `HEAD` local continha uma checagem restritiva que abortava com erro fatal (`return 1`) sempre que `shaLocal !== headAtual`. Esse comportamento quebrava fluxos Git consolidados (como envio de outros ramos remotos a partir do ramo principal: `git push origin outro-ramo`) e impedia o trabalho com múltiplos `git worktree`, exigindo checkout local desnecessário. Esse ponto foi reportado na auditoria `AUD-005` (achado `AUD-005-R04`).
+- **O que mudou:**
+  - Adicionada a função `shaEstaEmWorktree(raiz, sha)` para detectar se o commit enviado está ativo em algum `git worktree` secundário do repositório (`git worktree list --porcelain`).
+  - Quando `shaLocal !== headAtual`, se o commit estiver em um worktree, o hook registra o envio contextualizado sem erro.
+  - Caso contrário, em vez de abortar com código de saída 1, o hook emite um aviso informativo (`console.warn`) alertando que os gates locais foram avaliados sobre o working tree corrente e que a esteira remota do GitHub validará o conteúdo exato do PR.
+- **Arquivos:** `.mentor/scripts/cmd-hooks.ts`.
+- **Testes:** "C04-1: pre-push tolera commit enviado diferente do HEAD emitindo aviso e nao barra com erro" e "C04-1: pre-push reconhece commit ativo em worktree secundario" em `docs-mentor/melhorias-do-pacote.test.ts`.
+- **No pacote:** Incorporar a função `shaEstaEmWorktree` e a transição de erro fatal para `console.warn` em `.mentor/scripts/cmd-hooks.ts` no repositório upstream do `mentor-agent`.
+
 ## Anotadas
 
 As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este arquivo. A 0.12.0 (TASK-CHORE-024) aplicou as sete notas de 12/09 a 14/09/26 (Frentes A a G). As duas notas de 15/09/26 viraram as correções 1 e 2 acima. Anotações novas entram abaixo desta linha.

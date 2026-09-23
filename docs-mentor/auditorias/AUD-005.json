@@ -1,0 +1,103 @@
+{
+  "id": "AUD-005",
+  "lote": [
+    "TASK-CHORE-027"
+  ],
+  "commit_base": "f39dc02f4f54f5e81660c30c9ca444b9c17e6d04",
+  "commit_final": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+  "preparada_em": "23/09/26 15:40",
+  "registrada_em": "23/09/26 15:48",
+  "veredito": "REPROVADO",
+  "nao_verificado": [
+    "4 arquivos de TASK-CHORE-027 truncados pelo teto de diff de 120.000 caracteres no dossie: .mentor/scripts/cmd-tarefa.ts (23.684 caracteres), .mentor/scripts/executor-gates.ts (15.552 caracteres), docs-mentor/patches-do-pacote.json (6.007 caracteres) e docs-mentor/tutorial-comandos.md (20.472 caracteres).",
+    "Diffs dos arquivos marcados como vista gerada, notas ou registros do mentor e omitidos do dossie: docs-mentor/contexto.json, docs-mentor/melhorias-do-pacote.md, docs-mentor/rascunhos/2026-09-15--plano-de-reestruturacao-do-mentor.md, docs-mentor/rascunhos/mentor-v5-implementacao/ (00-base a 06-processo-piloto e README), docs-mentor/rascunhos/mentor-v5-revisado.md, docs-mentor/tarefas/concluidas/2026-09-15--19h01--TASK-CHORE-027.json, docs-mentor/tarefas/concluidas/2026-09-15--19h01--TASK-CHORE-027.md e docs-mentor/tarefas/concluidas/0-indice.md.",
+    "Logs e comandos brutos executados pelos gates da TASK-CHORE-027 (testes, tipos, lint, build): o dossie exibe apenas rotulo e codigo de saida 0. Nao foi possivel auditar a cobertura exata nem quais pastas foram inspecionadas durante o gate.",
+    "Diff completo das alteracoes fora do lote: c32cf03 (29 linhas em cheapestInsertion.ts, importedOrder.ts, LaboratoryMap.tsx e tetos.json), 43e3847 (4 linhas em melhorias-do-pacote.test.ts) e bumps de dependencias pelo Dependabot (501ba34, 7805b65, d37c16c) foram listados apenas por resumo e contagem de linhas.",
+    "Execucao dinamica dos testes de docs-mentor/melhorias-do-pacote.test.ts sob condicoes concorrentes ou em sistemas de arquivos distintos: a analise baseou-se estaticamente no codigo dos testes e nos mocks/fixtures contidos no diff.",
+    "As 17 tarefas concluidas que excederam o lote e foram postergadas para AUD-006: TASK-BG-024, TASK-RF-046, TASK-CHORE-028, TASK-RF-047, TASK-RF-048, TASK-RF-049, TASK-RF-050, TASK-RF-051, TASK-RF-052, TASK-RF-053, TASK-RF-054, TASK-RF-055, TASK-RF-056, TASK-RF-057, TASK-RF-058, TASK-RF-060, TASK-CHORE-029."
+  ],
+  "pendencias": [
+    {
+      "nivel": "bloqueia",
+      "descricao": "TASK-CHORE-027 altera persistencia e esquema (.mentor/esquemas/tarefa.json, docs-mentor/patches-do-pacote.json e docs-mentor/planos.json) com o gate validacao_manual DISPENSADO sob justificativa contradita pelo diff ('sem persistencia'). Pela Regra 4 do auditor ('Mudanca em calculo, persistencia ou migracao de esquema exige revisao humana: assinale, nao aprove sozinho') e pela tabela de bloqueios ('toca calculo, persistencia ou migracao sem revisao humana'), a alteracao de esquema nao pode ser aprovada sem revisao humana. No commit 4ec08f3, a tarefa introduziu os campos perfil, perfis_possiveis e plano_ref no esquema de persistencia de tarefas e criou arquivos de estado persistente de patches e planos. Alem disso, a tarefa agregou sem alteracao previa do plano.muda 21 arquivos e a reestruturacao inteira do Mentor V5 (regras do nucleo.md, hooks de pre-push, executor de gates e fingerprint de cache) sob um escopo aberto originalmente como chore P/M para corrigir o pronto-para-merge no PR #56.",
+      "tarefas": [
+        "TASK-CHORE-027"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-005-B01"
+    },
+    {
+      "nivel": "bloqueia",
+      "descricao": "Commit c32cf03 fora do lote ('fix(light): ajustar zoom maximo e distancia aerea no mapa do laboratorio') altera 29 linhas em algoritmos de roteirizacao (__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts e importedOrder.ts), componente de interface (__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx) e configuracao (docs-mentor/tetos.json) usando a marca Light. A lista de Light (nucleo §5) e estritamente fechada (typo, formatacao, documentacao isolada, renomear arquivo, dependencia de desenvolvimento, anotar achado em tarefa existente). Modificar algoritmo de calculo e UI em codigo sem tarefa viola a regra fundamental de cerimonia e burla gates, roteiro de validacao manual e criterios de aceite rastreaveis.",
+      "tarefas": [],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-005-B02"
+    },
+    {
+      "nivel": "recomendacao",
+      "descricao": "Atenuacao de regra no cmd-doctor.ts sem registro em ADR ou processo: o commit 4ec08f3 alterou a verificacao de cadencia de auditoria em atraso ('o dobro da cadencia') de bloqueio para atencao ('Recomendado rodar auditoria por risco'). Essa alteracao afrouxa a folha de saude do projeto (PRONTO PARA PUBLICO) sem justificativa formal ou registro como decisao arquitetural, permitindo que o projeto permanecesse 'verde' mesmo com acumulo excessivo de tarefas sem auditoria.",
+      "tarefas": [
+        "TASK-CHORE-027"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-005-R03"
+    },
+    {
+      "nivel": "recomendacao",
+      "descricao": "Rigidez excessiva no hook de pre-push (.mentor/scripts/cmd-hooks.ts): a checagem que compara shaLocal dos ramos enviados com HEAD local (linhas 1610-1621) barra o push se o desenvolvedor enviar um ramo diferente do atualmente em checkout (ex: git push origin outro-ramo estando no main). Embora garanta que os gates rodaram no conteudo do commit enviado, quebra fluxos Git consolidados de publicacao remota sem suporte a worktree ou aviso previo no CLI.",
+      "tarefas": [
+        "TASK-CHORE-027"
+      ],
+      "destino": "tarefa",
+      "ref": "TASK-CHORE-030",
+      "resolvida_em": "23/09/26 15:50",
+      "id": "AUD-005-R04"
+    },
+    {
+      "nivel": "observacao",
+      "descricao": "Truncamento de diff e represamento massivo de lote de auditoria: TASK-CHORE-027 acumulou 185.464 caracteres de diff (teto: 120.000), forcando a exclusao de 4 arquivos do dossie (cmd-tarefa.ts, executor-gates.ts, patches-do-pacote.json e tutorial-comandos.md) e o adiamento de 17 tarefas concluidas para AUD-006 (TASK-BG-024, TASK-RF-046, TASK-CHORE-028, TASK-RF-047 a 058, TASK-RF-060, TASK-CHORE-029). O empacotamento da migracao V5 numa unica chore foi a causa direta do estrangulamento do fluxo de auditoria.",
+      "tarefas": [
+        "TASK-CHORE-027"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-005-O05"
+    },
+    {
+      "nivel": "observacao",
+      "descricao": "Commits de atualizacao de dependencias de desenvolvimento sem marcacao estruturada de tarefa ou escopo: os commits 501ba34 (typescript-eslint), 7805b65 (vite-plugin-pwa) e d37c16c (globals) entraram via Dependabot sem ID de tarefa e sem o rotulo '(light)' exigido pelo pre-push/esteira (aparecendo como chore(deps-dev)). Embora atualizacoes de dependencias de desenvolvimento caibam na excecao de Light do nucleo §5, a ausencia da marca (light) nos assuntos gerados automaticamente pode conflitar com barreiras automatizadas.",
+      "tarefas": [],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-005-O06"
+    }
+  ],
+  "sem_diff_auditavel": [],
+  "ficaram_para_depois": [
+    "TASK-BG-024",
+    "TASK-RF-046",
+    "TASK-CHORE-028",
+    "TASK-RF-047",
+    "TASK-RF-048",
+    "TASK-RF-049",
+    "TASK-RF-050",
+    "TASK-RF-051",
+    "TASK-RF-052",
+    "TASK-RF-053",
+    "TASK-RF-054",
+    "TASK-RF-055",
+    "TASK-RF-056",
+    "TASK-RF-057",
+    "TASK-RF-058",
+    "TASK-RF-060",
+    "TASK-CHORE-029"
+  ]
+}

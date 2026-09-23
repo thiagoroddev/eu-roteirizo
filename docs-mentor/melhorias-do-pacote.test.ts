@@ -638,6 +638,39 @@ describe("Etapa 04: Push e PR verificam o conteudo certo", () => {
     git(projeto, "checkout", "--", "src/index.ts");
   }, 25_000);
 
+  it("C04-1: pre-push tolera commit enviado diferente do HEAD emitindo aviso e nao barra com erro", () => {
+    const commitAnterior = spawnSync("git", ["rev-parse", "HEAD~1"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+
+    // Envio de feature apontando para commit anterior enquanto HEAD está no commit atual
+    const inputOutroCommit = `refs/heads/feature-antiga ${commitAnterior} refs/heads/feature-antiga 0000000000000000000000000000000000000000\n`;
+    const resOutro = mentorComInput(projeto, inputOutroCommit, "hooks", "--pre-push");
+    expect(resOutro.status).toBe(0);
+    expect(resOutro.saida).toContain("difere do HEAD local");
+    expect(resOutro.saida).not.toContain("Envio barrado: o commit enviado para");
+  }, 25_000);
+
+  it("C04-1: pre-push reconhece commit ativo em worktree secundario", () => {
+    const pastaWorktree = mkdtempSync(join(tmpdir(), "mentor-wt-"));
+    rmSync(pastaWorktree, { recursive: true, force: true });
+    git(projeto, "branch", "ramo-wt");
+    git(projeto, "worktree", "add", pastaWorktree, "ramo-wt");
+
+    try {
+      writeFileSync(join(pastaWorktree, "arquivo-wt.txt"), "wt\n", "utf8");
+      git(pastaWorktree, "add", "arquivo-wt.txt");
+      git(pastaWorktree, "commit", "-m", "chore: commit no worktree");
+
+      const shaWt = spawnSync("git", ["rev-parse", "ramo-wt"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+      const inputWt = `refs/heads/ramo-wt ${shaWt} refs/heads/ramo-wt 0000000000000000000000000000000000000000\n`;
+      const resWt = mentorComInput(projeto, inputWt, "hooks", "--pre-push");
+      expect(resWt.status).toBe(0);
+      expect(resWt.saida).toContain("Envio de ramo em worktree");
+    } finally {
+      git(projeto, "worktree", "remove", "--force", pastaWorktree);
+      git(projeto, "branch", "-D", "ramo-wt");
+    }
+  }, 25_000);
+
   it("C04-2: pronto-para-merge valida PR de plano com tarefa aberta e recusa tarefas com gates concluidos sob (plano)", () => {
     // Cria tarefa aberta
     mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", "Tarefa Planejada", "--esforco", "P/P", "--origem", "titulo-autossuficiente");

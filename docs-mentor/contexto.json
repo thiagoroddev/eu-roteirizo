@@ -616,7 +616,7 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 57,
+    "tarefas_concluidas": 58,
     "tarefas_abertas": 45,
     "tarefas_no_ciclo": 0,
     "tarefas_na_reserva": 45,
@@ -636,11 +636,14 @@
   "auditoria": {
     "cadencia_em_tarefas": 10,
     "cadencia_nota": "A cada N tarefas concluidas com diff auditavel, 'mentor auditar preparar' monta o dossie do lote. Cada tarefa leva o proprio diff (os commits com o ID dela no titulo); registros, notas e atualizacao do pacote nao contam. O tamanho so decide como o dossie se divide. O auditor le o dossie: nunca o repositorio.",
-    "ultima_em": "15/09/26 07:30",
-    "ultima_na_tarefa": 39,
-    "ultimo_commit": "f39dc02f4f54f5e81660c30c9ca444b9c17e6d04",
-    "proxima_em_tarefa": 49,
-    "pendencias_reportadas": []
+    "ultima_em": "23/09/26 15:48",
+    "ultima_na_tarefa": 40,
+    "ultimo_commit": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+    "proxima_em_tarefa": 50,
+    "pendencias_reportadas": [
+      "AUD-005-B01",
+      "AUD-005-B02"
+    ]
   },
   "laboratorio": {
     "caminhos": [

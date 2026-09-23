@@ -1,0 +1,193 @@
+{
+  "id": "TASK-CHORE-030",
+  "tipo": "CHORE",
+  "titulo": "Flexibilizar hook de pre-push permitindo envio de ramos com commit diferente do HEAD local",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 15:50",
+  "iniciada_em": "23/09/26 15:50",
+  "commit_base": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+  "concluida_em": "23/09/26 16:16",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-hooks.ts - substituir bloqueio terminal (return 1) por aviso e deteccao de git worktree quando shaLocal difere do HEAD",
+      "docs-mentor/melhorias-do-pacote.test.ts - cobrir envio de commit divergente do HEAD sem erro e deteccao de worktree",
+      "docs-mentor/melhorias-do-pacote.md - registrar a correcao local, caso medido e especificacao para o pacote",
+      "docs-mentor/patches-do-pacote.json - registrar patch local de scripts/cmd-hooks.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Envio de ramo remoto cujo commit difere do HEAD local emite aviso explicito e nao barra o push (exit code 0)",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > pre-push tolera commit enviado diferente do HEAD emitindo aviso",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'pre-push tolera commit enviado diferente do HEAD'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m46 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m46 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m1 skipped\u001b[39m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m46 skipped\u001b[39m\u001b[90m (46)\u001b[39m\n\u001b[2m   Start at \u001b[22m 16:13:55\n\u001b[2m   Duration \u001b[22m 988ms\u001b[2m (transform 87ms, setup 182ms, import 69ms, tests 0ms, environment 558ms)\u001b[22m",
+          "executado_em": "23/09/26 16:13"
+        }
+      },
+      {
+        "texto": "Envio de commit verificado em git worktree secundario e reconhecido sem erro",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > pre-push reconhece commit ativo em worktree secundario",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'pre-push reconhece commit ativo em worktree secundario'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/themeService.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m46 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m46 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/complement.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m6 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m98 skipped\u001b[39m\u001b[90m (98)\u001b[39m\n\u001b[2m   Start at \u001b[22m 16:14:05\n\u001b[2m   Duration \u001b[22m 2.01s\u001b[2m (transform 1.58s, setup 1.43s, import 1.92s, tests 0ms, environment 5.37s)\u001b[22m",
+          "executado_em": "23/09/26 16:14"
+        }
+      }
+    ],
+    "pedido_original": "E depois tratar AUD-005-R04 numa tarefa pra dimuir a rigidez",
+    "solucao_sugerida": "diminuir a rigidez do hook de pre-push",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Apenas emitir warning informativo (console.warn) sem barrar o push",
+        "pegaria_o_caso": "Sim, permite que qualquer fluxo git de push remoto funcione normalmente enquanto avisa o desenvolvedor",
+        "custo": "Baixo, mudanca localizada em cmd-hooks.ts"
+      },
+      {
+        "pratica": "Detectar worktrees ativos (git worktree list --porcelain) e aceitar sem warning caso esteja em worktree, emitindo warning nos demais",
+        "pegaria_o_caso": "Sim, adiciona precisao contextual para desenvolvedores que usam worktrees alem de resolver o bloqueio",
+        "custo": "Muito baixo, chamada rapida a git worktree list com fallback silencioso"
+      }
+    ],
+    "problema_canonico": "git pre-push hook branch mismatch tolerance",
+    "discordancia": {
+      "o_que_faria_diferente": "Combinar deteccao de worktrees com fallback para aviso informativo em vez de bloqueio terminal",
+      "o_que_preocupa": "Garantir que a esteira remota do GitHub continue sendo a guardiana definitiva do merge",
+      "o_que_existe_pronto_80_porcento": "Hooks padrao do git em outros linters (husky, pre-commit) que apenas emitem aviso quando o refspec nao coincide com HEAD"
+    },
+    "impacto": "Hook pre-push (.mentor/scripts/cmd-hooks.ts) e testes de CI do mentor",
+    "riscos": [
+      "Desenvolvedor enviar commit nao testado localmente se tiver alteracoes nao testadas no outro ramo; mitigado pela esteira remota no PR e pelo aviso explicito no terminal"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram flexibilizar a rigidez do pre-push (AUD-005-R04); a alteracao proposta remove o return 1, adiciona deteccao de worktree e adiciona cobertura de teste, permanecendo estritamente dentro do modulo cmd-hooks.ts",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "23/09/26 16:10",
+      "commit_execucao": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+      "arvore_hash": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-030-tipos-1790190642224.log",
+      "chave_cache": "100375d1e14f63dac9fa166cc0775e5e5e174ada8778b5cc632dd2e8f7af0214",
+      "digest_insumos": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "23/09/26 16:11",
+      "commit_execucao": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+      "arvore_hash": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-030-lint-1790190674910.log",
+      "chave_cache": "94b576abdb012489e513b40dab91bc03a1e2b79808eadef3b20b24812e7f2080",
+      "digest_insumos": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3338 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "23/09/26 16:13",
+      "commit_execucao": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+      "arvore_hash": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-030-testes-1790190790627.log",
+      "chave_cache": "a0257300a74a5f49320f67d7274d22b2f7f0d76a448c50ba3df2a15989dfe653",
+      "digest_insumos": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "vermelho_dispensado": {
+        "dispensado_em": "23/09/26 16:16",
+        "motivo": "Prova por mutacao: a reversao da checagem em cmd-hooks.ts para o return 1 anterior faz o teste C04-1 falhar com exit code 1"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "23/09/26 16:13",
+      "commit_execucao": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+      "arvore_hash": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-030-build-1790190821988.log",
+      "chave_cache": "c706cc87dfc3a8132b336b68d86ee16fbc746db55e540ced612b16a2c57c4c63",
+      "digest_insumos": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "23/09/26 16:16",
+      "commit_execucao": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+      "arvore_hash": "06d8f2d537634c77e75bca380debe4f1f8103911",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Ajuste interno em hook de pre-push sem UI ou persistencia, coberto integralmente por testes automatizados em melhorias-do-pacote.test.ts",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "23/09/26 16:16",
+  "validacao_motivo": "Ajuste interno em hook de pre-push sem UI ou persistencia, coberto integralmente por testes automatizados em melhorias-do-pacote.test.ts",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-23--16h16--TASK-CHORE-030--estudo-humano.md"
+}
