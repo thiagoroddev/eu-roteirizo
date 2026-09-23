@@ -1,0 +1,31 @@
+# Registro formal das fatias
+
+Requisito RF-64; épico TASK-RF-059. IDs gerados pelo CLI do Mentor. A primeira fatia, TASK-RF-060, foi iniciada nesta conversa por autorização do mantenedor; as demais permanecem na reserva. Consultar os JSONs das tarefas para o estado atual, sem recriar registros.
+
+Revisão aprovada pelo mantenedor: `../09-caminhada-obrigatoria-e-adaptacao.md`. C3/TASK-RF-074 e F1/TASK-RF-075 foram criadas pelo CLI na reserva; dependências C3 → D1/TASK-RF-065 e F1 → G/TASK-RF-072 registradas. Candidatura ao app exige todas as parcelas temporais do perfil e bons resultados consistentes; menor tempo total é o critério principal. A está concluída; este complemento não reabre sua implementação nem autoriza commit/publicação.
+
+No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mantendo a origem RF-64 e o vínculo ao épico. O CLI promove automaticamente o requisito vinculado ao finalizar uma RF; não vincular uma entrega parcial ao requisito abrangente como se concluísse todo o épico. Antes de fechar as demais fatias, conferir requisito da entrega específica; RF-64 permanece pendente até o conjunto funcional estar entregue. Revisão de entidades: `../08-receitas-formulas-e-avaliacao.md`.
+
+| Fatia | Tarefa | Título | Plano |
+|---|---|---|---|
+| A | TASK-RF-060 | Rótulos de fórmula em português e ajuda acessível das receitas | `a-rotulos-ajuda.md` |
+| B1a | TASK-BG-025 | Registrar proveniência dos caminhos e estimativas | `b1a-proveniencia.md` |
+| B1b | TASK-BG-026 | Separar validade cobertura e elegibilidade das tentativas | `b1b-validade.md` |
+| B2 | TASK-BG-027 | Reconciliar relatórios com o snapshot executado | `b2-relatorios.md` |
+| C1 | TASK-RF-061 | Preservar domínio de paradas e referência humana completa ou parcial | `c1-dominio-importacao.md` |
+| H1 | TASK-RF-062 | Derivar recortes comparáveis sem alterar a referência humana | `h1-recortes.md` |
+| C2 | TASK-RF-063 | Avaliar caminhada atendimento e custos das paradas agrupadas | `c2-caminhada.md` |
+| F0 | TASK-RF-064 | Definir métricas extensíveis e fórmulas com ativação por termo | `f0-formulas.md` |
+| C3 | TASK-RF-074 | Adaptar algoritmos em receitas com custos pedestres completos e compatibilidade validada | `c3-adaptacao.md` |
+| D1 | TASK-RF-065 | Compor agrupamento inicial configurável com as receitas | `d1-agrupador.md` |
+| D2a | TASK-RF-066 | Aplicar objetivo efetivo nos construtores sobre paradas | `d2a-construtores.md` |
+| D2b | TASK-RF-067 | Refinar sequências dirigidas de paradas pelo objetivo comum | `d2b-refinadores.md` |
+| E1 | TASK-RF-068 | Persistir pacotes configurações e resultados versionados do laboratório | `e1-persistencia.md` |
+| E2a | TASK-RF-069 | Executar receitas configuráveis com paridade entre Worker e CLI | `e2a-execucao.md` |
+| E2b | TASK-RF-070 | Controlar orçamento progresso e cancelamento durante preparação e busca | `e2b-cancelamento.md` |
+| F | TASK-RF-071 | Integrar editor de fórmulas e controles executáveis de agrupamento | `f-interface.md` |
+| F1 | TASK-RF-075 | Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade | `f1-catalogo-compatibilidade.md` |
+| G | TASK-RF-072 | Inspecionar grupos e exportar dossiê reconciliado | `g-inspecao.md` |
+| H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade | `h2-estudo.md` |
+
+Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.
