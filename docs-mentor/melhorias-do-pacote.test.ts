@@ -6,11 +6,14 @@
  * correcao antes de ela chegar ao pacote oficial, o teste falha e avisa.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MARCA_PLANO_NO_TITULO } from "../.mentor/scripts/tipos.ts";
+import type { Tarefa } from "../.mentor/scripts/tipos.ts";
+import { carregarAuditorias, resolver as resolverAuditoria } from "../.mentor/scripts/cmd-auditar.ts";
+import { dividirEmPartes, interpretarNameStatus, prepararRevisaoIncremental, registrarRevisaoIncremental, validarCaminhoContextual } from "../.mentor/scripts/revisao-incremental.ts";
 
 const RAIZ = resolve(__dirname, "..");
 
@@ -64,6 +67,196 @@ describe("marca (plano) no titulo do PR de planejamento", () => {
     expect(exemplo).toBeDefined();
     expect(MARCA_PLANO_NO_TITULO.test(exemplo ?? "")).toBe(true);
   });
+});
+
+describe("auditoria incremental do Mentor", () => {
+  it("interpreta nomes Git com acentos, espaços e renomes sem perder caminhos", () => {
+    const itens = interpretarNameStatus(Buffer.from("R100\0antigo nome.ts\0novo nome.ts\0M\0ação.ts\0", "utf8"));
+    expect(itens).toEqual([
+      { status: "R100", anterior: "antigo nome.ts", caminho: "novo nome.ts" },
+      { status: "M", caminho: "ação.ts" },
+    ]);
+  });
+
+  it("divide diffs grandes sem exceder o teto e sem perder o conteúdo", () => {
+    const texto = `diff --git a/a.ts b/a.ts\n${Array.from({ length: 90 }, (_, i) => `+linha-${i}-${"x".repeat(18)}`).join("\n")}`;
+    const partes = dividirEmPartes(["Instruções curtas"], [{ caminho: "a.ts", texto }], 900);
+    expect(partes.length).toBeGreaterThan(1);
+    expect(partes.every((p) => p.texto.length <= 900)).toBe(true);
+    expect(partes.map((p) => p.texto).join("\n")).toContain("+linha-89-");
+    expect(partes.flatMap((p) => p.arquivos).every((p) => p === "a.ts")).toBe(true);
+  });
+
+  it("recusa contexto absoluto, travessia e symlink para fora do projeto", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "mentor-contexto-seguro-"));
+    const externo = mkdtempSync(join(tmpdir(), "mentor-contexto-externo-"));
+    writeFileSync(join(raiz, "ok.md"), "conteúdo local");
+    writeFileSync(join(externo, "segredo.md"), "segredo");
+    try {
+      symlinkSync(join(externo, "segredo.md"), join(raiz, "atalho.md"));
+    } catch {
+      /* permissões de symlink variam no Windows */
+    }
+    expect(validarCaminhoContextual(raiz, "ok.md")).toBe("conteúdo local");
+    expect(() => validarCaminhoContextual(raiz, "../fora.md")).toThrow();
+    expect(() => validarCaminhoContextual(raiz, join(externo, "segredo.md"))).toThrow();
+    if (existsSync(join(raiz, "atalho.md"))) expect(() => validarCaminhoContextual(raiz, "atalho.md")).toThrow();
+    rmSync(raiz, { recursive: true, force: true });
+    rmSync(externo, { recursive: true, force: true });
+  });
+
+  it("captura somente a unidade declarada em snapshot, sem alterar o índice Git", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-revisao-incremental-"));
+    const pasta = join(projeto, "docs-mentor", "auditorias");
+    mkdirSync(pasta, { recursive: true });
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 1;\n");
+    writeFileSync(join(projeto, "outro.ts"), "export const outro = 1;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "base");
+    const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 2;\n");
+    writeFileSync(join(projeto, "outro.ts"), "export const outro = 2;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-CHORE-123): mudança local");
+    const indiceAntes = spawnSync("git", ["write-tree"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    const tarefa = { id: "TASK-CHORE-123", commit_base: base, plano: { muda: ["src.ts"], criterios_aceite: [{ texto: "valor atualizado" }] } } as unknown as Tarefa;
+    const registro = prepararRevisaoIncremental({ raiz: projeto, pastaAuditorias: pasta, tarefa, tarefasConhecidas: [tarefa] });
+    const indiceDepois = spawnSync("git", ["write-tree"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    expect(registro.arquivos.map((a) => a.caminho)).toEqual(["src.ts"]);
+    expect(registro.partes.length).toBeGreaterThan(0);
+    expect(indiceDepois).toBe(indiceAntes);
+    expect(existsSync(join(pasta, `${registro.id}-dossie.md`))).toBe(true);
+    rmSync(projeto, { recursive: true, force: true });
+  });
+
+  it("marca a revisão como desatualizada se o arquivo muda depois da captura", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-revisao-desatualizada-"));
+    const pasta = join(projeto, "auditorias");
+    mkdirSync(pasta, { recursive: true });
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 1;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "base");
+    const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 2;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-CHORE-123): mudança");
+    const tarefa = { id: "TASK-CHORE-123", commit_base: base, plano: { muda: ["src.ts"], criterios_aceite: [{ texto: "valor atualizado" }] } } as unknown as Tarefa;
+    const registro = prepararRevisaoIncremental({ raiz: projeto, pastaAuditorias: pasta, tarefa, tarefasConhecidas: [tarefa] });
+    const arquivoRegistro = join(pasta, `${registro.id}.json`);
+    const alterado = JSON.parse(readFileSync(arquivoRegistro, "utf8"));
+    alterado.veredito = "APROVADO";
+    alterado.nao_verificado = ["nenhum outro caminho revisado"];
+    alterado.partes.forEach((parte: { lida: boolean }) => {
+      parte.lida = true;
+    });
+    writeFileSync(arquivoRegistro, JSON.stringify(alterado));
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 3;\n");
+    expect(registrarRevisaoIncremental(projeto, pasta, registro.id)).toBe(1);
+    expect(JSON.parse(readFileSync(arquivoRegistro, "utf8")).estado).toBe("desatualizada");
+    rmSync(projeto, { recursive: true, force: true });
+  });
+
+  it("vincula um co-commit aos dois planos e aponta a revisão seguinte para a anterior", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-revisao-cocommit-"));
+    const pasta = join(projeto, "auditorias");
+    mkdirSync(pasta, { recursive: true });
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    writeFileSync(join(projeto, "a.ts"), "export const a = 1;\n");
+    writeFileSync(join(projeto, "b.ts"), "export const b = 1;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "base");
+    const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    writeFileSync(join(projeto, "a.ts"), "export const a = 2;\n");
+    writeFileSync(join(projeto, "b.ts"), "export const b = 2;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-CHORE-123 TASK-RF-124): co-commit");
+    const tarefaA = { id: "TASK-CHORE-123", commit_base: base, plano: { muda: ["a.ts"], criterios_aceite: [{ texto: "a correto" }] } } as unknown as Tarefa;
+    const tarefaB = { id: "TASK-RF-124", commit_base: base, plano: { muda: ["b.ts"], criterios_aceite: [{ texto: "b correto" }] } } as unknown as Tarefa;
+    const primeira = prepararRevisaoIncremental({ raiz: projeto, pastaAuditorias: pasta, tarefa: tarefaA, tarefasConhecidas: [tarefaA, tarefaB] });
+    expect(primeira.tarefas).toEqual(["TASK-CHORE-123", "TASK-RF-124"]);
+    expect(primeira.arquivos.map((a) => a.caminho)).toEqual(["a.ts", "b.ts"]);
+    writeFileSync(join(projeto, "a.ts"), "export const a = 3;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-CHORE-123): ajuste posterior");
+    const segunda = prepararRevisaoIncremental({ raiz: projeto, pastaAuditorias: pasta, tarefa: tarefaA, tarefasConhecidas: [tarefaA, tarefaB] });
+    expect(segunda.id).not.toBe(primeira.id);
+    expect(segunda.revisao_anterior).toBe(primeira.id);
+    expect(readFileSync(join(pasta, `${primeira.id}.json`), "utf8")).toContain(primeira.unidade.id);
+    rmSync(projeto, { recursive: true, force: true });
+  }, 20_000);
+
+  it("marca como ambígua uma mudança intercalada de outra tarefa no mesmo arquivo", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-revisao-intercalada-"));
+    const pasta = join(projeto, "auditorias");
+    mkdirSync(pasta, { recursive: true });
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 1;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "base");
+    const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 2;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-CHORE-123): primeira alteração");
+    writeFileSync(join(projeto, "src.ts"), "export const valor = 3;\n");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "fix(TASK-RF-124): alteração intercalada");
+    const tarefa = { id: "TASK-CHORE-123", commit_base: base, plano: { muda: ["src.ts"], criterios_aceite: [{ texto: "valor correto" }] } } as unknown as Tarefa;
+    const registro = prepararRevisaoIncremental({ raiz: projeto, pastaAuditorias: pasta, tarefa, tarefasConhecidas: [tarefa] });
+    expect(registro.arquivos[0]?.ambiguidade).toContain("Commits externos");
+    rmSync(projeto, { recursive: true, force: true });
+  });
+
+  it("carrega somente AUD como legado e ainda resolve sua pendência", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-auditoria-legada-"));
+    mentor(projeto, "init");
+    const auditorias = join(projeto, "docs-mentor", "auditorias");
+    mkdirSync(auditorias, { recursive: true });
+    const pendencia = {
+      id: "AUD-005-B01",
+      nivel: "bloqueia",
+      descricao: "achado legado de fixture",
+      tarefas: ["TASK-CHORE-123"],
+      destino: null,
+      ref: null,
+      resolvida_em: null,
+    };
+    writeFileSync(
+      join(auditorias, "AUD-005.json"),
+      JSON.stringify({
+        id: "AUD-005",
+        lote: ["TASK-CHORE-123"],
+        commit_base: null,
+        commit_final: null,
+        preparada_em: "fixture",
+        registrada_em: "fixture",
+        veredito: "APROVADO COM RESSALVAS",
+        nao_verificado: ["fixture"],
+        pendencias: [pendencia],
+      })
+    );
+    writeFileSync(join(auditorias, "REV-001.json"), JSON.stringify({ schema: "auditoria-incremental/1", pendencias: [] }));
+    const raizAnterior = process.env.MENTOR_RAIZ;
+    process.env.MENTOR_RAIZ = projeto;
+    try {
+      expect(carregarAuditorias().map((a) => a.id)).toEqual(["AUD-005"]);
+      expect(resolverAuditoria("AUD-005-B01", { destino: "tarefa", ref: "TASK-CHORE-124" })).toBe(0);
+      expect(JSON.parse(readFileSync(join(auditorias, "AUD-005.json"), "utf8")).pendencias[0].destino).toBe("tarefa");
+    } finally {
+      if (raizAnterior === undefined) delete process.env.MENTOR_RAIZ;
+      else process.env.MENTOR_RAIZ = raizAnterior;
+      rmSync(projeto, { recursive: true, force: true });
+    }
+  }, 20_000);
 });
 
 describe("triagem de auditoria em PR de planejamento", () => {
@@ -1187,7 +1380,7 @@ describe("F09: preservacao integral do implementation_plan na narrativa e estudo
     writeFileSync(camNarrativa, planoTecnicoIntegral, "utf8");
 
     const resVerificar = mentorComStatus(projeto, "verificar");
-    expect(resVerificar.status).toBe(0);
+    expect(resVerificar.status, resVerificar.saida).toBe(0);
     expect(resVerificar.saida).toContain("APROVADO");
 
     const resFinalizar = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001", "--validacao-dispensada");

@@ -1,0 +1,238 @@
+{
+  "id": "TASK-CHORE-031",
+  "tipo": "CHORE",
+  "titulo": "Implementar auditoria incremental com delta isolado e compatibilidade legada",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 17:05",
+  "iniciada_em": "23/09/26 17:10",
+  "commit_base": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+  "concluida_em": "23/09/26 18:03",
+  "plano": {
+    "restricoes_reavaliadas": [],
+    "composicao": null,
+    "muda": [
+      ".mentor/scripts/revisao-incremental.ts — unidade, índice por SHA, snapshot, atribuição, seleção de risco e orçamento.",
+      ".mentor/scripts/cmd-auditar.ts — preparar individual, registrar REV, contexto seguro, resolução compatível e lote legado explícito.",
+      ".mentor/scripts/cli.ts — flags e ajuda sem efeito-surpresa sem flags.",
+      ".mentor/scripts/tipos.ts — estados e contratos tipados da revisão.",
+      "docs-mentor/melhorias-do-pacote.test.ts — regressões em repositórios Git temporários.",
+      "docs-mentor/patches-do-pacote.json — registrar patches locais pelo procedimento Mentor.",
+      "docs-mentor/melhorias-do-pacote.md — completar Corrigidas aqui após implementar."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Preparação individual gera REV-NNN com retrato; índice e cada parte transmitida respeitam 30.000 caracteres; sem flags só orienta e lote histórico exige opção explícita.",
+        "teste": "auditoria incremental do Mentor: particionamento/teto e node mentor.mjs auditar preparar"
+      },
+      {
+        "texto": "Commit compartilhado é indexado uma vez e vincula IDs sem duplicar o patch.",
+        "teste": "auditoria incremental do Mentor: vincula um co-commit aos dois planos"
+      },
+      {
+        "texto": "Commits sequenciais da unidade viram delta consolidado e commits intercalados em outro arquivo não contaminam o pacote.",
+        "teste": "auditoria incremental do Mentor: snapshot limitado aos caminhos declarados"
+      },
+      {
+        "texto": "Intercalação no mesmo arquivo só recebe cobertura se atribuição for demonstrável; caso contrário a ambiguidade é explícita.",
+        "teste": "auditoria incremental do Mentor: marca como ambígua alteração intercalada no mesmo arquivo"
+      },
+      {
+        "texto": "Snapshot registra modo, caminho, existência e hashes; corrida, erro Git, hash divergente e path fora da raiz recusam cobertura.",
+        "teste": "auditoria incremental do Mentor: snapshot imutável, hash atual e contenção de caminhos"
+      },
+      {
+        "texto": "Partes excedentes são identificadas e acumulam cobertura, sem omissão ou aprovação global de parte não lida.",
+        "teste": "auditoria incremental do Mentor: divide diffs sem exceder teto e sem perder conteúdo"
+      },
+      {
+        "texto": "Consulta contextual aceita caminho interno permitido e registra pergunta/tamanho; recusa travessia, absoluto e symlink externo.",
+        "teste": "auditoria incremental do Mentor: recusa contexto absoluto, travessia e symlink externo"
+      },
+      {
+        "texto": "Nova revisão recebe ID distinto e aponta para a anterior sem sobrescrever o parecer.",
+        "teste": "auditoria incremental do Mentor: revisão seguinte referencia a anterior"
+      },
+      {
+        "texto": "AUD-005 e AUD-006 mantêm leitura e resolução sem alteração dos registros.",
+        "teste": "preservação do fluxo legado AUD e resolver; revisão funcional em fixture temporária"
+      },
+      {
+        "texto": "Fatia 1 não altera task finalizar, pre-push ou cadência, nem aprova tarefas históricas; o ensaio usa somente Git temporário.",
+        "teste": "execução dos testes incrementais em repositórios Git temporários; inspeção de diff de task finalizar e pre-push"
+      }
+    ],
+    "pedido_original": "Fiz as correções da proposta de auditoria incremental e crie tarefa para implementar a melhoria você mesmo.",
+    "solucao_sugerida": "Implementar a Fatia 1 corrigida: preparação por unidade de mudança, atribuição segura do delta, retrato de conteúdo, pacotes limitados, registro REV e consulta contextual segura, sem alterar fechamento ou pre-push.",
+    "problema_canonico": "Code review incremental e atribuição de mudanças em histórico Git; o Git calcula diffs, mas não conhece as unidades e critérios do Mentor.",
+    "discordancia": {
+      "o_que_faria_diferente": "Começaria pelos testes de atribuição em repositórios temporários; hashes provam identidade do retrato, mas não autoria do delta.",
+      "o_que_preocupa": "git diff base..HEAD pode incorporar commits de outras tarefas no mesmo arquivo. Co-commit e correção podem receber ID errado; ambiguidade não pode virar aprovação completa.",
+      "o_que_existe_pronto_80_porcento": "Git fornece diffs e hashes; plataformas de PR têm revisão inline. Nenhuma conhece as unidades locais deste Mentor sem adotar PR."
+    },
+    "alternativas_profissionais": [
+      {
+        "pratica": "Git diff/diff-tree e revisão por commit",
+        "pegaria_o_caso": "Fornece patches e IDs, mas não separa automaticamente tarefas intercaladas no mesmo arquivo nem critérios ligados a co-commits. Será a fonte de dados, não o protocolo completo.",
+        "custo": "Sem licença ou serviço; exige módulo local para unidade, snapshot e ambiguidade."
+      },
+      {
+        "pratica": "Revisão inline por Pull Request, como GitHub",
+        "pegaria_o_caso": "Revisão independente ligada a commits, mas exige o fluxo remoto de PR que o projeto dispensa e não codifica as regras do Mentor.",
+        "custo": "Sem biblioteca local; exige ramo remoto, serviço e etapa adicional incompatíveis com o fluxo vigente."
+      }
+    ],
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Git diff/diff-tree/show para patches e IDs de commit",
+        "Revisão inline por Pull Request, como GitHub"
+      ],
+      "motivo_descarte": "Git será adotado como base, mas não resolve unidade/cobertura. PR não é compatível com a política atual. Nenhuma biblioteca única integra autoria local, tarefas e guia neste fluxo.",
+      "o_que_resta_construir": "Associar commits a unidades, isolar delta verificável, capturar retrato, aplicar teto total, selecionar regras e preservar AUD legado."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Git e scripts TypeScript do Mentor, além dos registros JSON.",
+      "custo_estimado": "R$ 0 de licença/infraestrutura nova; estimativa de 1–2 dias de engenharia IA, a medir durante a execução.",
+      "dependencias_ou_infra": "Node e Git já declarados; sem dependências npm, conta ou serviço novo.",
+      "tempo_substituido": "Meta de evitar releitura integral dos patches em lotes sucessivos; medir a economia no piloto, sem declarar ganho antes disso."
+    },
+    "impacto": "Ferramental .mentor e geração/consulta de auditorias. REV ainda não é gate de fechamento ou push nesta fatia; PR continua dispensado.",
+    "riscos": [
+      "Atribuição de delta de outra tarefa por usar somente base..HEAD; arquivo compartilhado ambíguo não recebe aprovação por inferência.",
+      "Mudança concorrente durante captura; confirmar retrato ou registrar estado incompleto.",
+      "Caminho contextual escapar da raiz; validar caminho relativo e symlinks.",
+      "Aplicar teto somente ao diff; contar todas as seções e partes.",
+      "Quebrar AUD legado; preservar contrato e testar resoluções.",
+      "Criar parecer para tarefa já auditada; usar somente repositório temporário."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Uma unidade de código e mudanças no gerador, CLI, tipos, registros e testes tornam delta verificável, preservam AUD e reproduzem recusas. Nenhum serviço, framework ou dependência nova. Módulo mira ~250 linhas; se o isolamento exigir crescer bastante, replanejar e fatiar.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "harness",
+      "o_teste_cobre": "Repositórios Git temporários para commits únicos/compartilhados/intercalados, retrato, orçamento, contexto e compatibilidade.",
+      "por_que_nao_basta": "Testes não provam qualidade semântica do revisor. Esta fatia verifica preparação, registro e cobertura, sem aprovar tarefa real.",
+      "porque_nao_automatizado": "A preparação de tarefa real já auditada fica fora do ensaio; revisão independente não integra esta fatia.",
+      "roteiro": "Em repositório descartável, preparar co-commit e unidades intercaladas no mesmo arquivo; conferir deduplicação e ambiguidade explícita.",
+      "artefato": "Saída e registros do repositório temporário.",
+      "casos": "F10-1 a F10-10 do plano técnico integral."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "23/09/26 17:54",
+      "commit_execucao": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-031-tipos-1790196884448.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "23/09/26 17:55",
+      "commit_execucao": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-031-lint-1790196902580.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:29336) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "23/09/26 17:57",
+      "commit_execucao": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-031-testes-1790197040653.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": {
+        "dispensado_em": "23/09/26 18:02",
+        "motivo": "Mutação temporária em validarCaminhoContextual retornando sucesso para ../fora.md fez o teste recusa contexto absoluto falhar na asserção de exceção; removida a mutação, a mesma fixture voltou a passar."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "23/09/26 17:57",
+      "commit_execucao": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-031-build-1790197058898.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "23/09/26 18:02",
+      "commit_execucao": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "A tarefa altera ferramenta CLI e registros; snapshots, segurança de caminhos e compatibilidade foram verificados em repositórios temporários, e os quatro gates automáticos passaram. Não há interface ou comportamento de produto que exija conferência manual.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "23/09/26 18:02",
+  "validacao_motivo": "A tarefa altera ferramenta CLI e registros; snapshots, segurança de caminhos e compatibilidade foram verificados em repositórios temporários, e os quatro gates automáticos passaram. Não há interface ou comportamento de produto que exija conferência manual.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-23--18h03--TASK-CHORE-031--estudo-humano.md"
+}

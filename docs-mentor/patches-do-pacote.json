@@ -32,10 +32,10 @@
       "arquivo": "scripts/cli.ts",
       "versao_base": "0.12.0",
       "digest_base": "d5f2b2e9262b6e68",
-      "digest_local": "182297c13cdc2f9c",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "e2f8ab9d30202b07",
+      "tarefa_ref": "TASK-CHORE-031",
+      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; auditoria incremental",
+      "registrado_em": "23/09/26 17:35"
     },
     {
       "arquivo": "scripts/cmd-doctor.ts",
@@ -104,10 +104,10 @@
       "arquivo": "scripts/tipos.ts",
       "versao_base": "0.12.0",
       "digest_base": "2f32c8345fbec535",
-      "digest_local": "fc55982e5b89e547",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "8d81b2e8033ffec1",
+      "tarefa_ref": "TASK-CHORE-031",
+      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; auditoria incremental",
+      "registrado_em": "23/09/26 17:35"
     },
     {
       "arquivo": "scripts/vistas.ts",
@@ -189,6 +189,24 @@
       "tarefa_ref": "TASK-RF-056",
       "evidencia_teste": null,
       "registrado_em": "20/09/26 17:56"
+    },
+    {
+      "arquivo": "scripts/cmd-auditar.ts",
+      "versao_base": "0.12.0",
+      "digest_base": "fdae637ac1e9fbff",
+      "digest_local": "ce22170da5b9974c",
+      "tarefa_ref": "TASK-CHORE-031",
+      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; testes incrementais",
+      "registrado_em": "23/09/26 17:35"
+    },
+    {
+      "arquivo": "scripts/revisao-incremental.ts",
+      "versao_base": "0.12.0",
+      "digest_base": null,
+      "digest_local": "8be830f74c95051a",
+      "tarefa_ref": "TASK-CHORE-031",
+      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; testes incrementais",
+      "registrado_em": "23/09/26 17:35"
     }
   ]
 }

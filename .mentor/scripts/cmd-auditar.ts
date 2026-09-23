@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import {
   agora, caminhos, caminhoCorrespondeDeclaracao, escreverJson, escreverTexto,
   extrairCaminhosDeclarados, lerJson, lerTexto, listar, relativo,
@@ -7,6 +7,9 @@ import {
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
 import { categoriasSensiveis, tocaRegra4 } from './sensivel.ts'
 import { carregarContexto, carregarRequisitos, regenerarTudo, registrarRecusa } from './vistas.ts'
+import { carregarTarefas } from './vistas.ts'
+import { obterContextoAdicional, prepararRevisaoIncremental, registrarRevisaoIncremental } from './revisao-incremental.ts'
+import type { RevisaoIncremental } from './tipos.ts'
 import {
   DESTINOS_DE_ACHADO, ID_DE_TAREFA_NO_TITULO, MARCA_LIGHT_NO_TITULO, MARCADOR, NIVEIS_DE_AUDITORIA, VEREDITOS_DE_REVISAO,
 } from './tipos.ts'
@@ -47,7 +50,7 @@ function git(args: string[], entrada?: string): { ok: boolean; saida: string } {
 }
 
 export function carregarAuditorias(): Auditoria[] {
-  return listar(caminhos().auditorias, '.json').map((a) => lerJson<Auditoria>(a))
+  return listar(caminhos().auditorias, '.json').filter((a) => /AUD-\d+\.json$/.test(a)).map((a) => lerJson<Auditoria>(a))
 }
 
 /** Ordem de conclusao: o nome do arquivo de concluida comeca pelo carimbo, entao a lista ja' vem em ordem. */
@@ -339,7 +342,7 @@ export function maioresArquivos(diffs: DiffDaTarefa[], quantos = 3): Array<{ cam
 
 // ---------------------------------------------------------------- preparar
 
-export function preparar(): number {
+function prepararLoteLegado(): number {
   const c = caminhos()
   const ctx = carregarContexto()
   const auditorias = carregarAuditorias()
@@ -398,6 +401,39 @@ export function preparar(): number {
   console.log(`\nAbra uma sessao NOVA de IA — outra janela, contexto zerado — e diga a ela:`)
   console.log(`  "Leia ${relativo(`${c.auditorias}/${id}-dossie.md`)} e siga o que esta escrito la."`)
   console.log(`\nO dossie e' tudo o que o auditor pode ver. Nao de o repositorio a ela.`)
+  return 0
+}
+
+export function preparar(flags: Flags = {}): number {
+  if (flags['lote-legado'] === 'true') return prepararLoteLegado()
+  const id = flags.tarefa
+  if (!id) {
+    console.log('Auditoria incremental por tarefa: node mentor.mjs auditar preparar --tarefa TASK-...')
+    console.log('Lote histórico explícito: node mentor.mjs auditar preparar --lote-legado')
+    return 0
+  }
+  const tarefa = carregarTarefas().find((t) => t.id === id)
+  if (!tarefa) throw new Error(`Tarefa ${id} não encontrada em abertas ou concluídas.`)
+  const c = caminhos()
+  const registro = prepararRevisaoIncremental({
+    raiz: c.raiz, pastaAuditorias: c.auditorias, tarefa,
+    tarefasConhecidas: carregarTarefas(),
+    resolverArquivosGerados: (arquivos) => {
+      const motivos = motivosDeExclusao(arquivos)
+      return new Map([...motivos.entries()].filter(([, motivo]) => motivo !== null).map(([arquivo, motivo]) => [arquivo, String(motivo)]))
+    },
+  })
+  console.log(`${registro.id} preparada: ${registro.tarefas.join(', ')} · ${registro.arquivos.length} arquivos · ${registro.partes.length} parte(s)`)
+  console.log(`Revise ${relativo(join(c.auditorias, `${registro.id}-dossie.md`))} e marque as partes lidas em ${relativo(join(c.auditorias, `${registro.id}.json`))}.`)
+  return 0
+}
+
+export function contextoIncremental(id: string, flags: Flags): number {
+  const arquivo = flags.arquivo
+  if (!arquivo) throw new Error('Use auditar contexto REV-NNN --arquivo <caminho> --motivo "pergunta".')
+  const c = caminhos()
+  const destino = obterContextoAdicional(c.raiz, c.auditorias, id, arquivo, flags.motivo ?? '')
+  console.log(`Contexto registrado: ${relativo(join(c.auditorias, destino))}`)
   return 0
 }
 
@@ -737,6 +773,7 @@ function dossie(
 
 export function registrar(id: string): number {
   const c = caminhos()
+  if (/^REV-\d{3,}$/.test(id)) return registrarRevisaoIncremental(c.raiz, c.auditorias, id)
   const caminho = `${c.auditorias}/${id}.json`
   const a = lerJson<Auditoria>(caminho)
   const impedimentos: string[] = []
@@ -831,7 +868,7 @@ export function resolver(pendenciaId: string, flags: Flags): number {
     throw new Error('Falta --ref: o ID criado, ou o motivo do descarte. Achado sem ref fica em limbo, e limbo apodrece.')
   }
   const c = caminhos()
-  for (const arquivo of listar(c.auditorias, '.json')) {
+  for (const arquivo of listar(c.auditorias, '.json').filter((p) => /^(AUD|REV)-\d+\.json$/.test(basename(p)))) {
     const a = lerJson<Auditoria>(arquivo)
     const p = a.pendencias.find((x) => x.id === pendenciaId)
     if (!p) continue
@@ -853,7 +890,11 @@ export function resolver(pendenciaId: string, flags: Flags): number {
 
 export function relatar(): number {
   const auditorias = carregarAuditorias()
+  const c = caminhos()
+  const incrementais = listar(c.auditorias, '.json').filter((p) => /REV-\d+\.json$/.test(p)).map((p) => lerJson<RevisaoIncremental>(p))
   if (auditorias.length === 0) {
+    for (const r of incrementais) console.log(`${r.id}  ${r.registrada_em ? r.veredito : 'PREPARADA'}  ·  ${r.tarefas.join(', ')} · ${r.preparada_em}`)
+    if (incrementais.length) return 0
     const ctx = carregarContexto()
     const feitas = concluidasEmOrdem().length
     console.log(`Nenhuma auditoria ainda. Cadencia: a cada ${ctx.auditoria.cadencia_em_tarefas} tarefas concluidas com codigo (${feitas} concluida(s) ate agora).`)
@@ -867,6 +908,7 @@ export function relatar(): number {
       console.log(`   ${marca(p.nivel)} ${p.id}  ${p.descricao}  [${fim}]`)
     }
   }
+  for (const r of incrementais) console.log(`${r.id}  ${r.registrada_em ? r.veredito : 'PREPARADA, sem veredito'}  ·  ${r.tarefas.join(', ')}  ·  ${r.preparada_em}`)
   const abertas = auditorias.flatMap((a) => a.pendencias).filter((p) => !p.resolvida_em).length
   console.log(`\n${abertas} pendencia(s) sem destino. A auditoria reporta; o destino e decisao sua.`)
   return 0

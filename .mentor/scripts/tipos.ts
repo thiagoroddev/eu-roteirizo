@@ -603,3 +603,46 @@ export interface Auditoria {
   /** Concluidas que nao couberam no teto do dossie e esperam o proximo `preparar`. */
   ficaram_para_depois?: string[]
 }
+
+export type EstadoRevisaoIncremental = 'preparada' | 'em_revisao' | 'aprovada' | 'reprovada' | 'parcial' | 'desatualizada'
+
+export interface ArquivoDoRetrato {
+  caminho: string
+  status: 'adicionado' | 'modificado' | 'removido' | 'renomeado'
+  modo: string | null
+  sha256: string | null
+  sha256_base: string | null
+  ambiguidade: string | null
+  motivo_omissao?: string | null
+  caracteres: number
+}
+
+export interface ParteDeRevisao {
+  id: string
+  arquivo: string
+  caracteres: number
+  arquivos: string[]
+  lida: boolean
+}
+
+export interface RevisaoIncremental {
+  schema: 'auditoria-incremental/1'
+  id: string
+  estado: EstadoRevisaoIncremental
+  tarefas: string[]
+  tarefa_solicitada: string
+  revisao_anterior: string | null
+  preparada_em: string
+  registrada_em: string | null
+  base: string
+  alvo: string
+  arvore_retrato: string
+  unidade: { id: string; commits: string[] }
+  arquivos: ArquivoDoRetrato[]
+  regras: Array<{ regra: string; pergunta: string }>
+  partes: ParteDeRevisao[]
+  veredito: VereditoDeRevisao | null
+  nao_verificado: string[]
+  pendencias: PendenciaDeAuditoria[]
+  contextos: Array<{ arquivo: string; motivo: string; sha256: string; caracteres: number; gerado_em: string }>
+}

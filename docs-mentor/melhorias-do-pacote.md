@@ -23,6 +23,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Auditoria incremental por tarefa (Fatia 1)
+
+- **Estado:** aplicada aqui em 23/09/26, na TASK-CHORE-031, sobre o pacote 0.12.0. Falta levar ao pacote.
+- **Problema:** em 23/09/26, `node mentor.mjs auditar preparar` montou AUD-006 com apenas TASK-BG-024 e TASK-RF-046 por causa do teto de 120.000 caracteres, deixando 16 tarefas para novas fatias. O preparador legado recompõe patches por commits e tarefas; em lote, o custo e o contexto crescem com o histórico inteiro e arquivos compartilhados podem se repetir.
+- **O que mudou:** `auditar preparar --tarefa TASK-...` cria um registro `REV-NNN` ligado à unidade de commits e às tarefas co-commitadas, captura árvore Git temporária sem mudar índice/working tree, registra hashes e limitações, separa diffs em partes de até 30.000 caracteres e exclui arquivos já classificados pelo mecanismo legado com motivo explícito. `auditar registrar REV-NNN` exige cobertura lida, parecer válido e hashes ainda atuais; mudanças posteriores marcam a revisão como desatualizada. `auditar contexto` aceita somente arquivo textual relativo dentro do projeto, limitado a 30.000 bytes. `auditar preparar` sem opção só orienta; o lote antigo continua disponível por `--lote-legado`. AUD permanece carregável e resolvível no formato anterior. Checkpoint a cada dez tarefas, integração com fechamento e migração do legado ficaram fora desta fatia.
+- **Arquivos:** `.mentor/scripts/cmd-auditar.ts`, `.mentor/scripts/cli.ts`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/scripts/tipos.ts`.
+- **Teste:** oito cenários em `docs-mentor/melhorias-do-pacote.test.ts`: parser de nomes Git, particionamento sem perda/teto, rejeição de contexto fora da raiz, snapshot isolado sem alterar o índice, detecção de revisão desatualizada, co-commit com histórico de revisões, ambiguidade por alteração intercalada no mesmo arquivo e carregamento/resolução de AUD sem incluir REV no legado. Comandos: `npm run typecheck:mentor`, `npm run lint:mentor` e `npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t "auditoria incremental do Mentor"`.
+- **No pacote:** portar os quatro arquivos de `.mentor/`, manter o teste de regressão e adaptar `auditar preparar` para expor explicitamente os modos incremental e legado. Planejar o checkpoint transversal em fatia separada.
+
 ### 1 · Exemplo da marca `(plano)` no `entrega.md`
 
 - **Estado:** aplicada aqui em 15/09/26, na TASK-CHORE-025, sobre o pacote 0.12.0. Falta levar ao pacote.
@@ -167,3 +176,5 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **16/09/26 23:53** · Narrativa de conclusao de tarefas renomeada para sufixo --estudo-humano.md, permitindo que o plano rico sirva de estudo para humanos e evitando consumo desnecessario de tokens por IAs em sessoes futuras.
 
 - **17/09/26 11:21** · Trava no CLI: em projetos com PR obrigatorio (revisao_antes_do_merge), impedir mentor task iniciar a partir da main quando local estiver ahead de origin/main, e adicionar lembrete ao finalizar orientando push do ramo e abertura de PR em vez de merge local
+
+- **23/09/26 16:47** · Planejada; Fatia 1 aplicada localmente na TASK-CHORE-031 e registrada em "Corrigidas aqui". O plano completo continua em `docs-mentor/rascunhos/auditoria-incremental-do-mentor.md`; checkpoint, integração ao fechamento e migração do legado permanecem trabalho futuro. As auditorias AUD-005/006 e sua política não foram reescritas.

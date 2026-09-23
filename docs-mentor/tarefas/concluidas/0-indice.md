@@ -64,3 +64,4 @@
 | 23/09/26 10:37 | [`TASK-RF-060`](./2026-09-23--10h37--TASK-RF-060--estudo-humano.md) | RF | Rótulos de fórmula em português e ajuda acessível das receitas | 4/19 de TASK-RF-059 | concluida | aprovado |
 | 23/09/26 14:07 | [`TASK-CHORE-029`](./2026-09-23--14h07--TASK-CHORE-029--estudo-humano.md) | CHORE | Versionar romaneios e relatorios legados e corrigir unmount no laboratorio | - | concluida | dispensado |
 | 23/09/26 16:16 | [`TASK-CHORE-030`](./2026-09-23--16h16--TASK-CHORE-030--estudo-humano.md) | CHORE | Flexibilizar hook de pre-push permitindo envio de ramos com commit diferente do HEAD local | - | concluida | dispensado |
+| 23/09/26 18:03 | [`TASK-CHORE-031`](./2026-09-23--18h03--TASK-CHORE-031--estudo-humano.md) | CHORE | Implementar auditoria incremental com delta isolado e compatibilidade legada | - | concluida | dispensado |

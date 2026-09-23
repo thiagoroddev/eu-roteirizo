@@ -15,7 +15,7 @@ import { prontoParaMerge } from './cmd-merge.ts'
 import { relatorioDeCampo } from './cmd-campo.ts'
 import { gerarManifesto, instalar } from './cmd-pacote.ts'
 import { anotar } from './cmd-anotar.ts'
-import { preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
+import { contextoIncremental, preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
 import { novaReferencia, relatarReferencias } from './cmd-referencia.ts'
 import { novaInvariante, relatarInvariantes } from './cmd-invariante.ts'
 import { novoRequisito, relatarRequisitos } from './cmd-requisito.ts'
@@ -88,7 +88,9 @@ mentor <comando>
   pronto-para-merge --titulo "..."     passo da esteira no PR: toda tarefa do titulo concluida no ramo
   relatorio-de-campo [--detalhado]     medicao do uso real, para levar ao repositorio do pacote
   doctor                               folha de saude com veredito binario. Nunca cria tarefa
-  auditar [preparar]                   monta o dossie do lote para uma sessao NOVA de IA auditar
+  auditar preparar --tarefa TASK-ID    monta revisao incremental de uma tarefa
+       preparar --lote-legado          monta explicitamente lote historico AUD
+       contexto REV-ID --arquivo <path> --motivo "pergunta" inclui contexto adicional seguro
        registrar <AUD-ID>              valida e grava o veredito. Recusa aprovar com bloqueio
        resolver <AUD-ID-Bxx>           voce decide o destino do achado; a auditoria nunca decide
             --destino tarefa|divida_tecnica|risco_aceito|descartado --ref "..."
@@ -201,7 +203,12 @@ function principal(argv: string[]): number {
     case 'auditar': {
       const sub = posicionais[0]
       if (!sub) return relatarAuditorias()
-      if (sub === 'preparar') return prepararAuditoria()
+      if (sub === 'preparar') return prepararAuditoria(flags)
+      if (sub === 'contexto') {
+        const alvo = posicionais[1]
+        if (!alvo) throw new Error('Falta o ID. Use: mentor auditar contexto REV-001 --arquivo <path> --motivo "pergunta"')
+        return contextoIncremental(alvo, flags)
+      }
       if (sub === 'registrar') {
         const alvo = posicionais[1]
         if (!alvo) throw new Error('Falta o ID. Use: mentor auditar registrar AUD-001')
