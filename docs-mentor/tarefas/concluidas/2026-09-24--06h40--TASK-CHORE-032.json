@@ -1,0 +1,224 @@
+{
+  "id": "TASK-CHORE-032",
+  "tipo": "CHORE",
+  "titulo": "Ativar revisao incremental antes de finalizar tarefas e enviar commits",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 18:28",
+  "iniciada_em": "23/09/26 18:29",
+  "commit_base": "e7340d0dd51d2787cffde973f11c703402402175",
+  "concluida_em": "24/09/26 06:40",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/revisao-incremental.ts — corrigir preparação, retrato, orçamento, registro e delta de correção.",
+      ".mentor/scripts/cobertura-incremental.ts — aplicar uma checagem de cobertura no fechamento e no ref enviado.",
+      ".mentor/scripts/cmd-plano.ts — resolver plano referenciado contra a raiz da captura.",
+      ".mentor/scripts/fingerprint.ts — excluir pareceres posteriores aos gates do fingerprint.",
+      ".mentor/scripts/tipos.ts — tipar a política e identidades de revisão.",
+      ".mentor/scripts/cmd-auditar.ts — orientar revisão por tarefa e manter AUD legado explícito.",
+      ".mentor/scripts/cli.ts — expor os modos de revisão na ajuda.",
+      ".mentor/scripts/cmd-tarefa.ts — marcar tarefas novas e exigir parecer válido antes de finalizar.",
+      ".mentor/scripts/cmd-hooks.ts — validar conteúdo e gates de cada ref enviado.",
+      ".mentor/scripts/cmd-doctor.ts — estado compacto sem recompor patches históricos.",
+      ".mentor/scripts/vistas.ts — estado compacto sem recompor patches históricos.",
+      ".mentor/esquemas/contexto.json — ativação prospectiva.",
+      ".mentor/esquemas/tarefa.json — marca de revisão em tarefas novas.",
+      "docs-mentor/contexto.json — ativação prospectiva.",
+      ".mentor/processos/revisao.md — política de revisão coerente sem PR.",
+      ".mentor/processos/tarefa.md — política de fechamento coerente sem PR.",
+      ".mentor/processos/entrega.md — política de envio coerente sem PR.",
+      ".mentor/nucleo.md — exceção autorreferente aprovada pelo usuário.",
+      "docs-mentor/melhorias-do-pacote.test.ts — regressões em repositórios Git temporários.",
+      "docs-mentor/melhorias-do-pacote.md — registro da correção do pacote.",
+      "docs-mentor/patches-do-pacote.json — manifesto de patches locais.",
+      "docs-mentor/tutorial-comandos.md — ajuda dos comandos.",
+      "docs-mentor/rascunhos/auditoria-incremental-do-mentor.md — estado das fatias."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Plano referenciado fornece critérios e riscos; pacote inicial total fica em até 30 mil caracteres e excedentes viram partes explícitas.",
+        "teste": "F11-1: plano referenciado, risco e pacote total"
+      },
+      {
+        "texto": "Parecer registra sessão, conteúdo, critérios, regras e contratos; preparado, parcial, reprovado ou vencido não fecha tarefa.",
+        "teste": "F11-2: cobertura válida e invalidação"
+      },
+      {
+        "texto": "Correção produz nova REV vinculada e examina somente o delta, herdando arquivos inalterados sob mesmas regras/contratos/critério.",
+        "teste": "F11-2: revisão seguinte com cobertura herdada"
+      },
+      {
+        "texto": "Finalização de tarefa nova com mudança auditável exige REV válida; histórico sem marca não recebe bloqueio retroativo.",
+        "teste": "F11-3: fechamento com e sem parecer"
+      },
+      {
+        "texto": "Pre-push valida cada ref enviado, inclusive outro ramo; mudança posterior barra, WIP passa e Light documental/formatação comprovada dispensa REV.",
+        "teste": "F11-4: ref enviado, vencimento, WIP e Light"
+      },
+      {
+        "texto": "Doctor e ajuda deixam de recompor e recomendar lote AUD como rotina; checkpoint/migração continuam fora da Fatia 2.",
+        "teste": "F11-3: doctor após fechamento; ajuda auditar preparar sem flags"
+      }
+    ],
+    "pedido_original": "Planeje a próxima fatia da auditoria incremental do Mentor; autorizado pelo usuário em 23/09/26.",
+    "solucao_sugerida": "Ligar a revisão incremental ao fechamento e pre-push, corrigindo lacunas da Fatia 1 e ativando prospectivamente.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Somente orientação documental",
+        "pegaria_o_caso": "Não impediria fechamento ou push após revisão vencida.",
+        "custo": "Baixo esforço, salvaguarda não verificável."
+      },
+      {
+        "pratica": "Revisão remota por Pull Request",
+        "pegaria_o_caso": "Vincularia parecer a commit, mas reintroduziria PR dispensado pelo usuário.",
+        "custo": "Serviço e etapa remota por tarefa."
+      },
+      {
+        "pratica": "Gate local por árvore Git e contrato semântico",
+        "pegaria_o_caso": "Confere o conteúdo efetivo sem PR, reutilizando o Mentor.",
+        "custo": "Implementação e regressões locais; nenhuma dependência nova."
+      }
+    ],
+    "problema_canonico": "Code review incremental com atestação de conteúdo e ativação prospectiva de política.",
+    "discordancia": {
+      "o_que_faria_diferente": "Ativar somente depois de testar a mesma validade no fechamento e no pre-push.",
+      "o_que_preocupa": "Falso verde em outro ref ou por regra/critério alterado; falso vermelho por metadado gerado.",
+      "o_que_existe_pronto_80_porcento": "Git fornece árvores e blobs; o Mentor já tem gates e hooks. Falta o contrato de cobertura."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Git tree/blob e hooks locais",
+        "Revisão inline por PR em GitHub/GitLab",
+        "Checks de CI por SHA de commit"
+      ],
+      "motivo_descarte": "Git e hooks são adotados; PR contraria a política vigente. CI sozinho não protege o fechamento local.",
+      "o_que_resta_construir": "Validade de parecer para código, critérios, regras e contratos; comparação contra o ref enviado."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Git, Node, executor de gates e registros REV da Fatia 1.",
+      "custo_estimado": "Sem licença ou infraestrutura; esforço IA G.",
+      "dependencias_ou_infra": "Nenhuma dependência nova.",
+      "tempo_substituido": "Evita releitura de todo histórico por lote; custo real será medido na Fatia 3."
+    },
+    "impacto": "Política local de finalização, pre-push, avisos, registros REV e guia. Apenas tarefas novas ficam sujeitas ao bloqueio; AUD legado permanece.",
+    "riscos": [
+      "Falso verde em ref diferente do HEAD ou arquivo omitido; verificar a árvore de cada ref.",
+      "Falso vermelho por metadados de tarefa, parecer ou contexto gerado; excluir apenas campos explicitamente derivados.",
+      "Falso verde após alteração de critério, contrato ou regra; comparar hashes e assinatura semântica.",
+      "Bloqueio do legado; usar marca gerada apenas em task nova após ativação.",
+      "Mudanças locais alheias em AUD/contexto; preservá-las e não gerar auditoria real dessas tarefas."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedida a Fatia 2 operacional; a checagem compartilhada e os pontos de integração são necessários para que REV proteja a entrega. Não introduz PR, serviço ou checkpoint retrospectivo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "23/09/26 19:51",
+      "commit_execucao": "e7340d0dd51d2787cffde973f11c703402402175",
+      "arvore_hash": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-032-tipos-1790203864641.log",
+      "chave_cache": "ea615bcc0650e4658b56b2f9f6d34d438a13a88658e37c4f2bbbbccdc4d2b42e",
+      "digest_insumos": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "23/09/26 19:51",
+      "commit_execucao": "e7340d0dd51d2787cffde973f11c703402402175",
+      "arvore_hash": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-032-lint-1790203884174.log",
+      "chave_cache": "265ff7b47c479e7e6ee8532b1eecd75d0fc399129681cede1110e101611684f5",
+      "digest_insumos": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:21884) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "23/09/26 19:54",
+      "commit_execucao": "e7340d0dd51d2787cffde973f11c703402402175",
+      "arvore_hash": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-032-testes-1790204068408.log",
+      "chave_cache": "bf366d165beb33c26b67f44ad0f07cb60238e2ac3ab00c7adf31ad74ae0ae588",
+      "digest_insumos": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "23/09/26 19:55",
+      "commit_execucao": "e7340d0dd51d2787cffde973f11c703402402175",
+      "arvore_hash": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-032-build-1790204117322.log",
+      "chave_cache": "33bced4859089120863af9e554601097cd414e67ec4967a93ba24a82657578b7",
+      "digest_insumos": "2dabaf133e968e8c878558b773ed5dc6eb51424a",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Por decisão expressa do usuário em 23/09/26, melhorias exclusivas do Mentor são validadas pelo uso natural, sem ensaio manual obrigatório.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--06h40--TASK-CHORE-032--estudo-humano.md",
+  "revisao_incremental_requerida": false
+}

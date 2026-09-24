@@ -40,6 +40,7 @@ function projetarContextoSemMetadados(caminhoContexto: string): string | null {
  *
  * Exclusões semânticas explícitas:
  * - docs-mentor/.evidencias/ (logs de execução)
+ * - docs-mentor/auditorias/ (pareceres gerados após os gates)
  * - docs-mentor/tarefas/abertas/ e concluidas/ (onde os resultados dos gates são gravados)
  * - docs-mentor/tarefas/recusas.jsonl
  * - Vistas derivadas em Markdown (backlog.md, reserva.md, contexto.md, 0-indice.md)
@@ -66,6 +67,7 @@ export function calcularFingerprintDosInsumos(): FingerprintResultado | null {
     const docsRel = relativo(c.docs).replace(/\\/g, '/')
     const exclusoes = [
       `${docsRel}/.evidencias`,
+      `${docsRel}/auditorias`,
       `${docsRel}/tarefas/abertas`,
       `${docsRel}/tarefas/concluidas`,
       `${docsRel}/tarefas/recusas.jsonl`,

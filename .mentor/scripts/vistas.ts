@@ -475,7 +475,9 @@ export function atualizarContagens(): Contexto {
   // Conta a partir da ultima auditoria, nao do proximo multiplo: com a ultima na tarefa 25 e cadencia
   // 10, a proxima e' a 35. Era 30. E' estimativa: tarefa sem diff auditavel nao conta e empurra a proxima.
   if (ctx.auditoria) {
-    ctx.auditoria.proxima_em_tarefa = (ctx.auditoria.ultima_na_tarefa ?? 0) + (ctx.auditoria.cadencia_em_tarefas ?? 0)
+    ctx.auditoria.proxima_em_tarefa = ctx.auditoria.revisao_incremental_ativa
+      ? null
+      : (ctx.auditoria.ultima_na_tarefa ?? 0) + (ctx.auditoria.cadencia_em_tarefas ?? 0)
   }
   // A versao vem do manifesto do pacote INSTALADO, a cada geracao. Era gravada so' pelo `init`, e o
   // `init` recusa rodar em projeto que ja' existe: atualizar o pacote nunca atualizava o numero.

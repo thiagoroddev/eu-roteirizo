@@ -1,6 +1,6 @@
 # Auditoria incremental do Mentor
 
-Estado: proposta para aprovação; não implementada. Pedido: diminuir o custo de auditoria, antecipar problemas e manter o guia atuante sem perder agilidade. Este documento detalha a próxima implementação local em `.mentor/`; não cria tarefa, não altera políticas vigentes e não resolve achados existentes.
+Estado: Fatia 1 concluída na TASK-CHORE-031; Fatia 2 implementada localmente na TASK-CHORE-032, ainda aberta e aguardando fechamento; Fatia 3 (checkpoint, migração simulada do legado e medição) pendente. Por decisão expressa do usuário em 23/09/26, melhoria exclusiva do próprio Mentor dispensa REV, validação manual e gates de produto; a avaliação seguirá o uso natural, com correções quando necessário. Pedido: diminuir o custo de auditoria, antecipar problemas e manter o guia atuante sem perder agilidade. O histórico abaixo preserva a proposta original e não resolve achados existentes.
 
 ## Diagnóstico confirmado
 
@@ -265,4 +265,4 @@ Riscos: atribuir código ao ID errado; tratar `HEAD` como conteúdo da tarefa; p
 
 Pedida Fatia 1 da revisão incremental. Proponho uma unidade de código e alterações limitadas ao gerador de auditoria, CLI, modelo, registros e testes existentes: esse tamanho é necessário para que o delta seja verificável, os dados históricos continuem legíveis e as recusas sejam reproduzíveis. O módulo mira ~250 linhas; se a extração exigir crescer muito além disso, replanejar e fatiar a lógica em vez de esconder uma segunda arquitetura dentro do gerador.
 
-O documento integral é o plano da Fatia 1 e deve acompanhar a narrativa da tarefa sem resumo. Etapa atual: tarefa registrada aberta na reserva; ainda não iniciada, implementada ou aprovada para fechamento.
+O documento integral acima foi o plano da Fatia 1 e acompanha a narrativa da TASK-CHORE-031. A Fatia 2 tem plano aprovado preservado na narrativa da TASK-CHORE-032; ambas mantêm suas evidências separadas. O checkpoint e a migração do histórico continuam na Fatia 3.

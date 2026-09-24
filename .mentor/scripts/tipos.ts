@@ -296,6 +296,8 @@ export interface PlanoRef {
 
 export interface Tarefa {
   id: string
+  /** Marcado em task nova quando a política incremental já está ativa; ausência preserva o legado. */
+  revisao_incremental_requerida?: boolean
   tipo: TipoTarefa
   titulo: string
   fatia_de: string | null
@@ -460,6 +462,8 @@ export interface Contexto {
   /** GERADO pelo doctor a cada execucao. Campo livre aqui acumularia prosa como qualquer outro. */
   lembretes: string[]
   auditoria: {
+    /** Marca novas tarefas como sujeitas à revisão por conteúdo; registros anteriores continuam legados. */
+    revisao_incremental_ativa?: boolean
     /** Quantas tarefas concluidas **com diff auditavel** vencem a auditoria. */
     cadencia_em_tarefas: number
     /** @deprecated Desde a 0.8.0 nao dispara nada: a cadencia conta tarefas. O `doctor` avisa. */
@@ -608,6 +612,8 @@ export type EstadoRevisaoIncremental = 'preparada' | 'em_revisao' | 'aprovada' |
 
 export interface ArquivoDoRetrato {
   caminho: string
+  caminho_anterior?: string | null
+  cobertura_herdada_de?: string | null
   status: 'adicionado' | 'modificado' | 'removido' | 'renomeado'
   modo: string | null
   sha256: string | null
@@ -638,6 +644,13 @@ export interface RevisaoIncremental {
   alvo: string
   arvore_retrato: string
   unidade: { id: string; commits: string[] }
+  /** Identidade dos campos de plano/critério de cada tarefa vinculada, sem metadados gerados. */
+  assinaturas_tarefas?: Record<string, string>
+  /** Arquivos de contrato e regra consultados, com hash dos bytes efetivamente apresentados. */
+  contratos?: Array<{ caminho: string; sha256: string }>
+  /** Sessão declarada pelo revisor; declaração não constitui prova técnica de independência. */
+  sessao_revisora?: string | null
+  pacote_inicial_caracteres?: number
   arquivos: ArquivoDoRetrato[]
   regras: Array<{ regra: string; pergunta: string }>
   partes: ParteDeRevisao[]

@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
-import { lstatSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync, readlinkSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync, readlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { agora, escreverJson, escreverTexto, lerJson } from './arquivos.ts'
+import { resolverPlano } from './cmd-plano.ts'
 import type { ArquivoDoRetrato, ParteDeRevisao, RevisaoIncremental, Tarefa } from './tipos.ts'
 
 export const LIMITE_PACOTE_REVISAO = 30_000
@@ -29,6 +30,24 @@ export function hashSha256(conteudo: Buffer | string): string {
   return createHash('sha256').update(conteudo).digest('hex')
 }
 
+/** Campos gerados na conclusão não mudam a política efetivamente revisada. */
+export function conteudoAuditavel(caminho: string, conteudo: Buffer): Buffer {
+  if (caminho.replace(/\\/g, '/') !== 'docs-mentor/contexto.json') return conteudo
+  const ctx = JSON.parse(conteudo.toString('utf8')) as Record<string, unknown>
+  const auditoria = { ...((ctx.auditoria ?? {}) as Record<string, unknown>) }
+  for (const campo of ['ultima_em', 'ultima_na_tarefa', 'ultimo_commit', 'proxima_em_tarefa', 'pendencias_reportadas']) delete auditoria[campo]
+  const meta = { ...((ctx._meta ?? {}) as Record<string, unknown>) }
+  delete meta.atualizado_em
+  const projetado: Record<string, unknown> = { ...ctx, _meta: meta, auditoria }
+  delete projetado.contagens
+  delete projetado.lembretes
+  return Buffer.from(JSON.stringify(projetado))
+}
+
+export function hashAuditavel(caminho: string, conteudo: Buffer): string {
+  return hashSha256(conteudoAuditavel(caminho, conteudo))
+}
+
 /** Lê a saída -z sem perder nomes com espaços, tabs ou acentos. */
 export function interpretarNameStatus(bytes: Buffer): Array<{ status: string; caminho: string; anterior?: string }> {
   const tokens = bytes.toString('utf8').split('\0').filter(Boolean)
@@ -47,27 +66,69 @@ export function interpretarNameStatus(bytes: Buffer): Array<{ status: string; ca
   return arquivos
 }
 
-export function perguntasPorRisco(arquivos: string[]): Array<{ regra: string; pergunta: string }> {
+export function perguntasPorRisco(arquivos: string[], diff = '', riscos: string[] = [], tipo = ''): Array<{ regra: string; pergunta: string }> {
   const paths = arquivos.map((a) => a.toLowerCase())
+  const conteudo = `${diff}\n${riscos.join('\n')}\n${tipo}`.toLowerCase()
   const regras: Array<{ regra: string; pergunta: string }> = []
   const adicionar = (regra: string, pergunta: string) => { regras.push({ regra, pergunta }) }
-  if (paths.some((p) => /indexeddb|storage|database|migration|schema|db_version/.test(p))) {
+  if (paths.some((p) => /indexeddb|storage|database|migration|schema|db_version/.test(p)) || /indexeddb|persist[êe]n|migra[çc]|schema|db_version/.test(conteudo)) {
     adicionar('persistência e migração', 'O que acontece com dados já persistidos, upgrade parcial e concorrência entre abas?')
   }
-  if (paths.some((p) => /routing|route|algorithm|calcul|formula|heuristic|\.(ts|tsx|js)$/.test(p))) {
+  if (paths.some((p) => /routing|route|algorithm|calcul|formula|heuristic|\.(ts|tsx|js)$/.test(p)) || /algorit|c[aá]lcul|f[oó]rmula|heur[ií]stic|roteamento/.test(conteudo)) {
     adicionar('corretude e cálculos', 'Há um caso de borda, contrato ou requisito cujo resultado o diff contradiz?')
   }
-  if (paths.some((p) => /\.tsx$|\.jsx$|\.css$|\.html$|component|page/.test(p))) {
+  if (paths.some((p) => /\.tsx$|\.jsx$|\.css$|\.html$|component|page/.test(p)) || /interface|componente|intera[çc][aã]o|acessib/.test(conteudo)) {
     adicionar('interface e uso', 'O fluxo, estado de erro e interação do usuário continuam compreensíveis e cobertos?')
   }
-  if (paths.some((p) => p.startsWith('.mentor/') || /hook|gate|executor|auditar|revisao/.test(p))) {
+  if (paths.some((p) => p.startsWith('.mentor/') || /hook|gate|executor|auditar|revisao/.test(p)) || /hook|gate|auditor|revis[aã]o|salvaguarda/.test(conteudo)) {
     adicionar('integridade das salvaguardas', 'A mudança mantém a regra e a evidência verificável ou abre um caminho de bypass?')
   }
-  if (paths.some((p) => /auth|token|secret|permission|security|log/.test(p))) {
+  if (paths.some((p) => /auth|token|secret|permission|security|log/.test(p)) || /auth|token|seguran[çc]a|privacidade|permiss[aã]o|segredo/.test(conteudo)) {
     adicionar('segurança e privacidade', 'Há segredo ou dado pessoal exposto, ou permissão além do necessário?')
   }
   if (regras.length === 0) adicionar('corretude do escopo', 'O diff atende aos critérios sem introduzir saída observável contraditória?')
   return regras
+}
+
+/** Somente o contrato que o auditor julgou; datas, gates e vistas geradas não fazem parte dele. */
+export function assinaturaSemanticaDaTarefa(tarefa: Tarefa): string {
+  return hashSha256(JSON.stringify({
+    id: tarefa.id, tipo: tarefa.tipo, cerimonia: tarefa.cerimonia,
+    plano_ref: tarefa.plano_ref ?? null,
+    muda: tarefa.plano?.muda ?? [], criterios: tarefa.plano?.criterios_aceite ?? [],
+    riscos: tarefa.plano?.riscos ?? [], impacto: tarefa.plano?.impacto ?? null,
+  }))
+}
+
+const GUIAS_DA_REGRA: Record<string, string[]> = {
+  'persistência e migração': ['.mentor/guia/06-persistencia.md'],
+  'corretude e cálculos': ['.mentor/guia/07-codigo.md'],
+  'interface e uso': ['.mentor/guia/08-interacao.md'],
+  'integridade das salvaguardas': ['.mentor/guia/04-processo.md', '.mentor/guia/10-qualidade.md'],
+  'segurança e privacidade': ['.mentor/guia/09-seguranca.md'],
+  'corretude do escopo': ['.mentor/guia/07-codigo.md'],
+}
+
+export function contratosDaRevisao(raiz: string, tarefas: Tarefa[], regras: Array<{ regra: string }>): Array<{ caminho: string; sha256: string }> {
+  const caminhos = new Set<string>(['.mentor/nucleo.md', '.mentor/processos/revisao.md'])
+  for (const regra of regras) for (const caminho of GUIAS_DA_REGRA[regra.regra] ?? []) caminhos.add(caminho)
+  for (const tarefa of tarefas) {
+    const ref = tarefa.plano_ref?.arquivo?.replace(/\\/g, '/')
+    if (!ref) continue
+    if (isAbsolute(ref) || ref.split('/').includes('..')) throw new Error(`Plano referenciado fora do projeto: ${ref}`)
+    caminhos.add(ref)
+    const json = ref.endsWith('.md') ? ref.replace(/\.md$/, '.contrato.json') : `${ref}/contrato.json`
+    if (existsSync(join(raiz, json))) caminhos.add(json)
+  }
+  return [...caminhos].sort().flatMap((caminho) => {
+    const abs = join(raiz, caminho)
+    if (!existsSync(abs)) return []
+    const real = realpathSync(abs)
+    const rel = relative(realpathSync(raiz), real)
+    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error(`Contrato fora do projeto: ${caminho}`)
+    if (!lstatSync(abs).isFile()) return []
+    return [{ caminho, sha256: hashSha256(readFileSync(abs)) }]
+  })
 }
 
 export function validarCaminhoContextual(raiz: string, caminho: string): string {
@@ -124,6 +185,12 @@ function corresponde(caminho: string, declarados: string[]): boolean {
 function nomesDoDiff(raiz: string, base: string, alvo: string): string[] {
   const r = git(raiz, ['diff', '--name-status', '-z', '--find-renames', base, alvo])
   if (!r.ok) throw new Error('Não foi possível comparar os arquivos da base e do alvo.')
+  return interpretarNameStatus(r.bytes).flatMap((a) => a.anterior ? [a.anterior, a.caminho] : [a.caminho])
+}
+
+function nomesDoTrabalho(raiz: string, base: string): string[] {
+  const r = git(raiz, ['diff', '--name-status', '-z', '--find-renames', base, '--'])
+  if (!r.ok) throw new Error('Não foi possível comparar a base com o trabalho local.')
   return interpretarNameStatus(r.bytes).flatMap((a) => a.anterior ? [a.anterior, a.caminho] : [a.caminho])
 }
 
@@ -226,10 +293,13 @@ export interface PrepararRevisaoOptions {
 
 export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): RevisaoIncremental {
   const { raiz, pastaAuditorias, tarefa } = options
+  mkdirSync(pastaAuditorias, { recursive: true })
+  const planoPrincipal = resolverPlano(tarefa, raiz)
+  if (!planoPrincipal.revisao_valida || planoPrincipal.falta_contrato) throw new Error(`Plano de ${tarefa.id} não está resolvido: ${planoPrincipal.diagnosticos.join('; ')}`)
   const head = git(raiz, ['rev-parse', 'HEAD'])
   if (!head.ok) throw new Error('A revisão incremental exige um repositório Git com HEAD válido.')
   const headSha = head.texto.trim()
-  const declarados = declaracoes(tarefa.plano.muda ?? [])
+  const declarados = declaracoes(planoPrincipal.muda)
   const historico = tarefa.commit_base ? interpretarCommits(raiz, tarefa.commit_base, headSha) : []
   const padrao = new RegExp(`(?<![A-Za-z0-9])${tarefa.id}(?![0-9])`)
   const commits = historico.filter((c) => padrao.test(c.titulo))
@@ -239,10 +309,12 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
   const idsRelacionados = new Set<string>([tarefa.id])
   for (const commit of commits) for (const id of commit.titulo.match(ID_TAREFA) ?? []) idsRelacionados.add(id)
   const tarefas = options.tarefasConhecidas.filter((t) => idsRelacionados.has(t.id))
-  const declaradosUnidade = [...new Set(tarefas.flatMap((t) => declaracoes(t.plano.muda ?? []))) ]
+  const planos = new Map(tarefas.map((t) => [t.id, resolverPlano(t, raiz)]))
+  for (const [id, plano] of planos) if (!plano.revisao_valida || plano.falta_contrato) throw new Error(`Plano de ${id} não está resolvido: ${plano.diagnosticos.join('; ')}`)
+  const declaradosUnidade = [...new Set(tarefas.flatMap((t) => declaracoes(planos.get(t.id)?.muda ?? []))) ]
   const selecionados = new Set(commits.map((c) => c.sha))
   const candidatos = new Set<string>(commits.flatMap((c) => c.arquivos).filter((a) => corresponde(a, declaradosUnidade)))
-  const diffAtual = nomesDoDiff(raiz, tarefa.commit_base ?? base, headSha)
+  const diffAtual = [...nomesDoDiff(raiz, tarefa.commit_base ?? base, headSha), ...nomesDoTrabalho(raiz, tarefa.commit_base ?? base)]
   for (const caminho of [...diffAtual, ...nomesNaoRastreados(raiz)]) {
     if (corresponde(caminho, declarados)) candidatos.add(caminho)
   }
@@ -295,7 +367,7 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
   const hashesAlvo = entradasDaArvore(raiz, arvore, arquivosOrdenados)
   const exclusoes = options.resolverArquivosGerados?.(arquivosOrdenados) ?? new Map<string, string | null>()
   const arquivos: ArquivoDoRetrato[] = []
-  const patches: ArquivoPatch[] = []
+  let patches: ArquivoPatch[] = []
   for (const item of mudancas) {
     const caminho = item.caminho
     const conteudo = hashesAlvo.get(caminho)
@@ -310,8 +382,9 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
       caminho,
       status: nomeStatus(item.status),
       modo: conteudo?.mode ?? null,
-      sha256: bin ? hashSha256(bin.bytes) : null,
-      sha256_base: conteudoBase ? hashSha256(git(raiz, ['cat-file', 'blob', conteudoBase.blob]).bytes) : null,
+      caminho_anterior: item.anterior ?? null,
+      sha256: bin ? hashAuditavel(caminho, bin.bytes) : null,
+      sha256_base: conteudoBase ? hashAuditavel(item.anterior ?? caminho, git(raiz, ['cat-file', 'blob', conteudoBase.blob]).bytes) : null,
       ambiguidade,
       motivo_omissao: exclusoes.get(caminho) ?? null,
       caracteres: patch.texto.length,
@@ -324,12 +397,12 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
   const existentes = readdirSync(pasta).filter((nome) => /^REV-\d+\.json$/.test(nome)).map((nome) => lerJson<RevisaoIncremental>(join(pasta, nome)))
   const anterior = existentes.filter((r) => r.tarefas.includes(tarefa.id)).sort((a, b) => Number(b.id.slice(4)) - Number(a.id.slice(4)))[0]
   const unidadeId = `CHG-${hashSha256([...selecionados].sort().join('\n') || `${tarefa.id}:${arvore}`).slice(0, 12)}`
-  if (existentes.some((r) => r.unidade.id === unidadeId && r.estado !== 'desatualizada')) {
-    const repetida = existentes.find((r) => r.unidade.id === unidadeId && r.estado !== 'desatualizada')!
-    throw new Error(`Esta unidade de mudança já aparece em ${repetida.id}; reutilize esse registro em vez de duplicar o diff.`)
+  if (existentes.some((r) => r.unidade.id === unidadeId && r.arvore_retrato === arvore && r.estado !== 'desatualizada')) {
+    const repetida = existentes.find((r) => r.unidade.id === unidadeId && r.arvore_retrato === arvore && r.estado !== 'desatualizada')!
+    throw new Error(`Esta unidade e retrato já aparecem em ${repetida.id}; reutilize esse parecer enquanto a cobertura for válida.`)
   }
 
-  const requisitos = tarefas.flatMap((t) => t.plano.criterios_aceite.map((c, i) => {
+  const requisitos = tarefas.flatMap((t) => (planos.get(t.id)?.criterios_aceite ?? []).map((c, i) => {
     const e = c.evidencia
     return `${t.id} critério ${i + 1}: ${c.texto}${e ? ` · evidência: ${e.comando ?? 'sem comando'} (código ${e.codigo_saida ?? 'n/d'})${e.saida ? ` — ${e.saida.slice(0, 500)}` : ''}` : ''}`
   }))
@@ -343,16 +416,65 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
     ...requisitos.map((r) => `Critério: ${r}`),
     ...evidenciasDeGate.map((g) => `Gate registrado: ${g}`),
   ]
-  const regras = perguntasPorRisco(arquivosOrdenados)
+  const regras = perguntasPorRisco(arquivosOrdenados, patches.map((p) => p.texto).join('\n'), tarefas.flatMap((t) => planos.get(t.id)?.riscos ?? []), tarefas.map((t) => t.tipo).join(' '))
+  const contratos = contratosDaRevisao(raiz, tarefas, regras)
+  const assinaturas = Object.fromEntries(tarefas.map((t) => [t.id, assinaturaSemanticaDaTarefa(t)]))
+  const herancaPermitida = anterior?.estado === 'aprovada' && anterior.veredito === 'APROVADO' &&
+    anterior.partes.every((p) => p.lida) && !anterior.arquivos.some((a) => a.ambiguidade) &&
+    JSON.stringify(anterior.assinaturas_tarefas) === JSON.stringify(assinaturas) &&
+    JSON.stringify(anterior.contratos) === JSON.stringify(contratos) &&
+    JSON.stringify(anterior.regras) === JSON.stringify(regras)
+  if (herancaPermitida) {
+    const alterados = new Set(nomesDoDiff(raiz, anterior.arvore_retrato, arvore))
+    for (const arquivo of arquivos) {
+      const previo = anterior.arquivos.find((a) => a.caminho === arquivo.caminho)
+      if (!alterados.has(arquivo.caminho) && !arquivo.motivo_omissao && previo && !previo.motivo_omissao &&
+          previo.sha256 === arquivo.sha256 && previo.modo === arquivo.modo && previo.status === arquivo.status) {
+        arquivo.cobertura_herdada_de = anterior.id
+        arquivo.caracteres = 0
+      }
+    }
+    patches = arquivos.filter((a) => !a.motivo_omissao && !a.cobertura_herdada_de).map((a) => {
+      const patch = git(raiz, ['diff', '--no-ext-diff', '--no-color', '--find-renames', anterior.arvore_retrato, arvore, '--', ...(a.caminho_anterior ? [a.caminho_anterior] : []), a.caminho])
+      if (!patch.ok) throw new Error(`Não foi possível extrair correção de ${a.caminho}.`)
+      a.caracteres = patch.texto.length
+      return { caminho: a.caminho, texto: patch.texto }
+    })
+  }
+  if (anterior && herancaPermitida) instrucoes.push(`Correção de ${anterior.id}: examine o delta entre retratos; arquivos marcados como herdados conservam cobertura anterior ainda válida.`)
   const introducao = [...instrucoes, ...regras.flatMap((r) => [`Regra: ${r.regra}`, `Pergunta: ${r.pergunta}`])]
-  const pacotes = dividirEmPartes(introducao, patches)
-  const partes: ParteDeRevisao[] = pacotes.map((p, i) => ({
-    id: `${id}-P${String(i + 1).padStart(2, '0')}`,
-    arquivo: `${id}-parte-${String(i + 1).padStart(2, '0')}.md`,
-    caracteres: p.texto.length,
-    arquivos: p.arquivos,
-    lida: false,
-  }))
+  let limiteParte = LIMITE_PACOTE_REVISAO
+  let pacotes: ReturnType<typeof dividirEmPartes> = []
+  let partes: ParteDeRevisao[] = []
+  let indexText = ''
+  for (let tentativa = 0; tentativa < 12; tentativa++) {
+    pacotes = dividirEmPartes(introducao, patches, limiteParte)
+    partes = pacotes.map((p, i) => ({
+      id: `${id}-P${String(i + 1).padStart(2, '0')}`,
+      arquivo: `${id}-parte-${String(i + 1).padStart(2, '0')}.md`,
+      caracteres: p.texto.length,
+      arquivos: p.arquivos,
+      lida: false,
+    }))
+    indexText = [
+      `# ${id} · revisão incremental`, '',
+      `Estado: preparada · tarefa: ${tarefa.id} · unidade: ${unidadeId}`,
+      `Base: ${base} · árvore imutável: ${arvore} · candidato HEAD: ${headSha}`,
+      `Commits únicos: ${commits.length} · arquivos: ${arquivos.length} · partes: ${partes.length}`,
+      '', '**Inventário**', '',
+      '| Arquivo | Estado | SHA-256 capturado | Situação |', '| --- | --- | --- | --- |',
+      ...arquivos.map((a) => `| \`${a.caminho}\` | ${a.status} | ${a.sha256 ?? 'removido'} | ${a.ambiguidade ?? (a.cobertura_herdada_de ? `cobertura herdada de ${a.cobertura_herdada_de}` : 'delta isolado')} |`),
+      '', '**Regras selecionadas**', '',
+      ...regras.map((r) => `- ${r.regra}: ${r.pergunta}`), '', '**Partes**', '',
+      ...partes.map((p) => `- \`${p.arquivo}\` · ${p.caracteres} caracteres · ${p.arquivos.join(', ') || 'sem diff'}`),
+      '', 'Leia a primeira parte. Abra as demais conforme necessário e marque cada uma como lida; cobertura parcial não aprova a unidade.',
+    ].join('\n')
+    const totalInicial = indexText.length + (pacotes[0]?.texto.length ?? 0)
+    if (totalInicial <= LIMITE_PACOTE_REVISAO) break
+    limiteParte -= totalInicial - LIMITE_PACOTE_REVISAO + 100
+    if (limiteParte <= introducao.join('\n').length + 100) throw new Error('Índice e instruções ultrapassam o teto total de 30.000 caracteres.')
+  }
+  if (indexText.length + (pacotes[0]?.texto.length ?? 0) > LIMITE_PACOTE_REVISAO) throw new Error('Pacote inicial ultrapassou o teto total de 30.000 caracteres.')
   const registro: RevisaoIncremental = {
     schema: 'auditoria-incremental/1', id, estado: 'preparada',
     tarefas: tarefas.map((t) => t.id), tarefa_solicitada: tarefa.id,
@@ -360,23 +482,11 @@ export function prepararRevisaoIncremental(options: PrepararRevisaoOptions): Rev
     preparada_em: agora().log, registrada_em: null,
     base, alvo: headSha, arvore_retrato: arvore,
     unidade: { id: unidadeId, commits: commits.map((c) => c.sha) },
+    assinaturas_tarefas: assinaturas,
+    contratos, sessao_revisora: null, pacote_inicial_caracteres: indexText.length + (pacotes[0]?.texto.length ?? 0),
     arquivos, regras, partes, veredito: null, nao_verificado: [], pendencias: [], contextos: [],
   }
   escreverJson(join(pasta, `${id}.json`), registro)
-  const indexText = [
-    `# ${id} · revisão incremental`, '',
-    `Estado: ${registro.estado} · tarefa: ${tarefa.id} · unidade: ${unidadeId}`,
-    `Base: ${base} · árvore imutável: ${arvore} · candidato HEAD: ${headSha}`,
-    `Commits únicos: ${commits.length} · arquivos: ${arquivos.length} · partes: ${partes.length}`,
-    '', '**Inventário**', '',
-    '| Arquivo | Estado | SHA-256 capturado | Situação |', '| --- | --- | --- | --- |',
-    ...arquivos.map((a) => `| \`${a.caminho}\` | ${a.status} | ${a.sha256 ?? 'removido'} | ${a.ambiguidade ?? 'delta isolado'} |`),
-    '', '**Regras selecionadas**', '',
-    ...regras.map((r) => `- ${r.regra}: ${r.pergunta}`), '', '**Partes**', '',
-    ...partes.map((p) => `- \`${p.arquivo}\` · ${p.caracteres} caracteres · ${p.arquivos.join(', ') || 'sem diff'}`),
-    '', 'Leia cada parte necessária e preencha no JSON o veredito, as limitações e as pendências. Não declare aprovação completa se alguma parte ou arquivo ambíguo não foi examinado.',
-  ].join('\n')
-  if (indexText.length > LIMITE_PACOTE_REVISAO) throw new Error('Índice ultrapassou o teto de 30.000 caracteres.')
   escreverTexto(join(pasta, `${id}-dossie.md`), indexText)
   pacotes.forEach((p, i) => escreverTexto(join(pasta, partes[i]!.arquivo), p.texto))
   return registro
@@ -404,20 +514,63 @@ export function registrarRevisaoIncremental(raiz: string, pastaAuditorias: strin
   const erros: string[] = []
   if (r.schema !== 'auditoria-incremental/1') throw new Error(`${id} não é uma revisão incremental.`)
   if (r.registrada_em) erros.push(`já registrada em ${r.registrada_em}`)
-  if (!r.veredito || !(['APROVADO', 'REPROVADO', 'PARCIAL'] as string[]).includes(r.veredito)) erros.push('veredito ausente ou inválido')
+  if (!r.veredito || !(['APROVADO', 'APROVADO COM RESSALVAS', 'REPROVADO'] as string[]).includes(r.veredito)) erros.push('veredito ausente ou inválido')
+  if (!r.sessao_revisora?.trim()) erros.push('declare sessao_revisora da sessão independente')
   if (r.partes.some((p) => !p.lida)) erros.push('há partes não marcadas como lidas')
-  if (r.arquivos.some((a) => !a.motivo_omissao && !r.partes.some((p) => p.arquivos.includes(a.caminho)))) erros.push('há arquivos sem parte de diff nem motivo de omissão')
+  if (r.arquivos.some((a) => !a.motivo_omissao && !a.cobertura_herdada_de && !r.partes.some((p) => p.arquivos.includes(a.caminho)))) erros.push('há arquivos sem parte de diff, cobertura herdada ou motivo de omissão')
   if (r.pendencias.some((p) => !p.descricao?.trim() || !['bloqueia', 'recomendacao', 'observacao'].includes(p.nivel) || p.destino || p.ref)) erros.push('há pendência incompleta ou com destino preenchido')
   if (r.pendencias.some((p) => p.nivel === 'bloqueia') && r.veredito === 'APROVADO') erros.push('APROVADO é incompatível com achado bloqueante')
   if (r.veredito === 'REPROVADO' && !r.pendencias.some((p) => p.nivel === 'bloqueia')) erros.push('REPROVADO exige ao menos um achado bloqueante')
   if (r.arquivos.some((a) => a.ambiguidade) && (r.veredito !== 'APROVADO COM RESSALVAS' && r.veredito !== 'REPROVADO' || !r.nao_verificado.length)) erros.push('arquivos ambíguos exigem veredito com ressalvas/reprovado e limitação explícita')
+  for (const a of r.arquivos.filter((x) => x.cobertura_herdada_de)) {
+    let anterior: RevisaoIncremental | null = null
+    try { anterior = lerJson<RevisaoIncremental>(join(pastaAuditorias, `${a.cobertura_herdada_de}.json`)) } catch { /* parecer ausente */ }
+    const previa = anterior?.arquivos.find((x) => x.caminho === a.caminho)
+    if (!anterior || r.revisao_anterior !== anterior.id || anterior.estado !== 'aprovada' || anterior.veredito !== 'APROVADO' ||
+        previa?.sha256 !== a.sha256 || previa.modo !== a.modo ||
+        JSON.stringify(anterior.assinaturas_tarefas) !== JSON.stringify(r.assinaturas_tarefas) ||
+        JSON.stringify(anterior.contratos) !== JSON.stringify(r.contratos) || JSON.stringify(anterior.regras) !== JSON.stringify(r.regras)) {
+      erros.push(`cobertura herdada de ${a.caminho} não é válida`)
+    }
+  }
   if (erros.length) { console.error(`Não foi possível registrar ${id}: ${erros.join('; ')}.`); return 1 }
   for (const a of r.arquivos.filter((x) => !x.motivo_omissao)) {
     let atual: string | null = null
-    try { const p = join(raiz, a.caminho); atual = hashSha256(lstatSync(p).isSymbolicLink() ? readlinkSync(p) : readFileSync(p)) } catch { atual = null }
+    try { const p = join(raiz, a.caminho); atual = hashAuditavel(a.caminho, lstatSync(p).isSymbolicLink() ? Buffer.from(readlinkSync(p)) : readFileSync(p)) } catch { atual = null }
     if (atual !== a.sha256) {
       r.estado = 'desatualizada'; escreverJson(caminho, r)
       console.error(`${id} está desatualizada: ${a.caminho} mudou desde a captura. Prepare uma nova revisão.`)
+      return 1
+    }
+  }
+  for (const contrato of r.contratos ?? []) {
+    let atual: string | null = null
+    try { atual = hashSha256(readFileSync(join(raiz, contrato.caminho))) } catch { atual = null }
+    if (atual !== contrato.sha256) {
+      r.estado = 'desatualizada'; escreverJson(caminho, r)
+      console.error(`${id} está desatualizada: contrato/regra ${contrato.caminho} mudou desde a captura.`)
+      return 1
+    }
+  }
+  for (const contexto of r.contextos) {
+    let atual: string | null = null
+    try { atual = hashSha256(readFileSync(join(raiz, contexto.arquivo))) } catch { atual = null }
+    if (atual !== contexto.sha256) {
+      r.estado = 'desatualizada'; escreverJson(caminho, r)
+      console.error(`${id} está desatualizada: contexto adicional ${contexto.arquivo} mudou desde a consulta.`)
+      return 1
+    }
+  }
+  for (const [tarefaId, assinatura] of Object.entries(r.assinaturas_tarefas ?? {})) {
+    const aberta = join(raiz, 'docs-mentor', 'tarefas', 'abertas', `${tarefaId}.json`)
+    const concluidas = join(raiz, 'docs-mentor', 'tarefas', 'concluidas')
+    const concluida = existsSync(concluidas) ? readdirSync(concluidas).find((nome) => nome.endsWith(`--${tarefaId}.json`)) : null
+    const arquivo = existsSync(aberta) ? aberta : concluida ? join(concluidas, concluida) : null
+    let atual: string | null = null
+    try { if (arquivo) atual = assinaturaSemanticaDaTarefa(lerJson<Tarefa>(arquivo)) } catch { atual = null }
+    if (atual !== assinatura) {
+      r.estado = 'desatualizada'; escreverJson(caminho, r)
+      console.error(`${id} está desatualizada: critérios/plano de ${tarefaId} mudaram desde a captura.`)
       return 1
     }
   }

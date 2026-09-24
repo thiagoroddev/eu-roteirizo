@@ -215,7 +215,7 @@ Registra validação manual por humano ou agente responsável.
 ---
 
 ### `task finalizar`
-Encerra formalmente a tarefa, conferindo que todos os gates foram executados, os critérios foram atendidos, e regenera as vistas em Markdown.
+Encerra formalmente a tarefa, conferindo gates, critérios, validação humana e, para tarefas novas com mudança auditável, uma `REV` aprovada ainda válida. Regenera as vistas em Markdown após a conferência.
 
 - **Quando usar**: Quando o código estiver pronto, testado e com gates verdes.
 - **Sintaxe**:
@@ -389,6 +389,7 @@ Executado automaticamente pelo Git antes de qualquer `git push`.
   2. **Bloqueio de Exclusão ou Push Direto na Main**: Impede acidentes destrutivos no ramo protegido.
   3. **Guarda de Working Tree**: Impede envio de código com alterações de produto não commitadas.
   4. **Gates sem Redundância**: Só roda testes se o código tiver mudado em relação à última validação verde registrada em cache.
+  5. **Cobertura por ref**: Confere a revisão incremental e a identidade dos gates contra o conteúdo de cada ref enviado, inclusive outro ramo ou worktree. Mudança posterior ao parecer barra o envio. PR não é reativado por essa checagem.
 - **Sintaxe manual**:
   ```bash
   node mentor.mjs hooks pre-push
@@ -434,10 +435,12 @@ O Mentor mantém o rastreamento da arquitetura vivo junto ao código:
 ## 9. Auditoria e Utilitários
 
 ### `auditar`
-Fluxo de auditoria cega de lotes por nova sessão de IA:
-- `node mentor.mjs auditar preparar`: Prepara o dossiê de auditoria sem viés.
-- `node mentor.mjs auditar registrar <AUD-ID>`: Grava o resultado da auditoria.
-- `node mentor.mjs auditar resolver <AUD-ID-Bxx> --destino tarefa|divida_tecnica|risco_aceito|descartado`: Direciona o apontamento.
+Fluxo incremental para uma mudança candidata, examinado em sessão independente:
+- `node mentor.mjs auditar preparar --tarefa <TASK-ID>`: Captura retrato e gera `REV-NNN` com índice e partes. Índice mais primeira parte cabem em 30 mil caracteres; partes seguintes são lidas conforme a necessidade.
+- `node mentor.mjs auditar contexto <REV-ID> --arquivo <caminho> --motivo "<pergunta>"`: Acrescenta contexto interno limitado e registra sua identidade.
+- No JSON da `REV`, o revisor declara `sessao_revisora`, `veredito`, partes lidas, limitações e achados. `node mentor.mjs auditar registrar <REV-ID>` valida o parecer e o conteúdo atual.
+- `node mentor.mjs auditar resolver <REV-ID-Bxx> --destino tarefa|divida_tecnica|risco_aceito|descartado --ref "..."`: Registra o destino de um achado.
+- `node mentor.mjs auditar preparar` sem flags apenas explica os modos. `--lote-legado` prepara explicitamente um lote AUD antigo; não é o fluxo das tarefas novas. Checkpoint de dez tarefas e migração do histórico pertencem à Fatia 3.
 
 ### `gerar` e `resolver-gerados`
 - `node mentor.mjs gerar`: Regenera todas as vistas e resumos em Markdown (`docs-mentor/vistas/`).

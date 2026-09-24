@@ -5,19 +5,19 @@
       "arquivo": "esquemas/tarefa.json",
       "versao_base": "0.12.0",
       "digest_base": "4185bb1608603a65",
-      "digest_local": "667023c555a83890",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "c3e2e8596136c3cf",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "processos/entrega.md",
       "versao_base": "0.12.0",
       "digest_base": "cd4f10d62932cfb6",
-      "digest_local": "ca17f4623b922a0f",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "10e2c1db4785a3d4",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/arquivos.ts",
@@ -32,19 +32,19 @@
       "arquivo": "scripts/cli.ts",
       "versao_base": "0.12.0",
       "digest_base": "d5f2b2e9262b6e68",
-      "digest_local": "e2f8ab9d30202b07",
-      "tarefa_ref": "TASK-CHORE-031",
-      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; auditoria incremental",
-      "registrado_em": "23/09/26 17:35"
+      "digest_local": "2600f372600d81de",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/cmd-doctor.ts",
       "versao_base": "0.12.0",
       "digest_base": "c03c46f22e34b789",
-      "digest_local": "852acc9cc6942f8d",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "e167597244b8c3b3",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/cmd-gates.ts",
@@ -59,10 +59,10 @@
       "arquivo": "scripts/cmd-hooks.ts",
       "versao_base": "0.12.0",
       "digest_base": "173633a8c8a3a195",
-      "digest_local": "9d2972e99ab250c0",
-      "tarefa_ref": "TASK-CHORE-030",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C04-1",
-      "registrado_em": "23/09/26 16:10"
+      "digest_local": "804539dbd648498d",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": null,
+      "registrado_em": "23/09/26 20:15"
     },
     {
       "arquivo": "scripts/cmd-merge.ts",
@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.12.0",
       "digest_base": "5ea2e9b95009767b",
-      "digest_local": "0bce79a1096591b3",
-      "tarefa_ref": "TASK-RF-056",
+      "digest_local": "fa5dde036fe2a4e9",
+      "tarefa_ref": "TASK-CHORE-032",
       "evidencia_teste": null,
-      "registrado_em": "20/09/26 19:33"
+      "registrado_em": "24/09/26 06:40"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -104,19 +104,19 @@
       "arquivo": "scripts/tipos.ts",
       "versao_base": "0.12.0",
       "digest_base": "2f32c8345fbec535",
-      "digest_local": "8d81b2e8033ffec1",
-      "tarefa_ref": "TASK-CHORE-031",
-      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; auditoria incremental",
-      "registrado_em": "23/09/26 17:35"
+      "digest_local": "3b6191db8cd0aa56",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/vistas.ts",
       "versao_base": "0.12.0",
       "digest_base": "6de2e1df47ed31ba",
-      "digest_local": "69420f976976a977",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "2770943c47e860cc",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/cmd-patches.ts",
@@ -131,10 +131,10 @@
       "arquivo": "scripts/cmd-plano.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "0d1f715f2cbbed02",
-      "tarefa_ref": "TASK-RF-051",
-      "evidencia_teste": null,
-      "registrado_em": "19/09/26 18:35"
+      "digest_local": "606f42b5170f4a4e",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/executor-gates.ts",
@@ -149,28 +149,28 @@
       "arquivo": "scripts/fingerprint.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "b3e6b049597214d8",
-      "tarefa_ref": "TASK-CHORE-028",
-      "evidencia_teste": null,
-      "registrado_em": "17/09/26 09:27"
+      "digest_local": "515d0d6fe9362963",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "nucleo.md",
       "versao_base": "0.12.0",
       "digest_base": "18b7f8dd23e835e7",
-      "digest_local": "4451497dcce16cff",
-      "tarefa_ref": "TASK-RF-056",
+      "digest_local": "3517ed2576a2bc94",
+      "tarefa_ref": "TASK-CHORE-032",
       "evidencia_teste": null,
-      "registrado_em": "20/09/26 17:55"
+      "registrado_em": "23/09/26 20:15"
     },
     {
       "arquivo": "processos/tarefa.md",
       "versao_base": "0.12.0",
       "digest_base": "d2122d3ad6e504ee",
-      "digest_local": "d53d3ed9226f6736",
-      "tarefa_ref": "TASK-RF-056",
+      "digest_local": "1bfc70f9c40848aa",
+      "tarefa_ref": "TASK-CHORE-032",
       "evidencia_teste": null,
-      "registrado_em": "20/09/26 17:55"
+      "registrado_em": "23/09/26 20:15"
     },
     {
       "arquivo": "scripts/sensivel.ts",
@@ -194,19 +194,46 @@
       "arquivo": "scripts/cmd-auditar.ts",
       "versao_base": "0.12.0",
       "digest_base": "fdae637ac1e9fbff",
-      "digest_local": "ce22170da5b9974c",
-      "tarefa_ref": "TASK-CHORE-031",
-      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; testes incrementais",
-      "registrado_em": "23/09/26 17:35"
+      "digest_local": "f15e66bbd0ce62ef",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "8be830f74c95051a",
-      "tarefa_ref": "TASK-CHORE-031",
-      "evidencia_teste": "npm run typecheck:mentor; npm run lint:mentor; testes incrementais",
-      "registrado_em": "23/09/26 17:35"
+      "digest_local": "e36a1563d0d71e91",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
+    },
+    {
+      "arquivo": "esquemas/contexto.json",
+      "versao_base": "0.12.0",
+      "digest_base": "4e36adf98646c6c5",
+      "digest_local": "2c447597bd6ea63b",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": "F11-1 a F11-4; typecheck:mentor; lint:mentor",
+      "registrado_em": "23/09/26 19:09"
+    },
+    {
+      "arquivo": "processos/revisao.md",
+      "versao_base": "0.12.0",
+      "digest_base": "c2be8f1f867366f6",
+      "digest_local": "e1b6141154f59784",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": null,
+      "registrado_em": "23/09/26 20:15"
+    },
+    {
+      "arquivo": "scripts/cobertura-incremental.ts",
+      "versao_base": "0.12.0",
+      "digest_base": null,
+      "digest_local": "a1b1949ee81a70cb",
+      "tarefa_ref": "TASK-CHORE-032",
+      "evidencia_teste": null,
+      "registrado_em": "23/09/26 20:15"
     }
   ]
 }

@@ -616,7 +616,7 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 58,
+    "tarefas_concluidas": 60,
     "tarefas_abertas": 45,
     "tarefas_no_ciclo": 0,
     "tarefas_na_reserva": 45,
@@ -635,7 +635,7 @@
   },
   "auditoria": {
     "cadencia_em_tarefas": 10,
-    "cadencia_nota": "A cada N tarefas concluidas com diff auditavel, 'mentor auditar preparar' monta o dossie do lote. Cada tarefa leva o proprio diff (os commits com o ID dela no titulo); registros, notas e atualizacao do pacote nao contam. O tamanho so decide como o dossie se divide. O auditor le o dossie: nunca o repositorio.",
+    "cadencia_nota": "Fatia 2: tarefas de produto criadas após a ativação exigem REV válida antes do fechamento e do push. Melhorias exclusivas do Mentor dispensam REV, validação manual e gates de produto por decisão humana de 23/09/26. AUD-005/006 e as 16 tarefas anteriores permanecem legado sem bloqueio retroativo; checkpoint e migração simulada ficam para a Fatia 3. Lote antigo somente com auditar preparar --lote-legado.",
     "ultima_em": "23/09/26 15:48",
     "ultima_na_tarefa": 40,
     "ultimo_commit": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
@@ -643,7 +643,8 @@
     "pendencias_reportadas": [
       "AUD-005-B01",
       "AUD-005-B02"
-    ]
+    ],
+    "revisao_incremental_ativa": true
   },
   "laboratorio": {
     "caminhos": [

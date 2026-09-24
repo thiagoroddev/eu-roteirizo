@@ -428,29 +428,31 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
 
   // Auditoria: o doctor mede a cadencia (tarefas com diff auditavel) e conta os bloqueios que ela reportou.
   const au = ctx.auditoria
-  const cad = estadoDaCadencia(ctx)
-  const naoContam = cad.pendentes.length - cad.contam.length
-  const resumo = `${cad.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cad.cadencia}` +
-    `${naoContam ? `; ${naoContam} sem diff auditavel nao conta(m)` : ''})`
-  const maiores = maioresArquivos(cad.contam)
-  const deOndeVem = maiores.length
-    ? ` Maiores arquivos: ${maiores.map((m) => `${m.caminho} (${m.linhas} linhas)`).join(', ')}.`
-    : ''
-  if (cad.estado === 'atrasada') {
-    linhas.push({ estado: 'atencao', texto: `${resumo}: o dobro da cadencia.${deOndeVem} Recomendado rodar auditoria por risco: mentor auditar preparar` })
-  } else if (cad.estado === 'vencida') {
-    linhas.push({ estado: 'atencao', texto: `${resumo}.${deOndeVem} Rode: mentor auditar preparar` })
-  } else if (au.ultima_em) {
-    linhas.push({
-      estado: 'ok',
-      texto: `auditoria em dia: ultima em ${au.ultima_em}, ${cad.contam.length} de ${cad.cadencia} tarefa(s) com codigo desde entao`,
+  if (au.revisao_incremental_ativa) {
+    const pasta = caminhos().auditorias
+    const revs = listar(pasta, '.json').filter((p) => /REV-\d+\.json$/.test(p)).flatMap((p) => {
+      try { return [JSON.parse(lerTexto(p)) as { estado: string; tarefas: string[] }] } catch { return [] }
     })
-  }
-  if (cad.campo_obsoleto) {
-    linhas.push({
-      estado: 'neutro',
-      texto: 'auditoria.cadencia_em_caracteres nao e mais usado desde a 0.8.0: a cadencia conta tarefas, e o tamanho so decide como o dossie se divide. Pode apagar o campo',
-    })
+    const concluidasNovas = tarefas.filter((t) => t.revisao_incremental_requerida && t.estado === 'concluida')
+    const semParecer = concluidasNovas.filter((t) => !revs.some((r) => r.estado === 'aprovada' && r.tarefas.includes(t.id)))
+    linhas.push({ estado: semParecer.length ? 'atencao' : 'ok', texto: `revisão incremental ativa: ${revs.filter((r) => r.estado === 'aprovada').length} aprovada(s), ${revs.filter((r) => r.estado === 'desatualizada').length} desatualizada(s), ${semParecer.length} tarefa(s) nova(s) concluída(s) sem parecer registrado; histórico AUD preservado` })
+  } else {
+    const cad = estadoDaCadencia(ctx)
+    const naoContam = cad.pendentes.length - cad.contam.length
+    const resumo = `${cad.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cad.cadencia}` +
+      `${naoContam ? `; ${naoContam} sem diff auditavel nao conta(m)` : ''})`
+    const maiores = maioresArquivos(cad.contam)
+    const deOndeVem = maiores.length
+      ? ` Maiores arquivos: ${maiores.map((m) => `${m.caminho} (${m.linhas} linhas)`).join(', ')}.`
+      : ''
+    if (cad.estado === 'atrasada') {
+      linhas.push({ estado: 'atencao', texto: `${resumo}: o dobro da cadencia.${deOndeVem} Recomendado rodar auditoria por risco: mentor auditar preparar --lote-legado` })
+    } else if (cad.estado === 'vencida') {
+      linhas.push({ estado: 'atencao', texto: `${resumo}.${deOndeVem} Rode: mentor auditar preparar --lote-legado` })
+    } else if (au.ultima_em) {
+      linhas.push({ estado: 'ok', texto: `auditoria legada em dia: ultima em ${au.ultima_em}, ${cad.contam.length} de ${cad.cadencia} tarefa(s) com codigo desde entao` })
+    }
+    if (cad.campo_obsoleto) linhas.push({ estado: 'neutro', texto: 'auditoria.cadencia_em_caracteres nao e mais usado desde a 0.8.0; pode apagar o campo' })
   }
   const bloqueiosDeAuditoria = au.pendencias_reportadas
   if (bloqueiosDeAuditoria.length) {

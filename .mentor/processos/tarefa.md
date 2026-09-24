@@ -158,6 +158,12 @@ faz o teste falhar. Sem teste de mutação, a dispensa vira passe-livre e a audi
 
 ## Gates
 
+### Revisão incremental antes do fechamento
+
+Quando `contexto.auditoria.revisao_incremental_ativa` está ligado, `task nova` marca somente as tarefas novas. Para uma tarefa de produto marcada com mudança auditável, execute os gates, prepare `auditar preparar --tarefa <ID>` e entregue o dossiê a uma sessão revisora independente antes do Portão 2. O revisor declara `sessao_revisora`, veredito, partes lidas, limitações e achados; depois rode `auditar registrar REV-NNN`. `task finalizar` revalida o conteúdo e os critérios antes de alterar o estado. Correção após o parecer exige nova captura, que referencia a revisão anterior. Tarefa antiga sem a marca não ganha reprovação retroativa. Melhoria exclusiva do próprio Mentor dispensa REV e gates de produto, por decisão humana de 23/09/26. Checkpoint e migração do legado ficam para a Fatia 3.
+
+Revisão e gate têm evidências distintas: o parecer julga a mudança, e os gates comprovam seus comandos e insumos. Light sem conteúdo auditável segue somente checagens mecânicas; um rótulo Light não libera código funcional do produto. A exceção do Mentor depende do escopo dos arquivos, não do rótulo Light.
+
 Rodados por `task gate <ID> <gate>`, que executa o comando declarado no contexto e grava comando,
 saída e horário. **Declaração escrita à mão não vale como evidência.**
 
@@ -198,9 +204,10 @@ A validação manual é o portão humano que impede que alucinações ou suposi�
 | **Tipagem pura (`.d.ts`, `types.ts`)** | **NÃO (Dispensada)** | Verificada pelo gate de tipos (`tsc`). |
 | **Documentação pura (DOC)** | **NÃO (Dispensada)** | Sem impacto executável no produto. |
 | **Chores de Build/CI** | **NÃO (Dispensada)** | Sem impacto funcional direto no usuário. |
+| **Melhoria exclusiva do Mentor** | **NÃO (Dispensada)** | O próprio Mentor não exige ensaio humano, REV nem bateria de gates do produto para corrigir seu processo. |
 
 ### Postura Ativa da IA (Shift-Left)
-A IA é **proibida** de tentar fechar a tarefa ou pedir autorização para `push` sem antes apresentar o roteiro de testes:
+A IA é **proibida** de tentar fechar tarefa de produto sujeita à validação manual ou pedir autorização para `push` sem antes apresentar o roteiro de testes:
 ```markdown
 ### 🧪 Roteiro de Validação Manual (Obrigatório)
 Esta tarefa altera [UI / Persistência / Algoritmo]. A validação humana é obrigatória antes da finalização.
@@ -212,7 +219,7 @@ Esta tarefa altera [UI / Persistência / Algoritmo]. A validação humana é obr
 
 Por favor, valide e confirme com o resultado para registro do gate.
 ```
-A IA **nunca** finaliza nem faz push antes de receber essa confirmação escrita.
+A IA **nunca** finaliza nem faz push tarefa de produto sujeita a esse roteiro antes de receber a confirmação escrita.
 
 ### Travas no Fechamento
 O CLI recusa o `mentor task finalizar` se:
@@ -242,9 +249,9 @@ Gates locais do mentor devem ser rápidos para não desencorajar a execução co
 A narrativa é o texto livre da tarefa, voltada para estudo e aprendizado humano, com teto expandido de 10.000
 caracteres (a IA consome o `.json` da tarefa concluída quando precisa apenas do resumo operacional).
 Antes de solicitar o Portão 2, a IA **deve redigir ativamente a seção `## Desfecho e Validação Real`** na narrativa:
-decisões tomadas · o que **não** foi feito e por quê · **armadilhas técnicas e aprendizados reais de
-testes manuais** (conflitos de porta/cache, concorrência, persistência, peculiaridades de ambiente, falhas conceituais
-de UX). Resumo protocolar breve que omite armadilhas e histórico útil não é aceito. A trava mecânica no CLI serve de garantia para impedir omissões. O resto o script grava.
+decisões tomadas · o que **não** foi feito e por quê · armadilhas técnicas e aprendizados reais da execução,
+incluindo testes manuais quando aplicáveis (conflitos de porta/cache, concorrência, persistência, peculiaridades de ambiente,
+falhas conceituais de UX). Resumo protocolar breve que omite armadilhas e histórico útil não é aceito. A trava mecânica no CLI serve de garantia para impedir omissões. O resto o script grava.
 
 Duas listas separadas, e a separação é o que impede tarefa de gerar tarefa:
 

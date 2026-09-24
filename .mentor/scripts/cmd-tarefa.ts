@@ -22,6 +22,7 @@ import { lerCasosDeValidacao } from './casos.ts'
 import { coletarRestricoesReconfirmadas, validarRestricoesNoFechamento } from './restricoes.ts'
 import { resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
+import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 
 type Flags = Record<string, string | undefined>
 
@@ -154,6 +155,7 @@ export function nova(flags: Flags): void {
 
   const t: Tarefa = {
     id: proximoIdDeTarefa(tipo),
+    revisao_incremental_requerida: carregarContexto().auditoria?.revisao_incremental_ativa === true,
     tipo,
     // O marcador de fatia e' do script: o titulo carrega so o que a tarefa faz.
     titulo: exigir(flags, 'titulo').replace(/^\[fatia de [^\]]+\]\s*/i, ''),
@@ -843,6 +845,17 @@ export function finalizar(id: string, flags: Flags = {}): void {
   const { caminho, tarefa } = localizar(id)
   const ctx = carregarContexto()
   const impedimentos: string[] = []
+  let melhoriaDoMentor = false
+  if (tarefa.commit_base) {
+    try { melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base)) } catch { /* sem dispensa se o Git falhar */ }
+  }
+  if (melhoriaDoMentor) {
+    tarefa.revisao_incremental_requerida = false
+    if (tarefa.validacao === 'pendente') {
+      tarefa.validacao = 'nao_requer'
+      tarefa.validacao_motivo = 'Melhoria exclusiva do Mentor; validação pelo uso natural.'
+    }
+  }
 
   if (tarefa.estado !== 'em-execucao') impedimentos.push(`estado e "${tarefa.estado}", nao "em-execucao"`)
 
@@ -898,19 +911,19 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // Se o projeto declara validação manual ativa, tarefa que não requer vira pendente
   const validacaoManual = ctx.gates['validacao_manual'] as { existe?: boolean } | undefined
-  if (validacaoManual?.existe === true && tarefa.validacao === 'nao_requer') {
+  if (!melhoriaDoMentor && validacaoManual?.existe === true && tarefa.validacao === 'nao_requer') {
     tarefa.validacao = 'pendente'
   }
 
   // Trava de validação manual
-  if (tarefa.validacao === 'pendente') {
+  if (tarefa.validacao === 'pendente' && !melhoriaDoMentor) {
     impedimentos.push(
       `validacao manual pendente. A conclusao exige aprovacao humana. Execute o teste manual com o usuario e registre: mentor task validar ${id} --aprovado --evidencia "..." (ou use: mentor task finalizar ${id} --validado-por-humano "...")`,
     )
   }
 
   const gManual = tarefa.gates['validacao_manual']
-  if (gManual && (gManual.rotulo === 'NÃO EXECUTADO' || gManual.rotulo === 'BLOQUEADO') && !gManual.motivo) {
+  if (!melhoriaDoMentor && gManual && (gManual.rotulo === 'NÃO EXECUTADO' || gManual.rotulo === 'BLOQUEADO') && !gManual.motivo) {
     impedimentos.push('gate "validacao_manual" pendente sem aprovacao humana ou motivo de dispensa')
   }
 
@@ -1062,7 +1075,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // Com metodo tdd ou bdd, o gate de testes precisa ter sido visto vermelho antes do verde.
   const metodo = (ctx['qualidade'] as { metodo_de_teste?: MetodoDeTeste } | undefined)?.metodo_de_teste
-  if (metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
+  if (!melhoriaDoMentor && metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
     const gateTestes = tarefa.gates['testes']
     const foiDispensado = Boolean(
       gateTestes?.vermelho_dispensado?.dispensado_em ||
@@ -1109,7 +1122,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  for (const [nome, decl] of Object.entries(ctx.gates)) {
+  for (const [nome, decl] of melhoriaDoMentor ? [] : Object.entries(ctx.gates)) {
     if (!decl?.comando) continue
     const reg = tarefa.gates[nome]
     if (!reg) { impedimentos.push(`gate "${nome}" declarado pelo projeto e ausente do registro`); continue }
@@ -1251,7 +1264,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   // A evidencia de testes e build precisa ser da arvore que fecha. Recusa quando mudou arquivo
   // rastreado ou declarado depois do gate; artefato nao rastreado fora do plano so' avisa, porque
   // recusar por ele criaria o laco de rodar o gate, regenerar o artefato e recusar de novo.
-  const gatesComArvore = (['testes', 'build'] as const)
+  const gatesComArvore = (melhoriaDoMentor ? [] : ['testes', 'build'] as const)
     .map((nome) => [nome, tarefa.gates[nome]] as const)
     .filter(([, g]) => g?.arvore_sem_documentos && g.arvore_hash && !g.evidencia_url &&
       (g.rotulo === 'APROVADO' || g.rotulo === 'APROVADO com ressalva'))
@@ -1274,6 +1287,22 @@ export function finalizar(id: string, flags: Flags = {}): void {
         )
       } else if (mudaram.length) {
         console.warn(`! Aviso: depois do gate "${nome}" mudaram ${mudaram.length} arquivo(s) nao rastreado(s) e fora do plano: ${mudaram.slice(0, 3).join(', ')}. Se forem artefatos, ignore.`)
+      }
+    }
+  }
+
+  if (tarefa.revisao_incremental_requerida && !melhoriaDoMentor) {
+    if (!tarefa.commit_base) {
+      impedimentos.push('revisão incremental exige commit_base da tarefa')
+    } else {
+      try {
+        const fonte = fonteLocal(c.raiz)
+        const mudados = caminhosAuditaveisEntre(c.raiz, tarefa.commit_base, nomesAlteradosLocais(c.raiz, tarefa.commit_base), fonte)
+          .filter((p) => tarefa.cerimonia !== 'Light' || !lightApenasFormatacao(c.raiz, tarefa.commit_base!, p, fonte))
+        const cobertura = verificarCobertura(tarefa, fonte, mudados)
+        if (!cobertura.ok) impedimentos.push(...cobertura.problemas)
+      } catch (e: any) {
+        impedimentos.push(`não foi possível conferir revisão incremental: ${e.message}`)
       }
     }
   }
@@ -1313,10 +1342,11 @@ export function finalizar(id: string, flags: Flags = {}): void {
   console.log(`${id} concluida.`)
 
   // A cadencia da auditoria e' conferida aqui porque e' aqui que o numero muda.
-  const cadencia = estadoDaCadencia(ctxAtualizado)
-  if (cadencia.estado !== 'em-dia') {
-    console.log(`\n>>> Cadencia de auditoria atingida: ${cadencia.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cadencia.cadencia}). Rode: node mentor.mjs auditar preparar`)
-    console.log('    O dossie vai para uma sessao NOVA de IA. Quem escreve nao aprova.')
+  if (!ctxAtualizado.auditoria.revisao_incremental_ativa) {
+    const cadencia = estadoDaCadencia(ctxAtualizado)
+    if (cadencia.estado !== 'em-dia') {
+      console.log(`\n>>> Cadencia de auditoria legada atingida: ${cadencia.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cadencia.cadencia}). Use apenas se necessário: node mentor.mjs auditar preparar --lote-legado`)
+    }
   }
 }
 

@@ -8,6 +8,7 @@ import { coletarAchados } from './cmd-verificar.ts'
 import { gates } from './cmd-gates.ts'
 import { HOOK_PRE_PUSH } from './instalar.mjs'
 import { ID_DE_TAREFA_NO_TITULO, MARCA_LIGHT_NO_TITULO } from './tipos.ts'
+import { escopoExclusivoDoMentor, verificarEnvioIncremental } from './cobertura-incremental.ts'
 
 function exigePr(texto: unknown): boolean {
   if (typeof texto !== 'string' || !texto.trim()) return false
@@ -88,6 +89,22 @@ function shaEstaEmWorktree(raiz: string, sha: string): boolean {
   return false
 }
 
+function envioExclusivoDoMentor(raiz: string, refs: RefEnviada[] | null): boolean {
+  if (!refs?.length) return false
+  const destinos = refs.filter((r) => !SO_ZEROS.test(r.shaLocal) && !r.remoto.startsWith(PREFIXO_WIP))
+  if (!destinos.length) return false
+  return destinos.every((r) => {
+    let base = r.shaRemoto
+    if (SO_ZEROS.test(base)) {
+      const ancestral = spawnSync('git', ['merge-base', r.shaLocal, 'refs/remotes/origin/main'], { cwd: raiz, encoding: 'utf8' })
+      if (ancestral.status !== 0) return false
+      base = ancestral.stdout.trim()
+    }
+    const diff = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--name-only', '-z', base, r.shaLocal], { cwd: raiz, encoding: 'utf8' })
+    return diff.status === 0 && escopoExclusivoDoMentor(diff.stdout.split('\0'))
+  })
+}
+
 /**
  * Ordem do pre-push (V5):
  * 1. Exclusao de ramos remotos (sem gates)
@@ -125,7 +142,10 @@ export function prePush(): number {
   if (!existe(join(c.raiz, '.git'))) return 0
 
   let ctx: any = null
-  try { ctx = carregarContexto() } catch { return 0 }
+  try { ctx = carregarContexto() } catch (e: any) {
+    console.error(`Envio barrado: não foi possível carregar contexto.json para conferir a política de revisão: ${e.message}`)
+    return 1
+  }
 
   const ramoPrincipal = ctx?.versionamento?.ramo_principal ?? 'main'
   const revisao = ctx?.versionamento?.revisao_antes_do_merge
@@ -211,9 +231,29 @@ export function prePush(): number {
     }
   }
 
+  // A revisão é conferida contra cada ref enviada, nunca contra o HEAD da janela atual.
+  const destinosDaRevisao = enviando
+    ? enviando.filter((r) => !r.remoto.startsWith(PREFIXO_WIP)).map((r) => ({ local: r.shaLocal, remoto: SO_ZEROS.test(r.shaRemoto) ? null : r.shaRemoto }))
+    : [{ local: (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: c.raiz, encoding: 'utf8' }).stdout ?? '').trim(), remoto: null }]
+  for (const destino of destinosDaRevisao) {
+    try {
+      const problemas = verificarEnvioIncremental(c.raiz, destino.local, destino.remoto)
+      if (problemas.length) {
+        console.error(`\nEnvio barrado: revisão incremental não cobre o ref ${destino.local.slice(0, 12)}:`)
+        for (const problema of problemas) console.error(`  - ${problema}`)
+        return 1
+      }
+    } catch (e: any) {
+      console.error(`\nEnvio barrado: não foi possível conferir a revisão incremental: ${e.message}`)
+      return 1
+    }
+  }
+
   // 4. Execucao de Gates (com cache e parada na primeira falha)
   if (hookAntigoJaRodouGates(c.raiz)) {
     console.log('Aviso: .githooks/pre-push e do modelo antigo e ja rodou os gates. Para o envio de WIP pular os gates: node mentor.mjs hooks --instalar')
+  } else if (envioExclusivoDoMentor(c.raiz, enviando)) {
+    console.log('Envio exclusivo de melhoria do Mentor: gates do produto não se aplicam.')
   } else if (gates() !== 0) {
     console.error('\nEnvio barrado: gate reprovado. Conserte, ou, se for trabalho em andamento, envie para um ramo wip/<id>.')
     return 1

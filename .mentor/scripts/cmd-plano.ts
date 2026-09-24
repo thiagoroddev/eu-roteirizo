@@ -91,7 +91,7 @@ function verificarSecaoNoTexto(conteudo: string, secao: string): boolean {
   return false
 }
 
-export function resolverPlano(tarefa: Tarefa): PlanoResolvido {
+export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): PlanoResolvido {
   if (!tarefa.plano_ref) {
     return {
       origem: 'inline',
@@ -109,9 +109,8 @@ export function resolverPlano(tarefa: Tarefa): PlanoResolvido {
     }
   }
 
-  const c = caminhos()
   const rel = tarefa.plano_ref.arquivo
-  const abs = join(c.raiz, rel)
+  const abs = join(raizDoProjeto, rel)
   const diagnosticos: string[] = []
 
   if (!existsSync(abs)) {

@@ -23,6 +23,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Revisão incremental antes da entrega (Fatia 2)
+
+- **Estado:** aplicada localmente em 23/09/26 na TASK-CHORE-032, sobre o pacote 0.12.0; tarefa ainda aberta até Portão 2. Falta levar ao pacote.
+- **Problema:** após a TASK-CHORE-031, era possível preparar uma REV por tarefa, mas `task finalizar` e o pre-push não exigiam parecer válido. O aviso legado ainda recompunha diffs e recomendava `auditar preparar` sem flags, que apenas mostra ajuda. A preparação não capturava alteração rastreada ainda sem commit num projeto novo; criar REV depois dos gates alterava o fingerprint de insumos.
+- **O que mudou:** novas tarefas recebem a marca prospectiva de revisão; fechamento e pre-push conferem parecer registrado contra conteúdo, critérios e contratos. O pre-push lê cada ref enviado e confere a evidência dos gates da árvore correspondente. Uma correção gera outra REV com delta desde o retrato anterior e herança apenas para arquivos inalterados sob os mesmos critérios, regras e contratos. Preparação usa plano referenciado, riscos/diff, captura trabalho rastreado local e limita índice mais primeira parte a 30 mil caracteres. Light documental ou formatação comprovada conserva via mecânica. Por decisão expressa do usuário em 23/09/26, melhoria exclusiva do Mentor dispensa REV, validação manual e gates do produto; mudança mista com código ou requisito normativo do produto não recebe a dispensa. Doctor e ajuda deixam de pedir lote implícito. AUD-005/006 e tarefas anteriores continuam legados, sem migração ou checkpoint nesta fatia.
+- **Arquivos:** `.mentor/scripts/cobertura-incremental.ts`, `.mentor/scripts/revisao-incremental.ts`, `cmd-plano.ts`, `cmd-auditar.ts`, `cmd-tarefa.ts`, `cmd-hooks.ts`, `fingerprint.ts`, `cmd-doctor.ts`, `vistas.ts`, `tipos.ts`, `cli.ts`, `.mentor/nucleo.md`, esquemas e processos de contexto/tarefa/revisão/entrega; política em `docs-mentor/contexto.json`.
+- **Teste:** F11-1 a F11-4 em `docs-mentor/melhorias-do-pacote.test.ts`: plano referenciado, orçamento total, contrato vencido, fechamento com/sem REV, herança de delta, outro ref/worktree, gate por árvore, arquivo fora do manifesto, alteração posterior por tarefa legada, WIP, Light, ADR normativa e dispensa autorreferente no fechamento/pre-push. A implementação inicial passou pelos quatro gates do produto; após a correção de política, a validação ficou restrita aos testes direcionados e à checagem de tipos/lint do Mentor, sem repetir a bateria completa.
+- **No pacote:** portar os patches e seus testes antes de `instalar --forcar`; preservar compatibilidade AUD e ativação apenas para tarefas novas. A Fatia 3 continua responsável por checkpoint, migração simulada do histórico e medição do custo real.
+
 ### Auditoria incremental por tarefa (Fatia 1)
 
 - **Estado:** aplicada aqui em 23/09/26, na TASK-CHORE-031, sobre o pacote 0.12.0. Falta levar ao pacote.

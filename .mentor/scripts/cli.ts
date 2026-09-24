@@ -79,8 +79,8 @@ mentor <comando>
   anotar --sobre pacote|projeto "..."  onde a melhoria vai nao e decisao de memoria
   reserva                              lista a reserva (nao entra no contexto)
   gates                                roda todos os gates declarados pelo projeto
-  hooks [--instalar|--pre-push]        barreira de pre-push: gates, envio ao ramo principal e commit
-                                       sem ID; mostra o verificar. Envio so para wip/ passa direto
+  hooks [--instalar|--pre-push]        barreira de pre-push: revisao do ref enviado, gates e marcas
+                                       de tarefa; mostra o verificar. Envio so para wip/ passa direto
   ra [nova|encerrar <ID>]              registro de riscos aceitos
        nova --titulo --justificativa --evidencia --aceito-por
             --revisar-em --tarefa-de-saida [--severidade --pacote --advisory]
@@ -91,8 +91,8 @@ mentor <comando>
   auditar preparar --tarefa TASK-ID    monta revisao incremental de uma tarefa
        preparar --lote-legado          monta explicitamente lote historico AUD
        contexto REV-ID --arquivo <path> --motivo "pergunta" inclui contexto adicional seguro
-       registrar <AUD-ID>              valida e grava o veredito. Recusa aprovar com bloqueio
-       resolver <AUD-ID-Bxx>           voce decide o destino do achado; a auditoria nunca decide
+       registrar <REV-ID|AUD-ID>       valida parecer, partes e retrato atual
+       resolver <REV-ID-Bxx|AUD-ID-Bxx> decide o destino do achado
             --destino tarefa|divida_tecnica|risco_aceito|descartado --ref "..."
   gerar                                regenera as vistas em Markdown
 `

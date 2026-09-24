@@ -73,7 +73,7 @@ export type MotivoDeExclusao = 'registro' | 'vista gerada' | 'nota' | 'pacote' |
  * diff de proposito: aquilo e' decisao, nao contabilidade.
  */
 const VISTAS_GERADAS = [
-  'contexto.json', 'contexto.md', 'referencias.md', 'requisitos/implementados.md', 'requisitos/pendentes.md',
+  'contexto.md', 'referencias.md', 'requisitos/implementados.md', 'requisitos/pendentes.md',
 ]
 
 function casaPadrao(arquivo: string, padroes: string[]): boolean {
@@ -408,8 +408,11 @@ export function preparar(flags: Flags = {}): number {
   if (flags['lote-legado'] === 'true') return prepararLoteLegado()
   const id = flags.tarefa
   if (!id) {
-    console.log('Auditoria incremental por tarefa: node mentor.mjs auditar preparar --tarefa TASK-...')
-    console.log('Lote histórico explícito: node mentor.mjs auditar preparar --lote-legado')
+    const ctx = carregarContexto()
+    console.log(`Revisão incremental por tarefa (${ctx.auditoria.revisao_incremental_ativa ? 'ativa para tarefas novas' : 'ainda não obrigatória'}): node mentor.mjs auditar preparar --tarefa TASK-...`)
+    console.log('Lote histórico explícito, sem preparo automático: node mentor.mjs auditar preparar --lote-legado')
+    console.log('Consulta: node mentor.mjs auditar contexto REV-NNN --arquivo <caminho> --motivo <pergunta>; depois auditar registrar REV-NNN.')
+    console.log('Checkpoint de dez tarefas e migração do legado ainda pertencem à Fatia 3.')
     return 0
   }
   const tarefa = carregarTarefas().find((t) => t.id === id)
@@ -424,7 +427,7 @@ export function preparar(flags: Flags = {}): number {
     },
   })
   console.log(`${registro.id} preparada: ${registro.tarefas.join(', ')} · ${registro.arquivos.length} arquivos · ${registro.partes.length} parte(s)`)
-  console.log(`Revise ${relativo(join(c.auditorias, `${registro.id}-dossie.md`))} e marque as partes lidas em ${relativo(join(c.auditorias, `${registro.id}.json`))}.`)
+  console.log(`Em sessão independente, revise ${relativo(join(c.auditorias, `${registro.id}-dossie.md`))}. No JSON, declare sessao_revisora e veredito, marque as partes lidas; depois rode auditar registrar ${registro.id}.`)
   return 0
 }
 
@@ -897,8 +900,10 @@ export function relatar(): number {
     if (incrementais.length) return 0
     const ctx = carregarContexto()
     const feitas = concluidasEmOrdem().length
-    console.log(`Nenhuma auditoria ainda. Cadencia: a cada ${ctx.auditoria.cadencia_em_tarefas} tarefas concluidas com codigo (${feitas} concluida(s) ate agora).`)
-    console.log('Para montar o dossie do lote: node mentor.mjs auditar preparar')
+    console.log(ctx.auditoria.revisao_incremental_ativa
+      ? `Nenhuma revisão incremental registrada; ${feitas} tarefa(s) concluída(s) no histórico.`
+      : `Nenhuma auditoria ainda. Cadência legada: ${ctx.auditoria.cadencia_em_tarefas} tarefas (${feitas} concluída(s)).`)
+    console.log('Para revisar uma tarefa nova: node mentor.mjs auditar preparar --tarefa TASK-...')
     return 0
   }
   for (const a of auditorias) {
