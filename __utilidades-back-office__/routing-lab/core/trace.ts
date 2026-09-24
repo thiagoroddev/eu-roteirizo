@@ -38,7 +38,11 @@ export interface CandidateEvaluation {
   readonly reason?: string;
 }
 
+export type StepTraceKind = "observed_decision" | "reconstructed_sequence";
+
 export interface StepDecisionTrace {
+  /** Classificação da trilha: decisão observada em busca ou sequência explicada a posteriori */
+  readonly kind?: StepTraceKind;
   /** Índice do passo na rota (1-based: 1 é o primeiro salto, etc). */
   readonly stepIndex: number;
   /** ID da entrega de origem (ou null se for a partida inicial). */
@@ -192,6 +196,7 @@ export function generateSequenceDecisionTraces(
     }
 
     traces.push({
+      kind: "reconstructed_sequence",
       stepIndex: stepIndex++,
       fromDeliveryId: "start-external",
       chosenDeliveryId: firstId,
@@ -291,6 +296,7 @@ export function generateSequenceDecisionTraces(
     }
 
     traces.push({
+      kind: "reconstructed_sequence",
       stepIndex: stepIndex++,
       fromDeliveryId: fromId,
       chosenDeliveryId: toId,
@@ -315,6 +321,7 @@ export function generateSequenceDecisionTraces(
     const roadPath = matrix.getEntry ? matrix.getEntry(lastId, "start-external")?.path : undefined;
 
     traces.push({
+      kind: "reconstructed_sequence",
       stepIndex: stepIndex++,
       fromDeliveryId: lastId,
       chosenDeliveryId: "start-external",

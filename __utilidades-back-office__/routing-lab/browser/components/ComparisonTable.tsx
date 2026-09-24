@@ -15,9 +15,10 @@ export interface ComparisonTableProps {
   readonly formula: FormulaDefinition;
   readonly selectedAttemptId?: string | null;
   readonly onSelectAttempt: (attemptId: string) => void;
+  readonly defaultBaselineRecipeId?: string;
 }
 
-export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt }: ComparisonTableProps) => {
+export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual" }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
 
@@ -30,8 +31,9 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
     );
   }
 
-  // Baseline padrão: primeira tentativa concluída
-  const effectiveBaselineId = baselineAttemptId ?? attempts.find((a) => a.status === "completed")?.attemptId ?? null;
+  // Baseline padrão: busca explicitamente a receita de baseline (ex: imported-order-individual) concluída
+  const defaultBaselineAttempt = attempts.find((a) => a.recipeId === defaultBaselineRecipeId && a.status === "completed");
+  const effectiveBaselineId = baselineAttemptId ?? defaultBaselineAttempt?.attemptId ?? null;
   const baselineAttempt = attempts.find((a) => a.attemptId === effectiveBaselineId);
   const baselineScore = baselineAttempt?.score ?? null;
 

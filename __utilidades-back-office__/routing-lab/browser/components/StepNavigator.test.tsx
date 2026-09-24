@@ -115,4 +115,44 @@ describe("StepNavigator component", () => {
     expect(screen.getByText(/Trilha sequencial estruturada a partir dos trechos da rota/i)).toBeDefined();
     expect(screen.getByText("500 m")).toBeDefined();
   });
+
+  it("distingue sequência explicada de decisão observada", () => {
+    const observedTraces: StepDecisionTrace[] = [
+      {
+        kind: "observed_decision",
+        stepIndex: 1,
+        fromDeliveryId: "del_A",
+        chosenDeliveryId: "del_B",
+        rationale: "Busca gulosa escolheu B com menor custo.",
+        candidatesEvaluated: [
+          { deliveryId: "del_B", distanceMeters: 100, cost: 100, chosen: true, rank: 1 },
+          { deliveryId: "del_C", distanceMeters: 200, cost: 200, chosen: false, rank: 2 },
+        ],
+      },
+    ];
+
+    const { rerender } = render(<StepNavigator traces={observedTraces} currentStepIndex={1} onStepChange={() => {}} />);
+
+    // Na decisão observada, o cabeçalho e badge destacam a busca algorítmica
+    expect(screen.getByText("Decisão Observada")).toBeDefined();
+    expect(screen.getByText(/Opções Avaliadas pelo Algoritmo/i)).toBeDefined();
+
+    const explainedTraces: StepDecisionTrace[] = [
+      {
+        kind: "reconstructed_sequence",
+        stepIndex: 1,
+        fromDeliveryId: "del_A",
+        chosenDeliveryId: "del_B",
+        rationale: "Trecho #1: De Parada #A ➔ Para Parada #B (100 m).",
+        candidatesEvaluated: [{ deliveryId: "del_B", distanceMeters: 100, cost: 100, chosen: true, rank: 1, reason: "Sequência da rota" }],
+      },
+    ];
+
+    rerender(<StepNavigator traces={explainedTraces} currentStepIndex={1} onStepChange={() => {}} />);
+
+    // Na sequência explicada, o cabeçalho e aviso deixam claro que se trata de reconstrução a posteriori
+    expect(screen.getByText("Sequência Explicada")).toBeDefined();
+    expect(screen.getByText(/não representa busca heurística/i)).toBeDefined();
+    expect(screen.queryByText(/Opções Avaliadas pelo Algoritmo/i)).toBeNull();
+  });
 });

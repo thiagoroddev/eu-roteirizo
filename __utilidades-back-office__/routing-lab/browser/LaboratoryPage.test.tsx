@@ -49,10 +49,36 @@ vi.mock("leaflet", () => ({
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
 
+const downloadFileMock = vi.fn();
+vi.mock("./exportUtils", () => ({
+  downloadFile: (...args: unknown[]) => downloadFileMock(...args),
+  copyToClipboard: vi.fn().mockResolvedValue(true),
+}));
+
+let mockLabRunnerOverride: Record<string, unknown> | null = null;
+vi.mock("./hooks/useLabRunner", () => ({
+  useLabRunner: () => {
+    if (mockLabRunnerOverride) return mockLabRunnerOverride;
+    return {
+      status: "idle",
+      manifest: null,
+      progress: null,
+      completedAttempts: [],
+      error: null,
+      startRun: vi.fn(),
+      cancelRun: vi.fn(),
+      reevaluateRun: vi.fn(),
+      resetRun: vi.fn(),
+      setManifest: vi.fn(),
+    };
+  },
+}));
+
 describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearActiveLabSession();
+    mockLabRunnerOverride = null;
   });
 
   it("renderiza o cabeçalho, seletor de cenário, catálogo e controles sem erros", () => {
@@ -185,5 +211,78 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     render(<LaboratoryPage />);
 
     expect(screen.getByText(/Malha|Verificando/i)).toBeDefined();
+  });
+
+  it("edição de origem não reescreve rodada exportada", () => {
+    mockLabRunnerOverride = {
+      status: "completed",
+      manifest: {
+        runId: "run_past_executed_123",
+        createdAt: "2026-09-24T10:00:00.000Z",
+        scenarioFingerprint: "fp_test",
+        scenarioName: "Cenário Executado Passado",
+        deliveryCount: 2,
+        packageCount: 2,
+        roadGraphFingerprint: "fp_road",
+        endpoints: {
+          start: { kind: "free" },
+          end: { kind: "free" },
+        },
+        formula: {
+          id: "formula_executada",
+          revision: 1,
+          name: "Fórmula da Rodada Passada",
+          unit: "meters",
+          terms: [],
+        },
+        status: "completed",
+        commonPreparationMs: 5,
+        totalDurationMs: 50,
+        attempts: [
+          {
+            attemptId: "att_1",
+            recipeId: "imported-order-individual",
+            recipeName: "Ordem Original",
+            recipeVersion: "1.0.0",
+            status: "completed",
+            score: 100,
+            durationMs: 10,
+            operationsUsed: 1,
+            stepsUsed: 1,
+            routeSequence: ["del_1", "del_2"],
+          },
+        ],
+      },
+      progress: null,
+      completedAttempts: [],
+      error: null,
+      startRun: vi.fn(),
+      cancelRun: vi.fn(),
+      reevaluateRun: vi.fn(),
+      resetRun: vi.fn(),
+      setManifest: vi.fn(),
+    };
+
+    render(<LaboratoryPage />);
+
+    // Verifica que o botão de baixar dossiê está disponível
+    const downloadBtn = screen.getByText("Baixar Dossiê (.md)");
+    expect(downloadBtn).toBeDefined();
+
+    // Edita o formulário de ponto inicial na página para fixar em uma entrega
+    const startSelect = screen.getByLabelText(/Seletor de ponto inicial/i) as HTMLSelectElement;
+    expect(startSelect.options.length).toBeGreaterThan(1);
+    fireEvent.change(startSelect, { target: { value: startSelect.options[1].value } });
+
+    // Clica para baixar o dossiê da rodada anterior
+    fireEvent.click(downloadBtn);
+
+    expect(downloadFileMock).toHaveBeenCalledTimes(1);
+    const [, reportContent] = downloadFileMock.mock.calls[0] as [string, string];
+
+    // O relatório exportado da rodada executada preserva os endpoints livres da execução
+    expect(reportContent).toContain("run_past_executed_123");
+    expect(reportContent).toContain("Fórmula da Rodada Passada");
+    expect(reportContent).toContain("- **Ponto de Partida**: Neutro / Primeira Parada Livre");
   });
 });

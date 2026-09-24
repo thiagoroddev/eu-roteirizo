@@ -80,13 +80,24 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
     return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
   };
 
+  const isReconstructed = currentTrace?.kind === "reconstructed_sequence";
+
   return (
     <div className={`rounded-lg border border-border bg-card p-4 space-y-4 shadow-sm ${className}`}>
       {/* Cabeçalho e Controles de Navegação */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-foreground">Explicabilidade Algorítmica Passo a Passo</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-foreground">{isReconstructed ? "Sequência Explicada Passo a Passo" : "Explicabilidade Algorítmica Passo a Passo"}</h3>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                isReconstructed ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+              }`}
+            >
+              {isReconstructed ? "Sequência Explicada" : "Decisão Observada"}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -216,10 +227,18 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-xs font-semibold text-foreground">
-            {currentTrace.candidatesEvaluated.length > 1 ? `Opções Avaliadas pelo Algoritmo (${currentTrace.candidatesEvaluated.length}):` : "Trecho Percorrido na Rota:"}
+            {isReconstructed
+              ? "Trecho Percorrido na Rota:"
+              : currentTrace.candidatesEvaluated.length > 1
+                ? `Opções Avaliadas pelo Algoritmo (${currentTrace.candidatesEvaluated.length}):`
+                : "Trecho Percorrido na Rota:"}
           </h4>
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-            {currentTrace.candidatesEvaluated.length > 1 ? "● Em verde: métrica utilizada pelo algoritmo neste passo" : "● Trilha sequencial estruturada a partir dos trechos da rota"}
+            {isReconstructed
+              ? "● Sequência explicada a posteriori (não representa busca heurística com descarte)"
+              : currentTrace.candidatesEvaluated.length > 1
+                ? "● Em verde: métrica utilizada pelo algoritmo neste passo"
+                : "● Trilha sequencial estruturada a partir dos trechos da rota"}
           </span>
         </div>
 

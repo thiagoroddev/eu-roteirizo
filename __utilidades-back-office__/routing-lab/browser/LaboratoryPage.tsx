@@ -357,6 +357,18 @@ export const LaboratoryPage = () => {
     return displayedAttempts.find((a) => a.status === "completed") ?? null;
   }, [activeAttemptId, displayedAttempts]);
 
+  const activeExecutedEndpoints = useMemo(() => {
+    return labRunner.manifest?.endpoints ?? endpoints;
+  }, [labRunner.manifest?.endpoints, endpoints]);
+
+  const activeExecutedScenario = useMemo(() => {
+    return labRunner.manifest?.scenario ?? scenario;
+  }, [labRunner.manifest?.scenario, scenario]);
+
+  const activeExecutedFormula = useMemo(() => {
+    return labRunner.manifest?.formula ?? formula;
+  }, [labRunner.manifest?.formula, formula]);
+
   const activeTraces = useMemo<readonly StepDecisionTrace[] | undefined>(() => {
     if (!focusedAttempt) return undefined;
     // Se o attempt tiver decisionTrace completo coincidindo com as pernas da rota
@@ -369,11 +381,11 @@ export const LaboratoryPage = () => {
     if (focusedAttempt.legs && focusedAttempt.legs.length > 0) {
       let cumDist = 0;
       let cumDur = 0;
-      const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+      const deliveryMap = new Map(activeExecutedScenario.deliveries.map((d) => [d.id, d]));
 
       return focusedAttempt.legs.map((leg, idx) => {
-        const fromId = leg.fromDeliveryId ?? (endpoints.start.kind === "externalCoordinate" ? "start-external" : "origin");
-        const toId = leg.toDeliveryId ?? (endpoints.start.kind === "externalCoordinate" ? "start-external" : `stop_${idx + 1}`);
+        const fromId = leg.fromDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : "origin");
+        const toId = leg.toDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : `stop_${idx + 1}`);
         const fromDel = leg.fromDeliveryId ? deliveryMap.get(leg.fromDeliveryId) : undefined;
         const toDel = leg.toDeliveryId ? deliveryMap.get(leg.toDeliveryId) : undefined;
         const legDist = leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0);
@@ -382,18 +394,28 @@ export const LaboratoryPage = () => {
         cumDur += legDur;
 
         const isReturnHop = leg.toDeliveryId === null;
-        const returnTargetName = endpoints.start.kind === "externalCoordinate" ? "Retorno ao Veículo / Base 🏁" : "Ponto de Partida Inicial 🚩";
-        const fromLabel = fromDel ? (fromDel.pointId ?? fromDel.id.replace("del_", "")) : endpoints.start.kind === "externalCoordinate" ? "Ponto de Partida do Veículo 🚗" : fromId.replace("del_", "");
+        const returnTargetName = activeExecutedEndpoints.start.kind === "externalCoordinate" ? "Retorno ao Veículo / Base 🏁" : "Ponto de Partida Inicial 🚩";
+        const fromLabel = fromDel
+          ? (fromDel.pointId ?? fromDel.id.replace("del_", ""))
+          : activeExecutedEndpoints.start.kind === "externalCoordinate"
+            ? "Ponto de Partida do Veículo 🚗"
+            : fromId.replace("del_", "");
         const toLabel = isReturnHop ? returnTargetName : toDel ? (toDel.pointId ?? toDel.id.replace("del_", "")) : toId.replace("del_", "");
 
-        const fromCoord = fromDel?.coordinate ?? (endpoints.start.kind === "externalCoordinate" ? endpoints.start.externalCoordinate : undefined);
-        const toCoord = toDel?.coordinate ?? (isReturnHop ? (endpoints.start.kind === "externalCoordinate" ? endpoints.start.externalCoordinate : scenario.deliveries[0]?.coordinate) : undefined);
+        const fromCoord = fromDel?.coordinate ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? activeExecutedEndpoints.start.externalCoordinate : undefined);
+        const toCoord =
+          toDel?.coordinate ??
+          (isReturnHop
+            ? activeExecutedEndpoints.start.kind === "externalCoordinate"
+              ? activeExecutedEndpoints.start.externalCoordinate
+              : activeExecutedScenario.deliveries[0]?.coordinate
+            : undefined);
         const straightDist = fromCoord && toCoord ? computeHaversineMeters(fromCoord, toCoord) : undefined;
 
         const candidate: CandidateEvaluation = {
           deliveryId: toId,
           pointId: toDel?.pointId ?? (isReturnHop ? "Veículo / Base 🚗" : undefined),
-          coordinate: toDel?.coordinate ?? (isReturnHop ? endpoints.start.externalCoordinate : undefined),
+          coordinate: toDel?.coordinate ?? (isReturnHop ? activeExecutedEndpoints.start.externalCoordinate : undefined),
           notes: toDel?.notes,
           distanceMeters: leg.vehicleDistanceMeters,
           straightLineDistanceMeters: straightDist,
@@ -410,13 +432,14 @@ export const LaboratoryPage = () => {
         const distStr = legDist >= 1000 ? `${(legDist / 1000).toFixed(2)} km` : `${Math.round(legDist)} m`;
 
         return {
+          kind: "reconstructed_sequence",
           stepIndex: idx + 1,
           fromDeliveryId: fromId,
           chosenDeliveryId: toId,
           candidatesEvaluated: [candidate],
           rationale: isReturnHop
             ? `Passo Final #${idx + 1}: Retorno de Parada #${fromLabel} ➔ ${toLabel} (${distStr}).`
-            : idx === 0 && endpoints.start.kind === "externalCoordinate"
+            : idx === 0 && activeExecutedEndpoints.start.kind === "externalCoordinate"
               ? `Passo #1: Deslocamento inicial de ${fromLabel} ➔ Parada #${toLabel} (${distStr}).`
               : `Trecho #${idx + 1}: De Parada #${fromLabel} ➔ Para Parada #${toLabel} (${distStr}).`,
           cumulativeDistanceMeters: cumDist,
@@ -425,7 +448,7 @@ export const LaboratoryPage = () => {
       });
     }
     return undefined;
-  }, [focusedAttempt, scenario.deliveries, endpoints]);
+  }, [focusedAttempt, activeExecutedScenario.deliveries, activeExecutedEndpoints]);
 
   const activeStepTrace = useMemo(() => {
     if (!activeTraces || activeTraces.length === 0) return null;
@@ -438,16 +461,16 @@ export const LaboratoryPage = () => {
   const getFullMarkdownReport = useCallback((): string => {
     return generateFullLabReport({
       manifest: labRunner.manifest,
-      scenario,
-      endpoints,
-      formula,
+      scenario: activeExecutedScenario,
+      endpoints: activeExecutedEndpoints,
+      formula: activeExecutedFormula,
       attempts: displayedAttempts,
       focusedAttemptId: activeAttemptId,
       activeTraces,
       roadGraphInfo,
       roadGraphStatus,
     });
-  }, [labRunner.manifest, scenario, endpoints, formula, displayedAttempts, activeAttemptId, activeTraces, roadGraphInfo, roadGraphStatus]);
+  }, [labRunner.manifest, activeExecutedScenario, activeExecutedEndpoints, activeExecutedFormula, displayedAttempts, activeAttemptId, activeTraces, roadGraphInfo, roadGraphStatus]);
 
   const handleDownloadFullReport = useCallback(() => {
     const reportText = getFullMarkdownReport();
@@ -637,10 +660,10 @@ export const LaboratoryPage = () => {
               <h2 className="text-sm font-semibold text-foreground">Explicabilidade Algorítmica e Sequência Completa ({focusedAttempt.recipeName})</h2>
               <span className="text-xs text-muted-foreground font-mono">
                 {(focusedAttempt.routeSequence?.length ?? 0) +
-                  (endpoints.start.kind === "externalCoordinate" ? 1 : 0) +
-                  (endpoints.start.kind === "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? 1 : 0)}{" "}
-                itens no itinerário {endpoints.start.kind === "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? "(circuito fechado 🔄)" : ""} · {focusedAttempt.legs?.length ?? 0}{" "}
-                trechos
+                  (activeExecutedEndpoints.start.kind === "externalCoordinate" ? 1 : 0) +
+                  (activeExecutedEndpoints.start.kind === "externalCoordinate" && activeExecutedEndpoints.end.kind === "returnToOrigin" ? 1 : 0)}{" "}
+                itens no itinerário {activeExecutedEndpoints.start.kind === "externalCoordinate" && activeExecutedEndpoints.end.kind === "returnToOrigin" ? "(circuito fechado 🔄)" : ""} ·{" "}
+                {focusedAttempt.legs?.length ?? 0} trechos
               </span>
             </div>
 
@@ -664,11 +687,11 @@ export const LaboratoryPage = () => {
               />
 
               <RouteDetailsList
-                scenario={scenario}
+                scenario={activeExecutedScenario}
                 routeSequence={focusedAttempt.routeSequence}
                 legs={focusedAttempt.legs}
                 currentStepIndex={currentStepIndex}
-                endpoints={endpoints}
+                endpoints={activeExecutedEndpoints}
                 onSelectStep={(step) => {
                   setCurrentStepIndex(step);
                   if (focusedAttempt.legs && focusedAttempt.legs.length >= step) {
@@ -683,7 +706,7 @@ export const LaboratoryPage = () => {
 
         {/* Painel Inferior: Resultados Comparativos */}
         <div className="space-y-3">
-          <ComparisonTable attempts={displayedAttempts} formula={formula} selectedAttemptId={activeAttemptId} onSelectAttempt={setSelectedAttemptId} />
+          <ComparisonTable attempts={displayedAttempts} formula={activeExecutedFormula} selectedAttemptId={activeAttemptId} onSelectAttempt={setSelectedAttemptId} />
         </div>
       </main>
 

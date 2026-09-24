@@ -140,6 +140,40 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("`vehicleDistanceMeters`: valor bruto = **1800**");
   });
 
+  it("duração total inclui todas as parcelas", () => {
+    const attemptWithMetrics: LabRunAttempt = {
+      attemptId: "att_multi_metrics",
+      recipeId: "test-multi",
+      recipeName: "Teste Multi Parcelas",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 100,
+      durationMs: 10,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      metrics: {
+        vehicleDistanceMeters: 500,
+        vehicleTravelSeconds: 100,
+        walkStreetMeters: 50,
+        estimatedAccessMeters: 0,
+        walkingSeconds: 20,
+        serviceSeconds: 300,
+        stopOverheadSeconds: 60,
+        waitSeconds: 0,
+        stopCount: 1,
+        deliveryCount: 1,
+        packageCount: 1,
+        totalModeledTimeSeconds: 480, // 100 + 20 + 300 + 60 + 0 = 480 s = 8 min
+      },
+      routeSequence: ["del_1"],
+    };
+
+    const report = generateComparisonReport([attemptWithMetrics], mockFormula);
+    // Duração total deve formatar 480s (8 min), não apenas os 100s (1min 40s) de condução veicular
+    expect(report).toContain("8 min");
+    expect(report).not.toContain("1min 40s");
+  });
+
   it("generateSequenceReport numera paradas e inclui partida e retorno em circuito fechado", () => {
     const circularEndpoints: ScenarioEndpoints = {
       start: { kind: "externalCoordinate", externalCoordinate: { lat: -22.98, lng: -43.2 } },

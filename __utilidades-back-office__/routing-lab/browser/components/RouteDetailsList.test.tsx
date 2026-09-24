@@ -161,4 +161,61 @@ describe("RouteDetailsList component", () => {
       expect(handleSelectStep).toHaveBeenCalledWith(3);
     }
   });
+
+  it("soma cada perna uma vez com origem externa e retorno", () => {
+    const circularEndpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -23.54, lng: -46.62 } },
+      end: { kind: "returnToOrigin" as const },
+    };
+    const legs: RouteLeg[] = [
+      {
+        fromDeliveryId: null,
+        toDeliveryId: "del_1",
+        vehicleDistanceMeters: 800,
+        vehicleDurationSeconds: 100,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehicleDistanceMeters: 1500,
+        vehicleDurationSeconds: 200,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+      {
+        fromDeliveryId: "del_2",
+        toDeliveryId: null,
+        vehicleDistanceMeters: 1200,
+        vehicleDurationSeconds: 150,
+        walkDistanceMeters: 0,
+        status: "connected",
+        vehiclePathCoordinates: [],
+        streetNames: [],
+      },
+    ];
+
+    render(<RouteDetailsList scenario={mockScenario} routeSequence={["del_1", "del_2"]} legs={legs} endpoints={circularEndpoints} />);
+
+    // Verifica que cada trecho individual e acumulado é exibido corretamente
+    // Trecho 1 (externo -> del_1): 800m (trecho e acumulado)
+    // Trecho 2 (del_1 -> del_2): 1500m (1.50 km)
+    // Trecho 3 (del_2 -> retorno): 1200m (1.20 km)
+    // Acumulado final: 800 + 1500 + 1200 = 3500m (3.50 km)
+    expect(screen.getAllByText("800 m")).toHaveLength(2);
+    expect(screen.getByText("1.50 km")).toBeDefined();
+    expect(screen.getByText("2.30 km")).toBeDefined();
+    expect(screen.getByText("1.20 km")).toBeDefined();
+    expect(screen.getByText("3.50 km")).toBeDefined();
+
+    // Confere que a linha de retorno possui a distância final exata de 3.50 km
+    const returnRow = screen.getByText(/Retorno ao Veículo \/ Base/i).closest("tr")!;
+    expect(returnRow.textContent).toContain("1.20 km");
+    expect(returnRow.textContent).toContain("3.50 km");
+  });
 });

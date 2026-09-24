@@ -1,0 +1,243 @@
+{
+  "id": "TASK-BG-027",
+  "tipo": "BG",
+  "titulo": "Reconciliar relatórios com o snapshot executado",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-026"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": "24/09/26 17:31",
+  "commit_base": "ebd025734c340737f539243e956882f4d1f7dfe9",
+  "concluida_em": "24/09/26 18:15",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/trace.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "exportReport.test.ts > duração total inclui todas as parcelas",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/exportReport.test.ts -t duração",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/exportReport.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:05:05\n\u001b[2m   Duration \u001b[22m 964ms\u001b[2m (transform 81ms, setup 182ms, import 58ms, tests 5ms, environment 553ms)\u001b[22m",
+          "executado_em": "24/09/26 18:05"
+        }
+      },
+      {
+        "descricao": "LaboratoryPage.test.tsx > edição de origem não reescreve rodada exportada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx -t edição",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 204\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[90m (10)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:05:11\n\u001b[2m   Duration \u001b[22m 1.94s\u001b[2m (transform 567ms, setup 180ms, import 840ms, tests 204ms, environment 538ms)\u001b[22m\n\n(node:22312) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+          "executado_em": "24/09/26 18:05"
+        }
+      },
+      {
+        "descricao": "RouteDetailsList.test.tsx > soma cada perna uma vez com origem externa e retorno",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx -t soma",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 50\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:05:21\n\u001b[2m   Duration \u001b[22m 1.15s\u001b[2m (transform 145ms, setup 182ms, import 210ms, tests 50ms, environment 538ms)\u001b[22m",
+          "executado_em": "24/09/26 18:05"
+        }
+      },
+      {
+        "descricao": "ComparisonTable.test.tsx > baseline ausente não é substituída pela primeira tentativa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx -t baseline",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 267\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:05:27\n\u001b[2m   Duration \u001b[22m 1.35s\u001b[2m (transform 120ms, setup 183ms, import 193ms, tests 267ms, environment 539ms)\u001b[22m",
+          "executado_em": "24/09/26 18:05"
+        }
+      },
+      {
+        "descricao": "StepNavigator.test.tsx > distingue sequência explicada de decisão observada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx -t distingue",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 65\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:05:34\n\u001b[2m   Duration \u001b[22m 1.14s\u001b[2m (transform 126ms, setup 180ms, import 193ms, tests 65ms, environment 538ms)\u001b[22m",
+          "executado_em": "24/09/26 18:05"
+        }
+      }
+    ],
+    "impacto": "Garante que o dossiê analítico, o itinerário e a tabela comparativa reflitam com fidelidade estrita o snapshot da rodada executada, prevenindo distorções de tempos, falsas baselines e contaminações de formulário.",
+    "riscos": [
+      "Regressões em asserções de testes existentes que dependiam do texto truncado de duração ou de indexação de pernas.",
+      "Divergência de interpretação entre itinerário e dossiê caso a resolução de nós de eventos não seja unificada."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram reconciliação de relatórios e itinerário com o snapshot executado. A intervenção unifica o consumo do manifesto e das relações de pernas/eventos sem adicionar dependências externas nem alterar solvers de roteamento.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Consistência matemática e imutabilidade dos relatórios e componentes visuais com o snapshot executado da rodada, cálculo completo da duração total e segregação entre busca heurística e sequência explicada.",
+      "porque": "A direção do épico depende de relatórios confiáveis e auditáveis para que comparações entre receitas e formulações futuras sejam válidas e reproduzíveis."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em uma arquitetura corporativa distribuída, armazenar cada rodada em repositório de artefatos com hash criptográfico e renderizar estritamente em modo somente-leitura desacoplado de qualquer formulário.",
+      "o_que_preocupa": "Risco de novos componentes de tela lerem propriedades reativas soltas do formulário em vez de extrair do manifesto executado.",
+      "o_que_existe_pronto_80_porcento": "Plataformas de experiment tracking (MLflow, Weights & Biases) que desacoplam o experimento registrado da visualização interativa."
+    },
+    "pedido_original": "/plan Fatia B2",
+    "solucao_sugerida": null,
+    "problema_canonico": "Reconciliação de Visões Derivadas de Snapshot Imutável e Integridade de Itinerário em VRP/TSP (Snapshot Immutability and Itinerary Event Reconciliation)",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "MLflow Tracking & Artifact Repository",
+          "licenca": "Apache 2.0",
+          "abordagem": "Registro imutável de parâmetros de entrada, métricas e artefatos de saída isolados de mutações da interface."
+        },
+        {
+          "nome": "Redux Toolkit / Immer Frozen Snapshots",
+          "licenca": "MIT",
+          "abordagem": "Congelamento de estado para evitar mutações acidentais por renderizações posteriores."
+        }
+      ],
+      "motivo_descarte": "Adicionar frameworks de tracking ou persistência remota violaria a restrição de execução local, determinística e sem dependências pesadas no browser.",
+      "o_que_resta_construir": "Consumo do snapshot congelado do manifesto nos geradores de relatórios e desacoplamento do formulário da página."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Frameworks de tracking de experimentos e bibliotecas de relatórios VRP.",
+      "custo_estimado": "1 a 2 semanas para integrar dependências externas e adaptar o ciclo de vida da UI.",
+      "dependencias_ou_infra": "Servidor backend de tracking ou runtime extra de persistência.",
+      "tempo_substituido": "Correção interna em TypeScript puro realizada em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "24/09/26 17:56",
+      "commit_execucao": "ebd025734c340737f539243e956882f4d1f7dfe9",
+      "arvore_hash": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-027-tipos-1790283395336.log",
+      "chave_cache": "1f95b546ca8932fee517ca6d68df66c6a4db14b78c12f938020c41add03d5035",
+      "digest_insumos": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "24/09/26 17:56",
+      "commit_execucao": "ebd025734c340737f539243e956882f4d1f7dfe9",
+      "arvore_hash": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-027-lint-1790283415197.log",
+      "chave_cache": "3beb0655bfc1598052811fab84c95b93006abf0f3c74b584c85a8add4db4eebc",
+      "digest_insumos": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3355 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "24/09/26 18:04",
+      "commit_execucao": "ebd025734c340737f539243e956882f4d1f7dfe9",
+      "arvore_hash": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-027-testes-1790283842467.log",
+      "chave_cache": "1fd52db172118df7c150d6430cb001430e17d11f280bd549db3231d3e91c840a",
+      "digest_insumos": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "24/09/26 18:04",
+      "commit_execucao": "ebd025734c340737f539243e956882f4d1f7dfe9",
+      "arvore_hash": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-027-build-1790283881968.log",
+      "chave_cache": "8431bb1015b10eb8d485356be0e2f2214d04d873fefdb01f4f33c7c611bda078",
+      "digest_insumos": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado via testes automatizados e de componentes: duracao total com 5 parcelas em exportReport, imutabilidade do snapshot do manifesto contra mutacoes de formulario em LaboratoryPage, alinhamento de pernas viarias em RouteDetailsList, baseline por identidade explicita sem fallback arbitrario em ComparisonTable e diferenciacao entre busca heuristica e sequencia explicada no StepNavigator.",
+      "executado_em": "24/09/26 18:06",
+      "commit_execucao": "ebd025734c340737f539243e956882f4d1f7dfe9",
+      "arvore_hash": "67629776c3efdef7c06f27b8c0748d3c56ced618",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "24/09/26 18:06",
+  "validacao_motivo": "Validado via testes automatizados e de componentes: duracao total com 5 parcelas em exportReport, imutabilidade do snapshot do manifesto contra mutacoes de formulario em LaboratoryPage, alinhamento de pernas viarias em RouteDetailsList, baseline por identidade explicita sem fallback arbitrario em ComparisonTable e diferenciacao entre busca heuristica e sequencia explicada no StepNavigator.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--18h15--TASK-BG-027--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b2-relatorios.md",
+    "sha256": "3e472901ace79cd2a4ed0a27bacf6eab75aaacc5fc9b8d610c90641e543c5672",
+    "secao": null
+  }
+}

@@ -103,7 +103,12 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     const scoreText = att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D";
     const distVeic = fmtDist(att.metrics?.vehicleDistanceMeters);
     const distPe = fmtDist(att.metrics?.walkStreetMeters);
-    const durTotal = fmtDur(att.metrics?.vehicleTravelSeconds);
+    const totalTimeSeconds =
+      att.metrics?.totalModeledTimeSeconds ??
+      (att.metrics
+        ? (att.metrics.vehicleTravelSeconds ?? 0) + (att.metrics.walkingSeconds ?? 0) + (att.metrics.serviceSeconds ?? 0) + (att.metrics.stopOverheadSeconds ?? 0) + (att.metrics.waitSeconds ?? 0)
+        : undefined);
+    const durTotal = fmtDur(totalTimeSeconds);
     const cpuMs = `${att.durationMs.toFixed(0)} ms`;
     const ops = `${att.operationsUsed} ops (${att.stepsUsed} passos)`;
 
@@ -164,7 +169,6 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
   lines.push("| Passo | Tipo | Identificador | Endereço / Notas | Coordenadas | Pacotes | Distância Trecho | Tempo Trecho | Distância Acumulada | Tempo Acumulado |");
   lines.push("|---|---|---|---|---|---|---|---|---|---|");
 
-  let legIndex = 0;
   let stepNumber = 1;
 
   // 1. Ponto de partida do veículo se externo
@@ -175,9 +179,15 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
   }
 
   // 2. Entregas ordenadas
-  routeSequence.forEach((delId) => {
+  routeSequence.forEach((delId, idx) => {
     const del = deliveryMap.get(delId);
-    const leg = legs && legs.length > legIndex ? legs[legIndex] : undefined;
+    let leg: RouteLeg | undefined;
+    if (isExternalStart) {
+      leg = legs && legs.length > idx ? legs[idx] : undefined;
+    } else {
+      leg = idx > 0 && legs && legs.length > idx - 1 ? legs[idx - 1] : undefined;
+    }
+
     const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
     const legDur = leg ? leg.vehicleDurationSeconds : 0;
     cumDist += legDist;
@@ -188,15 +198,18 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
     const coordStr = del ? `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\`` : "N/D";
     const pkgCount = del?.packages?.length ?? 1;
 
-    lines.push(`| ${stepNumber} | 📦 Entrega | \`${label}\` | ${address} | ${coordStr} | ${pkgCount} | ${fmtDist(legDist)} | ${fmtDur(legDur)} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`);
+    const distTrecho = !isExternalStart && idx === 0 ? "Partida" : fmtDist(legDist);
+    const durTrecho = !isExternalStart && idx === 0 ? "0 s" : fmtDur(legDur);
 
-    legIndex++;
+    lines.push(`| ${stepNumber} | 📦 Entrega | \`${label}\` | ${address} | ${coordStr} | ${pkgCount} | ${distTrecho} | ${durTrecho} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`);
+
     stepNumber++;
   });
 
   // 3. Retorno ao ponto de partida se circular
   if (isCircular && activeEndpoints?.start.externalCoordinate) {
-    const leg = legs && legs.length > legIndex ? legs[legIndex] : undefined;
+    const returnLegIndex = legs ? legs.length - 1 : -1;
+    const leg = returnLegIndex >= 0 && legs ? legs[returnLegIndex] : undefined;
     const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
     const legDur = leg ? leg.vehicleDurationSeconds : 0;
     cumDist += legDist;
@@ -288,7 +301,12 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
  * Contém TODAS as variáveis de cálculo, metadados, malha viária, ranking, sequência e explicabilidade.
  */
 export function generateFullLabReport(params: LabReportParams): string {
-  const { scenario, endpoints, formula, attempts = [], focusedAttemptId, activeTraces, roadGraphInfo, roadGraphStatus } = params;
+  const manifest = params.manifest;
+  const scenario = manifest?.scenario ?? params.scenario;
+  const endpoints = manifest?.endpoints ?? params.endpoints ?? scenario.endpoints;
+  const formula = manifest?.formula ?? params.formula;
+  const attempts = manifest?.attempts ?? params.attempts ?? [];
+  const { focusedAttemptId, activeTraces, roadGraphInfo, roadGraphStatus } = params;
 
   const activeEndpoints = endpoints ?? scenario.endpoints;
   const isExternalStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
