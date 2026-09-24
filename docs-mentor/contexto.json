@@ -646,17 +646,14 @@
     "divida_tecnica_com_gatilho_vencido": null
   },
   "auditoria": {
+    "revisao_incremental_ativa": true,
     "cadencia_em_tarefas": 10,
     "cadencia_nota": "Fatia 3: projeto pessoal em prototipo usa politica proporcional; REV e gate de produto bloqueiam apenas mudanca de risco concreto. Sem revisao retroativa, migracao do legado ou checkpoint automatico. Melhorias exclusivas do Mentor dispensam REV, validacao manual e gates de produto. AUD-005/006 permanecem historicos; lote antigo apenas por --lote-legado.",
-    "ultima_em": "23/09/26 15:48",
-    "ultima_na_tarefa": 40,
-    "ultimo_commit": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
-    "proxima_em_tarefa": 50,
-    "pendencias_reportadas": [
-      "AUD-005-B01",
-      "AUD-005-B02"
-    ],
-    "revisao_incremental_ativa": true
+    "ultima_em": "23/09/26 16:31",
+    "ultima_na_tarefa": 42,
+    "ultimo_commit": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+    "proxima_em_tarefa": null,
+    "pendencias_reportadas": []
   },
   "laboratorio": {
     "caminhos": [

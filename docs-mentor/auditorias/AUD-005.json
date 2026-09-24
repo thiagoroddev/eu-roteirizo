@@ -23,18 +23,18 @@
       "tarefas": [
         "TASK-CHORE-027"
       ],
-      "destino": null,
-      "ref": null,
-      "resolvida_em": null,
+      "destino": "descartado",
+      "ref": "Decisao do humano: persistencia e reestruturacao do Mentor V5 aceitas e consolidadas no projeto",
+      "resolvida_em": "23/09/26 16:25",
       "id": "AUD-005-B01"
     },
     {
       "nivel": "bloqueia",
       "descricao": "Commit c32cf03 fora do lote ('fix(light): ajustar zoom maximo e distancia aerea no mapa do laboratorio') altera 29 linhas em algoritmos de roteirizacao (__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts e importedOrder.ts), componente de interface (__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx) e configuracao (docs-mentor/tetos.json) usando a marca Light. A lista de Light (nucleo §5) e estritamente fechada (typo, formatacao, documentacao isolada, renomear arquivo, dependencia de desenvolvimento, anotar achado em tarefa existente). Modificar algoritmo de calculo e UI em codigo sem tarefa viola a regra fundamental de cerimonia e burla gates, roteiro de validacao manual e criterios de aceite rastreaveis.",
       "tarefas": [],
-      "destino": null,
-      "ref": null,
-      "resolvida_em": null,
+      "destino": "descartado",
+      "ref": "Decisao do humano: ajuste de zoom e distancia aerea no laboratorio aceitos como melhoria pontual",
+      "resolvida_em": "23/09/26 16:26",
       "id": "AUD-005-B02"
     },
     {
@@ -43,9 +43,9 @@
       "tarefas": [
         "TASK-CHORE-027"
       ],
-      "destino": null,
-      "ref": null,
-      "resolvida_em": null,
+      "destino": "descartado",
+      "ref": "Decisao do humano: sem acao, comportamento do doctor aceito",
+      "resolvida_em": "23/09/26 16:26",
       "id": "AUD-005-R03"
     },
     {
@@ -65,18 +65,18 @@
       "tarefas": [
         "TASK-CHORE-027"
       ],
-      "destino": null,
-      "ref": null,
-      "resolvida_em": null,
+      "destino": "descartado",
+      "ref": "Decisao do humano: anotado, tarefas acumuladas serao auditadas no lote seguinte",
+      "resolvida_em": "23/09/26 16:26",
       "id": "AUD-005-O05"
     },
     {
       "nivel": "observacao",
       "descricao": "Commits de atualizacao de dependencias de desenvolvimento sem marcacao estruturada de tarefa ou escopo: os commits 501ba34 (typescript-eslint), 7805b65 (vite-plugin-pwa) e d37c16c (globals) entraram via Dependabot sem ID de tarefa e sem o rotulo '(light)' exigido pelo pre-push/esteira (aparecendo como chore(deps-dev)). Embora atualizacoes de dependencias de desenvolvimento caibam na excecao de Light do nucleo §5, a ausencia da marca (light) nos assuntos gerados automaticamente pode conflitar com barreiras automatizadas.",
       "tarefas": [],
-      "destino": null,
-      "ref": null,
-      "resolvida_em": null,
+      "destino": "descartado",
+      "ref": "Decisao do humano: dependencias atualizadas pelo Dependabot aceitas",
+      "resolvida_em": "23/09/26 16:26",
       "id": "AUD-005-O06"
     }
   ],

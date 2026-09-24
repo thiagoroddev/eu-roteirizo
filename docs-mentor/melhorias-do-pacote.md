@@ -21,11 +21,20 @@ Desde 15/09/26 (TASK-CHORE-025), problema encontrado no mentor-agent pode ser co
 
 Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mentor anotar --sobre pacote`, que escreve no fim deste arquivo.
 
+## Histórico local das auditorias
+
+### AUD-005/006 — registros preservados em 24/09/26
+
+- A AUD-005 teve os destinos decididos pelo mantenedor registrados em `docs-mentor/auditorias/AUD-005.json`.
+- A AUD-006 foi registrada para `TASK-BG-024` e `TASK-RF-046`, com veredito `APROVADO COM RESSALVAS`, em `docs-mentor/auditorias/AUD-006.json`; seu dossiê fica preservado ao lado do registro. Duas recomendações e duas observações continuam sem destino.
+- `docs-mentor/contexto.json` guarda a posição histórica da AUD-006. As 16 tarefas que ficaram fora do lote não entram em revisão retroativa obrigatória; o lote legado só é preparado por escolha explícita. A política prospectiva de REV está descrita nas Fatias 2 e 3 abaixo.
+- `docs-mentor/tarefas/recusas.jsonl` conserva uma tentativa recusada de fechamento da TASK-CHORE-032. Este registro não altera o código nem cria um novo gate.
+
 ## Corrigidas aqui
 
 ### Política contextual de rigor por projeto (Fatia 3)
 
-- **Estado:** aplicada localmente em 24/09/26 na TASK-CHORE-033, ainda aberta até autorização de fechamento; falta levar ao pacote.
+- **Estado:** aplicada localmente em 24/09/26 na TASK-CHORE-033, tarefa concluída; falta levar ao pacote.
 - **Problema:** a Fatia 2 marcou toda tarefa nova de produto para REV e o pre-push rodava a suíte integral, mesmo neste protótipo pessoal. O contexto guardava `N2` e intenções futuras de cobrança/uso por terceiros sem distinguir maturidade, código público/privado e risco já operante. Doctor ainda podia bloquear por revisão geral vencida por contagem. A continuação proposta no rascunho pedia migração das 16 tarefas antigas, contrariando a decisão do mantenedor em 24/09/26.
 - **O que mudou:** `projeto.classificacao` separa finalidade, maturidade, visibilidade do código e uso atual; `rigor.riscos` distingue atual/planejado/ausente/indefinido. Política central deriva perfis enxuto/equilibrado/estrito e exigências de REV, validação e gates pela mudança. Contexto não classificado conserva o fluxo estrito. Protótipo pessoal aconselha verificações rotineiras e bloqueia segurança, autorização, migração ou persistência com dado pessoal atual. Pre-push usa o contexto do ref enviado para evidências pertinentes, sem suíte global no perfil enxuto. Doctor mostra o perfil e não bloqueia o protótipo por contagem de revisão geral. AUD-005/006 e as 16 tarefas continuam históricos, sem migração nem REV retroativa.
 - **Arquivos:** `.mentor/scripts/politica-rigor.ts`, `cmd-tarefa.ts`, `cobertura-incremental.ts`, `cmd-hooks.ts`, `cmd-doctor.ts`, `.mentor/esquemas/contexto.json`, `.mentor/nucleo.md`, processos de tarefa/revisão/entrega/inicialização e `guia/00-indice.md`; adoção em `docs-mentor/contexto.json`.

@@ -1,0 +1,84 @@
+{
+  "id": "AUD-006",
+  "lote": [
+    "TASK-BG-024",
+    "TASK-RF-046"
+  ],
+  "commit_base": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
+  "commit_final": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
+  "preparada_em": "23/09/26 16:30",
+  "registrada_em": "23/09/26 16:31",
+  "veredito": "APROVADO COM RESSALVAS",
+  "nao_verificado": [
+    "Migração real de schema IndexedDB (v2 para v3) com bases previamente populadas em navegadores reais: testes automatizados utilizam fake-indexeddb a partir de estado limpo, sem exercitar o evento de upgrade com registros preexistentes em IndexedDB real de navegador.",
+    "Tratamento de concorrência e bloqueio entre abas no IndexedDB: manipuladores 'blocked', 'blocking' e o fallback de timeout (4s) em manifestStorage.ts não possuem testes automatizados simulando abas concorrentes em navegadores reais.",
+    "Interação tátil e comportamento visual do mapa em dispositivos móveis sob condições reais de campo (arraste, edição de raio de parada e recálculo da ordem para TASK-BG-024).",
+    "As 16 tarefas concluídas represadas para o próximo lote (AUD-007) devido ao teto de 120.000 caracteres no dossiê (TASK-CHORE-028, TASK-RF-047 a TASK-RF-058, TASK-RF-060, TASK-CHORE-029, TASK-CHORE-030)."
+  ],
+  "pendencias": [
+    {
+      "nivel": "recomendacao",
+      "descricao": "Co-commit de tarefas distintas (TASK-RF-046 e TASK-CHORE-028): O commit c4aa0e3 agrupou uma entrega funcional de produto (ordenar romaneios por uso mais recente) e uma alteração estrutural no ferramental do Mentor (.mentor/scripts/cmd-tarefa.ts, nucleo.md, processos/tarefa.md e melhorias-do-pacote.test.ts). Esse acoplamento contamina o diff da tarefa auditada com escopo alheio, viola o princípio de commits atômicos por tarefa e faz com que os mesmos arquivos reapareçam no lote seguinte quando TASK-CHORE-028 for auditada.",
+      "tarefas": [
+        "TASK-RF-046"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-006-R01"
+    },
+    {
+      "nivel": "recomendacao",
+      "descricao": "Proliferação de console.log de rastreamento/depuração em código de produção: Inclusão de dezenas de chamadas a console.log e console.info sem proteção de ambiente (import.meta.env.DEV) em src/services/manifestStorage.ts, src/hooks/useRouteUploader.ts, src/pages/HomePage.tsx e src/pages/RoutesPage.tsx. Isso gera poluição no console do navegador do usuário final durante fluxos rotineiros de upload, navegação e abertura de rotas.",
+      "tarefas": [
+        "TASK-RF-046"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-006-R02"
+    },
+    {
+      "nivel": "observacao",
+      "descricao": "Alteração de scripts do framework (.mentor/scripts/cmd-tarefa.ts, AGENTS.md) fora do plano.muda da tarefa: TASK-BG-024 incluiu no commit d81bb53 a alteração que introduziu o sufixo --estudo-humano.md na finalização de tarefas e a respectiva regra de contexto no AGENTS.md, sem que esses arquivos estivessem declarados no plano.muda da tarefa ou pertencessem ao escopo de agrupamento de endereços no raio.",
+      "tarefas": [
+        "TASK-BG-024"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-006-O03"
+    },
+    {
+      "nivel": "observacao",
+      "descricao": "Dispensa de gate vermelho em tarefas com TDD sem prova por mutação registrada mecanicamente: Tanto em TASK-BG-024 quanto em TASK-RF-046 o gate 'testes' teve a marcação de vermelho dispensada sem registro de prova formal por mutação, com base apenas em relatos textuais ('TDD executado com falha comprovada no teste unitario...' e 'cobertura por mutacao comprovada nos testes...'). Recomenda-se registrar a execução da falha via 'task gate <ID> testes --esperando-vermelho' antes da correção para evidência reproduzível.",
+      "tarefas": [
+        "TASK-BG-024",
+        "TASK-RF-046"
+      ],
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null,
+      "id": "AUD-006-O04"
+    }
+  ],
+  "sem_diff_auditavel": [],
+  "ficaram_para_depois": [
+    "TASK-CHORE-028",
+    "TASK-RF-047",
+    "TASK-RF-048",
+    "TASK-RF-049",
+    "TASK-RF-050",
+    "TASK-RF-051",
+    "TASK-RF-052",
+    "TASK-RF-053",
+    "TASK-RF-054",
+    "TASK-RF-055",
+    "TASK-RF-056",
+    "TASK-RF-057",
+    "TASK-RF-058",
+    "TASK-RF-060",
+    "TASK-CHORE-029",
+    "TASK-CHORE-030"
+  ]
+}
