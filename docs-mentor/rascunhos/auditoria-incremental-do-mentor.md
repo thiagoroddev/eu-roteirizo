@@ -1,6 +1,14 @@
 # Auditoria incremental do Mentor
 
-Estado: Fatia 1 concluída na TASK-CHORE-031; Fatia 2 implementada localmente na TASK-CHORE-032, ainda aberta e aguardando fechamento; Fatia 3 (checkpoint, migração simulada do legado e medição) pendente. Por decisão expressa do usuário em 23/09/26, melhoria exclusiva do próprio Mentor dispensa REV, validação manual e gates de produto; a avaliação seguirá o uso natural, com correções quando necessário. Pedido: diminuir o custo de auditoria, antecipar problemas e manter o guia atuante sem perder agilidade. O histórico abaixo preserva a proposta original e não resolve achados existentes.
+Estado: Fatias 1 e 2 concluídas em TASK-CHORE-031/032; Fatia 3 implementada localmente na TASK-CHORE-033, ainda aberta até autorização de fechamento. O plano original abaixo é histórico; as seções que pedem checkpoint, migração das 16 tarefas ou revisão retroativa foram substituídas pela decisão de 24/09/26, descrita a seguir.
+
+## Fatia 3 vigente · política contextual proporcional
+
+Classificar finalidade (pessoal/comercial/institucional), maturidade (protótipo/piloto/produto), visibilidade do código (privado/público) e uso atual (somente autor/convidados/público). Marcar riscos como atuais, planejados, ausentes ou indefinidos, sem tratar monetização futura como cobrança já operante. O nível N1/N2/N3 registra exposição; o perfil de processo derivado determina bloqueios.
+
+Protótipo pessoal usa perfil enxuto: REV rotineira, validação manual rotineira, suíte integral no pre-push e revisão geral por contagem não bloqueiam. Segurança, autorização, migração e persistência com dado pessoal atual são riscos concretos e exigem REV, validação e evidência do gate aplicável. Piloto/comercial usa perfil equilibrado e produto em operação usa perfil estrito. Ausência de classificação conserva a política anterior até declaração explícita.
+
+Fechamento, pre-push e doctor devem compartilhar a decisão. Uma verificação não executada não é apresentada como aprovada. AUD-005/006 ficam históricos; não há migração, reavaliação das 16 tarefas nem checkpoint automático após dez tarefas. Melhoria exclusiva do próprio Mentor continua dispensada de REV, validação manual e gates do produto. A confirmação contínua virá do uso natural e de correções pontuais. O conteúdo abaixo documenta decisões anteriores, não tarefas restantes desta fatia.
 
 ## Diagnóstico confirmado
 

@@ -1,0 +1,115 @@
+{
+  "id": "TASK-CHORE-033",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Classificar contexto do projeto e aplicar bloqueios proporcionais ao risco atual",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "24/09/26 07:05",
+  "iniciada_em": "24/09/26 07:05",
+  "commit_base": "0d05684d4b8c6c17d0661e72bf6262319b4f616e",
+  "concluida_em": "24/09/26 07:24",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/politica-rigor.ts - decisão única de perfil, risco e exigências por tarefa",
+      ".mentor/scripts/cmd-tarefa.ts - fechamento aplica REV, validação e gates conforme política",
+      ".mentor/scripts/cobertura-incremental.ts - pre-push confere política e evidência no ref enviado",
+      ".mentor/scripts/cmd-hooks.ts - suíte global só no perfil estrito",
+      ".mentor/scripts/cmd-doctor.ts - diagnóstico contextual sem bloqueio por contagem no protótipo",
+      ".mentor/esquemas/contexto.json - classificação e estado dos riscos",
+      ".mentor/nucleo.md - regra proporcional",
+      ".mentor/processos/tarefa.md - fechamento proporcional",
+      ".mentor/processos/revisao.md - REV prospectiva por risco",
+      ".mentor/processos/entrega.md - pre-push proporcional",
+      ".mentor/processos/inicializacao.md - classificação na inicialização",
+      ".mentor/guia/00-indice.md - separar exposição e perfil de processo",
+      "docs-mentor/contexto.json - classificar este protótipo pessoal",
+      "docs-mentor/rascunhos/auditoria-incremental-do-mentor.md - registrar a Fatia 3 vigente",
+      "docs-mentor/melhorias-do-pacote.md - documentar correção local",
+      "docs-mentor/melhorias-do-pacote.test.ts - cenários mínimos da política",
+      "docs-mentor/patches-do-pacote.json - registrar assinaturas locais para levar ao pacote"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Protótipo pessoal dispensa REV e gates de rotina, mas exige revisão e evidência em mudança de risco concreto",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > politica contextual do Mentor"
+      }
+    ],
+    "pedido_original": "Sem revisão retroativa; é protótipo. O contexto precisa categorizar projeto pessoal privado/público, produto comercial e outros para níveis de rigidez diferentes.",
+    "solucao_sugerida": "Categorizar o projeto no contexto e flexibilizar os bloqueios conforme o tipo.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Perfil único N1/N2/N3 ligado diretamente a todos os gates",
+        "pegaria_o_caso": "Não: dado pessoal eleva o risco de um protótipo, mas não justifica suíte integral em toda correção de UI.",
+        "custo": "Pouco código, porém perpetua bloqueio excessivo e mistura exposição com maturidade."
+      },
+      {
+        "pratica": "Política por perfil de implantação e classificação de risco da mudança",
+        "pegaria_o_caso": "Sim: separa protótipo, uso real e risco concreto; permite avisos na rotina e bloqueios em segurança ou integridade.",
+        "custo": "Um módulo pequeno e integração em fechamento, hook e doctor, sem serviço externo."
+      }
+    ],
+    "problema_canonico": "Policy as code e risk-based quality gates",
+    "discordancia": {
+      "o_que_faria_diferente": "Adotaria uma política central derivada de eixos independentes, em vez de mais exceções dispersas.",
+      "o_que_preocupa": "Risco sensível omitido do título/plano pode escapar; ausência de classificação deve conservar o comportamento anterior.",
+      "o_que_existe_pronto_80_porcento": "Motores genéricos de policy as code existem, mas não conhecem tarefas REV, contexto e gates deste Mentor."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Open Policy Agent: motor geral de regras, excessivo para uma política local pequena",
+        "GitHub branch protection e required checks: cobre publicação, não finalização local nem protótipo sem PR"
+      ],
+      "motivo_descarte": "Ambos exigiriam integração e infraestrutura mais caras que o avaliador local já suficiente para os eixos aprovados.",
+      "o_que_resta_construir": "Classificação, decisão por tarefa, integração dos comandos e documentação continuariam específicas do Mentor."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "OPA e checks remotos do GitHub",
+      "custo_estimado": "Sem licença adicional necessária, mas com custo de integração e manutenção desproporcional ao protótipo.",
+      "dependencias_ou_infra": "Nenhuma dependência nova na solução escolhida.",
+      "tempo_substituido": "Pouco tempo substituído: a lógica de escopo por tarefa e REV permaneceria customizada."
+    },
+    "impacto": "Política de fechamento, pre-push e doctor; não altera código do produto nem reabre auditorias antigas.",
+    "riscos": [
+      "Classificação incompleta não pode liberar gates por engano; identificação de risco depende de tarefa e caminhos; perfil público exige atenção a segredos."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram níveis de rigor por tipo de projeto; proponho um avaliador local pequeno e três integrações, suficientes para mudar bloqueios sem novo serviço ou auditoria retroativa.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--07h24--TASK-CHORE-033--estudo-humano.md"
+}

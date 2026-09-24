@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 160 · **Padrao do pacote:** 25 · **Em aberto:** 18
+**Respondido por voce:** 168 · **Padrao do pacote:** 25 · **Em aberto:** 18
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -14,12 +14,20 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `projeto.repositorio`: https://github.com/thiagoroddev/eu-roteirizo.git
 - `projeto.idioma_do_codigo`: ingles; UI em portugues via UI_LABELS
 - `projeto.licenca`: Proprietaria: todos os direitos reservados; publico so para avaliacao/portfolio. OSM sob ODbL.
+- `projeto.classificacao.finalidade`: pessoal
+- `projeto.classificacao.maturidade`: prototipo
+- `projeto.classificacao.visibilidade_codigo`: publico
+- `projeto.classificacao.uso_atual`: somente_autor
 - `estado.fase`: construcao
 - `rigor.nivel`: N2
 - `rigor.promovido_por.dado_pessoal`: true
-- `rigor.promovido_por.cobranca_ou_dinheiro`: true
-- `rigor.promovido_por.uso_por_terceiros`: true
+- `rigor.promovido_por.cobranca_ou_dinheiro`: false
+- `rigor.promovido_por.uso_por_terceiros`: false
 - `rigor.promovido_por.decisao_automatizada_sobre_pessoa`: false
+- `rigor.riscos.dado_pessoal`: atual
+- `rigor.riscos.cobranca_ou_dinheiro`: planejado
+- `rigor.riscos.uso_por_terceiros`: planejado
+- `rigor.riscos.decisao_automatizada_sobre_pessoa`: ausente
 - `rigor.tamanho_do_time`: 1 humano mantenedor, com apoio de IA.
 - `negocio.problema`: A rota recebida e de veiculo, mas a entrega urbana agrupa pacotes atendidos a pe.
 - `negocio.de_quem`: Entregadores de ultima milha, inicialmente parceiros MEI/Shopee.
@@ -147,10 +155,10 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `laboratorio.chaves`: 2 item(s)
 - `laboratorio.artefatos_importaveis`: 2 item(s)
 - `versionamento.ramo_principal`: main
-- `versionamento.estrategia_de_ramos`: Trabalho direto no ramo principal (main) com gates locais obrigatorios no pre-push; ramos pontuais apenas se necessario.
-- `versionamento.revisao_antes_do_merge`: Dispensado: desenvolvimento solo com pre-push local cobrindo toda a suite de gates.
+- `versionamento.estrategia_de_ramos`: Trabalho direto no ramo principal (main); pre-push aplica a politica proporcional do contexto; ramos pontuais quando necessario.
+- `versionamento.revisao_antes_do_merge`: Dispensado: desenvolvimento solo; pre-push confere riscos concretos conforme o perfil de processo.
 - `versionamento.quem_aprova`: Thiago Silva / humano dono do projeto.
-- `versionamento.protecao_do_ramo_principal`: Sem restricao remota de PR; barreira de qualidade e integridade garantida pelo pre-push local do mentor.
+- `versionamento.protecao_do_ramo_principal`: Sem exigencia de PR; pre-push local aplica bloqueios proporcionais ao risco da mudanca.
 - `versionamento.esquema_de_versao`: package.json 0.1.0; sem release publico estavel.
 - `versionamento.release_automatizado`: false
 - `versionamento.esteira_barra`: 5 item(s)

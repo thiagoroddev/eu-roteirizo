@@ -2,8 +2,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync } from 'node:fs'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { tmpdir } from 'node:os'
-import type { RevisaoIncremental, Tarefa } from './tipos.ts'
+import type { Contexto, RevisaoIncremental, Tarefa } from './tipos.ts'
 import { assinaturaSemanticaDaTarefa, hashAuditavel, hashSha256 } from './revisao-incremental.ts'
+import { politicaDaTarefa } from './politica-rigor.ts'
 
 export interface FonteDeCobertura {
   ler(caminho: string): Buffer | null
@@ -215,6 +216,12 @@ export function verificarEnvioIncremental(raiz: string, shaLocal: string, shaRem
     if (!tarefa.commit_base) { problemas.push(`${id} não possui commit_base.`); continue }
     const mudados = caminhosAuditaveisEntre(raiz, tarefa.commit_base, [...grupo.caminhos], fonte)
       .filter((p) => tarefa.cerimonia !== 'Light' || !lightApenasFormatacao(raiz, tarefa.commit_base!, p, fonte))
+    const contexto = fonte.ler('docs-mentor/contexto.json')
+    if (!contexto) { problemas.push(`${id}: contexto.json ausente no ref enviado.`); continue }
+    let politica
+    try { politica = politicaDaTarefa(JSON.parse(contexto.toString('utf8')) as Contexto, tarefa, mudados) }
+    catch { problemas.push(`${id}: contexto.json inválido no ref enviado.`); continue }
+    if (politica.revisao !== 'bloqueia') continue
     const cobertura = verificarCobertura(tarefa, fonte, mudados)
     if (!cobertura.ok) problemas.push(...cobertura.problemas)
     if (!mudados.length) continue
@@ -225,10 +232,10 @@ export function verificarEnvioIncremental(raiz: string, shaLocal: string, shaRem
     }
     const fp = fingerprintDoRef(raiz, grupo.ultimo)
     if (!fp) { problemas.push(`${id}: não foi possível identificar os insumos dos gates no ref enviado.`); continue }
-    const ctx = fonte.ler('docs-mentor/contexto.json')
-    const declarados = ctx ? Object.entries((JSON.parse(ctx.toString('utf8')) as { gates?: Record<string, { comando?: string }> }).gates ?? {}) : []
-    for (const [nome, gate] of declarados) {
-      if (nome === 'validacao_manual' || !gate?.comando) continue
+    const declarados = (JSON.parse(contexto.toString('utf8')) as Contexto).gates
+    for (const nome of politica.gates_obrigatorios) {
+      const gate = declarados[nome]
+      if (!gate?.comando) continue
       const evidencia = tarefa.gates?.[nome]
       if (!evidencia || !['APROVADO', 'APROVADO com ressalva'].includes(evidencia.rotulo) || evidencia.arvore_hash !== fp || evidencia.comando !== gate.comando) {
         problemas.push(`${id}: gate ${nome} não comprova a árvore enviada em ${grupo.ultimo.slice(0, 12)}.`)

@@ -11,10 +11,11 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MARCA_PLANO_NO_TITULO } from "../.mentor/scripts/tipos.ts";
-import type { Tarefa } from "../.mentor/scripts/tipos.ts";
+import type { Contexto, Tarefa } from "../.mentor/scripts/tipos.ts";
 import { carregarAuditorias, resolver as resolverAuditoria } from "../.mentor/scripts/cmd-auditar.ts";
 import { dividirEmPartes, hashSha256, interpretarNameStatus, prepararRevisaoIncremental, registrarRevisaoIncremental, validarCaminhoContextual } from "../.mentor/scripts/revisao-incremental.ts";
 import { escopoExclusivoDoMentor, fonteDoRef, fonteLocal, verificarCobertura, fingerprintDoRef, verificarEnvioIncremental } from "../.mentor/scripts/cobertura-incremental.ts";
+import { perfilDeProcesso, politicaDaTarefa } from "../.mentor/scripts/politica-rigor.ts";
 
 const RAIZ = resolve(__dirname, "..");
 
@@ -59,6 +60,35 @@ const git = (raiz: string, ...args: string[]) => {
     throw new Error(`git ${args.join(" ")} falhou:\n${r.stdout ?? ""}${r.stderr ?? ""}`);
   }
 };
+
+describe("politica contextual do Mentor", () => {
+  const contexto = (classificacao?: Record<string, unknown>) => ({
+    projeto: classificacao ? { classificacao } : {},
+    rigor: { riscos: { dado_pessoal: "atual", cobranca_ou_dinheiro: "planejado", uso_por_terceiros: "planejado", decisao_automatizada_sobre_pessoa: "ausente" } },
+    auditoria: { revisao_incremental_ativa: true },
+    gates: { tipos: { comando: "typecheck" }, testes: { comando: "test" }, build: { comando: "build" } },
+  }) as unknown as Contexto;
+  const tarefa = (titulo: string, requerida = true) => ({
+    titulo, revisao_incremental_requerida: requerida, tipo: "CHORE",
+    plano: { muda: ["src/app.ts"], impacto: null },
+  }) as unknown as Tarefa;
+
+  it("protótipo pessoal público aconselha rotina e bloqueia risco concreto", () => {
+    const ctx = contexto({ finalidade: "pessoal", maturidade: "prototipo", visibilidade_codigo: "publico", uso_atual: "somente_autor" });
+    expect(perfilDeProcesso(ctx)).toBe("enxuto");
+    expect(perfilDeProcesso(contexto({ finalidade: "pessoal", maturidade: "prototipo", visibilidade_codigo: "publico", uso_atual: null }))).toBe("equilibrado");
+    expect(politicaDaTarefa(ctx, tarefa("Ajustar interface"))).toMatchObject({ revisao: "avisa", gates: "avisa", validacao_manual: "avisa" });
+    expect(politicaDaTarefa(ctx, tarefa("Migrar IndexedDB"))).toMatchObject({ revisao: "bloqueia", gates_obrigatorios: ["testes"], validacao_manual: "bloqueia" });
+    expect(politicaDaTarefa(ctx, tarefa("Migrar IndexedDB", false)).revisao).toBe("dispensa");
+  });
+
+  it("contexto legado conserva rigor e produto em operação exige todos os gates", () => {
+    expect(politicaDaTarefa(contexto(), tarefa("Ajustar interface")).gates_obrigatorios).toEqual(["tipos", "testes", "build"]);
+    const produto = contexto({ finalidade: "comercial", maturidade: "produto", visibilidade_codigo: "privado", uso_atual: "publico" });
+    expect(perfilDeProcesso(produto)).toBe("estrito");
+    expect(politicaDaTarefa(produto, tarefa("Ajustar interface")).revisao).toBe("bloqueia");
+  });
+});
 
 describe("marca (plano) no titulo do PR de planejamento", () => {
   it("o exemplo de PR de planejamento do entrega.md passa na marca (plano)", () => {

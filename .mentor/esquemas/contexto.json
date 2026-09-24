@@ -13,7 +13,13 @@
     "uma_frase": null,
     "repositorio": null,
     "idioma_do_codigo": null,
-    "licenca": null
+    "licenca": null,
+    "classificacao": {
+      "finalidade": null,
+      "maturidade": null,
+      "visibilidade_codigo": null,
+      "uso_atual": null
+    }
   },
   "estado": {
     "fase": null,
@@ -95,6 +101,12 @@
       "N3"
     ],
     "promovido_por": {
+      "dado_pessoal": null,
+      "cobranca_ou_dinheiro": null,
+      "uso_por_terceiros": null,
+      "decisao_automatizada_sobre_pessoa": null
+    },
+    "riscos": {
       "dado_pessoal": null,
       "cobranca_ou_dinheiro": null,
       "uso_por_terceiros": null,

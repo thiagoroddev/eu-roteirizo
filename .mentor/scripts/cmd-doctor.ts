@@ -14,6 +14,7 @@ import { chavesVencidas, laboratorioDe, saidasVersionadas } from './laboratorio.
 import type { Caracteristica, Contexto, EstadoDaCaracteristica, Fase, MetaDeQualidade, Tarefa } from './tipos.ts'
 import { estadoDaCadencia, maioresArquivos } from './cmd-auditar.ts'
 import { coletarRestricoesReconfirmadas, chaveDaRestricao } from './restricoes.ts'
+import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 
 /**
  * Folha de saude do projeto. Tres propriedades a sustentam, e as tres foram medidas em campo:
@@ -69,7 +70,7 @@ function seguranca(ctx: Contexto): Linha[] {
   if (rigor === 'N2' || rigor === 'N3') {
     linhas.push(dep?.automatica === true
       ? { estado: 'ok', texto: 'analise de dependencias automatica' }
-      : { estado: 'bloqueio', texto: `analise de dependencias nao e automatica, e o rigor e ${rigor} (guia OPS-27)` })
+      : { estado: perfilDeProcesso(ctx) === 'enxuto' ? 'atencao' : 'bloqueio', texto: `analise de dependencias nao e automatica, e o rigor e ${rigor} (guia OPS-27)` })
   }
 
   const plataforma = ctx['configuracoes_de_plataforma'] as Record<string, unknown> | undefined
@@ -134,7 +135,7 @@ function qualidade(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const concluidas = tarefas.filter((t) => t.estado === 'concluida' && t.tipo !== 'SPIKE')
   const semTeste = concluidas.filter((t) => t.plano.criterios_aceite.some((cr) => !cr.teste?.trim()))
   linhas.push(semTeste.length
-    ? { estado: 'bloqueio', texto: `${semTeste.length} tarefa(s) concluida(s) com criterio sem teste nomeado` }
+    ? { estado: perfilDeProcesso(ctx) === 'enxuto' ? 'atencao' : 'bloqueio', texto: `${semTeste.length} tarefa(s) concluida(s) com criterio sem teste nomeado` }
     : { estado: 'ok', texto: `metodo de teste "${metodo ?? 'nao declarado'}", todo criterio com teste nomeado` })
 
   // M6: Reincidência de spikes inconclusivos
@@ -220,7 +221,7 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
     }
   }
 
-  const pendentes = tarefas.filter((t) => t.validacao === 'pendente')
+  const pendentes = tarefas.filter((t) => t.validacao === 'pendente' && politicaDaTarefa(ctx, t).validacao_manual === 'bloqueia')
   if (pendentes.length) {
     linhas.push({ estado: 'atencao', texto: `${pendentes.length} validacao(oes) manual(is) pendente(s): ${pendentes.map((t) => t.id).join(', ')}` })
   }
@@ -428,14 +429,19 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
 
   // Auditoria: o doctor mede a cadencia (tarefas com diff auditavel) e conta os bloqueios que ela reportou.
   const au = ctx.auditoria
+  const perfil = perfilDeProcesso(ctx)
+  const classificacao = ctx.projeto.classificacao as Record<string, unknown> | undefined
+  linhas.push({ estado: classificacao ? 'neutro' : 'atencao', texto: classificacao
+    ? `perfil ${perfil}: ${classificacao.finalidade}/${classificacao.maturidade}, codigo ${classificacao.visibilidade_codigo}, uso atual ${classificacao.uso_atual ?? 'nao declarado'}`
+    : 'classificacao do projeto ausente; politica anterior permanece ate declarar finalidade, maturidade e visibilidade do codigo' })
   if (au.revisao_incremental_ativa) {
     const pasta = caminhos().auditorias
     const revs = listar(pasta, '.json').filter((p) => /REV-\d+\.json$/.test(p)).flatMap((p) => {
       try { return [JSON.parse(lerTexto(p)) as { estado: string; tarefas: string[] }] } catch { return [] }
     })
-    const concluidasNovas = tarefas.filter((t) => t.revisao_incremental_requerida && t.estado === 'concluida')
+    const concluidasNovas = tarefas.filter((t) => t.estado === 'concluida' && politicaDaTarefa(ctx, t).revisao === 'bloqueia')
     const semParecer = concluidasNovas.filter((t) => !revs.some((r) => r.estado === 'aprovada' && r.tarefas.includes(t.id)))
-    linhas.push({ estado: semParecer.length ? 'atencao' : 'ok', texto: `revisão incremental ativa: ${revs.filter((r) => r.estado === 'aprovada').length} aprovada(s), ${revs.filter((r) => r.estado === 'desatualizada').length} desatualizada(s), ${semParecer.length} tarefa(s) nova(s) concluída(s) sem parecer registrado; histórico AUD preservado` })
+    linhas.push({ estado: semParecer.length ? 'atencao' : 'ok', texto: `revisão incremental ativa, política proporcional: ${revs.filter((r) => r.estado === 'aprovada').length} aprovada(s), ${revs.filter((r) => r.estado === 'desatualizada').length} desatualizada(s), ${semParecer.length} tarefa(s) com REV exigida e sem parecer; histórico AUD preservado` })
   } else {
     const cad = estadoDaCadencia(ctx)
     const naoContam = cad.pendentes.length - cad.contam.length
@@ -456,14 +462,16 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   }
   const bloqueiosDeAuditoria = au.pendencias_reportadas
   if (bloqueiosDeAuditoria.length) {
-    linhas.push({ estado: 'bloqueio', texto: `${bloqueiosDeAuditoria.length} achado(s) de auditoria nivel "bloqueia" sem destino: ${bloqueiosDeAuditoria.join(', ')}. Decida com: mentor auditar resolver <ID> --destino ... --ref "..."` })
+    linhas.push({ estado: perfil === 'enxuto' ? 'atencao' : 'bloqueio', texto: `${bloqueiosDeAuditoria.length} achado(s) de auditoria sem destino: ${bloqueiosDeAuditoria.join(', ')}. Examine o impacto atual antes de decidir o destino.` })
   }
 
   // A revisao geral e' a unica auditoria que custa uma sessao. Por isso e' a unica com lembrete.
   const concluidas = tarefas.filter((t) => t.estado === 'concluida').length
   const desde = concluidas - (ctx.revisao_geral.ultima_na_tarefa ?? 0)
   const r = ctx.revisao_geral
-  if (desde >= r.bloqueio_em_tarefas) {
+  if (perfil === 'enxuto') {
+    // Protótipo pessoal não acumula dívida de revisão por contagem de tarefas.
+  } else if (desde >= r.bloqueio_em_tarefas) {
     linhas.push({ estado: 'bloqueio', texto: `${desde} tarefas desde a ultima revisao geral (bloqueia em ${r.bloqueio_em_tarefas})` })
   } else if (desde >= r.atraso_em_tarefas) {
     linhas.push({ estado: 'atencao', texto: `revisao geral atrasada: ${desde} tarefas desde a ultima` })
@@ -533,6 +541,12 @@ export function doctor(): number {
   }
 
   const bloqueios = secoes.flatMap(([, l]) => l).filter((l) => l.estado === 'bloqueio').length + p.reprovadas
+  if (perfilDeProcesso(ctx) === 'enxuto') {
+    console.log(bloqueios === 0
+      ? 'FLUXO DO PROTOTIPO?  LIVRE — nenhum bloqueio; publicação exige avaliação própria'
+      : `FLUXO DO PROTOTIPO?  BLOQUEADO — ${bloqueios} bloqueio(s)`)
+    return 0
+  }
   console.log(bloqueios === 0
     ? 'PRONTO PARA PUBLICO?  SIM — nenhum bloqueio'
     : `PRONTO PARA PUBLICO?  NAO — ${bloqueios} bloqueio(s)`)

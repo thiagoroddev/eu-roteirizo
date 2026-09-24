@@ -66,3 +66,4 @@
 | 23/09/26 16:16 | [`TASK-CHORE-030`](./2026-09-23--16h16--TASK-CHORE-030--estudo-humano.md) | CHORE | Flexibilizar hook de pre-push permitindo envio de ramos com commit diferente do HEAD local | - | concluida | dispensado |
 | 23/09/26 18:03 | [`TASK-CHORE-031`](./2026-09-23--18h03--TASK-CHORE-031--estudo-humano.md) | CHORE | Implementar auditoria incremental com delta isolado e compatibilidade legada | - | concluida | dispensado |
 | 24/09/26 06:40 | [`TASK-CHORE-032`](./2026-09-24--06h40--TASK-CHORE-032--estudo-humano.md) | CHORE | Ativar revisao incremental antes de finalizar tarefas e enviar commits | - | concluida | nao_requer |
+| 24/09/26 07:24 | [`TASK-CHORE-033`](./2026-09-24--07h24--TASK-CHORE-033--estudo-humano.md) | CHORE | Classificar contexto do projeto e aplicar bloqueios proporcionais ao risco atual | - | concluida | nao_requer |

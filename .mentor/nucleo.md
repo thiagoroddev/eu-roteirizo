@@ -36,7 +36,7 @@ explícita**. Nunca deduza intenção. **Termina, apresenta, aguarda.**
   transforma a pergunta em aviso: o humano recebe fato consumado com aparência de consulta.
 - **Autorização vale por ato, nunca por sessão.** Aprovar o plano não autoriza fechar.
 - **Mérito técnico proporcional ao risco no Portão 1:** O plano avalia forma e substância. Exige alternativas profissionais (`alternativas_profissionais`), nome canônico e impacto quando há decisão arquitetural real, novas dependências ou esforço G/XG; dispensa ensaios teatrais de mercado para correções localizadas com causa e solução demonstradas. Solução sugerida pelo humano é hipótese, não especificação; quando o humano pede implementação de plano aprovado/identificado, isso autoriza a execução do escopo indicado sem confirmação redundante.
-- **Validação manual ativa antes do fechamento:** Em tarefas de produto que alteram UI/Telas, Persistência/Esquema, Cálculos/Algoritmos ou Spikes, a IA deve apresentar o roteiro de testes manuais e obter a confirmação do humano antes de solicitar fechamento.
+- **Validação manual proporcional antes do fechamento:** O contexto define quando a validação bloqueia. Em perfil estrito, tarefas de produto que alteram UI/Telas, Persistência/Esquema, Cálculos/Algoritmos ou Spikes exigem roteiro e confirmação humana. Em protótipo pessoal, trabalho rotineiro pode seguir com aviso; risco concreto mantém a exigência.
 - **Exceção autorreferente autorizada em 23/09/26:** Melhoria restrita a `.mentor/` e seus registros em `docs-mentor/` não exige validação manual, REV nem execução ou registro dos gates do produto. Testes pontuais podem ser usados para investigar um defeito; a confirmação contínua vem do uso natural e das correções posteriores. Se a mudança tocar código do produto, aplicam-se as regras normais de validação.
 - **Narrativa de Estudo Humano e Desfecho:** Antes do Portão 2, a narrativa da tarefa deve conter a seção `## Desfecho` (ex.: `## Desfecho e Validação Real`), documentando o comportamento observado, armadilhas técnicas/de ambiente (concorrência, cache, persistência, UX) e o resultado dos gates quando aplicáveis. O encerramento no CLI é bloqueado se a seção estiver ausente.
 - **Preservação Integral do Plano Técnico:** Todo o plano detalhado de engenharia elaborado no Portão 1 (`implementation_plan`) deve ser transferido integralmente e sem resumos para a narrativa da tarefa (`.md`). Links para arquivos locais devem usar código em linha (ex.: `` `caminho/arquivo` ``) ou caminhos relativos para validação limpa no `mentor verificar`. Na conclusão, a narrativa torna-se automaticamente `<ID>--estudo-humano.md`, preservando a memória de engenharia sem consumo repetido de tokens nem reescrita manual.
@@ -119,7 +119,7 @@ encontrado é resposta legítima, e se escreve. Risco que o humano já recusou p
 
 ## 7 · Gates
 
-**O pacote diz o que precisa ser verdade; o projeto diz como se verifica.**
+**O pacote diz o que precisa ser verdade; o contexto classifica o projeto e decide o que bloqueia cada mudança.**
 
 | Gate | Precisa ser verdade |
 |---|---|
@@ -131,6 +131,7 @@ encontrado é resposta legítima, e se escreve. Risco que o humano já recusou p
 
 O comando de cada um vive em `contexto.json → gates`. Gate que o projeto não declarou **não existe**
 para ele, e declará-lo é a primeira coisa a resolver, não um detalhe a contornar.
+No perfil enxuto, gates de rotina são aconselhados, não uma condição automática de fechamento ou push. Risco concreto exige a evidência do gate aplicável; gate dispensado não é apresentado como aprovado.
 
 Os gates declarados para o produto não se aplicam à melhoria exclusiva do Mentor definida no §2.
 

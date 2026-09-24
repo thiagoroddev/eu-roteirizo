@@ -8,7 +8,7 @@ Revisão julga **a mudança e seus critérios**, nunca quem escreveu. Um parecer
 
 ## Quando é obrigatória
 
-Toda tarefa Standard e Strict criada após a ativação da política e com mudança auditável, antes do portão 2. Light sem mudança auditável recebe somente checagens mecânicas. O rótulo Light não dispensa revisão de código funcional nem alteração normativa do Mentor. Tarefas anteriores continuam no legado até a transição explícita da Fatia 3.
+Somente tarefa criada após a ativação e cuja política contextual classifique a mudança como exigindo REV, antes do portão 2. Protótipo pessoal dispensa REV rotineira; segurança, autorização, migração e persistência com dado pessoal atual continuam sensíveis. O rótulo Light não altera a avaliação de risco. Tarefas anteriores continuam no legado, sem transição ou revisão retroativa.
 
 Melhoria exclusiva do próprio Mentor, limitada a `.mentor/` e seus registros não normativos em `docs-mentor/`, não entra nessa exigência. O fluxo REV serve para avaliar mudanças do produto; aplicar o mesmo rito ao mecanismo de auditoria cria recursão de processo. Mudança mista com código ou requisito normativo do produto segue a regra normal.
 
@@ -49,7 +49,7 @@ mentor auditar resolver REV-NNN-B01 --destino ... --ref "..."
 
 O pacote inicial (índice e primeira parte) tem até 30 mil caracteres. Partes excedentes são nomeadas e examinadas sob demanda; aprovação exige que todas as partes necessárias estejam marcadas como lidas. O revisor informa `APROVADO`, `APROVADO COM RESSALVAS` ou `REPROVADO`, com limitações e achados concretos. `APROVADO COM RESSALVAS` mantém a cobertura parcial; mudança corrigida precisa de novo `REV` que referencia o anterior.
 
-O parecer vale para conteúdo, critérios e contratos registrados. Alteração posterior relevante vence a cobertura; `task finalizar` e o pre-push verificam novamente. Os gates continuam prova separada, não são executados pelo revisor. `auditar preparar` sem flags só mostra os modos; `--lote-legado` existe para consultar o processo AUD antigo explicitamente. Checkpoint de dez tarefas e migração das 16 pendentes pertencem à Fatia 3.
+O parecer vale para conteúdo, critérios e contratos registrados. Alteração posterior relevante vence a cobertura; `task finalizar` e o pre-push verificam novamente quando REV é exigida. Os gates continuam prova separada, não são executados pelo revisor. `auditar preparar` sem flags só mostra os modos; `--lote-legado` permanece disponível apenas por escolha explícita. Não há checkpoint automático nem migração das 16 tarefas legadas.
 
 **E o auditor não abre tarefa.** O `registrar` recusa achado que já venha com destino. Achado
 `bloqueia` sem destino conta como bloqueio no `doctor` até você decidir, no `resolver`, se vira tarefa,

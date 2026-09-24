@@ -9,6 +9,7 @@ import { gates } from './cmd-gates.ts'
 import { HOOK_PRE_PUSH } from './instalar.mjs'
 import { ID_DE_TAREFA_NO_TITULO, MARCA_LIGHT_NO_TITULO } from './tipos.ts'
 import { escopoExclusivoDoMentor, verificarEnvioIncremental } from './cobertura-incremental.ts'
+import { perfilDeProcesso } from './politica-rigor.ts'
 
 function exigePr(texto: unknown): boolean {
   if (typeof texto !== 'string' || !texto.trim()) return false
@@ -254,6 +255,8 @@ export function prePush(): number {
     console.log('Aviso: .githooks/pre-push e do modelo antigo e ja rodou os gates. Para o envio de WIP pular os gates: node mentor.mjs hooks --instalar')
   } else if (envioExclusivoDoMentor(c.raiz, enviando)) {
     console.log('Envio exclusivo de melhoria do Mentor: gates do produto não se aplicam.')
+  } else if (perfilDeProcesso(ctx) !== 'estrito') {
+    console.log('Perfil proporcional: pre-push não executa a suíte inteira; riscos concretos exigem evidência na tarefa enviada.')
   } else if (gates() !== 0) {
     console.error('\nEnvio barrado: gate reprovado. Conserte, ou, se for trabalho em andamento, envie para um ramo wip/<id>.')
     return 1

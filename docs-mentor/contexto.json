@@ -13,7 +13,13 @@
     "uma_frase": "PWA que transforma romaneio XLSX/CSV em paradas de veiculo e circuitos a pe sobre OSM.",
     "repositorio": "https://github.com/thiagoroddev/eu-roteirizo.git",
     "idioma_do_codigo": "ingles; UI em portugues via UI_LABELS",
-    "licenca": "Proprietaria: todos os direitos reservados; publico so para avaliacao/portfolio. OSM sob ODbL."
+    "licenca": "Proprietaria: todos os direitos reservados; publico so para avaliacao/portfolio. OSM sob ODbL.",
+    "classificacao": {
+      "finalidade": "pessoal",
+      "maturidade": "prototipo",
+      "visibilidade_codigo": "publico",
+      "uso_atual": "somente_autor"
+    }
   },
   "estado": {
     "fase": "construcao",
@@ -96,9 +102,15 @@
     ],
     "promovido_por": {
       "dado_pessoal": true,
-      "cobranca_ou_dinheiro": true,
-      "uso_por_terceiros": true,
+      "cobranca_ou_dinheiro": false,
+      "uso_por_terceiros": false,
       "decisao_automatizada_sobre_pessoa": false
+    },
+    "riscos": {
+      "dado_pessoal": "atual",
+      "cobranca_ou_dinheiro": "planejado",
+      "uso_por_terceiros": "planejado",
+      "decisao_automatizada_sobre_pessoa": "ausente"
     },
     "tamanho_do_time": "1 humano mantenedor, com apoio de IA.",
     "revisar_em": null
@@ -616,7 +628,7 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 60,
+    "tarefas_concluidas": 61,
     "tarefas_abertas": 45,
     "tarefas_no_ciclo": 0,
     "tarefas_na_reserva": 45,
@@ -635,7 +647,7 @@
   },
   "auditoria": {
     "cadencia_em_tarefas": 10,
-    "cadencia_nota": "Fatia 2: tarefas de produto criadas após a ativação exigem REV válida antes do fechamento e do push. Melhorias exclusivas do Mentor dispensam REV, validação manual e gates de produto por decisão humana de 23/09/26. AUD-005/006 e as 16 tarefas anteriores permanecem legado sem bloqueio retroativo; checkpoint e migração simulada ficam para a Fatia 3. Lote antigo somente com auditar preparar --lote-legado.",
+    "cadencia_nota": "Fatia 3: projeto pessoal em prototipo usa politica proporcional; REV e gate de produto bloqueiam apenas mudanca de risco concreto. Sem revisao retroativa, migracao do legado ou checkpoint automatico. Melhorias exclusivas do Mentor dispensam REV, validacao manual e gates de produto. AUD-005/006 permanecem historicos; lote antigo apenas por --lote-legado.",
     "ultima_em": "23/09/26 15:48",
     "ultima_na_tarefa": 40,
     "ultimo_commit": "25ee189e9ec6da7f7114c21c1514b795f24244bd",
@@ -684,10 +696,10 @@
   },
   "versionamento": {
     "ramo_principal": "main",
-    "estrategia_de_ramos": "Trabalho direto no ramo principal (main) com gates locais obrigatorios no pre-push; ramos pontuais apenas se necessario.",
-    "revisao_antes_do_merge": "Dispensado: desenvolvimento solo com pre-push local cobrindo toda a suite de gates.",
+    "estrategia_de_ramos": "Trabalho direto no ramo principal (main); pre-push aplica a politica proporcional do contexto; ramos pontuais quando necessario.",
+    "revisao_antes_do_merge": "Dispensado: desenvolvimento solo; pre-push confere riscos concretos conforme o perfil de processo.",
     "quem_aprova": "Thiago Silva / humano dono do projeto.",
-    "protecao_do_ramo_principal": "Sem restricao remota de PR; barreira de qualidade e integridade garantida pelo pre-push local do mentor.",
+    "protecao_do_ramo_principal": "Sem exigencia de PR; pre-push local aplica bloqueios proporcionais ao risco da mudanca.",
     "esquema_de_versao": "package.json 0.1.0; sem release publico estavel.",
     "release_automatizado": false,
     "esteira_barra": [

@@ -23,6 +23,7 @@ import { coletarRestricoesReconfirmadas, validarRestricoesNoFechamento } from '.
 import { resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
+import { politicaDaTarefa } from './politica-rigor.ts'
 
 type Flags = Record<string, string | undefined>
 
@@ -856,6 +857,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
       tarefa.validacao_motivo = 'Melhoria exclusiva do Mentor; validação pelo uso natural.'
     }
   }
+  const politica = politicaDaTarefa(ctx, tarefa, tarefa.commit_base ? nomesAlteradosLocais(c.raiz, tarefa.commit_base) : [])
 
   if (tarefa.estado !== 'em-execucao') impedimentos.push(`estado e "${tarefa.estado}", nao "em-execucao"`)
 
@@ -911,19 +913,23 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // Se o projeto declara validação manual ativa, tarefa que não requer vira pendente
   const validacaoManual = ctx.gates['validacao_manual'] as { existe?: boolean } | undefined
-  if (!melhoriaDoMentor && validacaoManual?.existe === true && tarefa.validacao === 'nao_requer') {
+  if (!melhoriaDoMentor && politica.validacao_manual === 'bloqueia' && validacaoManual?.existe === true && tarefa.validacao === 'nao_requer') {
     tarefa.validacao = 'pendente'
+  }
+  if (!melhoriaDoMentor && politica.validacao_manual !== 'bloqueia' && tarefa.validacao === 'pendente') {
+    tarefa.validacao = 'nao_requer'
+    tarefa.validacao_motivo = `Perfil ${politica.perfil}: validação manual aconselhada, sem bloqueio para esta mudança.`
   }
 
   // Trava de validação manual
-  if (tarefa.validacao === 'pendente' && !melhoriaDoMentor) {
+  if (tarefa.validacao === 'pendente' && !melhoriaDoMentor && politica.validacao_manual === 'bloqueia') {
     impedimentos.push(
       `validacao manual pendente. A conclusao exige aprovacao humana. Execute o teste manual com o usuario e registre: mentor task validar ${id} --aprovado --evidencia "..." (ou use: mentor task finalizar ${id} --validado-por-humano "...")`,
     )
   }
 
   const gManual = tarefa.gates['validacao_manual']
-  if (!melhoriaDoMentor && gManual && (gManual.rotulo === 'NÃO EXECUTADO' || gManual.rotulo === 'BLOQUEADO') && !gManual.motivo) {
+  if (!melhoriaDoMentor && politica.validacao_manual === 'bloqueia' && gManual && (gManual.rotulo === 'NÃO EXECUTADO' || gManual.rotulo === 'BLOQUEADO') && !gManual.motivo) {
     impedimentos.push('gate "validacao_manual" pendente sem aprovacao humana ou motivo de dispensa')
   }
 
@@ -1075,7 +1081,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // Com metodo tdd ou bdd, o gate de testes precisa ter sido visto vermelho antes do verde.
   const metodo = (ctx['qualidade'] as { metodo_de_teste?: MetodoDeTeste } | undefined)?.metodo_de_teste
-  if (!melhoriaDoMentor && metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
+  if (!melhoriaDoMentor && politica.gates_obrigatorios.includes('testes') && metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
     const gateTestes = tarefa.gates['testes']
     const foiDispensado = Boolean(
       gateTestes?.vermelho_dispensado?.dispensado_em ||
@@ -1122,7 +1128,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  for (const [nome, decl] of melhoriaDoMentor ? [] : Object.entries(ctx.gates)) {
+  for (const [nome, decl] of melhoriaDoMentor ? [] : Object.entries(ctx.gates).filter(([nome]) => politica.gates_obrigatorios.includes(nome))) {
     if (!decl?.comando) continue
     const reg = tarefa.gates[nome]
     if (!reg) { impedimentos.push(`gate "${nome}" declarado pelo projeto e ausente do registro`); continue }
@@ -1264,7 +1270,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   // A evidencia de testes e build precisa ser da arvore que fecha. Recusa quando mudou arquivo
   // rastreado ou declarado depois do gate; artefato nao rastreado fora do plano so' avisa, porque
   // recusar por ele criaria o laco de rodar o gate, regenerar o artefato e recusar de novo.
-  const gatesComArvore = (melhoriaDoMentor ? [] : ['testes', 'build'] as const)
+  const gatesComArvore = (melhoriaDoMentor ? [] : ['testes', 'build'].filter((nome) => politica.gates_obrigatorios.includes(nome)))
     .map((nome) => [nome, tarefa.gates[nome]] as const)
     .filter(([, g]) => g?.arvore_sem_documentos && g.arvore_hash && !g.evidencia_url &&
       (g.rotulo === 'APROVADO' || g.rotulo === 'APROVADO com ressalva'))
@@ -1291,7 +1297,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  if (tarefa.revisao_incremental_requerida && !melhoriaDoMentor) {
+  if (politica.revisao === 'bloqueia' && !melhoriaDoMentor) {
     if (!tarefa.commit_base) {
       impedimentos.push('revisão incremental exige commit_base da tarefa')
     } else {
