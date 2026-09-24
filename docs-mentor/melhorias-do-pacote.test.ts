@@ -62,16 +62,20 @@ const git = (raiz: string, ...args: string[]) => {
 };
 
 describe("politica contextual do Mentor", () => {
-  const contexto = (classificacao?: Record<string, unknown>) => ({
-    projeto: classificacao ? { classificacao } : {},
-    rigor: { riscos: { dado_pessoal: "atual", cobranca_ou_dinheiro: "planejado", uso_por_terceiros: "planejado", decisao_automatizada_sobre_pessoa: "ausente" } },
-    auditoria: { revisao_incremental_ativa: true },
-    gates: { tipos: { comando: "typecheck" }, testes: { comando: "test" }, build: { comando: "build" } },
-  }) as unknown as Contexto;
-  const tarefa = (titulo: string, requerida = true) => ({
-    titulo, revisao_incremental_requerida: requerida, tipo: "CHORE",
-    plano: { muda: ["src/app.ts"], impacto: null },
-  }) as unknown as Tarefa;
+  const contexto = (classificacao?: Record<string, unknown>) =>
+    ({
+      projeto: classificacao ? { classificacao } : {},
+      rigor: { riscos: { dado_pessoal: "atual", cobranca_ou_dinheiro: "planejado", uso_por_terceiros: "planejado", decisao_automatizada_sobre_pessoa: "ausente" } },
+      auditoria: { revisao_incremental_ativa: true },
+      gates: { tipos: { comando: "typecheck" }, testes: { comando: "test" }, build: { comando: "build" } },
+    }) as unknown as Contexto;
+  const tarefa = (titulo: string, requerida = true) =>
+    ({
+      titulo,
+      revisao_incremental_requerida: requerida,
+      tipo: "CHORE",
+      plano: { muda: ["src/app.ts"], impacto: null },
+    }) as unknown as Tarefa;
 
   it("protótipo pessoal público aconselha rotina e bloqueia risco concreto", () => {
     const ctx = contexto({ finalidade: "pessoal", maturidade: "prototipo", visibilidade_codigo: "publico", uso_atual: "somente_autor" });
@@ -110,27 +114,36 @@ describe("auditoria incremental do Mentor", () => {
       const pasta = join(projeto, "docs-mentor");
       mkdirSync(pasta, { recursive: true });
       const caminho = join(pasta, "contexto.json");
-      writeFileSync(caminho, JSON.stringify({
-        auditoria: { revisao_incremental_ativa: true, cadencia_em_tarefas: 10, ultima_em: "antes" },
-        projeto: { nome: "Teste", maturidade: "prototipo" },
-      }));
+      writeFileSync(
+        caminho,
+        JSON.stringify({
+          auditoria: { revisao_incremental_ativa: true, cadencia_em_tarefas: 10, ultima_em: "antes" },
+          projeto: { nome: "Teste", maturidade: "prototipo" },
+        })
+      );
       git(projeto, "add", ".");
       git(projeto, "commit", "-m", "base");
       const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
 
-      writeFileSync(caminho, JSON.stringify({
-        projeto: { maturidade: "prototipo", nome: "Teste" },
-        auditoria: { ultima_em: "depois", cadencia_em_tarefas: 10, revisao_incremental_ativa: true },
-      }));
+      writeFileSync(
+        caminho,
+        JSON.stringify({
+          projeto: { maturidade: "prototipo", nome: "Teste" },
+          auditoria: { ultima_em: "depois", cadencia_em_tarefas: 10, revisao_incremental_ativa: true },
+        })
+      );
       git(projeto, "add", ".");
       git(projeto, "commit", "-m", "docs(light): registrar auditoria");
       const metadados = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
       expect(verificarEnvioIncremental(projeto, metadados, base)).toEqual([]);
 
-      writeFileSync(caminho, JSON.stringify({
-        auditoria: { revisao_incremental_ativa: false, cadencia_em_tarefas: 10, ultima_em: "depois" },
-        projeto: { nome: "Teste", maturidade: "prototipo" },
-      }));
+      writeFileSync(
+        caminho,
+        JSON.stringify({
+          auditoria: { revisao_incremental_ativa: false, cadencia_em_tarefas: 10, ultima_em: "depois" },
+          projeto: { nome: "Teste", maturidade: "prototipo" },
+        })
+      );
       git(projeto, "add", ".");
       git(projeto, "commit", "-m", "docs(light): alterar politica");
       const politicaAlterada = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
