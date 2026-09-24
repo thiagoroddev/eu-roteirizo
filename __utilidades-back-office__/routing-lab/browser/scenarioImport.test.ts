@@ -207,4 +207,92 @@ describe("scenarioImport.ts", () => {
   it("rejeita com mensagem amigável quando JSON não corresponde a nenhum formato", () => {
     expect(() => parseScenarioJson(JSON.stringify({ foo: "bar" }))).toThrowError(/Formato de arquivo não reconhecido/);
   });
+
+  it("mantém pontos não planejados fora do roteiro exportado de referência", () => {
+    // Romaneio com 5 pontos no universo, mas o operador planejou paradas apenas para 2 deles
+    const exportedWithPartialStops = {
+      schema: ROUTE_EXPORT_SCHEMA_V1,
+      version: 1,
+      exportedAt: "2026-09-24T18:00:00.000Z",
+      manifestId: "man_parcial_123",
+      routeName: "Rota Parcial",
+      points: [
+        { id: "pt_1", lat: -22.95, lng: -43.18, address: "Rua 1", packageCount: 1, packages: [{ id: "pkg_1" }] },
+        { id: "pt_2", lat: -22.96, lng: -43.19, address: "Rua 2", packageCount: 1, packages: [{ id: "pkg_2" }] },
+        { id: "pt_3", lat: -22.97, lng: -43.2, address: "Rua 3", packageCount: 1, packages: [{ id: "pkg_3" }] },
+        { id: "pt_4", lat: -22.98, lng: -43.21, address: "Rua 4", packageCount: 1, packages: [{ id: "pkg_4" }] },
+        { id: "pt_5", lat: -22.99, lng: -43.22, address: "Rua 5", packageCount: 1, packages: [{ id: "pkg_5" }] },
+      ],
+      route: {
+        startPoint: { lat: -22.94, lng: -43.17 },
+        stops: [
+          {
+            id: "stop_1",
+            order: 1,
+            vehicleStop: { lat: -22.95, lng: -43.18 },
+            pointIds: ["pt_1"],
+          },
+          {
+            id: "stop_2",
+            order: 2,
+            vehicleStop: { lat: -22.96, lng: -43.19 },
+            pointIds: ["pt_2"],
+          },
+        ],
+      },
+    };
+
+    const res = parseScenarioJson(JSON.stringify(exportedWithPartialStops));
+
+    // Universo total conhecido de entregas permanece completo
+    expect(res.scenario.deliveries).toHaveLength(5);
+
+    // Referência do roteiro exportado mantém exatamente as 2 paradas planejadas
+    expect(res.scenario.referenceRoute).toBeDefined();
+    const ref = res.scenario.referenceRoute!;
+    expect(ref.stops).toHaveLength(2);
+    expect(ref.stops[0].id).toBe("stop_1");
+    expect(ref.stops[1].id).toBe("stop_2");
+
+    // Cobertura discrimina explicitamente os 2 planejados dos 3 não planejados
+    expect(ref.coverage.plannedDeliveryIds).toEqual(["del_pt_1", "del_pt_2"]);
+    expect(ref.coverage.unplannedDeliveryIds).toEqual(["del_pt_3", "del_pt_4", "del_pt_5"]);
+    expect(ref.coverage.universeDeliveryCount).toBe(5);
+    expect(ref.coverage.plannedDeliveryCount).toBe(2);
+    expect(ref.coverage.isComplete).toBe(false);
+    expect(ref.coverage.isPartial).toBe(true);
+    expect(ref.coverage.isEmpty).toBe(false);
+  });
+
+  it("preserva ponto de início do roteiro exportado para alinhamento de receitas", () => {
+    const exportedWithStart = {
+      schema: ROUTE_EXPORT_SCHEMA_V1,
+      version: 1,
+      exportedAt: "2026-09-24T18:00:00.000Z",
+      routeName: "Rota com Ponto de Partida",
+      points: [{ id: "pt_A", lat: -22.95, lng: -43.18, address: "Rua A", packageCount: 1, packages: [{ id: "pkg_A" }] }],
+      route: {
+        startPoint: { lat: -22.91, lng: -43.15 },
+        stops: [
+          {
+            id: "stop_A",
+            order: 1,
+            vehicleStop: { lat: -22.95, lng: -43.18 },
+            pointIds: ["pt_A"],
+          },
+        ],
+      },
+    };
+
+    const res = parseScenarioJson(JSON.stringify(exportedWithStart));
+
+    // O ponto de partida é preservado na referência
+    expect(res.scenario.referenceRoute?.startEndpoint).toBeDefined();
+    expect(res.scenario.referenceRoute?.startEndpoint?.kind).toBe("externalCoordinate");
+    expect(res.scenario.referenceRoute?.startEndpoint?.externalCoordinate).toEqual({ lat: -22.91, lng: -43.15 });
+
+    // O cenário inicializa endpoints.start com esse ponto para permitir que outras receitas partam do mesmo local
+    expect(res.scenario.endpoints.start.kind).toBe("externalCoordinate");
+    expect(res.scenario.endpoints.start.externalCoordinate).toEqual({ lat: -22.91, lng: -43.15 });
+  });
 });

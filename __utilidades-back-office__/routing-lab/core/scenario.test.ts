@@ -100,4 +100,64 @@ describe("core/scenario - Normalização e Validação de Cenário Individual", 
     const errors = validateScenario(scenario);
     expect(errors).toContain("Mesma entrega fixada como início e fim com mais de 1 entrega no cenário (use política returnToOrigin).");
   });
+
+  it("derivação individual preserva identidade sem herdar agrupamento do roteiro exportado", () => {
+    const referenceRoute = {
+      routeName: "Rota de Referência Agrupada",
+      stops: [
+        {
+          id: "stop_group_1",
+          anchor: { position: { lat: -22.95, lng: -43.18 } },
+          deliveryIds: ["del_P1", "del_P2"],
+          packageCount: 3,
+          kind: "grouped" as const,
+        },
+      ],
+      sequence: ["del_P1", "del_P2"],
+      coverage: {
+        plannedDeliveryIds: ["del_P1", "del_P2"],
+        unplannedDeliveryIds: [],
+        isComplete: true,
+        isPartial: false,
+        isEmpty: false,
+        universeDeliveryCount: 2,
+        plannedDeliveryCount: 2,
+        unknownUniverse: false,
+      },
+    };
+
+    const scenario = createIndividualScenario({
+      id: "scen-com-referencia",
+      title: "Cenário com Referência Agrupada",
+      deliveries: [
+        {
+          pointId: "P1",
+          coordinate: { lat: -22.951, lng: -43.181 },
+          packages: [{ id: "PKG-1" }, { id: "PKG-2" }],
+        },
+        {
+          pointId: "P2",
+          coordinate: { lat: -22.955, lng: -43.185 },
+          packages: [{ id: "PKG-3" }],
+        },
+      ],
+      referenceRoute,
+    });
+
+    // O cenário individual mantém cada ponto com sua própria identidade e coordenadas
+    expect(scenario.deliveries).toHaveLength(2);
+    expect(scenario.deliveries[0].id).toBe("del_P1");
+    expect(scenario.deliveries[0].coordinate).toEqual({ lat: -22.951, lng: -43.181 });
+    expect(scenario.deliveries[0].packages).toHaveLength(2);
+
+    expect(scenario.deliveries[1].id).toBe("del_P2");
+    expect(scenario.deliveries[1].coordinate).toEqual({ lat: -22.955, lng: -43.185 });
+    expect(scenario.deliveries[1].packages).toHaveLength(1);
+
+    // A referência exportada permanece intacta como dado de comparação
+    expect(scenario.referenceRoute).toBeDefined();
+    expect(scenario.referenceRoute?.stops).toHaveLength(1);
+    expect(scenario.referenceRoute?.stops[0].kind).toBe("grouped");
+    expect(validateScenario(scenario)).toEqual([]);
+  });
 });

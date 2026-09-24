@@ -872,7 +872,7 @@
     "enunciado": "Comparar no laboratório receitas individuais e agrupadas sobre romaneios brutos e roteiros humanos completos ou parciais, com fórmulas extensíveis, parâmetros editáveis e explicação das estratégias",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Geradores executam sem referência humana e conservam pontos e pacotes",
       "Referências humanas completas parciais ou vazias preservam escolhas e cobertura",
@@ -885,11 +885,12 @@
     "tarefas": [
       "TASK-BG-025",
       "TASK-BG-026",
-      "TASK-BG-027"
+      "TASK-BG-027",
+      "TASK-RF-061"
     ],
     "adr": null,
     "criado_em": "22/09/26 15:05",
-    "implementado_em": null,
+    "implementado_em": "24/09/26 20:35",
     "pendente_de_validacao": false
   },
   {

@@ -77,4 +77,49 @@ describe("ScenarioEditor component", () => {
       })
     );
   });
+
+  it("exibe atalho para usar partida original do roteiro exportado quando disponível e livre", () => {
+    const scenWithRef: Scenario = {
+      ...mockScenario,
+      referenceRoute: {
+        routeName: "Minha Rota",
+        stops: [],
+        sequence: [],
+        coverage: {
+          plannedDeliveryIds: [],
+          unplannedDeliveryIds: [],
+          isComplete: true,
+          isPartial: false,
+          isEmpty: true,
+          universeDeliveryCount: 1,
+          plannedDeliveryCount: 0,
+          unknownUniverse: false,
+        },
+        startEndpoint: {
+          kind: "externalCoordinate",
+          externalCoordinate: { lat: -22.98, lng: -43.2 },
+        },
+      },
+    };
+    const endpoints: ScenarioEndpoints = {
+      start: { kind: "free" },
+      end: { kind: "free" },
+    };
+    const handleChangeEndpoints = vi.fn();
+
+    render(<ScenarioEditor currentScenario={scenWithRef} onSelectScenario={vi.fn()} endpoints={endpoints} onChangeEndpoints={handleChangeEndpoints} />);
+
+    const useOriginalBtn = screen.getByRole("button", { name: /Usar partida original/i });
+    expect(useOriginalBtn).toBeDefined();
+
+    fireEvent.click(useOriginalBtn);
+    expect(handleChangeEndpoints).toHaveBeenCalledWith(
+      expect.objectContaining({
+        start: expect.objectContaining({
+          kind: "externalCoordinate",
+          externalCoordinate: { lat: -22.98, lng: -43.2 },
+        }),
+      })
+    );
+  });
 });

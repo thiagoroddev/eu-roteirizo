@@ -245,22 +245,48 @@ export const ScenarioEditor = ({ currentScenario, onSelectScenario, endpoints, o
                 <span className="text-[10px] bg-emerald-500 text-white font-bold px-1.5 py-0.5 rounded flex-shrink-0">PIN VERDE #1</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 text-xs">
-                <select
-                  disabled={disabled}
-                  aria-label="Seletor de ponto inicial"
-                  value=""
-                  onChange={(e) => e.target.value && handleSelectStartDelivery(e.target.value)}
-                  className="w-full text-xs rounded-md border border-input bg-background px-2.5 py-1.5 text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="">Automático pelo algoritmo (ou clique no mapa para partida livre)...</option>
-                  {currentScenario.deliveries.map((d, idx) => (
-                    <option key={d.id} value={d.id}>
-                      #{idx + 1} - {d.pointId} {d.notes ? `(${d.notes})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <>
+                <div className="flex items-center gap-1.5 text-xs">
+                  <select
+                    disabled={disabled}
+                    aria-label="Seletor de ponto inicial"
+                    value=""
+                    onChange={(e) => e.target.value && handleSelectStartDelivery(e.target.value)}
+                    className="w-full text-xs rounded-md border border-input bg-background px-2.5 py-1.5 text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  >
+                    <option value="">Automático pelo algoritmo (ou clique no mapa para partida livre)...</option>
+                    {currentScenario.deliveries.map((d, idx) => (
+                      <option key={d.id} value={d.id}>
+                        #{idx + 1} - {d.pointId} {d.notes ? `(${d.notes})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {currentScenario.referenceRoute?.startEndpoint?.externalCoordinate && endpoints?.start.kind !== "externalCoordinate" && (
+                  <div className="mt-1.5 flex items-center justify-between gap-2 p-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded text-xs text-emerald-700 dark:text-emerald-300">
+                    <span className="text-[11px] font-medium truncate">🚗 Ponto de partida do roteiro exportado disponível</span>
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        const refStart = currentScenario.referenceRoute?.startEndpoint;
+                        if (!refStart?.externalCoordinate || !onChangeEndpoints || !endpoints) return;
+                        onChangeEndpoints({
+                          ...endpoints,
+                          start: {
+                            kind: "externalCoordinate",
+                            externalCoordinate: refStart.externalCoordinate,
+                            roadProjection: refStart.roadProjection,
+                          },
+                        });
+                      }}
+                      className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-0.5 rounded shrink-0 cursor-pointer"
+                    >
+                      Usar partida original
+                    </button>
+                  </div>
+                )}
+              </>
             )}
             <p className="text-[10px] text-muted-foreground mt-1">
               💡 Dica: Clique livremente em qualquer lugar do mapa para posicionar o veículo 🚗, ou toque em um pino de entrega para fixar o início.

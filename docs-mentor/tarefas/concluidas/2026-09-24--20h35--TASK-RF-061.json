@@ -1,0 +1,263 @@
+{
+  "id": "TASK-RF-061",
+  "tipo": "RF",
+  "titulo": "Preservar domínio de paradas e referência humana completa ou parcial",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-026"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": "24/09/26 18:22",
+  "commit_base": "059874684ca18a669c58f550105d55e36983e49d",
+  "concluida_em": "24/09/26 20:35",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts",
+      "__utilidades-back-office__/routing-lab/core/grouping.test.ts",
+      "__utilidades-back-office__/routing-lab/core/scenario.ts",
+      "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "scenarioImport.test.ts > mantém pontos não planejados fora do roteiro exportado de referência",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts -t mantém",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts\u001b[2m > \u001b[22m\u001b[2mscenarioImport.ts\u001b[2m > \u001b[22m\u001b[2mmantém pontos não planejados fora do roteiro exportado de referência\n\u001b[22m\u001b[39m[routing-lab] Roteiro exportado \"Rota Parcial\" importado com sucesso: 5 entregas (2 paradas na referência).\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[90m (10)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:57:53\n\u001b[2m   Duration \u001b[22m 1.06s\u001b[2m (transform 167ms, setup 177ms, import 187ms, tests 8ms, environment 527ms)\u001b[22m",
+          "executado_em": "24/09/26 18:57"
+        }
+      },
+      {
+        "descricao": "scenarioImport.test.ts > preserva ponto de início do roteiro exportado para alinhamento de receitas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts -t preserva",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts\u001b[2m > \u001b[22m\u001b[2mscenarioImport.ts\u001b[2m > \u001b[22m\u001b[2mpreserva ponto de início do roteiro exportado para alinhamento de receitas\n\u001b[22m\u001b[39m[routing-lab] Roteiro exportado \"Rota com Ponto de Partida\" importado com sucesso: 1 entregas (1 paradas na referência).\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 34\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[90m (10)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:58:03\n\u001b[2m   Duration \u001b[22m 1.11s\u001b[2m (transform 167ms, setup 188ms, import 185ms, tests 34ms, environment 531ms)\u001b[22m",
+          "executado_em": "24/09/26 18:58"
+        }
+      },
+      {
+        "descricao": "scenario.test.ts > derivação individual preserva identidade sem herdar agrupamento do roteiro exportado",
+        "teste": "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/scenario.test.ts -t derivação",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/scenario.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:58:14\n\u001b[2m   Duration \u001b[22m 948ms\u001b[2m (transform 59ms, setup 197ms, import 34ms, tests 7ms, environment 546ms)\u001b[22m",
+          "executado_em": "24/09/26 18:58"
+        }
+      },
+      {
+        "descricao": "validation.test.ts > partição completa conserva IDs de pontos e pacotes",
+        "teste": "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/validation.test.ts -t partição",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/validation.test.ts \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[90m (9)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:58:24\n\u001b[2m   Duration \u001b[22m 928ms\u001b[2m (transform 60ms, setup 176ms, import 37ms, tests 5ms, environment 548ms)\u001b[22m",
+          "executado_em": "24/09/26 18:58"
+        }
+      },
+      {
+        "descricao": "grouping.test.ts > raio e caminhada são configuração e não identidade da entrega",
+        "teste": "__utilidades-back-office__/routing-lab/core/grouping.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/grouping.test.ts -t raio",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/grouping.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[90m (3)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:58:32\n\u001b[2m   Duration \u001b[22m 937ms\u001b[2m (transform 52ms, setup 184ms, import 27ms, tests 6ms, environment 538ms)\u001b[22m",
+          "executado_em": "24/09/26 18:58"
+        }
+      }
+    ],
+    "impacto": "Estabelece o modelo canônico de paradas (LabStop) e a integração do roteiro exportado do app (ExportedRouteReference) como receita de referência imutável, disponibilizando seu ponto de partida para comparação justa entre receitas e aceitando rotas parciais ou completas.",
+    "riscos": [
+      "Compatibilidade retroativa de cenários legados sem referenceRoute.",
+      "Regressões na importação de rotas onde código legado esperava ordem pré-agrupada na raiz de deliveries."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "A intervenção atende com precisão ao requisito: mantém o JSON exportado intacto, oferece o ponto de partida do roteiro para comparação justa entre receitas, aceita rotas parciais/incompletas e estabelece o domínio de LabStop e configurações de agrupamento sem antecipar heurísticas desnecessárias.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Contratos LabStop, ExportedRouteReference e cobertura de universo, integrando o roteiro exportado como receita de referência imutável e preservando o ponto de início para alinhamento justo.",
+      "porque": "A direção do épico exige comparar receitas sob paradas e referências reais sem adulterar o arquivo exportado nem impedir comparações com rotas parciais."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em um backend corporativo, usar GeoJSON FeatureCollection para representar pontos de entrega e agrupamentos poligonais com centróides calculados na rede de calçadas.",
+      "o_que_preocupa": "Risco de consumidores legados assumirem que toda entrega pertence a uma parada de índice 1:1 ou ignorarem a distinção entre universo total e entregas do roteiro exportado.",
+      "o_que_existe_pronto_80_porcento": "Solvers VRP com clusters (Google OR-Tools, Jsprit) e utilitários de clusterização espacial (Turf.js dbscan)."
+    },
+    "pedido_original": "/plan Fatia C1",
+    "solucao_sugerida": "O JSON exportado só serve para referência/comparar, encarado como uma receita que pode estar 100% ou não. Não impedir comparações. O JSON permanece intacto sempre. O ponto de início do roteiro exportado deve estar disponível para as outras receitas iniciarem do mesmo lugar para comparação justa.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Auto-completamento sintético de paradas para fechar o universo (Dummy Stops / Unassigned Node Injection)",
+        "pegaria_o_caso": "Resolveria o caso de preencher pontos faltantes automaticamente, mas violaria a regra de negócio ao inventar paradas artificiais que o operador não configurou e mascararia a rota parcial real.",
+        "custo": "Baixo custo de implementação, porém gera ruído severo e distorção nos tempos/distâncias reais da comparação."
+      },
+      {
+        "pratica": "Solver de clusterização espacial prévia (VRP Clustered Partition via OR-Tools / DBSCAN)",
+        "pegaria_o_caso": "Resolveria o agrupamento automático do universo inteiro, mas substituiria as decisões reais do entregador em vez de permitir auditar o traçado original exportado pelo aplicativo.",
+        "custo": "Alto custo de dependências WASM/backend e perda da fidelidade ao roteiro humano que se deseja comparar."
+      }
+    ],
+    "problema_canonico": "Partição de Nós em Grupos para Roteamento de Veículos com Atendimento Pedestre (Vehicle Routing Problem with Clustered Deliveries and Pedestrian Service / Clustered VRP)",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "Google OR-Tools Clustered VRP",
+          "licenca": "Apache 2.0",
+          "abordagem": "Nós agregados e restrições de transição rígidas entre clusters."
+        },
+        {
+          "nome": "Turf.js (@turf/clusters-dbscan)",
+          "licenca": "MIT",
+          "abordagem": "Clusterização geométrica por densidade e raio euclidiano."
+        },
+        {
+          "nome": "Jsprit (Graphhopper)",
+          "licenca": "Apache 2.0",
+          "abordagem": "Solver Java para VRP com múltiplas paradas e capacidades de atendimento."
+        }
+      ],
+      "motivo_descarte": "OR-Tools e Jsprit exigem binários/runtimes pesados C++/Java fora do escopo de PWA client-side. Turf.js ignora rede viária, numeração e pacotes.",
+      "o_que_resta_construir": "Contrato de dados TypeScript puro conectando o universo de romaneio, paradas agrupadas e referências de roteiro exportado do app."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Solvers VRP e bibliotecas de clusterização.",
+      "custo_estimado": "3 a 4 semanas para adaptar dependências e arquitetar wrappers WebAssembly.",
+      "dependencias_ou_infra": "Compilação WASM ou serviço backend dedicado.",
+      "tempo_substituido": "Desenvolvimento nativo em TypeScript entregue em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "24/09/26 19:50",
+      "commit_execucao": "059874684ca18a669c58f550105d55e36983e49d",
+      "arvore_hash": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-061-tipos-1790290259736.log",
+      "chave_cache": "89132f6d741f1dae8362626a7f310564f0f6bad9fb499ab5350c34f45d1d8e66",
+      "digest_insumos": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "24/09/26 19:51",
+      "commit_execucao": "059874684ca18a669c58f550105d55e36983e49d",
+      "arvore_hash": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-061-lint-1790290280483.log",
+      "chave_cache": "0af8c02714b80810ef3caa28d16d10b4653d213ad9edd69eb32d30a70e6a39e0",
+      "digest_insumos": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3361 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "24/09/26 19:54",
+      "commit_execucao": "059874684ca18a669c58f550105d55e36983e49d",
+      "arvore_hash": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-061-testes-1790290456843.log",
+      "chave_cache": "e5feff066be02f221989573e99be3dc79d53db07ba9651fc5f4ced42e912e303",
+      "digest_insumos": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "24/09/26 19:55",
+      "commit_execucao": "059874684ca18a669c58f550105d55e36983e49d",
+      "arvore_hash": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-061-build-1790290501511.log",
+      "chave_cache": "b1bc043f27b1386b7dcb332d07bbe3fb9f268fc9ec2f596d953b68771f5504f5",
+      "digest_insumos": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Importacao do JSON do roteiro exportado preservou paradas, cobertura de 29/43 e ponto de partida do veiculo com sucesso no mapa e controles.",
+      "executado_em": "24/09/26 20:32",
+      "commit_execucao": "059874684ca18a669c58f550105d55e36983e49d",
+      "arvore_hash": "1af3f40669a58bf9b92c475d554fefb3ba5dfa36",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "24/09/26 20:32",
+  "validacao_motivo": "Importacao do JSON do roteiro exportado preservou paradas, cobertura de 29/43 e ponto de partida do veiculo com sucesso no mapa e controles.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--20h35--TASK-RF-061--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c1-dominio-importacao.md",
+    "sha256": "ff8b3ec27ee5902887394d02b172e7cba5e8d91866c3ff809cf2c469e8fa6293",
+    "secao": null
+  }
+}

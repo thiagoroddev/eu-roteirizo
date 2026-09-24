@@ -1,4 +1,4 @@
-import type { Coordinate, NormalizedDelivery, NormalizedPackage, PathEndpoint, Scenario, ScenarioEndpoints } from "./types";
+import type { Coordinate, ExportedRouteReference, LabStop, NormalizedDelivery, NormalizedPackage, PathEndpoint, Scenario, ScenarioEndpoints } from "./types";
 
 export interface RawDeliveryInput {
   readonly pointId: string;
@@ -21,6 +21,8 @@ export interface CreateScenarioOptions {
   readonly importedAt?: string;
   readonly atCodes?: readonly string[];
   readonly sourceFileName?: string;
+  readonly referenceRoute?: ExportedRouteReference;
+  readonly stops?: readonly LabStop[];
 }
 
 const DEFAULT_ENDPOINTS: ScenarioEndpoints = {
@@ -99,6 +101,8 @@ export function createIndividualScenario(options: CreateScenarioOptions): Scenar
     snapshotHash,
     atCodes,
     sourceFileName,
+    referenceRoute: options.referenceRoute,
+    stops: options.stops,
   };
 }
 

@@ -195,3 +195,5 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
     missingLegs,
   };
 };
+
+export { validateGroupingPartition, type GroupingPartitionValidationResult } from "./grouping";

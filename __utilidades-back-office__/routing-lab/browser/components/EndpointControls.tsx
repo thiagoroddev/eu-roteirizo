@@ -16,10 +16,11 @@ export interface EndpointControlsProps {
 export const EndpointControls = ({ scenario, endpoints, onChange, disabled = false }: EndpointControlsProps) => {
   const handleStartKindChange = (kind: EndpointPolicyKind) => {
     const firstDeliveryId = scenario.deliveries[0]?.id;
-    const currentCoord = endpoints.start.externalCoordinate ?? {
-      lat: scenario.deliveries[0]?.coordinate.lat ?? -22.95,
-      lng: scenario.deliveries[0]?.coordinate.lng ?? -43.19,
-    };
+    const currentCoord = endpoints.start.externalCoordinate ??
+      scenario.referenceRoute?.startEndpoint?.externalCoordinate ?? {
+        lat: scenario.deliveries[0]?.coordinate.lat ?? -22.95,
+        lng: scenario.deliveries[0]?.coordinate.lng ?? -43.19,
+      };
 
     // Rota circular só é permitida com ponto de partida independente (externalCoordinate)
     const newEnd = kind !== "externalCoordinate" && endpoints.end.kind === "returnToOrigin" ? { kind: "free" as const } : endpoints.end;
@@ -134,6 +135,33 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
                 )}
               </div>
               <p className="text-[10px] text-muted-foreground">Clique em qualquer local do mapa para reposicionar o veículo.</p>
+            </div>
+          )}
+
+          {scenario.referenceRoute?.startEndpoint?.externalCoordinate && endpoints.start.kind !== "externalCoordinate" && (
+            <div className="mt-2 p-2 rounded bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center gap-1 font-medium truncate">
+                <span>🚗</span> Partida do roteiro importado disponível
+              </span>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  const refStart = scenario.referenceRoute?.startEndpoint;
+                  if (!refStart?.externalCoordinate) return;
+                  onChange({
+                    ...endpoints,
+                    start: {
+                      kind: "externalCoordinate",
+                      externalCoordinate: refStart.externalCoordinate,
+                      roadProjection: refStart.roadProjection,
+                    },
+                  });
+                }}
+                className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded shrink-0 cursor-pointer"
+              >
+                Usar partida original
+              </button>
             </div>
           )}
         </div>

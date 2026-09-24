@@ -1,0 +1,132 @@
+/**
+ * core/grouping.ts - Contratos e utilitários fundamentais de agrupamento de paradas (Fatia C1).
+ *
+ * Define a configuração de agrupamento (GroupingConfig), fábrica de paradas singletons
+ * e a validação estrita de partição e conservação de entregas e pacotes.
+ */
+
+import type { LabStop, NormalizedDelivery, Scenario } from "./types";
+
+export interface GroupingConfig {
+  readonly enabled: boolean;
+  readonly maxWalkingRadiusMeters: number;
+  readonly maxPackagesPerStop?: number;
+  readonly maxDeliveriesPerStop?: number;
+  readonly strategy?: "density" | "distance" | "manual";
+}
+
+export interface GroupingPartitionValidationResult {
+  readonly isValid: boolean;
+  readonly isComplete: boolean;
+  readonly errors: readonly string[];
+  readonly missingDeliveryIds: readonly string[];
+  readonly duplicateDeliveryIds: readonly string[];
+  readonly unknownDeliveryIds: readonly string[];
+  readonly totalPackagesExpected: number;
+  readonly totalPackagesInStops: number;
+}
+
+export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
+  enabled: true,
+  maxWalkingRadiusMeters: 150,
+  strategy: "density",
+};
+
+/**
+ * Cria uma configuração de agrupamento combinando defaults com overrides opcionais.
+ */
+export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>): GroupingConfig {
+  return {
+    ...DEFAULT_GROUPING_CONFIG,
+    ...overrides,
+  };
+}
+
+/**
+ * Cria paradas individuais (singletons) a partir de uma lista de entregas normalizadas.
+ * No modo individual/singleton, cada parada atende exatamente uma entrega com sua projeção viária.
+ */
+export function createSingletonStops(deliveries: readonly NormalizedDelivery[]): readonly LabStop[] {
+  return deliveries.map((d, idx) => ({
+    id: `stop_${d.pointId}`,
+    anchor: d.roadProjection,
+    deliveryIds: [d.id],
+    packageCount: d.packages.length,
+    kind: "singleton",
+    importedSequence: d.importedSequence ?? idx + 1,
+    notes: d.notes,
+  }));
+}
+
+/**
+ * Valida se um conjunto de paradas (LabStop) forma uma partição válida e consistente do cenário.
+ *
+ * Verifica:
+ * 1. Não sobreposição: nenhuma entrega associada a mais de uma parada.
+ * 2. Existência: todas as entregas referenciadas existem em scenario.deliveries.
+ * 3. Cobertura: identifica entregas omitidas ou não cobertas.
+ * 4. Conservação de pacotes: total de pacotes nas paradas coincide com o total das entregas.
+ */
+export function validateGroupingPartition(scenario: Scenario, stops: readonly LabStop[]): GroupingPartitionValidationResult {
+  const errors: string[] = [];
+  const scenarioDeliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+
+  let totalPackagesExpected = 0;
+  for (const d of scenario.deliveries) {
+    totalPackagesExpected += d.packages.length;
+  }
+
+  const seenDeliveryIds = new Set<string>();
+  const duplicateDeliveryIds: string[] = [];
+  const unknownDeliveryIds: string[] = [];
+
+  let totalPackagesInStops = 0;
+
+  for (const stop of stops) {
+    totalPackagesInStops += stop.packageCount;
+
+    for (const dId of stop.deliveryIds) {
+      if (!scenarioDeliveriesMap.has(dId)) {
+        if (!unknownDeliveryIds.includes(dId)) {
+          unknownDeliveryIds.push(dId);
+        }
+      }
+
+      if (seenDeliveryIds.has(dId)) {
+        if (!duplicateDeliveryIds.includes(dId)) {
+          duplicateDeliveryIds.push(dId);
+        }
+      } else {
+        seenDeliveryIds.add(dId);
+      }
+    }
+  }
+
+  const missingDeliveryIds: string[] = [];
+  for (const d of scenario.deliveries) {
+    if (!seenDeliveryIds.has(d.id)) {
+      missingDeliveryIds.push(d.id);
+    }
+  }
+
+  if (unknownDeliveryIds.length > 0) {
+    errors.push(`Paradas referenciam entregas inexistentes no cenário: ${unknownDeliveryIds.join(", ")}`);
+  }
+
+  if (duplicateDeliveryIds.length > 0) {
+    errors.push(`Entregas sobrepostas em múltiplas paradas: ${duplicateDeliveryIds.join(", ")}`);
+  }
+
+  const isComplete = missingDeliveryIds.length === 0;
+
+  return {
+    isValid: errors.length === 0,
+    isComplete,
+    errors,
+    missingDeliveryIds,
+    duplicateDeliveryIds,
+    unknownDeliveryIds,
+    totalPackagesExpected,
+    totalPackagesInStops,
+  };
+}

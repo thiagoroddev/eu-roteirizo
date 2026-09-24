@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NormalizedDelivery, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
-import { validateRouteIntegrity } from "./validation";
+import { validateGroupingPartition, validateRouteIntegrity } from "./validation";
 
 const createMockDelivery = (id: string): NormalizedDelivery => ({
   id,
@@ -142,5 +142,55 @@ describe("validation.ts - Validação de Integridade da Rota", () => {
     expect(res.totalPackagesCount).toBe(4); // 1 de D1 + 2 de D2 + 1 de D3
     expect(res.coveredDeliveriesCount).toBe(2); // D1 e D3 válidos
     expect(res.coveredPackagesCount).toBe(2); // pacotes de D1 e D3
+  });
+
+  it("partição completa conserva IDs de pontos e pacotes", () => {
+    const p1: NormalizedDelivery = {
+      ...d1,
+      id: "del_P1",
+      pointId: "P1",
+      packages: [{ id: "pkg_1" }, { id: "pkg_2" }],
+    };
+    const p2: NormalizedDelivery = {
+      ...d2,
+      id: "del_P2",
+      pointId: "P2",
+      packages: [{ id: "pkg_3" }],
+    };
+    const p3: NormalizedDelivery = {
+      ...d3,
+      id: "del_P3",
+      pointId: "P3",
+      packages: [{ id: "pkg_4" }, { id: "pkg_5" }, { id: "pkg_6" }],
+    };
+
+    const scen = createMockScenario([p1, p2, p3]);
+
+    const stops = [
+      {
+        id: "stop_group_A",
+        anchor: p1.roadProjection,
+        deliveryIds: ["del_P1", "del_P2"],
+        packageCount: 3,
+        kind: "grouped" as const,
+      },
+      {
+        id: "stop_singleton_B",
+        anchor: p3.roadProjection,
+        deliveryIds: ["del_P3"],
+        packageCount: 3,
+        kind: "singleton" as const,
+      },
+    ];
+
+    const result = validateGroupingPartition(scen, stops);
+
+    expect(result.isValid).toBe(true);
+    expect(result.isComplete).toBe(true);
+    expect(result.missingDeliveryIds).toHaveLength(0);
+    expect(result.duplicateDeliveryIds).toHaveLength(0);
+    expect(result.unknownDeliveryIds).toHaveLength(0);
+    expect(result.totalPackagesExpected).toBe(6);
+    expect(result.totalPackagesInStops).toBe(6);
   });
 });

@@ -213,7 +213,7 @@ export const LaboratoryPage = () => {
       setSelectedLeg(null);
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
-      setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+      setEndpoints(newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
     },
     [labRunner]
   );

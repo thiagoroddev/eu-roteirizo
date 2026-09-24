@@ -34,6 +34,39 @@ export interface NormalizedDelivery {
   readonly notes?: string;
 }
 
+export type LabStopKind = "singleton" | "grouped";
+
+export interface LabStop {
+  readonly id: string;
+  readonly anchor: PathEndpoint;
+  readonly deliveryIds: readonly string[];
+  readonly packageCount: number;
+  readonly kind: LabStopKind;
+  readonly importedSequence?: number;
+  readonly notes?: string;
+}
+
+export interface RouteReferenceCoverage {
+  readonly plannedDeliveryIds: readonly string[];
+  readonly unplannedDeliveryIds: readonly string[];
+  readonly isComplete: boolean;
+  readonly isPartial: boolean;
+  readonly isEmpty: boolean;
+  readonly universeDeliveryCount: number;
+  readonly plannedDeliveryCount: number;
+  readonly unknownUniverse: boolean;
+}
+
+export interface ExportedRouteReference {
+  readonly routeName: string;
+  readonly stops: readonly LabStop[];
+  readonly sequence: readonly string[];
+  readonly coverage: RouteReferenceCoverage;
+  readonly startEndpoint?: EndpointPolicy;
+  readonly sourceFileName?: string;
+  readonly exportedAt?: string;
+}
+
 export type EndpointPolicyKind = "free" | "fixedDelivery" | "externalCoordinate" | "returnToOrigin";
 
 export interface EndpointPolicy {
@@ -137,6 +170,8 @@ export interface Scenario {
   readonly snapshotHash?: string;
   readonly atCodes?: readonly string[];
   readonly sourceFileName?: string;
+  readonly referenceRoute?: ExportedRouteReference;
+  readonly stops?: readonly LabStop[];
 }
 
 export interface RunManifest {

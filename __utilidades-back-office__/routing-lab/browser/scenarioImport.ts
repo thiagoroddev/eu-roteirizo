@@ -12,7 +12,7 @@
  */
 
 import * as XLSX from "xlsx";
-import type { Scenario } from "../core/types";
+import type { EndpointPolicy, ExportedRouteReference, LabStop, Scenario } from "../core/types";
 import { createIndividualScenario, type RawDeliveryInput } from "../core/scenario";
 import type { ExportedRoutePayloadV1 } from "../../../src/types/routeExport";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
@@ -370,34 +370,56 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
     const rawDeliveries: RawDeliveryInput[] = [];
     const seenPointIds = new Set<string>();
 
-    // Extrai os pontos respeitando a sequência das paradas (ordem humana / HWGA)
-    for (const stop of stops) {
+    // 1.1 Constrói as paradas do laboratório (LabStop) a partir do roteiro exportado
+    const labStops: LabStop[] = [];
+    for (let sIdx = 0; sIdx < stops.length; sIdx++) {
+      const stop = stops[sIdx];
       const pointIds = stop.pointIds ?? [];
+      const deliveryIds: string[] = [];
+
       for (const pid of pointIds) {
-        if (seenPointIds.has(pid)) continue;
-        const pt = pointsMap.get(pid);
-        if (pt) {
+        deliveryIds.push(`del_${pid}`);
+        if (!seenPointIds.has(pid)) {
           seenPointIds.add(pid);
-          rawDeliveries.push({
-            pointId: pt.id,
-            coordinate: { lat: pt.lat, lng: pt.lng },
-            roadProjection: stop.vehicleStop ? { position: { lat: stop.vehicleStop.lat, lng: stop.vehicleStop.lng } } : { position: { lat: pt.lat, lng: pt.lng } },
-            estimatedAccessMeters: 0,
-            packages: pt.packages?.map((pkg: { id: string }) => ({ id: pkg.id })) ?? [{ id: `pkg_${pt.id}` }],
-            importedSequence: rawDeliveries.length + 1,
-            notes: pt.address,
-          });
+          const pt = pointsMap.get(pid);
+          if (pt) {
+            rawDeliveries.push({
+              pointId: pt.id,
+              coordinate: { lat: pt.lat, lng: pt.lng },
+              roadProjection: stop.vehicleStop ? { position: { lat: stop.vehicleStop.lat, lng: stop.vehicleStop.lng } } : { position: { lat: pt.lat, lng: pt.lng } },
+              estimatedAccessMeters: 0,
+              packages: pt.packages?.map((pkg: { id: string }) => ({ id: pkg.id })) ?? [{ id: `pkg_${pt.id}` }],
+              importedSequence: rawDeliveries.length + 1,
+              notes: pt.address,
+            });
+          }
         }
       }
+
+      const stopPackageCount = pointIds.reduce((acc, pid) => {
+        const pt = pointsMap.get(pid);
+        return acc + (pt?.packageCount ?? pt?.packages?.length ?? 1);
+      }, 0);
+
+      labStops.push({
+        id: stop.id || `stop_${sIdx + 1}`,
+        anchor: stop.vehicleStop ? { position: { lat: stop.vehicleStop.lat, lng: stop.vehicleStop.lng } } : { position: { lat: 0, lng: 0 } },
+        deliveryIds,
+        packageCount: stopPackageCount,
+        kind: deliveryIds.length > 1 ? "grouped" : "singleton",
+        importedSequence: stop.order ?? sIdx + 1,
+      });
     }
 
-    // Adiciona eventuais pontos ausentes nas paradas
+    // 1.2 Adiciona pontos do romaneio não planejados no roteiro exportado ao universo de entregas
     for (const pt of points) {
       if (!seenPointIds.has(pt.id)) {
         seenPointIds.add(pt.id);
         rawDeliveries.push({
           pointId: pt.id,
           coordinate: { lat: pt.lat, lng: pt.lng },
+          roadProjection: { position: { lat: pt.lat, lng: pt.lng } },
+          estimatedAccessMeters: 0,
           packages: pt.packages?.map((pkg: { id: string }) => ({ id: pkg.id })) ?? [{ id: `pkg_${pt.id}` }],
           importedSequence: rawDeliveries.length + 1,
           notes: pt.address,
@@ -409,7 +431,51 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
       throw new Error(`Roteiro exportado "${routeName}" não contém pontos de entrega válidos.`);
     }
 
+    // 1.3 Extrai o ponto de início do roteiro exportado para permitir alinhamento entre receitas
+    const startCoord = payload.route?.startPoint
+      ? { lat: payload.route.startPoint.lat, lng: payload.route.startPoint.lng }
+      : stops[0]?.vehicleStop
+        ? { lat: stops[0].vehicleStop.lat, lng: stops[0].vehicleStop.lng }
+        : undefined;
+
+    const startEndpoint: EndpointPolicy | undefined = startCoord
+      ? {
+          kind: "externalCoordinate",
+          externalCoordinate: startCoord,
+          roadProjection: { position: startCoord },
+        }
+      : undefined;
+
+    // 1.4 Cobertura da referência do roteiro exportado
+    const plannedDeliveryIds = Array.from(new Set(labStops.flatMap((s) => s.deliveryIds)));
+    const plannedSet = new Set(plannedDeliveryIds);
+    const unplannedDeliveryIds = rawDeliveries.map((d) => `del_${d.pointId}`).filter((id) => !plannedSet.has(id));
+
+    const isComplete = unplannedDeliveryIds.length === 0 && labStops.length > 0;
+    const isPartial = plannedDeliveryIds.length > 0 && unplannedDeliveryIds.length > 0;
+    const isEmpty = labStops.length === 0;
+
     const sourceFileName = payload.meta?.manifestFileName || fileName;
+
+    const referenceRoute: ExportedRouteReference = {
+      routeName,
+      stops: labStops,
+      sequence: labStops.flatMap((s) => s.deliveryIds),
+      coverage: {
+        plannedDeliveryIds,
+        unplannedDeliveryIds,
+        isComplete,
+        isPartial,
+        isEmpty,
+        universeDeliveryCount: rawDeliveries.length,
+        plannedDeliveryCount: plannedDeliveryIds.length,
+        unknownUniverse: stops.length === 0,
+      },
+      startEndpoint,
+      sourceFileName,
+      exportedAt: payload.exportedAt,
+    };
+
     const atCodesFromRows = payload.rows ? extractAtCodesFromRows(payload.rows) : [];
     const directAt = payload.meta?.at ? [payload.meta.at.trim()] : [];
     const manifestAt = payload.manifestId && /^AT/i.test(payload.manifestId) ? [payload.manifestId.trim()] : [];
@@ -419,16 +485,22 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
       id: `route_${payload.manifestId || Date.now()}_${routeName.replace(/\s+/g, "_")}`,
       title: `Roteiro: ${routeName} (${rawDeliveries.length} entregas)`,
       deliveries: rawDeliveries,
+      endpoints: {
+        start: startEndpoint ?? { kind: "free" },
+        end: { kind: "free" },
+      },
       atCodes: combinedAts.length > 0 ? combinedAts : undefined,
       sourceFileName,
+      referenceRoute,
+      stops: labStops,
     });
 
-    console.info(`[routing-lab] Roteiro exportado "${routeName}" importado com sucesso: ${rawDeliveries.length} entregas.`);
+    console.info(`[routing-lab] Roteiro exportado "${routeName}" importado com sucesso: ${rawDeliveries.length} entregas (${labStops.length} paradas na referência).`);
 
     return {
       scenario,
       formatDetected: "eu-roteirizo/roteiro/v1",
-      description: `Roteiro exportado "${routeName}" com ${rawDeliveries.length} entregas. A sequência humana original foi preservada como baseline na receita 'Ordem Original de Importação'.`,
+      description: `Roteiro exportado "${routeName}" com ${rawDeliveries.length} entregas no universo e ${labStops.length} paradas na referência. Ponto de partida ${startCoord ? "preservado para alinhamento justo" : "livre"}.`,
     };
   }
 
