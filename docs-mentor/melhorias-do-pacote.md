@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Hash semântico de contexto no pre-push (TASK-CHORE-034)
+
+- **Estado:** aplicada localmente em 24/09/26 na TASK-CHORE-034, tarefa concluída; falta levar ao pacote.
+- **Problema:** no push do commit `cae9c41`, que registrava apenas AUD-005/006 e metadados históricos, o pre-push bloqueou `docs-mentor/contexto.json` como mudança sem tarefa revisada. O campo `revisao_incremental_ativa` permaneceu `true`, mas mudou de posição dentro do objeto `auditoria`; `conteudoAuditavel` removia campos gerados e ainda serializava as chaves na ordem de inserção. Foi preciso concluir aquele envio com `--no-verify`.
+- **O que mudou:** antes do hash, objetos do contexto são serializados com chaves em ordem estável; a ordem dos arrays permanece significativa. Campos históricos continuam fora do retrato, enquanto mudança real de política continua detectada.
+- **Arquivos:** `.mentor/scripts/revisao-incremental.ts`.
+- **Teste:** `docs-mentor/melhorias-do-pacote.test.ts` F11-5 reproduz o commit de auditoria sem REV e confirma bloqueio de uma mudança real em `revisao_incremental_ativa`; typecheck e lint do Mentor conferidos sem gates do produto.
+- **No pacote:** portar a serialização estável para o hash do contexto antes de atualizar o Mentor deste projeto.
+
 ### Política contextual de rigor por projeto (Fatia 3)
 
 - **Estado:** aplicada localmente em 24/09/26 na TASK-CHORE-033, tarefa concluída; falta levar ao pacote.

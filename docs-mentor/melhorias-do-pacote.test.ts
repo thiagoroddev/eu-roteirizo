@@ -101,6 +101,45 @@ describe("marca (plano) no titulo do PR de planejamento", () => {
 });
 
 describe("auditoria incremental do Mentor", () => {
+  it("F11-5: metadados de auditoria não mudam a cobertura do contexto", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-contexto-rev-"));
+    try {
+      git(projeto, "init", "-b", "main");
+      git(projeto, "config", "user.name", "Teste Mentor");
+      git(projeto, "config", "user.email", "teste@mentor.invalid");
+      const pasta = join(projeto, "docs-mentor");
+      mkdirSync(pasta, { recursive: true });
+      const caminho = join(pasta, "contexto.json");
+      writeFileSync(caminho, JSON.stringify({
+        auditoria: { revisao_incremental_ativa: true, cadencia_em_tarefas: 10, ultima_em: "antes" },
+        projeto: { nome: "Teste", maturidade: "prototipo" },
+      }));
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "base");
+      const base = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+
+      writeFileSync(caminho, JSON.stringify({
+        projeto: { maturidade: "prototipo", nome: "Teste" },
+        auditoria: { ultima_em: "depois", cadencia_em_tarefas: 10, revisao_incremental_ativa: true },
+      }));
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "docs(light): registrar auditoria");
+      const metadados = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+      expect(verificarEnvioIncremental(projeto, metadados, base)).toEqual([]);
+
+      writeFileSync(caminho, JSON.stringify({
+        auditoria: { revisao_incremental_ativa: false, cadencia_em_tarefas: 10, ultima_em: "depois" },
+        projeto: { nome: "Teste", maturidade: "prototipo" },
+      }));
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "docs(light): alterar politica");
+      const politicaAlterada = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+      expect(verificarEnvioIncremental(projeto, politicaAlterada, metadados).join(" ")).toContain("sem tarefa revisada");
+    } finally {
+      rmSync(projeto, { recursive: true, force: true });
+    }
+  });
+
   it("F11-1: plano referenciado fornece critérios, risco e pacote inicial total limitado", () => {
     const projeto = mkdtempSync(join(tmpdir(), "mentor-plano-rev-"));
     const pasta = join(projeto, "docs-mentor", "auditorias");

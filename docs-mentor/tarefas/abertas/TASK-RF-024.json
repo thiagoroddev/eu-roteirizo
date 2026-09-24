@@ -11,7 +11,10 @@
     "humano": "M",
     "ia": "G"
   },
-  "depende_de": [],
+  "depende_de": [
+    "TASK-RF-034"
+  ],
+  "ordem_motivo": "Decisao do mantenedor em 24/09/26: a fase de execucao so comeca apos motor de roteirizacao funcional e validado. TASK-RF-034 integra o motor e depende da validacao TASK-TEST-004.",
   "ordem": null,
   "fila": "reserva",
   "origem": "RF-37, RN-22",

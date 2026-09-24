@@ -1,0 +1,83 @@
+{
+  "id": "TASK-CHORE-034",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Corrigir falso bloqueio de REV para metadados do contexto",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "24/09/26 12:37",
+  "iniciada_em": "24/09/26 12:37",
+  "commit_base": "cae9c41e1015b471f6e42c2664de3b2b683cf8cc",
+  "concluida_em": "24/09/26 13:30",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/revisao-incremental.ts - comparar contexto JSON por conteúdo semântico, ignorando ordem de chaves",
+      "docs-mentor/melhorias-do-pacote.test.ts - reproduzir push de metadados da AUD-006 e proteger mudança normativa real",
+      "docs-mentor/melhorias-do-pacote.md - registrar a correção local para o pacote",
+      "docs-mentor/patches-do-pacote.json - registrar a assinatura do patch local",
+      "docs-mentor/tarefas/abertas/TASK-RF-024.json - registrar a decisão do mantenedor de adiar execução até motor validado",
+      "docs-mentor/tarefas/backlog.md - refletir a tarefa em execução na vista gerada"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pre-push aceita commit só de metadados de auditoria quando contexto.json tem as mesmas regras em outra ordem; alteração real da política continua exigindo cobertura.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F11-5: metadados de auditoria não mudam a cobertura do contexto"
+      },
+      {
+        "texto": "TASK-RF-024 permanece na reserva e depende da integração do motor validado em TASK-RF-034.",
+        "teste": "docs-mentor/tarefas/abertas/TASK-RF-024.json > depende_de inclui TASK-RF-034"
+      }
+    ],
+    "pedido_original": "Escolho a opção 3: corrigir o falso bloqueio do pre-push. Execução do roteiro só depois de um motor de roteirização funcional e validado.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Canonicalização de JSON para hash semântico",
+    "discordancia": {
+      "o_que_faria_diferente": "Comparar somente o conteúdo semântico já selecionado pelo Mentor, com chaves ordenadas; não dispensar contexto.json inteiro.",
+      "o_que_preocupa": "A correção não pode ocultar uma mudança real em revisao_incremental_ativa ou em outra regra.",
+      "o_que_existe_pronto_80_porcento": "JSON.stringify com ordenação recursiva local é suficiente; nenhuma dependência nova."
+    },
+    "impacto": "Hash usado na cobertura REV do Mentor e ordem da reserva da fase de execucao; nenhuma mudanca no codigo do produto ou no rito de auditoria.",
+    "riscos": [
+      "Ignorar por engano alteração normativa de contexto; proteger com cenário que deve continuar bloqueado."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Um helper pequeno e um cenário de regressão resolvem o falso positivo observado sem nova revisão, gate ou biblioteca.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--13h30--TASK-CHORE-034--estudo-humano.md"
+}

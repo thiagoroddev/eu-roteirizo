@@ -30,6 +30,19 @@ export function hashSha256(conteudo: Buffer | string): string {
   return createHash('sha256').update(conteudo).digest('hex')
 }
 
+/** A ordem de chaves de JSON nao muda a politica, mas a ordem dos arrays continua significativa. */
+function jsonCanonico(valor: unknown): string {
+  const ordenar = (atual: unknown): unknown => {
+    if (Array.isArray(atual)) return atual.map(ordenar)
+    if (atual !== null && typeof atual === 'object') {
+      const objeto = atual as Record<string, unknown>
+      return Object.fromEntries(Object.keys(objeto).sort().map((chave) => [chave, ordenar(objeto[chave])]))
+    }
+    return atual
+  }
+  return JSON.stringify(ordenar(valor))
+}
+
 /** Campos gerados na conclusão não mudam a política efetivamente revisada. */
 export function conteudoAuditavel(caminho: string, conteudo: Buffer): Buffer {
   if (caminho.replace(/\\/g, '/') !== 'docs-mentor/contexto.json') return conteudo
@@ -41,7 +54,7 @@ export function conteudoAuditavel(caminho: string, conteudo: Buffer): Buffer {
   const projetado: Record<string, unknown> = { ...ctx, _meta: meta, auditoria }
   delete projetado.contagens
   delete projetado.lembretes
-  return Buffer.from(JSON.stringify(projetado))
+  return Buffer.from(jsonCanonico(projetado))
 }
 
 export function hashAuditavel(caminho: string, conteudo: Buffer): string {
