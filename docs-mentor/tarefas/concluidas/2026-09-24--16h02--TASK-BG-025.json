@@ -1,0 +1,191 @@
+{
+  "id": "TASK-BG-025",
+  "tipo": "BG",
+  "titulo": "Registrar proveniência dos caminhos e estimativas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": "24/09/26 14:42",
+  "commit_base": "1e194a020c47beb34f1c93264ab035e36c0b7176",
+  "concluida_em": "24/09/26 16:02",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/syntheticRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/matrix.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluate.ts",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/syntheticRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/matrix.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "localRoadProvider.test.ts > identifica fallback estimado sem declarar caminho viário (sob políticas com e sem fallback)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/localRoadProvider.test.ts"
+      },
+      {
+        "texto": "syntheticRoadProvider.test.ts > mantém origem sintética em resultado finito",
+        "teste": "__utilidades-back-office__/routing-lab/providers/syntheticRoadProvider.test.ts"
+      },
+      {
+        "texto": "matrix.test.ts > conserva qualidade e direção de cada par (A->B e B->A com conectividade diferente)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/matrix.test.ts"
+      },
+      {
+        "texto": "matrix.test.ts > não reutiliza custo de perfil incompatível (mesmas coordenadas, velocidades/políticas diferentes)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/matrix.test.ts"
+      },
+      {
+        "texto": "Controle de coordenadas coincidentes: distância zero sem perder a qualidade agregada da solução",
+        "teste": "__utilidades-back-office__/routing-lab/providers/matrix.test.ts"
+      }
+    ],
+    "impacto": "Garante a proveniência dos custos e estimativas em segmentos de rota e entradas da matriz viária, permitindo que a avaliação posterior separe percursos reais de aproximações sem quebrar consumidores legados.",
+    "riscos": [
+      "Consumidores anteriores que avaliavam apenas isConnected precisarem da evidência tipada; mitigado mantendo isConnected: true em fallback finito durante a transição até B1b."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Mudança tipada e aditiva nos provedores e matriz viária de routing-lab (4 arquivos de produção e 3 de testes), proporcional à necessidade de rastrear a fonte física dos trajetos sem instalar pacotes externos.",
+    "problema_canonico": "data provenance and edge-weight lineage in directed graphs",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a introdução do contrato PathEvidence e o chaveamento por perfil na matriz são aditivos e limpos.",
+      "o_que_preocupa": "Potencial aumento de fragmentação do cache se o profileId fosse dinâmico demais; mitigado tornando profileId determinístico e baseado apenas nas flags físicas que alteram o cálculo.",
+      "o_que_existe_pronto_80_porcento": "Bibliotecas de grafos dirigidos com atributos em arestas (como Graphlib ou Graphology); mantivemos a implementação local pura para evitar dependências no routing-lab."
+    },
+    "pedido_original": "/plan Fatia B1a",
+    "solucao_sugerida": null,
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Contrato de proveniência tipada de caminhos (PathEvidence), diferenciação explícita entre rede, fallback e sintético, e isolamento de cache de matriz por perfil.",
+      "porque": "Permite que as próximas fatias (a começar por B1b e B2) avaliem validade e elegibilidade sobre dados confiáveis sem atalhos silenciosos de fallback."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "OSRM / GraphHopper edge weight flags",
+          "licenca": "BSD / Apache 2.0"
+        },
+        {
+          "nome": "Graphology directed edge attributes",
+          "licenca": "MIT"
+        }
+      ],
+      "motivo_descarte": "O routing-lab é um ambiente de pesquisa local e leve que já possui seu próprio A* e matriz viária; adotar um motor externo para anotação de proveniência adicionaria complexidade e dependências sem necessidade.",
+      "o_que_resta_construir": "Tipagem canônica PathEvidence, anotação nos provedores locais e sintéticos e chaveamento do cache na matriz."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Sistemas de roteirização com flags de classe de via e metadados de perna (ex.: Valhalla, OSRM)",
+      "custo_estimado": "Semanas de configuração de infraestrutura e dependências nativas",
+      "dependencias_ou_infra": "Bibliotecas externas de roteirização ou banco de grafos",
+      "tempo_substituido": "Economia de cerca de 2 semanas de desenvolvimento mantendo o routing-lab puro e determinístico"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "24/09/26 15:58",
+      "commit_execucao": "1e194a020c47beb34f1c93264ab035e36c0b7176",
+      "arvore_hash": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-025-tipos-1790276290390.log",
+      "chave_cache": "de2a8c477347b0b2ebcec8685bed0ed14dd3f85933816ebd39da1cb34ad8b559",
+      "digest_insumos": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "24/09/26 15:58",
+      "commit_execucao": "1e194a020c47beb34f1c93264ab035e36c0b7176",
+      "arvore_hash": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-025-lint-1790276316859.log",
+      "chave_cache": "28f7a65658dfe47706e8d74c80181e47e01dd0dbeef2ff2cb1c4c1c07250eab8",
+      "digest_insumos": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3332 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "24/09/26 16:01",
+      "commit_execucao": "1e194a020c47beb34f1c93264ab035e36c0b7176",
+      "arvore_hash": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-025-testes-1790276487868.log",
+      "chave_cache": "ecaad19b0b98c119ee58910bb76a0f4aaacac12512020e3bfc4f3fa261eb34c4",
+      "digest_insumos": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "24/09/26 16:01",
+      "commit_execucao": "1e194a020c47beb34f1c93264ab035e36c0b7176",
+      "arvore_hash": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-025-build-1790276519845.log",
+      "chave_cache": "ab99d824a84f0b09f3f9ddd3ac16506cf1b866aa4a3e2e447b34aad6eda87141",
+      "digest_insumos": "18eb5ce4e9d9a1d5568d62ad8370d35ecad675a9",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--16h02--TASK-BG-025--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1a-proveniencia.md",
+    "sha256": "3fd4260994df7bbb46612265a6691f064cd7e2d09fa48fb54c50907bd8a4a848",
+    "secao": null
+  }
+}

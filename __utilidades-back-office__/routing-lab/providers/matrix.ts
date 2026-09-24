@@ -8,7 +8,7 @@
  * com cache em memória indexado por coordenadas para máxima performance.
  */
 
-import type { Coordinate } from "../core/types";
+import type { Coordinate, PathEvidence } from "../core/types";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
 
 export interface MatrixPoint {
@@ -24,6 +24,7 @@ export interface MatrixEntry {
   readonly isConnected: boolean;
   readonly path: readonly Coordinate[];
   readonly streetNames: readonly string[];
+  readonly evidence?: PathEvidence;
 }
 
 export interface DirectedDistanceMatrix {
@@ -36,7 +37,10 @@ export interface DirectedDistanceMatrix {
   getAllEntries(): ReadonlyMap<string, MatrixEntry>;
 }
 
-export const makeCoordPairKey = (c1: Coordinate, c2: Coordinate): string => `${c1.lat.toFixed(6)},${c1.lng.toFixed(6)}->${c2.lat.toFixed(6)},${c2.lng.toFixed(6)}`;
+export const makeCoordPairKey = (c1: Coordinate, c2: Coordinate, profileKey?: string): string => {
+  const base = `${c1.lat.toFixed(6)},${c1.lng.toFixed(6)}->${c2.lat.toFixed(6)},${c2.lng.toFixed(6)}`;
+  return profileKey ? `${profileKey}::${base}` : base;
+};
 
 export const makeMatrixKey = (fromId: string, toId: string): string => `${fromId}->${toId}`;
 
@@ -88,6 +92,7 @@ export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], prov
   const pointIds = points.map((p) => p.id);
   const entries = new Map<string, MatrixEntry>();
   const cache = inMemoryCache ?? new Map<string, RoadRouteSegment>();
+  const providerKey = provider.profileId ? `${provider.providerId ?? "road"}:${provider.profileId}` : provider.providerId;
 
   for (let i = 0; i < points.length; i++) {
     const p1 = points[i];
@@ -104,11 +109,20 @@ export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], prov
           isConnected: true,
           path: [p1.coordinate],
           streetNames: [],
+          evidence: {
+            source: "coincident",
+            category: "network",
+            providerId: provider.providerId ?? "matrix",
+            profileId: provider.profileId,
+            reason: "coincident-point",
+            isNetworkProven: true,
+            isCoincident: true,
+          },
         });
         continue;
       }
 
-      const coordKey = makeCoordPairKey(p1.coordinate, p2.coordinate);
+      const coordKey = makeCoordPairKey(p1.coordinate, p2.coordinate, providerKey);
       let segment = cache.get(coordKey);
       if (!segment) {
         segment = provider.findRoute(p1.coordinate, p2.coordinate);
@@ -123,6 +137,15 @@ export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], prov
         isConnected: segment.isConnected,
         path: segment.path,
         streetNames: segment.streetNames,
+        evidence: segment.evidence ?? {
+          source: segment.isConnected ? "network" : "unavailable",
+          category: segment.isConnected ? "network" : "unavailable",
+          providerId: provider.providerId ?? "unknown",
+          profileId: provider.profileId,
+          reason: segment.isConnected ? "unknown-connected" : "unreachable",
+          isNetworkProven: segment.isConnected,
+          isCoincident: false,
+        },
       });
     }
   }

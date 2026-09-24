@@ -61,6 +61,10 @@ describe("localRoadProvider.ts - Provedor Viário com Grafo Dirigido", () => {
     expect(res.distanceMeters).toBe(0);
     expect(res.durationSeconds).toBe(0);
     expect(res.path).toHaveLength(1);
+    expect(res.evidence?.source).toBe("coincident");
+    expect(res.evidence?.category).toBe("network");
+    expect(res.evidence?.isCoincident).toBe(true);
+    expect(res.evidence?.isNetworkProven).toBe(true);
   });
 
   it("retorna infinito e isConnected: false quando o grafo é nulo ou vazio", () => {
@@ -118,9 +122,45 @@ describe("localRoadProvider.ts - Provedor Viário com Grafo Dirigido", () => {
 
     const forward = provider.findRoute(cA, cB);
     expect(forward.isConnected).toBe(true);
+    expect(forward.evidence?.source).toBe("network");
+    expect(forward.evidence?.isNetworkProven).toBe(true);
 
     const reverse = provider.findRoute(cB, cA);
     expect(reverse.isConnected).toBe(false);
     expect(reverse.distanceMeters).toBe(Infinity);
+    expect(reverse.evidence?.source).toBe("unavailable");
+    expect(reverse.evidence?.category).toBe("unavailable");
+    expect(reverse.evidence?.isNetworkProven).toBe(false);
+  });
+
+  it("identifica fallback estimado sem declarar caminho viário", () => {
+    const graph = createSyntheticRoadGraph();
+    // Quebrar o retorno removendo nD -> nA
+    graph.adj.set("nD", []);
+
+    const cA = { lat: -23.55, lng: -46.63 };
+    const cB = { lat: -23.551, lng: -46.63 };
+
+    // Política sem fallback (estrita)
+    const strictProvider = new LocalRoadProvider(graph, { fallbackOnUnreachable: false });
+    const strictRes = strictProvider.findRoute(cB, cA);
+    expect(strictRes.isConnected).toBe(false);
+    expect(strictRes.distanceMeters).toBe(Infinity);
+    expect(strictRes.durationSeconds).toBe(Infinity);
+    expect(strictRes.evidence?.source).toBe("unavailable");
+    expect(strictRes.evidence?.category).toBe("unavailable");
+    expect(strictRes.evidence?.isNetworkProven).toBe(false);
+
+    // Política com fallback ativo
+    const fallbackProvider = new LocalRoadProvider(graph, { fallbackOnUnreachable: true });
+    const fallbackRes = fallbackProvider.findRoute(cB, cA);
+    expect(fallbackRes.isConnected).toBe(true);
+    expect(Number.isFinite(fallbackRes.distanceMeters)).toBe(true);
+    expect(Number.isFinite(fallbackRes.durationSeconds)).toBe(true);
+    expect(fallbackRes.evidence?.source).toBe("fallback");
+    expect(fallbackRes.evidence?.category).toBe("estimated");
+    expect(fallbackRes.evidence?.isNetworkProven).toBe(false);
+    expect(fallbackRes.evidence?.isCoincident).toBe(false);
+    expect(fallbackRes.streetNames).toContain("Conexão Urbana Estimada");
   });
 });

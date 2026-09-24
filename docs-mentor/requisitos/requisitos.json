@@ -882,7 +882,9 @@
       "Configuração versionada é reproduzida no Worker e CLI e relatórios reconciliam parcelas",
       "Comparação usa escopo e pressupostos comuns com vencedores por modalidade"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-BG-025"
+    ],
     "adr": null,
     "criado_em": "22/09/26 15:05",
     "implementado_em": null,

@@ -54,6 +54,20 @@ export type TechnicalValidity = "valid" | "invalid" | "incomplete" | "unsupporte
 
 export type HumanConclusion = "pending" | "accepted" | "rejected";
 
+export type PathQualityCategory = "network" | "estimated" | "unavailable";
+
+export type PathEvidenceSource = "network" | "synthetic" | "fallback" | "unavailable" | "coincident";
+
+export interface PathEvidence {
+  readonly source: PathEvidenceSource;
+  readonly category: PathQualityCategory;
+  readonly providerId: string;
+  readonly profileId?: string;
+  readonly reason?: string;
+  readonly isNetworkProven: boolean;
+  readonly isCoincident: boolean;
+}
+
 export interface RouteLeg {
   readonly fromDeliveryId: string | null;
   readonly toDeliveryId: string | null;
@@ -63,6 +77,7 @@ export interface RouteLeg {
   readonly walkDistanceMeters: number;
   readonly status: "connected" | "missing" | "estimatedAccess";
   readonly streetNames: readonly string[];
+  readonly evidence?: PathEvidence;
 }
 
 export interface CanonicalRouteMetrics {

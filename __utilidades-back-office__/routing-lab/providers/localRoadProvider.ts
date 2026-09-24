@@ -13,7 +13,7 @@ import { pathToLatLngs } from "../../../src/utils/routing/graph";
 import { matchToGraph } from "../../../src/utils/routing/match";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { haversine } from "../../../src/utils/routing/geo";
-import type { Coordinate } from "../core/types";
+import type { Coordinate, PathEvidence } from "../core/types";
 
 export interface RoadRouteSegment {
   readonly distanceMeters: number;
@@ -21,9 +21,12 @@ export interface RoadRouteSegment {
   readonly path: readonly Coordinate[];
   readonly streetNames: readonly string[];
   readonly isConnected: boolean;
+  readonly evidence?: PathEvidence;
 }
 
 export interface RoadRoutingProvider {
+  readonly providerId?: string;
+  readonly profileId?: string;
   findRoute(from: Coordinate, to: Coordinate): RoadRouteSegment;
 }
 
@@ -35,6 +38,8 @@ export interface LocalRoadProviderOptions {
 }
 
 export class LocalRoadProvider implements RoadRoutingProvider {
+  public readonly providerId: string = "local-road";
+  public readonly profileId: string;
   private readonly graph: RoadGraph | null;
   private readonly vehicleSpeedMetersPerSec: number;
   private readonly fallbackOnUnreachable: boolean;
@@ -44,6 +49,7 @@ export class LocalRoadProvider implements RoadRoutingProvider {
     const speedKmH = options?.vehicleSpeedKmH ?? 25;
     this.vehicleSpeedMetersPerSec = (speedKmH * 1000) / 3600;
     this.fallbackOnUnreachable = options?.fallbackOnUnreachable ?? false;
+    this.profileId = `speed=${speedKmH}:fallback=${this.fallbackOnUnreachable}`;
   }
 
   private createFallbackSegment(from: Coordinate, to: Coordinate): RoadRouteSegment {
@@ -54,6 +60,15 @@ export class LocalRoadProvider implements RoadRoutingProvider {
         path: [],
         streetNames: [],
         isConnected: false,
+        evidence: {
+          source: "unavailable",
+          category: "unavailable",
+          providerId: this.providerId,
+          profileId: this.profileId,
+          reason: "unreachable-no-network-path",
+          isNetworkProven: false,
+          isCoincident: false,
+        },
       };
     }
     const straightMeters = haversine(from as LatLng, to as LatLng);
@@ -65,6 +80,15 @@ export class LocalRoadProvider implements RoadRoutingProvider {
       path: [from, to],
       streetNames: ["Conexão Urbana Estimada"],
       isConnected: true,
+      evidence: {
+        source: "fallback",
+        category: "estimated",
+        providerId: this.providerId,
+        profileId: this.profileId,
+        reason: "unreachable-fallback-urban-estimate",
+        isNetworkProven: false,
+        isCoincident: false,
+      },
     };
   }
 
@@ -77,6 +101,15 @@ export class LocalRoadProvider implements RoadRoutingProvider {
         path: [from],
         streetNames: [],
         isConnected: true,
+        evidence: {
+          source: "coincident",
+          category: "network",
+          providerId: this.providerId,
+          profileId: this.profileId,
+          reason: "coincident-coordinates",
+          isNetworkProven: true,
+          isCoincident: true,
+        },
       };
     }
 
@@ -121,6 +154,15 @@ export class LocalRoadProvider implements RoadRoutingProvider {
       path: [from, ...streetPath, to],
       streetNames: Array.from(streetNamesSet),
       isConnected: true,
+      evidence: {
+        source: "network",
+        category: "network",
+        providerId: this.providerId,
+        profileId: this.profileId,
+        reason: "osm-graph-astar",
+        isNetworkProven: true,
+        isCoincident: false,
+      },
     };
   }
 }

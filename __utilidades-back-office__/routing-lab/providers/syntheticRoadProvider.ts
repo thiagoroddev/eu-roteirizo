@@ -20,6 +20,8 @@ export interface SyntheticRoadProviderOptions {
 }
 
 export class SyntheticRoadProvider implements RoadRoutingProvider {
+  public readonly providerId: string = "synthetic-road";
+  public readonly profileId: string;
   private readonly detourFactor: number;
   private readonly speedMetersPerSec: number;
 
@@ -27,6 +29,7 @@ export class SyntheticRoadProvider implements RoadRoutingProvider {
     this.detourFactor = options?.detourFactor ?? 1.25;
     const speedKmH = options?.vehicleSpeedKmH ?? 25;
     this.speedMetersPerSec = (speedKmH * 1000) / 3600;
+    this.profileId = `speed=${speedKmH}:detour=${this.detourFactor}`;
   }
 
   public findRoute(from: Coordinate, to: Coordinate): RoadRouteSegment {
@@ -37,6 +40,15 @@ export class SyntheticRoadProvider implements RoadRoutingProvider {
         path: [from],
         streetNames: [],
         isConnected: true,
+        evidence: {
+          source: "coincident",
+          category: "network",
+          providerId: this.providerId,
+          profileId: this.profileId,
+          reason: "coincident-coordinates",
+          isNetworkProven: true,
+          isCoincident: true,
+        },
       };
     }
 
@@ -50,6 +62,15 @@ export class SyntheticRoadProvider implements RoadRoutingProvider {
       path: [from, to],
       streetNames: ["Conexão Geodésica Estimada"],
       isConnected: true,
+      evidence: {
+        source: "synthetic",
+        category: "estimated",
+        providerId: this.providerId,
+        profileId: this.profileId,
+        reason: "haversine-detour-estimate",
+        isNetworkProven: false,
+        isCoincident: false,
+      },
     };
   }
 }

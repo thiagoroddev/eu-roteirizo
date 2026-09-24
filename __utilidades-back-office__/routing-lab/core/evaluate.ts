@@ -13,7 +13,7 @@
 import type { RoadRoutingProvider, RoadRouteSegment } from "../providers/localRoadProvider";
 import type { DirectedDistanceMatrix, MatrixEntry } from "../providers/matrix";
 import { resolveRouteEndpoints } from "./endpoints";
-import type { CanonicalRouteMetrics, Coordinate, NormalizedDelivery, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
+import type { CanonicalRouteMetrics, Coordinate, NormalizedDelivery, PathEvidence, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
 import { validateRouteIntegrity, type RouteIntegrityResult } from "./validation";
 
 export interface RouteEvaluationOptions {
@@ -108,6 +108,7 @@ export const evaluateRoute = (
       isConnected: boolean;
       path: readonly Coordinate[];
       streetNames: readonly string[];
+      evidence?: PathEvidence;
     };
 
     if (isMatrix) {
@@ -121,6 +122,7 @@ export const evaluateRoute = (
           isConnected: entry.isConnected,
           path: entry.path,
           streetNames: entry.streetNames,
+          evidence: entry.evidence,
         };
       } catch {
         legData = {
@@ -129,6 +131,14 @@ export const evaluateRoute = (
           isConnected: false,
           path: [],
           streetNames: [],
+          evidence: {
+            source: "unavailable",
+            category: "unavailable",
+            providerId: "matrix-lookup-error",
+            reason: "entry-missing-in-matrix",
+            isNetworkProven: false,
+            isCoincident: false,
+          },
         };
       }
     } else {
@@ -139,6 +149,7 @@ export const evaluateRoute = (
         isConnected: segment.isConnected,
         path: segment.path,
         streetNames: segment.streetNames,
+        evidence: segment.evidence,
       };
     }
 
@@ -151,6 +162,7 @@ export const evaluateRoute = (
       walkDistanceMeters: 0,
       status: legData.isConnected ? "connected" : "missing",
       streetNames: legData.streetNames,
+      evidence: legData.evidence,
     };
 
     legs.push(leg);

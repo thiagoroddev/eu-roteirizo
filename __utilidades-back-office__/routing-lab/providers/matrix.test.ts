@@ -142,4 +142,178 @@ describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
 
     expect(() => matrix.getDistance("A", "X_INEXISTENTE")).toThrow('Entrada não encontrada na matriz para o par ("A" -> "X_INEXISTENTE")');
   });
+
+  it("conserva qualidade e direção de cada par", () => {
+    const asymmetricProvider: RoadRoutingProvider = {
+      providerId: "test-road",
+      profileId: "strict",
+      findRoute: vi.fn((from, to) => {
+        if (from.lat === pA.coordinate.lat && to.lat === pB.coordinate.lat) {
+          return {
+            distanceMeters: 100,
+            durationSeconds: 15,
+            path: [],
+            streetNames: ["Rua A->B"],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-road",
+              profileId: "strict",
+              reason: "osm-graph-astar",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          };
+        }
+        // Retorno B -> A é inacessível na malha
+        return {
+          distanceMeters: Infinity,
+          durationSeconds: Infinity,
+          path: [],
+          streetNames: [],
+          isConnected: false,
+          evidence: {
+            source: "unavailable" as const,
+            category: "unavailable" as const,
+            providerId: "test-road",
+            profileId: "strict",
+            reason: "unreachable-no-network-path",
+            isNetworkProven: false,
+            isCoincident: false,
+          },
+        };
+      }),
+    };
+
+    const matrix = buildDirectedDistanceMatrix([pA, pB], asymmetricProvider);
+
+    const forwardEntry = matrix.getEntry("A", "B");
+    expect(forwardEntry.isConnected).toBe(true);
+    expect(forwardEntry.evidence?.source).toBe("network");
+    expect(forwardEntry.evidence?.category).toBe("network");
+    expect(forwardEntry.evidence?.isNetworkProven).toBe(true);
+    expect(forwardEntry.evidence?.isCoincident).toBe(false);
+
+    const reverseEntry = matrix.getEntry("B", "A");
+    expect(reverseEntry.isConnected).toBe(false);
+    expect(reverseEntry.distanceMeters).toBe(Infinity);
+    expect(reverseEntry.evidence?.source).toBe("unavailable");
+    expect(reverseEntry.evidence?.category).toBe("unavailable");
+    expect(reverseEntry.evidence?.isNetworkProven).toBe(false);
+  });
+
+  it("não reutiliza custo de perfil incompatível", () => {
+    const sharedCache = new Map<string, RoadRouteSegment>();
+
+    const providerUrban25: RoadRoutingProvider = {
+      providerId: "local-road",
+      profileId: "speed=25:fallback=false",
+      findRoute: vi.fn().mockReturnValue({
+        distanceMeters: 1000,
+        durationSeconds: 144, // 1000m a ~25 km/h
+        path: [],
+        streetNames: ["Via 25kmh"],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "local-road",
+          profileId: "speed=25:fallback=false",
+          isNetworkProven: true,
+          isCoincident: false,
+        },
+      }),
+    };
+
+    const providerFast50: RoadRoutingProvider = {
+      providerId: "local-road",
+      profileId: "speed=50:fallback=false",
+      findRoute: vi.fn().mockReturnValue({
+        distanceMeters: 1000,
+        durationSeconds: 72, // 1000m a ~50 km/h
+        path: [],
+        streetNames: ["Via 50kmh"],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "local-road",
+          profileId: "speed=50:fallback=false",
+          isNetworkProven: true,
+          isCoincident: false,
+        },
+      }),
+    };
+
+    // 1. Gera matriz com perfil de 25 km/h usando o cache
+    const matrix25 = buildDirectedDistanceMatrix([pA, pB], providerUrban25, sharedCache);
+    expect(matrix25.getDuration("A", "B")).toBe(144);
+    expect(providerUrban25.findRoute).toHaveBeenCalled();
+
+    // 2. Gera matriz com perfil de 50 km/h usando o mesmo cache compartilhado
+    const matrix50 = buildDirectedDistanceMatrix([pA, pB], providerFast50, sharedCache);
+
+    // O provedor de 50 km/h deve ter sido chamado e retornado seu próprio custo,
+    // em vez de reutilizar a duração incorreta de 144s do perfil anterior
+    expect(providerFast50.findRoute).toHaveBeenCalled();
+    expect(matrix50.getDuration("A", "B")).toBe(72);
+    expect(matrix50.getEntry("A", "B").evidence?.profileId).toBe("speed=50:fallback=false");
+  });
+
+  it("controle de coordenadas coincidentes: distância zero sem perder a qualidade agregada da solução", () => {
+    const mockProvider: RoadRoutingProvider = {
+      providerId: "test-provider",
+      profileId: "test-profile",
+      findRoute: vi.fn().mockReturnValue({
+        distanceMeters: 50,
+        durationSeconds: 10,
+        path: [],
+        streetNames: [],
+        isConnected: true,
+      }),
+    };
+
+    // Diagonal da matriz
+    const matrix = buildDirectedDistanceMatrix([pA, pB], mockProvider);
+    const diagA = matrix.getEntry("A", "A");
+    expect(diagA.distanceMeters).toBe(0);
+    expect(diagA.durationSeconds).toBe(0);
+    expect(diagA.isConnected).toBe(true);
+    expect(diagA.evidence?.source).toBe("coincident");
+    expect(diagA.evidence?.category).toBe("network");
+    expect(diagA.evidence?.isCoincident).toBe(true);
+    expect(diagA.evidence?.isNetworkProven).toBe(true);
+
+    // Dois pontos distintos com exatamente a mesma coordenada geográfica
+    const p1Same = { id: "P1", coordinate: { lat: -23.55, lng: -46.63 } };
+    const p2Same = { id: "P2", coordinate: { lat: -23.55, lng: -46.63 } };
+    const coincidentProvider: RoadRoutingProvider = {
+      providerId: "coincident-provider",
+      findRoute: vi.fn((from) => ({
+        distanceMeters: 0,
+        durationSeconds: 0,
+        path: [from],
+        streetNames: [],
+        isConnected: true,
+        evidence: {
+          source: "coincident" as const,
+          category: "network" as const,
+          providerId: "coincident-provider",
+          reason: "coincident-coordinates",
+          isNetworkProven: true,
+          isCoincident: true,
+        },
+      })),
+    };
+
+    const matrixCoincident = buildDirectedDistanceMatrix([p1Same, p2Same], coincidentProvider);
+    const entryBetweenCoincident = matrixCoincident.getEntry("P1", "P2");
+    expect(entryBetweenCoincident.distanceMeters).toBe(0);
+    expect(entryBetweenCoincident.durationSeconds).toBe(0);
+    expect(entryBetweenCoincident.isConnected).toBe(true);
+    expect(entryBetweenCoincident.evidence?.source).toBe("coincident");
+    expect(entryBetweenCoincident.evidence?.isCoincident).toBe(true);
+    expect(entryBetweenCoincident.evidence?.isNetworkProven).toBe(true);
+  });
 });
