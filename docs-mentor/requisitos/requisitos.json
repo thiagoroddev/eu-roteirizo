@@ -883,7 +883,8 @@
       "Comparação usa escopo e pressupostos comuns com vencedores por modalidade"
     ],
     "tarefas": [
-      "TASK-BG-025"
+      "TASK-BG-025",
+      "TASK-BG-026"
     ],
     "adr": null,
     "criado_em": "22/09/26 15:05",

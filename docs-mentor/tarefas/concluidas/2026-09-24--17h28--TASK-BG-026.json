@@ -1,0 +1,218 @@
+{
+  "id": "TASK-BG-026",
+  "tipo": "BG",
+  "titulo": "Separar validade cobertura e elegibilidade das tentativas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-025"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:05",
+  "iniciada_em": "24/09/26 16:35",
+  "commit_base": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+  "concluida_em": "24/09/26 17:28",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.test.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts",
+      "docs-mentor/tetos.json"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "runner.test.ts > rota incompleta nunca vence por score menor",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts"
+      },
+      {
+        "descricao": "validation.test.ts > rejeita pontos duplicados desconhecidos e pacotes perdidos",
+        "teste": "__utilidades-back-office__/routing-lab/core/validation.test.ts"
+      },
+      {
+        "descricao": "eligibility.test.ts > orçamento esgotado admite somente solução completa validada",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts"
+      },
+      {
+        "descricao": "eligibility.test.ts > estimativa não disputa perfil estrito",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts"
+      },
+      {
+        "descricao": "runner.test.ts > registra incompatibilidade de capacidade sem executar algoritmo",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts"
+      }
+    ],
+    "impacto": "Garante que o ranking de rodadas no laboratório de roteirização seja matematicamente justo e operacionalmente válido, impedindo falsas vitórias de heurísticas truncadas ou incompletas.",
+    "riscos": [
+      "Regressão em testes existentes do runner ou manifest que não esperavam checagem de elegibilidade ou status incompatible.",
+      "Divergência entre perfil estrito e perfil aproximado se a classificação de proveniência das pernas for ambígua."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram separação de validade, cobertura e elegibilidade impedindo que rotas parciais vençam. A solução cria uma única camada de validação e elegibilidade reutilizável (core/eligibility.ts), sem frameworks novos, sem dependências de terceiros e sem tocar no layout visual.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Validação rigorosa de cobertura e integridade de rotas e módulo desacoplado de elegibilidade por perfil, garantindo que rotas incompletas ou inválidas nunca vençam no ranking por score artificialmente menor.",
+      "porque": "A direção do épico depende de neutralidade e confiabilidade matemática nas comparações das coortes de receitas, isolando o ranking estrito de experimentos com estimativas."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Centralizar a avaliação de elegibilidade em uma função pura e única consumida tanto pelo runner quanto pelos relatórios e pela interface, evitando divergências de classificação.",
+      "o_que_preocupa": "Risco de algoritmos heuristicos legítimos serem prematuramente desclassificados se o critério de tolerância numérica ou verificação de integridade for excessivamente rígido.",
+      "o_que_existe_pronto_80_porcento": "Sistemas consolidados de VRP (Google OR-Tools, jsprit) que possuem separação estrita entre restrições de viabilidade e função objetivo."
+    },
+    "pedido_original": "/plan Fatia B1b",
+    "solucao_sugerida": null,
+    "problema_canonico": "Validação de Integridade, Cobertura Completa e Elegibilidade de Soluções em VRP/TSP (Vehicle Routing Problem)",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "Google OR-Tools RoutingModel",
+          "licenca": "Apache 2.0",
+          "abordagem": "Nós virtuais de descarte com penalidade para diferenciar infactibilidade de soluções viáveis."
+        },
+        {
+          "nome": "jsprit / OptaPlanner",
+          "licenca": "Apache 2.0",
+          "abordagem": "Separação estrita entre validação de restrições rígidas (ConstraintValidation) e função objetivo."
+        },
+        {
+          "nome": "VROOM",
+          "licenca": "BSD 2-Clause",
+          "abordagem": "Validação de acessibilidade em matriz viária e isolamento de nós unassigned."
+        }
+      ],
+      "motivo_descarte": "Soluções de mercado dependem de bibliotecas C++, Java ou backends remotos, incompatíveis com o requisito de execução local e determinística no navegador e worker em TypeScript puro.",
+      "o_que_resta_construir": "Validador puro e módulo de elegibilidade em TypeScript no núcleo do routing-lab."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Soluções completas de VRP em C++ / Java / Rust.",
+      "custo_estimado": "2 a 3 semanas para empacotar via WASM e adaptar estruturas de dados.",
+      "dependencias_ou_infra": "Compilador WASM, dependências de compilação cruzada ou container dedicado.",
+      "tempo_substituido": "Implementação nativa direta em TypeScript desenvolvida em horas, sem peso extra de runtime."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "24/09/26 17:05",
+      "commit_execucao": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+      "arvore_hash": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-026-tipos-1790280323535.log",
+      "chave_cache": "b655e2a2cdb58febda5726b272f9d9ca3143b6fc57fa3305137e2753a48d7abd",
+      "digest_insumos": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "24/09/26 17:05",
+      "commit_execucao": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+      "arvore_hash": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-026-lint-1790280341686.log",
+      "chave_cache": "a3c51c334552739047dc169fcca541b8bb4b8d9ba470c91ddbe00b55df1bcdb7",
+      "digest_insumos": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3339 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "24/09/26 17:08",
+      "commit_execucao": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+      "arvore_hash": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-026-testes-1790280509748.log",
+      "chave_cache": "b14d5adf430dd681cfbd805def99582cc2d5a21f3e38e3db78297cf4bf20751b",
+      "digest_insumos": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "24/09/26 17:09",
+      "commit_execucao": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+      "arvore_hash": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-026-build-1790280540744.log",
+      "chave_cache": "8228e45cfa6e3218da221f0406bec7c3ab0c4dad12e8e78f71aa6715a02bff91",
+      "digest_insumos": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo mantenedor via harness e fixtures: rota incompleta desclassificada e nunca vence por menor score, duplicatas/desconhecidos/pacotes perdidos rejeitados, orcamento esgotado requer solucao completa, estimativas excluidas do perfil estrito e capacidades incompativeis barradas antes do execute.",
+      "executado_em": "24/09/26 17:18",
+      "commit_execucao": "9c9d5a5eeeeda508f4dffc10caf28e29d8c2d7d2",
+      "arvore_hash": "3f8c0eb790dbdcbe3d553684e669a25dd2866c49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "24/09/26 17:18",
+  "validacao_motivo": "Validado pelo mantenedor via harness e fixtures: rota incompleta desclassificada e nunca vence por menor score, duplicatas/desconhecidos/pacotes perdidos rejeitados, orcamento esgotado requer solucao completa, estimativas excluidas do perfil estrito e capacidades incompativeis barradas antes do execute.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-24--17h28--TASK-BG-026--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1b-validade.md",
+    "sha256": "d9a3caa6e2f07916555b8ea7d78e74163944a69be67efda8adb6a6c437aca2b9",
+    "secao": null
+  }
+}

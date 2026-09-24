@@ -98,4 +98,46 @@ describe("core/manifest.ts - Manifesto e Hashes Determinísticos", () => {
     expect(manifest.attempts[0].status).toBe("completed");
     expect(computeEndpointsFingerprint(manifest.endpoints)).toBeDefined();
   });
+
+  it("manifesto registra winningAttemptId e metadados de elegibilidade", () => {
+    const raw = [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } }];
+    const scenario = createIndividualScenario({ id: "scen_1", title: "Cenário Teste", deliveries: raw });
+
+    const manifest = createLabRunManifest({
+      runId: "run_winner_test",
+      scenario,
+      roadGraphFingerprint: "graph_123",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      winningAttemptId: "run_winner_test_att1",
+      attempts: [
+        {
+          attemptId: "run_winner_test_att1",
+          recipeId: "rec1",
+          recipeName: "Receita 1",
+          recipeVersion: "1.0",
+          status: "completed",
+          validity: "valid",
+          validityErrors: [],
+          eligibility: {
+            isEligible: true,
+            profile: "strict",
+            reasons: [],
+            hasEstimates: false,
+            isComplete: true,
+            isValid: true,
+          },
+          score: 100,
+          operationsUsed: 1,
+          stepsUsed: 1,
+          durationMs: 2,
+        },
+      ],
+    });
+
+    expect(manifest.winningAttemptId).toBe("run_winner_test_att1");
+    expect(manifest.attempts[0].validity).toBe("valid");
+    expect(manifest.attempts[0].eligibility?.isEligible).toBe(true);
+  });
 });

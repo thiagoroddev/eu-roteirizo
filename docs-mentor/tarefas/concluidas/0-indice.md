@@ -69,3 +69,4 @@
 | 24/09/26 07:24 | [`TASK-CHORE-033`](./2026-09-24--07h24--TASK-CHORE-033--estudo-humano.md) | CHORE | Classificar contexto do projeto e aplicar bloqueios proporcionais ao risco atual | - | concluida | nao_requer |
 | 24/09/26 13:30 | [`TASK-CHORE-034`](./2026-09-24--13h30--TASK-CHORE-034--estudo-humano.md) | CHORE | Corrigir falso bloqueio de REV para metadados do contexto | - | concluida | nao_requer |
 | 24/09/26 16:02 | [`TASK-BG-025`](./2026-09-24--16h02--TASK-BG-025--estudo-humano.md) | BG | Registrar proveniência dos caminhos e estimativas | 1/19 de TASK-RF-059 | concluida | nao_requer |
+| 24/09/26 17:28 | [`TASK-BG-026`](./2026-09-24--17h28--TASK-BG-026--estudo-humano.md) | BG | Separar validade cobertura e elegibilidade das tentativas | 2/19 de TASK-RF-059 | concluida | aprovado |

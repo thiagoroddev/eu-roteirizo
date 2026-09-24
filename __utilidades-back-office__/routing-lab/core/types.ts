@@ -95,6 +95,17 @@ export interface CanonicalRouteMetrics {
   readonly totalModeledTimeSeconds: number;
 }
 
+export type EligibilityProfile = "strict" | "approximate" | "permissive";
+
+export interface AttemptEligibility {
+  readonly isEligible: boolean;
+  readonly profile: EligibilityProfile;
+  readonly reasons: readonly string[];
+  readonly hasEstimates: boolean;
+  readonly isComplete: boolean;
+  readonly isValid: boolean;
+}
+
 export interface AttemptResult {
   readonly attemptId: string;
   readonly recipeId: string;
@@ -107,6 +118,7 @@ export interface AttemptResult {
   readonly executionState: ExecutionState;
   readonly validity: TechnicalValidity;
   readonly validityErrors?: readonly string[];
+  readonly eligibility?: AttemptEligibility;
   readonly durationMs: number;
   readonly operationsEvaluated: number;
   readonly limitReached: boolean;

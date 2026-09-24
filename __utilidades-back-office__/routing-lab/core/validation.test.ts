@@ -109,4 +109,38 @@ describe("validation.ts - Validação de Integridade da Rota", () => {
     expect(res.missingLegs[0]).toEqual({ fromDeliveryId: "D1", toDeliveryId: "D2" });
     expect(res.errors.some((e) => e.includes('Perna desconectada ou inválida entre "D1" e "D2"'))).toBe(true);
   });
+
+  it("rejeita pontos duplicados desconhecidos e pacotes perdidos", () => {
+    // Cenário com 3 entregas, onde D2 possui 2 pacotes e D3 possui 1 pacote
+    const deliveryWithMultiplePkgs: NormalizedDelivery = {
+      ...d2,
+      packages: [{ id: "pkg-D2-A" }, { id: "pkg-D2-B" }],
+    };
+    const scen = createMockScenario([d1, deliveryWithMultiplePkgs, d3]);
+
+    // Sequência que contém ponto duplicado (D1), ponto desconhecido (UNKNOWN_X) e omite D2 (perdendo seus pacotes)
+    const res = validateRouteIntegrity(scen, ["D1", "D1", "UNKNOWN_X", "D3"]);
+
+    expect(res.isValid).toBe(false);
+    expect(res.validity).toBe("invalid");
+
+    // Rejeição de duplicados
+    expect(res.duplicateDeliveries).toContain("D1");
+    expect(res.errors.some((e) => e.includes("duplicadas: D1"))).toBe(true);
+
+    // Rejeição de desconhecidos sem filtragem silenciosa
+    expect(res.unknownDeliveries).toContain("UNKNOWN_X");
+    expect(res.errors.some((e) => e.includes("fora do cenário: UNKNOWN_X"))).toBe(true);
+
+    // Rejeição de pacotes perdidos e entregas omitidas
+    expect(res.missingDeliveries).toContain("D2");
+    expect(res.missingPackages).toEqual(["pkg-D2-A", "pkg-D2-B"]);
+    expect(res.errors.some((e) => e.includes("pacotes obrigatórios") && e.includes("pkg-D2-A"))).toBe(true);
+
+    // Contadores conferidos contra o universo
+    expect(res.totalDeliveriesCount).toBe(3);
+    expect(res.totalPackagesCount).toBe(4); // 1 de D1 + 2 de D2 + 1 de D3
+    expect(res.coveredDeliveriesCount).toBe(2); // D1 e D3 válidos
+    expect(res.coveredPackagesCount).toBe(2); // pacotes de D1 e D3
+  });
 });

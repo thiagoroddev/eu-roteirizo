@@ -5,7 +5,8 @@
  * 1. Preparação comum: pré-computa matriz viária dirigida e compartilhada para toda a coorte de receitas.
  * 2. Execução sequencial: avalia cada receita com isolamento de falhas e orçamento por operações determinísticas.
  * 3. Avaliação neutra e independente: recalcula métricas físicas e score por fórmula sem confiar na saída crua do algoritmo.
- * 4. Cancelamento cooperativo: cancelamento preserva todas as tentativas já finalizadas, marcando a rodada como 'cancelled'.
+ * 4. Validade e Elegibilidade: verifica cobertura, integridade e elegibilidade sem deixar rota parcial vencer por score menor.
+ * 5. Cancelamento cooperativo: cancelamento preserva todas as tentativas já finalizadas, marcando a rodada como 'cancelled'.
  */
 
 import type { Scenario, ScenarioEndpoints } from "./types";
@@ -18,6 +19,7 @@ import { evaluateFormula } from "../formulas/evaluate";
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
 import { type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest } from "./manifest";
 import { validateEndpoints } from "./endpoints";
+import { evaluateAttemptEligibility, getWinningAttemptId } from "./eligibility";
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -61,6 +63,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         commonPreparationMs: 0,
         totalDurationMs: Date.now() - startTime,
         attempts: [],
+        winningAttemptId: null,
       }),
       completedAt: new Date().toISOString(),
     };
@@ -113,21 +116,39 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     try {
       budgetController.checkCancelled();
 
-      // Checagem de capacidades do algoritmo
+      // Checagem de capacidades do algoritmo antes de executar
+      let incompatibilityReason: string | null = null;
       if (recipe.capabilities.grouping !== "none") {
-        const attempt: LabRunAttempt = {
+        incompatibilityReason = "Receita requer agrupamento, que não é suportado nesta fase individual.";
+      } else if (recipe.capabilities.startPolicyKinds && !recipe.capabilities.startPolicyKinds.includes(activeEndpoints.start.kind)) {
+        incompatibilityReason = `Receita não suporta a política de início "${activeEndpoints.start.kind}".`;
+      } else if (recipe.capabilities.endPolicyKinds && !recipe.capabilities.endPolicyKinds.includes(activeEndpoints.end.kind)) {
+        incompatibilityReason = `Receita não suporta a política de término "${activeEndpoints.end.kind}".`;
+      }
+
+      if (incompatibilityReason) {
+        const incompatibleAttempt: LabRunAttempt = {
           attemptId,
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
           status: "incompatible",
+          validity: "unsupported",
           operationsUsed: 0,
           stepsUsed: 0,
           durationMs: 0,
-          error: "Receita requer agrupamento, que não é suportado nesta fase individual.",
+          error: incompatibilityReason,
+          eligibility: {
+            isEligible: false,
+            profile: "strict",
+            reasons: [incompatibilityReason],
+            hasEstimates: false,
+            isComplete: false,
+            isValid: false,
+          },
         };
-        attempts.push(attempt);
-        request.onAttemptComplete?.(attempt);
+        attempts.push(incompatibleAttempt);
+        request.onAttemptComplete?.(incompatibleAttempt);
         continue;
       }
 
@@ -153,12 +174,14 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
 
       const formulaResult = evaluateFormula(evalResult.metrics, request.formula);
 
-      const attempt: LabRunAttempt = {
+      let attempt: LabRunAttempt = {
         attemptId,
         recipeId: recipe.id,
         recipeName: recipe.name,
         recipeVersion: String(recipe.revision),
         status: execResult.budgetExhausted ? "budget-exhausted" : "completed",
+        validity: evalResult.integrity.validity,
+        validityErrors: evalResult.integrity.errors,
         routeSequence: execResult.sequence,
         metrics: evalResult.metrics,
         score: formulaResult.score,
@@ -168,52 +191,74 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         operationsUsed: execResult.operationsCount,
         stepsUsed: execResult.decisionTrace?.length ?? 0,
         durationMs: Date.now() - attemptStart,
+        diagnostics: execResult.diagnostics,
+      };
+
+      const eligibility = evaluateAttemptEligibility(attempt, { profile: "strict" });
+      attempt = {
+        ...attempt,
+        eligibility,
       };
 
       attempts.push(attempt);
       request.onAttemptComplete?.(attempt);
     } catch (err) {
       if (err instanceof ExecutionCancelledError) {
-        const attempt: LabRunAttempt = {
+        let attempt: LabRunAttempt = {
           attemptId,
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
           status: "cancelled",
+          validity: "incomplete",
           operationsUsed: budgetController.operationsUsed,
           stepsUsed: budgetController.stepsUsed,
           durationMs: Date.now() - attemptStart,
           error: err.message,
+        };
+        attempt = {
+          ...attempt,
+          eligibility: evaluateAttemptEligibility(attempt, { profile: "strict" }),
         };
         attempts.push(attempt);
         request.onAttemptComplete?.(attempt);
         runStatus = "cancelled";
         break; // Interrompe receitas seguintes preservando as já concluídas
       } else if (err instanceof BudgetExhaustedError) {
-        const attempt: LabRunAttempt = {
+        let attempt: LabRunAttempt = {
           attemptId,
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
           status: "budget-exhausted",
+          validity: "incomplete",
           operationsUsed: budgetController.operationsUsed,
           stepsUsed: budgetController.stepsUsed,
           durationMs: Date.now() - attemptStart,
           error: err.message,
         };
+        attempt = {
+          ...attempt,
+          eligibility: evaluateAttemptEligibility(attempt, { profile: "strict" }),
+        };
         attempts.push(attempt);
         request.onAttemptComplete?.(attempt);
       } else {
-        const attempt: LabRunAttempt = {
+        let attempt: LabRunAttempt = {
           attemptId,
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
           status: "failed",
+          validity: "invalid",
           operationsUsed: budgetController.operationsUsed,
           stepsUsed: budgetController.stepsUsed,
           durationMs: Date.now() - attemptStart,
           error: err instanceof Error ? err.message : String(err),
+        };
+        attempt = {
+          ...attempt,
+          eligibility: evaluateAttemptEligibility(attempt, { profile: "strict" }),
         };
         attempts.push(attempt);
         request.onAttemptComplete?.(attempt);
@@ -222,6 +267,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   }
 
   const totalDurationMs = Date.now() - startTime;
+  const winningAttemptId = getWinningAttemptId(attempts, { profile: "strict" });
 
   return {
     runId: request.runId,
@@ -245,5 +291,6 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     commonPreparationMs,
     totalDurationMs,
     attempts,
+    winningAttemptId,
   };
 }

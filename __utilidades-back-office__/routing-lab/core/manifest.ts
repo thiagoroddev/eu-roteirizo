@@ -6,7 +6,7 @@
  * permitindo comparação justa e auditoria offline.
  */
 
-import type { CanonicalRouteMetrics, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
+import type { AttemptEligibility, CanonicalRouteMetrics, RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { StepDecisionTrace } from "./trace";
@@ -21,6 +21,10 @@ export interface LabRunAttempt {
   readonly recipeName: string;
   readonly recipeVersion: string;
   readonly status: LabAttemptStatus;
+  readonly validity?: TechnicalValidity;
+  readonly validityErrors?: readonly string[];
+  readonly eligibility?: AttemptEligibility;
+  readonly diagnostics?: readonly string[];
   readonly routeSequence?: readonly string[];
   readonly metrics?: CanonicalRouteMetrics;
   readonly score?: number;
@@ -49,6 +53,7 @@ export interface LabRunManifest {
   readonly commonPreparationMs: number;
   readonly totalDurationMs: number;
   readonly attempts: readonly LabRunAttempt[];
+  readonly winningAttemptId?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -174,6 +179,7 @@ export function createLabRunManifest(params: {
   commonPreparationMs?: number;
   totalDurationMs?: number;
   attempts?: LabRunAttempt[];
+  winningAttemptId?: string | null;
 }): LabRunManifest {
   const totalPackages = params.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0);
 
@@ -192,5 +198,6 @@ export function createLabRunManifest(params: {
     commonPreparationMs: params.commonPreparationMs ?? 0,
     totalDurationMs: params.totalDurationMs ?? 0,
     attempts: params.attempts ?? [],
+    winningAttemptId: params.winningAttemptId ?? null,
   };
 }

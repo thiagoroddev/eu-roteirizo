@@ -2,10 +2,10 @@
  * core/validation.ts - Validador de integridade e cobertura de rotas no laboratório.
  *
  * Garante que uma solução/sequência gerada respeite:
- * 1. Cobertura exata de entregas (sem órfãos, sem omissões e sem duplicações).
- * 2. Ausência de IDs desconhecidos/estranhos ao cenário.
+ * 1. Cobertura exata de entregas e pacotes (sem órfãos, sem omissões e sem duplicações).
+ * 2. Ausência de IDs desconhecidos/estranhos ao cenário (sem filtragem silenciosa).
  * 3. Restrições de extremos impostas pela política (fixedDelivery no início ou fim).
- * 4. Integridade das pernas de deslocamento (identificação de pernas "missing" ou com distância infinita).
+ * 4. Integridade das pernas de deslocamento (identificação de pernas "missing" ou com valores não finitos).
  */
 
 import type { RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
@@ -23,6 +23,11 @@ export interface RouteIntegrityResult {
   readonly missingDeliveries: readonly string[];
   readonly duplicateDeliveries: readonly string[];
   readonly unknownDeliveries: readonly string[];
+  readonly missingPackages: readonly string[];
+  readonly coveredDeliveriesCount: number;
+  readonly totalDeliveriesCount: number;
+  readonly coveredPackagesCount: number;
+  readonly totalPackagesCount: number;
   readonly missingLegs: readonly MissingLegInfo[];
 }
 
@@ -43,7 +48,16 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
   const duplicateDeliveries: string[] = [];
   const unknownDeliveries: string[] = [];
 
-  // Analisar sequência proposta
+  // Mapeamento de entregas para pacotes do cenário
+  const deliveryPackageMap = new Map<string, string[]>();
+  let totalPackagesCount = 0;
+  for (const d of scenario.deliveries) {
+    const pkgIds = d.packages.map((p) => p.id);
+    deliveryPackageMap.set(d.id, pkgIds);
+    totalPackagesCount += pkgIds.length;
+  }
+
+  // Analisar sequência proposta sem filtrar silenciosamente IDs estranhos
   for (const id of sequence) {
     if (!expectedDeliveries.has(id)) {
       if (!unknownDeliveries.includes(id)) {
@@ -67,6 +81,28 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
     }
   }
 
+  // Rastrear pacotes perdidos em entregas omitidas
+  const missingPackages: string[] = [];
+  for (const missingId of missingDeliveries) {
+    const pkgs = deliveryPackageMap.get(missingId);
+    if (pkgs) {
+      missingPackages.push(...pkgs);
+    }
+  }
+
+  // Contabilizar coberturas válidas
+  const validCoveredDeliveries = new Set<string>();
+  for (const id of sequence) {
+    if (expectedDeliveries.has(id)) {
+      validCoveredDeliveries.add(id);
+    }
+  }
+  const coveredDeliveriesCount = validCoveredDeliveries.size;
+  let coveredPackagesCount = 0;
+  for (const id of validCoveredDeliveries) {
+    coveredPackagesCount += deliveryPackageMap.get(id)?.length ?? 0;
+  }
+
   if (unknownDeliveries.length > 0) {
     errors.push(`A rota contém entregas desconhecidas fora do cenário: ${unknownDeliveries.join(", ")}`);
   }
@@ -77,6 +113,10 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
 
   if (missingDeliveries.length > 0) {
     errors.push(`A rota omitiu entregas obrigatórias do cenário: ${missingDeliveries.join(", ")}`);
+  }
+
+  if (missingPackages.length > 0) {
+    errors.push(`A rota omitiu pacotes obrigatórios do cenário: ${missingPackages.join(", ")}`);
   }
 
   // Validar conformidade de endpoints
@@ -104,7 +144,16 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
   const missingLegs: MissingLegInfo[] = [];
   if (legs && legs.length > 0) {
     for (const leg of legs) {
-      if (leg.status === "missing" || !Number.isFinite(leg.vehicleDistanceMeters) || leg.vehicleDistanceMeters < 0) {
+      const isInvalidLeg =
+        leg.status === "missing" ||
+        !Number.isFinite(leg.vehicleDistanceMeters) ||
+        leg.vehicleDistanceMeters < 0 ||
+        !Number.isFinite(leg.vehicleDurationSeconds) ||
+        leg.vehicleDurationSeconds < 0 ||
+        !Number.isFinite(leg.walkDistanceMeters) ||
+        leg.walkDistanceMeters < 0;
+
+      if (isInvalidLeg) {
         missingLegs.push({
           fromDeliveryId: leg.fromDeliveryId,
           toDeliveryId: leg.toDeliveryId,
@@ -116,7 +165,14 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
 
   let validity: TechnicalValidity = "valid";
   if (errors.length > 0) {
-    if (missingDeliveries.length > 0 && duplicateDeliveries.length === 0 && unknownDeliveries.length === 0) {
+    // Se a única falha foi omissão de pontos/pacotes (sem pontos desconhecidos, duplicados ou pernas corrompidas)
+    if (
+      (missingDeliveries.length > 0 || missingPackages.length > 0) &&
+      duplicateDeliveries.length === 0 &&
+      unknownDeliveries.length === 0 &&
+      missingLegs.length === 0 &&
+      errors.every((e) => e.includes("omitiu entregas") || e.includes("omitiu pacotes"))
+    ) {
       validity = "incomplete";
     } else {
       validity = "invalid";
@@ -131,6 +187,11 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
     missingDeliveries,
     duplicateDeliveries,
     unknownDeliveries,
+    missingPackages,
+    coveredDeliveriesCount,
+    totalDeliveriesCount: scenario.deliveries.length,
+    coveredPackagesCount,
+    totalPackagesCount,
     missingLegs,
   };
 };

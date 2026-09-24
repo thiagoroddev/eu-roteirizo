@@ -7,6 +7,7 @@ import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { StepDecisionTrace } from "./trace";
+import { rankLabAttempts } from "./eligibility";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
@@ -76,28 +77,28 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   lines.push("| # | Receita | Status | Score Final | Distância Veículo | Distância a Pé | Duração Total | Tempo CPU | Operações |");
   lines.push("|---|---|---|---|---|---|---|---|---|");
 
-  // Ordena pelo score menor primeiro (concluídos) e depois os demais
-  const sorted = [...attempts].sort((a, b) => {
-    if (a.status === "completed" && b.status === "completed") {
-      return (a.score ?? Infinity) - (b.score ?? Infinity);
-    }
-    if (a.status === "completed") return -1;
-    if (b.status === "completed") return 1;
-    return 0;
-  });
+  // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
+  const ranking = rankLabAttempts(attempts, { profile: "strict" });
+  const sorted = [...ranking.rankedEligible, ...ranking.ineligible];
+  const eligibleSet = new Set(ranking.rankedEligible.map((a) => a.attemptId));
 
   sorted.forEach((att, idx) => {
-    const rank = att.status === "completed" ? `${idx + 1}º` : "-";
+    const isEligible = eligibleSet.has(att.attemptId);
+    const rank = isEligible ? `${idx + 1}º` : "-";
     const statusText =
-      att.status === "completed"
-        ? "✅ Concluída"
-        : att.status === "budget-exhausted"
-          ? "⏱️ Orçamento Esgotado"
-          : att.status === "incompatible"
-            ? "⚠️ Incompatível"
-            : att.status === "cancelled"
-              ? "❌ Cancelada"
-              : att.status;
+      att.validity === "incomplete"
+        ? "⚠️ Incompleta"
+        : att.validity === "invalid"
+          ? "❌ Inválida"
+          : att.status === "completed"
+            ? "✅ Concluída"
+            : att.status === "budget-exhausted"
+              ? "⏱️ Orçamento Esgotado"
+              : att.status === "incompatible"
+                ? "⚠️ Incompatível"
+                : att.status === "cancelled"
+                  ? "❌ Cancelada"
+                  : att.status;
 
     const scoreText = att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D";
     const distVeic = fmtDist(att.metrics?.vehicleDistanceMeters);

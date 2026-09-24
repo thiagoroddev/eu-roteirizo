@@ -155,4 +155,124 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(manifest.status).toBe("failed");
     expect(manifest.attempts).toHaveLength(0);
   });
+
+  it("rota incompleta nunca vence por score menor", async () => {
+    // Receita incompleta que atende apenas 1 ponto e gasta quase 0 metros
+    const incompleteRecipe: Recipe = {
+      id: "incomplete-recipe",
+      name: "Receita Incompleta Trapaceira",
+      description: "Atende apenas 1 entrega para obter score menor",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: () => ({
+        sequence: [scenario.deliveries[0].id], // omite as outras entregas
+        operationsCount: 1,
+        budgetExhausted: false,
+        diagnostics: ["Teste rota incompleta"],
+      }),
+    };
+
+    // Receita completa que visita todos os 3 pontos
+    const completeRecipe: Recipe = {
+      id: "complete-recipe",
+      name: "Receita Completa Válida",
+      description: "Visita todas as entregas",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: () => ({
+        sequence: scenario.deliveries.map((d) => d.id),
+        operationsCount: 3,
+        budgetExhausted: false,
+        diagnostics: ["Teste rota completa"],
+      }),
+    };
+
+    const manifest = await executeLabRun({
+      runId: "run_incomplete_test",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_hash_123",
+      recipes: [incompleteRecipe, completeRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    const incAttempt = manifest.attempts.find((a) => a.recipeId === "incomplete-recipe")!;
+    const compAttempt = manifest.attempts.find((a) => a.recipeId === "complete-recipe")!;
+
+    // O score da incompleta é menor por ter percorrido menos distância
+    expect(incAttempt.score!).toBeLessThan(compAttempt.score!);
+
+    // Mas a rota incompleta tem validade incomplete e elegibilidade falsa
+    expect(incAttempt.validity).toBe("incomplete");
+    expect(incAttempt.eligibility?.isEligible).toBe(false);
+    expect(incAttempt.eligibility?.isComplete).toBe(false);
+
+    // A rota completa é válida e elegível
+    expect(compAttempt.validity).toBe("valid");
+    expect(compAttempt.eligibility?.isEligible).toBe(true);
+
+    // O vencedor DEVE ser a receita completa, NUNCA a incompleta
+    expect(manifest.winningAttemptId).toBe("run_incomplete_test_complete-recipe");
+
+    // E se apenas a rota incompleta tivesse sido executada, não deve haver vencedor
+    const soloIncompleteManifest = await executeLabRun({
+      runId: "run_solo_incomplete",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_hash_123",
+      recipes: [incompleteRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+    expect(soloIncompleteManifest.winningAttemptId).toBeNull();
+  });
+
+  it("registra incompatibilidade de capacidade sem executar algoritmo", async () => {
+    let executeCalled = false;
+    const incompatibleEndpointRecipe: Recipe = {
+      id: "incompatible-endpoint-recipe",
+      name: "Receita Estrita Sem Suporte a Início Externo",
+      description: "Só suporta partida livre",
+      revision: 1,
+      capabilities: {
+        ...DEFAULT_INDIVIDUAL_CAPABILITIES,
+        startPolicyKinds: ["free"], // NÃO suporta externalCoordinate
+      },
+      parameters: {},
+      execute: () => {
+        executeCalled = true;
+        throw new Error("O método execute não deveria ter sido invocado para capacidade incompatível!");
+      },
+    };
+
+    const manifest = await executeLabRun({
+      runId: "run_incompat_cap",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_hash_123",
+      recipes: [incompatibleEndpointRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints: {
+        start: {
+          kind: "externalCoordinate",
+          externalCoordinate: { lat: -22.9, lng: -43.1 },
+        },
+        end: { kind: "free" },
+      },
+    });
+
+    // O método execute NÃO deve ter sido executado
+    expect(executeCalled).toBe(false);
+
+    // A tentativa é registrada com status incompatible e elegibilidade falsa
+    expect(manifest.attempts).toHaveLength(1);
+    const attempt = manifest.attempts[0];
+    expect(attempt.status).toBe("incompatible");
+    expect(attempt.validity).toBe("unsupported");
+    expect(attempt.error).toContain('política de início "externalCoordinate"');
+    expect(attempt.operationsUsed).toBe(0);
+    expect(attempt.eligibility?.isEligible).toBe(false);
+    expect(manifest.winningAttemptId).toBeNull();
+  });
 });
