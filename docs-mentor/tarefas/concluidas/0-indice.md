@@ -72,3 +72,4 @@
 | 24/09/26 17:28 | [`TASK-BG-026`](./2026-09-24--17h28--TASK-BG-026--estudo-humano.md) | BG | Separar validade cobertura e elegibilidade das tentativas | 2/19 de TASK-RF-059 | concluida | aprovado |
 | 24/09/26 18:15 | [`TASK-BG-027`](./2026-09-24--18h15--TASK-BG-027--estudo-humano.md) | BG | Reconciliar relatórios com o snapshot executado | 3/19 de TASK-RF-059 | concluida | aprovado |
 | 24/09/26 20:35 | [`TASK-RF-061`](./2026-09-24--20h35--TASK-RF-061--estudo-humano.md) | RF | Preservar domínio de paradas e referência humana completa ou parcial | 5/19 de TASK-RF-059 | concluida | aprovado |
+| 25/09/26 16:31 | [`TASK-RF-062`](./2026-09-25--16h31--TASK-RF-062--estudo-humano.md) | RF | Derivar recortes comparáveis sem alterar a referência humana | 6/19 de TASK-RF-059 | concluida | aprovado |

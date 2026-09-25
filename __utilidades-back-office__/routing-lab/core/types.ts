@@ -158,6 +158,16 @@ export interface AttemptResult {
   readonly diagnostics: readonly string[];
 }
 
+export type ComparisonScopeMode = "universe" | "reference_subset";
+
+export interface ComparisonScope {
+  readonly mode: ComparisonScopeMode;
+  readonly sourceScenarioId: string;
+  readonly deliveryIds: readonly string[];
+  readonly referenceRouteName?: string;
+  readonly label?: string;
+}
+
 export interface Scenario {
   readonly id: string;
   readonly revision: number;
@@ -172,6 +182,8 @@ export interface Scenario {
   readonly sourceFileName?: string;
   readonly referenceRoute?: ExportedRouteReference;
   readonly stops?: readonly LabStop[];
+  readonly parentScenarioId?: string;
+  readonly comparisonScope?: ComparisonScope;
 }
 
 export interface RunManifest {

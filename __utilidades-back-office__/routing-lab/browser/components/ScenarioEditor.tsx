@@ -3,14 +3,18 @@
  */
 
 import { useState } from "react";
-import type { Scenario, ScenarioEndpoints } from "../../core/types";
+import type { ComparisonScopeMode, Scenario, ScenarioEndpoints } from "../../core/types";
 import { LAB_LABELS } from "../labels";
 import { generateSyntheticScenario } from "../syntheticScenarios";
 import { parseScenarioFile } from "../scenarioImport";
+import { ComparisonScopeControls } from "./ComparisonScopeControls";
 import { MapPin, FileUp, Sparkles, Repeat, ArrowRight, Flag, XCircle } from "lucide-react";
 
 export interface ScenarioEditorProps {
   readonly currentScenario: Scenario;
+  readonly baseScenario?: Scenario;
+  readonly scopeMode?: ComparisonScopeMode;
+  readonly onToggleScope?: (mode: ComparisonScopeMode) => void;
   readonly onSelectScenario: (scenario: Scenario) => void;
   readonly endpoints?: ScenarioEndpoints;
   readonly onChangeEndpoints?: (endpoints: ScenarioEndpoints) => void;
@@ -18,7 +22,17 @@ export interface ScenarioEditorProps {
   readonly disabled?: boolean;
 }
 
-export const ScenarioEditor = ({ currentScenario, onSelectScenario, endpoints, onChangeEndpoints, onSetStartEndpoint, disabled = false }: ScenarioEditorProps) => {
+export const ScenarioEditor = ({
+  currentScenario,
+  baseScenario,
+  scopeMode,
+  onToggleScope,
+  onSelectScenario,
+  endpoints,
+  onChangeEndpoints,
+  onSetStartEndpoint,
+  disabled = false,
+}: ScenarioEditorProps) => {
   const [isImporting, setIsImporting] = useState(false);
 
   const currentPresetValue =
@@ -152,6 +166,11 @@ export const ScenarioEditor = ({ currentScenario, onSelectScenario, endpoints, o
           />
         </div>
       </div>
+
+      {/* Indicador e Seletor de Escopo Comparável (quando há referência exportada) */}
+      {baseScenario && scopeMode && onToggleScope && (
+        <ComparisonScopeControls scenario={currentScenario} baseScenario={baseScenario} scopeMode={scopeMode} onToggleScope={onToggleScope} disabled={disabled} />
+      )}
 
       {/* Controles Dinâmicos de Circuito (Circular vs. Aberto) e Ponto Inicial */}
       {onChangeEndpoints && endpoints && (

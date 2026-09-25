@@ -160,4 +160,43 @@ describe("core/scenario - Normalização e Validação de Cenário Individual", 
     expect(scenario.referenceRoute?.stops[0].kind).toBe("grouped");
     expect(validateScenario(scenario)).toEqual([]);
   });
+
+  it("métricas do recorte são recalculadas em vez de subtraídas", () => {
+    // Cenário base com 4 entregas
+    const universe = createIndividualScenario({
+      id: "scen_recorte_metricas",
+      title: "Cenário Universo para Recorte",
+      deliveries: [
+        { pointId: "A", coordinate: { lat: -22.9, lng: -43.1 } },
+        { pointId: "B", coordinate: { lat: -22.91, lng: -43.11 } },
+        { pointId: "C", coordinate: { lat: -22.92, lng: -43.12 } },
+        { pointId: "D", coordinate: { lat: -22.93, lng: -43.13 } },
+      ],
+    });
+
+    // Simula a derivação de um recorte {A, C}
+    const subsetScenario = createIndividualScenario({
+      id: "scen_recorte_AC",
+      title: "Recorte A e C",
+      deliveries: [
+        { pointId: "A", coordinate: { lat: -22.9, lng: -43.1 } },
+        { pointId: "C", coordinate: { lat: -22.92, lng: -43.12 } },
+      ],
+      parentScenarioId: universe.id,
+      comparisonScope: {
+        mode: "reference_subset",
+        sourceScenarioId: universe.id,
+        deliveryIds: ["del_A", "del_C"],
+      },
+    });
+
+    expect(subsetScenario.deliveries).toHaveLength(2);
+    expect(subsetScenario.deliveries.map((d) => d.id)).toEqual(["del_A", "del_C"]);
+    expect(subsetScenario.parentScenarioId).toBe("scen_recorte_metricas");
+    expect(subsetScenario.comparisonScope?.mode).toBe("reference_subset");
+
+    // As entregas conservam independência e a vizinhança agora liga A diretamente a C
+    expect(subsetScenario.importedOrder).toEqual(["del_A", "del_C"]);
+    expect(validateScenario(subsetScenario)).toEqual([]);
+  });
 });

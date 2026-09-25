@@ -285,4 +285,79 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     expect(reportContent).toContain("Fórmula da Rodada Passada");
     expect(reportContent).toContain("- **Ponto de Partida**: Neutro / Primeira Parada Livre");
   });
+
+  it("alterna entre universo completo e recorte da referência quando há roteiro parcial", async () => {
+    const { createIndividualScenario } = await import("../core/scenario");
+    const partialScenario = createIndividualScenario({
+      id: "scen_partial",
+      title: "Cenário com Roteiro Parcial",
+      deliveries: [
+        { pointId: "P1", coordinate: { lat: -22.9, lng: -43.1 } },
+        { pointId: "P2", coordinate: { lat: -22.91, lng: -43.11 } },
+        { pointId: "P3", coordinate: { lat: -22.92, lng: -43.12 } },
+      ],
+      referenceRoute: {
+        routeName: "Roteiro Parcial",
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: { lat: -22.9, lng: -43.1 } },
+            deliveryIds: ["del_P1", "del_P2"],
+            packageCount: 2,
+            kind: "grouped",
+            importedSequence: 1,
+          },
+        ],
+        sequence: ["del_P1", "del_P2"],
+        coverage: {
+          plannedDeliveryIds: ["del_P1", "del_P2"],
+          unplannedDeliveryIds: ["del_P3"],
+          isComplete: false,
+          isPartial: true,
+          isEmpty: false,
+          universeDeliveryCount: 3,
+          plannedDeliveryCount: 2,
+          unknownUniverse: false,
+        },
+      },
+    });
+
+    const { saveActiveLabSession } = await import("./storage");
+    const { PRESET_VEHICLE_DISTANCE } = await import("../formulas/presets");
+
+    saveActiveLabSession({
+      scenario: partialScenario,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      selectedRecipeIds: ["imported-order-individual"],
+      manifest: null,
+      selectedAttemptId: null,
+      currentStepIndex: 1,
+    });
+
+    render(<LaboratoryPage />);
+
+    // Verifica que os controles de escopo de comparação são renderizados
+    const badge = screen.getByTestId("scope-coverage-badge");
+    expect(badge).toBeDefined();
+    expect(badge.textContent).toContain("2 de 3 endereços");
+    expect(badge.textContent).toContain("67%");
+    expect(badge.textContent).toContain("1 não planejado");
+
+    const universeBtn = screen.getByRole("button", { name: /Universo Completo \(3\)/i });
+    const subsetBtn = screen.getByRole("button", { name: /Recorte do Roteiro \(2\)/i });
+
+    expect(universeBtn).toBeDefined();
+    expect(subsetBtn).toBeDefined();
+
+    // Inicialmente no modo universo: 3 endereços listados no seletor de ponto inicial
+    const startSelect = screen.getByLabelText(/Seletor de ponto inicial/i) as HTMLSelectElement;
+    expect(startSelect.options.length).toBe(4); // 1 neutro + 3 entregas
+
+    // Alterna para o recorte da referência
+    fireEvent.click(subsetBtn);
+
+    // Agora o seletor de ponto inicial do cenário ativo tem apenas as 2 entregas do recorte
+    expect(startSelect.options.length).toBe(3); // 1 neutro + 2 entregas
+  });
 });

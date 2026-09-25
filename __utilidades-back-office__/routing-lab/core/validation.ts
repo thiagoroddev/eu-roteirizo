@@ -197,3 +197,63 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
 };
 
 export { validateGroupingPartition, type GroupingPartitionValidationResult } from "./grouping";
+
+export interface ComparisonScopeValidationResult {
+  readonly isValid: boolean;
+  readonly errors: readonly string[];
+  readonly unknownDeliveryIds: readonly string[];
+  readonly duplicateDeliveryIds: readonly string[];
+  readonly isSubset: boolean;
+  readonly isStrictSubset: boolean;
+}
+
+/**
+ * Valida a relação entre um cenário de origem e um conjunto de entregas proposto como recorte comparável.
+ */
+export function validateComparisonScope(sourceScenario: Scenario, targetDeliveryIds: readonly string[]): ComparisonScopeValidationResult {
+  const errors: string[] = [];
+  const sourceDeliveryIds = new Set(sourceScenario.deliveries.map((d) => d.id));
+
+  if (targetDeliveryIds.length === 0) {
+    errors.push("O recorte de comparação não pode ser vazio.");
+  }
+
+  const seen = new Set<string>();
+  const duplicateDeliveryIds: string[] = [];
+  const unknownDeliveryIds: string[] = [];
+
+  for (const id of targetDeliveryIds) {
+    if (!sourceDeliveryIds.has(id)) {
+      if (!unknownDeliveryIds.includes(id)) {
+        unknownDeliveryIds.push(id);
+      }
+    }
+    if (seen.has(id)) {
+      if (!duplicateDeliveryIds.includes(id)) {
+        duplicateDeliveryIds.push(id);
+      }
+    } else {
+      seen.add(id);
+    }
+  }
+
+  if (unknownDeliveryIds.length > 0) {
+    errors.push(`O recorte contém ${unknownDeliveryIds.length} entrega(s) inexistente(s) no cenário de origem: ${unknownDeliveryIds.join(", ")}.`);
+  }
+
+  if (duplicateDeliveryIds.length > 0) {
+    errors.push(`O recorte contém ${duplicateDeliveryIds.length} entrega(s) duplicada(s): ${duplicateDeliveryIds.join(", ")}.`);
+  }
+
+  const isSubset = unknownDeliveryIds.length === 0 && duplicateDeliveryIds.length === 0;
+  const isStrictSubset = isSubset && targetDeliveryIds.length < sourceScenario.deliveries.length;
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    unknownDeliveryIds,
+    duplicateDeliveryIds,
+    isSubset,
+    isStrictSubset,
+  };
+}

@@ -6,7 +6,7 @@
  */
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate } from "../core/types";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
@@ -23,6 +23,7 @@ import { FileText, Download, Copy, Check } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, copyToClipboard } from "./exportUtils";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { deriveScenarioSubset } from "../core/comparisonScope";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -46,7 +47,21 @@ export const LaboratoryPage = () => {
   const initialSession = useMemo(() => loadActiveLabSession(), []);
 
   // 1. Estado do Cenário e Extremos (persistidos contra navegação entre abas)
-  const [scenario, setScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
+  const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
+  const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
+
+  // Deriva dinamicamente o cenário ativo conforme o escopo de comparação selecionado
+  const scenario = useMemo(() => {
+    if (scopeMode === "reference_subset" && baseScenario.referenceRoute?.coverage.isPartial) {
+      try {
+        return deriveScenarioSubset(baseScenario, baseScenario.referenceRoute.coverage.plannedDeliveryIds);
+      } catch (err) {
+        console.warn("[routing-lab] Falha ao derivar recorte da referência, mantendo universo:", err);
+        return baseScenario;
+      }
+    }
+    return baseScenario;
+  }, [baseScenario, scopeMode]);
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
 
@@ -133,11 +148,24 @@ export const LaboratoryPage = () => {
     setSelectedRecipeIds((prev) => [...prev, newRecipe.id]);
   };
 
+  const handleToggleScope = useCallback(
+    (newMode: ComparisonScopeMode) => {
+      setScopeMode(newMode);
+      labRunner.resetRun();
+      setSelectedAttemptId(null);
+      setSelectedLeg(null);
+      setSelectedLegIndex(null);
+      setCurrentStepIndex(1);
+    },
+    [labRunner]
+  );
+
   const handleResetSession = () => {
     clearActiveLabSession();
     labRunner.resetRun();
     const defaultScenario = generateSyntheticScenario(15, "Cenário Médio (15 entregas)");
-    setScenario(defaultScenario);
+    setBaseScenario(defaultScenario);
+    setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
     setFormula(PRESET_VEHICLE_DISTANCE);
     setSelectedRecipeIds(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
@@ -207,7 +235,8 @@ export const LaboratoryPage = () => {
   const handleSelectScenario = useCallback(
     (newScen: Scenario) => {
       clearActiveLabSession();
-      setScenario(newScen);
+      setBaseScenario(newScen);
+      setScopeMode("universe");
       labRunner.resetRun();
       setSelectedAttemptId(null);
       setSelectedLeg(null);
@@ -311,7 +340,8 @@ export const LaboratoryPage = () => {
       const pkg = importExperimentPackage(text);
 
       // Carrega para o estado atual
-      setScenario(pkg.scenario);
+      setBaseScenario(pkg.scenario);
+      setScopeMode(pkg.scenario.comparisonScope?.mode ?? "universe");
       setFormula(pkg.manifest.formula);
       if (pkg.manifest.endpoints) {
         setEndpoints(pkg.manifest.endpoints);
@@ -531,6 +561,9 @@ export const LaboratoryPage = () => {
           <div className="xl:col-span-5 space-y-4">
             <ScenarioEditor
               currentScenario={scenario}
+              baseScenario={baseScenario}
+              scopeMode={scopeMode}
+              onToggleScope={handleToggleScope}
               onSelectScenario={handleSelectScenario}
               endpoints={endpoints}
               onChangeEndpoints={setEndpoints}
@@ -732,13 +765,15 @@ export const LaboratoryPage = () => {
           labRunner.setManifest(loadedManifest);
           setFormula(loadedManifest.formula);
           if (loadedManifest.scenario) {
-            setScenario(loadedManifest.scenario);
+            setBaseScenario(loadedManifest.scenario);
+            setScopeMode(loadedManifest.scenario.comparisonScope?.mode ?? "universe");
           } else {
             try {
               const allScenarios = await listScenarios();
               const matched = allScenarios.find((s) => s.title === loadedManifest.scenarioName || s.deliveries.length === loadedManifest.deliveryCount);
               if (matched) {
-                setScenario(matched);
+                setBaseScenario(matched);
+                setScopeMode(matched.comparisonScope?.mode ?? "universe");
               }
             } catch {
               // ignore

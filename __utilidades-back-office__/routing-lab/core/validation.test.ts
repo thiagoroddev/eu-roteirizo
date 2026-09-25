@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NormalizedDelivery, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
-import { validateGroupingPartition, validateRouteIntegrity } from "./validation";
+import { validateComparisonScope, validateGroupingPartition, validateRouteIntegrity } from "./validation";
 
 const createMockDelivery = (id: string): NormalizedDelivery => ({
   id,
@@ -192,5 +192,34 @@ describe("validation.ts - Validação de Integridade da Rota", () => {
     expect(result.unknownDeliveryIds).toHaveLength(0);
     expect(result.totalPackagesExpected).toBe(6);
     expect(result.totalPackagesInStops).toBe(6);
+  });
+
+  describe("validateComparisonScope", () => {
+    const d1 = createMockDelivery("D1");
+    const d2 = createMockDelivery("D2");
+    const d3 = createMockDelivery("D3");
+    const scen = createMockScenario([d1, d2, d3]);
+
+    it("aprova subconjunto válido de entregas", () => {
+      const res = validateComparisonScope(scen, ["D1", "D2"]);
+      expect(res.isValid).toBe(true);
+      expect(res.isSubset).toBe(true);
+      expect(res.isStrictSubset).toBe(true);
+      expect(res.errors).toHaveLength(0);
+    });
+
+    it("rejeita recorte vazio", () => {
+      const res = validateComparisonScope(scen, []);
+      expect(res.isValid).toBe(false);
+      expect(res.errors[0]).toContain("não pode ser vazio");
+    });
+
+    it("detecta entregas inexistentes e duplicadas", () => {
+      const res = validateComparisonScope(scen, ["D1", "D1", "D_INEXISTENTE"]);
+      expect(res.isValid).toBe(false);
+      expect(res.duplicateDeliveryIds).toEqual(["D1"]);
+      expect(res.unknownDeliveryIds).toEqual(["D_INEXISTENTE"]);
+      expect(res.errors).toHaveLength(2);
+    });
   });
 });
