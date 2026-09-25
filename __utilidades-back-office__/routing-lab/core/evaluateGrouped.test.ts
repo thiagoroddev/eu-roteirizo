@@ -1,0 +1,290 @@
+import { describe, expect, it, vi } from "vitest";
+import type { RoadRoutingProvider } from "../providers/localRoadProvider";
+import type { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { evaluateGroupedSolution } from "./evaluateGrouped";
+import type { LabStop, NormalizedDelivery, Scenario, ScenarioEndpoints } from "./types";
+
+const createMockDelivery = (id: string, lat: number, lng: number, accessMeters = 5, packages: Array<{ id: string; deliveryUnitKey?: string }> = [{ id: `${id}-p1` }]): NormalizedDelivery => ({
+  id,
+  pointId: `pt-${id}`,
+  coordinate: { lat, lng },
+  roadProjection: { position: { lat, lng } },
+  estimatedAccessMeters: accessMeters,
+  packages: packages.map((p, idx) => ({
+    id: p.id,
+    originalIndex: idx,
+    deliveryUnitKey: p.deliveryUnitKey,
+  })),
+  importedSequence: 1,
+});
+
+const createMockScenario = (deliveries: NormalizedDelivery[], endpoints?: ScenarioEndpoints): Scenario => ({
+  id: "mock-grouped-scen",
+  revision: 1,
+  title: "Cenário de Teste Agrupado",
+  importedAt: new Date().toISOString(),
+  deliveries,
+  importedOrder: deliveries.map((d) => d.id),
+  endpoints: endpoints ?? {
+    start: { kind: "free" },
+    end: { kind: "free" },
+  },
+});
+
+describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
+  const dummyRoadProvider: RoadRoutingProvider = {
+    findRoute: vi.fn((from, to) => ({
+      distanceMeters: 200,
+      durationSeconds: 20,
+      path: [from, to],
+      streetNames: ["Avenida Principal"],
+      isConnected: true,
+    })),
+  };
+
+  it("circuito fecha na âncora sem duplicar acesso ou atendimento", () => {
+    // Oráculo numérico do contrato:
+    // Rede com âncora–A=10 m, A–B=15 m, B–âncora=20 m (total rede = 45m)
+    // Acessos fora da rede: A = 3m, B = 4m por sentido (ida e volta = 6m + 8m = 14m)
+    // Total de caminhada = 45 + 14 = 59m; a 1.0 m/s = 59s
+    const dA = createMockDelivery("dA", -22.95, -43.19, 3);
+    const dB = createMockDelivery("dB", -22.951, -43.19, 4);
+    const scenario = createMockScenario([dA, dB]);
+
+    const stop1: LabStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -22.949, lng: -43.19 } },
+      deliveryIds: ["dA", "dB"],
+      packageCount: 2,
+      kind: "grouped",
+    };
+
+    const mockWalkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 45, // 10 + 15 + 20
+        durationSeconds: 45,
+        path: [stop1.anchor.position, dA.coordinate, dB.coordinate, stop1.anchor.position],
+        segments: [],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "mock",
+          isNetworkProven: true,
+          isCoincident: false,
+        },
+      })),
+      findWalkingSegment: vi.fn(),
+    } as unknown as LocalWalkingProvider;
+
+    const result = evaluateGroupedSolution(scenario, [stop1], dummyRoadProvider, mockWalkingProvider, {
+      assumptions: {
+        walkingSpeedMps: 1.0,
+        accessPolicy: "round_trip",
+        baseDeliverySeconds: 60,
+        additionalPackageSeconds: 10,
+        stopOverheadSeconds: 30,
+      },
+    });
+
+    expect(result.validity).toBe("valid");
+    expect(result.stopMetrics).toHaveLength(1);
+
+    const m = result.stopMetrics[0];
+    expect(m.walkStreetMeters).toBe(45);
+    expect(m.estimatedAccessMeters).toBe(14); // 2 * 3 + 2 * 4
+    expect(m.totalWalkMeters).toBe(59);
+    expect(m.walkingSeconds).toBe(59);
+
+    // Atendimento: 2 entregas de 1 pacote cada -> 2 * 60 = 120s (sem duplicar no retorno)
+    expect(m.serviceSeconds).toBe(120);
+    expect(m.overheadSeconds).toBe(30);
+    expect(m.totalStopSeconds).toBe(59 + 120 + 30); // 209s
+
+    // Métricas canônicas globais
+    expect(result.metrics.walkStreetMeters).toBe(45);
+    expect(result.metrics.estimatedAccessMeters).toBe(14);
+    expect(result.metrics.walkingSeconds).toBe(59);
+    expect(result.metrics.serviceSeconds).toBe(120);
+    expect(result.metrics.stopOverheadSeconds).toBe(30);
+    expect(result.metrics.stopCount).toBe(1);
+    expect(result.metrics.deliveryCount).toBe(2);
+  });
+
+  it("perfil do app preserva unidades e pacotes adicionais sem apagar atendimento", () => {
+    // Base 120s e adicional 30s:
+    // dRes: 2 pacotes residenciais no ponto (mesma unidade "res") -> 1*120 + 1*30 = 150s
+    // dCom: 2 pacotes comerciais com complementos distintos ("com:sala 101", "com:sala 102") -> 2*120 + 0 = 240s
+    const dRes = createMockDelivery("dRes", -22.95, -43.19, 0, [
+      { id: "pkg-r1", deliveryUnitKey: "res" },
+      { id: "pkg-r2", deliveryUnitKey: "res" },
+    ]);
+
+    const dCom = createMockDelivery("dCom", -22.951, -43.19, 0, [
+      { id: "pkg-c1", deliveryUnitKey: "com:sala 101" },
+      { id: "pkg-c2", deliveryUnitKey: "com:sala 102" },
+    ]);
+
+    const scenario = createMockScenario([dRes, dCom]);
+
+    // Cenário Agrupado: ambos na mesma parada stop_grouped
+    const stopGrouped: LabStop = {
+      id: "stop_grouped",
+      anchor: { position: { lat: -22.95, lng: -43.19 } },
+      deliveryIds: ["dRes", "dCom"],
+      packageCount: 4,
+      kind: "grouped",
+    };
+
+    const mockWalkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 50,
+        durationSeconds: 50,
+        path: [],
+        segments: [],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "mock",
+          isNetworkProven: true,
+          isCoincident: false,
+        },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const result = evaluateGroupedSolution(scenario, [stopGrouped], dummyRoadProvider, mockWalkingProvider, {
+      assumptions: {
+        serviceTimeModel: "app_profile",
+        baseDeliverySeconds: 120,
+        additionalPackageSeconds: 30,
+        stopOverheadSeconds: 40,
+      },
+    });
+
+    const m = result.stopMetrics[0];
+    // dRes (150s) + dCom (240s) = 390s de atendimento
+    expect(m.serviceSeconds).toBe(390);
+    expect(m.deliveryUnitCount).toBe(3); // 1 residencial + 2 comerciais
+    expect(m.overheadSeconds).toBe(40);
+
+    // Fixture de compatibilidade: base 30s e adicional 10s:
+    // 2 pacotes em 1 unidade = 40s; 2 pacotes em 2 unidades = 60s
+    const resultCompat = evaluateGroupedSolution(scenario, [stopGrouped], dummyRoadProvider, mockWalkingProvider, {
+      assumptions: {
+        serviceTimeModel: "app_profile",
+        baseDeliverySeconds: 30,
+        additionalPackageSeconds: 10,
+        stopOverheadSeconds: 20,
+      },
+    });
+
+    // 1 unidade com 2 pacotes (40s) + 2 unidades com 2 pacotes (60s) = 100s
+    expect(resultCompat.metrics.serviceSeconds).toBe(100);
+  });
+
+  it("oráculo numérico do contrato: serviço 300 s nas duas partições, overhead 120 s vs 60 s", () => {
+    // 4 pontos, 6 pacotes; 60 s/ponto, 10 s/pacote, 30 s/parada
+    // P1 (2 pacotes), P2 (1 pacote), P3 (1 pacote), P4 (2 pacotes) = 4 pontos, 6 pacotes
+    const p1 = createMockDelivery("P1", -22.95, -43.19, 0, [{ id: "p1a" }, { id: "p1b" }]);
+    const p2 = createMockDelivery("P2", -22.951, -43.19, 0, [{ id: "p2a" }]);
+    const p3 = createMockDelivery("P3", -22.952, -43.19, 0, [{ id: "p3a" }]);
+    const p4 = createMockDelivery("P4", -22.953, -43.19, 0, [{ id: "p4a" }, { id: "p4b" }]);
+    const scenario = createMockScenario([p1, p2, p3, p4]);
+
+    const mockWalkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 0,
+        durationSeconds: 0,
+        path: [],
+        segments: [],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "mock",
+          isNetworkProven: true,
+          isCoincident: true,
+        },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const commonAssumptions = {
+      serviceTimeModel: "per_point_and_package" as const,
+      baseDeliverySeconds: 60,
+      additionalPackageSeconds: 10,
+      stopOverheadSeconds: 30,
+    };
+
+    // Partição A: 4 singletons (4 paradas)
+    const stops4: LabStop[] = [
+      { id: "s1", anchor: p1.roadProjection, deliveryIds: ["P1"], packageCount: 2, kind: "singleton" },
+      { id: "s2", anchor: p2.roadProjection, deliveryIds: ["P2"], packageCount: 1, kind: "singleton" },
+      { id: "s3", anchor: p3.roadProjection, deliveryIds: ["P3"], packageCount: 1, kind: "singleton" },
+      { id: "s4", anchor: p4.roadProjection, deliveryIds: ["P4"], packageCount: 2, kind: "singleton" },
+    ];
+    const resA = evaluateGroupedSolution(scenario, stops4, dummyRoadProvider, mockWalkingProvider, {
+      assumptions: commonAssumptions,
+    });
+
+    // Partição B: 2 paradas agrupadas (2 pontos em cada)
+    const stops2: LabStop[] = [
+      { id: "sg1", anchor: p1.roadProjection, deliveryIds: ["P1", "P2"], packageCount: 3, kind: "grouped" },
+      { id: "sg2", anchor: p3.roadProjection, deliveryIds: ["P3", "P4"], packageCount: 3, kind: "grouped" },
+    ];
+    const resB = evaluateGroupedSolution(scenario, stops2, dummyRoadProvider, mockWalkingProvider, {
+      assumptions: commonAssumptions,
+    });
+
+    // Serviço 300 s nas DUAS partições (4*60 + 6*10 = 300s)
+    expect(resA.metrics.serviceSeconds).toBe(300);
+    expect(resB.metrics.serviceSeconds).toBe(300);
+
+    // Overhead: 120 s em 4 paradas (4 * 30s) e 60 s em 2 paradas (2 * 30s)
+    expect(resA.metrics.stopOverheadSeconds).toBe(120);
+    expect(resB.metrics.stopOverheadSeconds).toBe(60);
+  });
+
+  it("singleton com acesso de 8 m por sentido, rede zero e 1 m/s resulta em 16 m / 16 s", () => {
+    const dSingle = createMockDelivery("DSingle", -22.95, -43.19, 8);
+    const scenario = createMockScenario([dSingle]);
+
+    const stopSingle: LabStop = {
+      id: "stop_single",
+      anchor: dSingle.roadProjection,
+      deliveryIds: ["DSingle"],
+      packageCount: 1,
+      kind: "singleton",
+    };
+
+    const mockWalkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 0, // rede zero
+        durationSeconds: 0,
+        path: [],
+        segments: [],
+        isConnected: true,
+        evidence: {
+          source: "network" as const,
+          category: "network" as const,
+          providerId: "mock",
+          isNetworkProven: true,
+          isCoincident: true,
+        },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const res = evaluateGroupedSolution(scenario, [stopSingle], dummyRoadProvider, mockWalkingProvider, {
+      assumptions: {
+        walkingSpeedMps: 1.0,
+        accessPolicy: "round_trip",
+      },
+    });
+
+    // Acesso de 8 m por sentido (ida e volta) = 16 m
+    // Rede = 0 m -> Total a pé = 16 m; a 1 m/s = 16 s
+    expect(res.metrics.walkStreetMeters).toBe(0);
+    expect(res.metrics.estimatedAccessMeters).toBe(16);
+    expect(res.metrics.walkingSeconds).toBe(16);
+  });
+});

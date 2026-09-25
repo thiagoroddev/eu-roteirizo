@@ -257,3 +257,61 @@ export function validateComparisonScope(sourceScenario: Scenario, targetDelivery
     isStrictSubset,
   };
 }
+
+export interface OperationalConstraintLimits {
+  readonly maxTotalWalkMeters?: number;
+  readonly maxStopWalkMeters?: number;
+  readonly maxTotalSeconds?: number;
+  readonly requireNetworkProven?: boolean;
+}
+
+export interface OperationalConstraintValidationResult {
+  readonly satisfied: boolean;
+  readonly violations: readonly string[];
+}
+
+import type { GroupedSolution } from "./types";
+
+/**
+ * Valida se uma solução respeita restrições operacionais rígidas de percurso, caminhada e tempo.
+ */
+export function validateOperationalConstraints(solution: GroupedSolution, limits: OperationalConstraintLimits): OperationalConstraintValidationResult {
+  const violations: string[] = [];
+
+  const hasUnavailable = solution.legs.some((l) => l.status === "missing" || l.evidence?.category === "unavailable");
+  const hasEstimates = solution.legs.some((l) => l.evidence?.category === "estimated");
+
+  if (limits.requireNetworkProven && (hasUnavailable || hasEstimates)) {
+    violations.push("Percurso possui trechos não comprovados na malha viária/pedestre (indisponíveis ou estimados).");
+  }
+
+  if (hasUnavailable) {
+    violations.push("Indisponibilidade de percurso viário ou pedestre impede a comprovação de limites operacionais rígidos.");
+  }
+
+  if (limits.maxTotalWalkMeters !== undefined) {
+    const totalWalk = solution.metrics.walkStreetMeters + solution.metrics.estimatedAccessMeters;
+    if (!Number.isFinite(totalWalk) || totalWalk > limits.maxTotalWalkMeters) {
+      violations.push(`Caminhada total (${totalWalk}m) excede o limite máximo permitido (${limits.maxTotalWalkMeters}m).`);
+    }
+  }
+
+  if (limits.maxStopWalkMeters !== undefined && solution.stopMetrics) {
+    for (const sm of solution.stopMetrics) {
+      if (!Number.isFinite(sm.totalWalkMeters) || sm.totalWalkMeters > limits.maxStopWalkMeters) {
+        violations.push(`Parada "${sm.stopId}" possui caminhada (${sm.totalWalkMeters}m) que excede o limite (${limits.maxStopWalkMeters}m).`);
+      }
+    }
+  }
+
+  if (limits.maxTotalSeconds !== undefined) {
+    if (!Number.isFinite(solution.metrics.totalModeledTimeSeconds) || solution.metrics.totalModeledTimeSeconds > limits.maxTotalSeconds) {
+      violations.push(`Duração total (${solution.metrics.totalModeledTimeSeconds}s) excede o limite (${limits.maxTotalSeconds}s).`);
+    }
+  }
+
+  return {
+    satisfied: violations.length === 0,
+    violations,
+  };
+}

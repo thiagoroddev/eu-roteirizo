@@ -173,5 +173,86 @@ describe("endpoints.ts - Validação e Resolução de Extremos", () => {
       expect(pExt.isExternal).toBe(true);
       expect(pExt.label).toBe("Depósito Central");
     });
+
+    it("uma entrega com retorno conta serviço uma única vez", async () => {
+      const { evaluateGroupedSolution } = await import("./evaluateGrouped");
+      const endpoints: ScenarioEndpoints = {
+        start: { kind: "fixedDelivery", deliveryId: "D1" },
+        end: { kind: "returnToOrigin" },
+      };
+      const resolved = resolveRouteEndpoints(endpoints, [d1]);
+
+      expect(resolved.start.deliveryId).toBe("D1");
+      expect(resolved.start.isExternal).toBe(false);
+      expect(resolved.end.deliveryId).toBe("D1");
+      expect(resolved.end.id).toContain("return");
+
+      const mockRoadProvider = {
+        findRoute: () => ({
+          distanceMeters: 50,
+          durationSeconds: 10,
+          path: [],
+          streetNames: [],
+          isConnected: true,
+        }),
+      };
+      const mockWalkingProvider = {
+        findWalkingCircuit: () => ({
+          distanceMeters: 0,
+          durationSeconds: 0,
+          path: [],
+          segments: [],
+          isConnected: true,
+          evidence: {
+            source: "network" as const,
+            category: "network" as const,
+            providerId: "mock",
+            isNetworkProven: true,
+            isCoincident: true,
+          },
+        }),
+        findWalkingSegment: () => ({
+          distanceMeters: 0,
+          durationSeconds: 0,
+          path: [],
+          streetNames: [],
+          isConnected: true,
+          evidence: {
+            source: "network" as const,
+            category: "network" as const,
+            providerId: "mock",
+            isNetworkProven: true,
+            isCoincident: true,
+          },
+        }),
+      };
+
+      const scenario = createMockScenario([d1], endpoints);
+      const stop1 = {
+        id: "stop_1",
+        anchor: d1.roadProjection,
+        deliveryIds: ["D1"],
+        packageCount: 1,
+        kind: "singleton" as const,
+      };
+
+      const evalRes = evaluateGroupedSolution(
+        scenario,
+        [stop1],
+        mockRoadProvider as unknown as Parameters<typeof evaluateGroupedSolution>[2],
+        mockWalkingProvider as unknown as Parameters<typeof evaluateGroupedSolution>[3],
+        {
+          assumptions: {
+            baseDeliverySeconds: 60,
+            stopOverheadSeconds: 30,
+          },
+        }
+      );
+
+      // Serviço computado EXATAMENTE uma vez (60s), nunca duplicado pelo retorno ao início
+      expect(evalRes.metrics.serviceSeconds).toBe(60);
+      expect(evalRes.metrics.deliveryCount).toBe(1);
+      expect(evalRes.metrics.stopCount).toBe(1);
+    });
   });
 });

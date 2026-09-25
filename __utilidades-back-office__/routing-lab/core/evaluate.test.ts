@@ -177,4 +177,26 @@ describe("evaluate.ts - Avaliador Independente de Rotas", () => {
     expect(res.metrics.vehicleTravelSeconds).toBe(Infinity);
     expect(res.metrics.totalModeledTimeSeconds).toBe(Infinity);
   });
+
+  it("calcula atendimento detalhado e overhead por parada quando assumptions personalizadas são fornecidas", () => {
+    // D1: 2 pacotes, D2: 1 pacote, D3: 3 pacotes.
+    // Com app_profile e base 100s + extra 20s:
+    // D1: 100 + 1*20 = 120s
+    // D2: 100 + 0*20 = 100s
+    // D3: 100 + 2*20 = 140s
+    // Total serviço = 360s
+    // Overhead = 3 paradas * 45s = 135s
+    const res = evaluateRoute(scenario, ["D1", "D2", "D3"], mockProvider, {
+      assumptions: {
+        serviceTimeModel: "app_profile",
+        baseDeliverySeconds: 100,
+        additionalPackageSeconds: 20,
+        stopOverheadSeconds: 45,
+      },
+    });
+
+    expect(res.integrity.isValid).toBe(true);
+    expect(res.metrics.serviceSeconds).toBe(360);
+    expect(res.metrics.stopOverheadSeconds).toBe(135);
+  });
 });

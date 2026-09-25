@@ -21,6 +21,7 @@ export interface NormalizedPackage {
   readonly sequence?: number;
   readonly addressRaw?: string;
   readonly originalIndex?: number;
+  readonly deliveryUnitKey?: string;
 }
 
 export interface NormalizedDelivery {
@@ -126,6 +127,53 @@ export interface CanonicalRouteMetrics {
   readonly packageCount: number;
   readonly waitSeconds: number;
   readonly totalModeledTimeSeconds: number;
+}
+
+export type ServiceTimeModel = "app_profile" | "per_point_and_package" | "legacy_constant";
+
+export interface OperationalAssumptions {
+  readonly version: string;
+  readonly walkingSpeedMps: number;
+  readonly vehicleSpeedKmH?: number;
+  readonly stopOverheadSeconds: number;
+  readonly serviceTimeModel: ServiceTimeModel;
+  readonly baseDeliverySeconds: number;
+  readonly additionalPackageSeconds: number;
+  readonly accessPolicy: "round_trip" | "one_way";
+}
+
+export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
+  version: "1.0.0",
+  walkingSpeedMps: 1.0,
+  stopOverheadSeconds: 30,
+  serviceTimeModel: "app_profile",
+  baseDeliverySeconds: 120,
+  additionalPackageSeconds: 30,
+  accessPolicy: "round_trip",
+};
+
+export interface StopMetrics {
+  readonly stopId: string;
+  readonly walkStreetMeters: number;
+  readonly estimatedAccessMeters: number;
+  readonly totalWalkMeters: number;
+  readonly walkingSeconds: number;
+  readonly serviceSeconds: number;
+  readonly overheadSeconds: number;
+  readonly totalStopSeconds: number;
+  readonly deliveryCount: number;
+  readonly packageCount: number;
+  readonly deliveryUnitCount: number;
+}
+
+export interface GroupedSolution {
+  readonly stops: readonly LabStop[];
+  readonly stopSequence: readonly string[];
+  readonly stopMetrics?: readonly StopMetrics[];
+  readonly metrics: CanonicalRouteMetrics;
+  readonly legs: readonly RouteLeg[];
+  readonly validity: TechnicalValidity;
+  readonly validityErrors?: readonly string[];
 }
 
 export type EligibilityProfile = "strict" | "approximate" | "permissive";

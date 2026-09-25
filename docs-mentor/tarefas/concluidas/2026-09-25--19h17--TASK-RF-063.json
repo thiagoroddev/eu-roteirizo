@@ -1,0 +1,247 @@
+{
+  "id": "TASK-RF-063",
+  "tipo": "RF",
+  "titulo": "Avaliar caminhada atendimento e custos das paradas agrupadas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-061",
+    "TASK-BG-025"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "25/09/26 17:58",
+  "commit_base": "2382688f0dc8f27a8fa1c06824ab422c92e106c6",
+  "concluida_em": "25/09/26 19:17",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluate.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluate.test.ts",
+      "__utilidades-back-office__/routing-lab/core/endpoints.ts",
+      "__utilidades-back-office__/routing-lab/core/endpoints.test.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "evaluateGrouped.test.ts > circuito fecha na âncora sem duplicar acesso ou atendimento",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:14:51\n\u001b[2m   Duration \u001b[22m 1.01s\u001b[2m (transform 78ms, setup 193ms, import 58ms, tests 8ms, environment 579ms)\u001b[22m",
+          "executado_em": "25/09/26 18:14"
+        }
+      },
+      {
+        "descricao": "localWalkingProvider.test.ts > distingue rede pedestre derivada, desconexão e estimativa",
+        "teste": "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[90m (3)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:14:57\n\u001b[2m   Duration \u001b[22m 984ms\u001b[2m (transform 96ms, setup 182ms, import 83ms, tests 9ms, environment 536ms)\u001b[22m",
+          "executado_em": "25/09/26 18:14"
+        }
+      },
+      {
+        "descricao": "endpoints.test.ts > uma entrega com retorno conta serviço uma única vez",
+        "teste": "__utilidades-back-office__/routing-lab/core/endpoints.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/endpoints.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/endpoints.test.ts \u001b[2m(\u001b[22m\u001b[2m12 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 29\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m12 passed\u001b[39m\u001b[22m\u001b[90m (12)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:15:04\n\u001b[2m   Duration \u001b[22m 994ms\u001b[2m (transform 88ms, setup 182ms, import 48ms, tests 29ms, environment 561ms)\u001b[22m",
+          "executado_em": "25/09/26 18:15"
+        }
+      },
+      {
+        "descricao": "validation.test.ts > indisponibilidade de percurso não satisfaz restrição rígida",
+        "teste": "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/validation.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/validation.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m15 passed\u001b[39m\u001b[22m\u001b[90m (15)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:15:11\n\u001b[2m   Duration \u001b[22m 987ms\u001b[2m (transform 72ms, setup 184ms, import 48ms, tests 12ms, environment 564ms)\u001b[22m",
+          "executado_em": "25/09/26 18:15"
+        }
+      },
+      {
+        "descricao": "evaluateGrouped.test.ts > perfil do app preserva unidades e pacotes adicionais sem apagar atendimento",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 18:15:23\n\u001b[2m   Duration \u001b[22m 964ms\u001b[2m (transform 77ms, setup 183ms, import 57ms, tests 8ms, environment 546ms)\u001b[22m",
+          "executado_em": "25/09/26 18:15"
+        }
+      }
+    ],
+    "impacto": "Estabelece a régua física unificada de avaliação para soluções agrupadas e individuais, separando deslocamento veicular, circuitos pedestres fechados com acesso fora da rede, atendimento detalhado e overhead por parada veicular.",
+    "riscos": [
+      "Inconsistência de métricas físicas entre receitas individuais legadas e receitas agrupadas.",
+      "Duplicação indevida de acessos fora da rede ou tempos de atendimento em circuitos fechados."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "A implementação utiliza TypeScript puro e algoritmos geométricos/viários locais sem dependências externas, garantindo que o laboratório permaneça leve e execute em Web Workers.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Provedor local de caminhada, avaliador de paradas agrupadas, adaptador de compatibilidade física para receitas individuais e suporte a pressupostos operacionais versionados.",
+      "porque": "Sem a régua física de medição de paradas agrupadas, é impossível calcular quilômetros de caminhada, tempo a pé e tempo de atendimento do roteiro exportado de referência ou de futuras heurísticas de agrupamento."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em backend corporativo, pré-computar matrizes de caminhada completas em servidores OSRM pedestres dedicados com elevação e declividade.",
+      "o_que_preocupa": "Risco de consumidores legados presumirem que a caminhada na rede é sempre zero ou ignorarem o tempo de overhead por parada.",
+      "o_que_existe_pronto_80_porcento": "Solvers VRP com clusters (Google OR-Tools, Jsprit) e roteadores pedestres (OSRM foot profile, GraphHopper)."
+    },
+    "pedido_original": "Iniciar planejamento da fatia C2. O laboratório possui receitas básicas individuais, isso vai modificá-las ou aplicar uma camada por cima? Tem a ver com o card 3? E o agrupamento que muda o local de parada do veículo?",
+    "solucao_sugerida": "Manter as receitas individuais intactas e criar uma régua física unificada que avalia tanto soluções individuais (singletons) quanto agrupadas (LabStop) sob as 5 parcelas canônicas.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Avaliação por Distância Euclidiana Pura (Haversine-only Evaluation)",
+        "pegaria_o_caso": "Calcularia distâncias rápidas em linha reta para pedestres, mas ignoraria a malha real de ruas, barreiras físicas e acessos reais, gerando scores irreais.",
+        "custo": "Baixo em código, mas inaceitável para tomada de decisão operacional em rua."
+      },
+      {
+        "pratica": "Incorporação de Solvers Externos com Runtimes C++/Python (OR-Tools / VROOM / PyVRP)",
+        "pegaria_o_caso": "Solvers externos resolvem VRP com matrizes prontas, mas exigem serviços backend dedicados ou binários WebAssembly pesados, além de não modelarem nativamente circuitos de entrega pedestre porta-a-porta e entrega por unidade/pacote.",
+        "custo": "3 a 4 semanas de arquitetura de wrappers, inviabilizando execução leve no navegador."
+      }
+    ],
+    "problema_canonico": "Unified Vehicle-Pedestrian Cost Accounting and Stop Evaluation in Clustered Vehicle Routing Problems (Clustered VRP Evaluation Engine)",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "Google OR-Tools Clustered VRP",
+          "licenca": "Apache 2.0",
+          "abordagem": "Nós agregados e restrições de transição rígidas entre clusters com penalidades de atendimento."
+        },
+        {
+          "nome": "GraphHopper Foot Profile Matrix",
+          "licenca": "Apache 2.0",
+          "abordagem": "Cálculo de matriz viária com ponderação de vias pedestres e calçadas."
+        },
+        {
+          "nome": "VROOM Clustered Pickup & Delivery",
+          "licenca": "BSD-2-Clause",
+          "abordagem": "Modelagem de paradas com tempos de serviço acumulados por grupo de tarefas."
+        }
+      ],
+      "motivo_descarte": "Exigem servidores externos ou binários WASM fora do escopo de PWA client-side. Não modelam o circuito interno âncora -> membros -> âncora nem a semântica de unidade/pacote.",
+      "o_que_resta_construir": "Provedor local de caminhada e avaliador de paradas agrupadas em TypeScript puro integrado aos Web Workers e à bancada visual."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Solvers VRP e perfis pedestres em serviços externos.",
+      "custo_estimado": "3 a 4 semanas para adaptar dependências e integrar wrappers.",
+      "dependencias_ou_infra": "Servidores dedicados de cálculo de matriz ou compilação WASM pesada.",
+      "tempo_substituido": "Desenvolvimento nativo em TypeScript entregue em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/09/26 18:15",
+      "commit_execucao": "2382688f0dc8f27a8fa1c06824ab422c92e106c6",
+      "arvore_hash": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-063-tipos-1790370945254.log",
+      "chave_cache": "d82b91114087e4b5a222e8af5f7c059f3685da7c5c502b5a2d48800cbb24abf3",
+      "digest_insumos": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/09/26 18:16",
+      "commit_execucao": "2382688f0dc8f27a8fa1c06824ab422c92e106c6",
+      "arvore_hash": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-063-lint-1790370967768.log",
+      "chave_cache": "b6307d348fa5d0d674376a0adef9e1422963c97bbb075e7710b9e3c3ca43bae9",
+      "digest_insumos": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3361 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "25/09/26 18:19",
+      "commit_execucao": "2382688f0dc8f27a8fa1c06824ab422c92e106c6",
+      "arvore_hash": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-063-testes-1790371150858.log",
+      "chave_cache": "2d40ca1e82985f37e248514dd92bf76320f6b4dce6ce4585316c56ee63dc9902",
+      "digest_insumos": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "25/09/26 18:19",
+      "commit_execucao": "2382688f0dc8f27a8fa1c06824ab422c92e106c6",
+      "arvore_hash": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-063-build-1790371189319.log",
+      "chave_cache": "1d604ec3aabeb376423c15ab7849d3cf72b3a30ead22c841d4eaf23be0e3fce8",
+      "digest_insumos": "0cc0ea85289673d47850c878e75bc74e8c435827",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-25--19h17--TASK-RF-063--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c2-caminhada.md",
+    "sha256": "c47a3db480393dc543615534c5f271b6dfab828e0c9117bd321d1b3dab91e95d",
+    "secao": null
+  }
+}

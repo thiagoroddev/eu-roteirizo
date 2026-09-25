@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NormalizedDelivery, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
-import { validateComparisonScope, validateGroupingPartition, validateRouteIntegrity } from "./validation";
+import { validateComparisonScope, validateGroupingPartition, validateOperationalConstraints, validateRouteIntegrity } from "./validation";
+import type { GroupedSolution } from "./types";
 
 const createMockDelivery = (id: string): NormalizedDelivery => ({
   id,
@@ -220,6 +221,107 @@ describe("validation.ts - Validação de Integridade da Rota", () => {
       expect(res.duplicateDeliveryIds).toEqual(["D1"]);
       expect(res.unknownDeliveryIds).toEqual(["D_INEXISTENTE"]);
       expect(res.errors).toHaveLength(2);
+    });
+  });
+
+  describe("validateOperationalConstraints", () => {
+    const validGroupedSolution: GroupedSolution = {
+      stops: [
+        {
+          id: "stop-1",
+          anchor: { position: { lat: -23.55, lng: -46.63 } },
+          deliveryIds: ["D1"],
+          packageCount: 1,
+          kind: "singleton",
+        },
+      ],
+      stopSequence: ["stop-1"],
+      legs: [
+        {
+          fromDeliveryId: "D1",
+          toDeliveryId: "D2",
+          vehiclePathCoordinates: [],
+          vehicleDistanceMeters: 500,
+          vehicleDurationSeconds: 120,
+          walkDistanceMeters: 20,
+          status: "connected",
+          streetNames: [],
+          evidence: {
+            source: "network",
+            category: "network",
+            providerId: "osrm-car",
+            reason: "snapped-road-path",
+            isNetworkProven: true,
+            isCoincident: false,
+          },
+        },
+      ],
+      metrics: {
+        vehicleDistanceMeters: 500,
+        vehicleTravelSeconds: 120,
+        walkStreetMeters: 40,
+        estimatedAccessMeters: 10,
+        walkingSeconds: 50,
+        serviceSeconds: 60,
+        stopOverheadSeconds: 60,
+        stopCount: 1,
+        deliveryCount: 1,
+        packageCount: 1,
+        waitSeconds: 0,
+        totalModeledTimeSeconds: 290,
+      },
+      validity: "valid",
+    };
+
+    it("indisponibilidade de percurso não satisfaz restrição rígida", () => {
+      const brokenSolution: GroupedSolution = {
+        ...validGroupedSolution,
+        legs: [
+          {
+            ...validGroupedSolution.legs[0],
+            status: "missing",
+            evidence: {
+              source: "unavailable",
+              category: "unavailable",
+              providerId: "local-walker",
+              reason: "graph-disconnected",
+              isNetworkProven: false,
+              isCoincident: false,
+            },
+          },
+        ],
+      };
+
+      const result = validateOperationalConstraints(brokenSolution, {
+        maxTotalWalkMeters: 200,
+        requireNetworkProven: true,
+      });
+
+      expect(result.satisfied).toBe(false);
+      expect(result.violations.some((v) => v.includes("não comprovados na malha"))).toBe(true);
+      expect(result.violations.some((v) => v.includes("Indisponibilidade de percurso"))).toBe(true);
+    });
+
+    it("aprova solução quando limites e comprovação de malha são atendidos", () => {
+      const result = validateOperationalConstraints(validGroupedSolution, {
+        maxTotalWalkMeters: 100,
+        maxTotalSeconds: 500,
+        requireNetworkProven: true,
+      });
+
+      expect(result.satisfied).toBe(true);
+      expect(result.violations).toHaveLength(0);
+    });
+
+    it("reprova se caminhada total ou tempo modelado excederem os limites", () => {
+      const result = validateOperationalConstraints(validGroupedSolution, {
+        maxTotalWalkMeters: 30, // total é 50m (40 + 10)
+        maxTotalSeconds: 200, // total é 290s
+      });
+
+      expect(result.satisfied).toBe(false);
+      expect(result.violations.some((v) => v.includes("Caminhada total (50m) excede o limite"))).toBe(true);
+      expect(result.violations.some((v) => v.includes("Duração total (290s) excede o limite"))).toBe(true);
     });
   });
 });

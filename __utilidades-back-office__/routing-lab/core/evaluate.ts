@@ -13,7 +13,18 @@
 import type { RoadRoutingProvider, RoadRouteSegment } from "../providers/localRoadProvider";
 import type { DirectedDistanceMatrix, MatrixEntry } from "../providers/matrix";
 import { resolveRouteEndpoints } from "./endpoints";
-import type { CanonicalRouteMetrics, Coordinate, NormalizedDelivery, PathEvidence, RouteLeg, Scenario, ScenarioEndpoints } from "./types";
+import { computeDeliveryServiceSeconds } from "./evaluateGrouped";
+import {
+  DEFAULT_OPERATIONAL_ASSUMPTIONS,
+  type CanonicalRouteMetrics,
+  type Coordinate,
+  type NormalizedDelivery,
+  type OperationalAssumptions,
+  type PathEvidence,
+  type RouteLeg,
+  type Scenario,
+  type ScenarioEndpoints,
+} from "./types";
 import { validateRouteIntegrity, type RouteIntegrityResult } from "./validation";
 
 export interface RouteEvaluationOptions {
@@ -25,6 +36,8 @@ export interface RouteEvaluationOptions {
   readonly walkSpeedMetersPerSec?: number;
   /** Políticas de extremos opcionais para sobrescrever o cenário. */
   readonly endpoints?: ScenarioEndpoints;
+  /** Premissas operacionais detalhadas / versionadas. */
+  readonly assumptions?: Partial<OperationalAssumptions>;
 }
 
 export interface RouteEvaluationResult {
@@ -172,26 +185,34 @@ export const evaluateRoute = (
   const integrity = validateRouteIntegrity(scenario, sequence, activeEndpoints, legs);
 
   // 5. Calcular métricas canônicas
-  const serviceSecondsPerDelivery = options?.serviceSecondsPerDelivery ?? 60;
-  const stopOverheadSecondsPerStop = options?.stopOverheadSecondsPerStop ?? 30;
-  const walkSpeedMetersPerSec = options?.walkSpeedMetersPerSec ?? 1.2;
+  const assumptions: OperationalAssumptions = {
+    ...DEFAULT_OPERATIONAL_ASSUMPTIONS,
+    ...(options?.assumptions ?? {}),
+    ...(options?.serviceSecondsPerDelivery !== undefined ? { baseDeliverySeconds: options.serviceSecondsPerDelivery } : {}),
+    ...(options?.stopOverheadSecondsPerStop !== undefined ? { stopOverheadSeconds: options.stopOverheadSecondsPerStop } : {}),
+    ...(options?.walkSpeedMetersPerSec !== undefined ? { walkingSpeedMps: options.walkSpeedMetersPerSec } : {}),
+  };
 
   const deliveryCount = orderedDeliveries.length;
   const stopCount = deliveryCount; // em roteamento individual, cada entrega é uma parada própria
   let packageCount = 0;
   let estimatedAccessMeters = 0;
+  let serviceSeconds = 0;
 
   for (const del of orderedDeliveries) {
     packageCount += del.packages.length;
     estimatedAccessMeters += del.estimatedAccessMeters;
+    if (!options?.assumptions) {
+      serviceSeconds += options?.serviceSecondsPerDelivery ?? 60;
+    } else {
+      serviceSeconds += computeDeliveryServiceSeconds(del, assumptions).serviceSeconds;
+    }
   }
 
   const walkStreetMeters = legs.reduce((acc, leg) => acc + leg.walkDistanceMeters, 0);
   const totalWalkMeters = estimatedAccessMeters + walkStreetMeters;
-  const walkingSeconds = walkSpeedMetersPerSec > 0 ? totalWalkMeters / walkSpeedMetersPerSec : 0;
-
-  const serviceSeconds = deliveryCount * serviceSecondsPerDelivery;
-  const stopOverheadSeconds = stopCount * stopOverheadSecondsPerStop;
+  const walkingSeconds = assumptions.walkingSpeedMps > 0 ? totalWalkMeters / assumptions.walkingSpeedMps : 0;
+  const stopOverheadSeconds = stopCount * assumptions.stopOverheadSeconds;
   const waitSeconds = 0;
 
   // Soma de distâncias veiculares e tempos de viagem

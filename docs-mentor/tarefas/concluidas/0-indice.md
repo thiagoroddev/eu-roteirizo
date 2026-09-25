@@ -73,3 +73,4 @@
 | 24/09/26 18:15 | [`TASK-BG-027`](./2026-09-24--18h15--TASK-BG-027--estudo-humano.md) | BG | Reconciliar relatórios com o snapshot executado | 3/19 de TASK-RF-059 | concluida | aprovado |
 | 24/09/26 20:35 | [`TASK-RF-061`](./2026-09-24--20h35--TASK-RF-061--estudo-humano.md) | RF | Preservar domínio de paradas e referência humana completa ou parcial | 5/19 de TASK-RF-059 | concluida | aprovado |
 | 25/09/26 16:31 | [`TASK-RF-062`](./2026-09-25--16h31--TASK-RF-062--estudo-humano.md) | RF | Derivar recortes comparáveis sem alterar a referência humana | 6/19 de TASK-RF-059 | concluida | aprovado |
+| 25/09/26 19:17 | [`TASK-RF-063`](./2026-09-25--19h17--TASK-RF-063--estudo-humano.md) | RF | Avaliar caminhada atendimento e custos das paradas agrupadas | 7/19 de TASK-RF-059 | concluida | nao_requer |
