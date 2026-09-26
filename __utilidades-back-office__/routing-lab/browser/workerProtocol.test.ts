@@ -3,6 +3,7 @@ import { isValidWorkerRequest, isValidWorkerResponse, type LabWorkerRequest, typ
 import { createIndividualScenario } from "../core/scenario";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { LabRunManifest } from "../core/manifest";
+import { ADAPTED_GROUPED_CAPABILITIES, DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
 
 describe("browser/workerProtocol.ts - Protocolo Tipado de Mensagens", () => {
   const scenario = createIndividualScenario({
@@ -24,6 +25,89 @@ describe("browser/workerProtocol.ts - Protocolo Tipado de Mensagens", () => {
     };
 
     expect(isValidWorkerRequest(req)).toBe(true);
+  });
+
+  it("transporta fórmula por receita e avaliação comum separadas", () => {
+    const localFormula = {
+      id: "local-pedestrian-formula",
+      name: "Objetivo Local Pedestre",
+      description: "Minimiza caminhada local",
+      unit: "meters" as const,
+      revision: 1,
+      terms: [{ metric: "walkStreetMeters", weight: 1.0, enabled: true }],
+    };
+
+    const req: LabWorkerRequest = {
+      type: "START_RUN",
+      payload: {
+        runId: "run_multi_objective",
+        scenario,
+        roadGraphFingerprint: "graph_hash",
+        formula: PRESET_VEHICLE_DISTANCE, // Avaliação comum global
+        customRecipes: [
+          {
+            id: "custom-recipe-1",
+            name: "Receita com Objetivo Pedestre Próprio",
+            description: "Otimiza caminhada internamente",
+            revision: 1,
+            groupingMode: "adapted",
+            capabilities: ADAPTED_GROUPED_CAPABILITIES,
+            parameters: {},
+            objectiveFormula: localFormula, // Fórmula própria da receita
+          },
+        ],
+      },
+    };
+
+    expect(isValidWorkerRequest(req)).toBe(true);
+    if (req.type === "START_RUN") {
+      expect(req.payload.formula.id).toBe(PRESET_VEHICLE_DISTANCE.id);
+      expect(req.payload.customRecipes?.[0].objectiveFormula?.id).toBe("local-pedestrian-formula");
+      expect(req.payload.formula.id).not.toBe(req.payload.customRecipes?.[0].objectiveFormula?.id);
+    }
+  });
+
+  it("transporta configuração personalizada completa", () => {
+    const req: LabWorkerRequest = {
+      type: "START_RUN",
+      payload: {
+        runId: "run_custom_config",
+        scenario,
+        roadGraphFingerprint: "graph_123",
+        formula: PRESET_VEHICLE_DISTANCE,
+        customRecipes: [
+          {
+            id: "custom-nn-parameterized",
+            name: "NN Customizado",
+            description: "NN com parâmetros alterados pela UI",
+            revision: 2,
+            templateId: "nearest-neighbor-road-v1",
+            groupingMode: "none",
+            capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+            parameters: {
+              multiStart: true,
+              maxRadiusCandidateMeters: 500,
+              customHeuristicWeight: 1.75,
+            },
+            stages: [
+              {
+                stage: "sequencing",
+                strategy: "nearest-neighbor",
+                parameters: { multiStart: true },
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    expect(isValidWorkerRequest(req)).toBe(true);
+    if (req.type === "START_RUN") {
+      const custom = req.payload.customRecipes?.[0];
+      expect(custom?.templateId).toBe("nearest-neighbor-road-v1");
+      expect(custom?.parameters.customHeuristicWeight).toBe(1.75);
+      expect(custom?.stages?.[0].stage).toBe("sequencing");
+    }
   });
 
   it("valida requisições CANCEL_RUN e REEVALUATE_RUN", () => {

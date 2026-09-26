@@ -11,6 +11,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { RecipeSnapshot } from "./recipe";
 import type { StepDecisionTrace } from "./trace";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 export const MANIFEST_SCHEMA_VERSION = 2;
 
@@ -39,6 +40,7 @@ export interface LabRunAttempt {
   readonly stepsUsed: number;
   readonly durationMs: number;
   readonly error?: string;
+  readonly stops?: readonly LabStop[];
 }
 
 export interface LabRunManifest {
@@ -218,6 +220,28 @@ export function computeEndpointsFingerprint(endpoints: ScenarioEndpoints): strin
 export function computeFormulaFingerprint(formula: FormulaDefinition): string {
   const serialized = canonicalJsonStringify(formula);
   return sha256(`formula-v2:${serialized}`);
+}
+
+/**
+ * Computa um fingerprint determinístico SHA-256 do grafo viário.
+ */
+export function computeRoadGraphFingerprint(graph: RoadGraph | null): string {
+  if (!graph || graph.coords.size === 0) {
+    return sha256("graph-null-or-empty");
+  }
+
+  // Ordena nós para garantir estabilidade
+  const nodeEntries: string[] = [];
+  const sortedNodeIds = Array.from(graph.coords.keys()).sort();
+
+  for (const nodeId of sortedNodeIds) {
+    const coord = graph.coords.get(nodeId);
+    if (coord) {
+      nodeEntries.push(`${nodeId}:${coord.lat.toFixed(6)},${coord.lng.toFixed(6)}`);
+    }
+  }
+
+  return sha256(`road-graph-v1:${nodeEntries.join(";")}`);
 }
 
 /**

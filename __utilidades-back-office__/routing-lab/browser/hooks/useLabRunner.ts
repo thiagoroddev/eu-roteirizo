@@ -175,7 +175,7 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
 
       try {
         console.info(
-          `[useLabRunner] Despachando START_RUN para Worker (runId="${payload.runId}", receitas=${payload.recipeIds.length}, entregas=${payload.scenario.deliveries.length}, grafo=${payload.roadGraph?.coords ? `${payload.roadGraph.coords.size} nós` : "nenhum"})...`
+          `[useLabRunner] Despachando START_RUN para Worker (runId="${payload.runId}", receitas=${(payload.recipeIds ?? payload.customRecipes ?? []).length}, entregas=${payload.scenario.deliveries.length}, grafo=${payload.roadGraph?.coords ? `${payload.roadGraph.coords.size} nós` : "nenhum"})...`
         );
         worker.postMessage(request);
       } catch (postErr) {

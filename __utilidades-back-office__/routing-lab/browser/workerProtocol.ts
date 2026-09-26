@@ -11,6 +11,7 @@ import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { BudgetOptions } from "../core/budget";
 import type { LabAttemptProgress } from "../core/runner";
 import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
+import type { RecipeSnapshot } from "../core/recipe";
 
 export type LabWorkerRequestType = "PREPARE_RUN" | "START_RUN" | "CANCEL_RUN" | "REEVALUATE_RUN";
 
@@ -25,7 +26,8 @@ export interface StartRunPayload {
   readonly runId: string;
   readonly scenario: Scenario;
   readonly roadGraphFingerprint: string;
-  readonly recipeIds: readonly string[];
+  readonly recipeIds?: readonly string[];
+  readonly customRecipes?: readonly RecipeSnapshot[];
   readonly formula: FormulaDefinition;
   readonly endpoints?: ScenarioEndpoints;
   readonly budget?: BudgetOptions;
@@ -71,7 +73,17 @@ export function isValidWorkerRequest(msg: unknown): msg is LabWorkerRequest {
   const validTypes: LabWorkerRequestType[] = ["PREPARE_RUN", "START_RUN", "CANCEL_RUN", "REEVALUATE_RUN"];
   if (!validTypes.includes(m.type as LabWorkerRequestType)) return false;
 
-  return Boolean(m.payload && typeof m.payload === "object");
+  if (!m.payload || typeof m.payload !== "object") return false;
+
+  if (m.type === "START_RUN") {
+    const p = m.payload as Partial<StartRunPayload>;
+    if (typeof p.runId !== "string" || !p.scenario || !p.formula) return false;
+    const hasRecipeIds = Array.isArray(p.recipeIds) && p.recipeIds.length > 0;
+    const hasCustomRecipes = Array.isArray(p.customRecipes) && p.customRecipes.length > 0;
+    if (!hasRecipeIds && !hasCustomRecipes) return false;
+  }
+
+  return true;
 }
 
 /**

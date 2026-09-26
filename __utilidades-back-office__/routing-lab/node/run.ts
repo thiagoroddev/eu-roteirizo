@@ -9,22 +9,31 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { executeLabRun } from "../core/runner";
 import { LabRegistry } from "../core/registry";
+import { cloneRecipe, type Recipe, type RecipeSnapshot } from "../core/recipe";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
-import { computeRoadGraphFingerprint } from "./snapshotAdapter";
+import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
 import type { LabRunManifest } from "../core/manifest";
 import type { Scenario } from "../core/types";
-
+import type { FormulaDefinition } from "../formulas/definition";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { LocalRoadProvider } from "../providers/localRoadProvider";
+import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 
 export interface LabCliOptions {
   readonly runId?: string;
   readonly scenarioPath?: string;
   readonly scenario?: Scenario;
+  readonly roadGraphPath?: string;
+  readonly roadGraph?: RoadGraph | null;
   readonly recipeIds?: readonly string[];
+  readonly customRecipes?: readonly RecipeSnapshot[];
   readonly formulaId?: string;
+  readonly formula?: FormulaDefinition;
   readonly maxOperations?: number;
   readonly outputDir?: string;
+  readonly seed?: number;
 }
 
 export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
@@ -36,50 +45,104 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   let scenario: Scenario;
   if (options.scenario) {
     scenario = options.scenario;
-  } else if (options.scenarioPath && existsSync(options.scenarioPath)) {
+  } else if (options.scenarioPath) {
+    if (!existsSync(options.scenarioPath)) {
+      throw new Error(`Arquivo de cenário não encontrado: "${options.scenarioPath}"`);
+    }
     scenario = loadScenarioFromJson(options.scenarioPath);
   } else {
     // Cenário sintético padrão de 15 pontos se não especificado
     scenario = createSyntheticScenario(15, { id: "default_cli_scenario", title: "Cenário Padrão CLI (15 pontos)" });
   }
 
-  // 2. Receitas
-  const defaultRecipeIds = ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"];
-  const targetRecipeIds = options.recipeIds ?? defaultRecipeIds;
-  const recipes = targetRecipeIds.map((id) => registry.getRecipe(id)).filter((r): r is NonNullable<typeof r> => r !== undefined);
-
-  if (recipes.length === 0) {
-    throw new Error(`Nenhuma receita válida encontrada entre: ${targetRecipeIds.join(", ")}`);
+  // 2. Malha viária (OSM)
+  let roadGraph: RoadGraph | null = options.roadGraph ?? null;
+  if (options.roadGraphPath) {
+    if (!existsSync(options.roadGraphPath)) {
+      throw new Error(`Arquivo de malha viária não encontrado: "${options.roadGraphPath}"`);
+    }
+    roadGraph = loadRoadGraphFromJson(options.roadGraphPath);
   }
 
-  // 3. Fórmula
-  let formula = PRESET_MODELED_TIME;
-  if (options.formulaId === "preset-vehicle-distance") {
+  // 3. Receitas
+  const resolvedRecipes: Recipe[] = [];
+  const seenIds = new Set<string>();
+
+  if (options.customRecipes && options.customRecipes.length > 0) {
+    for (const snapshot of options.customRecipes) {
+      const templateId = snapshot.templateId ?? snapshot.id;
+      let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
+      if (!baseRecipe && snapshot.id.includes("-grouped")) {
+        baseRecipe = registry.getRecipe(snapshot.id.replace(/-grouped$/, ""));
+      }
+      if (baseRecipe) {
+        resolvedRecipes.push(
+          cloneRecipe(baseRecipe, snapshot.id, {
+            name: snapshot.name,
+            description: snapshot.description,
+            parameters: snapshot.parameters,
+            objectiveFormula: snapshot.objectiveFormula,
+            groupingMode: snapshot.groupingMode,
+            stages: snapshot.stages,
+          })
+        );
+        seenIds.add(snapshot.id);
+      }
+    }
+  }
+
+  const defaultRecipeIds = ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"];
+  const targetRecipeIds = options.recipeIds ?? (options.customRecipes ? [] : defaultRecipeIds);
+
+  for (const id of targetRecipeIds) {
+    if (!seenIds.has(id)) {
+      const r = registry.getRecipe(id);
+      if (r) {
+        resolvedRecipes.push(r);
+        seenIds.add(id);
+      }
+    }
+  }
+
+  if (resolvedRecipes.length === 0) {
+    throw new Error(`Nenhuma receita válida encontrada para execução.`);
+  }
+
+  // 4. Fórmula
+  let formula: FormulaDefinition;
+  if (options.formula) {
+    formula = options.formula;
+  } else if (options.formulaId === "preset-vehicle-distance") {
     formula = PRESET_VEHICLE_DISTANCE;
   } else if (options.formulaId) {
     const found = registry.getFormula(options.formulaId);
-    if (found) formula = found;
+    formula = found ?? PRESET_MODELED_TIME;
+  } else {
+    formula = PRESET_MODELED_TIME;
   }
 
-  // 4. Provedor viário (usa provedor sintético/geodésico se nenhum grafo for fornecido)
-  const roadProvider = new SyntheticRoadProvider();
-  const roadGraphFingerprint = computeRoadGraphFingerprint(null);
+  // 5. Provedores viário e pedestre
+  const roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true }) : new SyntheticRoadProvider();
+  const walkingProvider = roadGraph ? new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true }) : new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
+  const roadGraphFingerprint = computeRoadGraphFingerprint(roadGraph);
 
-  // 5. Execução
+  // 6. Execução
   const manifest = await executeLabRun({
     runId,
     scenario,
     roadProvider,
+    walkingProvider,
     roadGraphFingerprint,
-    recipes,
+    recipes: resolvedRecipes,
     formula,
     budget: {
       maxOperations: options.maxOperations,
     },
+    seed: options.seed,
     captureDecisionTrace: true,
   });
 
-  // 6. Gravação de artefatos
+  // 7. Gravação de artefatos
   const outDir = options.outputDir ?? join(process.cwd(), ".mentor-saidas", "routing-lab", runId);
   if (!existsSync(outDir)) {
     mkdirSync(outDir, { recursive: true });

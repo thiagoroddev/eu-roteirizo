@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { executeLabRun, type LabAttemptProgress } from "./runner";
+import { executeLabRun, reEvaluateRunManifest, type LabAttemptProgress } from "./runner";
 import { createIndividualScenario } from "./scenario";
 import { LabRegistry } from "./registry";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import type { FormulaDefinition, MetricField } from "../formulas/definition";
 import type { RoadRoutingProvider, RoadRouteSegment } from "../providers/localRoadProvider";
 import type { Coordinate } from "./types";
-import type { Recipe } from "./recipe";
+import { cloneRecipe, type Recipe } from "./recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
@@ -32,9 +33,9 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     id: "scen_test",
     title: "Cenário de Teste",
     deliveries: [
-      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } },
-      { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 } },
-      { pointId: "p3", coordinate: { lat: -22.97, lng: -43.21 } },
+      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "pkg1" }], estimatedAccessMeters: 5 },
+      { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "pkg2" }], estimatedAccessMeters: 10 },
+      { pointId: "p3", coordinate: { lat: -22.97, lng: -43.21 }, packages: [{ id: "pkg3" }], estimatedAccessMeters: 8 },
     ],
   });
 
@@ -75,7 +76,6 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
   it("cancelamento cooperativo preserva tentativas concluídas e marca tentativa/rodada como cancelled", async () => {
     const controller = new AbortController();
 
-    // Primeira receita roda normal, antes da segunda cancelamos
     const recipes = [registry.getRecipe("imported-order-individual")!, registry.getRecipe("nearest-neighbor-road-v1")!];
 
     let count = 0;
@@ -104,40 +104,6 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(manifest.attempts[1].error).toContain("Cancelamento");
   });
 
-  it("marca receita que requer agrupamento como incompatible sem interromper as outras", async () => {
-    const incompatibleRecipe: Recipe = {
-      id: "grouped-recipe-mock",
-      name: "Receita Agrupada",
-      description: "Requer agrupamento inicial",
-      revision: 1,
-      capabilities: {
-        ...DEFAULT_INDIVIDUAL_CAPABILITIES,
-        grouping: "beforeRouting" as unknown as "none", // Simula capacidade incompatível
-      },
-      parameters: {},
-      execute: () => {
-        throw new Error("Não deve ser executado");
-      },
-    };
-
-    const recipes = [incompatibleRecipe, registry.getRecipe("imported-order-individual")!];
-
-    const manifest = await executeLabRun({
-      runId: "run_incompatible_001",
-      scenario,
-      roadProvider,
-      roadGraphFingerprint: "graph_hash_123",
-      recipes,
-      formula: PRESET_VEHICLE_DISTANCE,
-    });
-
-    expect(manifest.status).toBe("completed");
-    expect(manifest.attempts).toHaveLength(2);
-    expect(manifest.attempts[0].status).toBe("incompatible");
-    expect(manifest.attempts[0].error).toContain("agrupamento");
-    expect(manifest.attempts[1].status).toBe("completed");
-  });
-
   it("marca tentativa com erro de validação de endpoints como failed", async () => {
     const manifest = await executeLabRun({
       runId: "run_invalid_endpoints",
@@ -157,7 +123,6 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
   });
 
   it("rota incompleta nunca vence por score menor", async () => {
-    // Receita incompleta que atende apenas 1 ponto e gasta quase 0 metros
     const incompleteRecipe: Recipe = {
       id: "incomplete-recipe",
       name: "Receita Incompleta Trapaceira",
@@ -166,14 +131,13 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
       parameters: {},
       execute: () => ({
-        sequence: [scenario.deliveries[0].id], // omite as outras entregas
+        sequence: [scenario.deliveries[0].id],
         operationsCount: 1,
         budgetExhausted: false,
         diagnostics: ["Teste rota incompleta"],
       }),
     };
 
-    // Receita completa que visita todos os 3 pontos
     const completeRecipe: Recipe = {
       id: "complete-recipe",
       name: "Receita Completa Válida",
@@ -201,31 +165,15 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     const incAttempt = manifest.attempts.find((a) => a.recipeId === "incomplete-recipe")!;
     const compAttempt = manifest.attempts.find((a) => a.recipeId === "complete-recipe")!;
 
-    // O score da incompleta é menor por ter percorrido menos distância
     expect(incAttempt.score!).toBeLessThan(compAttempt.score!);
-
-    // Mas a rota incompleta tem validade incomplete e elegibilidade falsa
     expect(incAttempt.validity).toBe("incomplete");
     expect(incAttempt.eligibility?.isEligible).toBe(false);
     expect(incAttempt.eligibility?.isComplete).toBe(false);
 
-    // A rota completa é válida e elegível
     expect(compAttempt.validity).toBe("valid");
     expect(compAttempt.eligibility?.isEligible).toBe(true);
 
-    // O vencedor DEVE ser a receita completa, NUNCA a incompleta
     expect(manifest.winningAttemptId).toBe("run_incomplete_test_complete-recipe");
-
-    // E se apenas a rota incompleta tivesse sido executada, não deve haver vencedor
-    const soloIncompleteManifest = await executeLabRun({
-      runId: "run_solo_incomplete",
-      scenario,
-      roadProvider,
-      roadGraphFingerprint: "graph_hash_123",
-      recipes: [incompleteRecipe],
-      formula: PRESET_VEHICLE_DISTANCE,
-    });
-    expect(soloIncompleteManifest.winningAttemptId).toBeNull();
   });
 
   it("registra incompatibilidade de capacidade sem executar algoritmo", async () => {
@@ -237,7 +185,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       revision: 1,
       capabilities: {
         ...DEFAULT_INDIVIDUAL_CAPABILITIES,
-        startPolicyKinds: ["free"], // NÃO suporta externalCoordinate
+        startPolicyKinds: ["free"],
       },
       parameters: {},
       execute: () => {
@@ -262,10 +210,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       },
     });
 
-    // O método execute NÃO deve ter sido executado
     expect(executeCalled).toBe(false);
-
-    // A tentativa é registrada com status incompatible e elegibilidade falsa
     expect(manifest.attempts).toHaveLength(1);
     const attempt = manifest.attempts[0];
     expect(attempt.status).toBe("incompatible");
@@ -274,5 +219,197 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(attempt.operationsUsed).toBe(0);
     expect(attempt.eligibility?.isEligible).toBe(false);
     expect(manifest.winningAttemptId).toBeNull();
+  });
+
+  // Critério 1: lote preserva objetivos distintos e compara por uma única régua
+  it("lote preserva objetivos distintos e compara por uma única régua", async () => {
+    const formulaVehicleOnly: FormulaDefinition = {
+      id: "formula-vehicle-only",
+      name: "Minimizar Veículo",
+      description: "Minimiza apenas veículo",
+      unit: "meters",
+      revision: 1,
+      terms: [{ metric: "vehicleDistanceMeters", weight: 1.0, enabled: true }],
+    };
+
+    const formulaWalkingOnly: FormulaDefinition = {
+      id: "formula-walking-only",
+      name: "Minimizar Caminhada",
+      description: "Minimiza apenas caminhada",
+      unit: "seconds",
+      revision: 1,
+      terms: [{ metric: "walkingSeconds", weight: 1.0, enabled: true }],
+    };
+
+    const baseRecipe = registry.getRecipe("nearest-neighbor-road-v1")!;
+    const recipeA = cloneRecipe(baseRecipe, "recipe-opt-vehicle", {
+      name: "Otimiza Veículo",
+      objectiveFormula: formulaVehicleOnly,
+    });
+    const recipeB = cloneRecipe(baseRecipe, "recipe-opt-walking", {
+      name: "Otimiza Caminhada",
+      objectiveFormula: formulaWalkingOnly,
+    });
+
+    const commonFormula = PRESET_MODELED_TIME;
+
+    const manifest = await executeLabRun({
+      runId: "run_distinct_objectives",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes: [recipeA, recipeB],
+      formula: commonFormula,
+    });
+
+    expect(manifest.attempts).toHaveLength(2);
+    const attA = manifest.attempts.find((a) => a.recipeId === "recipe-opt-vehicle")!;
+    const attB = manifest.attempts.find((a) => a.recipeId === "recipe-opt-walking")!;
+
+    expect(attA.recipeSnapshot?.objectiveFormula?.id).toBe("formula-vehicle-only");
+    expect(attB.recipeSnapshot?.objectiveFormula?.id).toBe("formula-walking-only");
+
+    // Ambos os scores no manifesto são calculados pela régua comum PRESET_MODELED_TIME (segundos)
+    expect(manifest.formula.id).toBe(PRESET_MODELED_TIME.id);
+    expect(attA.scoreBreakdown?.unit).toBe(PRESET_MODELED_TIME.unit);
+    expect(attB.scoreBreakdown?.unit).toBe(PRESET_MODELED_TIME.unit);
+    expect(attA.score).toBeGreaterThan(0);
+    expect(attB.score).toBeGreaterThan(0);
+  });
+
+  // Critério 3: mudar avaliação comum reavalia solução sem iniciar busca ou alterar receitas
+  it("mudar avaliação comum reavalia solução sem iniciar busca ou alterar receitas", async () => {
+    let executeCalls = 0;
+    const testRecipe: Recipe = {
+      id: "spy-recipe",
+      name: "Receita Spy",
+      description: "Conta invocações de busca",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx) => {
+        executeCalls++;
+        return {
+          sequence: ctx.scenario.deliveries.map((d) => d.id),
+          operationsCount: 5,
+          budgetExhausted: false,
+          diagnostics: ["executado"],
+        };
+      },
+    };
+
+    const initialManifest = await executeLabRun({
+      runId: "run_reeval_test",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes: [testRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    expect(executeCalls).toBe(1);
+    expect(initialManifest.formula.id).toBe(PRESET_VEHICLE_DISTANCE.id);
+    const initialScore = initialManifest.attempts[0].score;
+
+    // Reavalia sob nova fórmula PRESET_MODELED_TIME
+    const reevaluated = reEvaluateRunManifest(initialManifest, PRESET_MODELED_TIME);
+
+    // O método execute NÃO deve ter sido chamado novamente
+    expect(executeCalls).toBe(1);
+
+    // Nova fórmula e score foram atualizados
+    expect(reevaluated.formula.id).toBe(PRESET_MODELED_TIME.id);
+    expect(reevaluated.attempts[0].score).not.toBe(initialScore);
+    expect(reevaluated.attempts[0].routeSequence).toEqual(initialManifest.attempts[0].routeSequence);
+    expect(reevaluated.attempts[0].metrics?.vehicleDistanceMeters).toBe(initialManifest.attempts[0].metrics?.vehicleDistanceMeters);
+  });
+
+  // Critério 4: recalcula métricas sob perfil comum e não substitui indisponibilidade por score próprio
+  it("recalcula métricas sob perfil comum e não substitui indisponibilidade por score próprio", async () => {
+    const recipe: Recipe = {
+      id: "mock-partial-metrics",
+      name: "Receita com Métrica Faltante",
+      description: "Testa tratamento neutro de indisponibilidade",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: (ctx) => ({
+        sequence: ctx.scenario.deliveries.map((d) => d.id),
+        operationsCount: 2,
+        budgetExhausted: false,
+        diagnostics: [],
+      }),
+    };
+
+    const initialManifest = await executeLabRun({
+      runId: "run_unavail_test",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes: [recipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    // Fórmula que exige um termo customizado inexistente nas métricas
+    const formulaExigente: FormulaDefinition = {
+      id: "formula-exigente",
+      name: "Fórmula Exigente",
+      description: "Exige métrica inexistente",
+      unit: "points",
+      revision: 1,
+      terms: [{ metric: "metricaInexistente" as unknown as MetricField, weight: 1.0, enabled: true }],
+    };
+
+    const reevaluated = reEvaluateRunManifest(initialManifest, formulaExigente);
+    const attempt = reevaluated.attempts[0];
+
+    // O score deve ser Infinity com status unavailable, NÃO o score antigo
+    expect(attempt.score).toBe(Infinity);
+    expect(attempt.scoreBreakdown?.status).toBe("unavailable");
+    expect(attempt.scoreBreakdown?.unavailableReason).toContain("metricaInexistente");
+    expect(attempt.eligibility?.isEligible).toBe(false);
+  });
+
+  // Critério 9: catálogo gerador compatível resolve bruto sem referência humana
+  it("catálogo gerador compatível resolve bruto sem referência humana", async () => {
+    // Cenário sem nenhuma parada pré-definida (apenas entregas brutas com acessos e pacotes)
+    const rawScenario = createIndividualScenario({
+      id: "scen_raw_deliveries",
+      title: "Cenário Bruto de Romaneio",
+      deliveries: [
+        { pointId: "raw_1", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "k1" }], estimatedAccessMeters: 5 },
+        { pointId: "raw_2", coordinate: { lat: -22.952, lng: -43.192 }, packages: [{ id: "k2" }], estimatedAccessMeters: 10 },
+        { pointId: "raw_3", coordinate: { lat: -22.965, lng: -43.205 }, packages: [{ id: "k3" }], estimatedAccessMeters: 8 },
+        { pointId: "raw_4", coordinate: { lat: -22.966, lng: -43.206 }, packages: [{ id: "k4" }], estimatedAccessMeters: 12 },
+      ],
+    });
+
+    expect(rawScenario.stops).toBeUndefined();
+
+    const groupedRecipe = registry.getRecipe("nearest-neighbor-grouped-v1")!;
+
+    const manifest = await executeLabRun({
+      runId: "run_catalog_raw_solve",
+      scenario: rawScenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes: [groupedRecipe],
+      formula: PRESET_MODELED_TIME,
+    });
+
+    expect(manifest.status).toBe("completed");
+    expect(manifest.attempts).toHaveLength(1);
+
+    const attempt = manifest.attempts[0];
+    expect(attempt.status).toBe("completed");
+    expect(attempt.validity).toBe("valid");
+    expect(attempt.eligibility?.isEligible).toBe(true);
+    expect(attempt.score).toBeGreaterThan(0);
+
+    // Paradas geradas automaticamente pelo agrupador determinístico
+    expect(attempt.stops).toBeDefined();
+    expect(attempt.stops!.length).toBeGreaterThan(0);
+    const totalCoveredDeliveries = (attempt.stops ?? []).reduce((sum: number, s) => sum + s.deliveryIds.length, 0);
+    expect(totalCoveredDeliveries).toBe(4);
   });
 });

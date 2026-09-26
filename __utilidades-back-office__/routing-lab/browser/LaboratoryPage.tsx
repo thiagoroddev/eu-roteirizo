@@ -18,7 +18,7 @@ import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
 import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
-import { computeRoadGraphFingerprint } from "../node/snapshotAdapter";
+import { computeRoadGraphFingerprint } from "../core/manifest";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, copyToClipboard } from "./exportUtils";

@@ -5,10 +5,11 @@
  * mantendo o mapa interativo e os controles fluidos mesmo em instâncias complexas.
  */
 
-import { executeLabRun } from "../core/runner";
+import { executeLabRun, reEvaluateRunManifest } from "../core/runner";
 import { LabRegistry } from "../core/registry";
-import { evaluateFormula } from "../formulas/evaluate";
+import { cloneRecipe, type Recipe } from "../core/recipe";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
+import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 
@@ -26,7 +27,17 @@ const registry = new LabRegistry();
 let currentAbortController: AbortController | null = null;
 let currentRunId: string | null = null;
 
+let customPostMessage: ((response: LabWorkerResponse) => void) | null = null;
+
+export function setPostMessageForTest(fn: ((response: LabWorkerResponse) => void) | null): void {
+  customPostMessage = fn;
+}
+
 function postToMain(response: LabWorkerResponse): void {
+  if (customPostMessage) {
+    customPostMessage(response);
+    return;
+  }
   if (typeof self !== "undefined" && typeof self.postMessage === "function") {
     self.postMessage(response);
   }
@@ -40,35 +51,83 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, formula, endpoints, budget, seed, roadGraph } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, formula, endpoints, budget, seed, roadGraph } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
-      console.info(`[routing-lab/worker] Iniciando rodada "${runId}" com ${recipeIds.length} receita(s) e ${scenario.deliveries.length} entrega(s)...`);
+      const resolvedRecipes: Recipe[] = [];
+      const seenRecipeIds = new Set<string>();
+
+      // 1. Resolver receitas personalizadas com parâmetros e fórmulas específicos
+      if (customRecipes && customRecipes.length > 0) {
+        for (const snapshot of customRecipes) {
+          const templateId = snapshot.templateId ?? snapshot.id;
+          let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
+          if (!baseRecipe && snapshot.id.includes("-grouped")) {
+            baseRecipe = registry.getRecipe(snapshot.id.replace(/-grouped$/, ""));
+          }
+          if (baseRecipe) {
+            const cloned = cloneRecipe(baseRecipe, snapshot.id, {
+              name: snapshot.name,
+              description: snapshot.description,
+              parameters: snapshot.parameters,
+              objectiveFormula: snapshot.objectiveFormula,
+              groupingMode: snapshot.groupingMode,
+              stages: snapshot.stages,
+            });
+            resolvedRecipes.push(cloned);
+            seenRecipeIds.add(snapshot.id);
+          }
+        }
+      }
+
+      // 2. Resolver receitas por ID de catálogo que não foram customizadas
+      if (recipeIds && recipeIds.length > 0) {
+        for (const id of recipeIds) {
+          if (!seenRecipeIds.has(id)) {
+            const recipe = registry.getRecipe(id);
+            if (recipe) {
+              resolvedRecipes.push(recipe);
+              seenRecipeIds.add(id);
+            }
+          }
+        }
+      }
+
+      if (resolvedRecipes.length === 0) {
+        postToMain({
+          type: "ERROR",
+          runId,
+          error: "Nenhuma receita válida encontrada para execução.",
+        });
+        return;
+      }
+
+      console.info(`[routing-lab/worker] Iniciando rodada "${runId}" com ${resolvedRecipes.length} receita(s) e ${scenario.deliveries.length} entrega(s)...`);
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
-        const recipes = recipeIds.map((id) => registry.getRecipe(id)).filter((r): r is NonNullable<typeof r> => r !== undefined);
-
-        if (recipes.length === 0) {
-          throw new Error("Nenhuma receita válida encontrada para execução.");
-        }
-
-        // Provedor viário: usa malha viária real com resiliência urbana se fornecida, ou provedor sintético/geodésico
+        // Provedores viário e pedestre: usa malha viária real se fornecida, ou provedores sintéticos/geodésicos
         const roadProvider = roadGraph && roadGraph.coords && roadGraph.coords.size > 0 ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true }) : new SyntheticRoadProvider();
+
+        const walkingProvider =
+          roadGraph && roadGraph.coords && roadGraph.coords.size > 0
+            ? new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true })
+            : new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
 
         if (roadGraph && roadGraph.coords && roadGraph.coords.size > 0) {
           console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);
         } else {
-          console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico (haversine corrigido 1.25x).");
+          console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.");
         }
 
         const manifest = await executeLabRun({
           runId,
           scenario,
           roadProvider,
+          walkingProvider,
           roadGraphFingerprint,
-          recipes,
+          recipes: resolvedRecipes,
           formula,
           endpoints,
           budget: {
@@ -121,24 +180,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     case "REEVALUATE_RUN": {
       const { manifest, newFormula } = request.payload;
       try {
-        const updatedAttempts = manifest.attempts.map((attempt) => {
-          if (!attempt.metrics || attempt.status !== "completed") {
-            return attempt;
-          }
-          const formulaRes = evaluateFormula(attempt.metrics, newFormula);
-          return {
-            ...attempt,
-            score: formulaRes.score,
-            scoreBreakdown: formulaRes,
-          };
-        });
-
-        const reevaluatedManifest = {
-          ...manifest,
-          formula: newFormula,
-          attempts: updatedAttempts,
-        };
-
+        const reevaluatedManifest = reEvaluateRunManifest(manifest, newFormula);
         postToMain({ type: "REEVALUATION_COMPLETED", manifest: reevaluatedManifest });
       } catch (err) {
         postToMain({

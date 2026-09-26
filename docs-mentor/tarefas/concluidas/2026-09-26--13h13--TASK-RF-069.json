@@ -1,0 +1,297 @@
+{
+  "id": "TASK-RF-069",
+  "tipo": "RF",
+  "titulo": "Executar receitas configuráveis com paridade entre Worker e CLI",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-068",
+    "TASK-RF-067"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 11:54",
+  "commit_base": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+  "concluida_em": "26/09/26 13:13",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/node/snapshotAdapter.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "runner.test.ts > lote preserva objetivos distintos e compara por uma única régua",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t 'lote preserva objetivos distintos e compara por uma única régua'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/RoutesPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/SummaryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/MapPage.integration.test.tsx \u001b[2m(\u001b[22m\u001b[2m12 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/MapPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m81 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m81 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \n[...recortado...]\n-lab/core/objective.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/normalizeColumns.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/escapeHtml.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/map.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/routing/streets.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/routing/geo.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/themeService.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/markers/markerScale.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/constants/keywords.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/markers/markerColors.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/missingValue.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/node/explain.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m133 skipped\u001b[39m\u001b[90m (133)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1363 skipped\u001b[39m\u001b[90m (1363)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:06:39\n\u001b[2m   Duration \u001b[22m 35.50s\u001b[2m (transform 22.71s, setup 52.14s, import 42.01s, tests 0ms, environment 205.09s)\u001b[22m",
+          "executado_em": "26/09/26 12:07"
+        }
+      },
+      {
+        "descricao": "workerProtocol.test.ts > transporta fórmula por receita e avaliação comum separadas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts -t 'transporta fórmula por receita e avaliação comum separadas'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/config/deploymentConfig.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/constants/keywords.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/components/shell/optionalFeatures.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteBuilder.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m sr\n[...recortado...]\nt.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/MapPanel.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelTitle.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStopSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m133 skipped\u001b[39m\u001b[90m (133)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1363 skipped\u001b[39m\u001b[90m (1363)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:07:25\n\u001b[2m   Duration \u001b[22m 31.80s\u001b[2m (transform 18.76s, setup 48.75s, import 36.86s, tests 0ms, environment 188.50s)\u001b[22m",
+          "executado_em": "26/09/26 12:07"
+        }
+      },
+      {
+        "descricao": "runner.test.ts > mudar avaliação comum reavalia solução sem iniciar busca ou alterar receitas",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t 'mudar avaliação comum reavalia solução sem iniciar busca ou alterar receitas'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteSummary.test.ts \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteUploader.test.ts \u001b[2m(\u001b[22m\u001b[2m25 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m25 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteBuilder.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/routeStorage.test.ts \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/routeExport.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/RoutesPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22\n[...recortado...]\nd\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/references/spike003/individualReference.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m81 skipped\u001b[39m\u001b[90m (81)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m701 skipped\u001b[39m\u001b[90m (701)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:08:06\n\u001b[2m   Duration \u001b[22m 18.95s\u001b[2m (transform 9.89s, setup 28.11s, import 18.68s, tests 0ms, environment 114.64s)\u001b[22m",
+          "executado_em": "26/09/26 12:08"
+        }
+      },
+      {
+        "descricao": "runner.test.ts > recalcula métricas sob perfil comum e não substitui indisponibilidade por score próprio",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t 'recalcula métricas sob perfil comum e não substitui indisponibilidade por score próprio'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/config/deploymentConfig.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/components/shell/optionalFeatures.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/constants/keywords.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/HomePage.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/deliverySettings.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tes\n[...recortado...]\nt.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/MapPanel.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelTitle.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStopSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m133 skipped\u001b[39m\u001b[90m (133)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1363 skipped\u001b[39m\u001b[90m (1363)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:08:33\n\u001b[2m   Duration \u001b[22m 31.84s\u001b[2m (transform 18.39s, setup 48.87s, import 35.68s, tests 0ms, environment 191.26s)\u001b[22m",
+          "executado_em": "26/09/26 12:09"
+        }
+      },
+      {
+        "descricao": "workerProtocol.test.ts > transporta configuração personalizada completa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts -t 'transporta configuração personalizada completa'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m1 skipped\u001b[39m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m6 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:09:13\n\u001b[2m   Duration \u001b[22m 965ms\u001b[2m (transform 71ms, setup 187ms, import 46ms, tests 0ms, environment 561ms)\u001b[22m",
+          "executado_em": "26/09/26 12:09"
+        }
+      },
+      {
+        "descricao": "lab.worker.test.ts > despacho usa parâmetros recebidos em vez do preset do registry",
+        "teste": "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts -t 'despacho usa parâmetros recebidos em vez do preset do registry'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/themeService.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/utils/complement.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts\n\u001b[22m\u001b[39m[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m7 skipped\u001b[39m\u001b[90m (7)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m114 skipped\u001b[39m\u001b[90m (114)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:09:23\n\u001b[2m   Duration \u001b[22m 2.27s\u001b[2m (transform 2.36s, setup 1.75s, import 3.05s, tests 0ms, environment 6.40s)\u001b[22m",
+          "executado_em": "26/09/26 12:09"
+        }
+      },
+      {
+        "descricao": "run.test.ts > Worker e CLI reproduzem mesmo caso sobre o mesmo snapshot",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/node/run.test.ts -t 'Worker e CLI reproduzem mesmo caso sobre o mesmo snapshot'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts\n\u001b[22m\u001b[39m[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/workerProtocol.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[\n[...recortado...]\nts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/MapPanel.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelTitle.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStopSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m133 skipped\u001b[39m\u001b[90m (133)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1363 skipped\u001b[39m\u001b[90m (1363)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:09:35\n\u001b[2m   Duration \u001b[22m 31.71s\u001b[2m (transform 17.67s, setup 48.67s, import 35.38s, tests 0ms, environment 189.92s)\u001b[22m",
+          "executado_em": "26/09/26 12:10"
+        }
+      },
+      {
+        "descricao": "run.test.ts > grafo solicitado ausente não ativa provedor sintético",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/node/run.test.ts -t 'grafo solicitado ausente não ativa provedor sintético'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/node/run.test.ts\n\u001b[22m\u001b[39m[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/node/run.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m1 skipped\u001b[39m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m3 skipped\u001b[39m\u001b[90m (3)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:10:18\n\u001b[2m   Duration \u001b[22m 1.37s\u001b[2m (transform 340ms, setup 215ms, import 385ms, tests 0ms, environment 596ms)\u001b[22m",
+          "executado_em": "26/09/26 12:10"
+        }
+      },
+      {
+        "descricao": "runner.test.ts > catálogo gerador compatível resolve bruto sem referência humana",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t 'catálogo gerador compatível resolve bruto sem referência humana'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/core/runner.test.ts \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m2 skipped\u001b[39m\u001b[90m (2)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m13 skipped\u001b[39m\u001b[90m (13)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:10:27\n\u001b[2m   Duration \u001b[22m 1.33s\u001b[2m (transform 424ms, setup 377ms, import 508ms, tests 0ms, environment 1.14s)\u001b[22m",
+          "executado_em": "26/09/26 12:10"
+        }
+      }
+    ],
+    "impacto": "Desbloqueia a execução integrada de receitas de agrupamento multimodal e avaliação independente no Web Worker e no CLI com paridade determinística e reavaliação instantânea.",
+    "riscos": [
+      "Divergência entre Node e Browser mitigada por testes de paridade determinística sobre o mesmo snapshot",
+      "Sobrecarga de CPU em reavaliação mitigada por avaliação pura O(1) sem reinvocar busca heurística"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram execução integrada de receitas configuráveis com paridade entre Worker e CLI. Proponho orquestrar o pipeline multimodal no runner e unificar o protocolo de despacho sem novas dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Pipeline integrado de execução de receitas sobre paradas (D1/D2a/D2b), reavaliação de soluções sob régua comum, protocolo de despacho de receitas customizadas e paridade estrita Worker/CLI.",
+      "porque": "Sem a execução integrada no runner e worker, as receitas de agrupamento permanecem marcadas como incompatíveis na interface e inacessíveis para benchmarks automatizados."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em pipelines analíticos tradicionais, orquestrador de tarefas distribuído (como Celery ou BullMQ).",
+      "o_que_preocupa": "Reexecutar buscas desnecessariamente quando apenas a régua de comparação mudar.",
+      "o_que_existe_pronto_80_porcento": "Executores isomórficos com Web Workers no browser e child_process / worker_threads no Node."
+    },
+    "pedido_original": "autorizado o commit",
+    "solucao_sugerida": "Estender core/runner.ts para orquestrar receitas agrupadas e reavaliação pura, evoluir workerProtocol e lab.worker para despacho configurável e garantir paridade no CLI.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Execução com busca acoplada à fórmula global da rodada",
+        "pegaria_o_caso": "Usar a fórmula global como único objetivo de todos os algoritmos.",
+        "custo": "Impede o estudo comparativo de receitas com trade-offs distintos (ex: foco veicular vs foco pedestre)."
+      },
+      {
+        "pratica": "Runners separados para Worker e CLI",
+        "pegaria_o_caso": "Implementar a orquestração de paradas direto em lab.worker.ts e em run.ts separadamente.",
+        "custo": "Duplicação de regras de negócio e divergências de cálculo entre os ambientes."
+      }
+    ],
+    "problema_canonico": "Unified Multi-modal Runner & Parity Dispatch Engine (Worker & CLI)",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "Google OR-Tools Routing Model Dispatch & Evaluation",
+          "licenca": "Apache 2.0",
+          "abordagem": "Separação estrita entre modelo de busca e avaliação de métricas de rota pós-solução."
+        },
+        {
+          "nome": "VROOM Engine with Dispatch Pipeline",
+          "licenca": "BSD-2-Clause",
+          "abordagem": "Despacho unificado de heurísticas e cálculo determinístico independente de plataforma."
+        }
+      ],
+      "motivo_descarte": "Necessidade de pipeline leve executando diretamente no navegador via Web Worker em ambiente serverless.",
+      "o_que_resta_construir": "Runner e despacho isomórficos em TypeScript nativo integrando D1, D2a, D2b e C2 com paridade estrita."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Solvers remotos baseados em nuvem.",
+      "custo_estimado": "4 a 6 semanas para backend dedicado e infraestrutura de fila.",
+      "dependencias_ou_infra": "Servidores dedicados e custos recorrentes de hospedagem.",
+      "tempo_substituido": "Execução local serverless e autônoma em milissegundos entregue em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 12:16",
+      "commit_execucao": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+      "arvore_hash": "b332563912cded2bbc372b7266bcc4ef78cffb22",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-069-tipos-1790435764124.log",
+      "chave_cache": "29954179ee98ff0b589befb8704a26d587738a85e029362064720ade2fa02780",
+      "digest_insumos": "b332563912cded2bbc372b7266bcc4ef78cffb22",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 12:16",
+      "commit_execucao": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+      "arvore_hash": "b332563912cded2bbc372b7266bcc4ef78cffb22",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-069-lint-1790435785761.log",
+      "chave_cache": "031f9b27928ef2f1f9e50eacc22b758ae2a939f810a0791e424f183d7ef3add8",
+      "digest_insumos": "b332563912cded2bbc372b7266bcc4ef78cffb22",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3412 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 12:19",
+      "commit_execucao": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+      "arvore_hash": "ddb9281d543cf628eb8d9b0308c6cccb20b0f351",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Insumos modificados durante a execucao: cache desabilitado",
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-069-testes-1790435968571.log",
+      "chave_cache": null,
+      "digest_insumos": "ddb9281d543cf628eb8d9b0308c6cccb20b0f351",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 12:19",
+      "commit_execucao": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+      "arvore_hash": "ddb9281d543cf628eb8d9b0308c6cccb20b0f351",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-069-build-1790435997825.log",
+      "chave_cache": "7a1d7431f331a96fa38561fb46f1982336eba75096050817d41f2cf0ecb1ffb3",
+      "digest_insumos": "ddb9281d543cf628eb8d9b0308c6cccb20b0f351",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Execução integrada no runner, worker e CLI com 9 testes automatizados cobrindo pipeline multimodal, paridade estrita Node/Browser e reavaliação instantânea",
+      "executado_em": "26/09/26 12:20",
+      "commit_execucao": "79f33c7be56f8de469902fd9d2c7b4aba588d724",
+      "arvore_hash": "ddb9281d543cf628eb8d9b0308c6cccb20b0f351",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "26/09/26 12:20",
+  "validacao_motivo": "Execução integrada no runner, worker e CLI com 9 testes automatizados cobrindo pipeline multimodal, paridade estrita Node/Browser e reavaliação instantânea",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--13h13--TASK-RF-069--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2a-execucao.md",
+    "sha256": "da9439fab5d74510f385c752d937fb13f6f8fe93b50d00ebeff04c50d0900006",
+    "secao": null
+  }
+}

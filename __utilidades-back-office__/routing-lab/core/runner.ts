@@ -2,20 +2,26 @@
  * core/runner.ts - Executor de rodadas experimentais do routing-lab.
  *
  * Princípios de execução:
- * 1. Preparação comum: pré-computa matriz viária dirigida e compartilhada para toda a coorte de receitas.
- * 2. Execução sequencial: avalia cada receita com isolamento de falhas e orçamento por operações determinísticas.
- * 3. Avaliação neutra e independente: recalcula métricas físicas e score por fórmula sem confiar na saída crua do algoritmo.
- * 4. Validade e Elegibilidade: verifica cobertura, integridade e elegibilidade sem deixar rota parcial vencer por score menor.
- * 5. Cancelamento cooperativo: cancelamento preserva todas as tentativas já finalizadas, marcando a rodada como 'cancelled'.
+ * 1. Preparação comum: pré-computa matrizes viárias dirigidas (entregas e âncoras de paradas).
+ * 2. Suporte multimodal integrado: executa tanto receitas individuais quanto agrupadas (D1/D2a/D2b).
+ * 3. Execução sequencial: avalia cada receita com isolamento de falhas e orçamento por operações determinísticas.
+ * 4. Avaliação neutra e independente: recalcula métricas físicas e score por fórmula sem confiar na saída crua do algoritmo.
+ * 5. Reavaliação pura em O(1): reavalia soluções completadas sob nova régua sem reinvocar a busca.
+ * 6. Validade e Elegibilidade: verifica cobertura, integridade e elegibilidade sem deixar rota parcial vencer por score menor.
+ * 7. Cancelamento cooperativo: cancelamento preserva todas as tentativas já finalizadas, marcando a rodada como 'cancelled'.
  */
 
-import type { Scenario, ScenarioEndpoints } from "./types";
-import type { Recipe, RecipeExecutionContext } from "./recipe";
+import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
+import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
-import { buildDirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
+import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { buildDirectedDistanceMatrix, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
 import { evaluateRoute } from "./evaluate";
 import { evaluateFormula } from "../formulas/evaluate";
+import { createEffectiveObjectiveEvaluator } from "./objective";
+import { buildPreRoutingGroups } from "../grouping/preRouting";
+import { prepareStopSequenceAdapter, reconstructGroupedSolution } from "./stopAdapter";
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
 import { type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest } from "./manifest";
 import { validateEndpoints } from "./endpoints";
@@ -41,6 +47,8 @@ export interface LabRunRequest {
   readonly budget?: BudgetOptions;
   readonly seed?: number;
   readonly captureDecisionTrace?: boolean;
+  readonly walkingProvider?: LocalWalkingProvider;
+  readonly stops?: readonly LabStop[];
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
@@ -69,28 +77,77 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     };
   }
 
-  // 2. Montagem dos pontos físicos para a matriz viária dirigida compartilhada
+  // 2. Classificação de receitas: individuais vs agrupadas
+  const hasGroupedRecipes = request.recipes.some((r) => r.capabilities.grouping !== "none" || r.groupingMode === "adapted" || r.groupingMode === "native");
+  const hasIndividualRecipes = request.recipes.some((r) => (r.capabilities.grouping === "none" || !r.capabilities.grouping) && r.groupingMode !== "adapted" && r.groupingMode !== "native");
+
   const prepStart = Date.now();
-  const points: MatrixPoint[] = request.scenario.deliveries.map((d) => ({
-    id: d.id,
-    coordinate: d.roadProjection?.position ?? d.coordinate,
-  }));
+  const walkingProvider = request.walkingProvider ?? new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
 
-  if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
-    points.push({
-      id: "start-external",
-      coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
-    });
+  // 2.1 Preparação de matriz para receitas individuais (se houver)
+  let deliveryMatrix: DirectedDistanceMatrix | null = null;
+  if (hasIndividualRecipes) {
+    const deliveryPoints: MatrixPoint[] = request.scenario.deliveries.map((d) => ({
+      id: d.id,
+      coordinate: d.roadProjection?.position ?? d.coordinate,
+    }));
+
+    if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
+      deliveryPoints.push({
+        id: "start-external",
+        coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
+      });
+    }
+
+    if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
+      deliveryPoints.push({
+        id: "end-external",
+        coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
+      });
+    }
+
+    deliveryMatrix = buildDirectedDistanceMatrix(deliveryPoints, request.roadProvider);
   }
 
-  if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
-    points.push({
-      id: "end-external",
-      coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
-    });
+  // 2.2 Preparação de paradas e matriz de âncoras para receitas agrupadas (se houver)
+  let stopAdapter: ReturnType<typeof prepareStopSequenceAdapter> | null = null;
+  let stopMatrix: DirectedDistanceMatrix | null = null;
+
+  if (hasGroupedRecipes) {
+    let stops: readonly LabStop[];
+    if (request.stops && request.stops.length > 0) {
+      stops = request.stops;
+    } else if (request.scenario.stops && request.scenario.stops.length > 0) {
+      stops = request.scenario.stops;
+    } else {
+      // Agrupa romaneios brutos sem referência humana prévia
+      stops = buildPreRoutingGroups(request.scenario, walkingProvider).stops;
+    }
+
+    stopAdapter = prepareStopSequenceAdapter(stops, request.scenario);
+
+    const stopPoints: MatrixPoint[] = stopAdapter.stops.map((s) => ({
+      id: s.id,
+      coordinate: s.anchor.position,
+    }));
+
+    if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
+      stopPoints.push({
+        id: "start-external",
+        coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
+      });
+    }
+
+    if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
+      stopPoints.push({
+        id: "end-external",
+        coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
+      });
+    }
+
+    stopMatrix = buildDirectedDistanceMatrix(stopPoints, request.roadProvider);
   }
 
-  const matrix = buildDirectedDistanceMatrix(points, request.roadProvider);
   const commonPreparationMs = Date.now() - prepStart;
 
   // 3. Inicialização do orçamento e estado da rodada
@@ -103,6 +160,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     const recipe = request.recipes[i];
     const attemptId = `${request.runId}_${recipe.id}`;
     const attemptStart = Date.now();
+    const isGrouped = recipe.capabilities.grouping !== "none" || recipe.groupingMode === "adapted" || recipe.groupingMode === "native";
 
     request.onAttemptProgress?.({
       runId: request.runId,
@@ -116,11 +174,9 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     try {
       budgetController.checkCancelled();
 
-      // Checagem de capacidades do algoritmo antes de executar
+      // Checagem de capacidades dos extremos antes de executar
       let incompatibilityReason: string | null = null;
-      if (recipe.capabilities.grouping !== "none") {
-        incompatibilityReason = "Receita requer agrupamento, que não é suportado nesta fase individual.";
-      } else if (recipe.capabilities.startPolicyKinds && !recipe.capabilities.startPolicyKinds.includes(activeEndpoints.start.kind)) {
+      if (recipe.capabilities.startPolicyKinds && !recipe.capabilities.startPolicyKinds.includes(activeEndpoints.start.kind)) {
         incompatibilityReason = `Receita não suporta a política de início "${activeEndpoints.start.kind}".`;
       } else if (recipe.capabilities.endPolicyKinds && !recipe.capabilities.endPolicyKinds.includes(activeEndpoints.end.kind)) {
         incompatibilityReason = `Receita não suporta a política de término "${activeEndpoints.end.kind}".`;
@@ -132,6 +188,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
           status: "incompatible",
           validity: "unsupported",
           operationsUsed: 0,
@@ -152,10 +209,16 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         continue;
       }
 
+      // Prepara contexto de execução da receita com seu objetivo efetivo próprio
+      const effectiveObjectiveFormula = recipe.objectiveFormula ?? request.formula;
+      const objectiveEvaluator = createEffectiveObjectiveEvaluator(effectiveObjectiveFormula);
+
+      const activeMatrix = isGrouped ? stopMatrix! : deliveryMatrix!;
+
       const ctx: RecipeExecutionContext = {
         scenario: request.scenario,
-        matrix,
-        formula: request.formula,
+        matrix: activeMatrix,
+        formula: effectiveObjectiveFormula,
         endpoints: activeEndpoints,
         budget: {
           maxOperations: request.budget?.maxOperations,
@@ -163,35 +226,58 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         },
         seed: request.seed,
         captureDecisionTrace: request.captureDecisionTrace ?? true,
+        objectiveEvaluator,
+        stops: isGrouped ? stopAdapter!.stops : undefined,
       };
 
       const execResult = recipe.execute(ctx);
       budgetController.consumeOperations(execResult.operationsCount);
 
-      const evalResult = evaluateRoute(request.scenario, execResult.sequence, matrix, {
-        endpoints: activeEndpoints,
-      });
+      // Avaliação física da solução
+      let metrics: LabRunAttempt["metrics"];
+      let legs: LabRunAttempt["legs"];
+      let validity: LabRunAttempt["validity"];
+      let validityErrors: LabRunAttempt["validityErrors"];
 
-      const formulaResult = evaluateFormula(evalResult.metrics, request.formula);
+      if (isGrouped && stopAdapter) {
+        const groupedEval = reconstructGroupedSolution(execResult.sequence, stopAdapter, request.scenario, request.roadProvider, walkingProvider, { endpoints: activeEndpoints });
+        metrics = groupedEval.metrics;
+        legs = groupedEval.legs;
+        validity = groupedEval.validity;
+        validityErrors = groupedEval.validityErrors;
+      } else {
+        const evalResult = evaluateRoute(request.scenario, execResult.sequence, deliveryMatrix!, {
+          endpoints: activeEndpoints,
+        });
+        metrics = evalResult.metrics;
+        legs = evalResult.legs;
+        validity = evalResult.integrity.validity;
+        validityErrors = evalResult.integrity.errors;
+      }
+
+      // Avaliação independente e neutra sob a régua comum de comparação da rodada
+      const formulaResult = evaluateFormula(metrics, request.formula);
 
       let attempt: LabRunAttempt = {
         attemptId,
         recipeId: recipe.id,
         recipeName: recipe.name,
         recipeVersion: String(recipe.revision),
+        recipeSnapshot: createRecipeSnapshot(recipe),
         status: execResult.budgetExhausted ? "budget-exhausted" : "completed",
-        validity: evalResult.integrity.validity,
-        validityErrors: evalResult.integrity.errors,
+        validity,
+        validityErrors,
         routeSequence: execResult.sequence,
-        metrics: evalResult.metrics,
+        metrics,
         score: formulaResult.score,
         scoreBreakdown: formulaResult,
-        legs: evalResult.legs,
+        legs,
         decisionTrace: execResult.decisionTrace,
         operationsUsed: execResult.operationsCount,
         stepsUsed: execResult.decisionTrace?.length ?? 0,
         durationMs: Date.now() - attemptStart,
         diagnostics: execResult.diagnostics,
+        stops: isGrouped ? stopAdapter?.stops : undefined,
       };
 
       const eligibility = evaluateAttemptEligibility(attempt, { profile: "strict" });
@@ -209,6 +295,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
           status: "cancelled",
           validity: "incomplete",
           operationsUsed: budgetController.operationsUsed,
@@ -230,6 +317,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
           status: "budget-exhausted",
           validity: "incomplete",
           operationsUsed: budgetController.operationsUsed,
@@ -249,6 +337,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           recipeId: recipe.id,
           recipeName: recipe.name,
           recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
           status: "failed",
           validity: "invalid",
           operationsUsed: budgetController.operationsUsed,
@@ -291,6 +380,40 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     commonPreparationMs,
     totalDurationMs,
     attempts,
+    winningAttemptId,
+  };
+}
+
+/**
+ * Reavalia um manifesto já finalizado contra uma nova fórmula comum em O(1) de busca.
+ *
+ * Recalcula scores, breakdowns e elegibilidade de cada tentativa preservando
+ * todas as rotas, pernas e métricas físicas intactas.
+ */
+export function reEvaluateRunManifest(manifest: LabRunManifest, newFormula: FormulaDefinition): LabRunManifest {
+  const updatedAttempts = manifest.attempts.map((attempt) => {
+    if (!attempt.metrics || attempt.status !== "completed") {
+      return attempt;
+    }
+    const formulaResult = evaluateFormula(attempt.metrics, newFormula);
+    let updated: LabRunAttempt = {
+      ...attempt,
+      score: formulaResult.score,
+      scoreBreakdown: formulaResult,
+    };
+    updated = {
+      ...updated,
+      eligibility: evaluateAttemptEligibility(updated, { profile: "strict" }),
+    };
+    return updated;
+  });
+
+  const winningAttemptId = getWinningAttemptId(updatedAttempts, { profile: "strict" });
+
+  return {
+    ...manifest,
+    formula: newFormula,
+    attempts: updatedAttempts,
     winningAttemptId,
   };
 }
