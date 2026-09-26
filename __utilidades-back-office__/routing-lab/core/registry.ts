@@ -11,6 +11,7 @@ import { runNearestNeighbor } from "../algorithms/nearestNeighbor";
 import { runRelocate } from "../algorithms/relocate";
 import { runSpikeIndividualLab } from "../algorithms/spikeIndividualLab";
 import { runCheapestInsertionStops, runImportedStopsOrder, runNearestNeighborStops } from "../algorithms/stopConstructors";
+import { runRelocateStops, runSpikeGroupedLab, runTwoOptStops } from "../algorithms/stopRefiners";
 import { runTwoOptDirected } from "../algorithms/twoOptDirected";
 import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
@@ -420,6 +421,168 @@ export class LabRegistry {
         });
         return {
           sequence: res.stopSequence,
+          operationsCount: res.operationsCount,
+          budgetExhausted: res.budgetExhausted,
+          decisionTrace: res.decisionTrace,
+          diagnostics: res.diagnostics,
+        };
+      },
+    });
+
+    // 2.11 2-opt Dirigido sobre Paradas (NN + 2-opt)
+    this.recipes.set("two-opt-grouped-v1", {
+      id: "two-opt-grouped-v1",
+      name: "2-opt Dirigido sobre Paradas",
+      description: "Constrói a rota via Nearest Neighbor e aplica busca local 2-opt dirigida com reavaliação de arcos invertidos sobre paradas.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: true,
+      },
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const construct = runNearestNeighborStops(
+          {
+            stops,
+            matrix: ctx.matrix,
+            endpoints: ctx.endpoints,
+            objective,
+            budget: ctx.budget,
+            captureDecisionTrace: false,
+            deliveries: ctx.scenario.deliveries,
+          },
+          { multiStart: false }
+        );
+        const refine = runTwoOptStops(construct.stopSequence, {
+          stops,
+          matrix: ctx.matrix,
+          endpoints: ctx.endpoints,
+          objective,
+          budget: {
+            ...ctx.budget,
+            maxOperations: Math.max(0, (ctx.budget?.maxOperations ?? Infinity) - construct.operationsCount),
+          },
+          captureDecisionTrace: ctx.captureDecisionTrace,
+          deliveries: ctx.scenario.deliveries,
+        });
+        return {
+          sequence: refine.sequence,
+          operationsCount: construct.operationsCount + refine.operationsCount,
+          budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          decisionTrace: refine.decisionTrace,
+          diagnostics: [...construct.diagnostics, ...refine.diagnostics],
+        };
+      },
+    });
+
+    // 2.12 Relocate sobre Paradas (NN + Relocate)
+    this.recipes.set("relocate-grouped-v1", {
+      id: "relocate-grouped-v1",
+      name: "Relocate / Or-opt 1 sobre Paradas",
+      description: "Constrói a rota via Nearest Neighbor e aplica busca local de realocação de paradas sem inversão viária.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: true,
+      },
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const construct = runNearestNeighborStops(
+          {
+            stops,
+            matrix: ctx.matrix,
+            endpoints: ctx.endpoints,
+            objective,
+            budget: ctx.budget,
+            captureDecisionTrace: false,
+            deliveries: ctx.scenario.deliveries,
+          },
+          { multiStart: false }
+        );
+        const refine = runRelocateStops(construct.stopSequence, {
+          stops,
+          matrix: ctx.matrix,
+          endpoints: ctx.endpoints,
+          objective,
+          budget: {
+            ...ctx.budget,
+            maxOperations: Math.max(0, (ctx.budget?.maxOperations ?? Infinity) - construct.operationsCount),
+          },
+          captureDecisionTrace: ctx.captureDecisionTrace,
+          deliveries: ctx.scenario.deliveries,
+        });
+        return {
+          sequence: refine.sequence,
+          operationsCount: construct.operationsCount + refine.operationsCount,
+          budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
+          decisionTrace: refine.decisionTrace,
+          diagnostics: [...construct.diagnostics, ...refine.diagnostics],
+        };
+      },
+    });
+
+    // 2.13 SPIKE Adaptada para Paradas (v1)
+    this.recipes.set("spike-grouped-lab-v1", {
+      id: "spike-grouped-lab-v1",
+      name: "SPIKE Adaptada para Paradas (v1)",
+      description: "Heurística composta multi-start com NN, Relocate e 2-opt dirigida sobre paradas com objetivo efetivo.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: true,
+      },
+      parameters: { multiStartAttempts: 5 },
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const res = runSpikeGroupedLab(
+          {
+            stops,
+            matrix: ctx.matrix,
+            endpoints: ctx.endpoints,
+            objective,
+            budget: ctx.budget,
+            captureDecisionTrace: ctx.captureDecisionTrace,
+            deliveries: ctx.scenario.deliveries,
+          },
+          { multiStartAttempts: 5 }
+        );
+        return {
+          sequence: res.sequence,
           operationsCount: res.operationsCount,
           budgetExhausted: res.budgetExhausted,
           decisionTrace: res.decisionTrace,

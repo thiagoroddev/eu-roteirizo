@@ -1,0 +1,260 @@
+{
+  "id": "TASK-RF-067",
+  "tipo": "RF",
+  "titulo": "Refinar sequências dirigidas de paradas pelo objetivo comum",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-066"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 10:36",
+  "commit_base": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+  "concluida_em": "26/09/26 11:09",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+      "__utilidades-back-office__/routing-lab/core/trace.ts",
+      "__utilidades-back-office__/routing-lab/core/trace.test.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "stopRefiners.test.ts > refinamento usa objetivo local sem herdar pesos de outra receita ou da comparação",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts -t refinamento",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:56:52\n\u001b[2m   Duration \u001b[22m 1.03s\u001b[2m (transform 99ms, setup 192ms, import 81ms, tests 6ms, environment 579ms)\u001b[22m",
+          "executado_em": "26/09/26 10:56"
+        }
+      },
+      {
+        "descricao": "stopRefiners.test.ts > 2-opt em matriz assimétrica reavalia arcos invertidos",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts -t 2-opt",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:56:57\n\u001b[2m   Duration \u001b[22m 1.05s\u001b[2m (transform 116ms, setup 186ms, import 95ms, tests 6ms, environment 585ms)\u001b[22m",
+          "executado_em": "26/09/26 10:56"
+        }
+      },
+      {
+        "descricao": "stopRefiners.test.ts > não aceita melhora aparente que viola extremo ou cobertura",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts -t não",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:57:08\n\u001b[2m   Duration \u001b[22m 1.01s\u001b[2m (transform 122ms, setup 203ms, import 87ms, tests 7ms, environment 542ms)\u001b[22m",
+          "executado_em": "26/09/26 10:57"
+        }
+      },
+      {
+        "descricao": "stopRefiners.test.ts > interrupção por operações mantém última incumbente completa",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts -t interrupção",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:57:17\n\u001b[2m   Duration \u001b[22m 996ms\u001b[2m (transform 101ms, setup 184ms, import 85ms, tests 6ms, environment 543ms)\u001b[22m",
+          "executado_em": "26/09/26 10:57"
+        }
+      },
+      {
+        "descricao": "stopRefiners.test.ts > partição fixa conserva membros e custos internos",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts -t partição",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:57:24\n\u001b[2m   Duration \u001b[22m 1.04s\u001b[2m (transform 98ms, setup 184ms, import 78ms, tests 8ms, environment 592ms)\u001b[22m",
+          "executado_em": "26/09/26 10:57"
+        }
+      },
+      {
+        "descricao": "trace.test.ts > diferencia eventos observados e reconstrução da solução final",
+        "teste": "__utilidades-back-office__/routing-lab/core/trace.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/trace.test.ts -t diferencia",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/trace.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 10:57:32\n\u001b[2m   Duration \u001b[22m 977ms\u001b[2m (transform 60ms, setup 204ms, import 31ms, tests 6ms, environment 555ms)\u001b[22m",
+          "executado_em": "26/09/26 10:57"
+        }
+      }
+    ],
+    "impacto": "Permite refinamento e busca local (2-opt e Relocate) sobre sequências de paradas multimodais com respeito estrito a assimetrias de trânsito e extremos fixos.",
+    "riscos": [
+      "Explosão combinatória mitigada por controle de orçamento de operações e corte determinístico",
+      "Instabilidade de float mitigada por tolerância numérica estrita (epsilon 1e-6)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram refinadores dirigidos e composições sobre paradas. Proponho criar algorithms/stopRefiners.ts em TypeScript puro estendendo as matrizes e avaliadores de objetivo existentes, sem dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Refinadores locais 2-opt e Relocate/Or-opt 1 dirigidos sobre paradas, composição multi-start e explicabilidade tipada de eventos observados.",
+      "porque": "Sem busca local sobre paradas, rotas geradas por construtores contêm cruzamentos viários e ineficiências que degradam o score final da rodada."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em solvers clássicos de pesquisa operacional, Lin-Kernighan ou Ejection Chains complexos.",
+      "o_que_preocupa": "2-opt simétrico que não reavalia arcos invertidos gerando melhorias falsas em trânsito urbano de mão única.",
+      "o_que_existe_pronto_80_porcento": "Heurísticas 2-opt e Relocate com reavaliação dirigida completa de percurso."
+    },
+    "pedido_original": "não. planeje a proxima fatia",
+    "solucao_sugerida": "Implementar stopRefiners.ts com 2-opt e Relocate dirigidos orientados pelo objetivo efetivo da receita, tipar traces observados e registrar variantes agrupadas no catálogo.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "2-opt Simétrico Ingênuo (reavalia apenas bordas)",
+        "pegaria_o_caso": "Calcular delta apenas como dist(i, j) + dist(i+1, j+1) - dist(i, i+1) - dist(j, j+1).",
+        "custo": "Falsa melhoria em trânsito dirigido: a inversão do miolo pode custar mais do que o ganho nas pontas."
+      },
+      {
+        "pratica": "Desmembramento dinâmico de paradas durante a busca local",
+        "pegaria_o_caso": "Mover entregas individuais entre paradas durante o 2-opt veicular.",
+        "custo": "Viola o isolamento de camadas D1/D2 e exige recalcular a rede pedestre a cada iteração ($O(N^3)$ de CPU)."
+      }
+    ],
+    "problema_canonico": "Goal-driven Directed Local Search (2-opt & Relocate) on Clustered Multi-modal Vehicle-Pedestrian Stops",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "Google OR-Tools Routing Local Search Operators",
+          "licenca": "Apache 2.0",
+          "abordagem": "Operadores 2-opt, Relocate e Exchange com filtragem e restrições de trânsito dirigido."
+        },
+        {
+          "nome": "VROOM Local Search Engine",
+          "licenca": "BSD-2-Clause",
+          "abordagem": "Busca local multi-operador com matriz assimétrica e rejeição de rotas inviáveis."
+        }
+      ],
+      "motivo_descarte": "Exigem bridges nativas e não foram desenhados para execução leve em Web Worker com partição multimodal fixa de paradas pedestres.",
+      "o_que_resta_construir": "Operadores 2-opt e Relocate em TypeScript puro com checagem dirigida, respeito a extremos e explicabilidade observada."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Implementações acadêmicas em C++ ou bibliotecas de TSP/VRP.",
+      "custo_estimado": "3 a 4 semanas para bindings WASM e adaptação da representação de paradas.",
+      "dependencias_ou_infra": "Compiladores adicionais e empacotamento binário.",
+      "tempo_substituido": "Desenvolvimento nativo em TypeScript entregue em poucas horas rodando direto no Worker."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 10:57",
+      "commit_execucao": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+      "arvore_hash": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-067-tipos-1790431077112.log",
+      "chave_cache": "e514965d522c512d04df126c10606d43e61385182d9f6cb12d02124f0f0cfd2c",
+      "digest_insumos": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 10:58",
+      "commit_execucao": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+      "arvore_hash": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-067-lint-1790431099340.log",
+      "chave_cache": "cfbf2665801f9b874f1a4a374035783a9b4daacb2aa8843cc5c6048249309c71",
+      "digest_insumos": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3380 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 11:01",
+      "commit_execucao": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+      "arvore_hash": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-067-testes-1790431279384.log",
+      "chave_cache": "aa3c1ea215237fe64771ffbceacc28383603e45c53d83df836fe1e1d6da2f50d",
+      "digest_insumos": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 11:02",
+      "commit_execucao": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+      "arvore_hash": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-067-build-1790431327252.log",
+      "chave_cache": "e8eecb698ec43a935b1cb6dfdbf056cb4e2d94345dc57f5fec171dc60f035c84",
+      "digest_insumos": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "26/09/26 11:02",
+      "commit_execucao": "b3ce5ef02a5625794f6cce0ab2985206dad90b97",
+      "arvore_hash": "15504ad1138a4f1314674e5511371c3592fe89e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "26/09/26 11:02",
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--11h09--TASK-RF-067--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d2b-refinadores.md",
+    "sha256": "91b1325a5ddfc833fc60ba2df59104ab79164ea034dbeaba9e008b6874d259f7",
+    "secao": null
+  }
+}

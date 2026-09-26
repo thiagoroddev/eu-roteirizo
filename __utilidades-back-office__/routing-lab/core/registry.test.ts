@@ -6,7 +6,7 @@ import { ADAPTED_GROUPED_CAPABILITIES } from "./capabilities";
 describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
   it("inicializa com todas as receitas canônicas esperadas", () => {
     const recipes = defaultLabRegistry.listRecipes();
-    expect(recipes.length).toBeGreaterThanOrEqual(10);
+    expect(recipes.length).toBeGreaterThanOrEqual(13);
 
     const ids = recipes.map((r) => r.id);
     expect(ids).toContain("imported-order-individual");
@@ -19,6 +19,9 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(ids).toContain("imported-order-grouped");
     expect(ids).toContain("nearest-neighbor-grouped-v1");
     expect(ids).toContain("cheapest-insertion-grouped-v1");
+    expect(ids).toContain("two-opt-grouped-v1");
+    expect(ids).toContain("relocate-grouped-v1");
+    expect(ids).toContain("spike-grouped-lab-v1");
   });
 
   it("todas as receitas individuais declaram explicitamente grouping: 'none'", () => {
@@ -31,7 +34,7 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
 
   it("receitas agrupadas canônicas declaram explicitamente grouping: 'adapted'", () => {
     const groupedRecipes = defaultLabRegistry.listRecipes().filter((r) => r.groupingMode === "adapted");
-    expect(groupedRecipes.length).toBeGreaterThanOrEqual(3);
+    expect(groupedRecipes.length).toBeGreaterThanOrEqual(6);
     for (const recipe of groupedRecipes) {
       expect(recipe.capabilities.grouping).toBe("adapted");
     }
@@ -257,5 +260,14 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
 
     const relocate = defaultLabRegistry.getRecipe("relocate-v1");
     expect(relocate?.capabilities.optimizesObjective).toBe(true);
+
+    const twoOptGrouped = defaultLabRegistry.getRecipe("two-opt-grouped-v1");
+    expect(twoOptGrouped?.capabilities.optimizesObjective).toBe(true);
+
+    const relocateGrouped = defaultLabRegistry.getRecipe("relocate-grouped-v1");
+    expect(relocateGrouped?.capabilities.optimizesObjective).toBe(true);
+
+    const spikeGrouped = defaultLabRegistry.getRecipe("spike-grouped-lab-v1");
+    expect(spikeGrouped?.capabilities.optimizesObjective).toBe(true);
   });
 });

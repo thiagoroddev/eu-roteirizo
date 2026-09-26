@@ -59,6 +59,32 @@ export interface StepDecisionTrace {
   readonly cumulativeDurationSeconds?: number;
 }
 
+export interface CreateObservedDecisionTraceOptions {
+  readonly stepIndex: number;
+  readonly fromDeliveryId: string | null;
+  readonly chosenDeliveryId: string;
+  readonly candidatesEvaluated: readonly CandidateEvaluation[];
+  readonly rationale: string;
+  readonly cumulativeDistanceMeters?: number;
+  readonly cumulativeDurationSeconds?: number;
+}
+
+/**
+ * Cria explicitamente uma trilha de decisão observada em tempo de busca heurística.
+ */
+export function createObservedDecisionTrace(options: CreateObservedDecisionTraceOptions): StepDecisionTrace {
+  return {
+    kind: "observed_decision",
+    stepIndex: options.stepIndex,
+    fromDeliveryId: options.fromDeliveryId,
+    chosenDeliveryId: options.chosenDeliveryId,
+    candidatesEvaluated: options.candidatesEvaluated,
+    rationale: options.rationale,
+    cumulativeDistanceMeters: options.cumulativeDistanceMeters,
+    cumulativeDurationSeconds: options.cumulativeDurationSeconds,
+  };
+}
+
 /**
  * Cria uma justificativa textual padrão comparando a opção escolhida com a segunda melhor.
  */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildStepRationale, formatDecisionTraceSummary, generateSequenceDecisionTraces, type StepDecisionTrace } from "./trace";
+import { buildStepRationale, createObservedDecisionTrace, formatDecisionTraceSummary, generateSequenceDecisionTraces, type StepDecisionTrace } from "./trace";
 
 describe("core/trace.ts - Trilha de Decisão e Explicabilidade", () => {
   it("constrói justificativa clara comparando melhor opção com segunda colocada", () => {
@@ -95,5 +95,34 @@ describe("core/trace.ts - Trilha de Decisão e Explicabilidade", () => {
     expect(traces[2].fromDeliveryId).toBe("del_2");
     expect(traces[2].chosenDeliveryId).toBe("start-external");
     expect(traces[2].rationale).toContain("Retorno");
+  });
+
+  it("diferencia eventos observados e reconstrução da solução final", () => {
+    // 1. Trilha reconstruída a posteriori para navegação da sequência
+    const reconstructedTraces = generateSequenceDecisionTraces(
+      ["del_1", "del_2"],
+      [
+        { id: "del_1", pointId: "P1", coordinate: { lat: -23.55, lng: -46.63 } },
+        { id: "del_2", pointId: "P2", coordinate: { lat: -23.56, lng: -46.64 } },
+      ],
+      {
+        getDistance: () => 100,
+        getDuration: () => 10,
+      }
+    );
+    expect(reconstructedTraces).toHaveLength(1);
+    expect(reconstructedTraces[0].kind).toBe("reconstructed_sequence");
+
+    // 2. Trilha observada durante o processo de busca local / heurística
+    const observedTrace = createObservedDecisionTrace({
+      stepIndex: 1,
+      fromDeliveryId: "del_1",
+      chosenDeliveryId: "del_2",
+      candidatesEvaluated: [{ deliveryId: "del_2", distanceMeters: 100, cost: 10, chosen: true, rank: 1 }],
+      rationale: "Movimento 2-opt aceito: redução de objetivo em 15.00 unidades.",
+    });
+    expect(observedTrace.kind).toBe("observed_decision");
+    expect(observedTrace.rationale).toContain("2-opt aceito");
+    expect(observedTrace.candidatesEvaluated).toHaveLength(1);
   });
 });
