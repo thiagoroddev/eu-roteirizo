@@ -24,13 +24,15 @@ import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, copyToClipboard } from "./exportUtils";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { deriveScenarioSubset } from "../core/comparisonScope";
+import type { GroupingConfig } from "../core/grouping";
+import { createRecipeSnapshot } from "../core/recipe";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
 import { ScenarioEditor } from "./components/ScenarioEditor";
 import { generateSyntheticScenario } from "./syntheticScenarios";
 import { EndpointControls } from "./components/EndpointControls";
-import { FutureGroupingControls } from "./components/FutureGroupingControls";
+import { GroupingControls } from "./components/GroupingControls";
 import { RecipeCatalog } from "./components/RecipeCatalog";
 import { FormulaEditorModal } from "./components/FormulaEditorModal";
 import { RunControls } from "./components/RunControls";
@@ -64,6 +66,7 @@ export const LaboratoryPage = () => {
   }, [baseScenario, scopeMode]);
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
+  const [groupingConfig, setGroupingConfig] = useState<GroupingConfig>(() => initialSession?.groupingConfig ?? { enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
 
   // 1.1 Estado da Malha Viária OSM da Região
   const [roadGraph, setRoadGraph] = useState<RoadGraph | null>(null);
@@ -122,13 +125,15 @@ export const LaboratoryPage = () => {
     saveActiveLabSession({
       scenario,
       endpoints,
+      groupingConfig,
       formula,
       selectedRecipeIds,
       manifest: labRunner.manifest,
       selectedAttemptId,
       currentStepIndex,
+      customRecipes: customRecipes.map(createRecipeSnapshot),
     });
-  }, [scenario, endpoints, formula, selectedRecipeIds, labRunner.manifest, selectedAttemptId, currentStepIndex]);
+  }, [scenario, endpoints, groupingConfig, formula, selectedRecipeIds, labRunner.manifest, selectedAttemptId, currentStepIndex, customRecipes]);
 
   // 6. Handlers de Ações
   const handleToggleRecipe = (recipeId: string) => {
@@ -167,6 +172,7 @@ export const LaboratoryPage = () => {
     setBaseScenario(defaultScenario);
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
     setFormula(PRESET_VEHICLE_DISTANCE);
     setSelectedRecipeIds(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
     setSelectedAttemptId(null);
@@ -243,6 +249,7 @@ export const LaboratoryPage = () => {
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
       setEndpoints(newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
+      setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
     },
     [labRunner]
   );
@@ -297,6 +304,8 @@ export const LaboratoryPage = () => {
       scenario,
       roadGraphFingerprint: fingerprint,
       recipeIds: selectedRecipeIds,
+      customRecipes: customRecipes.map(createRecipeSnapshot),
+      groupingConfig,
       formula,
       endpoints,
       roadGraph: currentGraph,
@@ -345,6 +354,9 @@ export const LaboratoryPage = () => {
       setFormula(pkg.manifest.formula);
       if (pkg.manifest.endpoints) {
         setEndpoints(pkg.manifest.endpoints);
+      }
+      if (pkg.manifest.groupingConfig) {
+        setGroupingConfig(pkg.manifest.groupingConfig);
       }
       setSelectedAttemptId(null);
       setSelectedLeg(null);
@@ -398,6 +410,10 @@ export const LaboratoryPage = () => {
   const activeExecutedFormula = useMemo(() => {
     return labRunner.manifest?.formula ?? formula;
   }, [labRunner.manifest?.formula, formula]);
+
+  const activeExecutedGroupingConfig = useMemo(() => {
+    return labRunner.manifest?.groupingConfig ?? groupingConfig;
+  }, [labRunner.manifest?.groupingConfig, groupingConfig]);
 
   const activeTraces = useMemo<readonly StepDecisionTrace[] | undefined>(() => {
     if (!focusedAttempt) return undefined;
@@ -494,13 +510,25 @@ export const LaboratoryPage = () => {
       scenario: activeExecutedScenario,
       endpoints: activeExecutedEndpoints,
       formula: activeExecutedFormula,
+      groupingConfig: activeExecutedGroupingConfig,
       attempts: displayedAttempts,
       focusedAttemptId: activeAttemptId,
       activeTraces,
       roadGraphInfo,
       roadGraphStatus,
     });
-  }, [labRunner.manifest, activeExecutedScenario, activeExecutedEndpoints, activeExecutedFormula, displayedAttempts, activeAttemptId, activeTraces, roadGraphInfo, roadGraphStatus]);
+  }, [
+    labRunner.manifest,
+    activeExecutedScenario,
+    activeExecutedEndpoints,
+    activeExecutedFormula,
+    activeExecutedGroupingConfig,
+    displayedAttempts,
+    activeAttemptId,
+    activeTraces,
+    roadGraphInfo,
+    roadGraphStatus,
+  ]);
 
   const handleDownloadFullReport = useCallback(() => {
     const reportText = getFullMarkdownReport();
@@ -586,7 +614,7 @@ export const LaboratoryPage = () => {
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <EndpointControls scenario={scenario} endpoints={endpoints} onChange={setEndpoints} disabled={labRunner.status === "running"} />
-              <FutureGroupingControls />
+              <GroupingControls config={groupingConfig} onChange={setGroupingConfig} disabled={labRunner.status === "running"} />
             </div>
           </div>
 

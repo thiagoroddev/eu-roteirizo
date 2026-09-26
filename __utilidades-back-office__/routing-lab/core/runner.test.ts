@@ -435,4 +435,33 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     // Crítico: nenhum vencedor parcial é eleito quando a preparação não conclui
     expect(manifest.winningAttemptId).toBeNull();
   });
+
+  it("repassa groupingConfig para agrupamento e preserva no manifesto final", async () => {
+    const recipes = [registry.getRecipe("nearest-neighbor-grouped-v1")!];
+
+    const customGrouping = {
+      enabled: true,
+      strategy: "pre-routing" as const,
+      searchRadiusMeters: 80,
+      maxWalkingRadiusMeters: 80,
+      maxWalkFromStopMeters: 100,
+      maxLoopStreetMeters: 200,
+      maxDeliveriesPerStop: 4,
+      maxPackagesPerStop: 8,
+    };
+
+    const manifest = await executeLabRun({
+      runId: "run_grouping_config_propagation",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes,
+      formula: PRESET_VEHICLE_DISTANCE,
+      groupingConfig: customGrouping,
+    });
+
+    expect(manifest.status).toBe("completed");
+    expect(manifest.groupingConfig).toEqual(customGrouping);
+    expect(manifest.attempts[0].stops).toBeDefined();
+  });
 });

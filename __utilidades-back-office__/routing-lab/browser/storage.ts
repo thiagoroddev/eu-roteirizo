@@ -12,6 +12,8 @@ import { openDB, type IDBPDatabase } from "idb";
 import type { LabRunManifest } from "../core/manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { Scenario, ScenarioEndpoints } from "../core/types";
+import type { GroupingConfig } from "../core/grouping";
+import type { RecipeSnapshot } from "../core/recipe";
 
 export const LAB_DATABASE_NAME = "eu-roteirizo-routing-lab";
 export const LAB_DATABASE_VERSION = 1;
@@ -194,6 +196,8 @@ export interface ActiveLabSession {
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly selectedRecipeIds: readonly string[];
+  readonly groupingConfig?: GroupingConfig;
+  readonly customRecipes?: readonly RecipeSnapshot[];
   readonly manifest?: LabRunManifest | null;
   readonly selectedAttemptId?: string | null;
   readonly currentStepIndex?: number;

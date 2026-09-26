@@ -14,6 +14,7 @@
 import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
 import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
+import type { GroupingConfig } from "./grouping";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
@@ -43,6 +44,7 @@ export interface LabRunRequest {
   readonly roadGraphFingerprint: string;
   readonly recipes: readonly Recipe[];
   readonly formula: FormulaDefinition;
+  readonly groupingConfig?: GroupingConfig;
   readonly endpoints?: ScenarioEndpoints;
   readonly budget?: BudgetOptions;
   readonly seed?: number;
@@ -67,6 +69,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         roadGraphFingerprint: request.roadGraphFingerprint,
         endpoints: activeEndpoints,
         formula: request.formula,
+        groupingConfig: request.groupingConfig,
         status: "failed",
         commonPreparationMs: 0,
         totalDurationMs: Date.now() - startTime,
@@ -134,6 +137,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       } else {
         // Agrupa romaneios brutos sem referência humana prévia
         const groupingResult = await buildPreRoutingGroupsAsync(request.scenario, walkingProvider, {
+          ...request.groupingConfig,
           budget: { controller: budgetController, signal: request.budget?.abortSignal },
         });
         stops = groupingResult.stops;
@@ -190,6 +194,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       roadGraphFingerprint: request.roadGraphFingerprint,
       endpoints: activeEndpoints,
       formula: request.formula,
+      groupingConfig: request.groupingConfig,
       status: isCancelled ? "cancelled" : isBudgetExhausted ? "budget-exhausted" : "failed",
       commonPreparationMs: Date.now() - prepStart,
       totalDurationMs: Date.now() - startTime,
@@ -423,6 +428,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     roadGraphFingerprint: request.roadGraphFingerprint,
     endpoints: activeEndpoints,
     formula: request.formula,
+    groupingConfig: request.groupingConfig,
     status: runStatus,
     commonPreparationMs,
     totalDurationMs,

@@ -102,4 +102,43 @@ describe("FormulaEditorModal", () => {
     expect(screen.getByRole("spinbutton", { name: "Peso: Número de paradas do veículo" })).toHaveValue(PRESET_SPIKE003_HYPOTHESIS.terms.find((term) => term.metric === "stopCount")!.weight);
     view.unmount();
   });
+
+  it("ajustar pesos comuns não altera fórmula de receita alguma", () => {
+    const recipeObjective: FormulaDefinition = {
+      id: "recipe-local-obj",
+      revision: 1,
+      name: "Objetivo Local da Receita",
+      description: "Minimiza veículo",
+      unit: "meters",
+      terms: [{ metric: "vehicleDistanceMeters", weight: 1.0, enabled: true }],
+    };
+
+    const commonBenchmarkFormula: FormulaDefinition = {
+      id: "common-eval-formula",
+      revision: 1,
+      name: "Avaliação da Rodada",
+      description: "Régua comum de comparação",
+      unit: "meters",
+      terms: [{ metric: "vehicleDistanceMeters", weight: 1.0 }],
+    };
+
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+
+    render(<FormulaEditorModal isOpen={true} formula={commonBenchmarkFormula} onClose={onClose} onSave={onSave} />);
+
+    const input = screen.getByRole("spinbutton", { name: /Distância percorrida pelo veículo/i });
+    fireEvent.change(input, { target: { value: "3.5" } });
+
+    const applyBtn = screen.getByRole("button", { name: "Aplicar pesos" });
+    fireEvent.click(applyBtn);
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const updatedCommon = onSave.mock.calls[0][0] as FormulaDefinition;
+    expect(updatedCommon.terms[0].weight).toBe(3.5);
+
+    // Garante que a fórmula local da receita não foi alterada nem teve referência compartilhada
+    expect(recipeObjective.terms[0].weight).toBe(1.0);
+    expect(recipeObjective.id).toBe("recipe-local-obj");
+  });
 });

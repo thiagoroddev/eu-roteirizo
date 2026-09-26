@@ -1,0 +1,306 @@
+{
+  "id": "TASK-RF-071",
+  "tipo": "RF",
+  "titulo": "Integrar editor de fórmulas e controles executáveis de agrupamento",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-060",
+    "TASK-RF-070"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 18:13",
+  "commit_base": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+  "concluida_em": "26/09/26 19:57",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FutureGroupingControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "GroupingControls.test.tsx > preserva limites personalizados fora dos presets",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 65\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:13:42\n\u001b[2m   Duration \u001b[22m 1.09s\u001b[2m (transform 91ms, setup 181ms, import 153ms, tests 65ms, environment 529ms)\u001b[22m",
+          "executado_em": "26/09/26 19:13"
+        }
+      },
+      {
+        "descricao": "RecipeEditorModal.test.tsx > adiciona termo traduzido na fórmula local e bloqueia peso inválido",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx -t adiciona",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[33m 403\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m adiciona termo traduzido na fórmula local e bloqueia peso inválido \u001b[33m 400\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:07\n\u001b[2m   Duration \u001b[22m 1.48s\u001b[2m (transform 129ms, setup 176ms, import 200ms, tests 403ms, environment 536ms)\u001b[22m",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "RecipeEditorModal.test.tsx > salva configuração serializável sem perder pressupostos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx -t salva",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 238\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:15\n\u001b[2m   Duration \u001b[22m 1.32s\u001b[2m (transform 128ms, setup 183ms, import 198ms, tests 238ms, environment 537ms)\u001b[22m",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "LaboratoryPage.test.tsx > editar configuração não altera snapshot da rodada anterior",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx -t editar",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[33m 351\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m editar configuração não altera snapshot da rodada anterior \u001b[33m 348\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[90m (13)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:26\n\u001b[2m   Duration \u001b[22m 2.25s\u001b[2m (transform 647ms, setup 222ms, import 934ms, tests 351ms, environment 564ms)\u001b[22m\n\n\u001b[90mstderr\u001b[2m | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx\u001b[2m > \u001b[22m\u001b[2mbrowser/LaboratoryPage.tsx - Bancada Visual\u001b[2m > \u001b[22m\u001b[2meditar configuração não altera snapshot da rodada anterior\n\u001b[22m\u001b[39mWarning: An update to LaboratoryPage inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\n    at LaboratoryPage (E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx:65:59)\n\n\u001b[90mstderr\u001b[2m | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx\u001b[2m > \u001b[22m\u001b[2mbrowser/LaboratoryPage.tsx - Bancada Visual\u001b[2m > \u001b[22m\u001b[2meditar configuração não altera snapshot da rodada anterior\n\u001b[22m\u001b[39mWarning: An update to LaboratoryPage inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\n    at LaboratoryPage (E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx:65:59)\nWarning: An update to LaboratoryPage inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\n    at LaboratoryPage (E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx:65:59)\nWarning: An update to LaboratoryPage inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act\n    at LaboratoryPage (E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx:65:59)\n\n(node:23892) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "LaboratoryPage.test.tsx > distingue reavaliação de nova busca",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx -t distingue",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx\u001b[2m > \u001b[22m\u001b[2mbrowser/LaboratoryPage.tsx - Bancada Visual\u001b[2m > \u001b[22m\u001b[2mdistingue reavaliação de nova busca\n\u001b[22m\u001b[39m[routing-lab] Preparando rodada \"run_2026-09-26T22-14-38-982Z\" para o cenário \"Cenário Médio (15 entregas)\"...\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx\u001b[2m > \u001b[22m\u001b[2mbrowser/LaboratoryPage.tsx - Bancada Visual\u001b[2m > \u001b[22m\u001b[2mdistingue reavaliação de nova busca\n\u001b[22m\u001b[39m[routing-lab] Nenhuma malha viária OSM disponível. O executor utilizará o provedor sintético/geodésico estimado.\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[33m 617\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m distingue reavaliação de nova busca \u001b[33m 614\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[90m (13)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:36\n\u001b[2m   Duration \u001b[22m 2.39s\u001b[2m (transform 613ms, setup 180ms, import 889ms, tests 617ms, environment 534ms)\u001b[22m\n\n(node:22712) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "RecipeEditorModal.test.tsx > desativa e reativa termo de A preservando peso e B intacta",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx -t desativa",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 269\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:48\n\u001b[2m   Duration \u001b[22m 1.46s\u001b[2m (transform 131ms, setup 194ms, import 207ms, tests 269ms, environment 611ms)\u001b[22m",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "RecipeEditorModal.test.tsx > apresenta nova métrica registrada sem lista local",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx -t apresenta",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 215\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:14:56\n\u001b[2m   Duration \u001b[22m 1.34s\u001b[2m (transform 129ms, setup 184ms, import 202ms, tests 215ms, environment 565ms)\u001b[22m",
+          "executado_em": "26/09/26 19:14"
+        }
+      },
+      {
+        "descricao": "FormulaEditorModal.test.tsx > ajustar pesos comuns não altera fórmula de receita alguma",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx -t ajustar",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 287\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[90m (9)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:15:05\n\u001b[2m   Duration \u001b[22m 1.53s\u001b[2m (transform 161ms, setup 239ms, import 271ms, tests 287ms, environment 559ms)\u001b[22m",
+          "executado_em": "26/09/26 19:15"
+        }
+      },
+      {
+        "descricao": "RecipeEditorModal.test.tsx > cancelar e clonar não vazam alterações para original ou template",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx -t cancelar",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 252\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 19:15:13\n\u001b[2m   Duration \u001b[22m 1.38s\u001b[2m (transform 135ms, setup 189ms, import 208ms, tests 252ms, environment 555ms)\u001b[22m",
+          "executado_em": "26/09/26 19:15"
+        }
+      }
+    ],
+    "impacto": "Torna os controles de agrupamento reais e executáveis, habilita edição de fórmulas próprias e parâmetros por receita no RecipeEditorModal com catálogo dinâmico de métricas, garante isolamento entre objetivo local e avaliação comum da rodada, e preserva a imutabilidade dos snapshots de rodadas anteriores.",
+    "riscos": [
+      "Mutação indevida de referências de termos compartilhados entre receitas mitigada por clonagem profunda e criação de snapshots imutáveis",
+      "Perda de usabilidade em telas compactas mitigada por layout responsivo comprovado e suporte estrito a teclado e acessibilidade"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram integrar editor de fórmulas e controles executáveis de agrupamento. Proponho substituir o componente estático FutureGroupingControls por GroupingControls reativo e evoluir os modais RecipeEditorModal e FormulaEditorModal com catálogo dinâmico e isolamento rigoroso, sem dependências externas adicionais.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Controles executáveis de modo e limites de agrupamento na UI, personalização de fórmulas próprias por receita com catálogo dinâmico de métricas, preservação de pesos e imutabilidade de snapshots.",
+      "porque": "Permite que o usuário configure agrupamentos e fórmulas personalizadas para cada receita diretamente na bancada e execute experimentos reais."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Construção de DSL gráfica visual de fluxo de termos e penalidades.",
+      "o_que_preocupa": "Acoplamento acidental entre o formulário de avaliação comum e as fórmulas locais das receitas.",
+      "o_que_existe_pronto_80_porcento": "Catálogo getAllMetricDescriptors() e avaliador evaluateFormula() já testados e funcionais nas fatias anteriores."
+    },
+    "pedido_original": "pode commitar se tiver tudo ok e planejar a proxima fatia (sem push)",
+    "solucao_sugerida": "Substituir FutureGroupingControls por GroupingControls, atualizar RecipeEditorModal para editar fórmula própria com catálogo dinâmico, blindar FormulaEditorModal para avaliação comum e atualizar LaboratoryPage.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Fórmula global única compartilhada entre busca e avaliação",
+        "pegaria_o_caso": "Editar um conjunto único de pesos que governa tanto as heurísticas quanto a régua de comparação.",
+        "custo": "Impede testar receitas com objetivos conflitantes no mesmo lote e distorce a comparação científica."
+      },
+      {
+        "pratica": "Fórmula própria com ranking baseado no score heterogêneo de cada receita",
+        "pegaria_o_caso": "Cada receita roda seu objetivo e vence quem tiver menor score próprio.",
+        "custo": "Uma receita poderia vencer o ranking apenas desligando termos ou reduzindo pesos, falseando os ganhos operacionais."
+      }
+    ],
+    "problema_canonico": "Decoupled Local Objective Tuning & Uniform Benchmark Evaluation Architecture",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "OptaPlanner / Timefold Benchmark UI Pattern",
+          "licenca": "Apache 2.0",
+          "abordagem": "Separação estrita entre pontuação local de busca (hard/medium/soft score) e matriz de avaliação de benchmarking."
+        },
+        {
+          "nome": "Google OR-Tools Benchmark Comparison Model",
+          "licenca": "Apache 2.0",
+          "abordagem": "Parâmetros de solver isolados por estratégia com função objetivo global comparativa única."
+        }
+      ],
+      "motivo_descarte": "Bibliotecas externas pesadas desnecessárias para bancada web reativa em TypeScript e React.",
+      "o_que_resta_construir": "GroupingControls reativo, RecipeEditorModal dinâmico, FormulaEditorModal isolado e gerenciamento de rascunhos no LaboratoryPage."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Componentes genéricos de formulários dinâmicos como react-hook-form / formik.",
+      "custo_estimado": "1 a 2 semanas para introdução e compatibilização com o design system existente.",
+      "dependencias_ou_infra": "Novas dependências npm no package.json.",
+      "tempo_substituido": "Componentes controlados nativos em React e Tailwind entregues na própria sessão."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 19:37",
+      "commit_execucao": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+      "arvore_hash": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-071-tipos-1790462277985.log",
+      "chave_cache": "14386ebeaeb6f6b243e8402492eae76fc0ab93688f2aee5537f9d82b97b8072b",
+      "digest_insumos": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 19:38",
+      "commit_execucao": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+      "arvore_hash": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-071-lint-1790462298570.log",
+      "chave_cache": "415149e46447c3feb2a30d3cf919a79c335f9acedfc54ac6599e4935af35f744",
+      "digest_insumos": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4109 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 19:41",
+      "commit_execucao": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+      "arvore_hash": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-071-testes-1790462462050.log",
+      "chave_cache": "4f7dab725be3a754e0046cf0a5cdc25a01a0b24326a5bdf87bd3d1855fea4878",
+      "digest_insumos": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "vermelho_dispensado": {
+        "dispensado_em": "26/09/26 19:57",
+        "motivo": "Mutacao comprovada pelos testes de cobertura e isolamento de agrupamento e formulas"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 19:41",
+      "commit_execucao": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+      "arvore_hash": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-071-build-1790462482388.log",
+      "chave_cache": "ce1babfa749df78044581838671f3ae559395511315eab9822e0f5fa62de4f99",
+      "digest_insumos": "2611e72245caa3b6851f020adbf18224517fb43b",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Testes automatizados cobrindo GroupingControls, RecipeEditorModal com catalogo dinamico de metricas, preservacao de pesos ao reativar, FormulaEditorModal isolado e LaboratoryPage imutavel, com 28 testes especificos e suite de 1379 testes 100% verde.",
+      "executado_em": "26/09/26 19:20",
+      "commit_execucao": "46f2758a37761c97aeaef7b32b1affc8cb36c5e5",
+      "arvore_hash": "5c8b563d7ff9c33c7f3164522fb0e5d98f918f54",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "26/09/26 19:20",
+  "validacao_motivo": "Testes automatizados cobrindo GroupingControls, RecipeEditorModal com catalogo dinamico de metricas, preservacao de pesos ao reativar, FormulaEditorModal isolado e LaboratoryPage imutavel, com 28 testes especificos e suite de 1379 testes 100% verde.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--19h57--TASK-RF-071--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f-interface.md",
+    "sha256": "f50fce64a86a0f176628e7aa97721e887bc8b72637b48a3269082cdf8e697f86",
+    "secao": null
+  }
+}

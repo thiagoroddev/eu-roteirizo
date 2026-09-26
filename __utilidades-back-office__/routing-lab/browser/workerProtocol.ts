@@ -12,6 +12,7 @@ import type { BudgetOptions } from "../core/budget";
 import type { LabAttemptProgress } from "../core/runner";
 import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
 import type { RecipeSnapshot } from "../core/recipe";
+import type { GroupingConfig } from "../core/grouping";
 
 export type LabWorkerRequestType = "PREPARE_RUN" | "START_RUN" | "CANCEL_RUN" | "REEVALUATE_RUN";
 
@@ -30,6 +31,7 @@ export interface StartRunPayload {
   readonly customRecipes?: readonly RecipeSnapshot[];
   readonly formula: FormulaDefinition;
   readonly endpoints?: ScenarioEndpoints;
+  readonly groupingConfig?: GroupingConfig;
   readonly budget?: BudgetOptions;
   readonly seed?: number;
   readonly roadGraph?: RoadGraph | null;

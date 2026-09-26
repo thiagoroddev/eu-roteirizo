@@ -82,3 +82,4 @@
 | 26/09/26 11:53 | [`TASK-RF-068`](./2026-09-26--11h53--TASK-RF-068--estudo-humano.md) | RF | Persistir pacotes configurações e resultados versionados do laboratório | 12/19 de TASK-RF-059 | concluida | dispensado |
 | 26/09/26 13:13 | [`TASK-RF-069`](./2026-09-26--13h13--TASK-RF-069--estudo-humano.md) | RF | Executar receitas configuráveis com paridade entre Worker e CLI | 13/19 de TASK-RF-059 | concluida | aprovado |
 | 26/09/26 18:12 | [`TASK-RF-070`](./2026-09-26--18h12--TASK-RF-070--estudo-humano.md) | RF | Controlar orçamento progresso e cancelamento durante preparação e busca | 14/19 de TASK-RF-059 | concluida | aprovado |
+| 26/09/26 19:57 | [`TASK-RF-071`](./2026-09-26--19h57--TASK-RF-071--estudo-humano.md) | RF | Integrar editor de fórmulas e controles executáveis de agrupamento | 15/19 de TASK-RF-059 | concluida | aprovado |

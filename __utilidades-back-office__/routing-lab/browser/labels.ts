@@ -22,6 +22,13 @@ export const formulaUnitLabel = (formula: FormulaDefinition): string => (formula
 
 export const localizeFormulaMessage = (message: string): string => Object.entries(FORMULA_METRIC_LABELS).reduce((translated, [key, value]) => translated.replaceAll(key, value.label), message);
 
+export const getMetricLabel = (metricId: string): string => {
+  if (metricId in FORMULA_METRIC_LABELS) {
+    return FORMULA_METRIC_LABELS[metricId as MetricField].label;
+  }
+  return metricId;
+};
+
 const COEFFICIENT_UNIT_LABELS: Readonly<Record<string, string>> = {
   m: "Metros",
   s: "Segundos",
@@ -104,7 +111,7 @@ export const LAB_LABELS = {
   SECTIONS: {
     SCENARIO: "1. Cenário e Entregas",
     ENDPOINTS: "2. Extremos e Políticas de Início/Fim",
-    GROUPING: "3. Agrupamento (Fatia Futura)",
+    GROUPING: "3. Modo e Limites de Agrupamento",
     RECIPES: "4. Catálogo de Receitas",
     FORMULA: "5. Fórmula de Avaliação",
     RUN: "6. Painel de Execução",
@@ -189,10 +196,53 @@ export const LAB_LABELS = {
     DELTA: "Delta vs Baseline",
   },
 
+  GROUPING_CONTROLS: {
+    TITLE: "Modo e Limites de Agrupamento",
+    MODE: "Estratégia de Agrupamento:",
+    MODE_NONE: "Percurso Único Individual (sem agrupamento)",
+    MODE_CLUSTER_FIRST: "Agrupamento Prévio (Cluster-First)",
+    SEARCH_RADIUS: "Raio de Busca Espacial (m):",
+    SEARCH_RADIUS_HELP: "Distância geográfica máxima em linha reta do pino até a âncora do veículo para triagem inicial.",
+    MAX_WALK_FROM_STOP: "Distância Máxima a Pé desde a Parada (m):",
+    MAX_WALK_FROM_STOP_HELP: "Distância máxima a pé permitida entre a parada do veículo e a entrega mais distante.",
+    MAX_LOOP_STREET: "Limite de Circuito a Pé na Rede (m):",
+    MAX_LOOP_STREET_HELP: "Extensão total máxima do circuito fechado de caminhada na malha viária a partir da âncora.",
+    MAX_DELIVERIES: "Máximo de Entregas por Parada (opcional):",
+    MAX_PACKAGES: "Máximo de Pacotes por Parada (opcional):",
+    UNLIMITED: "Sem limite",
+    NOTICE_CLUSTER_FIRST: "Agrupamento automático prévio gerando paradas com circuitos a pé.",
+    NOTICE_INDIVIDUAL: "Cada ponto de entrega é atendido diretamente pelo veículo.",
+  },
+
+  RECIPE_EDITOR: {
+    TITLE: "Personalizar Receita",
+    NAME: "Nome da Variante:",
+    DESCRIPTION: "Descrição:",
+    PARAMETERS: "Parâmetros do Algoritmo:",
+    OBJECTIVE_FORMULA: "Fórmula de Objetivo Local (Busca):",
+    PRESET_SELECT: "Carregar Modelo de Fórmula:",
+    TERMS: "Termos Ponderados do Objetivo:",
+    ADD_TERM: "Adicionar Termo Opcional",
+    SELECT_METRIC: "Selecione uma métrica...",
+    MANDATORY: "Obrigatório",
+    OPTIONAL: "Opcional",
+    WEIGHT: "Peso:",
+    ENABLED: "Ativo",
+    DISABLED: "Inativo",
+    CANCEL: "Cancelar",
+    SAVE: "Salvar Variante",
+    ERRORS: {
+      INVALID_WEIGHT: "O peso deve ser um número finito maior que zero.",
+      DUPLICATE_TERM: "Este termo já está incluído na fórmula.",
+      NO_ACTIVE_TERMS: "A fórmula deve possuir ao menos um termo ativo com peso maior que zero.",
+    },
+  },
+
   NOTICES: {
     FUTURE_GROUPING: "O agrupamento prévio/posterior é uma etapa futura (Fatia F+). Nesta bancada individual, todas as entregas são tratadas em percurso único.",
     NO_RECIPES_SELECTED: "Selecione ao menos uma receita para iniciar a rodada.",
     STORAGE_QUOTA: "Aviso de armazenamento: limite excedido. Os dados estão sendo mantidos temporariamente em memória.",
     DIR_GRAPH_INFO: "Matriz viária dirigida compartilhada entre todas as receitas da rodada.",
+    UNEXECUTED_CHANGES: "Configurações locais alteradas (ainda não executadas na rodada atual).",
   },
 } as const;

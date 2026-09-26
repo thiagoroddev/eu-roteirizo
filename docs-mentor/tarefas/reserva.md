@@ -29,8 +29,7 @@
 | `TASK-RF-032` | Montar o roteiro automatico completo e tratar trechos inviaveis | 3/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-033` | Adicionar botao Auto-roteirizar e validar a experiencia no celular | 4/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
-| `TASK-RF-059` | Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais | epico, 4 fatias | RF | importante | G/XG | RF-64 |
-| `TASK-RF-071` | Integrar editor de fórmulas e controles executáveis de agrupamento | 15/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
+| `TASK-RF-059` | Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais | epico, 3 fatias | RF | importante | G/XG | RF-64 |
 | `TASK-RF-072` | Inspecionar grupos e exportar dossiê reconciliado | 16/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
 | `TASK-RF-073` | Estudar referências humanas e comparar vencedores por modalidade | 17/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
 | `TASK-RF-075` | Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade | 19/19 de TASK-RF-059 | RF | importante | P/G | RF-64 |

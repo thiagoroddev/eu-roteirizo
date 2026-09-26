@@ -1,0 +1,62 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { GroupingControls } from "./GroupingControls";
+import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "../../core/grouping";
+
+describe("browser/components/GroupingControls.tsx", () => {
+  it("preserva limites personalizados fora dos presets", () => {
+    let currentConfig: GroupingConfig = {
+      ...DEFAULT_GROUPING_CONFIG,
+      enabled: true,
+      searchRadiusMeters: 150,
+      maxWalkFromStopMeters: 60,
+      maxLoopStreetMeters: 120,
+    };
+
+    const handleChange = vi.fn((newConfig: GroupingConfig) => {
+      currentConfig = newConfig;
+    });
+
+    const { rerender } = render(<GroupingControls config={currentConfig} onChange={handleChange} />);
+
+    // 1. Altera o raio de busca para um valor fora de qualquer preset (73 m)
+    const searchRadiusInput = screen.getByLabelText(/Raio de Busca Espacial/i);
+    fireEvent.change(searchRadiusInput, { target: { value: "73" } });
+    expect(handleChange).toHaveBeenCalled();
+    expect(currentConfig.searchRadiusMeters).toBe(73);
+
+    rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
+
+    // 2. Altera a distância máxima a pé para um valor arbitrário (45 m)
+    const maxWalkInput = screen.getByLabelText(/Distância Máxima a Pé desde a Parada/i);
+    fireEvent.change(maxWalkInput, { target: { value: "45" } });
+    expect(currentConfig.maxWalkFromStopMeters).toBe(45);
+
+    rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
+
+    // 3. Altera o limite de circuito na rede para um valor não padrão (145 m)
+    const maxLoopInput = screen.getByLabelText(/Limite de Circuito a Pé na Rede/i);
+    fireEvent.change(maxLoopInput, { target: { value: "145" } });
+    expect(currentConfig.maxLoopStreetMeters).toBe(145);
+
+    rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
+
+    // 4. Define limites opcionais arbitrários (8 entregas e 12 pacotes)
+    const maxDeliveriesInput = screen.getByLabelText(/Máximo de Entregas por Parada/i);
+    fireEvent.change(maxDeliveriesInput, { target: { value: "8" } });
+    expect(currentConfig.maxDeliveriesPerStop).toBe(8);
+
+    rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
+
+    const maxPackagesInput = screen.getByLabelText(/Máximo de Pacotes por Parada/i);
+    fireEvent.change(maxPackagesInput, { target: { value: "12" } });
+    expect(currentConfig.maxPackagesPerStop).toBe(12);
+
+    // Comprova que todos os valores customizados foram preservados
+    expect(currentConfig.searchRadiusMeters).toBe(73);
+    expect(currentConfig.maxWalkFromStopMeters).toBe(45);
+    expect(currentConfig.maxLoopStreetMeters).toBe(145);
+    expect(currentConfig.maxDeliveriesPerStop).toBe(8);
+    expect(currentConfig.maxPackagesPerStop).toBe(12);
+  });
+});

@@ -7,6 +7,7 @@ import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { StepDecisionTrace } from "./trace";
+import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts } from "./eligibility";
 
 export interface LabReportParams {
@@ -14,6 +15,7 @@ export interface LabReportParams {
   readonly scenario: Scenario;
   readonly endpoints?: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
+  readonly groupingConfig?: GroupingConfig;
   readonly attempts?: readonly LabRunAttempt[];
   readonly focusedAttemptId?: string | null;
   readonly activeTraces?: readonly StepDecisionTrace[];
@@ -427,6 +429,30 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Modo do Circuito**: **Rota Circular Fechada 🔄** (o veículo inicia na base externa e retorna ao mesmo ponto ao final)`);
   } else {
     lines.push(`- **Modo do Circuito**: **Rota Aberta** (o roteiro encerra na última entrega programada)`);
+  }
+  lines.push("");
+
+  // 2.4 Configurações de Agrupamento de Paradas
+  const grouping = manifest?.groupingConfig ?? params.groupingConfig;
+  lines.push("### 2.4 Configurações de Agrupamento de Paradas");
+  if (!grouping || !grouping.enabled) {
+    lines.push("- **Modo de Agrupamento**: **Desativado (Singletons / Paradas Individuais)**");
+    lines.push("  - _Comportamento_: Cada entrega física é atendida diretamente pelo veículo sem formação de paradas agrupadas a pé.");
+  } else {
+    const strategyLabel =
+      grouping.strategy === "density"
+        ? "Agrupamento Prévio Baseado em Densidade Urbana (Cluster-First)"
+        : grouping.strategy === "distance"
+          ? "Agrupamento por Raio de Distância Viária"
+          : grouping.strategy === "pre-routing"
+            ? "Agrupamento Prévio (Cluster-First)"
+            : (grouping.strategy ?? "Agrupamento Prévio (Cluster-First)");
+    lines.push(`- **Modo de Agrupamento**: **${strategyLabel}**`);
+    lines.push(`- **Raio de Busca Espacial**: **${grouping.searchRadiusMeters ?? grouping.maxWalkingRadiusMeters ?? 150} m**`);
+    lines.push(`- **Distância Máxima a Pé da Parada**: **${grouping.maxWalkFromStopMeters !== undefined ? `${grouping.maxWalkFromStopMeters} m` : "60 m"}**`);
+    lines.push(`- **Limite de Circuito a Pé na Rede**: **${grouping.maxLoopStreetMeters !== undefined ? `${grouping.maxLoopStreetMeters} m` : "120 m"}**`);
+    lines.push(`- **Máximo de Entregas por Parada**: ${grouping.maxDeliveriesPerStop !== undefined ? `**${grouping.maxDeliveriesPerStop} entregas**` : "_Ilimitado_"}`);
+    lines.push(`- **Máximo de Pacotes por Parada**: ${grouping.maxPackagesPerStop !== undefined ? `**${grouping.maxPackagesPerStop} pacotes**` : "_Ilimitado_"}`);
   }
   lines.push("");
 

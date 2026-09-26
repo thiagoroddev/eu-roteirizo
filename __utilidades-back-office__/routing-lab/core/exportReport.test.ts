@@ -300,9 +300,57 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("fingerprint_road_osm");
     expect(fullReport).toContain("Rota Circular Fechada 🔄");
     expect(fullReport).toContain("Distância Pura em Metros");
-    expect(fullReport).toContain("`vehicleDistanceMeters`");
+    expect(fullReport).toContain("### 2.4 Configurações de Agrupamento de Paradas");
+    expect(fullReport).toContain("Desativado (Singletons / Paradas Individuais)");
     expect(fullReport).toContain("Vizinho Mais Próximo Viário");
     expect(fullReport).toContain("Itinerário Detalhado da Receita em Foco: Vizinho Mais Próximo Viário");
     expect(fullReport).toContain("Relação de Trechos Viários e Vias Percorridas");
+  });
+
+  it("generateFullLabReport documenta parâmetros de agrupamento quando cluster-first está ativo", () => {
+    const mockManifest: LabRunManifest = {
+      runId: "run_grouped_test",
+      createdAt: "2026-09-22T04:20:00.000Z",
+      scenarioFingerprint: "fingerprint_scen",
+      scenarioName: mockScenario.title,
+      deliveryCount: 3,
+      packageCount: 6,
+      roadGraphFingerprint: "fingerprint_road_osm",
+      endpoints: {
+        start: { kind: "free" },
+        end: { kind: "free" },
+      },
+      formula: mockFormula,
+      groupingConfig: {
+        enabled: true,
+        strategy: "pre-routing",
+        searchRadiusMeters: 60,
+        maxWalkingRadiusMeters: 60,
+        maxWalkFromStopMeters: 120,
+        maxLoopStreetMeters: 240,
+        maxDeliveriesPerStop: 5,
+        maxPackagesPerStop: 10,
+      },
+      status: "completed",
+      commonPreparationMs: 15,
+      totalDurationMs: 120,
+      attempts: mockAttempts,
+    };
+
+    const fullReport = generateFullLabReport({
+      manifest: mockManifest,
+      scenario: mockScenario,
+      endpoints: mockManifest.endpoints,
+      formula: mockFormula,
+      attempts: mockAttempts,
+    });
+
+    expect(fullReport).toContain("### 2.4 Configurações de Agrupamento de Paradas");
+    expect(fullReport).toContain("Agrupamento Prévio (Cluster-First)");
+    expect(fullReport).toContain("**60 m**");
+    expect(fullReport).toContain("**120 m**");
+    expect(fullReport).toContain("**240 m**");
+    expect(fullReport).toContain("**5 entregas**");
+    expect(fullReport).toContain("**10 pacotes**");
   });
 });

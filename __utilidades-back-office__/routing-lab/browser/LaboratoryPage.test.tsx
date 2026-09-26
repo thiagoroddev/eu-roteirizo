@@ -49,6 +49,11 @@ vi.mock("leaflet", () => ({
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
 
+vi.mock("../../../src/services/graphCache", () => ({
+  getCachedGraph: vi.fn().mockResolvedValue(null),
+  loadRoadGraph: vi.fn().mockResolvedValue({ graph: null, error: "Modo sintético para teste" }),
+}));
+
 const downloadFileMock = vi.fn();
 vi.mock("./exportUtils", () => ({
   downloadFile: (...args: unknown[]) => downloadFileMock(...args),
@@ -87,17 +92,17 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     expect(screen.getByText("Laboratório de Roteirização")).toBeDefined();
     expect(screen.getByText("1. Cenário e Entregas")).toBeDefined();
     expect(screen.getByText("2. Extremos e Políticas de Início/Fim")).toBeDefined();
-    expect(screen.getByText("3. Agrupamento (Fatia Futura)")).toBeDefined();
+    expect(screen.getByText("Modo e Limites de Agrupamento")).toBeDefined();
     expect(screen.getByText("4. Catálogo de Receitas")).toBeDefined();
     expect(screen.getByText(/Executar Receitas Selecionadas/i)).toBeDefined();
   });
 
-  it("exibe aviso claro de que agrupamento é recurso futuro inativo na fatia individual", () => {
+  it("exibe controles executáveis de agrupamento com modo individual por padrão", () => {
     render(<LaboratoryPage />);
 
-    expect(screen.getByText(/Recurso Futuro/i)).toBeDefined();
-    expect(screen.getByText(/O agrupamento prévio\/posterior é uma etapa futura/i)).toBeDefined();
-    expect(screen.getByText(/Nenhum \(Percurso Único Individual\)/i)).toBeDefined();
+    expect(screen.getByText("Modo e Limites de Agrupamento")).toBeDefined();
+    expect(screen.getByText("Individual")).toBeDefined();
+    expect(screen.getByLabelText(/Estratégia de Agrupamento:/i)).toBeDefined();
   });
 
   it("permite marcar e desmarcar receitas no catálogo", () => {
@@ -359,5 +364,146 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
 
     // Agora o seletor de ponto inicial do cenário ativo tem apenas as 2 entregas do recorte
     expect(startSelect.options.length).toBe(3); // 1 neutro + 2 entregas
+  });
+
+  it("editar configuração não altera snapshot da rodada anterior", () => {
+    const executedManifest = {
+      runId: "run_snapshot_immutability_test",
+      createdAt: "2026-09-26T12:00:00.000Z",
+      scenarioFingerprint: "fp_original",
+      scenarioName: "Cenário da Rodada",
+      deliveryCount: 3,
+      packageCount: 3,
+      roadGraphFingerprint: "fp_road_test",
+      endpoints: {
+        start: { kind: "free" as const },
+        end: { kind: "free" as const },
+      },
+      groupingConfig: {
+        enabled: false,
+      },
+      formula: {
+        id: "preset-vehicle-distance",
+        revision: 1,
+        name: "Distância Veicular Pura",
+        unit: "meters" as const,
+        terms: [{ metric: "vehicleDistanceMeters", weight: 1.0 }],
+      },
+      status: "completed" as const,
+      commonPreparationMs: 10,
+      totalDurationMs: 100,
+      attempts: [
+        {
+          attemptId: "att_1",
+          recipeId: "imported-order-individual",
+          recipeName: "Ordem Original",
+          recipeVersion: "1.0.0",
+          status: "completed" as const,
+          score: 1500,
+          durationMs: 25,
+          operationsUsed: 1,
+          stepsUsed: 1,
+          routeSequence: ["del_1", "del_2", "del_3"],
+        },
+      ],
+    };
+
+    mockLabRunnerOverride = {
+      status: "completed",
+      manifest: executedManifest,
+      progress: null,
+      completedAttempts: [],
+      error: null,
+      startRun: vi.fn(),
+      cancelRun: vi.fn(),
+      reevaluateRun: vi.fn(),
+      resetRun: vi.fn(),
+      setManifest: vi.fn(),
+    };
+
+    render(<LaboratoryPage />);
+
+    // Altera ponto de início
+    const startSelect = screen.getByLabelText(/Seletor de ponto inicial/i) as HTMLSelectElement;
+    if (startSelect.options.length > 1) {
+      fireEvent.change(startSelect, { target: { value: startSelect.options[1].value } });
+    }
+
+    // Altera modo de agrupamento nos controles
+    const groupingSelect = screen.getByLabelText(/Estratégia de Agrupamento:/i) as HTMLSelectElement;
+    fireEvent.change(groupingSelect, { target: { value: "cluster-first" } });
+
+    // Altera raio nos controles de agrupamento
+    const radiusInput = screen.getByLabelText(/Raio de Busca Espacial/i);
+    fireEvent.change(radiusInput, { target: { value: "350" } });
+
+    // O manifesto da rodada anterior em labRunner.manifest NÃO é alterado
+    expect(executedManifest.endpoints.start.kind).toBe("free");
+    expect(executedManifest.groupingConfig?.enabled).toBe(false);
+    expect(executedManifest.formula.terms[0].weight).toBe(1.0);
+    expect(executedManifest.runId).toBe("run_snapshot_immutability_test");
+    expect(executedManifest.attempts[0].score).toBe(1500);
+  });
+
+  it("distingue reavaliação de nova busca", async () => {
+    const startRunMock = vi.fn();
+    const reevaluateRunMock = vi.fn();
+
+    const executedManifest = {
+      runId: "run_distinguish_test",
+      createdAt: "2026-09-26T12:00:00.000Z",
+      scenarioFingerprint: "fp_test",
+      scenarioName: "Cenário Teste",
+      deliveryCount: 3,
+      packageCount: 3,
+      roadGraphFingerprint: "fp_road",
+      endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+      formula: {
+        id: "preset-vehicle-distance",
+        revision: 1,
+        name: "Distância Veicular Pura",
+        unit: "meters" as const,
+        terms: [{ metric: "vehicleDistanceMeters", weight: 1.0 }],
+      },
+      status: "completed" as const,
+      commonPreparationMs: 5,
+      totalDurationMs: 40,
+      attempts: [],
+    };
+
+    mockLabRunnerOverride = {
+      status: "completed",
+      manifest: executedManifest,
+      progress: null,
+      completedAttempts: [],
+      error: null,
+      startRun: startRunMock,
+      cancelRun: vi.fn(),
+      reevaluateRun: reevaluateRunMock,
+      resetRun: vi.fn(),
+      setManifest: vi.fn(),
+    };
+
+    render(<LaboratoryPage />);
+
+    // 1. Testa reavaliação (host-only) ao ajustar pesos no modal de fórmula
+    const editFormulaBtn = screen.getByText("Ajustar pesos da avaliação");
+    fireEvent.click(editFormulaBtn);
+
+    const applyBtn = screen.getByRole("button", { name: "Aplicar pesos" });
+    fireEvent.click(applyBtn);
+
+    // reevaluateRun foi chamado para reponderar as métricas no host sem reiniciar o Worker nem disparar nova busca
+    expect(reevaluateRunMock).toHaveBeenCalledTimes(1);
+    expect(startRunMock).not.toHaveBeenCalled();
+
+    // 2. Testa nova busca ao clicar em Executar
+    const runBtn = screen.getByRole("button", { name: /Executar Receitas Selecionadas/i });
+    await act(async () => {
+      fireEvent.click(runBtn);
+    });
+
+    // startRun é chamado para acionar o Web Worker com nova rodada de busca
+    expect(startRunMock).toHaveBeenCalledTimes(1);
   });
 });

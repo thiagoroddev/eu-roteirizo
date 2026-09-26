@@ -53,7 +53,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, formula, endpoints, budget, seed, roadGraph } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -145,6 +145,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           roadGraphFingerprint,
           recipes: resolvedRecipes,
           formula,
+          groupingConfig,
           endpoints,
           budget: {
             ...budget,
@@ -191,6 +192,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             roadGraphFingerprint,
             endpoints: endpointsToUse,
             formula,
+            groupingConfig,
             status: "cancelled",
             commonPreparationMs: 0,
             totalDurationMs: 0,

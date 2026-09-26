@@ -12,6 +12,7 @@ import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { RecipeSnapshot } from "./recipe";
 import type { StepDecisionTrace } from "./trace";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
+import type { GroupingConfig } from "./grouping";
 
 export const MANIFEST_SCHEMA_VERSION = 2;
 
@@ -56,6 +57,7 @@ export interface LabRunManifest {
   readonly roadGraphFingerprint: string;
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
+  readonly groupingConfig?: GroupingConfig;
   readonly status: LabRunStatus;
   readonly commonPreparationMs: number;
   readonly totalDurationMs: number;
@@ -253,6 +255,7 @@ export function createLabRunManifest(params: {
   roadGraphFingerprint: string;
   endpoints: ScenarioEndpoints;
   formula: FormulaDefinition;
+  groupingConfig?: GroupingConfig;
   status?: LabRunStatus;
   commonPreparationMs?: number;
   totalDurationMs?: number;
@@ -274,6 +277,7 @@ export function createLabRunManifest(params: {
     roadGraphFingerprint: params.roadGraphFingerprint,
     endpoints: params.endpoints,
     formula: params.formula,
+    groupingConfig: params.groupingConfig,
     status: params.status ?? "pending",
     commonPreparationMs: params.commonPreparationMs ?? 0,
     totalDurationMs: params.totalDurationMs ?? 0,
