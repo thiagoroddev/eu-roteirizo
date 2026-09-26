@@ -412,4 +412,27 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     const totalCoveredDeliveries = (attempt.stops ?? []).reduce((sum: number, s) => sum + s.deliveryIds.length, 0);
     expect(totalCoveredDeliveries).toBe(4);
   });
+
+  // Fatia E2b: orçamento na preparação não cria vencedor parcial
+  it("orçamento na preparação não cria vencedor parcial", async () => {
+    const recipes = [registry.getRecipe("imported-order-individual")!, registry.getRecipe("nearest-neighbor-road-v1")!];
+
+    // Orçamento minúsculo de operações (1) que esgota imediatamente durante a preparação da matriz
+    const manifest = await executeLabRun({
+      runId: "run_budget_prep_exhaust",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_123",
+      recipes,
+      formula: PRESET_VEHICLE_DISTANCE,
+      budget: {
+        maxOperations: 1,
+      },
+    });
+
+    expect(manifest.status).toBe("budget-exhausted");
+    expect(manifest.attempts).toHaveLength(0);
+    // Crítico: nenhum vencedor parcial é eleito quando a preparação não conclui
+    expect(manifest.winningAttemptId).toBeNull();
+  });
 });

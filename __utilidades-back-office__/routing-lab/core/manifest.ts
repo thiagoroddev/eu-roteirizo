@@ -15,7 +15,7 @@ import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 export const MANIFEST_SCHEMA_VERSION = 2;
 
-export type LabRunStatus = "pending" | "running" | "completed" | "cancelled" | "failed";
+export type LabRunStatus = "pending" | "running" | "completed" | "cancelled" | "failed" | "budget-exhausted";
 
 export type LabAttemptStatus = "completed" | "cancelled" | "budget-exhausted" | "failed" | "incompatible";
 

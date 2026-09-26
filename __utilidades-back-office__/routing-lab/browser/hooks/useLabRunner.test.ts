@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useLabRunner } from "./useLabRunner";
 import { createIndividualScenario } from "../../core/scenario";
 import { PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME } from "../../formulas/presets";
-import type { LabRunManifest } from "../../core/manifest";
+import type { LabRunManifest, LabRunAttempt } from "../../core/manifest";
 
 describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
   const scenario = createIndividualScenario({
@@ -289,5 +289,263 @@ describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
 
     expect(result.current.status).toBe("failed");
     expect(result.current.error).toBe("Falha na memória ou restrição da malha");
+  });
+
+  // Critério 0: useLabRunner.test.ts > encerra Worker sem resposta e preserva tentativas completas
+  it("encerra Worker sem resposta e preserva tentativas completas", () => {
+    vi.useFakeTimers();
+    try {
+      let terminateCalled = false;
+      let postMessagePayload: unknown = null;
+
+      const mockWorker = {
+        onmessage: null as ((ev: MessageEvent) => void) | null,
+        onerror: null as ((ev: ErrorEvent) => void) | null,
+        postMessage: (data: unknown) => {
+          postMessagePayload = data;
+          // Não responde a CANCEL_RUN (simula worker bloqueado em laço síncrono pesado)
+        },
+        terminate: () => {
+          terminateCalled = true;
+        },
+      };
+
+      const { result } = renderHook(() => useLabRunner({ workerFactory: () => mockWorker as unknown as Worker }));
+
+      act(() => {
+        result.current.startRun({
+          runId: "run_stuck_worker",
+          scenario,
+          roadGraphFingerprint: "graph_hash_stuck",
+          recipeIds: ["recipe_1"],
+          formula: PRESET_VEHICLE_DISTANCE,
+        });
+      });
+
+      expect(result.current.status).toBe("running");
+
+      // Simula emissão de uma tentativa completada antes de travar
+      const completedAttempt: LabRunAttempt = {
+        attemptId: "att_partial_1",
+        recipeId: "recipe_1",
+        recipeName: "Receita 1 Parcial",
+        recipeVersion: "1.0",
+        status: "completed",
+        score: 42,
+        metrics: {
+          vehicleDistanceMeters: 100,
+          vehicleTravelSeconds: 10,
+          walkingSeconds: 0,
+          serviceSeconds: 0,
+          stopOverheadSeconds: 0,
+          waitSeconds: 0,
+          walkStreetMeters: 0,
+          estimatedAccessMeters: 0,
+          stopCount: 1,
+          deliveryCount: 1,
+          packageCount: 1,
+          totalModeledTimeSeconds: 10,
+        },
+        operationsUsed: 15,
+        stepsUsed: 1,
+        durationMs: 5,
+      };
+
+      act(() => {
+        mockWorker.onmessage?.({
+          data: {
+            type: "ATTEMPT_COMPLETED",
+            runId: "run_stuck_worker",
+            attempt: completedAttempt,
+          },
+        } as MessageEvent);
+      });
+
+      expect(result.current.completedAttempts).toHaveLength(1);
+
+      // Usuário solicita o cancelamento
+      act(() => {
+        result.current.cancelRun("Cancelamento solicitado");
+      });
+
+      expect(postMessagePayload).toEqual({
+        type: "CANCEL_RUN",
+        payload: {
+          runId: "run_stuck_worker",
+          reason: "Cancelamento solicitado",
+        },
+      });
+
+      // Imediatamente (antes de 250ms), o worker ainda não foi terminado
+      expect(terminateCalled).toBe(false);
+      expect(result.current.status).toBe("running");
+
+      // Avança o temporizador além do limiar de 250ms
+      act(() => {
+        vi.advanceTimersByTime(260);
+      });
+
+      // Barreira 2: terminate foi disparado pelo host
+      expect(terminateCalled).toBe(true);
+      expect(result.current.status).toBe("cancelled");
+      expect(result.current.manifest).not.toBeNull();
+      expect(result.current.manifest?.status).toBe("cancelled");
+      expect(result.current.manifest?.winningAttemptId).toBeNull();
+      // Tentativas acumuladas até o cancelamento foram preservadas no manifesto
+      expect(result.current.manifest?.attempts).toHaveLength(1);
+      expect(result.current.manifest?.attempts[0].attemptId).toBe("att_partial_1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Critério 1: useLabRunner.test.ts > mensagem tardia não substitui rodada nova
+  it("mensagem tardia não substitui rodada nova", () => {
+    let currentWorkerInstance = 0;
+    const workers: Array<{
+      id: number;
+      onmessage: ((ev: MessageEvent) => void) | null;
+      postMessage: (data: unknown) => void;
+      terminate: () => void;
+    }> = [];
+
+    const workerFactory = () => {
+      const id = ++currentWorkerInstance;
+      const worker = {
+        id,
+        onmessage: null as ((ev: MessageEvent) => void) | null,
+        onerror: null as ((ev: ErrorEvent) => void) | null,
+        postMessage: vi.fn(),
+        terminate: vi.fn(),
+      };
+      workers.push(worker);
+      return worker as unknown as Worker;
+    };
+
+    const { result } = renderHook(() => useLabRunner({ workerFactory }));
+
+    // Inicia rodada antiga
+    act(() => {
+      result.current.startRun({
+        runId: "run_old",
+        scenario,
+        roadGraphFingerprint: "graph_1",
+        recipeIds: ["mock-recipe"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+    });
+
+    const oldWorker = workers[0];
+
+    // Inicia rodada nova imediatamente depois
+    act(() => {
+      result.current.startRun({
+        runId: "run_new",
+        scenario,
+        roadGraphFingerprint: "graph_2",
+        recipeIds: ["mock-recipe"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+    });
+
+    expect(result.current.status).toBe("running");
+
+    // Mensagens tardias emitidas pelo worker antigo após a rodada nova ter iniciado
+    const lateAttempt: LabRunAttempt = {
+      attemptId: "att_old_late",
+      recipeId: "mock-recipe",
+      recipeName: "Late Attempt",
+      recipeVersion: "1",
+      status: "completed",
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+    };
+
+    const lateManifest: LabRunManifest = {
+      runId: "run_old",
+      createdAt: new Date().toISOString(),
+      status: "completed",
+      totalDurationMs: 100,
+      commonPreparationMs: 10,
+      scenarioFingerprint: "scen_hash_old",
+      roadGraphFingerprint: "graph_hash_old",
+      scenarioName: scenario.title,
+      deliveryCount: 1,
+      packageCount: 1,
+      endpoints: scenario.endpoints,
+      formula: PRESET_VEHICLE_DISTANCE,
+      attempts: [lateAttempt],
+    };
+
+    act(() => {
+      // 1. Mensagem de progresso tardia do run antigo
+      oldWorker.onmessage?.({
+        data: {
+          type: "PROGRESS",
+          progress: {
+            runId: "run_old",
+            recipeId: "mock-recipe",
+            currentRecipeIndex: 0,
+            totalRecipes: 1,
+            operationsUsed: 999,
+            percentComplete: 99,
+          },
+        },
+      } as MessageEvent);
+
+      // 2. Mensagem de tentativa completada tardia do run antigo
+      oldWorker.onmessage?.({
+        data: {
+          type: "ATTEMPT_COMPLETED",
+          runId: "run_old",
+          attempt: lateAttempt,
+        },
+      } as MessageEvent);
+
+      // 3. Mensagem de RUN_COMPLETED tardia do run antigo
+      oldWorker.onmessage?.({
+        data: {
+          type: "RUN_COMPLETED",
+          manifest: lateManifest,
+        },
+      } as MessageEvent);
+    });
+
+    // O hook deve ter ignorado todas as mensagens tardias da rodada anterior
+    expect(result.current.status).toBe("running");
+    expect(result.current.manifest).toBeNull();
+    expect(result.current.completedAttempts).toEqual([]);
+    expect(result.current.progress).toBeNull();
+
+    // Quando o worker novo responde, seu resultado é aceito normalmente
+    const newWorker = workers[1];
+    const newManifest: LabRunManifest = {
+      runId: "run_new",
+      createdAt: new Date().toISOString(),
+      status: "completed",
+      totalDurationMs: 50,
+      commonPreparationMs: 5,
+      scenarioFingerprint: "scen_hash_new",
+      roadGraphFingerprint: "graph_hash_new",
+      scenarioName: scenario.title,
+      deliveryCount: 1,
+      packageCount: 1,
+      endpoints: scenario.endpoints,
+      formula: PRESET_VEHICLE_DISTANCE,
+      attempts: [],
+    };
+
+    act(() => {
+      newWorker.onmessage?.({
+        data: {
+          type: "RUN_COMPLETED",
+          manifest: newManifest,
+        },
+      } as MessageEvent);
+    });
+
+    expect(result.current.status).toBe("completed");
+    expect(result.current.manifest?.runId).toBe("run_new");
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
-import { buildDirectedDistanceMatrix, makeCoordPairKey } from "./matrix";
+import { buildDirectedDistanceMatrix, buildDirectedDistanceMatrixAsync, makeCoordPairKey } from "./matrix";
 
 describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
   const pA = { id: "A", coordinate: { lat: -23.55, lng: -46.63 } };
@@ -315,5 +315,42 @@ describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
     expect(entryBetweenCoincident.evidence?.source).toBe("coincident");
     expect(entryBetweenCoincident.evidence?.isCoincident).toBe(true);
     expect(entryBetweenCoincident.evidence?.isNetworkProven).toBe(true);
+  });
+
+  it("preparação interrompida não publica cache completo", async () => {
+    const abortController = new AbortController();
+    const publishedCache = {
+      isComplete: false,
+      entries: new Map(),
+    };
+
+    let callCount = 0;
+    const slowProvider: RoadRoutingProvider = {
+      findRoute: vi.fn(() => {
+        callCount++;
+        if (callCount >= 2) {
+          abortController.abort("Cancelado no meio da matriz");
+        }
+        return {
+          distanceMeters: 100,
+          durationSeconds: 15,
+          path: [],
+          streetNames: [],
+          isConnected: true,
+        };
+      }),
+    };
+
+    await expect(
+      buildDirectedDistanceMatrixAsync([pA, pB, pC], slowProvider, {
+        signal: abortController.signal,
+        publishedCache,
+        chunkSize: 1,
+      })
+    ).rejects.toThrow("Cancelado no meio da matriz");
+
+    // O cache não pode ser publicado como completo se a preparação foi interrompida
+    expect(publishedCache.isComplete).toBe(false);
+    expect(publishedCache.entries.size).toBe(0);
   });
 });

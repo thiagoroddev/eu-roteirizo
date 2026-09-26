@@ -57,4 +57,39 @@ describe("core/budget.ts - Controlador de Orçamento e Cancelamento", () => {
 
     expect(() => budget.consumeOperations(1)).toThrow(BudgetExhaustedError);
   });
+
+  it("contabiliza operações por fase e detecta exaustão", () => {
+    const budget = new BudgetController({ maxOperations: 100 });
+
+    budget.setPhase("preparation");
+    budget.consumeOperations(20);
+
+    budget.setPhase("grouping");
+    budget.consumeOperations(30);
+
+    budget.setPhase("matrix");
+    budget.consumeOperations(40);
+
+    expect(budget.getPhaseOperations("preparation")).toBe(20);
+    expect(budget.getPhaseOperations("grouping")).toBe(30);
+    expect(budget.getPhaseOperations("matrix")).toBe(40);
+    expect(budget.getPhaseOperations("search")).toBe(0);
+    expect(budget.operationsUsed).toBe(90);
+
+    // Na fase de busca, 15 operações ultrapassam o limite global de 100
+    budget.setPhase("search");
+    let caught: BudgetExhaustedError | null = null;
+    try {
+      budget.consumeOperations(15);
+    } catch (err) {
+      if (err instanceof BudgetExhaustedError) {
+        caught = err;
+      }
+    }
+
+    expect(caught).not.toBeNull();
+    expect(caught?.reason).toBe("maxOperations");
+    expect(caught?.phase).toBe("search");
+    expect(budget.operationsUsed).toBe(105);
+  });
 });

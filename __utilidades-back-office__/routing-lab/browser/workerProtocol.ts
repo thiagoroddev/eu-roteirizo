@@ -56,7 +56,7 @@ export type LabWorkerResponseType = "RUN_STARTED" | "PROGRESS" | "ATTEMPT_COMPLE
 export type LabWorkerResponse =
   | { readonly type: "RUN_STARTED"; readonly runId: string }
   | { readonly type: "PROGRESS"; readonly progress: LabAttemptProgress }
-  | { readonly type: "ATTEMPT_COMPLETED"; readonly attempt: LabRunAttempt }
+  | { readonly type: "ATTEMPT_COMPLETED"; readonly attempt: LabRunAttempt; readonly runId?: string }
   | { readonly type: "RUN_COMPLETED"; readonly manifest: LabRunManifest }
   | { readonly type: "RUN_CANCELLED"; readonly runId: string; readonly manifest: LabRunManifest }
   | { readonly type: "REEVALUATION_COMPLETED"; readonly manifest: LabRunManifest }

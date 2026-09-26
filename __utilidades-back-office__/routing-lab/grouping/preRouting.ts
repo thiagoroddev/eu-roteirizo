@@ -15,11 +15,14 @@ import { createDefaultGroupingConfig, createSingletonStops, type GroupingConfig,
 import { sha256 } from "../core/manifest";
 import type { LabStop, NormalizedDelivery, Scenario } from "../core/types";
 import type { LocalWalkingProvider, WalkingCircuitResult } from "../providers/localWalkingProvider";
+import { BudgetController, BudgetExhaustedError, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
 export interface PreRoutingGroupingOptions extends Partial<GroupingConfig> {
+  readonly chunkSize?: number;
   readonly budget?: {
     readonly maxOperations?: number;
     readonly signal?: AbortSignal;
+    readonly controller?: BudgetController;
   };
 }
 
@@ -57,11 +60,16 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
 
   const checkBudget = (): void => {
     operationsCount++;
+    if (options?.budget?.controller) {
+      options.budget.controller.setPhase("grouping");
+      options.budget.controller.checkCancelled();
+      options.budget.controller.consumeOperations(1);
+    }
     if (options?.budget?.signal?.aborted) {
-      throw new Error("Operação de agrupamento cancelada pelo sinal de controle.");
+      throw new ExecutionCancelledError(typeof options.budget.signal.reason === "string" ? options.budget.signal.reason : "Operação de agrupamento cancelada pelo sinal de controle.", "grouping");
     }
     if (options?.budget?.maxOperations && operationsCount > options.budget.maxOperations) {
-      throw new Error(`Orçamento de operações de agrupamento esgotado (${options.budget.maxOperations}).`);
+      throw new BudgetExhaustedError("maxOperations", `Orçamento de operações de agrupamento esgotado (${options.budget.maxOperations}).`, "grouping");
     }
   };
 
@@ -260,6 +268,219 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
   }
 
   // 5. Assinatura determinística da partição
+  const serialized = allStops.map((s) => `${s.id}:${s.anchor.position.lat},${s.anchor.position.lng}:${s.deliveryIds.join(",")}`).join("|");
+  const partitionSignature = sha256(serialized);
+
+  return {
+    stops: allStops,
+    partitionSignature,
+    config,
+    exclusionReasons,
+    operationsCount,
+  };
+}
+
+/**
+ * Constrói deterministicamente paradas agrupadas de forma assíncrona,
+ * cedendo periodicamente ao event loop a cada chunkSize entregas candidatas.
+ */
+export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProvider: LocalWalkingProvider, options?: PreRoutingGroupingOptions, chunkSize = 5): Promise<PreRoutingGroupingResult> {
+  const config = createDefaultGroupingConfig(options);
+  let operationsCount = 0;
+  const exclusionReasons: Record<string, string[]> = {};
+
+  const recordExclusion = (deliveryId: string, reason: string): void => {
+    if (!exclusionReasons[deliveryId]) {
+      exclusionReasons[deliveryId] = [];
+    }
+    if (!exclusionReasons[deliveryId].includes(reason)) {
+      exclusionReasons[deliveryId].push(reason);
+    }
+  };
+
+  const checkBudget = (): void => {
+    operationsCount++;
+    if (options?.budget?.controller) {
+      options.budget.controller.setPhase("grouping");
+      options.budget.controller.checkCancelled();
+      options.budget.controller.consumeOperations(1);
+    }
+    if (options?.budget?.signal?.aborted) {
+      throw new ExecutionCancelledError(typeof options.budget.signal.reason === "string" ? options.budget.signal.reason : "Operação de agrupamento cancelada pelo sinal de controle.", "grouping");
+    }
+    if (options?.budget?.maxOperations && operationsCount > options.budget.maxOperations) {
+      throw new BudgetExhaustedError("maxOperations", `Orçamento de operações de agrupamento esgotado (${options.budget.maxOperations}).`, "grouping");
+    }
+  };
+
+  if (!config.enabled) {
+    const singletonStops = createSingletonStops(scenario.deliveries);
+    const signature = sha256(singletonStops.map((s) => `${s.id}:${s.anchor.position.lat},${s.anchor.position.lng}:${s.deliveryIds.join(",")}`).join("|"));
+    return {
+      stops: singletonStops,
+      partitionSignature: signature,
+      config,
+      exclusionReasons: {},
+      operationsCount: 0,
+    };
+  }
+
+  const fixedDeliveryIds = new Set<string>();
+  if (scenario.endpoints.start.kind === "fixedDelivery" && scenario.endpoints.start.deliveryId) {
+    fixedDeliveryIds.add(scenario.endpoints.start.deliveryId);
+  }
+  if (scenario.endpoints.end.kind === "fixedDelivery" && scenario.endpoints.end.deliveryId) {
+    fixedDeliveryIds.add(scenario.endpoints.end.deliveryId);
+  }
+
+  const fixedDeliveries: NormalizedDelivery[] = [];
+  const candidateDeliveries: NormalizedDelivery[] = [];
+
+  for (const delivery of scenario.deliveries) {
+    if (fixedDeliveryIds.has(delivery.id)) {
+      fixedDeliveries.push(delivery);
+    } else {
+      candidateDeliveries.push(delivery);
+    }
+  }
+
+  candidateDeliveries.sort((a, b) => {
+    const seqA = a.importedSequence ?? 0;
+    const seqB = b.importedSequence ?? 0;
+    if (seqA !== seqB) return seqA - seqB;
+    return a.id.localeCompare(b.id);
+  });
+
+  const workingGroups: WorkingGroup[] = [];
+  let groupCounter = 1;
+  let processedCandidates = 0;
+  const effectiveChunkSize = options?.chunkSize ?? chunkSize ?? 5;
+
+  for (const del of candidateDeliveries) {
+    processedCandidates++;
+    if (processedCandidates % effectiveChunkSize === 0) {
+      await yieldToEventLoop();
+    }
+
+    checkBudget();
+
+    let bestGroupIndex = -1;
+    let bestAddedDistance = Infinity;
+    let bestInsertionIndex = -1;
+    let bestCircuitForCandidate: WalkingCircuitResult | null = null;
+
+    for (let gIdx = 0; gIdx < workingGroups.length; gIdx++) {
+      checkBudget();
+      const group = workingGroups[gIdx];
+
+      const searchRadius = config.searchRadiusMeters ?? config.maxWalkingRadiusMeters;
+      const distToAnchor = haversine(group.anchor.position, del.coordinate);
+      if (distToAnchor > searchRadius) {
+        recordExclusion(del.id, `exceeded_search_radius_${group.id}_(${Math.round(distToAnchor)}m > ${searchRadius}m)`);
+        continue;
+      }
+
+      if (config.maxDeliveriesPerStop && group.members.length + 1 > config.maxDeliveriesPerStop) {
+        recordExclusion(del.id, `exceeded_max_deliveries_${group.id}`);
+        continue;
+      }
+
+      const currentPackages = group.members.reduce((sum, m) => sum + m.packages.length, 0);
+      if (config.maxPackagesPerStop && currentPackages + del.packages.length > config.maxPackagesPerStop) {
+        recordExclusion(del.id, `exceeded_max_packages_${group.id}`);
+        continue;
+      }
+
+      const currentDistances = group.members.map((m) => haversine(group.anchor.position, m.coordinate));
+      const maxDistWithDel = Math.max(...currentDistances, distToAnchor);
+      if (config.maxWalkFromStopMeters && maxDistWithDel > config.maxWalkFromStopMeters) {
+        recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}_(${Math.round(maxDistWithDel)}m > ${config.maxWalkFromStopMeters}m)`);
+        continue;
+      }
+
+      const memberCoords = group.members.map((m) => m.coordinate);
+      for (let insIdx = 0; insIdx <= memberCoords.length; insIdx++) {
+        checkBudget();
+        const candidateWaypoints = [...memberCoords.slice(0, insIdx), del.coordinate, ...memberCoords.slice(insIdx)];
+        const circuitResult = walkingProvider.findWalkingCircuit(group.anchor.position, candidateWaypoints);
+
+        if (!circuitResult.isConnected) {
+          recordExclusion(del.id, `walking_circuit_unreachable_${group.id}`);
+          continue;
+        }
+
+        if (config.maxLoopStreetMeters && circuitResult.distanceMeters > config.maxLoopStreetMeters) {
+          recordExclusion(del.id, `exceeded_max_loop_street_${group.id}_(${circuitResult.distanceMeters}m > ${config.maxLoopStreetMeters}m)`);
+          continue;
+        }
+
+        const addedDist = circuitResult.distanceMeters - group.bestCircuit.distanceMeters;
+        if (addedDist < bestAddedDistance) {
+          bestAddedDistance = addedDist;
+          bestGroupIndex = gIdx;
+          bestInsertionIndex = insIdx;
+          bestCircuitForCandidate = circuitResult;
+        }
+      }
+    }
+
+    if (bestGroupIndex !== -1 && bestCircuitForCandidate) {
+      const targetGroup = workingGroups[bestGroupIndex];
+      targetGroup.members.splice(bestInsertionIndex, 0, del);
+      targetGroup.bestCircuit = bestCircuitForCandidate;
+    } else {
+      const anchorPos = del.roadProjection?.position ?? del.coordinate;
+      const initialCircuit = walkingProvider.findWalkingCircuit(anchorPos, [del.coordinate]);
+      workingGroups.push({
+        id: `stop_g${groupCounter++}`,
+        anchor: {
+          position: anchorPos,
+          streetName: del.roadProjection?.streetName,
+        },
+        members: [del],
+        bestCircuit: initialCircuit,
+      });
+    }
+  }
+
+  const allStops: LabStop[] = [];
+
+  for (const fixed of fixedDeliveries) {
+    allStops.push({
+      id: `stop_${fixed.pointId}`,
+      anchor: {
+        position: fixed.roadProjection?.position ?? fixed.coordinate,
+        streetName: fixed.roadProjection?.streetName,
+      },
+      deliveryIds: [fixed.id],
+      packageCount: fixed.packages.length,
+      kind: "singleton",
+      importedSequence: fixed.importedSequence,
+      notes: fixed.notes,
+    });
+  }
+
+  for (const wg of workingGroups) {
+    const isSingleton = wg.members.length === 1;
+    const stopId = isSingleton ? `stop_${wg.members[0].pointId}` : wg.id;
+    const pkgCount = wg.members.reduce((sum, m) => sum + m.packages.length, 0);
+
+    allStops.push({
+      id: stopId,
+      anchor: wg.anchor,
+      deliveryIds: wg.members.map((m) => m.id),
+      packageCount: pkgCount,
+      kind: isSingleton ? "singleton" : "grouped",
+      importedSequence: wg.members[0].importedSequence,
+      notes: isSingleton ? wg.members[0].notes : undefined,
+    });
+  }
+
+  const validation = validateGroupingPartition(scenario, allStops);
+  if (!validation.isValid || !validation.isComplete) {
+    throw new Error(`Partição de agrupamento inválida ou incompleta: ${validation.errors.join("; ")}. Faltando: ${validation.missingDeliveryIds.join(", ")}`);
+  }
+
   const serialized = allStops.map((s) => `${s.id}:${s.anchor.position.lat},${s.anchor.position.lng}:${s.deliveryIds.join(",")}`).join("|");
   const partitionSignature = sha256(serialized);
 

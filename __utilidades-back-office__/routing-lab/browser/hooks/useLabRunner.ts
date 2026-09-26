@@ -7,6 +7,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { LabRunManifest, LabRunAttempt } from "../../core/manifest";
+import { createLabRunManifest } from "../../core/manifest";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
 import type { StartRunPayload, LabWorkerRequest, LabWorkerResponse } from "../workerProtocol";
@@ -42,13 +43,23 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
 
   const workerRef = useRef<Worker | null>(null);
   const activeRunIdRef = useRef<string | null>(null);
+  const activePayloadRef = useRef<StartRunPayload | null>(null);
+  const completedAttemptsRef = useRef<LabRunAttempt[]>([]);
+  const hardCancelTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runStartTimeRef = useRef<string | null>(null);
+  const runStartTimestampRef = useRef<number | null>(null);
 
   const cleanupWorker = useCallback(() => {
+    if (hardCancelTimeoutRef.current) {
+      clearTimeout(hardCancelTimeoutRef.current);
+      hardCancelTimeoutRef.current = null;
+    }
     if (workerRef.current) {
       workerRef.current.terminate();
       workerRef.current = null;
     }
     activeRunIdRef.current = null;
+    activePayloadRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -62,24 +73,65 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
       const msg = event.data;
       if (!msg || typeof msg !== "object") return;
 
+      const activeRunId = activeRunIdRef.current;
+
+      // Reavaliações podem acontecer sem rodada ativa
+      if (msg.type === "REEVALUATION_COMPLETED") {
+        setManifest(msg.manifest);
+        setCompletedAttempts(msg.manifest.attempts);
+        completedAttemptsRef.current = [...msg.manifest.attempts];
+        setStatus("completed");
+        return;
+      }
+
+      // Proteção contra mensagens tardias de workers antigos ou rodadas já finalizadas/descartadas
+      if (!activeRunId) {
+        return;
+      }
+
+      if ("runId" in msg && msg.runId && msg.runId !== activeRunId) {
+        console.warn(`[useLabRunner] Mensagem tardia com runId diferente descartada: recebido="${msg.runId}", ativo="${activeRunId}"`);
+        return;
+      }
+      if (msg.type === "PROGRESS" && msg.progress.runId !== activeRunId) {
+        return;
+      }
+      if (msg.type === "RUN_COMPLETED" && msg.manifest.runId !== activeRunId) {
+        return;
+      }
+      if (msg.type === "RUN_CANCELLED" && msg.manifest.runId !== activeRunId) {
+        return;
+      }
+
       switch (msg.type) {
         case "RUN_STARTED":
           setStatus("running");
           setError(null);
           setProgress(null);
           setCompletedAttempts([]);
+          completedAttemptsRef.current = [];
           break;
 
         case "PROGRESS":
           setProgress(msg.progress);
           break;
 
-        case "ATTEMPT_COMPLETED":
-          setCompletedAttempts((prev) => [...prev, msg.attempt]);
-          options.onAttemptCompleted?.(msg.attempt);
+        case "ATTEMPT_COMPLETED": {
+          const attempt = msg.attempt;
+          setCompletedAttempts((prev) => {
+            const next = [...prev, attempt];
+            completedAttemptsRef.current = next;
+            return next;
+          });
+          options.onAttemptCompleted?.(attempt);
           break;
+        }
 
         case "RUN_COMPLETED":
+          if (hardCancelTimeoutRef.current) {
+            clearTimeout(hardCancelTimeoutRef.current);
+            hardCancelTimeoutRef.current = null;
+          }
           setManifest(msg.manifest);
           setStatus("completed");
           setProgress(null);
@@ -88,19 +140,21 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
           break;
 
         case "RUN_CANCELLED":
+          if (hardCancelTimeoutRef.current) {
+            clearTimeout(hardCancelTimeoutRef.current);
+            hardCancelTimeoutRef.current = null;
+          }
           setManifest(msg.manifest);
           setStatus("cancelled");
           setProgress(null);
           cleanupWorker();
           break;
 
-        case "REEVALUATION_COMPLETED":
-          setManifest(msg.manifest);
-          setCompletedAttempts(msg.manifest.attempts);
-          setStatus("completed");
-          break;
-
         case "ERROR":
+          if (hardCancelTimeoutRef.current) {
+            clearTimeout(hardCancelTimeoutRef.current);
+            hardCancelTimeoutRef.current = null;
+          }
           console.error("[useLabRunner] Erro reportado pelo Worker:", msg.error);
           setError(msg.error);
           setStatus("failed");
@@ -116,6 +170,10 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
     (payload: StartRunPayload) => {
       cleanupWorker();
       activeRunIdRef.current = payload.runId;
+      activePayloadRef.current = payload;
+      completedAttemptsRef.current = [];
+      runStartTimeRef.current = new Date().toISOString();
+      runStartTimestampRef.current = Date.now();
       setStatus("running");
       setError(null);
       setProgress(null);
@@ -189,17 +247,68 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
   );
 
   const cancelRun = useCallback((reason = "Cancelado pelo usuário") => {
-    if (!workerRef.current || !activeRunIdRef.current) return;
+    const worker = workerRef.current;
+    const activeRunId = activeRunIdRef.current;
+    if (!worker || !activeRunId) return;
 
+    // Barreira 1: Cancelamento cooperativo (envia evento de CANCEL_RUN para o Worker)
     const request: LabWorkerRequest = {
       type: "CANCEL_RUN",
       payload: {
-        runId: activeRunIdRef.current,
+        runId: activeRunId,
         reason,
       },
     };
+    worker.postMessage(request);
 
-    workerRef.current.postMessage(request);
+    // Barreira 2: Hard Fallback no Host (timeout de 250ms caso o Worker esteja bloqueado síncronamente)
+    if (hardCancelTimeoutRef.current) {
+      clearTimeout(hardCancelTimeoutRef.current);
+    }
+
+    hardCancelTimeoutRef.current = setTimeout(() => {
+      // Se após 250ms o Worker não respondeu cooperativamente:
+      if (workerRef.current && activeRunIdRef.current === activeRunId) {
+        console.warn(`[useLabRunner] Worker não respondeu ao CANCEL_RUN após 250ms. Executando terminação forçada (terminate) para rodada "${activeRunId}".`);
+        workerRef.current.terminate();
+        workerRef.current = null;
+
+        const payload = activePayloadRef.current;
+        if (payload) {
+          const endpointsToUse = payload.endpoints ?? payload.scenario.endpoints;
+          const cancelledManifest: LabRunManifest = {
+            runId: activeRunId,
+            createdAt: runStartTimeRef.current || new Date().toISOString(),
+            completedAt: new Date().toISOString(),
+            scenarioFingerprint: createLabRunManifest({
+              runId: activeRunId,
+              scenario: payload.scenario,
+              roadGraphFingerprint: payload.roadGraphFingerprint,
+              endpoints: endpointsToUse,
+              formula: payload.formula,
+            }).scenarioFingerprint,
+            scenarioName: payload.scenario.title,
+            deliveryCount: payload.scenario.deliveries.length,
+            packageCount: payload.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0),
+            scenario: payload.scenario,
+            roadGraphFingerprint: payload.roadGraphFingerprint,
+            endpoints: endpointsToUse,
+            formula: payload.formula,
+            status: "cancelled",
+            commonPreparationMs: 0,
+            totalDurationMs: runStartTimestampRef.current ? Math.max(0, Date.now() - runStartTimestampRef.current) : 250,
+            attempts: [...completedAttemptsRef.current],
+            winningAttemptId: null,
+          };
+          setManifest(cancelledManifest);
+        }
+
+        setStatus("cancelled");
+        setProgress(null);
+        activeRunIdRef.current = null;
+        activePayloadRef.current = null;
+      }
+    }, 250);
   }, []);
 
   const reevaluateRun = useCallback(
@@ -227,6 +336,9 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
 
   const resetRun = useCallback(() => {
     cleanupWorker();
+    completedAttemptsRef.current = [];
+    runStartTimeRef.current = null;
+    runStartTimestampRef.current = null;
     setStatus("idle");
     setManifest(null);
     setProgress(null);

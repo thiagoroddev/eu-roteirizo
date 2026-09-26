@@ -10,6 +10,7 @@
 
 import type { Coordinate, PathEvidence } from "../core/types";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
+import { BudgetController, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
 export interface MatrixPoint {
   readonly id: string;
@@ -25,6 +26,20 @@ export interface MatrixEntry {
   readonly path: readonly Coordinate[];
   readonly streetNames: readonly string[];
   readonly evidence?: PathEvidence;
+}
+
+export interface MatrixCachePublisher {
+  isComplete: boolean;
+  entries: Map<string, RoadRouteSegment>;
+}
+
+export interface BuildMatrixOptions {
+  readonly inMemoryCache?: Map<string, RoadRouteSegment>;
+  readonly budget?: BudgetController;
+  readonly signal?: AbortSignal;
+  readonly chunkSize?: number;
+  readonly publishedCache?: MatrixCachePublisher;
+  readonly onProgress?: (completed: number, total: number) => void;
 }
 
 export interface DirectedDistanceMatrix {
@@ -43,6 +58,14 @@ export const makeCoordPairKey = (c1: Coordinate, c2: Coordinate, profileKey?: st
 };
 
 export const makeMatrixKey = (fromId: string, toId: string): string => `${fromId}->${toId}`;
+
+function resolveOptions(inMemoryCacheOrOptions?: Map<string, RoadRouteSegment> | BuildMatrixOptions): BuildMatrixOptions {
+  if (!inMemoryCacheOrOptions) return {};
+  if (inMemoryCacheOrOptions instanceof Map) {
+    return { inMemoryCache: inMemoryCacheOrOptions };
+  }
+  return inMemoryCacheOrOptions;
+}
 
 class ConcreteDirectedDistanceMatrix implements DirectedDistanceMatrix {
   public readonly pointIds: readonly string[];
@@ -88,15 +111,37 @@ class ConcreteDirectedDistanceMatrix implements DirectedDistanceMatrix {
  * @param provider Provedor viário para cálculo dos trajetos.
  * @param inMemoryCache Cache opcional em memória para reutilizar pernas já computadas.
  */
-export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], provider: RoadRoutingProvider, inMemoryCache?: Map<string, RoadRouteSegment>): DirectedDistanceMatrix => {
+/**
+ * Constrói uma matriz dirigida de distâncias e durações para um conjunto de pontos de forma síncrona.
+ *
+ * @param points Pontos a serem incluídos na matriz (entregas, galpões, pontos de retorno).
+ * @param provider Provedor viário para cálculo dos trajetos.
+ * @param inMemoryCacheOrOptions Cache opcional ou opções com orçamento e cancelamento.
+ */
+export const buildDirectedDistanceMatrix = (
+  points: readonly MatrixPoint[],
+  provider: RoadRoutingProvider,
+  inMemoryCacheOrOptions?: Map<string, RoadRouteSegment> | BuildMatrixOptions
+): DirectedDistanceMatrix => {
+  const options = resolveOptions(inMemoryCacheOrOptions);
   const pointIds = points.map((p) => p.id);
   const entries = new Map<string, MatrixEntry>();
-  const cache = inMemoryCache ?? new Map<string, RoadRouteSegment>();
+  const cache = options.inMemoryCache ?? new Map<string, RoadRouteSegment>();
+  const stagingCache = new Map<string, RoadRouteSegment>();
   const providerKey = provider.profileId ? `${provider.providerId ?? "road"}:${provider.profileId}` : provider.providerId;
+  const budget = options.budget;
+  const signal = options.signal;
+
+  budget?.setPhase("matrix");
 
   for (let i = 0; i < points.length; i++) {
     const p1 = points[i];
     for (let j = 0; j < points.length; j++) {
+      budget?.checkCancelled();
+      if (signal?.aborted) {
+        throw new ExecutionCancelledError(typeof signal.reason === "string" ? signal.reason : "Cálculo de matriz cancelado.", "matrix");
+      }
+
       const p2 = points[j];
       const matrixKey = makeMatrixKey(p1.id, p2.id);
 
@@ -122,11 +167,13 @@ export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], prov
         continue;
       }
 
+      budget?.consumeOperations(1);
+
       const coordKey = makeCoordPairKey(p1.coordinate, p2.coordinate, providerKey);
-      let segment = cache.get(coordKey);
+      let segment = cache.get(coordKey) ?? stagingCache.get(coordKey);
       if (!segment) {
         segment = provider.findRoute(p1.coordinate, p2.coordinate);
-        cache.set(coordKey, segment);
+        stagingCache.set(coordKey, segment);
       }
 
       entries.set(matrixKey, {
@@ -150,5 +197,119 @@ export const buildDirectedDistanceMatrix = (points: readonly MatrixPoint[], prov
     }
   }
 
+  // Mescla o cache calculado e valida publishedCache somente ao concluir 100%
+  for (const [k, v] of stagingCache) {
+    cache.set(k, v);
+  }
+  if (options.publishedCache) {
+    options.publishedCache.entries = new Map(cache);
+    options.publishedCache.isComplete = true;
+  }
+
   return new ConcreteDirectedDistanceMatrix(pointIds, entries);
 };
+
+/**
+ * Constrói uma matriz dirigida de distâncias e durações de forma assíncrona e cooperativa,
+ * cedendo periodicamente ao event loop a cada chunkSize pernas.
+ */
+export async function buildDirectedDistanceMatrixAsync(
+  points: readonly MatrixPoint[],
+  provider: RoadRoutingProvider,
+  inMemoryCacheOrOptions?: Map<string, RoadRouteSegment> | BuildMatrixOptions
+): Promise<DirectedDistanceMatrix> {
+  const options = resolveOptions(inMemoryCacheOrOptions);
+  const pointIds = points.map((p) => p.id);
+  const entries = new Map<string, MatrixEntry>();
+  const cache = options.inMemoryCache ?? new Map<string, RoadRouteSegment>();
+  const stagingCache = new Map<string, RoadRouteSegment>();
+  const providerKey = provider.profileId ? `${provider.providerId ?? "road"}:${provider.profileId}` : provider.providerId;
+  const budget = options.budget;
+  const signal = options.signal;
+  const chunkSize = options.chunkSize ?? 50;
+
+  budget?.setPhase("matrix");
+  let processed = 0;
+  const total = points.length * points.length;
+
+  for (let i = 0; i < points.length; i++) {
+    const p1 = points[i];
+    for (let j = 0; j < points.length; j++) {
+      processed++;
+      if (processed % chunkSize === 0) {
+        await yieldToEventLoop();
+      }
+
+      budget?.checkCancelled();
+      if (signal?.aborted) {
+        throw new ExecutionCancelledError(typeof signal.reason === "string" ? signal.reason : "Cálculo de matriz cancelado.", "matrix");
+      }
+
+      const p2 = points[j];
+      const matrixKey = makeMatrixKey(p1.id, p2.id);
+
+      if (p1.id === p2.id) {
+        entries.set(matrixKey, {
+          fromId: p1.id,
+          toId: p2.id,
+          distanceMeters: 0,
+          durationSeconds: 0,
+          isConnected: true,
+          path: [p1.coordinate],
+          streetNames: [],
+          evidence: {
+            source: "coincident",
+            category: "network",
+            providerId: provider.providerId ?? "matrix",
+            profileId: provider.profileId,
+            reason: "coincident-point",
+            isNetworkProven: true,
+            isCoincident: true,
+          },
+        });
+        continue;
+      }
+
+      budget?.consumeOperations(1);
+
+      const coordKey = makeCoordPairKey(p1.coordinate, p2.coordinate, providerKey);
+      let segment = cache.get(coordKey) ?? stagingCache.get(coordKey);
+      if (!segment) {
+        segment = provider.findRoute(p1.coordinate, p2.coordinate);
+        stagingCache.set(coordKey, segment);
+      }
+
+      entries.set(matrixKey, {
+        fromId: p1.id,
+        toId: p2.id,
+        distanceMeters: segment.distanceMeters,
+        durationSeconds: segment.durationSeconds,
+        isConnected: segment.isConnected,
+        path: segment.path,
+        streetNames: segment.streetNames,
+        evidence: segment.evidence ?? {
+          source: segment.isConnected ? "network" : "unavailable",
+          category: segment.isConnected ? "network" : "unavailable",
+          providerId: provider.providerId ?? "unknown",
+          profileId: provider.profileId,
+          reason: segment.isConnected ? "unknown-connected" : "unreachable",
+          isNetworkProven: segment.isConnected,
+          isCoincident: false,
+        },
+      });
+
+      options.onProgress?.(processed, total);
+    }
+  }
+
+  // Publica cache apenas ao completar 100%
+  for (const [k, v] of stagingCache) {
+    cache.set(k, v);
+  }
+  if (options.publishedCache) {
+    options.publishedCache.entries = new Map(cache);
+    options.publishedCache.isComplete = true;
+  }
+
+  return new ConcreteDirectedDistanceMatrix(pointIds, entries);
+}

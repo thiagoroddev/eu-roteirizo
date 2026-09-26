@@ -1,0 +1,268 @@
+{
+  "id": "TASK-RF-070",
+  "tipo": "RF",
+  "titulo": "Controlar orçamento progresso e cancelamento durante preparação e busca",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-069"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 13:16",
+  "commit_base": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+  "concluida_em": "26/09/26 18:12",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/budget.ts",
+      "__utilidades-back-office__/routing-lab/core/budget.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/matrix.ts",
+      "__utilidades-back-office__/routing-lab/providers/matrix.test.ts",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "useLabRunner.test.ts > encerra Worker sem resposta e preserva tentativas completas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts -t encerra",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts\u001b[2m > \u001b[22m\u001b[2mbrowser/hooks/useLabRunner.ts - Hook do Worker\u001b[2m > \u001b[22m\u001b[2mencerra Worker sem resposta e preserva tentativas completas\n\u001b[22m\u001b[39m[useLabRunner] Despachando START_RUN para Worker (runId=\"run_stuck_worker\", receitas=1, entregas=1, grafo=nenhum)...\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 23\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[90m (7)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:10:43\n\u001b[2m   Duration \u001b[22m 974ms\u001b[2m (transform 103ms, setup 175ms, import 88ms, tests 23ms, environment 523ms)\u001b[22m\n\n\u001b[90mstderr\u001b[2m | __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts\u001b[2m > \u001b[22m\u001b[2mbrowser/hooks/useLabRunner.ts - Hook do Worker\u001b[2m > \u001b[22m\u001b[2mencerra Worker sem resposta e preserva tentativas completas\n\u001b[22m\u001b[39m[useLabRunner] Worker não respondeu ao CANCEL_RUN após 250ms. Executando terminação forçada (terminate) para rodada \"run_stuck_worker\".",
+          "executado_em": "26/09/26 17:10"
+        }
+      },
+      {
+        "descricao": "useLabRunner.test.ts > mensagem tardia não substitui rodada nova",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts -t mensagem",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts\u001b[2m > \u001b[22m\u001b[2mbrowser/hooks/useLabRunner.ts - Hook do Worker\u001b[2m > \u001b[22m\u001b[2menvia mensagem de CANCEL_RUN ao worker e atualiza status para cancelled\n\u001b[22m\u001b[39m[useLabRunner] Despachando START_RUN para Worker (runId=\"run_cancel_001\", receitas=1, entregas=1, grafo=nenhum)...\n\n\u001b[90mstdout\u001b[2m | __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts\u001b[2m > \u001b[22m\u001b[2mbrowser/hooks/useLabRunner.ts - Hook do Worker\u001b[2m > \u001b[22m\u001b[2mmensagem tardia não substitui rodada nova\n\u001b[22m\u001b[39m[useLabRunner] Despachando START_RUN para Worker (runId=\"run_old\", receitas=1, entregas=1, grafo=nenhum)...\n[useLabRunner] Despachando START_RUN para Worker (runId=\"run_new\", receitas=1, entregas=1, grafo=nenhum)...\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 21\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (7)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:10:51\n\u001b[2m   Duration \u001b[22m 966ms\u001b[2m (transform 102ms, setup 177ms, import 89ms, tests 21ms, environment 517ms)\u001b[22m\n\n\u001b[90mstderr\u001b[2m | __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts\u001b[2m > \u001b[22m\u001b[2mbrowser/hooks/useLabRunner.ts - Hook do Worker\u001b[2m > \u001b[22m\u001b[2mmensagem tardia não substitui rodada nova\n\u001b[22m\u001b[39m[useLabRunner] Mensagem tardia com runId diferente descartada: recebido=\"run_old\", ativo=\"run_new\"",
+          "executado_em": "26/09/26 17:10"
+        }
+      },
+      {
+        "descricao": "runner.test.ts > orçamento na preparação não cria vencedor parcial",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t orçamento",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/runner.test.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 17\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[90m (10)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:10:58\n\u001b[2m   Duration \u001b[22m 1.21s\u001b[2m (transform 307ms, setup 176ms, import 343ms, tests 17ms, environment 511ms)\u001b[22m",
+          "executado_em": "26/09/26 17:10"
+        }
+      },
+      {
+        "descricao": "matrix.test.ts > preparação interrompida não publica cache completo",
+        "teste": "__utilidades-back-office__/routing-lab/providers/matrix.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/providers/matrix.test.ts -t preparação",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/providers/matrix.test.ts \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 53\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[90m (9)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:11:05\n\u001b[2m   Duration \u001b[22m 964ms\u001b[2m (transform 68ms, setup 172ms, import 45ms, tests 53ms, environment 528ms)\u001b[22m",
+          "executado_em": "26/09/26 17:11"
+        }
+      },
+      {
+        "descricao": "preRouting.test.ts > bloco cancelado não publica partição incompleta como válida",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts -t bloco",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:11:16\n\u001b[2m   Duration \u001b[22m 955ms\u001b[2m (transform 98ms, setup 176ms, import 82ms, tests 7ms, environment 521ms)\u001b[22m",
+          "executado_em": "26/09/26 17:11"
+        }
+      },
+      {
+        "descricao": "budget.test.ts > contabiliza operações por fase e detecta exaustão",
+        "teste": "__utilidades-back-office__/routing-lab/core/budget.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/budget.test.ts -t contabiliza",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/budget.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:11:24\n\u001b[2m   Duration \u001b[22m 897ms\u001b[2m (transform 55ms, setup 178ms, import 23ms, tests 5ms, environment 530ms)\u001b[22m",
+          "executado_em": "26/09/26 17:11"
+        }
+      }
+    ],
+    "impacto": "Garante controle determinístico de orçamento computacional, progresso por fase e encerramento forçado do Web Worker em 250ms com preservação de tentativas parciais e rejeição de mensagens tardias.",
+    "riscos": [
+      "Bloqueio de thread do Worker por loops síncronos densos mitigado por hard fallback de 250ms com worker.terminate()",
+      "Vazamento de mensagens de workers antigos para novas rodadas mitigado por verificação estrita de runId ativo e descarte de eventos tardios"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram controle de orçamento, progresso e cancelamento durante preparação e busca. Proponho arquitetura de dupla barreira (cancelamento cooperativo nos loops pesados + hard fallback de 250ms com terminate no host) e orçamentação determinística por fase, sem novas dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Controle de orçamento por fases, cancelamento cooperativo com cessão ao event loop, hard fallback de 250ms no host com terminate e proteção contra mensagens tardias.",
+      "porque": "Permite que o usuário interrompa rodadas pesadas sem travar a interface e sem perder resultados parciais já calculados."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Web Workers compartilhados com SharedArrayBuffer e Atomics para cancelamento em nível de thread.",
+      "o_que_preocupa": "Workers síncronos não cooperativos que ignoram postMessage.",
+      "o_que_existe_pronto_80_porcento": "terminate() nativo da especificação Web Worker acionado por timeout no host."
+    },
+    "pedido_original": "sim",
+    "solucao_sugerida": "Implementar dupla barreira (cooperativo + hard fallback de 250ms), suporte a fases no budget, pontos de cooperação e proteção a mensagens tardias.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Confiar exclusivamente em postMessage cooperativo",
+        "pegaria_o_caso": "Enviar apenas sinal de cancelamento para a fila do Worker.",
+        "custo": "Falha categoricamente quando a CPU está ocupada em algoritmos legados ou laços síncronos densos."
+      },
+      {
+        "pratica": "Encerrar imediatamente o Worker com terminate() sem tentativa cooperativa",
+        "pegaria_o_caso": "Invocar terminate() logo no primeiro clique do usuário.",
+        "custo": "Descarta o estado do Worker abruptamente sem permitir emissão limpa do manifesto nem fechamento gracioso."
+      }
+    ],
+    "problema_canonico": "Cooperative Web Worker Cancellation with Hard Fallback & Phase-budgeted Orchestration",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "MDN Web Worker Lifecycle & Termination Pattern",
+          "licenca": "W3C / WHATWG",
+          "abordagem": "Combinação de mensagens cooperativas com terminação forçada por timeout no host."
+        },
+        {
+          "nome": "Comlink / WorkerPool Cooperative Cancellation",
+          "licenca": "Apache 2.0",
+          "abordagem": "AbortSignal propagado com fallback para destruição da thread de trabalho."
+        }
+      ],
+      "motivo_descarte": "Bibliotecas externas pesadas desnecessárias para solução nativa em TypeScript.",
+      "o_que_resta_construir": "Dupla barreira no hook host com terminate de 250ms, pontos de cooperação em matrix e preRouting, e integridade de orçamento no runner."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Frameworks de task cancellation como RxJS ou BullMQ.",
+      "custo_estimado": "2 a 3 semanas para integração e acoplamento.",
+      "dependencias_ou_infra": "Dependências npm volumosas e reatividade complexa.",
+      "tempo_substituido": "Implementação pura em TypeScript nativo entregue na própria sessão."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 17:16",
+      "commit_execucao": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+      "arvore_hash": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-070-tipos-1790453787228.log",
+      "chave_cache": "fd843c6dfcc9ddb359d8eea5c01de222f62f0b047a433863690e7fbf471972cb",
+      "digest_insumos": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 17:16",
+      "commit_execucao": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+      "arvore_hash": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-070-lint-1790453806283.log",
+      "chave_cache": "48d25b5390ac92110e3175d2384938d556dc2d32d8c0c8ad265db929417033f0",
+      "digest_insumos": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3436 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 17:19",
+      "commit_execucao": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+      "arvore_hash": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-070-testes-1790453965553.log",
+      "chave_cache": "00f587a687769de946ea9861eaccd89c26c175ad92c4763326c2c87767e00a1e",
+      "digest_insumos": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 17:20",
+      "commit_execucao": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+      "arvore_hash": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-070-build-1790454002369.log",
+      "chave_cache": "8f8780533304f5c5e54aacec4639eb483fc0463f5d82c1db5d8a1efeae5b50c0",
+      "digest_insumos": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Testado useLabRunner e worker com dupla barreira: cancelamento cooperativo com cessao de event loop, fallback forçado de 250ms via terminate preservando tentativas acumuladas e descarte deterministico de mensagens tardias de workers antigos; 284 testes e todos os gates verdes.",
+      "executado_em": "26/09/26 17:20",
+      "commit_execucao": "e9a462eb83530b71c4eb7a7ad05ed2522ef2e850",
+      "arvore_hash": "50fb6dd979029d5a11fe45325632f6b333b7ea87",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "26/09/26 17:20",
+  "validacao_motivo": "Testado useLabRunner e worker com dupla barreira: cancelamento cooperativo com cessao de event loop, fallback forçado de 250ms via terminate preservando tentativas acumuladas e descarte deterministico de mensagens tardias de workers antigos; 284 testes e todos os gates verdes.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--18h12--TASK-RF-070--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2b-cancelamento.md",
+    "sha256": "126ef8fb6d05ef9c98db12449e6f6d7cf02bee3cf72b7e9093d99e366b204099",
+    "secao": null
+  }
+}

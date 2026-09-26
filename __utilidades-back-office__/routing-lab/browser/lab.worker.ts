@@ -12,6 +12,8 @@ import { LocalRoadProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
+import { ExecutionCancelledError } from "../core/budget";
+import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
 
 if (typeof self !== "undefined") {
   console.info("[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.");
@@ -54,6 +56,20 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, formula, endpoints, budget, seed, roadGraph } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
+
+      if (budget?.abortSignal) {
+        if (budget.abortSignal.aborted) {
+          currentAbortController.abort(budget.abortSignal.reason);
+        } else {
+          budget.abortSignal.addEventListener(
+            "abort",
+            () => {
+              currentAbortController?.abort(budget.abortSignal?.reason);
+            },
+            { once: true }
+          );
+        }
+      }
 
       const resolvedRecipes: Recipe[] = [];
       const seenRecipeIds = new Set<string>();
@@ -142,7 +158,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             console.info(
               `[routing-lab/worker] Receita "${attempt.recipeName}" (${attempt.recipeId}) concluída: status=${attempt.status}, score=${attempt.score ?? "n/a"}, operações=${attempt.operationsUsed}, tempo=${attempt.durationMs}ms`
             );
-            postToMain({ type: "ATTEMPT_COMPLETED", attempt });
+            postToMain({ type: "ATTEMPT_COMPLETED", attempt, runId });
           },
         });
 
@@ -154,12 +170,42 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           postToMain({ type: "RUN_COMPLETED", manifest });
         }
       } catch (err) {
-        console.error(`[routing-lab/worker] Erro na rodada "${runId}":`, err);
-        postToMain({
-          type: "ERROR",
-          runId,
-          error: err instanceof Error ? err.message : String(err),
-        });
+        if (err instanceof ExecutionCancelledError || currentAbortController?.signal.aborted) {
+          console.warn(`[routing-lab/worker] Rodada "${runId}" cancelada cooperativamente:`, err);
+          const endpointsToUse = endpoints ?? scenario.endpoints;
+          const cancelledManifest: LabRunManifest = {
+            runId,
+            createdAt: new Date().toISOString(),
+            completedAt: new Date().toISOString(),
+            scenarioFingerprint: createLabRunManifest({
+              runId,
+              scenario,
+              roadGraphFingerprint,
+              endpoints: endpointsToUse,
+              formula,
+            }).scenarioFingerprint,
+            scenarioName: scenario.title,
+            deliveryCount: scenario.deliveries.length,
+            packageCount: scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0),
+            scenario,
+            roadGraphFingerprint,
+            endpoints: endpointsToUse,
+            formula,
+            status: "cancelled",
+            commonPreparationMs: 0,
+            totalDurationMs: 0,
+            attempts: [],
+            winningAttemptId: null,
+          };
+          postToMain({ type: "RUN_CANCELLED", runId, manifest: cancelledManifest });
+        } else {
+          console.error(`[routing-lab/worker] Erro na rodada "${runId}":`, err);
+          postToMain({
+            type: "ERROR",
+            runId,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
       } finally {
         if (currentRunId === runId) {
           currentAbortController = null;

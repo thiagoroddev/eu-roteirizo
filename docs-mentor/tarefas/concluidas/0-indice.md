@@ -81,3 +81,4 @@
 | 26/09/26 11:09 | [`TASK-RF-067`](./2026-09-26--11h09--TASK-RF-067--estudo-humano.md) | RF | Refinar sequências dirigidas de paradas pelo objetivo comum | 11/19 de TASK-RF-059 | concluida | dispensado |
 | 26/09/26 11:53 | [`TASK-RF-068`](./2026-09-26--11h53--TASK-RF-068--estudo-humano.md) | RF | Persistir pacotes configurações e resultados versionados do laboratório | 12/19 de TASK-RF-059 | concluida | dispensado |
 | 26/09/26 13:13 | [`TASK-RF-069`](./2026-09-26--13h13--TASK-RF-069--estudo-humano.md) | RF | Executar receitas configuráveis com paridade entre Worker e CLI | 13/19 de TASK-RF-059 | concluida | aprovado |
+| 26/09/26 18:12 | [`TASK-RF-070`](./2026-09-26--18h12--TASK-RF-070--estudo-humano.md) | RF | Controlar orçamento progresso e cancelamento durante preparação e busca | 14/19 de TASK-RF-059 | concluida | aprovado |

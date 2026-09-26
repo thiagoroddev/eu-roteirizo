@@ -77,4 +77,38 @@ describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
       expect(attempt.recipeSnapshot?.parameters.multiStart).toBe(true);
     }
   });
+
+  it("emite RUN_CANCELLED quando rodada é cancelada cooperativamente", async () => {
+    const scenario = createIndividualScenario({
+      id: "scen_worker_cancel",
+      title: "Cenário Cancelamento",
+      deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "k1" }] }],
+    });
+
+    const abortController = new AbortController();
+    abortController.abort("Cancelamento antecipado de teste");
+
+    const request: LabWorkerRequest = {
+      type: "START_RUN",
+      payload: {
+        runId: "run_worker_cancel_test",
+        scenario,
+        roadGraphFingerprint: "hash_test",
+        recipeIds: ["nearest-neighbor-road-v1"],
+        formula: PRESET_VEHICLE_DISTANCE,
+        budget: {
+          abortSignal: abortController.signal,
+        },
+      },
+    };
+
+    await handleWorkerMessage(request);
+
+    const cancelled = responses.find((r) => r.type === "RUN_CANCELLED");
+    expect(cancelled).toBeDefined();
+    if (cancelled && cancelled.type === "RUN_CANCELLED") {
+      expect(cancelled.manifest.status).toBe("cancelled");
+      expect(cancelled.manifest.winningAttemptId).toBeNull();
+    }
+  });
 });

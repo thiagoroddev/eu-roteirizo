@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate, NormalizedDelivery, Scenario } from "../core/types";
 import type { LocalWalkingProvider, WalkingCircuitResult, WalkingRouteSegment } from "../providers/localWalkingProvider";
-import { buildPreRoutingGroups } from "./preRouting";
+import { buildPreRoutingGroups, buildPreRoutingGroupsAsync } from "./preRouting";
 
 const makeDelivery = (id: string, lat: number, lng: number, pkgCount = 1, accessMeters = 5, seq = 1): NormalizedDelivery => ({
   id: `del_${id}`,
@@ -363,5 +363,55 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     const stopNeighbor = result.stops.find((s) => s.deliveryIds.includes(delNeighbor.id));
     expect(stopNeighbor?.kind).toBe("singleton");
     expect(stopNeighbor?.deliveryIds).toEqual([delNeighbor.id]);
+  });
+
+  it("bloco cancelado não publica partição incompleta como válida", async () => {
+    const del1 = makeDelivery("1", -23.55, -46.63, 1, 5, 1);
+    const del2 = makeDelivery("2", -23.5501, -46.6301, 1, 5, 2);
+    const del3 = makeDelivery("3", -23.5502, -46.6302, 1, 5, 3);
+
+    const scenario: Scenario = {
+      id: "scen-cancel",
+      revision: 1,
+      title: "Cenário Cancelamento",
+      importedAt: new Date().toISOString(),
+      deliveries: [del1, del2, del3],
+      importedOrder: [del1.id, del2.id, del3.id],
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    };
+
+    const abortController = new AbortController();
+    let circuitCalls = 0;
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn(() => {
+        circuitCalls++;
+        if (circuitCalls >= 1) {
+          abortController.abort("Cancelado durante agrupamento");
+        }
+        return {
+          distanceMeters: 50,
+          durationSeconds: 30,
+          path: [],
+          streetNames: [],
+          isConnected: true,
+          evidence: {
+            source: "network" as const,
+            category: "network" as const,
+            providerId: "mock",
+            reason: "test",
+            isNetworkProven: true,
+            isCoincident: false,
+          },
+        };
+      }),
+    } as unknown as LocalWalkingProvider;
+
+    await expect(
+      buildPreRoutingGroupsAsync(scenario, walkingProvider, {
+        enabled: true,
+        budget: { signal: abortController.signal },
+        chunkSize: 1,
+      })
+    ).rejects.toThrow("Cancelado durante agrupamento");
   });
 });

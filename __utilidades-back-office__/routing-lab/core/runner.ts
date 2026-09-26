@@ -16,11 +16,11 @@ import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider } from "../providers/localWalkingProvider";
-import { buildDirectedDistanceMatrix, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
+import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
 import { evaluateRoute } from "./evaluate";
 import { evaluateFormula } from "../formulas/evaluate";
 import { createEffectiveObjectiveEvaluator } from "./objective";
-import { buildPreRoutingGroups } from "../grouping/preRouting";
+import { buildPreRoutingGroupsAsync } from "../grouping/preRouting";
 import { prepareStopSequenceAdapter, reconstructGroupedSolution } from "./stopAdapter";
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
 import { type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest } from "./manifest";
@@ -81,77 +81,124 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   const hasGroupedRecipes = request.recipes.some((r) => r.capabilities.grouping !== "none" || r.groupingMode === "adapted" || r.groupingMode === "native");
   const hasIndividualRecipes = request.recipes.some((r) => (r.capabilities.grouping === "none" || !r.capabilities.grouping) && r.groupingMode !== "adapted" && r.groupingMode !== "native");
 
+  const budgetController = new BudgetController(request.budget);
+  budgetController.setPhase("preparation");
+
   const prepStart = Date.now();
   const walkingProvider = request.walkingProvider ?? new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
 
-  // 2.1 Preparação de matriz para receitas individuais (se houver)
   let deliveryMatrix: DirectedDistanceMatrix | null = null;
-  if (hasIndividualRecipes) {
-    const deliveryPoints: MatrixPoint[] = request.scenario.deliveries.map((d) => ({
-      id: d.id,
-      coordinate: d.roadProjection?.position ?? d.coordinate,
-    }));
-
-    if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
-      deliveryPoints.push({
-        id: "start-external",
-        coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
-      });
-    }
-
-    if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
-      deliveryPoints.push({
-        id: "end-external",
-        coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
-      });
-    }
-
-    deliveryMatrix = buildDirectedDistanceMatrix(deliveryPoints, request.roadProvider);
-  }
-
-  // 2.2 Preparação de paradas e matriz de âncoras para receitas agrupadas (se houver)
   let stopAdapter: ReturnType<typeof prepareStopSequenceAdapter> | null = null;
   let stopMatrix: DirectedDistanceMatrix | null = null;
+  let commonPreparationMs = 0;
 
-  if (hasGroupedRecipes) {
-    let stops: readonly LabStop[];
-    if (request.stops && request.stops.length > 0) {
-      stops = request.stops;
-    } else if (request.scenario.stops && request.scenario.stops.length > 0) {
-      stops = request.scenario.stops;
-    } else {
-      // Agrupa romaneios brutos sem referência humana prévia
-      stops = buildPreRoutingGroups(request.scenario, walkingProvider).stops;
-    }
+  try {
+    budgetController.checkCancelled();
 
-    stopAdapter = prepareStopSequenceAdapter(stops, request.scenario);
+    // 2.1 Preparação de matriz para receitas individuais (se houver)
+    if (hasIndividualRecipes) {
+      budgetController.setPhase("matrix");
+      const deliveryPoints: MatrixPoint[] = request.scenario.deliveries.map((d) => ({
+        id: d.id,
+        coordinate: d.roadProjection?.position ?? d.coordinate,
+      }));
 
-    const stopPoints: MatrixPoint[] = stopAdapter.stops.map((s) => ({
-      id: s.id,
-      coordinate: s.anchor.position,
-    }));
+      if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
+        deliveryPoints.push({
+          id: "start-external",
+          coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
+        });
+      }
 
-    if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
-      stopPoints.push({
-        id: "start-external",
-        coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
+      if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
+        deliveryPoints.push({
+          id: "end-external",
+          coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
+        });
+      }
+
+      deliveryMatrix = await buildDirectedDistanceMatrixAsync(deliveryPoints, request.roadProvider, {
+        budget: budgetController,
+        signal: request.budget?.abortSignal,
       });
     }
 
-    if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
-      stopPoints.push({
-        id: "end-external",
-        coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
+    // 2.2 Preparação de paradas e matriz de âncoras para receitas agrupadas (se houver)
+    if (hasGroupedRecipes) {
+      budgetController.setPhase("grouping");
+      let stops: readonly LabStop[];
+      if (request.stops && request.stops.length > 0) {
+        stops = request.stops;
+      } else if (request.scenario.stops && request.scenario.stops.length > 0) {
+        stops = request.scenario.stops;
+      } else {
+        // Agrupa romaneios brutos sem referência humana prévia
+        const groupingResult = await buildPreRoutingGroupsAsync(request.scenario, walkingProvider, {
+          budget: { controller: budgetController, signal: request.budget?.abortSignal },
+        });
+        stops = groupingResult.stops;
+      }
+
+      stopAdapter = prepareStopSequenceAdapter(stops, request.scenario);
+
+      const stopPoints: MatrixPoint[] = stopAdapter.stops.map((s) => ({
+        id: s.id,
+        coordinate: s.anchor.position,
+      }));
+
+      if (activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate) {
+        stopPoints.push({
+          id: "start-external",
+          coordinate: activeEndpoints.start.roadProjection?.position ?? activeEndpoints.start.externalCoordinate,
+        });
+      }
+
+      if (activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate) {
+        stopPoints.push({
+          id: "end-external",
+          coordinate: activeEndpoints.end.roadProjection?.position ?? activeEndpoints.end.externalCoordinate,
+        });
+      }
+
+      budgetController.setPhase("matrix");
+      stopMatrix = await buildDirectedDistanceMatrixAsync(stopPoints, request.roadProvider, {
+        budget: budgetController,
+        signal: request.budget?.abortSignal,
       });
     }
 
-    stopMatrix = buildDirectedDistanceMatrix(stopPoints, request.roadProvider);
+    commonPreparationMs = Date.now() - prepStart;
+  } catch (prepErr) {
+    const isCancelled = prepErr instanceof ExecutionCancelledError || Boolean(request.budget?.abortSignal?.aborted);
+    const isBudgetExhausted = prepErr instanceof BudgetExhaustedError;
+
+    return {
+      runId: request.runId,
+      createdAt: new Date(startTime).toISOString(),
+      completedAt: new Date().toISOString(),
+      scenarioFingerprint: createLabRunManifest({
+        runId: request.runId,
+        scenario: request.scenario,
+        roadGraphFingerprint: request.roadGraphFingerprint,
+        endpoints: activeEndpoints,
+        formula: request.formula,
+      }).scenarioFingerprint,
+      scenarioName: request.scenario.title,
+      deliveryCount: request.scenario.deliveries.length,
+      packageCount: request.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0),
+      scenario: request.scenario,
+      roadGraphFingerprint: request.roadGraphFingerprint,
+      endpoints: activeEndpoints,
+      formula: request.formula,
+      status: isCancelled ? "cancelled" : isBudgetExhausted ? "budget-exhausted" : "failed",
+      commonPreparationMs: Date.now() - prepStart,
+      totalDurationMs: Date.now() - startTime,
+      attempts: [],
+      winningAttemptId: null, // Orçamento ou cancelamento na preparação NÃO cria vencedor parcial
+    };
   }
 
-  const commonPreparationMs = Date.now() - prepStart;
-
-  // 3. Inicialização do orçamento e estado da rodada
-  const budgetController = new BudgetController(request.budget);
+  // 3. Estado da rodada pós-preparação
   let runStatus: LabRunStatus = "completed";
   const attempts: LabRunAttempt[] = [];
 
@@ -356,7 +403,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   }
 
   const totalDurationMs = Date.now() - startTime;
-  const winningAttemptId = getWinningAttemptId(attempts, { profile: "strict" });
+  const winningAttemptId = runStatus === "completed" ? getWinningAttemptId(attempts, { profile: "strict" }) : null;
 
   return {
     runId: request.runId,
