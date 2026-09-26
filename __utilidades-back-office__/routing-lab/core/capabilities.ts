@@ -20,6 +20,8 @@ export interface RecipeCapabilities {
   readonly supportsPedestrianCost?: boolean;
   readonly pedestrianComponents?: readonly PedestrianCostComponent[];
   readonly deterministic: boolean;
+  /** Se a receita otimiza ativamente uma função objetivo na busca (vs baseline/reavaliação passiva). */
+  readonly optimizesObjective?: boolean;
 }
 
 export const DEFAULT_INDIVIDUAL_CAPABILITIES: RecipeCapabilities = Object.freeze({
@@ -31,6 +33,7 @@ export const DEFAULT_INDIVIDUAL_CAPABILITIES: RecipeCapabilities = Object.freeze
   supportsPedestrianCost: false,
   pedestrianComponents: Object.freeze([]),
   deterministic: true,
+  optimizesObjective: true,
 });
 
 export const ADAPTED_GROUPED_CAPABILITIES: RecipeCapabilities = Object.freeze({
@@ -42,6 +45,7 @@ export const ADAPTED_GROUPED_CAPABILITIES: RecipeCapabilities = Object.freeze({
   supportsPedestrianCost: true,
   pedestrianComponents: Object.freeze(["walking", "service", "overhead"] as PedestrianCostComponent[]),
   deterministic: true,
+  optimizesObjective: true,
 });
 
 export const NATIVE_GROUPED_CAPABILITIES: RecipeCapabilities = Object.freeze({
@@ -53,6 +57,7 @@ export const NATIVE_GROUPED_CAPABILITIES: RecipeCapabilities = Object.freeze({
   supportsPedestrianCost: true,
   pedestrianComponents: Object.freeze(["walking", "service", "overhead"] as PedestrianCostComponent[]),
   deterministic: true,
+  optimizesObjective: true,
 });
 
 export interface CompatibilityCheckContext {

@@ -6,7 +6,7 @@ import { ADAPTED_GROUPED_CAPABILITIES } from "./capabilities";
 describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
   it("inicializa com todas as receitas canônicas esperadas", () => {
     const recipes = defaultLabRegistry.listRecipes();
-    expect(recipes.length).toBeGreaterThanOrEqual(7);
+    expect(recipes.length).toBeGreaterThanOrEqual(10);
 
     const ids = recipes.map((r) => r.id);
     expect(ids).toContain("imported-order-individual");
@@ -16,12 +16,24 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(ids).toContain("cheapest-insertion-road-v1");
     expect(ids).toContain("two-opt-directed-v1");
     expect(ids).toContain("relocate-v1");
+    expect(ids).toContain("imported-order-grouped");
+    expect(ids).toContain("nearest-neighbor-grouped-v1");
+    expect(ids).toContain("cheapest-insertion-grouped-v1");
   });
 
   it("todas as receitas individuais declaram explicitamente grouping: 'none'", () => {
-    const recipes = defaultLabRegistry.listRecipes();
-    for (const recipe of recipes) {
+    const individualRecipes = defaultLabRegistry.listRecipes().filter((r) => r.groupingMode !== "adapted" && r.groupingMode !== "native");
+    expect(individualRecipes.length).toBeGreaterThanOrEqual(7);
+    for (const recipe of individualRecipes) {
       expect(recipe.capabilities.grouping).toBe("none");
+    }
+  });
+
+  it("receitas agrupadas canônicas declaram explicitamente grouping: 'adapted'", () => {
+    const groupedRecipes = defaultLabRegistry.listRecipes().filter((r) => r.groupingMode === "adapted");
+    expect(groupedRecipes.length).toBeGreaterThanOrEqual(3);
+    for (const recipe of groupedRecipes) {
+      expect(recipe.capabilities.grouping).toBe("adapted");
     }
   });
 
@@ -211,5 +223,39 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(res.isResolved).toBe(false);
     expect(res.strategy).toBe("incompatible");
     expect(res.reason).toContain("não suporta");
+  });
+
+  it("distingue busca com fórmula de mera reavaliação", () => {
+    // 1. Receitas de mera reavaliação ou baseline não otimizam ativamente o objetivo
+    const importedIndiv = defaultLabRegistry.getRecipe("imported-order-individual");
+    expect(importedIndiv).toBeDefined();
+    expect(importedIndiv?.capabilities.optimizesObjective).toBe(false);
+
+    const importedGrouped = defaultLabRegistry.getRecipe("imported-order-grouped");
+    expect(importedGrouped).toBeDefined();
+    expect(importedGrouped?.capabilities.optimizesObjective).toBe(false);
+
+    const spikeHistorical = defaultLabRegistry.getRecipe("spike003-individual-reference");
+    expect(spikeHistorical).toBeDefined();
+    expect(spikeHistorical?.capabilities.optimizesObjective).toBe(false);
+
+    // 2. Receitas heurísticas canônicas de busca ativa declaram otimização de objetivo
+    const nnRoad = defaultLabRegistry.getRecipe("nearest-neighbor-road-v1");
+    expect(nnRoad?.capabilities.optimizesObjective).toBe(true);
+
+    const ciRoad = defaultLabRegistry.getRecipe("cheapest-insertion-road-v1");
+    expect(ciRoad?.capabilities.optimizesObjective).toBe(true);
+
+    const nnGrouped = defaultLabRegistry.getRecipe("nearest-neighbor-grouped-v1");
+    expect(nnGrouped?.capabilities.optimizesObjective).toBe(true);
+
+    const ciGrouped = defaultLabRegistry.getRecipe("cheapest-insertion-grouped-v1");
+    expect(ciGrouped?.capabilities.optimizesObjective).toBe(true);
+
+    const twoOpt = defaultLabRegistry.getRecipe("two-opt-directed-v1");
+    expect(twoOpt?.capabilities.optimizesObjective).toBe(true);
+
+    const relocate = defaultLabRegistry.getRecipe("relocate-v1");
+    expect(relocate?.capabilities.optimizesObjective).toBe(true);
   });
 });

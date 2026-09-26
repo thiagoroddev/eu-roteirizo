@@ -10,12 +10,14 @@ import { runImportedOrder } from "../algorithms/importedOrder";
 import { runNearestNeighbor } from "../algorithms/nearestNeighbor";
 import { runRelocate } from "../algorithms/relocate";
 import { runSpikeIndividualLab } from "../algorithms/spikeIndividualLab";
+import { runCheapestInsertionStops, runImportedStopsOrder, runNearestNeighborStops } from "../algorithms/stopConstructors";
 import { runTwoOptDirected } from "../algorithms/twoOptDirected";
 import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
-import { checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { ADAPTED_GROUPED_CAPABILITIES, checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
 import type { GroupingConfig } from "./grouping";
+import { createEffectiveObjectiveEvaluator } from "./objective";
 import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult, type RecipeStageDescription } from "./recipe";
 import { generateSequenceDecisionTraces } from "./trace";
 
@@ -170,7 +172,10 @@ export class LabRegistry {
       name: "Ordem Original de Importação",
       description: "Linha de base neutra que preserva a sequência original de importação do cenário.",
       revision: 1,
-      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      capabilities: {
+        ...DEFAULT_INDIVIDUAL_CAPABILITIES,
+        optimizesObjective: false, // Baseline: mera preservação da ordem de importação
+      },
       parameters: {},
       execute: (ctx: RecipeExecutionContext) => runImportedOrder(ctx),
     });
@@ -184,6 +189,7 @@ export class LabRegistry {
       capabilities: {
         ...DEFAULT_INDIVIDUAL_CAPABILITIES,
         supportsFormulas: false, // Otimizava estritamente distância euclidiana da spike
+        optimizesObjective: false, // Histórica: não otimiza a fórmula do laboratório
       },
       parameters: {},
       execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
@@ -286,6 +292,138 @@ export class LabRegistry {
           budgetExhausted: construct.budgetExhausted || refine.budgetExhausted,
           decisionTrace: refine.decisionTrace ?? construct.decisionTrace,
           diagnostics: [...construct.diagnostics, ...refine.diagnostics],
+        };
+      },
+    });
+
+    // 2.8 Baseline Agrupada: Ordem Original de Importação (Paradas)
+    this.recipes.set("imported-order-grouped", {
+      id: "imported-order-grouped",
+      name: "Ordem Original de Importação (Paradas)",
+      description: "Linha de base neutra sobre paradas que deriva a ordem pelo menor índice original de importação dos membros.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: false,
+      },
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const res = runImportedStopsOrder({
+          stops,
+          matrix: ctx.matrix,
+          endpoints: ctx.endpoints,
+          objective,
+          budget: ctx.budget,
+          captureDecisionTrace: ctx.captureDecisionTrace,
+          deliveries: ctx.scenario.deliveries,
+        });
+        return {
+          sequence: res.stopSequence,
+          operationsCount: res.operationsCount,
+          budgetExhausted: res.budgetExhausted,
+          decisionTrace: res.decisionTrace,
+          diagnostics: res.diagnostics,
+        };
+      },
+    });
+
+    // 2.9 Nearest Neighbor sobre Paradas (com Objetivo Efetivo)
+    this.recipes.set("nearest-neighbor-grouped-v1", {
+      id: "nearest-neighbor-grouped-v1",
+      name: "Vizinho Mais Próximo sobre Paradas",
+      description: "Heurística construtora sobre paradas orientada pelo objetivo efetivo da receita.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: true,
+      },
+      parameters: { multiStart: false },
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const res = runNearestNeighborStops(
+          {
+            stops,
+            matrix: ctx.matrix,
+            endpoints: ctx.endpoints,
+            objective,
+            budget: ctx.budget,
+            captureDecisionTrace: ctx.captureDecisionTrace,
+            deliveries: ctx.scenario.deliveries,
+          },
+          { multiStart: false }
+        );
+        return {
+          sequence: res.stopSequence,
+          operationsCount: res.operationsCount,
+          budgetExhausted: res.budgetExhausted,
+          decisionTrace: res.decisionTrace,
+          diagnostics: res.diagnostics,
+        };
+      },
+    });
+
+    // 2.10 Cheapest Insertion sobre Paradas (com Objetivo Efetivo)
+    this.recipes.set("cheapest-insertion-grouped-v1", {
+      id: "cheapest-insertion-grouped-v1",
+      name: "Inserção Mais Econômica sobre Paradas",
+      description: "Heurística construtora de inserção sobre paradas minimizando o delta marginal do objetivo efetivo.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: {
+        ...ADAPTED_GROUPED_CAPABILITIES,
+        optimizesObjective: true,
+      },
+      parameters: {},
+      execute: (ctx: RecipeExecutionContext): RecipeExecutionResult => {
+        const stops =
+          ctx.stops ??
+          ctx.scenario.deliveries.map((d) => ({
+            id: d.id,
+            anchor: d.roadProjection,
+            deliveryIds: [d.id],
+            packageCount: d.packages.length,
+            kind: "singleton" as const,
+            importedSequence: d.importedSequence,
+          }));
+        const objective = ctx.objectiveEvaluator ?? createEffectiveObjectiveEvaluator(ctx.formula);
+        const res = runCheapestInsertionStops({
+          stops,
+          matrix: ctx.matrix,
+          endpoints: ctx.endpoints,
+          objective,
+          budget: ctx.budget,
+          captureDecisionTrace: ctx.captureDecisionTrace,
+          deliveries: ctx.scenario.deliveries,
+        });
+        return {
+          sequence: res.stopSequence,
+          operationsCount: res.operationsCount,
+          budgetExhausted: res.budgetExhausted,
+          decisionTrace: res.decisionTrace,
+          diagnostics: res.diagnostics,
         };
       },
     });

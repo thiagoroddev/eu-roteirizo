@@ -8,8 +8,9 @@
 import type { FormulaDefinition } from "../formulas/definition";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { GroupingCapability, RecipeCapabilities } from "./capabilities";
+import type { EffectiveObjectiveEvaluator } from "./objective";
 import type { StepDecisionTrace } from "./trace";
-import type { Scenario, ScenarioEndpoints } from "./types";
+import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
 
 export interface RecipeBudget {
   readonly maxOperations?: number;
@@ -25,6 +26,10 @@ export interface RecipeExecutionContext {
   readonly seed?: number;
   /** Se verdadeiro, o algoritmo captura e estrutura a trilha de decisões passo a passo. */
   readonly captureDecisionTrace?: boolean;
+  /** Avaliador de objetivo efetivo para direcionar a busca heurística (quando aplicável). */
+  readonly objectiveEvaluator?: EffectiveObjectiveEvaluator;
+  /** Partição de paradas agrupadas (quando aplicável). */
+  readonly stops?: readonly LabStop[];
 }
 
 export interface RecipeExecutionResult {
