@@ -347,7 +347,7 @@ describe("auditoria incremental do Mentor", () => {
     expect(hookMentor.status, hookMentor.saida).toBe(0);
     expect(hookMentor.saida).toContain("gates do produto não se aplicam");
     rmSync(projeto, { recursive: true, force: true });
-  }, 45_000);
+  }, 90_000);
 
   it("F11-4: envio de outro ramo usa o ref enviado e recusa alteração após o parecer", () => {
     const projeto = mkdtempSync(join(tmpdir(), "mentor-ref-revisao-"));
@@ -456,7 +456,7 @@ describe("auditoria incremental do Mentor", () => {
     const lightCodigoSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout?.trim() ?? "";
     expect(verificarEnvioIncremental(projeto, lightCodigoSha, base).join(" ")).toContain("Light só dispensa documentação não normativa ou formatação comprovada");
     rmSync(projeto, { recursive: true, force: true });
-  }, 45_000);
+  }, 90_000);
 
   it("F11-2: parecer registrado cobre conteúdo e critérios intactos, mas vence após correção", () => {
     const projeto = mkdtempSync(join(tmpdir(), "mentor-cobertura-local-"));

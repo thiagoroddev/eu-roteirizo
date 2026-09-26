@@ -10,7 +10,7 @@
 
 import type { FormulaDefinition, FormulaTerm } from "./definition";
 
-const vehicleDistanceTerms: readonly FormulaTerm[] = Object.freeze([{ metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m" }]);
+const vehicleDistanceTerms: readonly FormulaTerm[] = Object.freeze([{ metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m", isMandatory: true, enabled: true }]);
 
 export const PRESET_VEHICLE_DISTANCE: FormulaDefinition = Object.freeze({
   id: "preset-vehicle-distance",
@@ -22,11 +22,11 @@ export const PRESET_VEHICLE_DISTANCE: FormulaDefinition = Object.freeze({
 });
 
 const modeledTimeTerms: readonly FormulaTerm[] = Object.freeze([
-  { metric: "vehicleTravelSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "walkingSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "serviceSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "stopOverheadSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "waitSeconds", weight: 1.0, unitLabel: "s" },
+  { metric: "vehicleTravelSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "walkingSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "serviceSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "stopOverheadSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "waitSeconds", weight: 1.0, unitLabel: "s", enabled: true },
 ]);
 
 export const PRESET_MODELED_TIME: FormulaDefinition = Object.freeze({
@@ -39,10 +39,10 @@ export const PRESET_MODELED_TIME: FormulaDefinition = Object.freeze({
 });
 
 const spike003Terms: readonly FormulaTerm[] = Object.freeze([
-  { metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m" },
-  { metric: "stopCount", weight: 400.0, unitLabel: "m/parada" },
-  { metric: "estimatedAccessMeters", weight: 0.5, unitLabel: "m_eq" },
-  { metric: "walkStreetMeters", weight: 0.5, unitLabel: "m_eq" },
+  { metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m", isMandatory: true, enabled: true },
+  { metric: "stopCount", weight: 400.0, unitLabel: "m/parada", enabled: true },
+  { metric: "estimatedAccessMeters", weight: 0.5, unitLabel: "m_eq", enabled: true },
+  { metric: "walkStreetMeters", weight: 0.5, unitLabel: "m_eq", enabled: true },
 ]);
 
 export const PRESET_SPIKE003_HYPOTHESIS: FormulaDefinition = Object.freeze({
@@ -55,10 +55,10 @@ export const PRESET_SPIKE003_HYPOTHESIS: FormulaDefinition = Object.freeze({
 });
 
 const balancedTimeTerms: readonly FormulaTerm[] = Object.freeze([
-  { metric: "vehicleTravelSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "walkingSeconds", weight: 1.5, unitLabel: "s" },
-  { metric: "serviceSeconds", weight: 1.0, unitLabel: "s" },
-  { metric: "stopOverheadSeconds", weight: 1.0, unitLabel: "s" },
+  { metric: "vehicleTravelSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "walkingSeconds", weight: 1.5, unitLabel: "s", enabled: true },
+  { metric: "serviceSeconds", weight: 1.0, unitLabel: "s", enabled: true },
+  { metric: "stopOverheadSeconds", weight: 1.0, unitLabel: "s", enabled: true },
 ]);
 
 export const PRESET_BALANCED_TIME: FormulaDefinition = Object.freeze({

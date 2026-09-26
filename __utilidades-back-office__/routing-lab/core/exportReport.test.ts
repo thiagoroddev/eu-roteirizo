@@ -73,9 +73,10 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
       scoreBreakdown: {
         score: 1850.5,
         unit: "meters",
+        status: "available",
         terms: [
-          { metric: "vehicleDistanceMeters", rawValue: 1800, weight: 1.0, contribution: 1800 },
-          { metric: "vehicleTravelSeconds", rawValue: 5.0, weight: 0.1, contribution: 0.5 },
+          { metric: "vehicleDistanceMeters", rawValue: 1800, weight: 1.0, enabled: true, contribution: 1800, status: "available" },
+          { metric: "vehicleTravelSeconds", rawValue: 5.0, weight: 0.1, enabled: true, contribution: 0.5, status: "available" },
         ],
         constantContribution: 50,
       },

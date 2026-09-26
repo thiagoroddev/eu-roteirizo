@@ -20,10 +20,14 @@ export type MetricField =
 
 export type FormulaUnit = "meters" | "seconds" | "points";
 
+export type FormulaRole = "local_objective" | "common_evaluation" | "standalone";
+
 export interface FormulaTerm {
-  readonly metric: MetricField;
+  readonly metric: MetricField | string;
   readonly weight: number;
+  readonly enabled?: boolean;
   readonly unitLabel?: string;
+  readonly isMandatory?: boolean;
 }
 
 export interface FormulaDefinition {
@@ -34,4 +38,5 @@ export interface FormulaDefinition {
   readonly unit: FormulaUnit;
   readonly terms: readonly FormulaTerm[];
   readonly constantTerm?: number;
+  readonly role?: FormulaRole;
 }

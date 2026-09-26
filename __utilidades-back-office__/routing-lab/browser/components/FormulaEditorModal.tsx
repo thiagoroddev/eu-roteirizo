@@ -158,9 +158,9 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
                 <div key={term.metric} className="space-y-2 rounded-lg border border-input bg-background p-3 text-xs">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-foreground">{FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}</div>
+                      <div className="font-medium text-foreground">{(FORMULA_METRIC_LABELS as Record<string, { label: string; unit: string } | undefined>)[term.metric]?.label ?? term.metric}</div>
                       <div className="text-[11px] text-muted-foreground">
-                        {labels.METRIC_UNIT} {FORMULA_METRIC_LABELS[term.metric]?.unit ?? formulaUnitLabel(currentFormula)}
+                        {labels.METRIC_UNIT} {(FORMULA_METRIC_LABELS as Record<string, { label: string; unit: string } | undefined>)[term.metric]?.unit ?? formulaUnitLabel(currentFormula)}
                       </div>
                       <details className="text-[11px] text-muted-foreground">
                         <summary className="cursor-pointer">{labels.TECHNICAL_KEY}</summary>
@@ -175,7 +175,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
                     <div className="shrink-0 space-y-1">
                       <span className="block text-[11px] text-muted-foreground">Peso (×)</span>
                       <label htmlFor={`term-weight-${index}`} className="sr-only">
-                        {labels.WEIGHT} {FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}
+                        {labels.WEIGHT} {(FORMULA_METRIC_LABELS as Record<string, { label: string; unit: string } | undefined>)[term.metric]?.label ?? term.metric}
                       </label>
                       <input
                         id={`term-weight-${index}`}
@@ -190,8 +190,12 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
                       />
                     </div>
                   </div>
-                  <FormulaHelp label={`Sobre ${FORMULA_METRIC_LABELS[term.metric]?.label ?? term.metric}`}>
-                    {(FORMULA_METRIC_HELP[term.metric] ?? ["Métrica sem explicação cadastrada. Consulte o modelo que produz este valor antes de interpretar seu peso."]).map((paragraph) => (
+                  <FormulaHelp label={`Sobre ${(FORMULA_METRIC_LABELS as Record<string, { label: string; unit: string } | undefined>)[term.metric]?.label ?? term.metric}`}>
+                    {(
+                      (FORMULA_METRIC_HELP as Record<string, readonly string[] | undefined>)[term.metric] ?? [
+                        "Métrica sem explicação cadastrada. Consulte o modelo que produz este valor antes de interpretar seu peso.",
+                      ]
+                    ).map((paragraph: string) => (
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </FormulaHelp>

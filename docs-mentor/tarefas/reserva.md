@@ -29,8 +29,7 @@
 | `TASK-RF-032` | Montar o roteiro automatico completo e tratar trechos inviaveis | 3/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-033` | Adicionar botao Auto-roteirizar e validar a experiencia no celular | 4/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
-| `TASK-RF-059` | Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais | epico, 12 fatias | RF | importante | G/XG | RF-64 |
-| `TASK-RF-064` | Definir métricas extensíveis e fórmulas com ativação por termo | 8/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
+| `TASK-RF-059` | Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais | epico, 11 fatias | RF | importante | G/XG | RF-64 |
 | `TASK-RF-065` | Compor agrupamento inicial configurável com as receitas | 9/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
 | `TASK-RF-066` | Aplicar objetivo efetivo nos construtores sobre paradas | 10/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |
 | `TASK-RF-067` | Refinar sequências dirigidas de paradas pelo objetivo comum | 11/19 de TASK-RF-059 | RF | importante | M/G | RF-64 |

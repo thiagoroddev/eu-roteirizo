@@ -15,7 +15,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
-import type { Recipe, RecipeExecutionContext, RecipeExecutionResult } from "./recipe";
+import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult } from "./recipe";
 import { generateSequenceDecisionTraces } from "./trace";
 
 export class LabRegistry {
@@ -50,17 +50,7 @@ export class LabRegistry {
       throw new Error(`Já existe uma receita registrada com o id "${newId}".`);
     }
 
-    const duplicated: Recipe = {
-      ...source,
-      ...overrides,
-      id: newId,
-      revision: (source.revision ?? 1) + 1,
-      parameters: {
-        ...source.parameters,
-        ...(overrides.parameters ?? {}),
-      },
-    };
-
+    const duplicated = cloneRecipe(source, newId, overrides);
     this.recipes.set(newId, duplicated);
     return duplicated;
   }
