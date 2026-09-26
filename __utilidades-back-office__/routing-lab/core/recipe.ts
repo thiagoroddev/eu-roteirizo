@@ -7,7 +7,7 @@
 
 import type { FormulaDefinition } from "../formulas/definition";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
-import type { RecipeCapabilities } from "./capabilities";
+import type { GroupingCapability, RecipeCapabilities } from "./capabilities";
 import type { StepDecisionTrace } from "./trace";
 import type { Scenario, ScenarioEndpoints } from "./types";
 
@@ -36,6 +36,25 @@ export interface RecipeExecutionResult {
   readonly decisionTrace?: readonly StepDecisionTrace[];
 }
 
+export interface RecipeStageDescription {
+  readonly stage: "grouping" | "sequencing" | "refining";
+  readonly strategy: string;
+  readonly parameters?: Readonly<Record<string, unknown>>;
+}
+
+export interface RecipeSnapshot {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly revision: number;
+  readonly templateId?: string;
+  readonly groupingMode: GroupingCapability;
+  readonly capabilities: RecipeCapabilities;
+  readonly parameters: Readonly<Record<string, unknown>>;
+  readonly objectiveFormula?: FormulaDefinition;
+  readonly stages?: readonly RecipeStageDescription[];
+}
+
 export interface Recipe {
   readonly id: string;
   readonly name: string;
@@ -44,11 +63,34 @@ export interface Recipe {
   readonly capabilities: RecipeCapabilities;
   readonly parameters: Readonly<Record<string, unknown>>;
   readonly formulaId?: string;
+  /** Modalidade de agrupamento explícita da receita ("none", "adapted" ou "native"). */
+  readonly groupingMode?: GroupingCapability;
+  /** Descrição declarativa dos estágios da composição (sem funções serializadas). */
+  readonly stages?: readonly RecipeStageDescription[];
   /** Fórmula própria de objetivo local da receita (isolada de outras receitas e da avaliação comum). */
   readonly objectiveFormula?: FormulaDefinition;
   /** Identificador do template original imutável do qual a receita foi clonada/originada. */
   readonly templateId?: string;
   execute(context: RecipeExecutionContext): RecipeExecutionResult;
+}
+
+/**
+ * Cria um snapshot serializável completo da receita livre de funções executáveis,
+ * preservando todas as parametrizações, estágios, modalidades e fórmulas locais.
+ */
+export function createRecipeSnapshot(recipe: Recipe): RecipeSnapshot {
+  return {
+    id: recipe.id,
+    name: recipe.name,
+    description: recipe.description,
+    revision: recipe.revision,
+    templateId: recipe.templateId,
+    groupingMode: recipe.groupingMode ?? recipe.capabilities.grouping ?? "none",
+    capabilities: JSON.parse(JSON.stringify(recipe.capabilities)),
+    parameters: JSON.parse(JSON.stringify(recipe.parameters ?? {})),
+    objectiveFormula: recipe.objectiveFormula ? JSON.parse(JSON.stringify(recipe.objectiveFormula)) : undefined,
+    stages: recipe.stages ? JSON.parse(JSON.stringify(recipe.stages)) : undefined,
+  };
 }
 
 /**
@@ -62,12 +104,16 @@ export function cloneRecipe(source: Recipe, newId: string, overrides?: Partial<O
       ? JSON.parse(JSON.stringify(source.objectiveFormula))
       : undefined;
 
+  const stages = overrides?.stages ? JSON.parse(JSON.stringify(overrides.stages)) : source.stages ? JSON.parse(JSON.stringify(source.stages)) : undefined;
+
   return {
     ...source,
     ...overrides,
     id: newId,
     revision: (source.revision ?? 1) + 1,
     templateId: source.templateId ?? source.id,
+    groupingMode: overrides?.groupingMode ?? source.groupingMode ?? source.capabilities.grouping ?? "none",
+    stages,
     parameters: {
       ...source.parameters,
       ...(overrides?.parameters ?? {}),

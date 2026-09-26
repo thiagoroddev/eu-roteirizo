@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultLabRegistry, LabRegistry } from "./registry";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { ADAPTED_GROUPED_CAPABILITIES } from "./capabilities";
 
 describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
   it("inicializa com todas as receitas canônicas esperadas", () => {
@@ -129,5 +130,74 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
       expect(res.decisionTrace).toBeDefined();
       expect(res.decisionTrace!.length).toBe(3); // 4 paradas = 3 passos
     }
+  });
+
+  it("card 3 resolve adaptador somente quando a composição inteira suporta o modo", () => {
+    const registry = new LabRegistry();
+
+    // 1. Receita histórica (spike003-individual-reference) tem grouping: "none"
+    const resHistoricalGrouped = registry.resolveComposition("spike003-individual-reference", {
+      requestedMode: "grouped",
+      hasPedestrianData: true,
+    });
+    expect(resHistoricalGrouped.isResolved).toBe(false);
+    expect(resHistoricalGrouped.strategy).toBe("incompatible");
+    expect(resHistoricalGrouped.reason).toContain("não suporta agrupamento");
+
+    // 2. Registra uma receita experimental adaptada com suporte a agrupamento
+    registry.registerRecipe({
+      id: "nn-adapted-grouped",
+      name: "NN Adaptado para Grupos",
+      description: "Nearest Neighbor com adaptador de paradas",
+      revision: 1,
+      capabilities: ADAPTED_GROUPED_CAPABILITIES,
+      groupingMode: "adapted",
+      parameters: {},
+      objectiveFormula: PRESET_MODELED_TIME,
+      execute: () => ({
+        sequence: [],
+        operationsCount: 0,
+        budgetExhausted: false,
+        diagnostics: [],
+      }),
+    });
+
+    // 2.1 Cenário completo: dados pedestres disponíveis e fórmula com caminhada -> APROVADO
+    const resSuccess = registry.resolveComposition("nn-adapted-grouped", {
+      requestedMode: "grouped",
+      hasPedestrianData: true,
+      formula: PRESET_MODELED_TIME,
+    });
+    expect(resSuccess.isResolved).toBe(true);
+    expect(resSuccess.strategy).toBe("adapted");
+    expect(resSuccess.recipe?.groupingMode).toBe("adapted");
+    expect(resSuccess.recipe?.id).toBe("nn-adapted-grouped-grouped");
+
+    // 2.2 Cenário com dados pedestres indisponíveis -> RECUSADO
+    const resSemDados = registry.resolveComposition("nn-adapted-grouped", {
+      requestedMode: "grouped",
+      hasPedestrianData: false, // ausência de malha
+      formula: PRESET_MODELED_TIME,
+    });
+    expect(resSemDados.isResolved).toBe(false);
+    expect(resSemDados.strategy).toBe("incompatible");
+    expect(resSemDados.reason).toContain("indisponíveis");
+
+    // 2.3 Cenário com fórmula sem caminhada (PRESET_VEHICLE_DISTANCE) -> RECUSADO
+    const resSemCaminhada = registry.resolveComposition("nn-adapted-grouped", {
+      requestedMode: "grouped",
+      hasPedestrianData: true,
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+    expect(resSemCaminhada.isResolved).toBe(false);
+    expect(resSemCaminhada.strategy).toBe("incompatible");
+    expect(resSemCaminhada.reason).toContain("Caminhada omitida ou desativada no objetivo local");
+
+    // 2.4 Modo individual sempre resolve com sucesso
+    const resIndividual = registry.resolveComposition("nn-adapted-grouped", {
+      requestedMode: "individual",
+    });
+    expect(resIndividual.isResolved).toBe(true);
+    expect(resIndividual.strategy).toBe("individual");
   });
 });

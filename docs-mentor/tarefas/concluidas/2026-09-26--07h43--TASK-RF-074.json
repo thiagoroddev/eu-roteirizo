@@ -1,0 +1,269 @@
+{
+  "id": "TASK-RF-074",
+  "tipo": "RF",
+  "titulo": "Adaptar algoritmos em receitas com custos pedestres completos e compatibilidade validada",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-063",
+    "TASK-RF-064"
+  ],
+  "ordem_motivo": "Consome avaliacao fisica C2 e contrato de formulas F0 antes de compor agrupador e sequenciador.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 11:37",
+  "iniciada_em": "25/09/26 21:03",
+  "commit_base": "d63815b07b8821f0ebac7082b48dafc4056d50b5",
+  "concluida_em": "26/09/26 07:43",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.ts",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.test.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "stopAdapter.test.ts > ordenar duas paradas conserva todos os membros e circuitos",
+        "teste": "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:29:16\n\u001b[2m   Duration \u001b[22m 1.03s\u001b[2m (transform 117ms, setup 216ms, import 69ms, tests 9ms, environment 563ms)\u001b[22m",
+          "executado_em": "26/09/26 07:29"
+        }
+      },
+      {
+        "descricao": "stopAdapter.test.ts > singleton conserva acesso pedestre e não herda âncora de grupo humano",
+        "teste": "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:29:30\n\u001b[2m   Duration \u001b[22m 995ms\u001b[2m (transform 85ms, setup 189ms, import 69ms, tests 9ms, environment 555ms)\u001b[22m",
+          "executado_em": "26/09/26 07:29"
+        }
+      },
+      {
+        "descricao": "stopAdapter.test.ts > solução nativa e adaptada idênticas recebem a mesma avaliação física",
+        "teste": "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:29:39\n\u001b[2m   Duration \u001b[22m 1.23s\u001b[2m (transform 100ms, setup 240ms, import 76ms, tests 11ms, environment 677ms)\u001b[22m",
+          "executado_em": "26/09/26 07:29"
+        }
+      },
+      {
+        "descricao": "capabilities.test.ts > caminhada omitida ou objetivo incompatível impede modo operacional agrupado",
+        "teste": "__utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/capabilities.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:29:49\n\u001b[2m   Duration \u001b[22m 961ms\u001b[2m (transform 58ms, setup 186ms, import 34ms, tests 6ms, environment 562ms)\u001b[22m",
+          "executado_em": "26/09/26 07:29"
+        }
+      },
+      {
+        "descricao": "capabilities.test.ts > capacidade existente não encobre dados pedestres indisponíveis",
+        "teste": "__utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/capabilities.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m5 passed\u001b[39m\u001b[22m\u001b[90m (5)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:30:02\n\u001b[2m   Duration \u001b[22m 1.12s\u001b[2m (transform 59ms, setup 192ms, import 31ms, tests 6ms, environment 601ms)\u001b[22m",
+          "executado_em": "26/09/26 07:30"
+        }
+      },
+      {
+        "descricao": "registry.test.ts > card 3 resolve adaptador somente quando a composição inteira suporta o modo",
+        "teste": "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/registry.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/registry.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 24\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m6 passed\u001b[39m\u001b[22m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:30:11\n\u001b[2m   Duration \u001b[22m 1.11s\u001b[2m (transform 151ms, setup 201ms, import 146ms, tests 24ms, environment 554ms)\u001b[22m",
+          "executado_em": "26/09/26 07:30"
+        }
+      },
+      {
+        "descricao": "stopAdapter.test.ts > permutação preserva custo constante e alteração de âncora invalida a reutilização",
+        "teste": "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/stopAdapter.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:30:23\n\u001b[2m   Duration \u001b[22m 1.00s\u001b[2m (transform 80ms, setup 195ms, import 59ms, tests 9ms, environment 557ms)\u001b[22m",
+          "executado_em": "26/09/26 07:30"
+        }
+      },
+      {
+        "descricao": "recipe.test.ts > variantes mantêm configurações independentes e snapshot completo",
+        "teste": "__utilidades-back-office__/routing-lab/core/recipe.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/recipe.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/recipe.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[90m (2)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:30:37\n\u001b[2m   Duration \u001b[22m 950ms\u001b[2m (transform 56ms, setup 185ms, import 30ms, tests 6ms, environment 554ms)\u001b[22m",
+          "executado_em": "26/09/26 07:30"
+        }
+      }
+    ],
+    "impacto": "Estabelece o adaptador intermediário de paradas (Stop Adapter), verificação rigorosa de compatibilidade estática/dinâmica e resolução de composição no catálogo sem perdas de membros ou circuitos.",
+    "riscos": [
+      "Invalidação silenciosa de custo pedestre ao mutar âncoras ou membros.",
+      "Declaração estática de capacidade que mascara ausência real de malha pedestre no cenário."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "A implementação utiliza TypeScript puro, reaproveitando as estruturas de dados de LabStop de C1 e evaluateGroupedSolution de C2 sem dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Contrato executável StopSequenceAdapter, checagem de compatibilidade em capabilities e resolução de composição adaptada no catálogo.",
+      "porque": "Sem este contrato, o agrupador D1 e os algoritmos D2 não conseguem interagir com sequenciadores veiculares preservando membros, acessos e circuitos pedestres."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em arquiteturas de microsserviços, um pipeline gRPC dedicado para pré-roteamento de paradas.",
+      "o_que_preocupa": "Risco de algoritmos assumirem centroides fictícios e conectarem vias inacessíveis por retas aéreas.",
+      "o_que_existe_pronto_80_porcento": "Abordagens de Cluster-First, Route-Second comuns em literatura VRP."
+    },
+    "pedido_original": "Iniciar planejamento da próxima fatia (TASK-RF-074 / Código Editorial C3).",
+    "solucao_sugerida": "Implementar stopAdapter, estender capabilities com verificação contextual de compatibilidade, adicionar estágios e modalidades em Recipe e resolver composições no catálogo.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Acoplamento Direto em cada Heurística",
+        "pegaria_o_caso": "Reescrever cada heurística individual para manipular paradas e circuitos diretamente.",
+        "custo": "Alto custo de manutenção, duplicação massiva de lógica e violação de responsabilidade única."
+      },
+      {
+        "pratica": "Pseudoentregas Fictícias no Centroide",
+        "pegaria_o_caso": "Substituir paradas por uma entrega artificial em seu centroide geométrico.",
+        "custo": "Apaga membros e pacotes, distorce acessos viários reais e invalida a contabilidade física rigorosa."
+      }
+    ],
+    "problema_canonico": "Decoupled Stop Aggregation Adapter and Pedestrian Invariance Architecture for Vehicle-Pedestrian Multi-Modal Routing",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "VROOM Clustered Deliveries",
+          "licenca": "BSD-2-Clause",
+          "abordagem": "Agrupamento com nós compostos e matrizes de tempo/distância unificadas."
+        },
+        {
+          "nome": "Google OR-Tools Pickup and Delivery / Clustered Stops",
+          "licenca": "Apache 2.0",
+          "abordagem": "Grupos de nós com restrições de precedência e acúmulo de dimensões."
+        }
+      ],
+      "motivo_descarte": "Exigem infraestruturas ou runtimes binários externos e não implementam a preservação de acessos bidirecionais e circuitos pedestres na rede viária local.",
+      "o_que_resta_construir": "Stop Adapter tipado em TypeScript, preservação de circuitos e validação de compatibilidade de receitas."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Bibliotecas de VRP em C++ ou Rust com suporte a clusters.",
+      "custo_estimado": "3 a 4 semanas para bindings e serialização externa.",
+      "dependencias_ou_infra": "Compiladores nativos e bridges WebAssembly.",
+      "tempo_substituido": "Desenvolvimento nativo em TypeScript entregue em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 07:34",
+      "commit_execucao": "d63815b07b8821f0ebac7082b48dafc4056d50b5",
+      "arvore_hash": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-074-tipos-1790418877549.log",
+      "chave_cache": "e34806790e22fec7593e6833b25b03bc1e76397ac8a6204928e8e310bdfb5fd6",
+      "digest_insumos": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 07:34",
+      "commit_execucao": "d63815b07b8821f0ebac7082b48dafc4056d50b5",
+      "arvore_hash": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-074-lint-1790418898070.log",
+      "chave_cache": "37e95e1f464df42fc657dcf2d3d4803f4dd1e7b80a6a7b2128a8d6b5e337c083",
+      "digest_insumos": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3392 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 07:37",
+      "commit_execucao": "d63815b07b8821f0ebac7082b48dafc4056d50b5",
+      "arvore_hash": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-074-testes-1790419076247.log",
+      "chave_cache": "555f651dd7279d40b727564543ccd674aaaeae78eff44b375b8bb6f0d35d507d",
+      "digest_insumos": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 07:38",
+      "commit_execucao": "d63815b07b8821f0ebac7082b48dafc4056d50b5",
+      "arvore_hash": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-074-build-1790419118456.log",
+      "chave_cache": "f311c14bd2798c1fe7c366caf4a8bd7ed4f80fd3b63a03c0b382ff0aedd1923d",
+      "digest_insumos": "45e19553622014846690b61d17a0c4b90e68b7ea",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--07h43--TASK-RF-074--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md",
+    "sha256": "c9eb568a321ce2090f1f77503fd63bf15adf4a742665115c4e7d2907e2597a63",
+    "secao": null
+  }
+}

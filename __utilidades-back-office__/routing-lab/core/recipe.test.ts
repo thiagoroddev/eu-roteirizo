@@ -84,4 +84,70 @@ describe("core/recipe.ts - Isolamento Estrito de Receitas e Fórmulas de Objetiv
     expect(recipeC.objectiveFormula?.terms[1].enabled).toBe(true);
     expect(recipeC.objectiveFormula?.terms[2].enabled).toBe(true);
   });
+
+  it("variantes mantêm configurações independentes e snapshot completo", () => {
+    const adaptedTemplate: Recipe = {
+      id: "recipe-adapted-template",
+      name: "Template Adaptado de Agrupamento",
+      description: "Pipeline composto com agrupador e sequenciador",
+      revision: 1,
+      capabilities: {
+        ...DEFAULT_INDIVIDUAL_CAPABILITIES,
+        grouping: "adapted",
+        supportsPedestrianCost: true,
+      },
+      groupingMode: "adapted",
+      stages: [
+        { stage: "grouping", strategy: "pre-routing-radius", parameters: { radiusMeters: 250 } },
+        { stage: "sequencing", strategy: "nearest-neighbor-stops" },
+      ],
+      parameters: { searchRadiusMeters: 250, maxWalkingMeters: 400 },
+      objectiveFormula: baseFormula,
+      execute: () => ({
+        sequence: [],
+        operationsCount: 0,
+        budgetExhausted: false,
+        diagnostics: [],
+      }),
+    };
+
+    // 1. Clona gerando a variante V1 com novo raio e alteração nos estágios
+    const variantV1 = cloneRecipe(adaptedTemplate, "variant-v1", {
+      name: "Variante V1 (Raio 150m)",
+      parameters: { searchRadiusMeters: 150, maxWalkingMeters: 250 },
+      stages: [
+        { stage: "grouping", strategy: "pre-routing-radius", parameters: { radiusMeters: 150 } },
+        { stage: "sequencing", strategy: "cheapest-insertion-stops" },
+      ],
+    });
+
+    // 2. Clona gerando a variante V2 com outro raio
+    const variantV2 = cloneRecipe(adaptedTemplate, "variant-v2", {
+      name: "Variante V2 (Raio 350m)",
+      parameters: { searchRadiusMeters: 350, maxWalkingMeters: 500 },
+    });
+
+    // 3. Verifica isolamento entre V1, V2 e o template
+    expect(adaptedTemplate.parameters.searchRadiusMeters).toBe(250);
+    expect(adaptedTemplate.stages?.[0].parameters?.radiusMeters).toBe(250);
+    expect(adaptedTemplate.stages?.[1].strategy).toBe("nearest-neighbor-stops");
+
+    expect(variantV1.parameters.searchRadiusMeters).toBe(150);
+    expect(variantV1.stages?.[0].parameters?.radiusMeters).toBe(150);
+    expect(variantV1.stages?.[1].strategy).toBe("cheapest-insertion-stops");
+
+    expect(variantV2.parameters.searchRadiusMeters).toBe(350);
+    expect(variantV2.stages?.[0].parameters?.radiusMeters).toBe(250); // preservou o estágio do template
+
+    // 4. Gera snapshots serializáveis de V1 e V2
+    const snapshotV1 = cloneRecipe(variantV1, "snapshot-check");
+    expect(snapshotV1.templateId).toBe("recipe-adapted-template");
+    expect(snapshotV1.groupingMode).toBe("adapted");
+
+    const jsonV1 = JSON.parse(JSON.stringify(variantV1));
+    expect(jsonV1.execute).toBeUndefined(); // funções não são serializadas em JSON
+    expect(jsonV1.stages).toHaveLength(2);
+    expect(jsonV1.groupingMode).toBe("adapted");
+    expect(jsonV1.parameters.searchRadiusMeters).toBe(150);
+  });
 });

@@ -14,9 +14,22 @@ import { runTwoOptDirected } from "../algorithms/twoOptDirected";
 import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
-import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
 import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult } from "./recipe";
 import { generateSequenceDecisionTraces } from "./trace";
+
+export interface ResolveCompositionOptions {
+  readonly requestedMode: "individual" | "grouped";
+  readonly hasPedestrianData?: boolean;
+  readonly formula?: FormulaDefinition;
+}
+
+export interface ResolvedComposition {
+  readonly isResolved: boolean;
+  readonly recipe?: Recipe;
+  readonly reason?: string;
+  readonly strategy: "individual" | "adapted" | "native" | "incompatible";
+}
 
 export class LabRegistry {
   private readonly recipes = new Map<string, Recipe>();
@@ -68,6 +81,62 @@ export class LabRegistry {
 
   public listFormulas(): readonly FormulaDefinition[] {
     return Array.from(this.formulas.values());
+  }
+
+  /**
+   * Resolve a composição de uma receita para o modo operacional solicitado (Card 3).
+   */
+  public resolveComposition(recipeId: string, options: ResolveCompositionOptions): ResolvedComposition {
+    const recipe = this.recipes.get(recipeId);
+    if (!recipe) {
+      return {
+        isResolved: false,
+        reason: `Receita "${recipeId}" não encontrada no registro.`,
+        strategy: "incompatible",
+      };
+    }
+
+    const formula = options.formula ?? recipe.objectiveFormula;
+    const compat = checkRecipeCompatibility(recipe.capabilities, {
+      requestedMode: options.requestedMode,
+      objectiveFormula: formula,
+      hasPedestrianData: options.hasPedestrianData,
+    });
+
+    if (!compat.isCompatible) {
+      return {
+        isResolved: false,
+        reason: compat.reason,
+        strategy: "incompatible",
+      };
+    }
+
+    if (options.requestedMode === "grouped") {
+      // Receitas históricas ou com grouping === 'none' recusam o selo de agrupamento
+      if (recipe.capabilities.grouping === "none") {
+        return {
+          isResolved: false,
+          reason: "Receita histórica/individual não suporta modo agrupado adaptado.",
+          strategy: "incompatible",
+        };
+      }
+
+      const resolvedRecipe = cloneRecipe(recipe, `${recipe.id}-grouped`, {
+        groupingMode: compat.strategy === "native" ? "native" : "adapted",
+      });
+
+      return {
+        isResolved: true,
+        recipe: resolvedRecipe,
+        strategy: compat.strategy,
+      };
+    }
+
+    return {
+      isResolved: true,
+      recipe,
+      strategy: "individual",
+    };
   }
 
   private initDefaults(): void {
