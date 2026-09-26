@@ -15,13 +15,15 @@ import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
 import { checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
-import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult } from "./recipe";
+import type { GroupingConfig } from "./grouping";
+import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult, type RecipeStageDescription } from "./recipe";
 import { generateSequenceDecisionTraces } from "./trace";
 
 export interface ResolveCompositionOptions {
   readonly requestedMode: "individual" | "grouped";
   readonly hasPedestrianData?: boolean;
   readonly formula?: FormulaDefinition;
+  readonly groupingConfig?: GroupingConfig;
 }
 
 export interface ResolvedComposition {
@@ -121,8 +123,23 @@ export class LabRegistry {
         };
       }
 
+      const stages: RecipeStageDescription[] = [];
+      if (options.groupingConfig) {
+        stages.push({
+          stage: "grouping",
+          strategy: options.groupingConfig.strategy ?? "pre-routing",
+          parameters: options.groupingConfig as unknown as Record<string, unknown>,
+        });
+        stages.push({
+          stage: "sequencing",
+          strategy: recipe.id,
+          parameters: recipe.parameters,
+        });
+      }
+
       const resolvedRecipe = cloneRecipe(recipe, `${recipe.id}-grouped`, {
         groupingMode: compat.strategy === "native" ? "native" : "adapted",
+        stages: stages.length > 0 ? stages : recipe.stages,
       });
 
       return {

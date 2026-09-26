@@ -108,4 +108,28 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
     expect(resDup.duplicateDeliveryIds).toEqual(["del_p2"]);
     expect(resDup.errors[0]).toContain("Entregas sobrepostas em múltiplas paradas");
   });
+
+  it("valores fora dos presets permanecem efetivos", () => {
+    // Valores arbitrários fora dos presets típicos (ex: 150m, 300m, etc.)
+    const customConfig = createDefaultGroupingConfig({
+      searchRadiusMeters: 42,
+      maxWalkFromStopMeters: 85,
+      maxLoopStreetMeters: 220,
+      maxTotalWalkMeters: 285,
+      maxDeliveriesPerStop: 7,
+      maxPackagesPerStop: 14,
+      strategy: "pre-routing",
+      walkingSpeedMetersPerSecond: 1.25,
+    });
+
+    expect(customConfig.searchRadiusMeters).toBe(42);
+    expect(customConfig.maxWalkingRadiusMeters).toBe(42);
+    expect(customConfig.maxWalkFromStopMeters).toBe(85);
+    expect(customConfig.maxLoopStreetMeters).toBe(220);
+    expect(customConfig.maxTotalWalkMeters).toBe(285);
+    expect(customConfig.maxDeliveriesPerStop).toBe(7);
+    expect(customConfig.maxPackagesPerStop).toBe(14);
+    expect(customConfig.strategy).toBe("pre-routing");
+    expect(customConfig.walkingSpeedMetersPerSecond).toBe(1.25);
+  });
 });

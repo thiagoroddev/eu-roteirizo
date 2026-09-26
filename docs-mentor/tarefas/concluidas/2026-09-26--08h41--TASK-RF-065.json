@@ -1,0 +1,266 @@
+{
+  "id": "TASK-RF-065",
+  "tipo": "RF",
+  "titulo": "Compor agrupamento inicial configurável com as receitas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-074"
+  ],
+  "ordem_motivo": "C3 integra adaptação e compatibilidade sobre C2/F0; o agrupador deve consumir esse contrato antes de compor receitas completas.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 07:45",
+  "commit_base": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+  "concluida_em": "26/09/26 08:41",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts",
+      "__utilidades-back-office__/routing-lab/core/grouping.test.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHeader.tsx",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "preRouting.test.ts > cadeia próxima não viola raio máximo da âncora",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:59:03\n\u001b[2m   Duration \u001b[22m 971ms\u001b[2m (transform 85ms, setup 186ms, import 64ms, tests 11ms, environment 539ms)\u001b[22m",
+          "executado_em": "26/09/26 07:59"
+        }
+      },
+      {
+        "descricao": "preRouting.test.ts > circuito longo rejeita membro mesmo dentro do raio",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:59:14\n\u001b[2m   Duration \u001b[22m 981ms\u001b[2m (transform 86ms, setup 180ms, import 64ms, tests 11ms, environment 553ms)\u001b[22m",
+          "executado_em": "26/09/26 07:59"
+        }
+      },
+      {
+        "descricao": "preRouting.test.ts > conserva cada ponto e pacote exatamente uma vez sem referência humana",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:59:26\n\u001b[2m   Duration \u001b[22m 972ms\u001b[2m (transform 88ms, setup 183ms, import 65ms, tests 12ms, environment 539ms)\u001b[22m",
+          "executado_em": "26/09/26 07:59"
+        }
+      },
+      {
+        "descricao": "preRouting.test.ts > fixedDelivery de início e fim permanecem em singletons dedicados",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/grouping/preRouting.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:59:37\n\u001b[2m   Duration \u001b[22m 959ms\u001b[2m (transform 84ms, setup 180ms, import 65ms, tests 11ms, environment 535ms)\u001b[22m",
+          "executado_em": "26/09/26 07:59"
+        }
+      },
+      {
+        "descricao": "grouping.test.ts > valores fora dos presets permanecem efetivos",
+        "teste": "__utilidades-back-office__/routing-lab/core/grouping.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/grouping.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/grouping.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:59:48\n\u001b[2m   Duration \u001b[22m 931ms\u001b[2m (transform 52ms, setup 187ms, import 24ms, tests 8ms, environment 547ms)\u001b[22m",
+          "executado_em": "26/09/26 07:59"
+        }
+      },
+      {
+        "descricao": "registry.test.ts > referência histórica não aceita agrupamento que não executa",
+        "teste": "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/registry.test.ts",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/registry.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 24\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m7 passed\u001b[39m\u001b[22m\u001b[90m (7)\u001b[39m\n\u001b[2m   Start at \u001b[22m 08:00:00\n\u001b[2m   Duration \u001b[22m 1.06s\u001b[2m (transform 148ms, setup 189ms, import 142ms, tests 24ms, environment 533ms)\u001b[22m",
+          "executado_em": "26/09/26 08:00"
+        }
+      }
+    ],
+    "impacto": "Entrega o agrupador inicial reutilizável (preRouting.ts) com verificação de raio da âncora, teste de circuitos pedestres fechados, preservação de extremos e conservação integral de entregas e pacotes.",
+    "riscos": [
+      "Custo combinatório em cenários densos mitigado por triagem geográfica euclidiana prévia e controle de orçamento.",
+      "Inviabilidade de rede pedestre mitigada por retorno seguro a singletons isolados."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Utiliza TypeScript nativo aproveitando LocalWalkingProvider e a infraestrutura de paradas LabStop de C1/C2 sem dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Agrupador determinístico configurável baseado em âncoras viárias reais, avaliação de circuitos pedestres e composição com receitas.",
+      "porque": "Sem este agrupador, a bancada visual e os algoritmos D2 não possuem mecanismo autônomo para transformar romaneios brutos em rotas agrupadas multimodais."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em solvers industriais, modelos de Programação Inteira Mista (MIP) integrados para particionamento simultâneo.",
+      "o_que_preocupa": "Risco de algoritmos assumirem centroides fictícios e conectarem vias inacessíveis por retas aéreas.",
+      "o_que_existe_pronto_80_porcento": "Abordagens heurísticas de Cluster-First, Route-Second com varredura geográfica."
+    },
+    "pedido_original": "Iniciar planejamento da próxima fatia (TASK-RF-065 / Código Editorial D1).",
+    "solucao_sugerida": "Implementar preRouting.ts, estender GroupingConfig em core/grouping.ts, declarar estágio de agrupamento em Recipe e registrar estratégia no catálogo.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "K-Means / HDBSCAN Geométrico Não Restrito",
+        "pegaria_o_caso": "Agrupar entregas por proximidade euclidiana pura calculando centroides médios.",
+        "custo": "Cria âncoras fictícias em locais inacessíveis por veículos e ignora limites físicos de caminhada na rede."
+      },
+      {
+        "pratica": "Agrupamento Transitivo por Grafo de Vizinhança",
+        "pegaria_o_caso": "Conectar nós se a distância entre vizinhos consecutivos for menor que o raio.",
+        "custo": "Viola o raio físico da âncora: o motorista teria que caminhar distâncias excessivas longe do veículo."
+      }
+    ],
+    "problema_canonico": "Constrained Multi-Modal Stop Aggregation and Cluster Generation for Vehicle Routing with Walking Circuits",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "VROOM Clustered Deliveries",
+          "licenca": "BSD-2-Clause",
+          "abordagem": "Agrupamento com restrições de proximidade e nós agregados."
+        },
+        {
+          "nome": "Google OR-Tools Pickup and Delivery / Clustered Stops",
+          "licenca": "Apache 2.0",
+          "abordagem": "Grupos de nós com restrições de precedência e acúmulo de dimensões."
+        }
+      ],
+      "motivo_descarte": "Necessitam de infraestruturas ou runtimes binários externos e não implementam a preservação de acessos bidirecionais e circuitos pedestres na rede viária local.",
+      "o_que_resta_construir": "Agrupador determinístico em TypeScript com âncoras viárias reais, circuitos pedestres fechados e preservação integral de pacotes."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Bibliotecas de VRP em C++ ou Rust com suporte a clusters.",
+      "custo_estimado": "3 a 4 semanas para bindings e serialização externa.",
+      "dependencias_ou_infra": "Compiladores nativos e bridges WebAssembly.",
+      "tempo_substituido": "Desenvolvimento nativo em TypeScript entregue em poucas horas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 08:31",
+      "commit_execucao": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+      "arvore_hash": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-065-tipos-1790422262299.log",
+      "chave_cache": "795c5ee946c36e2bd4bb3611cec2748cc66899cc70b1c2f9dfb42de82000ac8d",
+      "digest_insumos": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 08:31",
+      "commit_execucao": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+      "arvore_hash": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-065-lint-1790422284037.log",
+      "chave_cache": "612bad57a9ac85f05cfa2b3b5aec24f4d08c56011b6656a7bedb3efbb3bd50a8",
+      "digest_insumos": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3393 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 08:34",
+      "commit_execucao": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+      "arvore_hash": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-065-testes-1790422463948.log",
+      "chave_cache": "9e35719f3fe9c907b8eb7e8261053b0ae6fc60c5ed3a50ea03dc66d099dd6ed8",
+      "digest_insumos": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 08:34",
+      "commit_execucao": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+      "arvore_hash": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-065-build-1790422491002.log",
+      "chave_cache": "8175651f502c565499321ccbabe076e1ec0ef2b2e327d1f7b619618c223fe0d4",
+      "digest_insumos": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Execucao real no browser com 51 e 65 entregas e malha OSM de ate 4421 nos; 6 receitas concluidas no worker e exibidas na UI com sucesso",
+      "executado_em": "26/09/26 08:40",
+      "commit_execucao": "49fcc565e8ac03b6f2c45ce51849961fb846801d",
+      "arvore_hash": "8a24356be5370c83bf4d61cc482bb50c69c88226",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "26/09/26 08:40",
+  "validacao_motivo": "Execucao real no browser com 51 e 65 entregas e malha OSM de ate 4421 nos; 6 receitas concluidas no worker e exibidas na UI com sucesso",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--08h41--TASK-RF-065--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md",
+    "sha256": "7452b391d8864b3a1e2fe462d5d5ffa744efd014ac74960ceedb9c78342fd86e",
+    "secao": null
+  }
+}

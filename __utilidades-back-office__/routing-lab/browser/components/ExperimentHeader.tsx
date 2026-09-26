@@ -11,13 +11,14 @@ export interface ExperimentHeaderProps {
   readonly scenario: Scenario;
   readonly endpoints?: ScenarioEndpoints;
   readonly status: LabRunnerStatus;
+  readonly error?: string | null;
   readonly onOpenHistory: () => void;
   readonly onExport: () => void;
   readonly onReset: () => void;
   readonly canExport: boolean;
 }
 
-export const ExperimentHeader = ({ scenario, endpoints, status, onOpenHistory, onExport, onReset, canExport }: ExperimentHeaderProps) => {
+export const ExperimentHeader = ({ scenario, endpoints, status, error, onOpenHistory, onExport, onReset, canExport }: ExperimentHeaderProps) => {
   const getStatusBadge = () => {
     switch (status) {
       case "running":
@@ -27,7 +28,11 @@ export const ExperimentHeader = ({ scenario, endpoints, status, onOpenHistory, o
       case "cancelled":
         return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">{LAB_LABELS.STATUS.CANCELLED}</span>;
       case "failed":
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">{LAB_LABELS.STATUS.FAILED}</span>;
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 cursor-help" title={error ?? "Falha na execução da rodada"}>
+            {LAB_LABELS.STATUS.FAILED}
+          </span>
+        );
       default:
         return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">{LAB_LABELS.STATUS.IDLE}</span>;
     }

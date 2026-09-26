@@ -1,0 +1,367 @@
+import { describe, expect, it, vi } from "vitest";
+import { haversine } from "../../../src/utils/routing/geo";
+import type { Coordinate, NormalizedDelivery, Scenario } from "../core/types";
+import type { LocalWalkingProvider, WalkingCircuitResult, WalkingRouteSegment } from "../providers/localWalkingProvider";
+import { buildPreRoutingGroups } from "./preRouting";
+
+const makeDelivery = (id: string, lat: number, lng: number, pkgCount = 1, accessMeters = 5, seq = 1): NormalizedDelivery => ({
+  id: `del_${id}`,
+  pointId: id,
+  coordinate: { lat, lng },
+  roadProjection: { position: { lat, lng } },
+  estimatedAccessMeters: accessMeters,
+  packages: Array.from({ length: pkgCount }, (_, i) => ({ id: `pkg_${id}_${i + 1}` })),
+  importedSequence: seq,
+});
+
+describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
+  it("cadeia próxima não viola raio máximo da âncora", () => {
+    // Ponto A (âncora)
+    const delA = makeDelivery("A", -23.55, -46.63, 1, 5, 1);
+
+    // Ponto B: ~80m ao norte de A (0.000720 deg lat ≈ 80m)
+    const delB = makeDelivery("B", -23.55072, -46.63, 1, 5, 2);
+
+    // Ponto C: ~80m ao norte de B, mas ~160m de A (0.001440 deg lat ≈ 160m)
+    const delC = makeDelivery("C", -23.55144, -46.63, 1, 5, 3);
+
+    // Verifica distâncias geográficas haversine reais
+    const distAB = haversine(delA.coordinate, delB.coordinate);
+    const distBC = haversine(delB.coordinate, delC.coordinate);
+    const distAC = haversine(delA.coordinate, delC.coordinate);
+
+    expect(distAB).toBeLessThan(100);
+    expect(distBC).toBeLessThan(100);
+    expect(distAC).toBeGreaterThan(150);
+
+    const scenario: Scenario = {
+      id: "scen-chain",
+      revision: 1,
+      title: "Cadeia Transitiva",
+      importedAt: new Date().toISOString(),
+      deliveries: [delA, delB, delC],
+      importedOrder: [delA.id, delB.id, delC.id],
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    };
+
+    // Provedor que conecta qualquer ponto baseado em haversine
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn((anchor: Coordinate, waypoints: readonly Coordinate[]) => {
+        let total = 0;
+        let prev = anchor;
+        for (const wp of waypoints) {
+          total += haversine(prev, wp);
+          prev = wp;
+        }
+        total += haversine(prev, anchor);
+        return {
+          distanceMeters: Math.round(total),
+          durationSeconds: Math.round(total),
+          path: [anchor, ...waypoints, anchor],
+          segments: [],
+          isConnected: true,
+          evidence: {
+            source: "network" as const,
+            category: "network" as const,
+            providerId: "test-walking",
+            profileId: "test",
+            reason: "test",
+            isNetworkProven: true,
+            isCoincident: false,
+          },
+        } as WalkingCircuitResult;
+      }),
+      findWalkingSegment: vi.fn(
+        (from: Coordinate, to: Coordinate) =>
+          ({
+            distanceMeters: Math.round(haversine(from, to)),
+            durationSeconds: Math.round(haversine(from, to)),
+            path: [from, to],
+            streetNames: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingRouteSegment
+      ),
+    } as unknown as LocalWalkingProvider;
+
+    // Com searchRadiusMeters = 100:
+    // A é semente do grupo 1.
+    // B está a ~80m de A (<= 100m) -> aceito no grupo de A.
+    // C está a ~80m de B, MAS a ~160m de A (> 100m da âncora) -> REJEITADO no grupo de A!
+    const result = buildPreRoutingGroups(scenario, walkingProvider, {
+      enabled: true,
+      searchRadiusMeters: 100,
+    });
+
+    // Deve produzir 2 paradas: stop_g1 (com A e B) e stop_C (singleton com C)
+    expect(result.stops).toHaveLength(2);
+
+    const groupWithA = result.stops.find((s) => s.deliveryIds.includes("del_A"));
+    expect(groupWithA).toBeDefined();
+    expect(groupWithA?.deliveryIds).toHaveLength(2);
+    expect(groupWithA?.deliveryIds).toContain("del_A");
+    expect(groupWithA?.deliveryIds).toContain("del_B");
+    expect(groupWithA?.kind).toBe("grouped");
+
+    const groupWithC = result.stops.find((s) => s.deliveryIds.includes("del_C"));
+    expect(groupWithC).toBeDefined();
+    expect(groupWithC?.deliveryIds).toEqual(["del_C"]);
+    expect(groupWithC?.kind).toBe("singleton");
+
+    // Registro formal da exclusão de C por raio
+    expect(result.exclusionReasons["del_C"]).toBeDefined();
+    expect(result.exclusionReasons["del_C"][0]).toContain("exceeded_search_radius");
+  });
+
+  it("circuito longo rejeita membro mesmo dentro do raio", () => {
+    const delA = makeDelivery("A", -23.55, -46.63, 1, 5, 1);
+    // Ponto D está a apenas 60m geograficamente de A
+    const delD = makeDelivery("D", -23.55054, -46.63, 1, 5, 2);
+
+    const distAD = haversine(delA.coordinate, delD.coordinate);
+    expect(distAD).toBeLessThan(70);
+
+    const scenario: Scenario = {
+      id: "scen-long-circuit",
+      revision: 1,
+      title: "Circuito Longo",
+      importedAt: new Date().toISOString(),
+      deliveries: [delA, delD],
+      importedOrder: [delA.id, delD.id],
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    };
+
+    // Provedor que simula um desvio viário: para atender D a pé, o circuito tem 350m
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn((anchor: Coordinate, waypoints: readonly Coordinate[]) => {
+        const isWithD = waypoints.some((w: Coordinate) => w.lat === delD.coordinate.lat);
+        const dist = isWithD && waypoints.length > 1 ? 350 : 20;
+        return {
+          distanceMeters: dist,
+          durationSeconds: dist,
+          path: [anchor, ...waypoints, anchor],
+          segments: [],
+          isConnected: true,
+          evidence: {
+            source: "network" as const,
+            category: "network" as const,
+            providerId: "test-walking",
+            profileId: "test",
+            reason: "test",
+            isNetworkProven: true,
+            isCoincident: false,
+          },
+        } as WalkingCircuitResult;
+      }),
+      findWalkingSegment: vi.fn(
+        () =>
+          ({
+            distanceMeters: 50,
+            durationSeconds: 50,
+            path: [],
+            streetNames: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingRouteSegment
+      ),
+    } as unknown as LocalWalkingProvider;
+
+    // Raio de 100m permitiria D geograficamente, mas maxLoopStreetMeters de 200m deve barrar D
+    const result = buildPreRoutingGroups(scenario, walkingProvider, {
+      enabled: true,
+      searchRadiusMeters: 100,
+      maxLoopStreetMeters: 200, // circuito de 350m excede 200m!
+    });
+
+    expect(result.stops).toHaveLength(2);
+    expect(result.stops[0].deliveryIds).toEqual(["del_A"]);
+    expect(result.stops[1].deliveryIds).toEqual(["del_D"]);
+
+    expect(result.exclusionReasons["del_D"]).toBeDefined();
+    expect(result.exclusionReasons["del_D"][0]).toContain("exceeded_max_loop_street");
+  });
+
+  it("conserva cada ponto e pacote exatamente uma vez sem referência humana", () => {
+    const d1 = makeDelivery("1", -23.55, -46.63, 2, 5, 1);
+    const d2 = makeDelivery("2", -23.5504, -46.63, 3, 5, 2); // ~44m de 1 -> agrupa com 1
+    const d3 = makeDelivery("3", -23.5508, -46.63, 1, 5, 3); // ~88m de 1 -> agrupa com 1
+    const d4 = makeDelivery("4", -23.57, -46.65, 4, 10, 4); // distante -> novo grupo
+    const d5 = makeDelivery("5", -23.5703, -46.65, 2, 10, 5); // ~33m de 4 -> agrupa com 4
+
+    const deliveries = [d1, d2, d3, d4, d5];
+    const totalExpectedPackages = 2 + 3 + 1 + 4 + 2; // 12 pacotes
+
+    const scenario: Scenario = {
+      id: "scen-full-universe",
+      revision: 1,
+      title: "Conservação de Universo",
+      importedAt: new Date().toISOString(),
+      deliveries,
+      importedOrder: deliveries.map((d) => d.id),
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    };
+
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn(
+        (anchor: Coordinate, waypoints: readonly Coordinate[]) =>
+          ({
+            distanceMeters: waypoints.length * 40,
+            durationSeconds: waypoints.length * 40,
+            path: [anchor, ...waypoints, anchor],
+            segments: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingCircuitResult
+      ),
+      findWalkingSegment: vi.fn(
+        () =>
+          ({
+            distanceMeters: 20,
+            durationSeconds: 20,
+            path: [],
+            streetNames: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingRouteSegment
+      ),
+    } as unknown as LocalWalkingProvider;
+
+    const result = buildPreRoutingGroups(scenario, walkingProvider, {
+      enabled: true,
+      searchRadiusMeters: 100,
+      maxDeliveriesPerStop: 5,
+    });
+
+    // Deve agrupar em 2 grupos: [1, 2, 3] e [4, 5]
+    expect(result.stops).toHaveLength(2);
+    expect(result.stops[0].kind).toBe("grouped");
+    expect(result.stops[1].kind).toBe("grouped");
+
+    // Conservação exata de todos os pacotes
+    const totalActualPackages = result.stops.reduce((sum, s) => sum + s.packageCount, 0);
+    expect(totalActualPackages).toBe(totalExpectedPackages);
+
+    // Todas as entregas mapeadas exatamente uma vez
+    const allDeliveryIds = result.stops.flatMap((s) => s.deliveryIds);
+    expect(allDeliveryIds.sort()).toEqual(deliveries.map((d) => d.id).sort());
+
+    // Assinatura gerada e consistente
+    expect(result.partitionSignature).toBeDefined();
+    expect(result.partitionSignature).toHaveLength(64);
+  });
+
+  it("fixedDelivery de início e fim permanecem em singletons dedicados", () => {
+    // Entregas muito próximas geograficamente (distância de apenas ~10m)
+    const delStart = makeDelivery("start", -23.55, -46.63, 1, 5, 1);
+    const delNeighbor = makeDelivery("neighbor", -23.55009, -46.63, 2, 5, 2);
+    const delEnd = makeDelivery("end", -23.55018, -46.63, 1, 5, 3);
+
+    const scenario: Scenario = {
+      id: "scen-fixed-endpoints",
+      revision: 1,
+      title: "Extremos Fixados",
+      importedAt: new Date().toISOString(),
+      deliveries: [delStart, delNeighbor, delEnd],
+      importedOrder: [delStart.id, delNeighbor.id, delEnd.id],
+      endpoints: {
+        start: { kind: "fixedDelivery", deliveryId: delStart.id },
+        end: { kind: "fixedDelivery", deliveryId: delEnd.id },
+      },
+    };
+
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn(
+        (anchor: Coordinate, waypoints: readonly Coordinate[]) =>
+          ({
+            distanceMeters: 20,
+            durationSeconds: 20,
+            path: [anchor, ...waypoints, anchor],
+            segments: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingCircuitResult
+      ),
+      findWalkingSegment: vi.fn(
+        () =>
+          ({
+            distanceMeters: 10,
+            durationSeconds: 10,
+            path: [],
+            streetNames: [],
+            isConnected: true,
+            evidence: {
+              source: "network" as const,
+              category: "network" as const,
+              providerId: "test-walking",
+              profileId: "test",
+              reason: "test",
+              isNetworkProven: true,
+              isCoincident: false,
+            },
+          }) as WalkingRouteSegment
+      ),
+    } as unknown as LocalWalkingProvider;
+
+    // Mesmo com raio amplo de 150m (que abarcaria todas juntas):
+    // delStart e delEnd são fixedDelivery, logo DEVEM permanecer como singletons dedicados!
+    const result = buildPreRoutingGroups(scenario, walkingProvider, {
+      enabled: true,
+      searchRadiusMeters: 150,
+    });
+
+    // Cada uma das 3 entregas deve ser uma parada singleton dedicada
+    expect(result.stops).toHaveLength(3);
+
+    const stopStart = result.stops.find((s) => s.deliveryIds.includes(delStart.id));
+    expect(stopStart?.kind).toBe("singleton");
+    expect(stopStart?.deliveryIds).toEqual([delStart.id]);
+
+    const stopEnd = result.stops.find((s) => s.deliveryIds.includes(delEnd.id));
+    expect(stopEnd?.kind).toBe("singleton");
+    expect(stopEnd?.deliveryIds).toEqual([delEnd.id]);
+
+    const stopNeighbor = result.stops.find((s) => s.deliveryIds.includes(delNeighbor.id));
+    expect(stopNeighbor?.kind).toBe("singleton");
+    expect(stopNeighbor?.deliveryIds).toEqual([delNeighbor.id]);
+  });
+});

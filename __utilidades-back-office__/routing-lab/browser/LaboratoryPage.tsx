@@ -19,7 +19,7 @@ import { exportExperimentPackage, importExperimentPackage } from "./importExport
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
 import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { computeRoadGraphFingerprint } from "../node/snapshotAdapter";
-import { FileText, Download, Copy, Check } from "lucide-react";
+import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, copyToClipboard } from "./exportUtils";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
@@ -540,11 +540,25 @@ export const LaboratoryPage = () => {
         scenario={scenario}
         endpoints={endpoints}
         status={labRunner.status}
+        error={labRunner.error}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onExport={handleExportCurrentRun}
         onReset={handleResetSession}
         canExport={!!labRunner.manifest}
       />
+
+      {/* Alerta de Falha de Execução da Rodada */}
+      {labRunner.status === "failed" && labRunner.error && (
+        <div className="bg-red-50 text-red-900 px-4 py-3 text-sm border-b border-red-200 flex items-start gap-2.5 shadow-sm animate-in fade-in duration-200">
+          <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <span className="font-semibold">Falha na execução:</span> {labRunner.error}
+          </div>
+          <button type="button" onClick={labRunner.resetRun} className="text-xs font-semibold text-red-700 hover:text-red-900 underline ml-2 shrink-0 cursor-pointer">
+            Dispensar
+          </button>
+        </div>
+      )}
 
       {/* Alerta de Quota Excedida (se houver) */}
       {isQuotaExceeded && (

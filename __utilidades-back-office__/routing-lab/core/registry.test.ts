@@ -200,4 +200,16 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(resIndividual.isResolved).toBe(true);
     expect(resIndividual.strategy).toBe("individual");
   });
+
+  it("referência histórica não aceita agrupamento que não executa", () => {
+    const registry = new LabRegistry();
+    const res = registry.resolveComposition("spike003-individual-reference", {
+      requestedMode: "grouped",
+      hasPedestrianData: true,
+      formula: PRESET_MODELED_TIME,
+    });
+    expect(res.isResolved).toBe(false);
+    expect(res.strategy).toBe("incompatible");
+    expect(res.reason).toContain("não suporta");
+  });
 });

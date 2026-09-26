@@ -76,3 +76,4 @@
 | 25/09/26 19:17 | [`TASK-RF-063`](./2026-09-25--19h17--TASK-RF-063--estudo-humano.md) | RF | Avaliar caminhada atendimento e custos das paradas agrupadas | 7/19 de TASK-RF-059 | concluida | nao_requer |
 | 25/09/26 21:02 | [`TASK-RF-064`](./2026-09-25--21h02--TASK-RF-064--estudo-humano.md) | RF | Definir métricas extensíveis e fórmulas com ativação por termo | 8/19 de TASK-RF-059 | concluida | nao_requer |
 | 26/09/26 07:43 | [`TASK-RF-074`](./2026-09-26--07h43--TASK-RF-074--estudo-humano.md) | RF | Adaptar algoritmos em receitas com custos pedestres completos e compatibilidade validada | 18/19 de TASK-RF-059 | concluida | nao_requer |
+| 26/09/26 08:41 | [`TASK-RF-065`](./2026-09-26--08h41--TASK-RF-065--estudo-humano.md) | RF | Compor agrupamento inicial configurável com as receitas | 9/19 de TASK-RF-059 | concluida | aprovado |

@@ -12,6 +12,16 @@ import { LocalRoadProvider } from "../providers/localRoadProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 
+if (typeof self !== "undefined") {
+  console.info("[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.");
+  self.addEventListener("error", (ev) => {
+    console.error("[routing-lab/worker] Erro não capturado dentro do Worker (self.onerror):", ev.message, ev.filename, ev.lineno, ev.error);
+  });
+  self.addEventListener("unhandledrejection", (ev) => {
+    console.error("[routing-lab/worker] Rejeição de Promise não tratada dentro do Worker:", ev.reason);
+  });
+}
+
 const registry = new LabRegistry();
 let currentAbortController: AbortController | null = null;
 let currentRunId: string | null = null;
@@ -147,6 +157,8 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
   self.addEventListener("message", (event: MessageEvent) => {
     if (isValidWorkerRequest(event.data)) {
       void handleWorkerMessage(event.data);
+    } else {
+      console.warn("[routing-lab/worker] Mensagem recebida no Worker ignorada por não validar no workerProtocol:", event.data);
     }
   });
 }

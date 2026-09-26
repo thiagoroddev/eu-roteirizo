@@ -254,4 +254,40 @@ describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
     expect(result.current.manifest?.formula.id).toBe(PRESET_MODELED_TIME.id);
     expect(result.current.manifest?.attempts[0].score).toBe(600);
   });
+
+  it("captura erro reportado pelo worker e atualiza status para failed", () => {
+    const mockWorker = {
+      onmessage: null as ((ev: MessageEvent) => void) | null,
+      onerror: null as ((ev: ErrorEvent) => void) | null,
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+    };
+
+    const { result } = renderHook(() => useLabRunner({ workerFactory: () => mockWorker as unknown as Worker }));
+
+    act(() => {
+      result.current.startRun({
+        runId: "run_error_001",
+        scenario,
+        roadGraphFingerprint: "graph_123",
+        recipeIds: ["mock-recipe"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+    });
+
+    expect(result.current.status).toBe("running");
+
+    act(() => {
+      mockWorker.onmessage?.({
+        data: {
+          type: "ERROR",
+          runId: "run_error_001",
+          error: "Falha na memória ou restrição da malha",
+        },
+      } as MessageEvent);
+    });
+
+    expect(result.current.status).toBe("failed");
+    expect(result.current.error).toBe("Falha na memória ou restrição da malha");
+  });
 });

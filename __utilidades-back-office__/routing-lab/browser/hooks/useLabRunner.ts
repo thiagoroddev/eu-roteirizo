@@ -101,6 +101,7 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
           break;
 
         case "ERROR":
+          console.error("[useLabRunner] Erro reportado pelo Worker:", msg.error);
           setError(msg.error);
           setStatus("failed");
           setProgress(null);
@@ -131,12 +132,15 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
           });
         }
       } catch (err) {
-        setError(`Falha ao instanciar Web Worker: ${err instanceof Error ? err.message : String(err)}`);
+        const msg = `Falha ao instanciar Web Worker: ${err instanceof Error ? err.message : String(err)}`;
+        console.error("[useLabRunner]", msg, err);
+        setError(msg);
         setStatus("failed");
         return;
       }
 
       if (!worker) {
+        console.error("[useLabRunner] Ambiente não suporta Web Workers.");
         setError("Ambiente não suporta Web Workers.");
         setStatus("failed");
         return;
@@ -145,7 +149,21 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
       workerRef.current = worker;
       worker.onmessage = handleWorkerMessage;
       worker.onerror = (err) => {
-        setError(`Erro não capturado no Worker: ${err.message}`);
+        const errorMsg = err.message || (err.error instanceof Error ? err.error.message : "") || "Erro não capturado na execução do Web Worker";
+        console.error("[useLabRunner] worker.onerror disparado:", {
+          message: err.message,
+          filename: err.filename,
+          lineno: err.lineno,
+          colno: err.colno,
+          error: err.error,
+        });
+        setError(`Erro no Worker (${err.filename ? `${err.filename}:${err.lineno}` : "execução"}): ${errorMsg}`);
+        setStatus("failed");
+        cleanupWorker();
+      };
+      worker.onmessageerror = (ev) => {
+        console.error("[useLabRunner] worker.onmessageerror disparado (erro de deserialização):", ev);
+        setError("Erro ao deserializar mensagem do Web Worker (onmessageerror).");
         setStatus("failed");
         cleanupWorker();
       };
@@ -155,7 +173,17 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
         payload,
       };
 
-      worker.postMessage(request);
+      try {
+        console.info(
+          `[useLabRunner] Despachando START_RUN para Worker (runId="${payload.runId}", receitas=${payload.recipeIds.length}, entregas=${payload.scenario.deliveries.length}, grafo=${payload.roadGraph?.coords ? `${payload.roadGraph.coords.size} nós` : "nenhum"})...`
+        );
+        worker.postMessage(request);
+      } catch (postErr) {
+        console.error("[useLabRunner] Erro síncrono no postMessage:", postErr);
+        setError(`Falha ao despachar mensagem para o Worker: ${postErr instanceof Error ? postErr.message : String(postErr)}`);
+        setStatus("failed");
+        cleanupWorker();
+      }
     },
     [cleanupWorker, handleWorkerMessage, options]
   );

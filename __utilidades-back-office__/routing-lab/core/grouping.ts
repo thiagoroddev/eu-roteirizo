@@ -10,9 +10,14 @@ import type { LabStop, NormalizedDelivery, Scenario } from "./types";
 export interface GroupingConfig {
   readonly enabled: boolean;
   readonly maxWalkingRadiusMeters: number;
+  readonly searchRadiusMeters?: number;
+  readonly maxWalkFromStopMeters?: number;
+  readonly maxLoopStreetMeters?: number;
+  readonly maxTotalWalkMeters?: number;
   readonly maxPackagesPerStop?: number;
   readonly maxDeliveriesPerStop?: number;
-  readonly strategy?: "density" | "distance" | "manual";
+  readonly strategy?: "density" | "distance" | "manual" | "pre-routing";
+  readonly walkingSpeedMetersPerSecond?: number;
 }
 
 export interface GroupingPartitionValidationResult {
@@ -29,6 +34,7 @@ export interface GroupingPartitionValidationResult {
 export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
   enabled: true,
   maxWalkingRadiusMeters: 150,
+  searchRadiusMeters: 150,
   strategy: "density",
 };
 
@@ -36,9 +42,12 @@ export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
  * Cria uma configuração de agrupamento combinando defaults com overrides opcionais.
  */
 export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>): GroupingConfig {
+  const searchRadius = overrides?.searchRadiusMeters ?? overrides?.maxWalkingRadiusMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkingRadiusMeters;
   return {
     ...DEFAULT_GROUPING_CONFIG,
     ...overrides,
+    maxWalkingRadiusMeters: overrides?.maxWalkingRadiusMeters ?? searchRadius,
+    searchRadiusMeters: overrides?.searchRadiusMeters ?? searchRadius,
   };
 }
 
