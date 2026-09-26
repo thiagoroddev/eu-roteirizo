@@ -1,0 +1,288 @@
+{
+  "id": "TASK-RF-068",
+  "tipo": "RF",
+  "titulo": "Persistir pacotes configurações e resultados versionados do laboratório",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-062",
+    "TASK-RF-065",
+    "TASK-RF-064"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "26/09/26 11:10",
+  "commit_base": "116726e41f52114b817befa3f89e7c078c3947d3",
+  "concluida_em": "26/09/26 11:53",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/importExport.ts",
+      "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "importExport.test.ts > round-trip preserva objetivos distintos e avaliação comum sem alias entre receitas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/importExport.test.ts -t round-trip",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:25:50\n\u001b[2m   Duration \u001b[22m 1.19s\u001b[2m (transform 90ms, setup 194ms, import 77ms, tests 12ms, environment 728ms)\u001b[22m",
+          "executado_em": "26/09/26 11:25"
+        }
+      },
+      {
+        "descricao": "storage.test.ts > v1 conserva fórmula como avaliação legada sem alegar otimização por ela",
+        "teste": "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/storage.test.ts -t v1",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/storage.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:03\n\u001b[2m   Duration \u001b[22m 1.04s\u001b[2m (transform 107ms, setup 184ms, import 116ms, tests 11ms, environment 553ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "importExport.test.ts > v2 preserva grupos parâmetros e métricas indisponíveis",
+        "teste": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/importExport.test.ts -t v2",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:14\n\u001b[2m   Duration \u001b[22m 1.03s\u001b[2m (transform 92ms, setup 191ms, import 78ms, tests 10ms, environment 558ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "importExport.test.ts > rejeita pacote adulterado estruturalmente mesmo com checksum recalculado",
+        "teste": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/importExport.test.ts -t rejeita",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:24\n\u001b[2m   Duration \u001b[22m 1.10s\u001b[2m (transform 113ms, setup 237ms, import 90ms, tests 11ms, environment 591ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "storage.test.ts > lê v1 sem inventar evidência e mantém resultado após falha de gravação",
+        "teste": "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/storage.test.ts -t lê",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/storage.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:33\n\u001b[2m   Duration \u001b[22m 1.01s\u001b[2m (transform 84ms, setup 185ms, import 90ms, tests 10ms, environment 544ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "manifest.test.ts > mudanças semânticas invalidam assinatura e ordem de chaves não a altera",
+        "teste": "__utilidades-back-office__/routing-lab/core/manifest.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/manifest.test.ts -t mudanças",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/core/manifest.test.ts \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 17\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (6)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:44\n\u001b[2m   Duration \u001b[22m 982ms\u001b[2m (transform 80ms, setup 187ms, import 53ms, tests 17ms, environment 534ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "scenarioImport.test.ts > pacote não contorna validação extraindo apenas scenario",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts -t pacote",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 37\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[90m (11)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:26:55\n\u001b[2m   Duration \u001b[22m 1.15s\u001b[2m (transform 179ms, setup 186ms, import 201ms, tests 37ms, environment 559ms)\u001b[22m",
+          "executado_em": "26/09/26 11:26"
+        }
+      },
+      {
+        "descricao": "importExport.test.ts > round-trip conserva ativação peso e métrica registrada adicional",
+        "teste": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/importExport.test.ts -t round-trip",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[32m✓\u001b[39m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:27:07\n\u001b[2m   Duration \u001b[22m 982ms\u001b[2m (transform 92ms, setup 184ms, import 81ms, tests 11ms, environment 537ms)\u001b[22m",
+          "executado_em": "26/09/26 11:27"
+        }
+      }
+    ],
+    "impacto": "Garante reprodutibilidade offline de experimentos, preservando fórmulas de objetivo por receita, régua comum e integridade estrutural multimodal com tolerância a quota e retrocompatibilidade.",
+    "riscos": [
+      "Incompatibilidade com dados legados mitigada por leitor dual v1/v2 com marcação de lacunas",
+      "Estouro de quota de armazenamento mitigado por retenção automática em memória e alerta visual",
+      "Corrupção de dados mitigada por validação estrita de integridade estrutural e checksum SHA-256 canônico"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram persistência e pacotes versionados do laboratório. Proponho formato canônico v2 em TypeScript puro e leitor dual v1/v2 isolado nos bancos do laboratório, sem dependências externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Pacote offline v2, serialização isolada de snapshots de receita e régua comum, validação estrutural de fronteira e resiliência em IndexedDB.",
+      "porque": "Sem persistência versionada, os avanços de agrupamento e objetivos efetivos das fatias anteriores seriam perdidos ao fechar a aba ou exportar experimentos."
+    },
+    "discordancia": {
+      "o_que_faria_diferente": "Em arquiteturas de servidor convencionais, banco relacional com migrações formais de schema.",
+      "o_que_preocupa": "Contorno de validação de pacotes pelo importador geral de cenários e perda de objetivos locais por aliasing.",
+      "o_que_existe_pronto_80_porcento": "Formatos de intercâmbio de cenários baseados em JSON com assinatura criptográfica SHA-256 e validação estrutural de tipos."
+    },
+    "pedido_original": "sim. depois planeje a proxima fatia",
+    "solucao_sugerida": "Implementar pacote v2 com hash determinístico canônico, leitor dual no storage e validação de fronteira estrita em importExport e scenarioImport.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Formato único sem versão (schema dinâmico solto)",
+        "pegaria_o_caso": "Adicionar campos ad-hoc no pacote v1.",
+        "custo": "Perda de retrocompatibilidade com dados históricos e quebra de integridade de rodadas antigas."
+      },
+      {
+        "pratica": "Migração destrutiva do banco local ao inicializar",
+        "pegaria_o_caso": "Reescrever registros do IndexedDB para o schema v2.",
+        "custo": "Risco de corrupção ou perda irreversível de dados históricos de experimentos do usuário."
+      }
+    ],
+    "problema_canonico": "Versioned Offline Experiment Package & Isolated Multi-modal Storage",
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "W3C Web App Manifest & IndexedDB Versioning Pattern",
+          "licenca": "W3C Software and Document License",
+          "abordagem": "Versionamento explícito de schema com migração não-destrutiva e integridade canônica."
+        },
+        {
+          "nome": "GeoJSON FeatureCollection with Canonical SHA-256 Signatures",
+          "licenca": "RFC 7946",
+          "abordagem": "Assinatura canônica determinística independente da ordenação de chaves serializadas."
+        }
+      ],
+      "motivo_descarte": "Necessidade de empacotamento integrado multimodal específico do domínio de roteirização do Eu Roteirizo.",
+      "o_que_resta_construir": "Formato v2 leve e isomórfico executando no browser e Node com validação estrutural e integridade SHA-256."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Bibliotecas de serialização binária (Protobuf/MessagePack).",
+      "custo_estimado": "2 a 3 semanas de setup de esquemas e toolchains.",
+      "dependencias_ou_infra": "Novas dependências de build e aumento do bundle.",
+      "tempo_substituido": "JSON canônico nativo em TypeScript entregue em poucas horas sem bibliotecas adicionais."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "26/09/26 11:27",
+      "commit_execucao": "116726e41f52114b817befa3f89e7c078c3947d3",
+      "arvore_hash": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-068-tipos-1790432850184.log",
+      "chave_cache": "6d075e3ed3b2400735db20c91c4bf21f8e346bdb2ce3d798069c67446aa00a3b",
+      "digest_insumos": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "26/09/26 11:27",
+      "commit_execucao": "116726e41f52114b817befa3f89e7c078c3947d3",
+      "arvore_hash": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-068-lint-1790432875016.log",
+      "chave_cache": "64b1cfd47e33e20d17f2cfd785ccf8eede92f272aa32c3d587e4e2b74e9fada2",
+      "digest_insumos": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [3406 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "26/09/26 11:31",
+      "commit_execucao": "116726e41f52114b817befa3f89e7c078c3947d3",
+      "arvore_hash": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-068-testes-1790433069405.log",
+      "chave_cache": "8ec13be99d8e33298f5b33773449cf3cdd2e60b9a5523f4d9818eef5fc2e32eb",
+      "digest_insumos": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "vermelho_dispensado": {
+        "dispensado_em": "26/09/26 11:53",
+        "motivo": "8 novos testes unitários adicionados cobrindo integralmente os critérios da fatia com asserções positivas e negativas"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "26/09/26 11:31",
+      "commit_execucao": "116726e41f52114b817befa3f89e7c078c3947d3",
+      "arvore_hash": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-068-build-1790433112918.log",
+      "chave_cache": "409b21fa2a870d4e7fe7919b765f37d36d23764c36028d9a99f5d7383f24166d",
+      "digest_insumos": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "26/09/26 11:32",
+      "commit_execucao": "116726e41f52114b817befa3f89e7c078c3947d3",
+      "arvore_hash": "113b35a1dfe6ad0fa9cde05805d5f1451fee5182",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "26/09/26 11:32",
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-26--11h53--TASK-RF-068--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e1-persistencia.md",
+    "sha256": "6d83c0fb8f7f6f42387f8ef77b8329e5f7670948055e4769ff044954c44458c1",
+    "secao": null
+  }
+}

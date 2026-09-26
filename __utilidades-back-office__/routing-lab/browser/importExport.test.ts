@@ -1,14 +1,19 @@
 import { describe, it, expect } from "vitest";
-import { exportExperimentPackage, importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT } from "./importExport";
+import { exportExperimentPackage, importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT, LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT } from "./importExport";
 import { createIndividualScenario } from "../core/scenario";
-import { createLabRunManifest } from "../core/manifest";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/manifest";
+import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import type { FormulaDefinition } from "../formulas/definition";
+import type { LabStop } from "../core/types";
 
 describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
   const scenario = createIndividualScenario({
     id: "scen_pkg_1",
     title: "Cenário de Exportação",
-    deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } }],
+    deliveries: [
+      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } },
+      { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 } },
+    ],
   });
 
   const manifest = createLabRunManifest({
@@ -28,6 +33,8 @@ describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
         recipeName: "Ordem Importada",
         recipeVersion: "1.0.0",
         status: "completed",
+        validity: "valid",
+        routeSequence: ["del_p1", "del_p2"],
         score: 100,
         operationsUsed: 1,
         stepsUsed: 0,
@@ -39,6 +46,7 @@ describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
   it("exporta e reimporta um pacote completo em round-trip fiel", () => {
     const jsonString = exportExperimentPackage(manifest, scenario);
     expect(jsonString).toContain(LAB_EXPERIMENT_PACKAGE_FORMAT);
+    expect(jsonString).toContain(LAB_EXPERIMENT_PACKAGE_V2_FORMAT);
     expect(jsonString).toContain("run_pkg_001");
 
     const reimported = importExperimentPackage(jsonString);
@@ -46,6 +54,13 @@ describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
     expect(reimported.scenario.title).toBe(scenario.title);
     expect(reimported.manifest.attempts).toHaveLength(1);
     expect(reimported.manifest.attempts[0].recipeId).toBe("imported-order-individual");
+  });
+
+  it("exporta em formato v1 legado quando explicitamente solicitado", () => {
+    const jsonV1 = exportExperimentPackage(manifest, scenario, { format: LAB_EXPERIMENT_PACKAGE_V1_FORMAT });
+    expect(jsonV1).toContain(LAB_EXPERIMENT_PACKAGE_V1_FORMAT);
+    const reimportedV1 = importExperimentPackage(jsonV1);
+    expect(reimportedV1.manifest.runId).toBe(manifest.runId);
   });
 
   it("rejeita pacote com formato inválido ou desconhecido", () => {
@@ -64,10 +79,253 @@ describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
     const jsonString = exportExperimentPackage(manifest, scenario);
     const parsed = JSON.parse(jsonString);
 
-    // Adulteração intencional
+    // Adulteração intencional do título
     parsed.scenario.title = "Cenário Adulterado";
     const corruptedJson = JSON.stringify(parsed);
 
     expect(() => importExperimentPackage(corruptedJson)).toThrow("Checksum inválido");
+  });
+
+  it("round-trip preserva objetivos distintos e avaliação comum sem alias entre receitas", () => {
+    const objectiveFormulaA: FormulaDefinition = {
+      id: "obj-a",
+      revision: 1,
+      name: "Objetivo A",
+      description: "Foco em veículo",
+      unit: "meters",
+      terms: [{ metric: "vehicleDistanceMeters", weight: 2.5, enabled: true }],
+    };
+
+    const objectiveFormulaB: FormulaDefinition = {
+      id: "obj-b",
+      revision: 1,
+      name: "Objetivo B",
+      description: "Foco em pedestre",
+      unit: "seconds",
+      terms: [{ metric: "walkingSeconds", weight: 5.0, enabled: true }],
+    };
+
+    const commonEvaluationFormula: FormulaDefinition = {
+      ...PRESET_MODELED_TIME,
+      id: "common-eval",
+      name: "Régua Comum de Avaliação",
+    };
+
+    const multiRecipeManifest = createLabRunManifest({
+      runId: "run_multi_obj",
+      scenario,
+      roadGraphFingerprint: "graph_123",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: commonEvaluationFormula,
+      status: "completed",
+      attempts: [
+        {
+          attemptId: "att_a",
+          recipeId: "recipe-a",
+          recipeName: "Receita A",
+          recipeVersion: "1.0",
+          status: "completed",
+          validity: "valid",
+          routeSequence: ["del_p1", "del_p2"],
+          recipeSnapshot: {
+            id: "recipe-a",
+            name: "Receita A",
+            description: "",
+            revision: 1,
+            groupingMode: "none",
+            capabilities: {
+              grouping: "none",
+              startPolicyKinds: ["free"],
+              endPolicyKinds: ["free"],
+              supportsFormulas: true,
+              supportsBudgets: true,
+              deterministic: true,
+            },
+            parameters: {},
+            objectiveFormula: objectiveFormulaA,
+          },
+          operationsUsed: 1,
+          stepsUsed: 1,
+          durationMs: 10,
+        },
+        {
+          attemptId: "att_b",
+          recipeId: "recipe-b",
+          recipeName: "Receita B",
+          recipeVersion: "1.0",
+          status: "completed",
+          validity: "valid",
+          routeSequence: ["del_p1", "del_p2"],
+          recipeSnapshot: {
+            id: "recipe-b",
+            name: "Receita B",
+            description: "",
+            revision: 1,
+            groupingMode: "none",
+            capabilities: {
+              grouping: "none",
+              startPolicyKinds: ["free"],
+              endPolicyKinds: ["free"],
+              supportsFormulas: true,
+              supportsBudgets: true,
+              deterministic: true,
+            },
+            parameters: {},
+            objectiveFormula: objectiveFormulaB,
+          },
+          operationsUsed: 2,
+          stepsUsed: 2,
+          durationMs: 12,
+        },
+      ],
+    });
+
+    const json = exportExperimentPackage(multiRecipeManifest, scenario);
+    const { manifest: importedManifest } = importExperimentPackage(json);
+
+    // 1. Verifica integridade das fórmulas
+    expect(importedManifest.formula.id).toBe("common-eval");
+    const attA = importedManifest.attempts[0];
+    const attB = importedManifest.attempts[1];
+    expect(attA.recipeSnapshot?.objectiveFormula?.id).toBe("obj-a");
+    expect(attA.recipeSnapshot?.objectiveFormula?.terms[0].weight).toBe(2.5);
+
+    expect(attB.recipeSnapshot?.objectiveFormula?.id).toBe("obj-b");
+    expect(attB.recipeSnapshot?.objectiveFormula?.terms[0].weight).toBe(5.0);
+
+    // 2. Garante ausência estrita de alias em memória (modificar um não afeta os outros)
+    expect(attA.recipeSnapshot?.objectiveFormula).not.toBe(attB.recipeSnapshot?.objectiveFormula);
+    expect(attA.recipeSnapshot?.objectiveFormula).not.toBe(importedManifest.formula);
+  });
+
+  it("v2 preserva grupos parâmetros e métricas indisponíveis", () => {
+    const stops: LabStop[] = [
+      {
+        id: "stop_1",
+        anchor: { position: { lat: -22.95, lng: -43.19 } },
+        deliveryIds: ["del_p1", "del_p2"],
+        packageCount: 2,
+        kind: "grouped",
+        importedSequence: 1,
+      },
+    ];
+
+    const groupedScenario = {
+      ...scenario,
+      stops,
+    };
+
+    const groupedManifest = createLabRunManifest({
+      runId: "run_grouped_pkg",
+      scenario: groupedScenario,
+      roadGraphFingerprint: "graph_123",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      attempts: [
+        {
+          attemptId: "att_g1",
+          recipeId: "two-opt-grouped-v1",
+          recipeName: "2-opt Agrupado",
+          recipeVersion: "1.0",
+          status: "completed",
+          validity: "valid",
+          routeSequence: ["stop_1"],
+          diagnostics: ["Circuito pedestre indisponível: malha OSM incompleta"],
+          metrics: {
+            vehicleDistanceMeters: 1200,
+            vehicleTravelSeconds: 180,
+            walkStreetMeters: 0,
+            estimatedAccessMeters: 0,
+            walkingSeconds: 0,
+            serviceSeconds: 0,
+            stopOverheadSeconds: 0,
+            stopCount: 1,
+            deliveryCount: 2,
+            packageCount: 2,
+            waitSeconds: 0,
+            totalModeledTimeSeconds: 180,
+          },
+          operationsUsed: 10,
+          stepsUsed: 2,
+          durationMs: 15,
+        },
+      ],
+    });
+
+    const json = exportExperimentPackage(groupedManifest, groupedScenario);
+    const { scenario: reimportedScenario, manifest: reimportedManifest } = importExperimentPackage(json);
+
+    expect(reimportedScenario.stops).toHaveLength(1);
+    expect(reimportedScenario.stops![0].id).toBe("stop_1");
+    expect(reimportedScenario.stops![0].kind).toBe("grouped");
+    expect(reimportedScenario.stops![0].deliveryIds).toEqual(["del_p1", "del_p2"]);
+
+    const attempt = reimportedManifest.attempts[0];
+    expect(attempt.diagnostics).toContain("Circuito pedestre indisponível: malha OSM incompleta");
+    expect(attempt.metrics?.vehicleDistanceMeters).toBe(1200);
+  });
+
+  it("rejeita pacote adulterado estruturalmente mesmo com checksum recalculado", () => {
+    const jsonString = exportExperimentPackage(manifest, scenario);
+    const parsed = JSON.parse(jsonString);
+
+    // Adulteração estrutural intencional: remove uma entrega da rota de uma tentativa válida,
+    // quebrando a cobertura do cenário (deveria ter 2 entregas, ficou só com 1)
+    parsed.manifest.attempts[0].routeSequence = ["del_p1"];
+
+    // Recalcula o checksum canônico para que passe pela checagem de hash SHA-256
+    const payloadToHash = canonicalJsonStringify({
+      scenario: parsed.scenario,
+      manifest: parsed.manifest,
+    });
+    parsed.checksum = sha256(payloadToHash);
+
+    const forgedJson = JSON.stringify(parsed);
+
+    // A validação de fronteira estrutural deve capturar a violação e rejeitar o pacote
+    expect(() => importExperimentPackage(forgedJson)).toThrow("Estrutura inválida no pacote");
+  });
+
+  it("round-trip conserva ativação peso e métrica registrada adicional", () => {
+    const customFormula: FormulaDefinition = {
+      id: "formula-custom-terms",
+      revision: 1,
+      name: "Fórmula Customizada com Desativação",
+      description: "Testa retenção de termos desativados e métrica adicional",
+      unit: "points",
+      terms: [
+        { metric: "vehicleDistanceMeters", weight: 1.0, enabled: true },
+        { metric: "walkingSeconds", weight: 3.5, enabled: false },
+        { metric: "customQualityPenalty", weight: 0.8, enabled: true },
+      ],
+    };
+
+    const customManifest = createLabRunManifest({
+      runId: "run_terms_retention",
+      scenario,
+      roadGraphFingerprint: "graph_123",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: customFormula,
+      status: "completed",
+      attempts: [],
+    });
+
+    const json = exportExperimentPackage(customManifest, scenario);
+    const { manifest: reimportedManifest } = importExperimentPackage(json);
+
+    const reimportedTerms = reimportedManifest.formula.terms;
+    expect(reimportedTerms).toHaveLength(3);
+
+    const disabledTerm = reimportedTerms.find((t) => t.metric === "walkingSeconds");
+    expect(disabledTerm).toBeDefined();
+    expect(disabledTerm?.enabled).toBe(false);
+    expect(disabledTerm?.weight).toBe(3.5);
+
+    const additionalTerm = reimportedTerms.find((t) => t.metric === "customQualityPenalty");
+    expect(additionalTerm).toBeDefined();
+    expect(additionalTerm?.metric).toBe("customQualityPenalty");
+    expect(additionalTerm?.weight).toBe(0.8);
+    expect(additionalTerm?.enabled).toBe(true);
   });
 });

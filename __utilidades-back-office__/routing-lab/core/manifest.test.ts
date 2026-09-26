@@ -140,4 +140,71 @@ describe("core/manifest.ts - Manifesto e Hashes Determinísticos", () => {
     expect(manifest.attempts[0].validity).toBe("valid");
     expect(manifest.attempts[0].eligibility?.isEligible).toBe(true);
   });
+
+  it("mudanças semânticas invalidam assinatura e ordem de chaves não a altera", () => {
+    // 1. Ordem de chaves diferente em endpoints não altera a assinatura (canônica)
+    const endpointsA = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.9, lng: -43.1 } },
+      end: { kind: "returnToOrigin" as const },
+    };
+    const endpointsB = {
+      end: { kind: "returnToOrigin" as const },
+      start: { externalCoordinate: { lng: -43.1, lat: -22.9 }, kind: "externalCoordinate" as const },
+    };
+    const hashEndpointsA = computeEndpointsFingerprint(endpointsA);
+    const hashEndpointsB = computeEndpointsFingerprint(endpointsB);
+    expect(hashEndpointsA).toBe(hashEndpointsB);
+
+    // Mudança semântica em endpoint altera a assinatura
+    const endpointsC = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.900001, lng: -43.1 } },
+      end: { kind: "returnToOrigin" as const },
+    };
+    expect(computeEndpointsFingerprint(endpointsC)).not.toBe(hashEndpointsA);
+
+    // 2. Mudança semântica em paradas de cenário invalida a assinatura
+    const deliveries = [
+      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } },
+      { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 } },
+    ];
+    const scenarioWithoutStops = createIndividualScenario({ id: "s1", title: "C", deliveries });
+    const scenarioWithStops1 = {
+      ...scenarioWithoutStops,
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.95, lng: -43.19 } },
+          deliveryIds: ["del_p1", "del_p2"],
+          packageCount: 2,
+          kind: "grouped" as const,
+        },
+      ],
+    };
+    const scenarioWithStops2 = {
+      ...scenarioWithoutStops,
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.95, lng: -43.19 } },
+          deliveryIds: ["del_p1"], // Mudança semântica de membros da parada
+          packageCount: 1,
+          kind: "singleton" as const,
+        },
+        {
+          id: "stop_2",
+          anchor: { position: { lat: -22.96, lng: -43.2 } },
+          deliveryIds: ["del_p2"],
+          packageCount: 1,
+          kind: "singleton" as const,
+        },
+      ],
+    };
+
+    const hashNoStops = computeScenarioFingerprint(scenarioWithoutStops);
+    const hashStops1 = computeScenarioFingerprint(scenarioWithStops1);
+    const hashStops2 = computeScenarioFingerprint(scenarioWithStops2);
+
+    expect(hashNoStops).not.toBe(hashStops1);
+    expect(hashStops1).not.toBe(hashStops2);
+  });
 });

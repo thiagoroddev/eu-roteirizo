@@ -14,9 +14,8 @@
 import * as XLSX from "xlsx";
 import type { EndpointPolicy, ExportedRouteReference, LabStop, Scenario } from "../core/types";
 import { createIndividualScenario, type RawDeliveryInput } from "../core/scenario";
-import type { ExportedRoutePayloadV1 } from "../../../src/types/routeExport";
-import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
-import { LAB_EXPERIMENT_PACKAGE_FORMAT, type LabExperimentPackageV1 } from "./importExport";
+import { ROUTE_EXPORT_SCHEMA_V1, type ExportedRoutePayloadV1 } from "../../../src/types/routeExport";
+import { importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT, LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT } from "./importExport";
 import { processExcelFile } from "../../../src/utils/excelProcessor";
 import { buildDeliveryPoints } from "../../../src/utils/routing/points";
 import { normalizeColumnKeys } from "../../../src/utils/normalizeColumns";
@@ -504,13 +503,14 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
     };
   }
 
-  // 2. Formato Pacote do Laboratório (eu-roteirizo/lab-experiment/v1)
-  if (data.format === LAB_EXPERIMENT_PACKAGE_FORMAT && data.scenario) {
-    const pkg = data as unknown as LabExperimentPackageV1;
+  // 2. Formato Pacote do Laboratório (eu-roteirizo/lab-experiment/v1 ou v2)
+  if (data.format === LAB_EXPERIMENT_PACKAGE_FORMAT || data.format === LAB_EXPERIMENT_PACKAGE_V1_FORMAT || data.format === LAB_EXPERIMENT_PACKAGE_V2_FORMAT) {
+    // Delega obrigatoriamente para importExperimentPackage, que valida checksum SHA-256 e integridade estrutural
+    const { scenario } = importExperimentPackage(jsonString);
     return {
-      scenario: pkg.scenario,
-      formatDetected: LAB_EXPERIMENT_PACKAGE_FORMAT,
-      description: `Pacote de experimento com cenário "${pkg.scenario.title}" (${pkg.scenario.deliveries.length} entregas).`,
+      scenario,
+      formatDetected: String(data.format),
+      description: `Pacote de experimento com cenário "${scenario.title}" (${scenario.deliveries.length} entregas).`,
     };
   }
 

@@ -11,13 +11,15 @@ import {
   clearLabDatabase,
   isStorageQuotaExceeded,
   resetQuotaStatus,
+  simulateStorageQuotaErrorForTest,
   LAB_DATABASE_NAME,
+  LAB_STORES,
   saveActiveLabSession,
   loadActiveLabSession,
   clearActiveLabSession,
 } from "./storage";
 import { createIndividualScenario } from "../core/scenario";
-import { createLabRunManifest } from "../core/manifest";
+import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { openDB } from "idb";
 
@@ -121,5 +123,111 @@ describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
 
     clearActiveLabSession();
     expect(loadActiveLabSession()).toBeNull();
+  });
+
+  it("v1 conserva fórmula como avaliação legada sem alegar otimização por ela", async () => {
+    // Cria um manifesto legado v1 (sem schemaVersion, apenas formula global e sem recipeSnapshot de objetivo)
+    const legacyManifest: LabRunManifest = {
+      runId: "run_legacy_v1_001",
+      createdAt: "2026-09-01T10:00:00.000Z",
+      scenarioFingerprint: "hash_legacy",
+      scenarioName: "Cenário Legado",
+      deliveryCount: 1,
+      packageCount: 1,
+      scenario,
+      roadGraphFingerprint: "graph_leg",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      status: "completed",
+      commonPreparationMs: 10,
+      totalDurationMs: 50,
+      attempts: [
+        {
+          attemptId: "att_leg_1",
+          recipeId: "nearest-neighbor-road-v1",
+          recipeName: "Vizinho Mais Próximo",
+          recipeVersion: "1.0.0",
+          status: "completed",
+          score: 500,
+          operationsUsed: 10,
+          stepsUsed: 1,
+          durationMs: 5,
+        },
+      ],
+    };
+
+    const db = await openLabDatabase();
+    await db.put(LAB_STORES.RUNS, legacyManifest);
+
+    const loaded = await getLabRun("run_legacy_v1_001");
+    expect(loaded).toBeDefined();
+    // A fórmula é conservada como avaliação legada da rodada
+    expect(loaded?.formula.id).toBe(PRESET_VEHICLE_DISTANCE.id);
+    // Mas a tentativa não alega falsamente ter otimizado por ela
+    expect(loaded?.attempts[0].recipeSnapshot?.objectiveFormula).toBeUndefined();
+  });
+
+  it("lê v1 sem inventar evidência e mantém resultado após falha de gravação", async () => {
+    // 1. Lê v1 sem inventar evidências ausentes (como caminhada ou conformidade de perfil)
+    const legacyWithoutWalking: LabRunManifest = {
+      runId: "run_legacy_no_walk",
+      createdAt: "2026-09-01T10:00:00.000Z",
+      scenarioFingerprint: "hash_legacy",
+      scenarioName: "Cenário Sem Caminhada",
+      deliveryCount: 1,
+      packageCount: 1,
+      scenario,
+      roadGraphFingerprint: "graph_leg",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      status: "completed",
+      commonPreparationMs: 0,
+      totalDurationMs: 10,
+      attempts: [
+        {
+          attemptId: "att_1",
+          recipeId: "rec_1",
+          recipeName: "Rec",
+          recipeVersion: "1.0",
+          status: "completed",
+          operationsUsed: 1,
+          stepsUsed: 1,
+          durationMs: 1,
+        },
+      ],
+    };
+
+    const db = await openLabDatabase();
+    await db.put(LAB_STORES.RUNS, legacyWithoutWalking);
+
+    const loadedV1 = await getLabRun("run_legacy_no_walk");
+    expect(loadedV1).toBeDefined();
+    // Métricas não calculadas continuam indefinidas (não inventa zero ou dados fictícios)
+    expect(loadedV1?.attempts[0].metrics?.walkingSeconds).toBeUndefined();
+
+    // 2. Simula falha de quota em gravação e verifica retenção em memória
+    const failingManifest = createLabRunManifest({
+      runId: "run_quota_fail_001",
+      scenario,
+      roadGraphFingerprint: "g1",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      status: "completed",
+      attempts: [],
+    });
+
+    simulateStorageQuotaErrorForTest(true);
+
+    await saveLabRun(failingManifest);
+
+    // O alerta de quota é ativado
+    expect(isStorageQuotaExceeded()).toBe(true);
+
+    // E a rodada permanece acessível e íntegra via getLabRun a partir do fallback em memória
+    const retrievedFromMemory = await getLabRun("run_quota_fail_001");
+    expect(retrievedFromMemory).toBeDefined();
+    expect(retrievedFromMemory?.runId).toBe("run_quota_fail_001");
+
+    simulateStorageQuotaErrorForTest(false);
   });
 });

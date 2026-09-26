@@ -35,6 +35,11 @@ export interface SerializableLabRecipe {
 
 const inMemoryFallbackRuns = new Map<string, LabRunManifest>();
 let quotaExceededAlert = false;
+let simulateQuotaError = false;
+
+export function simulateStorageQuotaErrorForTest(simulate: boolean): void {
+  simulateQuotaError = simulate;
+}
 
 export function isStorageQuotaExceeded(): boolean {
   return quotaExceededAlert;
@@ -42,6 +47,7 @@ export function isStorageQuotaExceeded(): boolean {
 
 export function resetQuotaStatus(): void {
   quotaExceededAlert = false;
+  simulateQuotaError = false;
 }
 
 export function getInMemoryRuns(): readonly LabRunManifest[] {
@@ -72,6 +78,11 @@ export async function openLabDatabase(): Promise<IDBPDatabase> {
 // ---------------------------------------------------------------------------
 
 export async function saveLabRun(manifest: LabRunManifest): Promise<void> {
+  if (simulateQuotaError) {
+    quotaExceededAlert = true;
+    inMemoryFallbackRuns.set(manifest.runId, manifest);
+    return;
+  }
   try {
     const db = await openLabDatabase();
     await db.put(LAB_STORES.RUNS, manifest);
@@ -80,10 +91,12 @@ export async function saveLabRun(manifest: LabRunManifest): Promise<void> {
     }
     inMemoryFallbackRuns.delete(manifest.runId);
   } catch (err: unknown) {
+    // Retém o manifesto em memória para nunca perder os resultados da rodada atual
+    inMemoryFallbackRuns.set(manifest.runId, manifest);
+
     // Tratamento de quota excedida
-    if (err instanceof Error && (err.name === "QuotaExceededError" || err.message.includes("quota"))) {
+    if (err instanceof Error && (err.name === "QuotaExceededError" || err.message.toLowerCase().includes("quota"))) {
       quotaExceededAlert = true;
-      inMemoryFallbackRuns.set(manifest.runId, manifest);
       return;
     }
     throw err;

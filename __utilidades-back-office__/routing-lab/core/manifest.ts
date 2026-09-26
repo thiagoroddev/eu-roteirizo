@@ -6,10 +6,13 @@
  * permitindo comparação justa e auditoria offline.
  */
 
-import type { AttemptEligibility, CanonicalRouteMetrics, RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
+import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
+import type { RecipeSnapshot } from "./recipe";
 import type { StepDecisionTrace } from "./trace";
+
+export const MANIFEST_SCHEMA_VERSION = 2;
 
 export type LabRunStatus = "pending" | "running" | "completed" | "cancelled" | "failed";
 
@@ -21,6 +24,7 @@ export interface LabRunAttempt {
   readonly recipeName: string;
   readonly recipeVersion: string;
   readonly status: LabAttemptStatus;
+  readonly recipeSnapshot?: RecipeSnapshot;
   readonly validity?: TechnicalValidity;
   readonly validityErrors?: readonly string[];
   readonly eligibility?: AttemptEligibility;
@@ -38,6 +42,7 @@ export interface LabRunAttempt {
 }
 
 export interface LabRunManifest {
+  readonly schemaVersion?: number;
   readonly runId: string;
   readonly createdAt: string;
   readonly completedAt?: string;
@@ -149,21 +154,70 @@ export function sha256(input: string): string {
 }
 
 /**
+ * Converte qualquer objeto para uma string JSON com chaves ordenadas recursivamente.
+ * Garante invariância estrita à ordem em que as chaves foram inseridas no objeto.
+ */
+export function canonicalJsonStringify(obj: unknown): string {
+  if (obj === null || typeof obj !== "object") {
+    return JSON.stringify(obj);
+  }
+  if (Array.isArray(obj)) {
+    return `[${obj.map((item) => canonicalJsonStringify(item)).join(",")}]`;
+  }
+  const keys = Object.keys(obj as Record<string, unknown>).sort();
+  const entries: string[] = [];
+  for (const k of keys) {
+    const val = (obj as Record<string, unknown>)[k];
+    if (val !== undefined) {
+      entries.push(`${JSON.stringify(k)}:${canonicalJsonStringify(val)}`);
+    }
+  }
+  return `{${entries.join(",")}}`;
+}
+
+/**
+ * Calcula o fingerprint SHA-256 estável de um conjunto de paradas agrupadas.
+ */
+export function computeStopsFingerprint(stops: readonly LabStop[]): string {
+  const sorted = [...stops].sort((a, b) => a.id.localeCompare(b.id));
+  const representation = sorted
+    .map((s) => {
+      const sortedDeliveries = [...s.deliveryIds].sort().join(",");
+      const lat = s.anchor.position.lat.toFixed(6);
+      const lng = s.anchor.position.lng.toFixed(6);
+      return `${s.id}:[${sortedDeliveries}]:${lat},${lng}:${s.kind}`;
+    })
+    .join("|");
+  return sha256(`stops-v2:${representation}`);
+}
+
+/**
  * Calcula o fingerprint SHA-256 estável de um cenário.
- * Ordena as entregas por pointId para garantir invariância à ordem de linhas de entrada.
+ * Ordena as entregas por pointId para garantir invariância à ordem de linhas de entrada,
+ * e inclui a assinatura das paradas agrupadas quando presentes.
  */
 export function computeScenarioFingerprint(scenario: Scenario): string {
   const sorted = [...scenario.deliveries].sort((a, b) => a.pointId.localeCompare(b.pointId));
   const representation = sorted.map((d) => `${d.pointId}:${d.coordinate.lat.toFixed(6)},${d.coordinate.lng.toFixed(6)}:pkg=${d.packages.length}`).join("|");
-  return sha256(`scenario-v1:${representation}`);
+  const stopsPart = scenario.stops && scenario.stops.length > 0 ? `|stops=${computeStopsFingerprint(scenario.stops)}` : "";
+  return sha256(`scenario-v1:${representation}${stopsPart}`);
 }
 
 /**
  * Calcula o fingerprint SHA-256 estável da configuração de endpoints.
+ * Utiliza serialização JSON canônica com ordenação determinística de chaves.
  */
 export function computeEndpointsFingerprint(endpoints: ScenarioEndpoints): string {
-  const serialized = JSON.stringify(endpoints);
-  return sha256(`endpoints-v1:${serialized}`);
+  const serialized = canonicalJsonStringify(endpoints);
+  return sha256(`endpoints-v2:${serialized}`);
+}
+
+/**
+ * Calcula o fingerprint SHA-256 estável de uma fórmula de avaliação ou objetivo.
+ */
+export function computeFormulaFingerprint(formula: FormulaDefinition): string {
+  const serialized = canonicalJsonStringify(formula);
+  return sha256(`formula-v2:${serialized}`);
 }
 
 /**
@@ -180,10 +234,12 @@ export function createLabRunManifest(params: {
   totalDurationMs?: number;
   attempts?: LabRunAttempt[];
   winningAttemptId?: string | null;
+  schemaVersion?: number;
 }): LabRunManifest {
   const totalPackages = params.scenario.deliveries.reduce((sum, d) => sum + d.packages.length, 0);
 
   return {
+    schemaVersion: params.schemaVersion ?? MANIFEST_SCHEMA_VERSION,
     runId: params.runId,
     createdAt: new Date().toISOString(),
     scenarioFingerprint: computeScenarioFingerprint(params.scenario),

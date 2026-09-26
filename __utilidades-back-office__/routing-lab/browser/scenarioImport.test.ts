@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { parseScenarioJson } from "./scenarioImport";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
-import { LAB_EXPERIMENT_PACKAGE_FORMAT } from "./importExport";
+import { exportExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT } from "./importExport";
+import { createIndividualScenario } from "../core/scenario";
+import { createLabRunManifest } from "../core/manifest";
+import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 
 describe("scenarioImport.ts", () => {
   it("importa com sucesso um roteiro exportado de rota única do app (formato HWGA)", () => {
@@ -63,33 +66,62 @@ describe("scenarioImport.ts", () => {
   });
 
   it("importa pacote exportado do laboratório", () => {
-    const labPkg = {
-      format: LAB_EXPERIMENT_PACKAGE_FORMAT,
-      exportedAt: "2026-09-20T01:00:00.000Z",
-      checksum: "abc123hash",
-      scenario: {
-        id: "scen_lab_001",
-        revision: 1,
-        title: "Cenário Lab",
-        importedAt: "2026-09-20T01:00:00.000Z",
-        deliveries: [
-          {
-            id: "del_1",
-            pointId: "p1",
-            coordinate: { lat: -22.95, lng: -43.19 },
-            packages: [{ id: "pkg_1" }],
-            importedSequence: 1,
-          },
-        ],
-        importedOrder: ["del_1"],
-        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
-      },
-    };
+    const labScenario = createIndividualScenario({
+      id: "scen_lab_001",
+      title: "Cenário Lab",
+      deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "pkg_1" }], importedSequence: 1 }],
+    });
+    const labManifest = createLabRunManifest({
+      runId: "run_lab_001",
+      scenario: labScenario,
+      roadGraphFingerprint: "graph_001",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_VEHICLE_DISTANCE,
+      status: "completed",
+      attempts: [],
+    });
 
-    const result = parseScenarioJson(JSON.stringify(labPkg));
+    const validJsonString = exportExperimentPackage(labManifest, labScenario);
+    const result = parseScenarioJson(validJsonString);
 
     expect(result.formatDetected).toBe(LAB_EXPERIMENT_PACKAGE_FORMAT);
     expect(result.scenario.id).toBe("scen_lab_001");
+  });
+
+  it("pacote não contorna validação extraindo apenas scenario", () => {
+    // Pacote adulterado com checksum forjado que viola a integridade
+    const bypassedPkg = {
+      format: LAB_EXPERIMENT_PACKAGE_FORMAT,
+      exportedAt: "2026-09-20T01:00:00.000Z",
+      checksum: "checksum_adulterado_invalido_12345",
+      scenario: {
+        id: "scen_bypass_001",
+        revision: 1,
+        title: "Cenário Bypass",
+        importedAt: "2026-09-20T01:00:00.000Z",
+        deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "pkg_1" }], importedSequence: 1 }],
+        importedOrder: ["del_p1"],
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      },
+      manifest: {
+        runId: "run_bypass_001",
+        createdAt: "2026-09-20T01:00:00.000Z",
+        scenarioFingerprint: "hash",
+        scenarioName: "Cenário Bypass",
+        deliveryCount: 1,
+        packageCount: 1,
+        roadGraphFingerprint: "graph",
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+        formula: { id: "f1", name: "F1", costUnit: "meters", terms: [] },
+        status: "completed",
+        commonPreparationMs: 0,
+        totalDurationMs: 1,
+        attempts: [],
+      },
+    };
+
+    // Não deve aceitar extrair o scenario ignorando o checksum: deve lançar erro
+    expect(() => parseScenarioJson(JSON.stringify(bypassedPkg))).toThrow("Checksum inválido");
   });
 
   it("importa JSON de cenário direto com array 'deliveries'", () => {
