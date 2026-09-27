@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.12.0",
       "digest_base": "5ea2e9b95009767b",
-      "digest_local": "1910ff0bf09429b3",
-      "tarefa_ref": "TASK-CHORE-033",
-      "evidencia_teste": "politica contextual do Mentor",
-      "registrado_em": "24/09/26 07:18"
+      "digest_local": "08e55d18e044863e",
+      "tarefa_ref": "TASK-CHORE-035",
+      "evidencia_teste": null,
+      "registrado_em": "27/09/26 11:08"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -158,10 +158,10 @@
       "arquivo": "nucleo.md",
       "versao_base": "0.12.0",
       "digest_base": "18b7f8dd23e835e7",
-      "digest_local": "78864695989330bf",
-      "tarefa_ref": "TASK-CHORE-033",
-      "evidencia_teste": "politica contextual do Mentor",
-      "registrado_em": "24/09/26 07:18"
+      "digest_local": "d9e911eb881ca204",
+      "tarefa_ref": "TASK-CHORE-035",
+      "evidencia_teste": null,
+      "registrado_em": "27/09/26 11:08"
     },
     {
       "arquivo": "processos/tarefa.md",
@@ -185,10 +185,10 @@
       "arquivo": "tetos.json",
       "versao_base": "0.12.0",
       "digest_base": "7ebfc58d1ee8c7f1",
-      "digest_local": "ed6010c3b947ed6a",
-      "tarefa_ref": "TASK-RF-056",
+      "digest_local": "a1c9cb08945724e6",
+      "tarefa_ref": "TASK-CHORE-035",
       "evidencia_teste": null,
-      "registrado_em": "20/09/26 17:56"
+      "registrado_em": "27/09/26 11:08"
     },
     {
       "arquivo": "scripts/cmd-auditar.ts",

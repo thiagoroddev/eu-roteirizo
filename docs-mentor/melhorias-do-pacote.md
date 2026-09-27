@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Sugestões ativas de validação manual pelo usuário em protótipo
+
+- **Estado:** aplicada aqui em 27/09/26; falta levar ao pacote.
+- **Problema:** Em projetos com maturidade de protótipo, onde recursos, interfaces e fluxos são novos e suscetíveis a bugs sutis ou necessidades de ajuste fino de UX, faltava uma diretriz explícita para que o Mentor e a IA formulassem ativamente roteiros práticos de testes para o usuário verificar o que ficou pronto ("o que já está pronto para testar", passos recomendados e bordas/comportamentos esperados). Essa orientação deve ser consultiva para apoiar o operador, sem criar bloqueios burocráticos de fechamento quando o teste manual for dispensado.
+- **O que mudou:** Atualizados `.mentor/nucleo.md` (diretriz central de validação proporcional com sugestão em protótipo), `.mentor/tetos.json` (calibração do teto de caracteres de `nucleo.md`), `AGENTS.md` (instruções operacionais para o agente incluir roteiro de teste do usuário no Portão 1/2) e `.mentor/scripts/cmd-tarefa.ts` (inserção da seção orientativa `## Roteiro Sugerido de Validação Manual (Usuário)` nos templates de narrativa).
+- **Arquivos:** `.mentor/nucleo.md`, `.mentor/tetos.json`, `AGENTS.md`, `.mentor/scripts/cmd-tarefa.ts`.
+- **Teste:** `node mentor.mjs verificar` confere tetos, integridade de marcadores e vínculos; verificação do Mentor aprovada.
+- **No pacote:** portar a diretriz de sugestões de validação em protótipo para as regras centrais e modelos de narrativa do pacote oficial.
+
 ### Hash semântico de contexto no pre-push (TASK-CHORE-034)
 
 - **Estado:** aplicada localmente em 24/09/26 na TASK-CHORE-034, tarefa concluída; falta levar ao pacote.

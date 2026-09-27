@@ -8,4 +8,6 @@ Preservação Integral do Plano Técnico (implementation_plan): O plano técnico
 
 Regra de Isolamento de Ramos e PR: Quando `revisao_antes_do_merge` exigir PR, a IA está terminantemente proibida de propor ou executar merge local na branch `main`. A `main` local é somente-leitura em relação a branches de trabalho e avança exclusivamente via `git pull` após o merge ter ocorrido na esteira remota do GitHub. O único fluxo pós-commit autorizado é subir o ramo da tarefa (`git push -u origin <ramo>`) e abrir Pull Request.
 
+Sugestões de Validação Manual pelo Usuário (Protótipo): Em protótipo, onde os recursos e telas são novos e sujeitos a ajustes e bugs de integração/UX, a IA deve sempre formular e orientar ativamente sugestões práticas de testes do ponto de vista do usuário: (1) o que já está pronto para testar; (2) passos recomendados de teste no app/navegador; (3) pontos de atenção, bordas ou comportamentos esperados para verificar se não há bugs. Esse roteiro funciona como sugestão e orientação clara para o operador validar quando desejar, sem criar bloqueios no CLI caso ele decida avançar sem validação manual.
+
 Problema no proprio mentor-agent: corrija no `.mentor/` deste projeto e registre em `docs-mentor/melhorias-do-pacote.md`, seguindo a regra do topo desse arquivo.

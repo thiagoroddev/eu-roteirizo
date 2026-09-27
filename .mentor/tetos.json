@@ -5,8 +5,8 @@
   "excecoes": [
     {
       "caminho": ".mentor/nucleo.md",
-      "teto": 11000,
-      "motivo": "Incorpora o principio 8: o dever de contrariar, persona ativa, merito tecnico no Portao 1 e preservacao integral do plano tecnico de implementacao na narrativa para estudo humano."
+      "teto": 12500,
+      "motivo": "Incorpora o principio 8: o dever de contrariar, persona ativa, merito tecnico no Portao 1, preservacao integral do plano tecnico de implementacao na narrativa para estudo humano e sugestoes de validacao manual em prototipo."
     },
     {
       "caminho": ".mentor/guia/06-persistencia.md",

@@ -1,0 +1,77 @@
+{
+  "id": "TASK-CHORE-035",
+  "revisao_incremental_requerida": true,
+  "tipo": "CHORE",
+  "titulo": "Sugerir ativamente roteiro de validacao manual do usuario em prototipo",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria interna do mentor-agent solicitada pelo operador",
+  "criada_em": "27/09/26 11:07",
+  "iniciada_em": "27/09/26 11:08",
+  "commit_base": "f69b1662b4ca2a621058bdec2ca80b781a636d6c",
+  "concluida_em": "27/09/26 11:10",
+  "plano": {
+    "muda": [
+      ".mentor/nucleo.md - diretriz de sugestoes de validacao manual em prototipo sem bloqueio",
+      ".mentor/tetos.json - calibracao do teto de caracteres de nucleo.md para 12500",
+      ".mentor/scripts/cmd-tarefa.ts - secao de roteiro sugerido de validacao manual nos templates de narrativa",
+      "AGENTS.md - orientacao operacional para a IA fornecer roteiros praticos de teste do usuario",
+      "docs-mentor/melhorias-do-pacote.md - registro duravel da melhoria aplicada localmente",
+      "docs-mentor/patches-do-pacote.json - registro dos digests dos patches do mentor"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Regra no nucleo.md e em AGENTS.md orienta sugestoes ativas de validacao manual pelo usuario em prototipo sem bloqueio indevido",
+        "teste": "nao se aplica: regra e documentacao de processo do mentor"
+      },
+      {
+        "texto": "cmd-tarefa.ts gera a secao de roteiro sugerido de validacao manual no template de novas narrativas",
+        "teste": "nao se aplica: gerador de esqueleto do CLI"
+      },
+      {
+        "texto": "mentor verificar aprova com 29 patches reconhecidos e integridade referencial",
+        "teste": "node mentor.mjs verificar"
+      }
+    ],
+    "impacto": "Melhoria do mentor-agent e instrucoes de interacao do agente para apoiar o operador com testes do usuario",
+    "riscos": [
+      "baixo risco local restrito a regras e modelos de documentacao do mentor"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard compacto: melhoria de processo solicitada pelo operador",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--11h10--TASK-CHORE-035--estudo-humano.md"
+}
