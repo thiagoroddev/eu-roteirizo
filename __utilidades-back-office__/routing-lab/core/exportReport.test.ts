@@ -376,4 +376,79 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("**45 s** por pacote extra no mesmo local");
     expect(fullReport).toContain("**40 s** por parada");
   });
+
+  it("generateComparisonReport inclui dossiê de reconciliação multimodal quando há receitas de ambas as modalidades", () => {
+    const attemptIndividual: LabRunAttempt = {
+      attemptId: "att_ind",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Individual",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 500,
+      durationMs: 20,
+      operationsUsed: 10,
+      stepsUsed: 3,
+      metrics: {
+        vehicleDistanceMeters: 4000,
+        vehicleTravelSeconds: 400,
+        walkStreetMeters: 0,
+        estimatedAccessMeters: 0,
+        walkingSeconds: 0,
+        serviceSeconds: 180,
+        stopOverheadSeconds: 90,
+        stopCount: 3,
+        deliveryCount: 3,
+        packageCount: 3,
+        waitSeconds: 0,
+        totalModeledTimeSeconds: 670,
+      },
+    };
+
+    const attemptGrouped: LabRunAttempt = {
+      attemptId: "att_grp",
+      recipeId: "two-opt-stops-adapted-v1",
+      recipeName: "2-Opt Multimodal",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 380,
+      durationMs: 30,
+      operationsUsed: 30,
+      stepsUsed: 2,
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -23.55, lng: -46.63 } },
+          deliveryIds: ["del_1", "del_2", "del_3"],
+          packageCount: 3,
+          kind: "grouped",
+        },
+      ],
+      metrics: {
+        vehicleDistanceMeters: 1800,
+        vehicleTravelSeconds: 180,
+        walkStreetMeters: 300,
+        estimatedAccessMeters: 0,
+        walkingSeconds: 150,
+        serviceSeconds: 180,
+        stopOverheadSeconds: 30,
+        stopCount: 1,
+        deliveryCount: 3,
+        packageCount: 3,
+        waitSeconds: 0,
+        totalModeledTimeSeconds: 540,
+      },
+    };
+
+    const report = generateComparisonReport([attemptIndividual, attemptGrouped], mockFormula);
+
+    expect(report).toContain("#### Dossiê de Reconciliação Multimodal (Trade-off Individual vs Agrupada)");
+    expect(report).toContain("Melhor Receita Individual");
+    expect(report).toContain("Melhor Receita Agrupada");
+    expect(report).toContain("Economia de **2.20 km** (-55.0%)");
+    expect(report).toContain("+300 m");
+    expect(report).toContain("**-2 paradas** (-67%)");
+    expect(report).toContain("O agrupamento multimodal venceu");
+    expect(report).toContain("🚶📦 Agrupada");
+    expect(report).toContain("🚗 Individual");
+  });
 });

@@ -8,7 +8,7 @@
 
 import React, { useState } from "react";
 import { ListOrdered, Package, MapPin, Copy, Check } from "lucide-react";
-import type { Scenario, RouteLeg, ScenarioEndpoints } from "../../core/types";
+import type { Scenario, RouteLeg, ScenarioEndpoints, LabStop } from "../../core/types";
 import { generateSequenceReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 
@@ -16,6 +16,7 @@ export interface RouteDetailsListProps {
   readonly scenario: Scenario;
   readonly routeSequence?: readonly string[];
   readonly legs?: readonly RouteLeg[];
+  readonly stops?: readonly LabStop[];
   readonly currentStepIndex?: number;
   readonly onSelectStep?: (stepIndex: number) => void;
   readonly endpoints?: ScenarioEndpoints;
@@ -37,7 +38,7 @@ interface ItineraryRow {
   readonly isSelected: boolean;
 }
 
-export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, routeSequence = [], legs = [], currentStepIndex, onSelectStep, endpoints, className = "" }) => {
+export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, routeSequence = [], legs = [], stops = [], currentStepIndex, onSelectStep, endpoints, className = "" }) => {
   const [isCopied, setIsCopied] = useState(false);
 
   if (routeSequence.length === 0) {
@@ -46,6 +47,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
 
   const activeEndpoints = endpoints ?? scenario.endpoints;
   const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+  const stopMap = new Map((stops ?? []).map((s) => [s.id, s]));
 
   const isExternalStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
   const isCircular = isExternalStart && activeEndpoints?.end.kind === "returnToOrigin";
@@ -95,6 +97,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
   // 2. Entregas da sequência
   routeSequence.forEach((deliveryId, idx) => {
     const delivery = deliveryMap.get(deliveryId);
+    const stop = stopMap.get(deliveryId);
     const leg = isExternalStart ? legs[idx] : idx > 0 ? legs[idx - 1] : undefined;
     const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
     const cumDist = isExternalStart ? (cumulativeDistances[idx + 1] ?? 0) : (cumulativeDistances[idx] ?? 0);
@@ -105,15 +108,30 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
     const isLastDelivery = idx === routeSequence.length - 1;
     const badgeBg = !isExternalStart && idx === 0 ? "bg-emerald-600 text-white" : isLastDelivery && !isCircular ? "bg-red-600 text-white" : "bg-muted text-foreground border border-border";
 
+    let title = delivery?.pointId ?? deliveryId.replace("del_", "");
+    let subtitle = delivery?.notes;
+    let packagesCount = delivery?.packages.length ?? 0;
+
+    if (stop) {
+      packagesCount = stop.packageCount;
+      if (stop.notes) {
+        title = stop.notes;
+        subtitle = `${stop.deliveryIds.length} endereços atendidos a pé nesta parada`;
+      } else if (stop.deliveryIds.length > 1) {
+        title = `Parada #${idx + 1} (${stop.deliveryIds.length} endereços)`;
+        subtitle = stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : `Coordenadas: ${stop.anchor.position.lat.toFixed(5)}, ${stop.anchor.position.lng.toFixed(5)}`;
+      }
+    }
+
     rows.push({
       id: `row-del-${deliveryId}-${idx}`,
       type: "delivery",
       rowNumber: rowIndex++,
       badgeNode: <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${badgeBg}`}>{idx + 1}</span>,
-      title: delivery?.pointId ?? deliveryId.replace("del_", ""),
-      subtitle: delivery?.notes,
+      title,
+      subtitle,
       viaStreet: leg && leg.streetNames && leg.streetNames.length > 0 ? `Via: ${leg.streetNames.join(" ➔ ")}` : undefined,
-      packagesCount: delivery?.packages.length ?? 0,
+      packagesCount,
       legDistText: !isExternalStart && idx === 0 ? "Partida" : formatDistance(legDist),
       cumDistText: formatDistance(cumDist),
       stepToSelect: stepNumber,
@@ -155,7 +173,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
   }
 
   return (
-    <div className={`rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm ${className}`}>
+    <div className={`flex flex-col rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm ${className}`}>
       <div className="flex items-center justify-between border-b border-border pb-2.5">
         <div className="flex items-center gap-2">
           <ListOrdered className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -182,7 +200,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
         </div>
       </div>
 
-      <div className="max-h-72 overflow-y-auto border border-border rounded-md">
+      <div className="max-h-[440px] overflow-y-auto border border-border rounded-md">
         <table className="w-full text-left text-xs">
           <thead className="bg-muted text-muted-foreground sticky top-0 border-b border-border z-10">
             <tr>

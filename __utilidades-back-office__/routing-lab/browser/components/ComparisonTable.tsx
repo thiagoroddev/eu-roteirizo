@@ -1,14 +1,20 @@
 /**
  * browser/components/ComparisonTable.tsx - Tabela comparativa e ranking de tentativas do laboratório.
+ *
+ * Suporta separação por modalidades (Individuais, Agrupadas Multimodais e Referências),
+ * ordenação estrita do melhor para o pior score com badges de colocação (#1, #2...),
+ * métricas detalhadas de paradas e tempos, e dossiê reconciliado de trade-off no topo.
  */
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { LAB_LABELS } from "../labels";
-import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check } from "lucide-react";
+import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
+import { rankLabAttempts } from "../../core/eligibility";
+import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
 
 export interface ComparisonTableProps {
   readonly attempts: readonly LabRunAttempt[];
@@ -16,11 +22,90 @@ export interface ComparisonTableProps {
   readonly selectedAttemptId?: string | null;
   readonly onSelectAttempt: (attemptId: string) => void;
   readonly defaultBaselineRecipeId?: string;
+  readonly scenarioDeliveryCount?: number;
 }
 
-export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual" }: ComparisonTableProps) => {
+type TabCategory = "all" | AttemptCategory;
+
+function fmtDist(meters?: number | null): string {
+  if (meters === undefined || meters === null || Number.isNaN(meters)) return "—";
+  if (!Number.isFinite(meters)) return "Infinito";
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${meters.toFixed(0)} m`;
+}
+
+function fmtDur(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "—";
+  if (!Number.isFinite(seconds)) return "—";
+  if (seconds >= 3600) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.round((seconds % 3600) / 60);
+    return `${h}h ${m}min`;
+  }
+  if (seconds >= 60) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.round(seconds % 60);
+    return s > 0 ? `${m}min ${s}s` : `${m} min`;
+  }
+  return `${Math.round(seconds)} s`;
+}
+
+export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual", scenarioDeliveryCount }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabCategory>("all");
   const [isCopied, setIsCopied] = useState(false);
+
+  // Categorização das tentativas
+  const categorized = useMemo(() => groupAttemptsByCategory(attempts), [attempts]);
+
+  // Dossiê de trade-off (Melhor Individual vs Melhor Agrupada)
+  const tradeOff = useMemo(() => computeTradeOffDossier(attempts), [attempts]);
+
+  // Baseline padrão: busca explicitamente a receita de baseline concluída
+  const defaultBaselineAttempt = attempts.find((a) => a.recipeId === defaultBaselineRecipeId && a.status === "completed");
+  const effectiveBaselineId = baselineAttemptId ?? defaultBaselineAttempt?.attemptId ?? null;
+  const baselineAttempt = attempts.find((a) => a.attemptId === effectiveBaselineId);
+  const baselineScore = baselineAttempt?.score ?? null;
+
+  // Ordenação dentro do filtro ativo: elegíveis pelo menor score primeiro, inelegíveis no final
+  const attemptsToDisplay = useMemo(() => {
+    let sourceList: readonly LabRunAttempt[];
+    if (activeTab === "all") {
+      sourceList = attempts;
+    } else {
+      sourceList = categorized[activeTab];
+    }
+    const ranked = rankLabAttempts(sourceList, { profile: "strict" });
+    return [...ranked.rankedEligible, ...ranked.ineligible];
+  }, [activeTab, attempts, categorized]);
+
+  // Mapeia posições no ranking para exibição de badge (#1, #2, etc.)
+  const rankMap = useMemo(() => {
+    // Calculamos o ranking para receitas algorítmicas (referências nunca recebem medalha/ranking)
+    const map = new Map<string, number>();
+
+    const rankGroup = (list: readonly LabRunAttempt[]) => {
+      const nonReferences = list.filter((att) => categorizeAttempt(att) !== "reference");
+      const ranked = rankLabAttempts(nonReferences, { profile: "strict" });
+      ranked.rankedEligible.forEach((att, idx) => {
+        map.set(att.attemptId, idx + 1);
+      });
+    };
+
+    if (activeTab === "all") {
+      // No modo "all", ranqueia todas as receitas algorítmicas juntas (um único campeão #1 geral)
+      const nonReferences = attempts.filter((att) => categorizeAttempt(att) !== "reference");
+      const ranked = rankLabAttempts(nonReferences, { profile: "strict" });
+      ranked.rankedEligible.forEach((att, idx) => {
+        map.set(att.attemptId, idx + 1);
+      });
+    } else if (activeTab === "reference") {
+      // Referências não disputam ranking algorítmico
+    } else {
+      rankGroup(categorized[activeTab]);
+    }
+
+    return map;
+  }, [activeTab, attempts, categorized]);
 
   if (attempts.length === 0) {
     return (
@@ -30,12 +115,6 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
       </div>
     );
   }
-
-  // Baseline padrão: busca explicitamente a receita de baseline (ex: imported-order-individual) concluída
-  const defaultBaselineAttempt = attempts.find((a) => a.recipeId === defaultBaselineRecipeId && a.status === "completed");
-  const effectiveBaselineId = baselineAttemptId ?? defaultBaselineAttempt?.attemptId ?? null;
-  const baselineAttempt = attempts.find((a) => a.attemptId === effectiveBaselineId);
-  const baselineScore = baselineAttempt?.score ?? null;
 
   const getStatusBadge = (status: LabRunAttempt["status"]) => {
     switch (status) {
@@ -48,7 +127,7 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
       case "budget-exhausted":
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-            <Clock className="h-3 w-3" /> Orçamento Esgotado
+            <Clock className="h-3 w-3" /> Orçamento
           </span>
         );
       case "incompatible":
@@ -72,152 +151,461 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
     }
   };
 
-  return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden">
-      <div className="flex items-center justify-between p-3 border-b border-border bg-muted/20">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
-          <h3 className="text-xs font-semibold text-foreground">
-            {LAB_LABELS.SECTIONS.RESULTS} ({attempts.length} tentativas)
-          </h3>
-        </div>
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          {selectedAttemptId && (
-            <button type="button" onClick={() => onSelectAttempt("")} className="text-primary hover:underline font-medium cursor-pointer">
-              Exibir todas as rotas no mapa
-            </button>
-          )}
-          <div>
-            Baseline de comparação: <span className="font-semibold text-foreground">{baselineAttempt?.recipeName ?? "Nenhum"}</span>
-          </div>
-          <button
-            type="button"
-            onClick={async () => {
-              const text = generateComparisonReport(attempts, formula);
-              const ok = await copyToClipboard(text);
-              if (ok) {
-                setIsCopied(true);
-                setTimeout(() => setIsCopied(false), 2000);
-              }
-            }}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
-            title="Copiar relatório comparativo dos resultados em Markdown para IA"
+  const getCategoryBadge = (category: AttemptCategory) => {
+    switch (category) {
+      case "individual":
+        return (
+          <span
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+            title="Receita veicular individual (ponto a ponto)"
           >
-            {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
-            <span>{isCopied ? "Copiado!" : "Copiar Log"}</span>
-          </button>
+            <Car className="h-2.5 w-2.5" /> Individual
+          </span>
+        );
+      case "grouped":
+        return (
+          <span
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+            title="Receita multimodal agrupada (veículo + caminhada a pé)"
+          >
+            <Footprints className="h-2.5 w-2.5" /> Agrupada
+          </span>
+        );
+      case "reference":
+        return (
+          <span
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
+            title="Referência humana ou baseline bruta"
+          >
+            <Layers className="h-2.5 w-2.5" /> Referência
+          </span>
+        );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* 1. Painel Superior: Dossiê Reconciliado e Cards de Destaque */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {/* Card 1: Melhor Individual */}
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
+              <Car className="h-3.5 w-3.5" /> Melhor Individual
+            </span>
+            {tradeOff.bestIndividual && (
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
+                <Trophy className="h-2.5 w-2.5" /> #1 Individual
+              </span>
+            )}
+          </div>
+          {tradeOff.bestIndividual ? (
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-foreground truncate max-w-[180px]" title={tradeOff.bestIndividual.recipeName}>
+                  {tradeOff.bestIndividual.recipeName}
+                </span>
+                <span className="text-[11px] font-mono font-bold text-foreground">
+                  {tradeOff.bestIndividual.score?.toFixed(1)} {formula.unit}
+                </span>
+              </div>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 font-mono">
+                <div>
+                  🚗 Veículo: {fmtDist(tradeOff.bestIndividual.metrics?.vehicleDistanceMeters)} ({fmtDur(tradeOff.bestIndividual.metrics?.vehicleTravelSeconds)})
+                </div>
+                <div>⏱️ Tempo Total: {fmtDur(tradeOff.bestIndividual.metrics?.totalModeledTimeSeconds)}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectAttempt(tradeOff.bestIndividual!.attemptId)}
+                className="mt-1 w-full py-1 px-2 text-[11px] font-medium rounded border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer flex items-center justify-center gap-1"
+              >
+                <Eye className="h-3 w-3" /> Visualizar Rota
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground italic py-3">Nenhuma receita individual elegível executada.</p>
+          )}
+        </div>
+
+        {/* Card 2: Melhor Agrupada */}
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <Footprints className="h-3.5 w-3.5" /> Melhor Agrupada
+            </span>
+            {tradeOff.bestGrouped && (
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                <Trophy className="h-2.5 w-2.5" /> #1 Agrupada
+              </span>
+            )}
+          </div>
+          {tradeOff.bestGrouped ? (
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-foreground truncate max-w-[180px]" title={tradeOff.bestGrouped.recipeName}>
+                  {tradeOff.bestGrouped.recipeName}
+                </span>
+                <span className="text-[11px] font-mono font-bold text-foreground">
+                  {tradeOff.bestGrouped.score?.toFixed(1)} {formula.unit}
+                </span>
+              </div>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 font-mono">
+                <div>
+                  📍 Paradas: {tradeOff.bestGrouped.metrics?.stopCount ?? tradeOff.bestGrouped.stops?.length ?? "—"}
+                  {scenarioDeliveryCount ? ` (de ${scenarioDeliveryCount} entregas)` : ""}
+                </div>
+                <div>
+                  🚗 Veic: {fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)} · 🚶 A pé: {fmtDist(tradeOff.bestGrouped.metrics?.walkStreetMeters)}
+                </div>
+                <div>⏱️ Tempo Total: {fmtDur(tradeOff.bestGrouped.metrics?.totalModeledTimeSeconds)}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectAttempt(tradeOff.bestGrouped!.attemptId)}
+                className="mt-1 w-full py-1 px-2 text-[11px] font-medium rounded border border-border bg-muted/40 hover:bg-muted text-foreground transition-colors cursor-pointer flex items-center justify-center gap-1"
+              >
+                <Eye className="h-3 w-3" /> Visualizar Rota
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground italic py-3">Nenhuma receita agrupada elegível executada.</p>
+          )}
+        </div>
+
+        {/* Card 3: Balanço e Trade-off Reconciliado */}
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-600 dark:text-purple-400">
+              <Scale className="h-3.5 w-3.5" /> Balanço Multimodal (Trade-off)
+            </span>
+            {tradeOff.winnerCategory && (
+              <span
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                  tradeOff.winnerCategory === "grouped"
+                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    : tradeOff.winnerCategory === "individual"
+                      ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                      : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                {tradeOff.winnerCategory === "grouped" ? "Agrupada Vence" : tradeOff.winnerCategory === "individual" ? "Individual Vence" : "Empate"}
+              </span>
+            )}
+          </div>
+          {tradeOff.bestIndividual && tradeOff.bestGrouped ? (
+            <div className="space-y-1.5 text-[11px]">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Deslocamento Veicular:</span>
+                <span className={`font-mono font-semibold ${(tradeOff.vehicleDistanceDeltaMeters ?? 0) <= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                  {(tradeOff.vehicleDistanceDeltaMeters ?? 0) <= 0 ? "Economia de " : "Acréscimo de "}
+                  {fmtDist(Math.abs(tradeOff.vehicleDistanceDeltaMeters ?? 0))}
+                  {tradeOff.vehicleDistanceDeltaPercent !== null ? ` (${tradeOff.vehicleDistanceDeltaPercent.toFixed(1)}%)` : ""}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Custo de Caminhada:</span>
+                <span className="font-mono text-foreground">
+                  +{fmtDist(tradeOff.walkingDistanceDeltaMeters ?? 0)} (+{fmtDur(tradeOff.walkingTimeDeltaSeconds ?? 0)})
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Consolidação de Paradas:</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {tradeOff.stopCountReduction !== null ? `-${tradeOff.stopCountReduction} paradas (-${tradeOff.stopCountReductionPercent?.toFixed(0)}%)` : "—"}
+                </span>
+              </div>
+              <div className="pt-1 border-t border-border/60 text-[10px] text-muted-foreground italic leading-tight">{tradeOff.verdictExplanation}</div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground italic py-3">{tradeOff.verdictExplanation}</p>
+          )}
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-border bg-muted/40 text-[11px] font-medium text-muted-foreground">
-            <tr>
-              <th scope="col" className="py-2.5 px-3">
-                Receita
-              </th>
-              <th scope="col" className="py-2.5 px-3">
-                Status
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-right">
-                Score ({formula.unit})
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-right">
-                Distância Veicular
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-right">
-                Tempo Modelado
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-right">
-                Operações
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-right">
-                Duração
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-center">
-                Delta %
-              </th>
-              <th scope="col" className="py-2.5 px-3 text-center">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {attempts.map((attempt) => {
-              const isSelected = attempt.attemptId === selectedAttemptId;
-              const isBaseline = attempt.attemptId === effectiveBaselineId;
-              const score = attempt.score;
-              const metrics = attempt.metrics;
+      {/* 2. Tabela Comparativa com Tabs de Categorias */}
+      <div className="rounded-lg border border-border bg-card overflow-hidden">
+        {/* Barra Superior com Título, Tabs e Ações */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 p-3 border-b border-border bg-muted/20">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="text-xs font-semibold text-foreground">
+                {LAB_LABELS.SECTIONS.RESULTS} ({attempts.length})
+              </h3>
+            </div>
 
-              let deltaPercent: string | null = null;
-              let isBetter = false;
-              if (score !== undefined && baselineScore !== null && Number.isFinite(score) && Number.isFinite(baselineScore) && baselineScore > 0) {
-                const diff = ((score - baselineScore) / baselineScore) * 100;
-                deltaPercent = `${diff > 0 ? "+" : ""}${diff.toFixed(1)}%`;
-                isBetter = diff < 0; // Para métricas de custo/tempo/distância, menor é melhor
-              }
+            {/* Tabs de Filtro de Categorias */}
+            <div className="flex items-center rounded-md border border-border bg-background p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setActiveTab("all")}
+                className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                  activeTab === "all" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Todas ({attempts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("individual")}
+                className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                  activeTab === "individual" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                🚗 Individuais ({categorized.individual.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("grouped")}
+                className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                  activeTab === "grouped" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                🚶📦 Agrupadas ({categorized.grouped.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("reference")}
+                className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                  activeTab === "reference" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                👤 Referências ({categorized.reference.length})
+              </button>
+            </div>
+          </div>
 
-              return (
-                <tr key={attempt.attemptId} className={`hover:bg-muted/30 transition-colors ${isSelected ? "bg-primary/5 font-medium" : ""}`}>
-                  <td className="py-2.5 px-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-foreground">{attempt.recipeName}</span>
-                      <span className="text-[10px] px-1 py-0.2 rounded bg-muted text-muted-foreground font-mono">v{attempt.recipeVersion}</span>
-                      {isBaseline && <span className="text-[9px] px-1 py-0.2 rounded bg-primary/20 text-primary font-bold">BASELINE</span>}
-                    </div>
-                  </td>
+          <div className="flex items-center gap-3 text-[11px] text-muted-foreground self-end sm:self-auto">
+            {selectedAttemptId && (
+              <button type="button" onClick={() => onSelectAttempt("")} className="text-primary hover:underline font-medium cursor-pointer">
+                Exibir todas as rotas
+              </button>
+            )}
+            <div>
+              Baseline de comparação: <span className="font-semibold text-foreground">{baselineAttempt?.recipeName ?? "Nenhum"}</span>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                const text = generateComparisonReport(attempts, formula);
+                const ok = await copyToClipboard(text);
+                if (ok) {
+                  setIsCopied(true);
+                  setTimeout(() => setIsCopied(false), 2000);
+                }
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+              title="Copiar relatório comparativo dos resultados em Markdown para IA"
+            >
+              {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+              <span>{isCopied ? "Copiado!" : "Copiar Log"}</span>
+            </button>
+          </div>
+        </div>
 
-                  <td className="py-2.5 px-3">{getStatusBadge(attempt.status)}</td>
-
-                  <td className="py-2.5 px-3 text-right font-mono font-semibold">
-                    {score !== undefined && Number.isFinite(score) ? score.toLocaleString(undefined, { maximumFractionDigits: 1 }) : "—"}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right font-mono text-muted-foreground">
-                    {metrics?.vehicleDistanceMeters !== undefined && Number.isFinite(metrics.vehicleDistanceMeters) ? `${(metrics.vehicleDistanceMeters / 1000).toFixed(2)} km` : "—"}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right font-mono text-muted-foreground">
-                    {metrics?.totalModeledTimeSeconds !== undefined && Number.isFinite(metrics.totalModeledTimeSeconds) ? `${(metrics.totalModeledTimeSeconds / 60).toFixed(1)} min` : "—"}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right font-mono text-muted-foreground">{attempt.operationsUsed.toLocaleString()}</td>
-
-                  <td className="py-2.5 px-3 text-right font-mono text-muted-foreground">{attempt.durationMs !== undefined ? `${attempt.durationMs} ms` : "—"}</td>
-
-                  <td className="py-2.5 px-3 text-center font-mono">
-                    {isBaseline ? (
-                      <span className="text-muted-foreground text-[11px]">0.0%</span>
-                    ) : deltaPercent ? (
-                      <span className={`text-[11px] font-semibold ${isBetter ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{deltaPercent}</span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onSelectAttempt(isSelected ? "" : attempt.attemptId)}
-                        title={isSelected ? "Tentativa ativa exibida no mapa (clique para alternar)" : "Visualizar trajeto desta receita no mapa"}
-                        className={`p-1 rounded transition-colors ${isSelected ? "text-primary bg-primary/10 ring-1 ring-primary/40" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-                        aria-pressed={isSelected}
-                      >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      {!isBaseline && attempt.status === "completed" && (
-                        <button type="button" onClick={() => setBaselineAttemptId(attempt.attemptId)} className="text-[10px] text-muted-foreground hover:text-foreground underline">
-                          Definir Base
-                        </button>
-                      )}
-                    </div>
+        {/* Tabela de Dados */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-border bg-muted/40 text-[11px] font-medium text-muted-foreground">
+              <tr>
+                <th scope="col" className="py-2 px-3 w-10 text-center">
+                  #
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Receita
+                </th>
+                <th scope="col" className="py-2.5 px-2">
+                  Modalidade
+                </th>
+                <th scope="col" className="py-2.5 px-2">
+                  Status
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-right">
+                  Score ({formula.unit})
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-center">
+                  Paradas
+                </th>
+                <th scope="col" className="py-2.5 px-2.5 text-right">
+                  Dist. Total
+                </th>
+                <th scope="col" className="py-2.5 px-2.5 text-right">
+                  Dist. Veicular
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right">
+                  Dist. a Pé
+                </th>
+                <th scope="col" className="py-2.5 px-2.5 text-right">
+                  Tempo Total
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right">
+                  Tempo Veículo
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right">
+                  Tempo a Pé
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-right">
+                  Operações / CPU
+                </th>
+                <th scope="col" className="py-2.5 px-2 text-center">
+                  Delta %
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-center">
+                  Ações
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {attemptsToDisplay.length === 0 ? (
+                <tr>
+                  <td colSpan={15} className="py-6 text-center text-muted-foreground italic">
+                    Nenhuma receita encontrada para a categoria selecionada.
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ) : (
+                attemptsToDisplay.map((attempt) => {
+                  const isSelected = attempt.attemptId === selectedAttemptId;
+                  const isBaseline = attempt.attemptId === effectiveBaselineId;
+                  const score = attempt.score;
+                  const metrics = attempt.metrics;
+                  const category = categorizeAttempt(attempt);
+                  const isReference = category === "reference";
+                  const rankNumber = rankMap.get(attempt.attemptId);
+
+                  let deltaPercent: string | null = null;
+                  let isBetter = false;
+                  if (score !== undefined && baselineScore !== null && Number.isFinite(score) && Number.isFinite(baselineScore) && baselineScore > 0) {
+                    const diff = ((score - baselineScore) / baselineScore) * 100;
+                    deltaPercent = `${diff > 0 ? "+" : ""}${diff.toFixed(1)}%`;
+                    isBetter = diff < 0; // Para métricas de custo/tempo/distância, menor é melhor
+                  }
+
+                  const stopCount = metrics?.stopCount ?? attempt.stops?.length ?? (category === "grouped" ? "—" : (attempt.routeSequence?.length ?? "—"));
+                  const totalDistance = metrics ? (metrics.vehicleDistanceMeters ?? 0) + (metrics.walkStreetMeters ?? 0) : undefined;
+
+                  return (
+                    <tr key={attempt.attemptId} className={`hover:bg-muted/30 transition-colors ${isSelected ? "bg-primary/5 font-medium" : ""}`}>
+                      {/* Posição no Ranking */}
+                      <td className="py-2 px-3 text-center">
+                        {isReference ? (
+                          <span
+                            className="inline-flex items-center justify-center px-1.5 py-0.2 rounded text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
+                            title="Referência de base (não disputa ranking algorítmico)"
+                          >
+                            Ref
+                          </span>
+                        ) : rankNumber ? (
+                          rankNumber === 1 ? (
+                            <span className="inline-flex items-center justify-center px-1 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">🏆 #1</span>
+                          ) : (
+                            <span className="inline-flex items-center justify-center text-[11px] font-mono text-muted-foreground">#{rankNumber}</span>
+                          )
+                        ) : (
+                          <span className="text-muted-foreground text-[11px]">—</span>
+                        )}
+                      </td>
+
+                      {/* Nome da Receita */}
+                      <td className="py-2.5 px-3">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-foreground">{attempt.recipeName}</span>
+                          <span className="text-[10px] px-1 py-0.2 rounded bg-muted text-muted-foreground font-mono">v{attempt.recipeVersion}</span>
+                          {isBaseline && <span className="text-[9px] px-1 py-0.2 rounded bg-primary/20 text-primary font-bold">BASELINE</span>}
+                        </div>
+                      </td>
+
+                      {/* Modalidade */}
+                      <td className="py-2.5 px-2">{getCategoryBadge(category)}</td>
+
+                      {/* Status */}
+                      <td className="py-2.5 px-2">{getStatusBadge(attempt.status)}</td>
+
+                      {/* Score */}
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold">
+                        {score !== undefined && Number.isFinite(score) ? score.toLocaleString(undefined, { maximumFractionDigits: 1 }) : "—"}
+                      </td>
+
+                      {/* Paradas Físicas */}
+                      <td className="py-2.5 px-2 text-center font-mono text-muted-foreground">
+                        {stopCount !== "—" ? (
+                          <span className="inline-flex items-center gap-0.5">
+                            <Package className="h-3 w-3 opacity-60" /> {stopCount}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+
+                      {/* Distância Total (veículo + a pé) */}
+                      <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-foreground">{fmtDist(totalDistance)}</td>
+
+                      {/* Distância Veicular */}
+                      <td className="py-2.5 px-2.5 text-right font-mono text-muted-foreground">{fmtDist(metrics?.vehicleDistanceMeters)}</td>
+
+                      {/* Distância a Pé */}
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{metrics?.walkStreetMeters ? fmtDist(metrics.walkStreetMeters) : "0 m"}</td>
+
+                      {/* Tempo Total Modelado */}
+                      <td
+                        className="py-2.5 px-2.5 text-right font-mono font-semibold text-foreground"
+                        title={
+                          metrics ? `Trânsito: ${fmtDur(metrics.vehicleTravelSeconds)} · Caminhada: ${fmtDur(metrics.walkingSeconds)} · Atendimento: ${fmtDur(metrics.serviceSeconds)}` : undefined
+                        }
+                      >
+                        {fmtDur(metrics?.totalModeledTimeSeconds)}
+                      </td>
+
+                      {/* Tempo Veículo */}
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDur(metrics?.vehicleTravelSeconds)}</td>
+
+                      {/* Tempo a Pé */}
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{metrics?.walkingSeconds ? fmtDur(metrics.walkingSeconds) : "0 s"}</td>
+
+                      {/* Operações / Duração CPU */}
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground text-[11px]">
+                        <div>{attempt.operationsUsed.toLocaleString()} ops</div>
+                        <div className="text-[10px] text-muted-foreground/70">{attempt.durationMs !== undefined ? `${attempt.durationMs} ms` : "—"}</div>
+                      </td>
+
+                      {/* Delta % */}
+                      <td className="py-2.5 px-2 text-center font-mono">
+                        {isBaseline ? (
+                          <span className="text-muted-foreground text-[11px]">0.0%</span>
+                        ) : deltaPercent ? (
+                          <span className={`text-[11px] font-semibold ${isBetter ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>{deltaPercent}</span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+
+                      {/* Ações */}
+                      <td className="py-2.5 px-3 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onSelectAttempt(isSelected ? "" : attempt.attemptId)}
+                            title={isSelected ? "Tentativa ativa exibida no mapa (clique para alternar)" : "Visualizar trajeto desta receita no mapa"}
+                            className={`p-1 rounded transition-colors ${isSelected ? "text-primary bg-primary/10 ring-1 ring-primary/40" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                            aria-pressed={isSelected}
+                          >
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          {!isBaseline && attempt.status === "completed" && (
+                            <button type="button" onClick={() => setBaselineAttemptId(attempt.attemptId)} className="text-[10px] text-muted-foreground hover:text-foreground underline">
+                              Definir Base
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

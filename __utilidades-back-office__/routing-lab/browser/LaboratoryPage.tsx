@@ -122,9 +122,9 @@ export const LaboratoryPage = () => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isFormulaEditorOpen, setIsFormulaEditorOpen] = useState(false);
   const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(() => initialSession?.selectedAttemptId ?? null);
-  const [selectedLeg, setSelectedLeg] = useState<RouteLeg | null>(null);
   const [selectedLegIndex, setSelectedLegIndex] = useState<number | null>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => initialSession?.currentStepIndex ?? 1);
+  const [isInspectorDismissed, setIsInspectorDismissed] = useState<boolean>(false);
   const [showDiscardedCandidates, setShowDiscardedCandidates] = useState<boolean>(true);
   const [showFullRoute, setShowFullRoute] = useState<boolean>(true);
   const [showStepRoute, setShowStepRoute] = useState<boolean>(true);
@@ -221,7 +221,6 @@ export const LaboratoryPage = () => {
       setScopeMode(newMode);
       labRunner.resetRun();
       setSelectedAttemptId(null);
-      setSelectedLeg(null);
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
     },
@@ -242,7 +241,6 @@ export const LaboratoryPage = () => {
       grouped: DEFAULT_GROUPED_SELECTED,
     });
     setSelectedAttemptId(null);
-    setSelectedLeg(null);
     setSelectedLegIndex(null);
     setCurrentStepIndex(1);
   };
@@ -311,7 +309,6 @@ export const LaboratoryPage = () => {
       setScopeMode("universe");
       labRunner.resetRun();
       setSelectedAttemptId(null);
-      setSelectedLeg(null);
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
       setEndpoints(newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
@@ -431,7 +428,6 @@ export const LaboratoryPage = () => {
         setGroupingConfig(pkg.manifest.groupingConfig);
       }
       setSelectedAttemptId(null);
-      setSelectedLeg(null);
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
       labRunner.setManifest(pkg.manifest);
@@ -443,10 +439,10 @@ export const LaboratoryPage = () => {
     }
   };
 
-  const handleSelectLeg = useCallback((leg: RouteLeg, index: number) => {
-    setSelectedLeg(leg);
+  const handleSelectLeg = useCallback((_leg: RouteLeg, index: number) => {
     setSelectedLegIndex(index);
     setCurrentStepIndex(index + 1);
+    setIsInspectorDismissed(false);
   }, []);
 
   const displayedAttempts = useMemo(() => {
@@ -470,6 +466,38 @@ export const LaboratoryPage = () => {
     }
     return displayedAttempts.find((a) => a.status === "completed") ?? null;
   }, [activeAttemptId, displayedAttempts]);
+
+  const totalLegs = focusedAttempt?.legs?.length ?? 0;
+
+  const activeLegIndex = useMemo(() => {
+    if (totalLegs === 0) return null;
+    if (selectedLegIndex !== null) {
+      return Math.max(0, Math.min(selectedLegIndex, totalLegs - 1));
+    }
+    const stepIdx = currentStepIndex ? currentStepIndex - 1 : 0;
+    return Math.max(0, Math.min(stepIdx, totalLegs - 1));
+  }, [totalLegs, selectedLegIndex, currentStepIndex]);
+
+  const activeLeg = useMemo(() => {
+    if (activeLegIndex === null || !focusedAttempt?.legs) return null;
+    return focusedAttempt.legs[activeLegIndex] ?? null;
+  }, [activeLegIndex, focusedAttempt]);
+
+  const handlePrevLeg = useCallback(() => {
+    if (activeLegIndex !== null && activeLegIndex > 0) {
+      const prevIdx = activeLegIndex - 1;
+      setSelectedLegIndex(prevIdx);
+      setCurrentStepIndex(prevIdx + 1);
+    }
+  }, [activeLegIndex]);
+
+  const handleNextLeg = useCallback(() => {
+    if (activeLegIndex !== null && totalLegs > 0 && activeLegIndex < totalLegs - 1) {
+      const nextIdx = activeLegIndex + 1;
+      setSelectedLegIndex(nextIdx);
+      setCurrentStepIndex(nextIdx + 1);
+    }
+  }, [activeLegIndex, totalLegs]);
 
   const activeExecutedEndpoints = useMemo(() => {
     return labRunner.manifest?.endpoints ?? endpoints;
@@ -750,9 +778,9 @@ export const LaboratoryPage = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-foreground">Visualização Espacial dos Trajetos</h2>
-            {selectedLeg && selectedLegIndex !== null && (
+            {activeLeg && activeLegIndex !== null && (
               <span className="text-xs text-primary font-medium">
-                Trecho #{selectedLegIndex + 1} em inspeção ({((selectedLeg.vehicleDistanceMeters + (selectedLeg.walkDistanceMeters || 0)) / 1000).toFixed(2)} km)
+                Trecho #{activeLegIndex + 1} em inspeção ({((activeLeg.vehicleDistanceMeters + (activeLeg.walkDistanceMeters || 0)) / 1000).toFixed(2)} km)
               </span>
             )}
           </div>
@@ -792,18 +820,23 @@ export const LaboratoryPage = () => {
               onClearStartEndpoint={handleClearStartEndpoint}
             />
 
-            {/* Inspeção do Trecho Flutuante Sobre o Mapa (não aperta o mapa lateralmente) */}
-            {selectedLeg && selectedLegIndex !== null && (
-              <div className="absolute bottom-4 left-4 z-[400] max-w-sm w-full shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
-                <LegInspector
-                  leg={selectedLeg}
-                  legIndex={selectedLegIndex}
-                  onClose={() => {
-                    setSelectedLeg(null);
-                    setSelectedLegIndex(null);
-                  }}
-                />
+            {/* Inspeção do Trecho Flutuante Sobre o Mapa (nasce contraído com navegação < >) */}
+            {activeLeg && activeLegIndex !== null && !isInspectorDismissed && (
+              <div className="absolute bottom-4 left-4 z-[400] max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <LegInspector leg={activeLeg} legIndex={activeLegIndex} totalLegs={totalLegs} onPrevLeg={handlePrevLeg} onNextLeg={handleNextLeg} onClose={() => setIsInspectorDismissed(true)} />
               </div>
+            )}
+            {activeLeg && activeLegIndex !== null && isInspectorDismissed && (
+              <button
+                type="button"
+                onClick={() => setIsInspectorDismissed(false)}
+                className="absolute bottom-4 left-4 z-[400] px-2.5 py-1.5 rounded-lg border border-border bg-card/90 backdrop-blur shadow-md hover:bg-card text-xs font-medium text-foreground cursor-pointer flex items-center gap-1.5 select-none"
+                title="Reabrir painel de inspeção de trechos"
+              >
+                <span>
+                  🔍 Navegar Trecho #{activeLegIndex + 1}/{totalLegs}
+                </span>
+              </button>
             )}
           </div>
 
@@ -868,7 +901,18 @@ export const LaboratoryPage = () => {
           </div>
         </div>
 
-        {/* Barra de Ações Analíticas e Dossiê para IA */}
+        {/* 1. Resultados da Rodada (Primeiro card imediatamente abaixo do mapa) */}
+        <div className="space-y-3">
+          <ComparisonTable
+            attempts={displayedAttempts}
+            formula={activeExecutedFormula}
+            selectedAttemptId={activeAttemptId}
+            onSelectAttempt={setSelectedAttemptId}
+            scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
+          />
+        </div>
+
+        {/* 2. Barra de Ações Analíticas e Dossiê para IA */}
         {displayedAttempts.some((a) => a.status === "completed") && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card shadow-sm">
             <div className="flex items-center gap-2.5">
@@ -905,7 +949,7 @@ export const LaboratoryPage = () => {
           </div>
         )}
 
-        {/* Painel de Explicabilidade Algorítmica e Sequência Completa */}
+        {/* 3. Painel de Explicabilidade Algorítmica e Sequência Completa */}
         {focusedAttempt && focusedAttempt.status === "completed" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -925,10 +969,7 @@ export const LaboratoryPage = () => {
                 currentStepIndex={currentStepIndex}
                 onStepChange={(newStep) => {
                   setCurrentStepIndex(newStep);
-                  if (focusedAttempt.legs && focusedAttempt.legs.length >= newStep) {
-                    setSelectedLeg(focusedAttempt.legs[newStep - 1]);
-                    setSelectedLegIndex(newStep - 1);
-                  }
+                  setSelectedLegIndex(newStep - 1);
                 }}
                 showRoadDiscarded={showRoadDiscarded}
                 onToggleRoadDiscarded={setShowRoadDiscarded}
@@ -942,24 +983,17 @@ export const LaboratoryPage = () => {
                 scenario={activeExecutedScenario}
                 routeSequence={focusedAttempt.routeSequence}
                 legs={focusedAttempt.legs}
+                stops={focusedAttempt.stops}
                 currentStepIndex={currentStepIndex}
                 endpoints={activeExecutedEndpoints}
                 onSelectStep={(step) => {
                   setCurrentStepIndex(step);
-                  if (focusedAttempt.legs && focusedAttempt.legs.length >= step) {
-                    setSelectedLeg(focusedAttempt.legs[step - 1]);
-                    setSelectedLegIndex(step - 1);
-                  }
+                  setSelectedLegIndex(step - 1);
                 }}
               />
             </div>
           </div>
         )}
-
-        {/* Painel Inferior: Resultados Comparativos */}
-        <div className="space-y-3">
-          <ComparisonTable attempts={displayedAttempts} formula={activeExecutedFormula} selectedAttemptId={activeAttemptId} onSelectAttempt={setSelectedAttemptId} />
-        </div>
       </main>
 
       {/* 3. Modais */}
@@ -1007,7 +1041,6 @@ export const LaboratoryPage = () => {
             setEndpoints(loadedManifest.endpoints);
           }
           setSelectedAttemptId(null);
-          setSelectedLeg(null);
           setSelectedLegIndex(null);
           setCurrentStepIndex(1);
         }}

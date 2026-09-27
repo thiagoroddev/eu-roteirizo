@@ -218,4 +218,41 @@ describe("RouteDetailsList component", () => {
     expect(returnRow.textContent).toContain("1.20 km");
     expect(returnRow.textContent).toContain("3.50 km");
   });
+
+  it("renderiza paradas agrupadas com contagem correta de pacotes e título descritivo", () => {
+    const mockStops = [
+      {
+        id: "stop_group_1",
+        anchor: { position: { lat: -23.55, lng: -46.63 } },
+        deliveryIds: ["del_1", "del_2"],
+        packageCount: 3,
+        kind: "grouped" as const,
+        notes: "Parada Grupo 1 (2 endereços)",
+      },
+    ];
+
+    render(
+      <RouteDetailsList
+        scenario={mockScenario}
+        routeSequence={["stop_group_1"]}
+        stops={mockStops}
+        legs={[
+          {
+            fromDeliveryId: null,
+            toDeliveryId: "stop_group_1",
+            vehicleDistanceMeters: 500,
+            vehicleDurationSeconds: 60,
+            walkDistanceMeters: 100,
+            status: "connected",
+            vehiclePathCoordinates: [],
+            streetNames: ["Rua Principal"],
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByText("Parada Grupo 1 (2 endereços)")).toBeDefined();
+    expect(screen.getByText(/2 endereços atendidos a pé nesta parada/i)).toBeDefined();
+    expect(screen.getByText("3")).toBeDefined(); // Contagem agregada de pacotes da parada
+  });
 });

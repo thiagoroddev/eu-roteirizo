@@ -9,6 +9,7 @@ import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type Sce
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts } from "./eligibility";
+import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
@@ -77,8 +78,32 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push(`  - _Descrição_: ${formula.description}`);
   }
   lines.push("");
-  lines.push("| # | Receita | Status | Score Final | Distância Veículo | Distância a Pé | Duração Total | Tempo CPU | Operações |");
-  lines.push("|---|---|---|---|---|---|---|---|---|");
+
+  // Dossiê de Reconciliação Multimodal (quando há tanto individual quanto agrupada)
+  const tradeOff = computeTradeOffDossier(attempts);
+  if (tradeOff.bestIndividual && tradeOff.bestGrouped) {
+    lines.push("#### Dossiê de Reconciliação Multimodal (Trade-off Individual vs Agrupada)");
+    lines.push("");
+    lines.push(
+      `- **Melhor Receita Individual**: **${tradeOff.bestIndividual.recipeName}** (Score: \`${tradeOff.bestIndividual.score?.toFixed(2)} ${formula.unit}\`, Dist. Veicular: ${fmtDist(tradeOff.bestIndividual.metrics?.vehicleDistanceMeters)})`
+    );
+    lines.push(
+      `- **Melhor Receita Agrupada**: **${tradeOff.bestGrouped.recipeName}** (Score: \`${tradeOff.bestGrouped.score?.toFixed(2)} ${formula.unit}\`, Paradas: ${tradeOff.bestGrouped.metrics?.stopCount ?? tradeOff.bestGrouped.stops?.length ?? "-"}, Dist. Veicular: ${fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)}, Dist. a Pé: ${fmtDist(tradeOff.bestGrouped.metrics?.walkStreetMeters)})`
+    );
+
+    const deltaKmStr =
+      (tradeOff.vehicleDistanceDeltaMeters ?? 0) <= 0
+        ? `Economia de **${fmtDist(Math.abs(tradeOff.vehicleDistanceDeltaMeters ?? 0))}** (${tradeOff.vehicleDistanceDeltaPercent?.toFixed(1)}%)`
+        : `Acréscimo de **${fmtDist(tradeOff.vehicleDistanceDeltaMeters ?? 0)}**`;
+    lines.push(`- **Deslocamento Veicular**: ${deltaKmStr}`);
+    lines.push(`- **Caminhada Pedestre Adicional**: **+${fmtDist(tradeOff.walkingDistanceDeltaMeters ?? 0)}** (+${fmtDur(tradeOff.walkingTimeDeltaSeconds ?? 0)})`);
+    lines.push(`- **Redução de Paradas Veiculares**: **-${tradeOff.stopCountReduction} paradas** (-${tradeOff.stopCountReductionPercent?.toFixed(0)}%)`);
+    lines.push(`- **Veredito da Fórmula**: ${tradeOff.verdictExplanation}`);
+    lines.push("");
+  }
+
+  lines.push("| # | Receita | Modalidade | Status | Score Final | Paradas | Distância Veículo | Distância a Pé | Duração Total | Tempo CPU | Operações |");
+  lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
 
   // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
   const ranking = rankLabAttempts(attempts, { profile: "strict" });
@@ -88,6 +113,10 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   sorted.forEach((att, idx) => {
     const isEligible = eligibleSet.has(att.attemptId);
     const rank = isEligible ? `${idx + 1}º` : "-";
+    const category = categorizeAttempt(att);
+    const categoryText = category === "grouped" ? "🚶📦 Agrupada" : category === "reference" ? "👤 Referência" : "🚗 Individual";
+    const stopCount = att.metrics?.stopCount ?? att.stops?.length ?? (category === "grouped" ? "-" : (att.routeSequence?.length ?? "-"));
+
     const statusText =
       att.validity === "incomplete"
         ? "⚠️ Incompleta"
@@ -121,7 +150,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         ? `${att.recipeName} ${recipeVersionSuffix}`
         : att.recipeName;
 
-    lines.push(`| ${rank} | **${recipeDisplay}** | ${statusText} | \`${scoreText}\` | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
+    lines.push(`| ${rank} | **${recipeDisplay}** | ${categoryText} | ${statusText} | \`${scoreText}\` | ${stopCount} | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
   });
 
   lines.push("");

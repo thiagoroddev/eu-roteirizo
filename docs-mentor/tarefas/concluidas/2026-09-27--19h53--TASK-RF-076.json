@@ -1,0 +1,206 @@
+{
+  "id": "TASK-RF-076",
+  "revisao_incremental_requerida": true,
+  "tipo": "RF",
+  "titulo": "Categorizacao de receitas na tabela comparativa metricas e dossie reconciliado",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-072"
+  ],
+  "ordem_motivo": "TASK-RF-072 conclui a inspecao espacial no mapa; TASK-RF-076 consome as metricas e modelos de paradas para a tabela comparativa e dossie.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "27/09/26 13:10",
+  "iniciada_em": "27/09/26 17:11",
+  "commit_base": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+  "concluida_em": "27/09/26 19:53",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - cards analiticos de trade-off, tabs e secoes por categoria com ordenacao e metricas de paradas",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - testes unitarios de categorizacao, ordenacao de ranking, trade-off e metricas",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx - preenchimento vertical total sem espaco vazio e suporte a paradas agrupadas",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx - testes unitarios de renderizacao de paradas agrupadas com stops",
+      "__utilidades-back-office__/routing-lab/core/categorization.ts - modulo puro de categorizacao de receitas e computo do dossie de trade-off",
+      "__utilidades-back-office__/routing-lab/core/categorization.test.ts - testes unitarios de categorizacao e calculo de trade-off",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie reconciliado de trade-off de modalidades no relatorio markdown",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - testes unitarios do relatorio com trade-off e categorias",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - repasse de informacoes contextuais de cenario e stops para a tabela comparativa e lista de paradas",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - modo contraido com navegacao anterior/proximo sobre o mapa e expansao analitica",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - testes unitarios de navegacao e modos contraido/expandido do LegInspector"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "separa as tentativas executadas em categorias claras (individual, agrupada, referencia) com tabs e secoes visuais dedicadas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx"
+      },
+      {
+        "texto": "ordena as tentativas dentro de cada categoria do melhor para o pior score com indicacao visual de ranking",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx"
+      },
+      {
+        "texto": "exibe cards de resumo destacando melhor individual, melhor agrupada e o dossie de balanco de trade-off entre modalidades",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx"
+      },
+      {
+        "texto": "exibe metricas detalhadas de paradas fisicas e decomposicao de distancia e tempos veicular vs pedestre",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx"
+      },
+      {
+        "texto": "o relatorio markdown exportavel inclui a categorizacao e o dossie consolidado de comparacao entre modalidades",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      }
+    ],
+    "pedido_original": "Acho que é nessa TASK-RF-072 que mostra na UI nessa card uma separação clara entre categorias de receitas, mostra ordenado do melhor pro pior em cada, e mostra tb informações que ainda não mostra atualmente pra comparar (paradas criadas, os tempos, etc)... Se não for vai ter que ter depois dela uma de ajustes de UI.",
+    "solucao_sugerida": "Separar por categorias em cards/seções na UI, ordenar do melhor para o pior em cada categoria, e mostrar informações adicionais (paradas criadas, tempos veicular vs a pé, etc.)",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Tabela facetada com abas por modalidade e cartões de KPI consolidados no topo (padrão de dashboards analíticos de benchmarking)",
+        "pegaria_o_caso": "Sim, atende com ergonomia visual e clareza analítica a distinção entre heurísticas ponto a ponto e multimodais",
+        "custo": "Baixo, construído com componentes React puros e Tailwind já presentes na bancada"
+      },
+      {
+        "pratica": "Visão em painel split-screen lado a lado com tabelas independentes fixas por modalidade",
+        "pegaria_o_caso": "Sim, permitiria ver ambas em paralelo, mas consome excessivo espaço horizontal em telas menores e dispersa a atenção",
+        "custo": "Médio, exigiria refatoração profunda da grade de layout e duplicaria cabeçalhos"
+      }
+    ],
+    "problema_canonico": "Multimodal Vehicle Routing Problem (VRP with Walk) Benchmarking and Solution Partition Comparison",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar. Separar por categoria e ordenar do melhor para o pior é o padrão ideal para benchmarks multimodais.",
+      "o_que_preocupa": "Nada a objetar. A categorização deve identificar tanto receitas nativas quanto variantes adaptadas e referências históricas.",
+      "o_que_existe_pronto_80_porcento": "A função rankLabAttempts em core/eligibility.ts já fornece a ordenação e classificação de elegibilidade por score."
+    },
+    "impacto": "Interface analítica do routing-lab (ComparisonTable e exportReport)",
+    "riscos": [
+      "Divergência de unidades na comparação de métricas tratada com funções canônicas de formatação"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram separação clara entre categorias de receitas na UI, ordenação do melhor para o pior, paradas criadas, tempos decompostos e comparação consolidada. Proponho refatorar ComparisonTable e exportReport com cards de trade-off, tabs por modalidade e rankings por score. Modificações restritas a 4 arquivos da bancada visual do laboratório.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Categorização de receitas na tabela comparativa, cards de trade-off entre modalidades, métricas ricas de paradas/tempos e dossiê reconciliado.",
+      "a_direcao_se_mantem": true,
+      "porque": "Consolida a comparabilidade de alto nível entre rotas individuais e rotas multimodais do laboratório."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "27/09/26 19:05",
+      "commit_execucao": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+      "arvore_hash": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-076-tipos-1790546736102.log",
+      "chave_cache": "8a23e9591ea15b095b64593f0ffe77722ce68a3fa07c1b579af312375a0dd870",
+      "digest_insumos": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "27/09/26 19:05",
+      "commit_execucao": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+      "arvore_hash": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-076-lint-1790546759084.log",
+      "chave_cache": "a330935c446f1b91aec35ff61bba7e47990b686e9631f601065a5c6cfb858bf8",
+      "digest_insumos": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4138 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "27/09/26 19:08",
+      "commit_execucao": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+      "arvore_hash": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-076-testes-1790546931401.log",
+      "chave_cache": "f0831e77c45d32a448a8e2b240d4c6bebd65346aa639252b00e08e1caba39e0c",
+      "digest_insumos": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "27/09/26 19:09",
+      "commit_execucao": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+      "arvore_hash": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-076-build-1790546960538.log",
+      "chave_cache": "154d982f120b8c27caf1e3cd52cdbdcc877a844c03a469e080ad006f256584ff",
+      "digest_insumos": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validacao manual realizada pelo usuario no navegador: mapa, navegacao de trechos com LegInspector, colunas de metricas e isolamento de referencias confirmados.",
+      "executado_em": "27/09/26 19:52",
+      "commit_execucao": "df10ef6b4da648b77241d9034cf2cdc9a341c9ee",
+      "arvore_hash": "bb0acd53c02617c09842779a8354214c258ea52d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "27/09/26 19:52",
+  "validacao_motivo": "Validacao manual realizada pelo usuario no navegador: mapa, navegacao de trechos com LegInspector, colunas de metricas e isolamento de referencias confirmados.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--19h53--TASK-RF-076--estudo-humano.md"
+}

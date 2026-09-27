@@ -86,3 +86,4 @@
 | 27/09/26 01:57 | [`TASK-RF-075`](./2026-09-27--01h57--TASK-RF-075--estudo-humano.md) | RF | Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade | 19/20 de TASK-RF-059 | concluida | aprovado |
 | 27/09/26 11:10 | [`TASK-CHORE-035`](./2026-09-27--11h10--TASK-CHORE-035--estudo-humano.md) | CHORE | Sugerir ativamente roteiro de validacao manual do usuario em prototipo | - | concluida | nao_requer |
 | 27/09/26 16:48 | [`TASK-RF-072`](./2026-09-27--16h48--TASK-RF-072--estudo-humano.md) | RF | Inspecionar espacialmente paradas, circuitos a pe e navegacao focada no mapa | 16/20 de TASK-RF-059 | concluida | nao_requer |
+| 27/09/26 19:53 | [`TASK-RF-076`](./2026-09-27--19h53--TASK-RF-076--estudo-humano.md) | RF | Categorizacao de receitas na tabela comparativa metricas e dossie reconciliado | 20/20 de TASK-RF-059 | concluida | aprovado |
