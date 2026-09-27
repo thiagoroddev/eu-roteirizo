@@ -505,7 +505,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
           'Nenhum identificado alem do caso tratado.',
           '',
           '## Roteiro Sugerido de Validacao Manual (Usuario)',
-          `${MARCADOR} o que ja esta pronto para testar e sugestoes de passos praticos no app (orientativo/sem bloqueio em prototipo)`,
+          'Sugestoes praticas de passos no app e pontos de atencao para teste visual/funcional quando aplicavel (orientativo/sem bloqueio em prototipo).',
           '',
           '## Desfecho e Validacao Real',
           `${MARCADOR} resultado da validacao manual e comportamento real observado no app, armadilhas tecnicas/ambiente e conclusao dos gates`,

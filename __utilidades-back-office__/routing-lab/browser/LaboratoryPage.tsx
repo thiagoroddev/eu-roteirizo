@@ -71,6 +71,7 @@ export const LaboratoryPage = () => {
   }, [baseScenario, scopeMode]);
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
+  const [isPickingStartCoordinate, setIsPickingStartCoordinate] = useState(false);
   const [groupingConfig, setGroupingConfig] = useState<GroupingConfig>(() => initialSession?.groupingConfig ?? { enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
 
   // 1.1 Estado da Malha Viária OSM da Região
@@ -125,6 +126,9 @@ export const LaboratoryPage = () => {
   const [selectedLegIndex, setSelectedLegIndex] = useState<number | null>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => initialSession?.currentStepIndex ?? 1);
   const [showDiscardedCandidates, setShowDiscardedCandidates] = useState<boolean>(true);
+  const [showFullRoute, setShowFullRoute] = useState<boolean>(true);
+  const [showStepRoute, setShowStepRoute] = useState<boolean>(true);
+  const [showWalkCircuits, setShowWalkCircuits] = useState<boolean>(true);
   const [showRoadDiscarded, setShowRoadDiscarded] = useState<boolean>(true);
   const [showStraightDiscarded, setShowStraightDiscarded] = useState<boolean>(true);
   const [pinNumberingMode, setPinNumberingMode] = useState<"route" | "original">("route");
@@ -496,12 +500,15 @@ export const LaboratoryPage = () => {
       let cumDist = 0;
       let cumDur = 0;
       const deliveryMap = new Map(activeExecutedScenario.deliveries.map((d) => [d.id, d]));
+      const stopMap = new Map(focusedAttempt.stops?.map((s) => [s.id, s]) ?? []);
 
       return focusedAttempt.legs.map((leg, idx) => {
         const fromId = leg.fromDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : "origin");
         const toId = leg.toDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : `stop_${idx + 1}`);
         const fromDel = leg.fromDeliveryId ? deliveryMap.get(leg.fromDeliveryId) : undefined;
         const toDel = leg.toDeliveryId ? deliveryMap.get(leg.toDeliveryId) : undefined;
+        const fromStop = leg.fromDeliveryId ? (stopMap.get(leg.fromDeliveryId) ?? focusedAttempt.stops?.find((s) => s.deliveryIds.includes(leg.fromDeliveryId!))) : undefined;
+        const toStop = leg.toDeliveryId ? (stopMap.get(leg.toDeliveryId) ?? focusedAttempt.stops?.find((s) => s.deliveryIds.includes(leg.toDeliveryId!))) : undefined;
         const legDist = leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0);
         const legDur = leg.vehicleDurationSeconds;
         cumDist += legDist;
@@ -511,14 +518,28 @@ export const LaboratoryPage = () => {
         const returnTargetName = activeExecutedEndpoints.start.kind === "externalCoordinate" ? "Retorno ao Veículo / Base 🏁" : "Ponto de Partida Inicial 🚩";
         const fromLabel = fromDel
           ? (fromDel.pointId ?? fromDel.id.replace("del_", ""))
-          : activeExecutedEndpoints.start.kind === "externalCoordinate"
-            ? "Ponto de Partida do Veículo 🚗"
-            : fromId.replace("del_", "");
-        const toLabel = isReturnHop ? returnTargetName : toDel ? (toDel.pointId ?? toDel.id.replace("del_", "")) : toId.replace("del_", "");
+          : fromStop
+            ? fromStop.deliveryIds.length > 1
+              ? `Parada Agrupada (${fromStop.deliveryIds.length} entregas)`
+              : `Parada #${fromStop.id.replace("stop_", "")}`
+            : activeExecutedEndpoints.start.kind === "externalCoordinate"
+              ? "Ponto de Partida do Veículo 🚗"
+              : fromId.replace("del_", "");
+        const toLabel = isReturnHop
+          ? returnTargetName
+          : toDel
+            ? (toDel.pointId ?? toDel.id.replace("del_", ""))
+            : toStop
+              ? toStop.deliveryIds.length > 1
+                ? `Parada Agrupada (${toStop.deliveryIds.length} entregas)`
+                : `Parada #${toStop.id.replace("stop_", "")}`
+              : toId.replace("del_", "");
 
-        const fromCoord = fromDel?.coordinate ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? activeExecutedEndpoints.start.externalCoordinate : undefined);
+        const fromCoord =
+          fromDel?.coordinate ?? fromStop?.anchor.position ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? activeExecutedEndpoints.start.externalCoordinate : undefined);
         const toCoord =
           toDel?.coordinate ??
+          toStop?.anchor.position ??
           (isReturnHop
             ? activeExecutedEndpoints.start.kind === "externalCoordinate"
               ? activeExecutedEndpoints.start.externalCoordinate
@@ -528,9 +549,9 @@ export const LaboratoryPage = () => {
 
         const candidate: CandidateEvaluation = {
           deliveryId: toId,
-          pointId: toDel?.pointId ?? (isReturnHop ? "Veículo / Base 🚗" : undefined),
-          coordinate: toDel?.coordinate ?? (isReturnHop ? activeExecutedEndpoints.start.externalCoordinate : undefined),
-          notes: toDel?.notes,
+          pointId: toDel?.pointId ?? (toStop ? `Parada #${toStop.id.replace("stop_", "")}` : isReturnHop ? "Veículo / Base 🚗" : undefined),
+          coordinate: toCoord,
+          notes: toDel?.notes ?? toStop?.notes,
           distanceMeters: leg.vehicleDistanceMeters,
           straightLineDistanceMeters: straightDist,
           roadPathCoordinates: leg.vehiclePathCoordinates,
@@ -683,7 +704,14 @@ export const LaboratoryPage = () => {
               disabled={labRunner.status === "running"}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <EndpointControls scenario={scenario} endpoints={endpoints} onChange={setEndpoints} disabled={labRunner.status === "running"} />
+              <EndpointControls
+                scenario={scenario}
+                endpoints={endpoints}
+                onChange={setEndpoints}
+                disabled={labRunner.status === "running"}
+                isPickingStartCoordinate={isPickingStartCoordinate}
+                onTogglePickStartCoordinate={setIsPickingStartCoordinate}
+              />
               <GroupingControls config={groupingConfig} onChange={setGroupingConfig} disabled={labRunner.status === "running"} />
             </div>
           </div>
@@ -732,20 +760,35 @@ export const LaboratoryPage = () => {
           <div className="relative w-full rounded-lg border border-border overflow-hidden">
             <LaboratoryMap
               scenario={scenario}
-              endpoints={endpoints}
+              endpoints={isPickingStartCoordinate || displayedAttempts.length === 0 ? endpoints : activeExecutedEndpoints}
               attempts={displayedAttempts}
               selectedAttemptId={activeAttemptId}
               activeStepTrace={activeStepTrace}
               activeSequence={focusedAttempt?.routeSequence}
+              groupingConfig={activeExecutedGroupingConfig}
               pinNumberingMode={pinNumberingMode}
               onTogglePinNumberingMode={setPinNumberingMode}
+              showFullRoute={showFullRoute}
+              showStepRoute={showStepRoute}
+              showWalkCircuits={showWalkCircuits}
               showRoadDiscarded={showRoadDiscarded}
               showStraightDiscarded={showStraightDiscarded}
               showDiscardedCandidates={showDiscardedCandidates}
+              isPickingStartCoordinate={isPickingStartCoordinate}
+              onCancelPickStartCoordinate={() => setIsPickingStartCoordinate(false)}
               onSelectLeg={handleSelectLeg}
               onSelectAttempt={setSelectedAttemptId}
-              onSetStartEndpoint={handleSetStartEndpoint}
-              onSetExternalStartCoordinate={handleSetExternalStartCoordinate}
+              onSetStartEndpoint={displayedAttempts.length > 0 || labRunner.manifest ? undefined : handleSetStartEndpoint}
+              onSetExternalStartCoordinate={
+                isPickingStartCoordinate || (displayedAttempts.length === 0 && !labRunner.manifest)
+                  ? (coord) => {
+                      handleSetExternalStartCoordinate(coord);
+                      if (isPickingStartCoordinate) {
+                        setIsPickingStartCoordinate(false);
+                      }
+                    }
+                  : undefined
+              }
               onClearStartEndpoint={handleClearStartEndpoint}
             />
 
@@ -762,6 +805,66 @@ export const LaboratoryPage = () => {
                 />
               </div>
             )}
+          </div>
+
+          {/* Barra de Ativação / Desativação de Linhas do Mapa */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 bg-muted/40 border border-border/80 rounded-md text-xs">
+            <span className="font-semibold text-muted-foreground mr-1">Camadas do Mapa:</span>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" checked={showFullRoute} onChange={(e) => setShowFullRoute(e.target.checked)} className="rounded border-input text-blue-600 focus:ring-blue-500 h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-blue-600 inline-block rounded-full" />
+                <span className="text-foreground">Rota contínua completa (azul)</span>
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showStepRoute}
+                onChange={(e) => setShowStepRoute(e.target.checked)}
+                className="rounded border-input text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+              />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-emerald-500 inline-block rounded-full" />
+                <span className="text-foreground">Passo ativo (verde)</span>
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showRoadDiscarded}
+                onChange={(e) => setShowRoadDiscarded(e.target.checked)}
+                className="rounded border-input text-purple-600 focus:ring-purple-500 h-3.5 w-3.5"
+              />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-purple-600 inline-block border-b border-dashed border-purple-600" />
+                <span className="text-foreground">Malha viária descartada (pontilhado roxo)</span>
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showStraightDiscarded}
+                onChange={(e) => setShowStraightDiscarded(e.target.checked)}
+                className="rounded border-input text-amber-500 focus:ring-amber-500 h-3.5 w-3.5"
+              />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-amber-500 inline-block border-b border-dashed border-amber-500" />
+                <span className="text-foreground">Linhas retas aéreas (pontilhado âmbar)</span>
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showWalkCircuits}
+                onChange={(e) => setShowWalkCircuits(e.target.checked)}
+                className="rounded border-input text-orange-500 focus:ring-orange-500 h-3.5 w-3.5"
+              />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-orange-500 inline-block border-b border-dashed border-orange-500" />
+                <span className="text-foreground">Circuitos a pé (pontilhado laranja)</span>
+              </span>
+            </label>
           </div>
         </div>
 

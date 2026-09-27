@@ -13,7 +13,7 @@
     "ia": "G"
   },
   "depende_de": [
-    "TASK-RF-072",
+    "TASK-RF-076",
     "TASK-RF-062"
   ],
   "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",

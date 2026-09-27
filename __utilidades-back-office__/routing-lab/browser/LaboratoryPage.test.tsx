@@ -217,7 +217,7 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   it("exibe informações do status da malha viária nos controles de execução", () => {
     render(<LaboratoryPage />);
 
-    expect(screen.getByText(/Malha|Verificando/i)).toBeDefined();
+    expect(screen.getByText(/Verificando malha viária|Malha local ativa|Malha viária indisponível/i)).toBeDefined();
   });
 
   it("edição de origem não reescreve rodada exportada", () => {

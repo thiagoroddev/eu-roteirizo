@@ -1,0 +1,193 @@
+{
+  "id": "TASK-RF-072",
+  "tipo": "RF",
+  "titulo": "Inspecionar espacialmente paradas, circuitos a pe e navegacao focada no mapa",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-075",
+    "TASK-BG-027"
+  ],
+  "ordem_motivo": "F1 conclui catálogo e seleção por modalidade sobre a interface F; B2 fornece relatórios reconciliados antes da inspeção final.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "27/09/26 13:11",
+  "commit_base": "b47f0944a33abdb2b4c3a1d0b9ff17f21b2426eb",
+  "concluida_em": "27/09/26 16:48",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - renderizacao de paradas, badges, duplo-clique, circuito a pe e cores semanticas",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - testes unitarios de paradas, duplo-clique, cores e auto-foco",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - sincronizacao da receita ativa no mapa e chip de identificacao",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - testes de integracao de camadas do mapa e alternancia de receitas",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx - rotulos semanticos para passos entre paradas e caminhada",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx - testes unitarios do navegador de passos de paradas",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.tsx - botao interativo para modo de selecao de ponto inicial no mapa",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts - suporte a stopMetrics nas tentativas de rodada",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - propagacao de stopMetrics calculadas nas tentativas de agrupamento",
+      ".mentor/scripts/cmd-tarefa.ts - patch de suporte e integridade das travas de desfecho do mentor"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "renderiza marcadores de paradas com badges de pacotes e entregas agrupadas quando a receita for multimodal",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "duplo-clique em parada agrupada expande no local revelando membros individuais e o circuito a pe pontilhado em laranja",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "aplica paleta funcional de cores (veicular azul, perna ativa verde, circuito a pe laranja) independentemente do numero de receitas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "navegacao de passos com <> calcula bounds validos da parada e aciona fitBounds com enquadramento focado",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "exibe chip informativo no topo do mapa com nome e versao da receita ativa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      }
+    ],
+    "pedido_original": "atualmente as receitas por agrupamento so mostra tracado do veiculo, nao tem foco automatico pois nao funciona a navegacao pelas <>. Talvez seja melhor dividir, uma foca no mapa, outra nos cards. ou tudo junto? Se tiver XG tem que dividir. No individual tem tracejados para as opcoes que foram consideradas e descartadas em cor laranja e azul claro pra vencedora, passar o mouse em cima das linhas mostra informacoes disso, tem que ter no agrupamento tb... tb precisa mudar ajustar cores dos tracados das receitas, pq com tem muita receita nao da pra dar uma cor diferente pra cada, melhor ter uma cor so para o tipo e identificar a receita de outra forma com texto em local estrategico.",
+    "solucao_sugerida": "Dividir a Fatia G em duas fatias focadas; padronizar cores por tipo/funcao de trajeto e identificar a receita por texto; duplo-clique para desagrupar parada exibindo entregas e circuito a pe.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Cores semanticas padronizadas por funcao fisica (veiculo azul, circuito laranja, passo verde) com chip textual de contexto vs paleta de arco-iris por tentativa",
+        "pegaria_o_caso": "Elimina a poluicao visual e torna a inspecao do circuito compreensivel mesmo com 10 receitas no cenario",
+        "custo": "Baixo, reutiliza o modelo de classes e estilos existente no app"
+      },
+      {
+        "pratica": "Renderizacao hierarquica de paradas (StopPin agregador com estado local de toggle) vs marcadores individuais soltos",
+        "pegaria_o_caso": "Permite inspecionar a rota no nivel sintetico e no nivel analitico sob demanda",
+        "custo": "Medio, requer gestao do conjunto de paradas expandidas e renderizacao condicional de circuitos"
+      }
+    ],
+    "problema_canonico": "Visualizacao geoespacial hierarquica de rotas multimodais em grafos (VRP with Cluster-First Walk Circuits)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; a divisao entre mapa e tabela/cards protege a entrega de sobrecarga de contexto",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Componentes de marcadores e polylines do Leaflet e utilitarios do app principal"
+    },
+    "impacto": "Interface do mapa do laboratorio de roteirizacao e navegacao por passos",
+    "riscos": [
+      "concorrencia de cliques entre Leaflet e container do mapa",
+      "auto-foco muito proximo em paradas com poucos metros de extensao"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Mudanca concentrada estritamente nos componentes de mapa e navegacao da bancada visual do laboratorio",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Inspecao geoespacial completa de paradas, expansao/recolhimento com duplo-clique para ver membros e circuito a pe, cores semanticas e auto-foco na navegacao de passos no mapa",
+      "a_direcao_se_mantem": true,
+      "porque": "Permite ao operador e as IAs auditarem visualmente o agrupamento gerado pelos algoritmos antes de consolidar a tabela comparativa"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "27/09/26 16:19",
+      "commit_execucao": "b47f0944a33abdb2b4c3a1d0b9ff17f21b2426eb",
+      "arvore_hash": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-072-tipos-1790536760043.log",
+      "chave_cache": "efe877fde9b820becc355edae356c0f73f7283eab0e0657a1e16df4b6a64529f",
+      "digest_insumos": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "27/09/26 16:19",
+      "commit_execucao": "b47f0944a33abdb2b4c3a1d0b9ff17f21b2426eb",
+      "arvore_hash": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-072-lint-1790536781152.log",
+      "chave_cache": "b5f79430080d6687a737ed3f2b3a9e41627a3e28eb60bdd0e7fc6016340bffef",
+      "digest_insumos": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4125 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "27/09/26 16:22",
+      "commit_execucao": "b47f0944a33abdb2b4c3a1d0b9ff17f21b2426eb",
+      "arvore_hash": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-072-testes-1790536946029.log",
+      "chave_cache": "bc54adf3fbae1b7860762654432d8ec07b699c451276ae8478b446ee29baf04b",
+      "digest_insumos": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "27/09/26 16:22",
+      "commit_execucao": "b47f0944a33abdb2b4c3a1d0b9ff17f21b2426eb",
+      "arvore_hash": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-072-build-1790536968353.log",
+      "chave_cache": "af58b15e030ecab5babecc7cabca78de1fc96973b6727256a738cb57679a8f01",
+      "digest_insumos": "183616c9cdac551e801dfd6d0b29d1da4d38a0c8",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--16h48--TASK-RF-072--estudo-humano.md",
+  "plano_ref": null
+}

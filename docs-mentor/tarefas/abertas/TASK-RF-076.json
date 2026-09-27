@@ -1,7 +1,8 @@
 {
-  "id": "TASK-RF-072",
+  "id": "TASK-RF-076",
+  "revisao_incremental_requerida": true,
   "tipo": "RF",
-  "titulo": "Inspecionar grupos e exportar dossiê reconciliado",
+  "titulo": "Categorizacao de receitas na tabela comparativa metricas e dossie reconciliado",
   "fatia_de": "TASK-RF-059",
   "estado": "aberta",
   "cerimonia": "Standard",
@@ -10,13 +11,12 @@
   "urgencia": "normal",
   "esforco": {
     "humano": "M",
-    "ia": "G"
+    "ia": "M"
   },
   "depende_de": [
-    "TASK-RF-075",
-    "TASK-BG-027"
+    "TASK-RF-072"
   ],
-  "ordem_motivo": "F1 conclui catálogo e seleção por modalidade sobre a interface F; B2 fornece relatórios reconciliados antes da inspeção final.",
+  "ordem_motivo": "TASK-RF-072 conclui a inspecao espacial no mapa; TASK-RF-076 consome as metricas e modelos de paradas para a tabela comparativa e dossie.",
   "fila": "reserva",
   "ordem": null,
   "origem": "RF-64",
@@ -24,7 +24,7 @@
     "RF-64"
   ],
   "sem_requisito_motivo": null,
-  "criada_em": "22/09/26 15:06",
+  "criada_em": "27/09/26 13:10",
   "iniciada_em": null,
   "commit_base": null,
   "concluida_em": null,
@@ -47,10 +47,5 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
-  "plano_ref": {
-    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/g-inspecao.md",
-    "sha256": "8a8db9435759e573f55da95a27e460cda77086534a11afd34866791e2a67109d",
-    "secao": null
-  }
+  "narrativa": null
 }

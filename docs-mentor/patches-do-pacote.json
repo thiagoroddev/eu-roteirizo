@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.12.0",
       "digest_base": "5ea2e9b95009767b",
-      "digest_local": "08e55d18e044863e",
+      "digest_local": "160c3ac17c8b6329",
       "tarefa_ref": "TASK-CHORE-035",
       "evidencia_teste": null,
-      "registrado_em": "27/09/26 11:08"
+      "registrado_em": "27/09/26 13:42"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",

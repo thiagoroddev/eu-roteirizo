@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { LaboratoryMap } from "./LaboratoryMap";
 import type { Scenario, NormalizedDelivery } from "../../core/types";
 import type { StepDecisionTrace } from "../../core/trace";
@@ -11,6 +11,7 @@ const mapMethods = {
   invalidateSize: vi.fn().mockReturnThis(),
   remove: vi.fn().mockReturnThis(),
   on: vi.fn().mockReturnThis(),
+  off: vi.fn().mockReturnThis(),
 };
 
 const layerGroupMethods = {
@@ -246,6 +247,14 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(handleSetExternal).toHaveBeenCalledWith({ lat: -22.951234, lng: -43.189876 });
   });
 
+  it("não anexa listener de clique livre no mapa quando onSetExternalStartCoordinate for undefined", () => {
+    mapMethods.on.mockClear();
+    render(<LaboratoryMap scenario={mockScenario} />);
+
+    const clickCalls = (mapMethods.on.mock.calls as unknown[][]).filter((call: unknown[]) => call[0] === "click");
+    expect(clickCalls.length).toBe(0);
+  });
+
   it("renderiza borda vermelha no ícone do veículo quando a rota for circular", () => {
     render(
       <LaboratoryMap
@@ -335,8 +344,8 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
 
     expect(L.polyline).toHaveBeenCalled();
     const polylineCalls = vi.mocked(L.polyline).mock.calls;
-    const redPathCall = polylineCalls.find((c) => (c[1] as { color?: string })?.color === "#ef4444");
-    expect(redPathCall).toBeDefined();
+    const activeRoadCall = polylineCalls.find((c) => (c[1] as { color?: string })?.color === "#10b981");
+    expect(activeRoadCall).toBeDefined();
   });
 
   it("configura minZoom: 11 no L.map para limitar afastamento excessivo do zoom", () => {
@@ -394,5 +403,507 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const del3Html = htmlSnippets.find((h) => h.includes(">3</div>"));
     expect(del3Html).toBeDefined();
     expect(del3Html).toContain("22px");
+  });
+
+  it("renderiza marcadores de paradas com badges de pacotes e entregas agrupadas quando a receita for multimodal", () => {
+    const groupedAttempt = {
+      attemptId: "att_grouped_1",
+      recipeId: "k-means-road-v1",
+      recipeName: "Agrupamento K-Means",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 15,
+      stepsUsed: 2,
+      durationMs: 20,
+      routeSequence: ["stop_1", "stop_2"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2", "del_3"],
+          packageCount: 5,
+          kind: "grouped" as const,
+          importedSequence: 1,
+        },
+        {
+          id: "stop_2",
+          anchor: { position: { lat: -22.983, lng: -43.203 } },
+          deliveryIds: ["del_4"],
+          packageCount: 1,
+          kind: "singleton" as const,
+          importedSequence: 2,
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_grouped_1" pinNumberingMode="route" />);
+
+    const calls = vi.mocked(L.divIcon).mock.calls;
+    const htmlSnippets = calls.map((c) => (c[0] as { html?: string })?.html ?? "");
+
+    // A parada agrupada (stop_1) deve conter o badge de pacotes 📦5 em formato retangular
+    const groupedStopHtml = htmlSnippets.find((h) => h.includes("📦5"));
+    expect(groupedStopHtml).toBeDefined();
+    expect(groupedStopHtml).toContain("#f97316");
+    expect(groupedStopHtml).toContain("display: inline-flex");
+  });
+
+  it("aplica cores funcionais do app normal: azul para comercial e verde para residencial (paradas e grupos)", () => {
+    const mixedDeliveries: NormalizedDelivery[] = [
+      {
+        ...createMockDelivery("del_comm", -22.98, -43.2, 1),
+        notes: "Av Rio Branco, 500, Sala 302", // Comercial
+      },
+      {
+        ...createMockDelivery("del_res", -22.981, -43.201, 2),
+        notes: "Rua A, 20, Casa", // Residencial
+      },
+      {
+        ...createMockDelivery("del_res2", -22.982, -43.202, 3),
+        notes: "Rua B, 30, Apt 101", // Residencial
+      },
+    ];
+
+    const mixedScenario: Scenario = {
+      ...mockScenario,
+      deliveries: mixedDeliveries,
+    };
+
+    const groupedAttempt = {
+      attemptId: "att_comm_test",
+      recipeId: "k-means-test",
+      recipeName: "Teste Comercial",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 10,
+      stepsUsed: 1,
+      durationMs: 15,
+      routeSequence: ["stop_comm_group", "stop_res_group"],
+      stops: [
+        {
+          id: "stop_comm_group",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_comm", "del_res"], // Contém 1 comercial -> Grupo fica AZUL (#2563eb)
+          packageCount: 2,
+          kind: "grouped" as const,
+        },
+        {
+          id: "stop_res_group",
+          anchor: { position: { lat: -22.982, lng: -43.202 } },
+          deliveryIds: ["del_res2"], // Apenas residencial -> Fica VERDE (#10b981)
+          packageCount: 1,
+          kind: "singleton" as const,
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mixedScenario} attempts={[groupedAttempt]} selectedAttemptId="att_comm_test" />);
+
+    const calls = vi.mocked(L.divIcon).mock.calls;
+    const htmlSnippets = calls.map((c) => (c[0] as { html?: string })?.html ?? "");
+
+    // Grupo com entrega comercial deve receber azul #2563eb
+    const commGroupHtml = htmlSnippets.find((h) => h.includes("Comercial 🏢"));
+    expect(commGroupHtml).toBeDefined();
+    expect(commGroupHtml).toContain("background-color: #2563eb");
+
+    // Parada exclusivamente residencial deve receber verde #10b981
+    const resGroupHtml = htmlSnippets.find((h) => h.includes("Residencial 🏠"));
+    expect(resGroupHtml).toBeDefined();
+    expect(resGroupHtml).toContain("background-color: #10b981");
+  });
+
+  it("respeita flags de visibilidade de camadas (showFullRoute, showStepRoute)", () => {
+    const attemptWithLeg = {
+      attemptId: "att_vis_test",
+      recipeId: "rec_vis",
+      recipeName: "Teste Visibilidade",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 10,
+      stepsUsed: 1,
+      durationMs: 5,
+      legs: [
+        {
+          fromDeliveryId: "del_1",
+          toDeliveryId: "del_2",
+          vehicleDistanceMeters: 500,
+          vehicleDurationSeconds: 60,
+          walkDistanceMeters: 0,
+          status: "connected" as const,
+          vehiclePathCoordinates: [
+            { lat: -22.98, lng: -43.2 },
+            { lat: -22.981, lng: -43.201 },
+          ],
+          streetNames: [],
+        },
+      ],
+    };
+
+    // 1. Com showFullRoute=false, a rota azul completa NÃO é desenhada
+    const { rerender } = render(<LaboratoryMap scenario={mockScenario} attempts={[attemptWithLeg]} selectedAttemptId="att_vis_test" showFullRoute={false} />);
+
+    const polylineCallsWhenHidden = vi.mocked(L.polyline).mock.calls;
+    const blueLineCallHidden = polylineCallsWhenHidden.find((c) => (c[1] as { color?: string })?.color === "#2563eb");
+    expect(blueLineCallHidden).toBeUndefined();
+
+    // 2. Com showFullRoute=true, a rota azul completa é desenhada
+    rerender(<LaboratoryMap scenario={mockScenario} attempts={[attemptWithLeg]} selectedAttemptId="att_vis_test" showFullRoute={true} />);
+
+    const polylineCallsWhenShown = vi.mocked(L.polyline).mock.calls;
+    const blueLineCallShown = polylineCallsWhenShown.find((c) => (c[1] as { color?: string })?.color === "#2563eb");
+    expect(blueLineCallShown).toBeDefined();
+  });
+
+  it("duplo-clique em parada agrupada expande no local revelando membros individuais e o circuito a pe pontilhado em laranja", () => {
+    const groupedAttempt = {
+      attemptId: "att_grouped_1",
+      recipeId: "k-means-road-v1",
+      recipeName: "Agrupamento K-Means",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 15,
+      stepsUsed: 2,
+      durationMs: 20,
+      routeSequence: ["stop_1", "stop_2"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2"],
+          packageCount: 3,
+          kind: "grouped" as const,
+          importedSequence: 1,
+        },
+        {
+          id: "stop_2",
+          anchor: { position: { lat: -22.983, lng: -43.203 } },
+          deliveryIds: ["del_4"],
+          packageCount: 1,
+          kind: "singleton" as const,
+          importedSequence: 2,
+        },
+      ],
+    };
+
+    const { rerender } = render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_grouped_1" />);
+
+    // Localiza o marker da parada agrupada
+    const markerResults = vi.mocked(L.marker).mock.results;
+    expect(markerResults.length).toBeGreaterThan(0);
+
+    // O marker deve ter registrado handler para dblclick
+    const firstMarker = markerResults[0].value;
+    const dblclickCall = (vi.mocked(firstMarker.on).mock.calls as unknown[][]).find((call: unknown[]) => call[0] === "dblclick");
+    expect(dblclickCall).toBeDefined();
+
+    // Executa o dblclick para expandir a parada agrupada
+    const dblclickHandler = dblclickCall?.[1] as (() => void) | undefined;
+    act(() => {
+      dblclickHandler?.();
+    });
+
+    // Rerenderiza com o mesmo cenário para refletir a atualização de estado
+    act(() => {
+      rerender(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_grouped_1" />);
+    });
+
+    // Ao expandir, o circuito a pé pontilhado em laranja deve ter sido instanciado
+    const polylineCalls = vi.mocked(L.polyline).mock.calls;
+    const orangeFootCircuitCall = polylineCalls.find(
+      (c) => (c[1] as { color?: string; dashArray?: string })?.color === "#f97316" && (c[1] as { color?: string; dashArray?: string })?.dashArray === "4, 6"
+    );
+    expect(orangeFootCircuitCall).toBeDefined();
+  });
+
+  it("aplica paleta funcional de cores (veicular azul, perna ativa verde, circuito a pe laranja) independentemente do numero de receitas", () => {
+    const attempts = [
+      {
+        attemptId: "att_1",
+        recipeId: "rec_1",
+        recipeName: "Receita 1",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 10,
+        stepsUsed: 1,
+        durationMs: 5,
+        legs: [
+          {
+            fromDeliveryId: "del_1",
+            toDeliveryId: "del_2",
+            vehicleDistanceMeters: 500,
+            vehicleDurationSeconds: 60,
+            walkDistanceMeters: 0,
+            status: "connected" as const,
+            vehiclePathCoordinates: [
+              { lat: -22.98, lng: -43.2 },
+              { lat: -22.981, lng: -43.201 },
+            ],
+            streetNames: [],
+          },
+        ],
+      },
+      {
+        attemptId: "att_2",
+        recipeId: "rec_2",
+        recipeName: "Receita 2",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 10,
+        stepsUsed: 1,
+        durationMs: 5,
+        legs: [
+          {
+            fromDeliveryId: "del_2",
+            toDeliveryId: "del_3",
+            vehicleDistanceMeters: 700,
+            vehicleDurationSeconds: 80,
+            walkDistanceMeters: 0,
+            status: "connected" as const,
+            vehiclePathCoordinates: [
+              { lat: -22.981, lng: -43.201 },
+              { lat: -22.982, lng: -43.202 },
+            ],
+            streetNames: [],
+          },
+        ],
+      },
+    ];
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={attempts} selectedAttemptId="att_1" />);
+
+    const polylineCalls = vi.mocked(L.polyline).mock.calls;
+    // A rota ativa selecionada é Azul Primário #2563eb
+    const blueLineCall = polylineCalls.find((c) => (c[1] as { color?: string })?.color === "#2563eb");
+    expect(blueLineCall).toBeDefined();
+  });
+
+  it("navegacao de passos com <> calcula bounds validos da parada e aciona fitBounds com enquadramento focado", () => {
+    vi.useFakeTimers();
+
+    const activeStepTrace: StepDecisionTrace = {
+      stepIndex: 1,
+      fromDeliveryId: "stop_1",
+      chosenDeliveryId: "stop_2",
+      candidatesEvaluated: [
+        {
+          deliveryId: "stop_2",
+          pointId: "stop_2",
+          coordinate: { lat: -22.983, lng: -43.203 },
+          distanceMeters: 800,
+          metricUsed: "road",
+          durationSeconds: 90,
+          cost: 800,
+          chosen: true,
+          rank: 1,
+          deltaMeters: 0,
+        },
+      ],
+      rationale: "Deslocamento veicular entre paradas agrupadas",
+      cumulativeDistanceMeters: 800,
+      cumulativeDurationSeconds: 90,
+    };
+
+    const groupedAttempt = {
+      attemptId: "att_grouped_1",
+      recipeId: "grouped-solver",
+      recipeName: "Solver Agrupado",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 20,
+      stepsUsed: 1,
+      durationMs: 30,
+      routeSequence: ["stop_1", "stop_2"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2"],
+          packageCount: 2,
+          kind: "grouped" as const,
+        },
+        {
+          id: "stop_2",
+          anchor: { position: { lat: -22.983, lng: -43.203 } },
+          deliveryIds: ["del_3"],
+          packageCount: 1,
+          kind: "singleton" as const,
+        },
+      ],
+      legs: [
+        {
+          fromDeliveryId: "stop_1",
+          toDeliveryId: "stop_2",
+          vehicleDistanceMeters: 800,
+          vehicleDurationSeconds: 90,
+          walkDistanceMeters: 0,
+          status: "connected" as const,
+          vehiclePathCoordinates: [
+            { lat: -22.98, lng: -43.2 },
+            { lat: -22.983, lng: -43.203 },
+          ],
+          streetNames: [],
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_grouped_1" activeStepTrace={activeStepTrace} />);
+
+    // Avança o timer do fitBounds (60ms)
+    vi.advanceTimersByTime(100);
+
+    // fitBounds deve ter sido chamado com padding focado
+    expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ padding: [35, 35], maxZoom: 18 }));
+
+    vi.useRealTimers();
+  });
+
+  it("exibe chip informativo no topo do mapa com nome e versao da receita ativa", () => {
+    const attempt = {
+      attemptId: "att_chip_test",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "2.1",
+      status: "completed" as const,
+      operationsUsed: 10,
+      stepsUsed: 3,
+      durationMs: 5,
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[attempt]} selectedAttemptId="att_chip_test" />);
+
+    expect(screen.getByText("Visualizando no Mapa:")).toBeDefined();
+    expect(screen.getByText("Vizinho Mais Próximo (v2.1)")).toBeDefined();
+  });
+
+  it("exibe metricas enriquecidas de caminhada circular, raio configurado e distancia da ancora no tooltip da parada agrupada", () => {
+    const bindTooltipMock = vi.fn().mockReturnThis();
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: bindTooltipMock,
+          on: vi.fn().mockReturnThis(),
+        }) as unknown as L.Marker
+    );
+
+    const groupedAttempt = {
+      attemptId: "att_metrics_test",
+      recipeId: "k-means-road-v1",
+      recipeName: "Agrupamento K-Means",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 15,
+      stepsUsed: 2,
+      durationMs: 20,
+      routeSequence: ["stop_1"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2"],
+          packageCount: 4,
+          kind: "grouped" as const,
+          importedSequence: 1,
+        },
+      ],
+      stopMetrics: [
+        {
+          stopId: "stop_1",
+          walkStreetMeters: 140,
+          estimatedAccessMeters: 10,
+          totalWalkMeters: 150,
+          walkingSeconds: 150,
+          serviceSeconds: 180,
+          overheadSeconds: 30,
+          totalStopSeconds: 360,
+          deliveryCount: 2,
+          packageCount: 4,
+          deliveryUnitCount: 2,
+        },
+      ],
+    };
+
+    render(
+      <LaboratoryMap
+        scenario={mockScenario}
+        attempts={[groupedAttempt]}
+        selectedAttemptId="att_metrics_test"
+        groupingConfig={{ enabled: true, maxWalkingRadiusMeters: 180, searchRadiusMeters: 180 }}
+      />
+    );
+
+    const tooltipCalls = bindTooltipMock.mock.calls.map((c) => String(c[0]));
+    const groupedStopTooltip = tooltipCalls.find((t) => t.includes("Parada Agrupada #1"));
+
+    expect(groupedStopTooltip).toBeDefined();
+    expect(groupedStopTooltip).toContain("AGRUPADA (2 endereços, 📦 4)");
+    expect(groupedStopTooltip).toContain("Endereços: <strong>2</strong>");
+    expect(groupedStopTooltip).toContain("Caminhada circular: <strong>140 m</strong>");
+    expect(groupedStopTooltip).toContain("Raio máx. configurado: <strong>180 m</strong>");
+    expect(groupedStopTooltip).toContain("Mais distante da âncora:");
+  });
+
+  it("renderiza pernas do circuito a pe com tooltips individuais por trecho ao desagrupar parada", () => {
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const polylineTooltipMock = vi.fn().mockReturnThis();
+
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) {
+              dblClickHandler = handler;
+            }
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+
+    vi.mocked(L.polyline).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          on: vi.fn().mockReturnThis(),
+          bindTooltip: polylineTooltipMock,
+        }) as unknown as L.Polyline
+    );
+
+    const groupedAttempt = {
+      attemptId: "att_expand_test",
+      recipeId: "k-means-road-v1",
+      recipeName: "Agrupamento K-Means",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 15,
+      stepsUsed: 2,
+      durationMs: 20,
+      routeSequence: ["stop_1"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2"],
+          packageCount: 3,
+          kind: "grouped" as const,
+          importedSequence: 1,
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_expand_test" showWalkCircuits={true} />);
+
+    expect(dblClickHandler).toBeDefined();
+
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+
+    const polylineCalls = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
+    const footLegTooltip = polylineCalls.find((t) => t.includes("Caminhada a Pé · Trecho"));
+    expect(footLegTooltip).toBeDefined();
+    expect(footLegTooltip).toContain("Distância: <strong>");
   });
 });

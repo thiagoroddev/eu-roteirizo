@@ -291,6 +291,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       let legs: LabRunAttempt["legs"];
       let validity: LabRunAttempt["validity"];
       let validityErrors: LabRunAttempt["validityErrors"];
+      let stopMetrics: LabRunAttempt["stopMetrics"];
 
       if (isGrouped && stopAdapter) {
         const groupedEval = reconstructGroupedSolution(execResult.sequence, stopAdapter, request.scenario, request.roadProvider, walkingProvider, {
@@ -301,6 +302,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         legs = groupedEval.legs;
         validity = groupedEval.validity;
         validityErrors = groupedEval.validityErrors;
+        stopMetrics = groupedEval.stopMetrics;
       } else {
         const evalResult = evaluateRoute(request.scenario, execResult.sequence, deliveryMatrix!, {
           endpoints: activeEndpoints,
@@ -335,6 +337,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         durationMs: Date.now() - attemptStart,
         diagnostics: execResult.diagnostics,
         stops: isGrouped ? stopAdapter?.stops : undefined,
+        stopMetrics: isGrouped ? stopMetrics : undefined,
       };
 
       const eligibility = evaluateAttemptEligibility(attempt, { profile: "strict" });

@@ -4,16 +4,18 @@
 
 import type { Scenario, ScenarioEndpoints, EndpointPolicyKind } from "../../core/types";
 import { LAB_LABELS } from "../labels";
-import { Compass } from "lucide-react";
+import { Compass, MapPin } from "lucide-react";
 
 export interface EndpointControlsProps {
   readonly scenario: Scenario;
   readonly endpoints: ScenarioEndpoints;
   readonly onChange: (endpoints: ScenarioEndpoints) => void;
   readonly disabled?: boolean;
+  readonly isPickingStartCoordinate?: boolean;
+  readonly onTogglePickStartCoordinate?: (active: boolean) => void;
 }
 
-export const EndpointControls = ({ scenario, endpoints, onChange, disabled = false }: EndpointControlsProps) => {
+export const EndpointControls = ({ scenario, endpoints, onChange, disabled = false, isPickingStartCoordinate = false, onTogglePickStartCoordinate }: EndpointControlsProps) => {
   const handleStartKindChange = (kind: EndpointPolicyKind) => {
     const firstDeliveryId = scenario.deliveries[0]?.id;
     const currentCoord = endpoints.start.externalCoordinate ??
@@ -131,10 +133,23 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
                     <strong className="text-foreground">{endpoints.start.externalCoordinate.lng.toFixed(5)}</strong>
                   </span>
                 ) : (
-                  <span className="italic">Nenhuma coordenada definida (clique no mapa para posicionar)</span>
+                  <span className="italic">Nenhuma coordenada definida (clique abaixo para posicionar no mapa)</span>
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">Clique em qualquer local do mapa para reposicionar o veículo.</p>
+              <div className="pt-1.5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onTogglePickStartCoordinate?.(!isPickingStartCoordinate)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors ${
+                    isPickingStartCoordinate ? "bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-900/40 dark:text-amber-200" : "bg-background hover:bg-muted text-foreground border-input"
+                  }`}
+                >
+                  <MapPin className="h-3.5 w-3.5 text-primary" />
+                  {isPickingStartCoordinate ? "Cancelar marcação" : endpoints.start.externalCoordinate ? "Alterar local no mapa" : "Posicionar no mapa"}
+                </button>
+                {isPickingStartCoordinate && <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium animate-pulse">Clique no mapa para marcar</span>}
+              </div>
             </div>
           )}
 

@@ -193,12 +193,16 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
             Origem:{" "}
             {!currentTrace.fromDeliveryId || currentTrace.fromDeliveryId === "start-external" || currentTrace.fromDeliveryId === "origin"
               ? "Ponto de Partida do Veículo 🚗"
-              : currentTrace.fromDeliveryId.replace("del_", "")}
+              : currentTrace.fromDeliveryId.startsWith("stop_")
+                ? `Parada #${currentTrace.fromDeliveryId.replace("stop_", "").replace("pt-del_", "").replace("del_", "")}`
+                : currentTrace.fromDeliveryId.replace("del_", "")}
             {" ➔ "}
             Destino Escolhido:{" "}
             {currentTrace.chosenDeliveryId === "start-external" || currentTrace.chosenDeliveryId.endsWith("-return")
               ? "Retorno ao Veículo / Base 🏁"
-              : currentTrace.chosenDeliveryId.replace("del_", "")}
+              : currentTrace.chosenDeliveryId.startsWith("stop_")
+                ? `Parada #${currentTrace.chosenDeliveryId.replace("stop_", "").replace("pt-del_", "").replace("del_", "")}`
+                : currentTrace.chosenDeliveryId.replace("del_", "")}
           </div>
           <div className="flex items-center gap-3 text-muted-foreground">
             <span>
@@ -258,7 +262,15 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
             </thead>
             <tbody className="divide-y divide-border">
               {currentTrace.candidatesEvaluated.map((c) => {
-                const label = c.pointId ?? (c.deliveryId === "start-external" ? "Veículo / Base 🚗" : c.deliveryId.endsWith("-return") ? "Retorno ao Veículo 🏁" : c.deliveryId.replace("del_", ""));
+                const label =
+                  c.pointId ??
+                  (c.deliveryId === "start-external"
+                    ? "Veículo / Base 🚗"
+                    : c.deliveryId.endsWith("-return")
+                      ? "Retorno ao Veículo 🏁"
+                      : c.deliveryId.startsWith("stop_")
+                        ? `Parada #${c.deliveryId.replace("stop_", "").replace("pt-del_", "").replace("del_", "")}`
+                        : c.deliveryId.replace("del_", ""));
                 const isWinner = c.chosen;
                 const isRoadDecisive = c.metricUsed !== "straight_line";
                 const deltaStr =
