@@ -6,7 +6,7 @@
  */
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode } from "../core/types";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode, OperationalAssumptions } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
@@ -26,6 +26,7 @@ import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { deriveScenarioSubset } from "../core/comparisonScope";
 import type { GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
+import { checkRecipeCompatibility } from "../core/capabilities";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -43,7 +44,10 @@ import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
 
-import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios } from "./storage";
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions } from "./storage";
+
+const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
+const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["imported-order-grouped", "nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
 
 export const LaboratoryPage = () => {
   const initialSession = useMemo(() => loadActiveLabSession(), []);
@@ -51,6 +55,7 @@ export const LaboratoryPage = () => {
   // 1. Estado do Cenário e Extremos (persistidos contra navegação entre abas)
   const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
   const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
+  const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => loadLabAssumptions());
 
   // Deriva dinamicamente o cenário ativo conforme o escopo de comparação selecionado
   const scenario = useMemo(() => {
@@ -82,9 +87,35 @@ export const LaboratoryPage = () => {
     return [...baseRegistry.listRecipes(), ...customRecipes];
   }, [baseRegistry, customRecipes]);
 
-  const [selectedRecipeIds, setSelectedRecipeIds] = useState<readonly string[]>(
-    () => initialSession?.selectedRecipeIds ?? ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]
-  );
+  const [selectedRecipeIdsByMode, setSelectedRecipeIdsByMode] = useState<{
+    readonly individual: readonly string[];
+    readonly grouped: readonly string[];
+  }>(() => {
+    if (initialSession?.selectedRecipeIdsByMode) {
+      return initialSession.selectedRecipeIdsByMode;
+    }
+    const currentMode = initialSession?.groupingConfig?.enabled ? "grouped" : "individual";
+    return {
+      individual: currentMode === "individual" && initialSession?.selectedRecipeIds ? initialSession.selectedRecipeIds : DEFAULT_INDIVIDUAL_SELECTED,
+      grouped: currentMode === "grouped" && initialSession?.selectedRecipeIds ? initialSession.selectedRecipeIds : DEFAULT_GROUPED_SELECTED,
+    };
+  });
+
+  const requestedMode: "individual" | "grouped" = groupingConfig.enabled ? "grouped" : "individual";
+  const selectedRecipeIds = selectedRecipeIdsByMode[requestedMode];
+
+  // Filtra estritamente as receitas selecionadas que são compatíveis com o modo ativo
+  const executableRecipeIds = useMemo(() => {
+    return selectedRecipeIds.filter((id) => {
+      const recipe = allRecipes.find((r) => r.id === id);
+      if (!recipe) return false;
+      return checkRecipeCompatibility(recipe.capabilities, {
+        requestedMode,
+        objectiveFormula: recipe.objectiveFormula ?? formula,
+        hasPedestrianData: true,
+      }).isCompatible;
+    });
+  }, [selectedRecipeIds, allRecipes, requestedMode, formula]);
 
   // 3. Modais e Seleções Interativas
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -128,29 +159,57 @@ export const LaboratoryPage = () => {
       groupingConfig,
       formula,
       selectedRecipeIds,
+      selectedRecipeIdsByMode,
       manifest: labRunner.manifest,
       selectedAttemptId,
       currentStepIndex,
       customRecipes: customRecipes.map(createRecipeSnapshot),
     });
-  }, [scenario, endpoints, groupingConfig, formula, selectedRecipeIds, labRunner.manifest, selectedAttemptId, currentStepIndex, customRecipes]);
+  }, [scenario, endpoints, groupingConfig, formula, selectedRecipeIds, selectedRecipeIdsByMode, labRunner.manifest, selectedAttemptId, currentStepIndex, customRecipes]);
 
   // 6. Handlers de Ações
   const handleToggleRecipe = (recipeId: string) => {
-    setSelectedRecipeIds((prev) => (prev.includes(recipeId) ? prev.filter((id) => id !== recipeId) : [...prev, recipeId]));
+    setSelectedRecipeIdsByMode((prev) => {
+      const currentList = prev[requestedMode];
+      const nextList = currentList.includes(recipeId) ? currentList.filter((id) => id !== recipeId) : [...currentList, recipeId];
+      return {
+        ...prev,
+        [requestedMode]: nextList,
+      };
+    });
   };
 
-  const handleSelectAllRecipes = () => {
-    setSelectedRecipeIds(allRecipes.map((r) => r.id));
+  const handleSelectAllRecipes = (compatibleIds?: readonly string[]) => {
+    setSelectedRecipeIdsByMode((prev) => {
+      const targetList = compatibleIds ?? (requestedMode === "grouped" ? DEFAULT_GROUPED_SELECTED : allRecipes.map((r) => r.id));
+      return {
+        ...prev,
+        [requestedMode]: targetList,
+      };
+    });
   };
 
   const handleDeselectAllRecipes = () => {
-    setSelectedRecipeIds([]);
+    setSelectedRecipeIdsByMode((prev) => ({
+      ...prev,
+      [requestedMode]: [],
+    }));
   };
 
   const handleSaveCustomRecipe = (newRecipe: Recipe) => {
     setCustomRecipes((prev) => [...prev, newRecipe]);
-    setSelectedRecipeIds((prev) => [...prev, newRecipe.id]);
+    setSelectedRecipeIdsByMode((prev) => ({
+      ...prev,
+      [requestedMode]: [...prev[requestedMode], newRecipe.id],
+    }));
+  };
+
+  const handleDeleteCustomRecipe = (recipeId: string) => {
+    setCustomRecipes((prev) => prev.filter((r) => r.id !== recipeId));
+    setSelectedRecipeIdsByMode((prev) => ({
+      individual: prev.individual.filter((id) => id !== recipeId),
+      grouped: prev.grouped.filter((id) => id !== recipeId),
+    }));
   };
 
   const handleToggleScope = useCallback(
@@ -174,7 +233,10 @@ export const LaboratoryPage = () => {
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
     setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
     setFormula(PRESET_VEHICLE_DISTANCE);
-    setSelectedRecipeIds(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
+    setSelectedRecipeIdsByMode({
+      individual: DEFAULT_INDIVIDUAL_SELECTED,
+      grouped: DEFAULT_GROUPED_SELECTED,
+    });
     setSelectedAttemptId(null);
     setSelectedLeg(null);
     setSelectedLegIndex(null);
@@ -283,6 +345,11 @@ export const LaboratoryPage = () => {
   }, []);
 
   const handleStartRun = async () => {
+    if (executableRecipeIds.length === 0) {
+      console.warn("[routing-lab] Tentativa de execução bloqueada: nenhuma receita compatível selecionada.");
+      return;
+    }
+
     const runId = `run_${new Date().toISOString().replace(/[:.]/g, "-")}`;
     console.info(`[routing-lab] Preparando rodada "${runId}" para o cenário "${scenario.title}"...`);
 
@@ -303,12 +370,13 @@ export const LaboratoryPage = () => {
       runId,
       scenario,
       roadGraphFingerprint: fingerprint,
-      recipeIds: selectedRecipeIds,
+      recipeIds: executableRecipeIds,
       customRecipes: customRecipes.map(createRecipeSnapshot),
       groupingConfig,
       formula,
       endpoints,
       roadGraph: currentGraph,
+      assumptions,
     });
   };
 
@@ -511,6 +579,7 @@ export const LaboratoryPage = () => {
       endpoints: activeExecutedEndpoints,
       formula: activeExecutedFormula,
       groupingConfig: activeExecutedGroupingConfig,
+      assumptions,
       attempts: displayedAttempts,
       focusedAttemptId: activeAttemptId,
       activeTraces,
@@ -523,6 +592,7 @@ export const LaboratoryPage = () => {
     activeExecutedEndpoints,
     activeExecutedFormula,
     activeExecutedGroupingConfig,
+    assumptions,
     displayedAttempts,
     activeAttemptId,
     activeTraces,
@@ -627,12 +697,16 @@ export const LaboratoryPage = () => {
               onSelectAll={handleSelectAllRecipes}
               onDeselectAll={handleDeselectAllRecipes}
               onSaveCustomRecipe={handleSaveCustomRecipe}
+              onDeleteCustomRecipe={handleDeleteCustomRecipe}
               disabled={labRunner.status === "running"}
+              requestedMode={requestedMode}
+              objectiveFormula={formula}
+              hasPedestrianData={true}
             />
             <RunControls
               status={labRunner.status}
               progress={labRunner.progress}
-              selectedCount={selectedRecipeIds.length}
+              selectedCount={executableRecipeIds.length}
               formula={formula}
               roadGraphStatus={roadGraphStatus}
               roadGraphInfo={roadGraphInfo}
@@ -789,9 +863,14 @@ export const LaboratoryPage = () => {
       <FormulaEditorModal
         isOpen={isFormulaEditorOpen}
         formula={formula}
+        assumptions={assumptions}
         onClose={() => setIsFormulaEditorOpen(false)}
-        onSave={(newFormula) => {
+        onSave={(newFormula, newAssumptions) => {
           setFormula(newFormula);
+          if (newAssumptions) {
+            setAssumptions(newAssumptions);
+            saveLabAssumptions(newAssumptions);
+          }
           if (labRunner.manifest) {
             labRunner.reevaluateRun(newFormula);
           }

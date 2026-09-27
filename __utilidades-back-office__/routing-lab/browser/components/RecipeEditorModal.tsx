@@ -1,22 +1,25 @@
 /**
- * browser/components/RecipeEditorModal.tsx - Modal para clonar ou personalizar receitas de roteirização.
+ * browser/components/RecipeEditorModal.tsx - Modal para criar variantes ou personalizar receitas de roteirização.
  *
- * Permite ajustar nome, descrição, parâmetros algorítmicos e fórmula própria de objetivo local,
- * com catálogo dinâmico de métricas, preservação de pesos ao desativar/reativar e isolamento estrito.
+ * Permite selecionar o algoritmo base (modelo), ajustar nome dinamicamente versionado (v2, v3, etc.),
+ * configurar parâmetros algorítmicos e fórmula própria de objetivo local com controle exclusivo via checkbox.
  */
 
 import { useState, useId, useMemo } from "react";
 import type { Recipe } from "../../core/recipe";
-import { cloneRecipe } from "../../core/recipe";
+import { cloneRecipe, cleanRecipeName, computeNextRecipeRevision, getBaseRecipeId } from "../../core/recipe";
 import type { FormulaDefinition, FormulaTerm, FormulaUnit } from "../../formulas/definition";
 import { ALL_CANONICAL_PRESETS, PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
-import { getAllMetricDescriptors, getMetricDescriptor } from "../../formulas/metrics";
-import { LAB_LABELS, FORMULA_METRIC_LABELS } from "../labels";
-import { Cpu, X, Copy, Plus, Trash2, AlertCircle } from "lucide-react";
+import { getAllMetricDescriptors, getMetricDescriptor, checkMetricOverlap } from "../../formulas/metrics";
+import { LAB_LABELS, FORMULA_METRIC_LABELS, FORMULA_METRIC_IMPACT } from "../labels";
+import { Cpu, X, Copy, Plus, AlertCircle, Info } from "lucide-react";
 
 export interface RecipeEditorModalProps {
   readonly isOpen: boolean;
   readonly recipe: Recipe | null;
+  readonly activeFormula?: FormulaDefinition;
+  readonly availableBaseRecipes?: readonly Recipe[];
+  readonly allExistingRecipes?: readonly Recipe[];
   readonly onClose: () => void;
   readonly onSaveCustomRecipe: (customRecipe: Recipe) => void;
 }
@@ -25,17 +28,44 @@ const getTermDisplayName = (metric: string): string => {
   return (FORMULA_METRIC_LABELS as Record<string, { label: string } | undefined>)[metric]?.label ?? getMetricDescriptor(metric)?.name ?? metric;
 };
 
-export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe }: RecipeEditorModalProps) => {
+export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBaseRecipes, allExistingRecipes, onClose, onSaveCustomRecipe }: RecipeEditorModalProps) => {
+  const baseSelectId = useId();
   const nameInputId = useId();
   const descInputId = useId();
   const presetSelectId = useId();
   const addMetricSelectId = useId();
 
-  const [name, setName] = useState(() => recipe?.name ?? "");
+  // Algoritmo base selecionado
+  const [selectedBaseId, setSelectedBaseId] = useState<string>(() => recipe?.templateId ?? recipe?.id ?? "");
+
+  const activeBaseRecipe = useMemo(() => {
+    if (!recipe) return null;
+    return availableBaseRecipes?.find((r) => r.id === selectedBaseId) ?? recipe;
+  }, [availableBaseRecipes, selectedBaseId, recipe]);
+
+  const currentRevision = useMemo(() => {
+    if (!activeBaseRecipe) return 2;
+    if (activeBaseRecipe.id.startsWith("custom-")) {
+      return activeBaseRecipe.revision;
+    }
+    return computeNextRecipeRevision(activeBaseRecipe, allExistingRecipes ?? [activeBaseRecipe]);
+  }, [activeBaseRecipe, allExistingRecipes]);
+
+  const [name, setName] = useState(() => {
+    if (!recipe) return "";
+    if (recipe.id.startsWith("custom-")) {
+      return recipe.name;
+    }
+    const nextRev = computeNextRecipeRevision(recipe, allExistingRecipes ?? [recipe]);
+    return `${cleanRecipeName(recipe.name)} (v${nextRev})`;
+  });
+
   const [description, setDescription] = useState(() => recipe?.description ?? "");
   const [parameters, setParameters] = useState<Record<string, unknown>>(() => (recipe?.parameters ? { ...recipe.parameters } : {}));
 
-  // Inicialização da fórmula própria de objetivo local
+  const fallbackFormula = activeFormula ?? PRESET_VEHICLE_DISTANCE;
+
+  // Inicialização da fórmula própria de objetivo local herdando da receita ou da bancada ativa
   const [terms, setTerms] = useState<readonly FormulaTerm[]>(() => {
     if (recipe?.objectiveFormula?.terms && recipe.objectiveFormula.terms.length > 0) {
       return recipe.objectiveFormula.terms.map((t) => ({
@@ -43,19 +73,19 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
         enabled: t.enabled !== false,
       }));
     }
-    return PRESET_VEHICLE_DISTANCE.terms.map((t) => ({
+    return fallbackFormula.terms.map((t) => ({
       ...t,
       enabled: t.enabled !== false,
     }));
   });
 
-  const [formulaUnit, setFormulaUnit] = useState<FormulaUnit>(() => recipe?.objectiveFormula?.unit ?? PRESET_VEHICLE_DISTANCE.unit);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(() => recipe?.objectiveFormula?.id ?? PRESET_VEHICLE_DISTANCE.id);
+  const [formulaUnit, setFormulaUnit] = useState<FormulaUnit>(() => recipe?.objectiveFormula?.unit ?? fallbackFormula.unit);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(() => recipe?.objectiveFormula?.id ?? "");
 
   // Mapa de texto bruto digitado para os pesos (não destrutivo ao digitar números inválidos ou vazios)
   const [rawWeights, setRawWeights] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
-    const sourceTerms = recipe?.objectiveFormula?.terms ?? PRESET_VEHICLE_DISTANCE.terms;
+    const sourceTerms = recipe?.objectiveFormula?.terms ?? fallbackFormula.terms;
     for (const t of sourceTerms) {
       initial[t.metric] = String(t.weight);
     }
@@ -65,7 +95,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
   // Mapa de pesos preservados ao desativar termos (restaura o peso original ao reativar)
   const [preservedWeights, setPreservedWeights] = useState<Record<string, number>>(() => {
     const initial: Record<string, number> = {};
-    const sourceTerms = recipe?.objectiveFormula?.terms ?? PRESET_VEHICLE_DISTANCE.terms;
+    const sourceTerms = recipe?.objectiveFormula?.terms ?? fallbackFormula.terms;
     for (const t of sourceTerms) {
       if (t.weight > 0) {
         initial[t.metric] = t.weight;
@@ -75,17 +105,64 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
   });
 
   const [selectedNewMetric, setSelectedNewMetric] = useState<string>("");
+  const [expandedHelpMetric, setExpandedHelpMetric] = useState<string | null>(null);
 
-  // Catálogo dinâmico de descritores de métricas
+  // Catálogo dinâmico de descritores de métricas filtrado pela unidade dimensional da fórmula
   const allDescriptors = getAllMetricDescriptors();
   const availableDescriptors = useMemo(() => {
     const currentMetricIds = new Set(terms.map((t) => t.metric));
-    return allDescriptors.filter((d) => !currentMetricIds.has(d.id));
-  }, [allDescriptors, terms]);
+    return allDescriptors.filter((d) => {
+      if (currentMetricIds.has(d.id)) return false;
+      // Compatibilidade dimensional estrita:
+      // Se a fórmula é de tempo (seconds), não exibe grandezas de distância (meters)
+      if (formulaUnit === "seconds" && d.unit === "meters") return false;
+      // Se a fórmula é de distância (meters), não exibe grandezas de tempo (seconds)
+      if (formulaUnit === "meters" && d.unit === "seconds") return false;
+      return true;
+    });
+  }, [allDescriptors, terms, formulaUnit]);
 
-  if (!isOpen || !recipe) return null;
+  const activeTerms = terms.filter((t) => t.enabled !== false);
+  const activeMetricIds = useMemo(() => activeTerms.map((t) => t.metric), [activeTerms]);
+  const activeMetricSet = useMemo(() => new Set(activeMetricIds), [activeMetricIds]);
 
   const labels = LAB_LABELS.RECIPE_EDITOR;
+
+  const getOverlapDisabledReason = (metricId: string): string | null => {
+    const desc = getMetricDescriptor(metricId);
+    if (!desc) return null;
+
+    // Componente elementar cujo agregado já está ativo
+    if (desc.kind === "component" && desc.partOfAggregate && activeMetricSet.has(desc.partOfAggregate)) {
+      const aggDesc = getMetricDescriptor(desc.partOfAggregate);
+      return `${labels.OVERLAP_INCLUDED_IN_AGGREGATE} (${aggDesc?.name ?? desc.partOfAggregate})`;
+    }
+
+    // Agregado cujos componentes elementares já estão ativos
+    if (desc.kind === "aggregate" && desc.aggregatedFrom) {
+      const activeComponent = desc.aggregatedFrom.find((cId) => activeMetricSet.has(cId));
+      if (activeComponent) {
+        const compDesc = getMetricDescriptor(activeComponent);
+        return `${labels.OVERLAP_AGGREGATE_DISABLED} (${compDesc?.name ?? activeComponent})`;
+      }
+    }
+
+    return null;
+  };
+
+  if (!isOpen || !recipe || !activeBaseRecipe) return null;
+
+  const handleBaseAlgorithmChange = (baseId: string) => {
+    setSelectedBaseId(baseId);
+    const newBase = availableBaseRecipes?.find((r) => r.id === baseId);
+    if (!newBase) return;
+
+    const nextRev = computeNextRecipeRevision(newBase, allExistingRecipes ?? [newBase]);
+    const suggested = `${cleanRecipeName(newBase.name)} (v${nextRev})`;
+    setName(suggested);
+    setDescription(newBase.description);
+    setParameters(newBase.parameters ? { ...newBase.parameters } : {});
+  };
 
   const handleParamChange = (key: string, value: string) => {
     setParameters((prev) => ({
@@ -127,7 +204,8 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
       }
       setTerms((prev) => prev.map((t) => (t.metric === metric ? { ...t, enabled: false } : t)));
     } else {
-      // Reativando: restaura peso preservado ou fallback positivo
+      // Reativando: bloqueia se houver sobreposição dimensional direta
+      if (getOverlapDisabledReason(metric)) return;
       const restoredWeight = preservedWeights[metric] ?? (target.weight > 0 ? target.weight : 1);
       setTerms((prev) => prev.map((t) => (t.metric === metric ? { ...t, enabled: true, weight: restoredWeight } : t)));
       setRawWeights((prev) => ({ ...prev, [metric]: String(restoredWeight) }));
@@ -167,15 +245,8 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
     setSelectedNewMetric("");
   };
 
-  const handleRemoveTerm = (metric: string) => {
-    const target = terms.find((t) => t.metric === metric);
-    if (!target || target.isMandatory) return;
-    setTerms((prev) => prev.filter((t) => t.metric !== metric));
-  };
-
   // Validação estrita dos termos e pesos
   const validationErrors: string[] = [];
-  const activeTerms = terms.filter((t) => t.enabled !== false);
 
   if (activeTerms.length === 0) {
     validationErrors.push(labels.ERRORS.NO_ACTIVE_TERMS);
@@ -191,17 +262,27 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
     }
   }
 
+  // Detecção de sobreposição dimensional para impedir dupla contagem
+  const overlapCheck = checkMetricOverlap(activeMetricIds);
+  if (overlapCheck.hasOverlap) {
+    for (const [agg, comp] of overlapCheck.overlappingPairs) {
+      const aggName = getTermDisplayName(agg);
+      const compName = getTermDisplayName(comp);
+      validationErrors.push(`Sobreposição dimensional: a métrica "${aggName}" já inclui "${compName}". Desative uma delas para evitar dupla contagem.`);
+    }
+  }
+
   const isValid = validationErrors.length === 0;
 
   const handleSave = () => {
     if (!isValid) return;
 
-    const customId = `custom-${recipe.id}-${Date.now()}`;
+    const customId = `custom-${activeBaseRecipe.id}-${Date.now()}`;
     const sanitizedFormula: FormulaDefinition = {
       id: `formula-${customId}`,
       revision: 1,
-      name: `Objetivo: ${name.trim() || recipe.name}`,
-      description: `Fórmula local própria da variante ${name.trim() || recipe.name}`,
+      name: `Objetivo: ${name.trim() || activeBaseRecipe.name}`,
+      description: `Fórmula local própria da variante ${name.trim() || activeBaseRecipe.name}`,
       unit: formulaUnit,
       role: "local_objective",
       terms: terms.map((t) => ({
@@ -213,9 +294,13 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
       })),
     };
 
-    const customRecipe = cloneRecipe(recipe, customId, {
-      name: name.trim() || `${recipe.name} (Custom)`,
-      description: description.trim() || recipe.description,
+    const finalName = name.trim() || `${cleanRecipeName(activeBaseRecipe.name)} (v${currentRevision})`;
+
+    const customRecipe = cloneRecipe(activeBaseRecipe, customId, {
+      name: finalName,
+      description: description.trim() || activeBaseRecipe.description,
+      revision: currentRevision,
+      templateId: getBaseRecipeId(activeBaseRecipe),
       parameters,
       objectiveFormula: sanitizedFormula,
     });
@@ -231,27 +316,53 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
         <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-2">
             <Cpu className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h2 className="text-base font-bold text-foreground">{labels.TITLE}</h2>
+            <h2 className="text-base font-bold text-foreground">
+              {labels.TITLE} · {cleanRecipeName(activeBaseRecipe.name)}
+            </h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-md p-1 text-muted-foreground hover:bg-muted transition-colors">
+          <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-md p-1 text-muted-foreground hover:bg-muted transition-colors cursor-pointer">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Conteúdo rolável */}
         <div className="space-y-4 text-xs overflow-y-auto flex-1 pr-1">
+          {/* Seletor do Algoritmo Base (Modelo) */}
+          {availableBaseRecipes && availableBaseRecipes.length > 0 && (
+            <div className="p-2.5 rounded-lg border border-border/80 bg-muted/20 space-y-1.5">
+              <label htmlFor={baseSelectId} className="block font-semibold text-foreground text-xs">
+                {labels.BASE_ALGORITHM}
+              </label>
+              <select
+                id={baseSelectId}
+                value={selectedBaseId}
+                onChange={(e) => handleBaseAlgorithmChange(e.target.value)}
+                className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer font-medium"
+              >
+                {availableBaseRecipes.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} (v{b.revision})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Metadados Básicos */}
           <div className="space-y-3">
             <div>
-              <label htmlFor={nameInputId} className="block font-medium text-foreground mb-1">
-                {labels.NAME}
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor={nameInputId} className="block font-medium text-foreground">
+                  {labels.NAME}
+                </label>
+                <span className="text-[10px] text-muted-foreground font-mono bg-muted px-1.5 py-0.2 rounded">Versão sugerida: v{currentRevision}</span>
+              </div>
               <input
                 id={nameInputId}
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: 2-opt com limite ampliado"
+                placeholder={`Ex: ${cleanRecipeName(activeBaseRecipe.name)} (v${currentRevision})`}
                 className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -308,9 +419,12 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
               <select
                 id={presetSelectId}
                 value={selectedPresetId}
-                onChange={(e) => handleApplyPreset(e.target.value)}
+                onChange={(e) => {
+                  if (e.target.value) handleApplyPreset(e.target.value);
+                }}
                 className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer"
               >
+                <option value="">Carregar modelo pré-definido...</option>
                 {ALL_CANONICAL_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} ({p.unit})
@@ -319,9 +433,12 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
               </select>
             </div>
 
-            {/* Lista de Termos da Fórmula Local */}
+            {/* Lista de Termos da Fórmula Local (Controle Exclusivo por Checkbox) */}
             <div className="space-y-2">
-              <span className="text-[11px] font-medium text-muted-foreground block">{labels.TERMS}</span>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium text-muted-foreground block">{labels.TERMS}</span>
+                <span className="text-[10px] text-muted-foreground">Marque/desmarque para ativar ou desativar variáveis</span>
+              </div>
               <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
                 {terms.map((term) => {
                   const termLabel = getTermDisplayName(term.metric);
@@ -329,62 +446,84 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
                   const rawVal = rawWeights[term.metric] ?? String(term.weight);
                   const num = Number(rawVal.trim());
                   const isTermWeightInvalid = isChecked && (rawVal.trim() === "" || Number.isNaN(num) || !Number.isFinite(num) || num <= 0);
+                  const isHelpOpen = expandedHelpMetric === term.metric;
+                  const impactInfo = FORMULA_METRIC_IMPACT[term.metric];
+                  const overlapDisabledReason = !isChecked ? getOverlapDisabledReason(term.metric) : null;
+                  const isToggleDisabled = term.isMandatory || !!overlapDisabledReason;
 
                   return (
-                    <div
-                      key={term.metric}
-                      className={`flex items-center justify-between gap-2 p-2 rounded-md border transition-colors ${
-                        isChecked ? "border-border bg-background" : "border-border/60 bg-muted/30 opacity-60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <input
-                          id={`term-toggle-${term.metric}`}
-                          type="checkbox"
-                          checked={isChecked}
-                          disabled={term.isMandatory}
-                          onChange={() => handleToggleTerm(term.metric)}
-                          aria-label={`Ativar ${termLabel}`}
-                          className="rounded border-input text-primary focus:ring-primary cursor-pointer disabled:cursor-not-allowed"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <label htmlFor={`term-toggle-${term.metric}`} className="font-medium text-foreground cursor-pointer block truncate">
-                            {termLabel}
+                    <div key={term.metric} className={`p-2 rounded-md border transition-colors ${isChecked ? "border-border bg-background" : "border-border/60 bg-muted/30 opacity-60"}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <input
+                            id={`term-toggle-${term.metric}`}
+                            type="checkbox"
+                            checked={isChecked}
+                            disabled={isToggleDisabled}
+                            onChange={() => handleToggleTerm(term.metric)}
+                            aria-label={`Ativar ${termLabel}`}
+                            className="rounded border-input text-primary focus:ring-primary cursor-pointer disabled:cursor-not-allowed"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <label
+                                htmlFor={`term-toggle-${term.metric}`}
+                                className={`font-medium block truncate ${isToggleDisabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer text-foreground"}`}
+                              >
+                                {termLabel}
+                              </label>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedHelpMetric((prev) => (prev === term.metric ? null : term.metric));
+                                }}
+                                title={`Explicar impacto de ${termLabel}`}
+                                aria-label={`Explicar impacto de ${termLabel}`}
+                                className={`p-0.5 rounded transition-colors cursor-pointer ${isHelpOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-primary hover:bg-muted"}`}
+                              >
+                                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono block truncate">
+                              {term.metric}
+                              {term.isMandatory && <span className="ml-1 text-amber-600 dark:text-amber-400">({labels.MANDATORY})</span>}
+                            </span>
+                            {overlapDisabledReason && <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium block truncate">⚠ {overlapDisabledReason}</span>}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <label htmlFor={`term-weight-${term.metric}`} className="text-muted-foreground text-[11px]">
+                            {labels.WEIGHT}
                           </label>
-                          <span className="text-[10px] text-muted-foreground font-mono block truncate">
-                            {term.metric}
-                            {term.isMandatory && <span className="ml-1 text-amber-600 dark:text-amber-400">({labels.MANDATORY})</span>}
-                          </span>
+                          <input
+                            id={`term-weight-${term.metric}`}
+                            type="text"
+                            disabled={!isChecked}
+                            value={rawVal}
+                            onChange={(e) => handleWeightChange(term.metric, e.target.value)}
+                            aria-label={`Peso: ${termLabel}`}
+                            className={`w-20 rounded-md border px-2 py-1 text-right font-mono text-xs focus:ring-1 focus:ring-primary ${
+                              isTermWeightInvalid ? "border-destructive bg-destructive/10 text-destructive focus:ring-destructive" : "border-input bg-background text-foreground"
+                            }`}
+                          />
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <label htmlFor={`term-weight-${term.metric}`} className="text-muted-foreground text-[11px]">
-                          {labels.WEIGHT}
-                        </label>
-                        <input
-                          id={`term-weight-${term.metric}`}
-                          type="text"
-                          disabled={!isChecked}
-                          value={rawVal}
-                          onChange={(e) => handleWeightChange(term.metric, e.target.value)}
-                          aria-label={`Peso: ${termLabel}`}
-                          className={`w-20 rounded-md border px-2 py-1 text-right font-mono text-xs focus:ring-1 focus:ring-primary ${
-                            isTermWeightInvalid ? "border-destructive bg-destructive/10 text-destructive focus:ring-destructive" : "border-input bg-background text-foreground"
-                          }`}
-                        />
-                        {!term.isMandatory && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveTerm(term.metric)}
-                            title="Remover termo"
-                            aria-label={`Remover ${termLabel}`}
-                            className="p-1 text-muted-foreground hover:text-destructive hover:bg-muted rounded transition-colors"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
+                      {/* Painel de Impacto da Variável */}
+                      {isHelpOpen && impactInfo && (
+                        <div role="region" aria-label={`Impacto de ${termLabel}`} className="mt-2 pt-2 border-t border-border/60 text-[11px] space-y-1 animate-in fade-in duration-100">
+                          <div className="text-emerald-700 dark:text-emerald-400 leading-snug">
+                            <span className="font-semibold">✓ Quando ATIVA: </span>
+                            {impactInfo.active}
+                          </div>
+                          <div className="text-amber-700 dark:text-amber-400 leading-snug">
+                            <span className="font-semibold">⚠️ Quando DESATIVADA: </span>
+                            {impactInfo.inactive}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -438,14 +577,18 @@ export const RecipeEditorModal = ({ isOpen, recipe, onClose, onSaveCustomRecipe 
 
         {/* Rodapé com Ações */}
         <div className="flex justify-end gap-2 pt-3 border-t border-border shrink-0">
-          <button type="button" onClick={onClose} className="px-3 py-1.5 text-xs font-medium rounded-md border border-input bg-background hover:bg-muted text-foreground transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs font-medium rounded-md border border-input bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+          >
             {labels.CANCEL}
           </button>
           <button
             type="button"
             disabled={!isValid}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             {labels.SAVE}

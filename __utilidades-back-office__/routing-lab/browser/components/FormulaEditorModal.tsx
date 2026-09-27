@@ -4,9 +4,11 @@
 
 import { useId, useState, type ReactNode } from "react";
 import type { FormulaDefinition } from "../../formulas/definition";
-import { PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS } from "../../formulas/presets";
+import { PRESET_VEHICLE_DISTANCE, PRESET_TOTAL_DISTANCE, PRESET_MODELED_TIME, PRESET_BALANCED_TIME, PRESET_SPIKE003_HYPOTHESIS } from "../../formulas/presets";
 import { validateFormula } from "../../formulas/validate";
-import { Sliders, AlertTriangle, Check, CircleHelp } from "lucide-react";
+import type { OperationalAssumptions } from "../../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
+import { Sliders, AlertTriangle, Check, CircleHelp, Settings2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FORMULA_METRIC_HELP, FORMULA_METRIC_LABELS, LAB_LABELS, formulaCoefficientUnitLabel, formulaPresetHelp, formulaUnitLabel, localizeFormulaMessage } from "../labels";
 
@@ -38,12 +40,15 @@ function FormulaHelp({ label, buttonText = "Entenda o cálculo", children }: { r
 export interface FormulaEditorModalProps {
   readonly isOpen: boolean;
   readonly formula: FormulaDefinition;
+  readonly assumptions?: OperationalAssumptions;
   readonly onClose: () => void;
-  readonly onSave: (formula: FormulaDefinition) => void;
+  readonly onSave: (formula: FormulaDefinition, assumptions?: OperationalAssumptions) => void;
 }
 
-export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: FormulaEditorModalProps) => {
+export const FormulaEditorModal = ({ isOpen, formula, assumptions: initialAssumptions, onClose, onSave }: FormulaEditorModalProps) => {
   const [currentFormula, setCurrentFormula] = useState<FormulaDefinition>(formula);
+  const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => initialAssumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS);
+  const [walkingSpeedKmH, setWalkingSpeedKmH] = useState<string>(() => (assumptions.walkingSpeedMps * 3.6).toFixed(1));
 
   if (!isOpen) return null;
 
@@ -95,12 +100,30 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               </button>
               <button
                 type="button"
+                onClick={() => handleApplyPreset(PRESET_TOTAL_DISTANCE)}
+                className={`px-2.5 py-1 text-xs rounded-md border ${
+                  currentFormula.id === PRESET_TOTAL_DISTANCE.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
+                }`}
+              >
+                Distância Total: Carro + A Pé (m)
+              </button>
+              <button
+                type="button"
                 onClick={() => handleApplyPreset(PRESET_MODELED_TIME)}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_MODELED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}
               >
                 Tempo Modelado (s)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset(PRESET_BALANCED_TIME)}
+                className={`px-2.5 py-1 text-xs rounded-md border ${
+                  currentFormula.id === PRESET_BALANCED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
+                }`}
+              >
+                Tempo Balanceado (s)
               </button>
               <button
                 type="button"
@@ -204,6 +227,114 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
             </div>
           </div>
 
+          {/* Premissas Operacionais da Vida Real (Calibração do Tempo) */}
+          <details className="rounded-lg border border-border bg-muted/20 p-3 space-y-3 group">
+            <summary className="font-semibold text-foreground text-xs cursor-pointer flex items-center justify-between list-none">
+              <div className="flex items-center gap-2">
+                <Settings2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Premissas Operacionais da Vida Real (Calibração do Tempo)</span>
+              </div>
+              <span className="text-[10px] text-primary group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Estes parâmetros físicos calibram a simulação do tempo gasto no mundo real (condução, caminhada, manobras e atendimento). Ao calibrar estes valores, o tempo total estimado espelhará a
+              sua velocidade e ritmo de entregas.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label htmlFor="assumption-veh-speed" className="block text-[11px] font-medium text-foreground mb-1">
+                  Velocidade Média do Carro (km/h):
+                </label>
+                <input
+                  id="assumption-veh-speed"
+                  type="number"
+                  min="5"
+                  max="120"
+                  value={assumptions.vehicleSpeedKmH ?? 25}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val > 0) setAssumptions((prev) => ({ ...prev, vehicleSpeedKmH: val }));
+                  }}
+                  className="w-full rounded border border-input bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="assumption-walk-speed" className="block text-[11px] font-medium text-foreground mb-1">
+                  Velocidade da Caminhada a Pé (km/h):
+                </label>
+                <input
+                  id="assumption-walk-speed"
+                  type="number"
+                  step="0.1"
+                  min="1"
+                  max="15"
+                  value={walkingSpeedKmH}
+                  onChange={(e) => {
+                    setWalkingSpeedKmH(e.target.value);
+                    const val = Number(e.target.value);
+                    if (val > 0) setAssumptions((prev) => ({ ...prev, walkingSpeedMps: Number((val / 3.6).toFixed(2)) }));
+                  }}
+                  className="w-full rounded border border-input bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="assumption-base-delivery" className="block text-[11px] font-medium text-foreground mb-1">
+                  Tempo Base da 1ª Entrega (segundos):
+                </label>
+                <input
+                  id="assumption-base-delivery"
+                  type="number"
+                  min="10"
+                  max="1800"
+                  value={assumptions.baseDeliverySeconds}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val > 0) setAssumptions((prev) => ({ ...prev, baseDeliverySeconds: val }));
+                  }}
+                  className="w-full rounded border border-input bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="assumption-extra-package" className="block text-[11px] font-medium text-foreground mb-1">
+                  Tempo Extra por Pacote no Mesmo Ponto (segundos):
+                </label>
+                <input
+                  id="assumption-extra-package"
+                  type="number"
+                  min="0"
+                  max="600"
+                  value={assumptions.additionalPackageSeconds}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val >= 0) setAssumptions((prev) => ({ ...prev, additionalPackageSeconds: val }));
+                  }}
+                  className="w-full rounded border border-input bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:ring-1 focus:ring-primary"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="assumption-stop-overhead" className="block text-[11px] font-medium text-foreground mb-1">
+                  Tempo de Manobra e Estacionamento por Parada (segundos):
+                </label>
+                <input
+                  id="assumption-stop-overhead"
+                  type="number"
+                  min="0"
+                  max="600"
+                  value={assumptions.stopOverheadSeconds}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val >= 0) setAssumptions((prev) => ({ ...prev, stopOverheadSeconds: val }));
+                  }}
+                  className="w-full rounded border border-input bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:ring-1 focus:ring-primary"
+                />
+              </div>
+            </div>
+          </details>
+
           {/* Avisos de Validação */}
           {!validation.isValid && (
             <div id="formula-validation-errors" role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
@@ -236,7 +367,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
             disabled={!validation.isValid}
             onClick={() => {
               if (!validation.isValid) return;
-              onSave(currentFormula);
+              onSave(currentFormula, assumptions);
               onClose();
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"

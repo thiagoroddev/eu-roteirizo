@@ -11,7 +11,8 @@
 import { openDB, type IDBPDatabase } from "idb";
 import type { LabRunManifest } from "../core/manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import type { Scenario, ScenarioEndpoints } from "../core/types";
+import type { Scenario, ScenarioEndpoints, OperationalAssumptions } from "../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 import type { GroupingConfig } from "../core/grouping";
 import type { RecipeSnapshot } from "../core/recipe";
 
@@ -196,6 +197,10 @@ export interface ActiveLabSession {
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly selectedRecipeIds: readonly string[];
+  readonly selectedRecipeIdsByMode?: {
+    readonly individual: readonly string[];
+    readonly grouped: readonly string[];
+  };
   readonly groupingConfig?: GroupingConfig;
   readonly customRecipes?: readonly RecipeSnapshot[];
   readonly manifest?: LabRunManifest | null;
@@ -276,6 +281,38 @@ export function clearActiveLabSession(): void {
   if (sessionStore) {
     try {
       sessionStore.removeItem(ACTIVE_LAB_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export const LAB_ASSUMPTIONS_KEY = "routing-lab-assumptions";
+
+export function loadLabAssumptions(): OperationalAssumptions {
+  const local = getSafeStorage("local");
+  if (local) {
+    try {
+      const raw = local.getItem(LAB_ASSUMPTIONS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<OperationalAssumptions>;
+        return {
+          ...DEFAULT_OPERATIONAL_ASSUMPTIONS,
+          ...parsed,
+        };
+      }
+    } catch {
+      // fallback
+    }
+  }
+  return DEFAULT_OPERATIONAL_ASSUMPTIONS;
+}
+
+export function saveLabAssumptions(assumptions: OperationalAssumptions): void {
+  const local = getSafeStorage("local");
+  if (local) {
+    try {
+      local.setItem(LAB_ASSUMPTIONS_KEY, JSON.stringify(assumptions));
     } catch {
       // ignore
     }

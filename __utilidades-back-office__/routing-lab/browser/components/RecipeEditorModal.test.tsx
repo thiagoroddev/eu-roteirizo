@@ -66,7 +66,8 @@ describe("RecipeEditorModal", () => {
     const onSave = vi.fn();
     const onClose = vi.fn();
 
-    render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeA} onClose={onClose} onSaveCustomRecipe={onSave} />);
+    // dummyRecipeB tem unit: "seconds", permitindo adicionar termos de tempo como serviceSeconds
+    render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeB} onClose={onClose} onSaveCustomRecipe={onSave} />);
 
     // 1. Adiciona um termo opcional que ainda não está na fórmula (ex: Tempo de Atendimento / serviceSeconds)
     const select = screen.getByRole("combobox", { name: "" }) as HTMLSelectElement;
@@ -281,5 +282,141 @@ describe("RecipeEditorModal", () => {
     expect(originalRecipe.id).toBe("original-recipe-1");
     expect(originalRecipe.name).toBe("Original Imutável");
     expect(originalRecipe.revision).toBe(1);
+  });
+
+  it("permite selecionar outro algoritmo base com recálculo automático de versão e parâmetros", () => {
+    const onSave = vi.fn();
+    render(
+      <RecipeEditorModal
+        isOpen={true}
+        recipe={dummyRecipeA}
+        availableBaseRecipes={[dummyRecipeA, dummyRecipeB]}
+        allExistingRecipes={[dummyRecipeA, dummyRecipeB]}
+        onClose={vi.fn()}
+        onSaveCustomRecipe={onSave}
+      />
+    );
+
+    // O select de algoritmo base existe e tem as receitas disponíveis
+    const baseSelect = screen.getByLabelText(/Algoritmo Base \(Modelo\):/i) as HTMLSelectElement;
+    expect(baseSelect).toBeDefined();
+    expect(baseSelect.value).toBe("recipe-a");
+
+    // Troca para recipe-b
+    fireEvent.change(baseSelect, { target: { value: "recipe-b" } });
+
+    // O nome sugerido é automaticamente atualizado para Recipe B com v2
+    const nameInput = screen.getByLabelText(/Nome da Variante:/i) as HTMLInputElement;
+    expect(nameInput.value).toBe("Receita B (Baseline) (v2)");
+
+    // Salva a nova variante derivada de B
+    const saveBtn = screen.getByRole("button", { name: /Salvar Variante/i });
+    fireEvent.click(saveBtn);
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const saved = onSave.mock.calls[0][0] as Recipe;
+    expect(saved.templateId).toBe("recipe-b");
+    expect(saved.name).toBe("Receita B (Baseline) (v2)");
+    expect(saved.revision).toBe(2);
+  });
+
+  it("calcula revisão dinamicamente (v3) quando já existem variantes prévias daquele algoritmo", () => {
+    const onSave = vi.fn();
+    const existingV2: Recipe = {
+      ...dummyRecipeA,
+      id: "custom-recipe-a-first",
+      name: "Receita A (Heurística) (v2)",
+      revision: 2,
+      templateId: "recipe-a",
+    };
+
+    render(
+      <RecipeEditorModal isOpen={true} recipe={dummyRecipeA} availableBaseRecipes={[dummyRecipeA]} allExistingRecipes={[dummyRecipeA, existingV2]} onClose={vi.fn()} onSaveCustomRecipe={onSave} />
+    );
+
+    // Como já existem v1 e v2, a próxima versão sugerida no input é v3
+    const nameInput = screen.getByLabelText(/Nome da Variante:/i) as HTMLInputElement;
+    expect(nameInput.value).toBe("Receita A (Heurística) (v3)");
+
+    // Clica em Salvar sem mexer no nome
+    fireEvent.click(screen.getByRole("button", { name: /Salvar Variante/i }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const saved = onSave.mock.calls[0][0] as Recipe;
+    expect(saved.name).toBe("Receita A (Heurística) (v3)");
+    expect(saved.revision).toBe(3);
+    expect(saved.templateId).toBe("recipe-a");
+  });
+
+  it("não exibe botão de lixeira nos termos e controla variáveis exclusivamente pelo checkbox", () => {
+    render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeA} onClose={vi.fn()} onSaveCustomRecipe={vi.fn()} />);
+
+    // Não há botão de lixeira concorrendo com o checkbox de cada termo
+    expect(screen.queryByTitle("Remover termo")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Remover/i })).toBeNull();
+
+    // O controle é puramente feito pelo checkbox
+    const stopCountCheckbox = screen.getByLabelText("Ativar Número de paradas do veículo");
+    expect(stopCountCheckbox).toBeChecked();
+    const weightInput = screen.getByRole("textbox", { name: "Peso: Número de paradas do veículo" });
+    expect(weightInput).not.toBeDisabled();
+
+    // Desmarca: desabilita o peso
+    fireEvent.click(stopCountCheckbox);
+    expect(stopCountCheckbox).not.toBeChecked();
+    expect(weightInput).toBeDisabled();
+  });
+
+  it("filtra descritores por unidade dimensional ocultando variáveis incompatíveis (metros vs segundos)", () => {
+    // dummyRecipeA tem unit: "meters"
+    render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeA} onClose={vi.fn()} onSaveCustomRecipe={vi.fn()} />);
+
+    const select = screen.getByRole("combobox", { name: "" }) as HTMLSelectElement;
+    const optionValues = Array.from(select.options).map((o) => o.value);
+
+    // Variáveis em segundos NÃO devem aparecer na lista de termos a adicionar
+    expect(optionValues).not.toContain("vehicleTravelSeconds");
+    expect(optionValues).not.toContain("walkingSeconds");
+    expect(optionValues).not.toContain("serviceSeconds");
+    expect(optionValues).not.toContain("stopOverheadSeconds");
+
+    // Variáveis em metros (ou contagem) DEVEM aparecer
+    expect(optionValues).toContain("walkStreetMeters");
+    expect(optionValues).toContain("estimatedAccessMeters");
+    expect(optionValues).toContain("totalWalkMeters");
+  });
+
+  it("bloqueia ativação e impede salvar quando há sobreposição dimensional de total agregado com componente elementar", () => {
+    const onSave = vi.fn();
+
+    // dummyRecipeB tem unit: "seconds" com vehicleTravelSeconds e walkingSeconds ativos
+    render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeB} onClose={vi.fn()} onSaveCustomRecipe={onSave} />);
+
+    // 1. Adiciona o termo agregado totalModeledTimeSeconds
+    const select = screen.getByRole("combobox", { name: "" }) as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "totalModeledTimeSeconds" } });
+    const addBtn = screen.getByRole("button", { name: /Adicionar Termo Opcional/i });
+    fireEvent.click(addBtn);
+
+    // O termo totalModeledTimeSeconds foi adicionado à lista e exibe seu toggle
+    expect(screen.getByLabelText(/Ativar Tempo Total Modelado/i)).toBeDefined();
+
+    // Como vehicleTravelSeconds e walkingSeconds já estão ativos na fórmula,
+    // o alerta de sobreposição dimensional é exibido
+    const alert = screen.getByRole("alert");
+    expect(alert).toBeDefined();
+    expect(alert.textContent).toContain("Sobreposição dimensional");
+
+    // O botão Salvar Variante deve estar bloqueado
+    const saveBtn = screen.getByRole("button", { name: /Salvar Variante/i });
+    expect(saveBtn).toBeDisabled();
+
+    // Desativa o termo agregado totalModeledTimeSeconds
+    const totalTimeToggle = screen.getByLabelText(/Ativar Tempo Total Modelado/i);
+    fireEvent.click(totalTimeToggle);
+
+    // Agora que o agregado foi desativado, não há mais sobreposição dimensional
+    expect(screen.queryByText(/Sobreposição dimensional/i)).toBeNull();
+    expect(saveBtn).not.toBeDisabled();
   });
 });

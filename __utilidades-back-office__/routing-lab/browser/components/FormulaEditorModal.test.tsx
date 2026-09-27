@@ -43,7 +43,7 @@ describe("FormulaEditorModal", () => {
     expect(screen.getByText(/não é a espera pelo cliente/)).toBeInTheDocument();
     expect(screen.getByText(/fixado em zero/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
-    expect(onSave).toHaveBeenCalledWith(PRESET_MODELED_TIME);
+    expect(onSave).toHaveBeenCalledWith(PRESET_MODELED_TIME, expect.anything());
   });
 
   it("oferece ajuda para os nove termos e separa metadado legado do peso", () => {
@@ -66,14 +66,14 @@ describe("FormulaEditorModal", () => {
     expect(screen.getByText("Segundos", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText(/O termo 'stopCount'/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
-    expect(onSave).toHaveBeenCalledWith(allTerms);
+    expect(onSave).toHaveBeenCalledWith(allTerms, expect.anything());
   });
 
   it("não aplica fórmula inválida", () => {
     const onSave = vi.fn();
     const onClose = vi.fn();
     render(<FormulaEditorModal isOpen formula={PRESET_VEHICLE_DISTANCE} onClose={onClose} onSave={onSave} />);
-    const input = screen.getByRole("spinbutton");
+    const input = screen.getByRole("spinbutton", { name: /Distância percorrida pelo veículo/i });
     fireEvent.change(input, { target: { value: "-2" } });
     expect(screen.getByRole("alert")).toHaveTextContent("não pode ser negativo");
     expect(screen.getByRole("alert")).toHaveTextContent("Distância percorrida pelo veículo");
@@ -140,5 +140,26 @@ describe("FormulaEditorModal", () => {
     // Garante que a fórmula local da receita não foi alterada nem teve referência compartilhada
     expect(recipeObjective.terms[0].weight).toBe(1.0);
     expect(recipeObjective.id).toBe("recipe-local-obj");
+  });
+
+  it("aplica presets canônicos de Distância Total e Tempo Balanceado com fidelidade aos termos", () => {
+    const onSave = vi.fn();
+    render(<FormulaEditorModal isOpen={true} formula={PRESET_VEHICLE_DISTANCE} onClose={vi.fn()} onSave={onSave} />);
+
+    // 1. Clica no preset Distância Total
+    const totalDistBtn = screen.getByRole("button", { name: "Distância Total: Carro + A Pé (m)" });
+    fireEvent.click(totalDistBtn);
+
+    // Deve conter os 3 termos de distância
+    expect(screen.getByRole("spinbutton", { name: /Distância percorrida pelo veículo/i })).toHaveValue(1);
+    expect(screen.getByRole("spinbutton", { name: /Distância a pé pela rede de ruas/i })).toHaveValue(1);
+    expect(screen.getByRole("spinbutton", { name: /Distância estimada de acesso às entregas/i })).toHaveValue(1);
+
+    // 2. Clica no preset Tempo Balanceado
+    const balancedBtn = screen.getByRole("button", { name: "Tempo Balanceado (s)" });
+    fireEvent.click(balancedBtn);
+
+    expect(screen.getByRole("spinbutton", { name: /Tempo de caminhada/i })).toHaveValue(1.5);
+    expect(screen.getByRole("spinbutton", { name: /Tempo de deslocamento do veículo/i })).toHaveValue(1);
   });
 });

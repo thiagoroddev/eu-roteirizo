@@ -5,7 +5,7 @@
  * provendo streaming de progresso, emissão incremental de tentativas e cancelamento responsivo.
  */
 
-import type { Scenario, ScenarioEndpoints } from "../core/types";
+import type { Scenario, ScenarioEndpoints, OperationalAssumptions } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { BudgetOptions } from "../core/budget";
@@ -35,6 +35,7 @@ export interface StartRunPayload {
   readonly budget?: BudgetOptions;
   readonly seed?: number;
   readonly roadGraph?: RoadGraph | null;
+  readonly assumptions?: Partial<OperationalAssumptions>;
 }
 
 export interface CancelRunPayload {

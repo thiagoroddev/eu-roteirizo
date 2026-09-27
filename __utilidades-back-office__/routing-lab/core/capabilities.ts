@@ -88,6 +88,14 @@ export interface RecipeCompatibilityResult {
  */
 export function checkRecipeCompatibility(capabilities: RecipeCapabilities, context: CompatibilityCheckContext): RecipeCompatibilityResult {
   if (context.requestedMode === "individual") {
+    if (capabilities.grouping !== "none") {
+      return {
+        isCompatible: false,
+        reason: "Receita exclusiva para modalidade de agrupamento prévio (paradas).",
+        effectiveMode: "individual",
+        strategy: "incompatible",
+      };
+    }
     return {
       isCompatible: true,
       effectiveMode: "individual",

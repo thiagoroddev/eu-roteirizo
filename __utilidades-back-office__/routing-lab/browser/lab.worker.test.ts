@@ -111,4 +111,56 @@ describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
       expect(cancelled.manifest.winningAttemptId).toBeNull();
     }
   });
+
+  it("ignora receitas customizadas que não foram selecionadas em recipeIds", async () => {
+    const scenario = createIndividualScenario({
+      id: "scen_worker_filter",
+      title: "Cenário Filtro",
+      deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "k1" }] }],
+    });
+
+    const custom1: RecipeSnapshot = {
+      id: "custom-selected",
+      templateId: "nearest-neighbor-road-v1",
+      name: "Custom Selecionada",
+      description: "Deve rodar",
+      revision: 1,
+      groupingMode: "none",
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+    };
+
+    const custom2: RecipeSnapshot = {
+      id: "custom-unselected",
+      templateId: "nearest-neighbor-road-v1",
+      name: "Custom Desmarcada",
+      description: "Não deve rodar",
+      revision: 1,
+      groupingMode: "none",
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+    };
+
+    const request: LabWorkerRequest = {
+      type: "START_RUN",
+      payload: {
+        runId: "run_worker_filter_test",
+        scenario,
+        roadGraphFingerprint: "hash_test",
+        customRecipes: [custom1, custom2],
+        recipeIds: ["custom-selected"], // Apenas custom1 está selecionada!
+        formula: PRESET_VEHICLE_DISTANCE,
+      },
+    };
+
+    await handleWorkerMessage(request);
+
+    const completed = responses.find((r) => r.type === "RUN_COMPLETED");
+    expect(completed).toBeDefined();
+    if (completed && completed.type === "RUN_COMPLETED") {
+      // Deve ter executado estritamente 1 receita (apenas a selecionada)
+      expect(completed.manifest.attempts).toHaveLength(1);
+      expect(completed.manifest.attempts[0].recipeId).toBe("custom-selected");
+    }
+  });
 });

@@ -57,6 +57,67 @@ const EXPLANATIONS: Readonly<Record<string, RecipeExplanation>> = {
     limitations: "Pode ficar num ótimo local. Move entregas individuais; não transfere membros entre grupos. A fórmula da tela avalia o resultado, mas não altera as decisões desta versão.",
     example: "Testa mover C de A → B → C → D para A → C → B → D.",
   },
+  "imported-order-grouped": {
+    steps: [
+      "Preserva a ordem de importação derivada para as paradas (menor sequência original de seus membros).",
+      "Garante o atendimento aos extremos configurados mantendo as paradas fixadas no início ou fim.",
+      "Calcula o percurso veicular entre âncoras e os circuitos pedestres internos de cada parada.",
+    ],
+    objective: "Linha de base neutra para paradas agrupadas; não realiza busca heurística de melhoria.",
+    limitations: "A sequência de paradas não é otimizada. Serve de referência neutra para comparar ganhos reais de sequenciamento agrupado.",
+    example: "Se a Parada 1 atende as entregas A e C e a Parada 2 atende B, a rota entre paradas é definida pela menor ordem original de importação dos membros.",
+  },
+  "nearest-neighbor-grouped-v1": {
+    steps: [
+      "Parte do ponto inicial configurado pelo cenário.",
+      "A cada passo, calcula o acréscimo marginal do objetivo efetivo para todas as paradas candidatas ainda não visitadas.",
+      "Seleciona iterativamente a parada de menor custo marginal até completar o atendimento de todos os grupos.",
+    ],
+    objective: "Minimiza o acréscimo marginal do objetivo efetivo da receita na matriz viária entre âncoras.",
+    limitations:
+      "Escolha míope: um menor custo imediato pode levar a um deslocamento veicular muito longo no final da rota. A busca opera na ordem entre paradas, mantendo a partição e circuitos fixos.",
+    example: "Entre duas paradas candidatas, escolhe a que tiver menor custo veicular a partir da âncora atual.",
+  },
+  "cheapest-insertion-grouped-v1": {
+    steps: [
+      "Inicia a rota com o extremo de partida e a primeira parada elegível.",
+      "Para cada parada pendente, avalia o aumento marginal do custo ao inseri-la em todas as posições viáveis da sequência atual.",
+      "Insere a parada na posição que minimiza o delta marginal do objetivo efetivo.",
+    ],
+    objective: "Minimiza o aumento marginal do objetivo efetivo ao integrar cada parada na rota.",
+    limitations: "Construtor de boa qualidade global, mas custoso computacionalmente (O(N^2) a O(N^3)). Opera sobre paradas prévias; não redistribui entregas entre grupos.",
+    example: "Testa se a parada C fica mais econômica entre A e B (A → C → B) ou após B (A → B → C).",
+  },
+  "two-opt-grouped-v1": {
+    steps: [
+      "Gera sequência inicial de paradas via Vizinho Mais Próximo sobre o objetivo efetivo.",
+      "Testa sistematicamente a inversão de pares de arcos (2-opt), reavaliando a direção dos trajetos viários internos.",
+      "Aceita qualquer inversão que reduza o objetivo efetivo até estabilização local ou esgotamento do orçamento.",
+    ],
+    objective: "Elimina cruzamentos viários e reduz o objetivo efetivo por inversão de segmentos de paradas.",
+    limitations: "Em vias de mão única, inverter um segmento altera o custo de todos os arcos internos dirigidos. A busca local opera entre âncoras veiculares das paradas.",
+    example: "Converte uma sequência A → B → C → D em A → C → B → D caso a matriz viária compense a inversão.",
+  },
+  "relocate-grouped-v1": {
+    steps: [
+      "Gera sequência inicial de paradas via Vizinho Mais Próximo sobre o objetivo efetivo.",
+      "Testa a remoção de cada parada e sua reinserção em todas as demais posições da rota.",
+      "Aplica a melhoria de realocação sem inverter a orientação viária dos segmentos intermediários.",
+    ],
+    objective: "Otimiza a sequência de paradas através de realocações limpas (Or-opt 1), preservando mãos de direção.",
+    limitations: "Pode convergir para um ótimo local raso se a construção inicial contiver cruzamentos estruturais. Move paradas completas; não altera a composição dos membros de cada grupo.",
+    example: "Move a parada C de A → B → C → D para a primeira posição viável A → C → B → D.",
+  },
+  "spike-grouped-lab-v1": {
+    steps: [
+      "Executa múltiplos inícios estocásticos com Vizinho Mais Próximo orientados pelo objetivo efetivo.",
+      "Submete cada construção ao refinamento combinado de Relocate e 2-opt dirigido sobre paradas.",
+      "Preserva a melhor rota final em paradas encontrada dentre todas as tentativas.",
+    ],
+    objective: "Minimizar o objetivo efetivo completo combinando diversificação de inícios com busca local intensiva em paradas.",
+    limitations: "Consumo de operações mais elevado proporcionalmente à quantidade de inícios configurados. O tempo modelado é a métrica canônica de comparação operacional.",
+    example: "Testa 5 inícios diferentes; cada um passa por Relocate e 2-opt; a rota de menor custo total é eleita vencedora.",
+  },
 };
 
 const UNKNOWN: RecipeExplanation = {

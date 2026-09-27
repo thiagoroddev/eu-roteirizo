@@ -21,6 +21,21 @@ export const PRESET_VEHICLE_DISTANCE: FormulaDefinition = Object.freeze({
   terms: vehicleDistanceTerms,
 });
 
+const totalDistanceTerms: readonly FormulaTerm[] = Object.freeze([
+  { metric: "vehicleDistanceMeters", weight: 1.0, unitLabel: "m", isMandatory: true, enabled: true },
+  { metric: "walkStreetMeters", weight: 1.0, unitLabel: "m", enabled: true },
+  { metric: "estimatedAccessMeters", weight: 1.0, unitLabel: "m", enabled: true },
+]);
+
+export const PRESET_TOTAL_DISTANCE: FormulaDefinition = Object.freeze({
+  id: "preset-total-distance",
+  revision: 1,
+  name: "Distância Total Percorrida (Veicular + A Pé)",
+  description: "Soma direta dos metros rodados pelo veículo com os metros caminhados a pé pelo entregador.",
+  unit: "meters",
+  terms: totalDistanceTerms,
+});
+
 const modeledTimeTerms: readonly FormulaTerm[] = Object.freeze([
   { metric: "vehicleTravelSeconds", weight: 1.0, unitLabel: "s", enabled: true },
   { metric: "walkingSeconds", weight: 1.0, unitLabel: "s", enabled: true },
@@ -70,4 +85,10 @@ export const PRESET_BALANCED_TIME: FormulaDefinition = Object.freeze({
   terms: balancedTimeTerms,
 });
 
-export const ALL_CANONICAL_PRESETS: readonly FormulaDefinition[] = Object.freeze([PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS, PRESET_BALANCED_TIME]);
+export const ALL_CANONICAL_PRESETS: readonly FormulaDefinition[] = Object.freeze([
+  PRESET_VEHICLE_DISTANCE,
+  PRESET_TOTAL_DISTANCE,
+  PRESET_MODELED_TIME,
+  PRESET_SPIKE003_HYPOTHESIS,
+  PRESET_BALANCED_TIME,
+]);

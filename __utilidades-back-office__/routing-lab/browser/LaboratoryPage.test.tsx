@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { LaboratoryPage } from "./LaboratoryPage";
-import { clearActiveLabSession } from "./storage";
+import { clearActiveLabSession, saveActiveLabSession } from "./storage";
+import { PRESET_MODELED_TIME } from "../formulas/presets";
+import { generateSyntheticScenario } from "./syntheticScenarios";
 
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
@@ -505,5 +507,83 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
 
     // startRun é chamado para acionar o Web Worker com nova rodada de busca
     expect(startRunMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserva e restaura seleções de receitas independentemente ao alternar entre modo individual e agrupado", async () => {
+    saveActiveLabSession({
+      scenario: generateSyntheticScenario(15, "Cenário Médio (15 entregas)"),
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"],
+    });
+
+    render(<LaboratoryPage />);
+
+    // 1. Em modo individual, desmarca todas e seleciona apenas uma receita individual
+    const deselectBtn = screen.getByRole("button", { name: "Desmarcar Todas" });
+    fireEvent.click(deselectBtn);
+
+    const individualCheckbox = screen.getByRole("checkbox", { name: /Inserção Mais Econômica \(Cheapest Insertion\)/i });
+    fireEvent.click(individualCheckbox);
+    expect(individualCheckbox).toBeChecked();
+
+    // 2. Alterna para modo agrupado (Cluster-First)
+    const modeSelect = screen.getByLabelText("Estratégia de Agrupamento:");
+    await act(async () => {
+      fireEvent.change(modeSelect, { target: { value: "cluster-first" } });
+    });
+
+    // 3. Em modo agrupado, desmarca todas e seleciona apenas uma receita de paradas
+    fireEvent.click(screen.getByRole("button", { name: "Desmarcar Todas" }));
+    const groupedCheckbox = screen.getByRole("checkbox", { name: /SPIKE Adaptada para Paradas/i });
+    fireEvent.click(groupedCheckbox);
+    expect(groupedCheckbox).toBeChecked();
+
+    // 4. Retorna para modo individual e verifica que apenas a receita escolhida no individual continua marcada
+    await act(async () => {
+      fireEvent.change(modeSelect, { target: { value: "none" } });
+    });
+
+    const individualCheckboxAfter = screen.getByRole("checkbox", { name: /Inserção Mais Econômica \(Cheapest Insertion\)/i });
+    expect(individualCheckboxAfter).toBeChecked();
+
+    // 5. Retorna para modo agrupado e verifica que a escolha feita no agrupado continua preservada
+    await act(async () => {
+      fireEvent.change(modeSelect, { target: { value: "cluster-first" } });
+    });
+
+    const groupedCheckboxAfter = screen.getByRole("checkbox", { name: /SPIKE Adaptada para Paradas/i });
+    expect(groupedCheckboxAfter).toBeChecked();
+  }, 15000);
+
+  it("bloqueia a execução quando nenhuma receita compatível estiver selecionada", async () => {
+    const startRunMock = vi.fn();
+    mockLabRunnerOverride = {
+      status: "idle",
+      manifest: null,
+      progress: null,
+      completedAttempts: [],
+      error: null,
+      startRun: startRunMock,
+      cancelRun: vi.fn(),
+      reevaluateRun: vi.fn(),
+      resetRun: vi.fn(),
+      setManifest: vi.fn(),
+    };
+
+    render(<LaboratoryPage />);
+
+    // Desmarca todas as receitas
+    fireEvent.click(screen.getByRole("button", { name: "Desmarcar Todas" }));
+
+    const runBtn = screen.getByRole("button", { name: /Executar Receitas Selecionadas/i });
+    expect(runBtn).toBeDisabled();
+
+    await act(async () => {
+      fireEvent.click(runBtn);
+    });
+
+    expect(startRunMock).not.toHaveBeenCalled();
+    expect(screen.getByText(/Selecione ao menos uma receita para iniciar a rodada/i)).toBeInTheDocument();
   });
 });

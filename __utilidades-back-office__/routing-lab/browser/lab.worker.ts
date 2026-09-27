@@ -53,7 +53,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -77,6 +77,10 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       // 1. Resolver receitas personalizadas com parâmetros e fórmulas específicos
       if (customRecipes && customRecipes.length > 0) {
         for (const snapshot of customRecipes) {
+          // Se recipeIds foi fornecido, executa estritamente as receitas selecionadas pelo usuário
+          if (recipeIds && recipeIds.length > 0 && !recipeIds.includes(snapshot.id)) {
+            continue;
+          }
           const templateId = snapshot.templateId ?? snapshot.id;
           let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
           if (!baseRecipe && snapshot.id.includes("-grouped")) {
@@ -86,6 +90,8 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             const cloned = cloneRecipe(baseRecipe, snapshot.id, {
               name: snapshot.name,
               description: snapshot.description,
+              revision: snapshot.revision,
+              templateId: snapshot.templateId,
               parameters: snapshot.parameters,
               objectiveFormula: snapshot.objectiveFormula,
               groupingMode: snapshot.groupingMode,
@@ -147,6 +153,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           formula,
           groupingConfig,
           endpoints,
+          assumptions,
           budget: {
             ...budget,
             abortSignal: currentAbortController.signal,

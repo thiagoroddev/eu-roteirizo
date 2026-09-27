@@ -4,7 +4,7 @@ import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/preset
 import type { FormulaDefinition } from "../formulas/definition";
 
 describe("core/capabilities.ts - Verificação de Capacidades e Compatibilidade Contextual", () => {
-  it("modo individual é compatível para receitas com qualquer capacidade de agrupamento", () => {
+  it("modo individual é compatível para receitas individuais e rejeita receitas de paradas", () => {
     const resIndividual = checkRecipeCompatibility(DEFAULT_INDIVIDUAL_CAPABILITIES, {
       requestedMode: "individual",
     });
@@ -15,8 +15,15 @@ describe("core/capabilities.ts - Verificação de Capacidades e Compatibilidade 
     const resAdapted = checkRecipeCompatibility(ADAPTED_GROUPED_CAPABILITIES, {
       requestedMode: "individual",
     });
-    expect(resAdapted.isCompatible).toBe(true);
-    expect(resAdapted.effectiveMode).toBe("individual");
+    expect(resAdapted.isCompatible).toBe(false);
+    expect(resAdapted.reason).toContain("Receita exclusiva para modalidade de agrupamento prévio (paradas)");
+    expect(resAdapted.strategy).toBe("incompatible");
+
+    const resNative = checkRecipeCompatibility(NATIVE_GROUPED_CAPABILITIES, {
+      requestedMode: "individual",
+    });
+    expect(resNative.isCompatible).toBe(false);
+    expect(resNative.strategy).toBe("incompatible");
   });
 
   it("receita com grouping: none rejeita modo agrupado", () => {

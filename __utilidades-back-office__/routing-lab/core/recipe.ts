@@ -99,6 +99,38 @@ export function createRecipeSnapshot(recipe: Recipe): RecipeSnapshot {
 }
 
 /**
+ * Remove sufixos automáticos de versionamento do nome de uma receita para obter o nome canônico do algoritmo base.
+ */
+export function cleanRecipeName(name: string): string {
+  return name.replace(/\s*\((?:v\d+|Custom|\d+)\)$/i, "").trim();
+}
+
+/**
+ * Retorna o ID canônico raiz do algoritmo base de uma receita.
+ */
+export function getBaseRecipeId(recipe: { readonly id: string; readonly templateId?: string }): string {
+  return recipe.templateId ?? (recipe.id.startsWith("custom-") ? recipe.id.replace(/^custom-/, "").split("-")[0] : recipe.id);
+}
+
+/**
+ * Calcula a próxima revisão para uma nova variante com base nas receitas existentes no laboratório.
+ */
+export function computeNextRecipeRevision(baseRecipe: Recipe, existingRecipes: readonly Recipe[]): number {
+  const rootId = getBaseRecipeId(baseRecipe);
+  const baseName = cleanRecipeName(baseRecipe.name);
+
+  const matches = existingRecipes.filter((r) => {
+    const rRoot = getBaseRecipeId(r);
+    const rBaseName = cleanRecipeName(r.name);
+    return rRoot === rootId || r.id === rootId || r.templateId === rootId || rBaseName === baseName;
+  });
+
+  if (matches.length === 0) return (baseRecipe.revision ?? 1) + 1;
+  const highestRevision = matches.reduce((max, r) => Math.max(max, r.revision ?? 1), 1);
+  return highestRevision + 1;
+}
+
+/**
  * Clona profundamente uma receita garantindo isolamento estrito de dados e fórmulas:
  * A fórmula de objetivo da cópia é completamente dissociada da receita de origem e do template.
  */
@@ -115,8 +147,8 @@ export function cloneRecipe(source: Recipe, newId: string, overrides?: Partial<O
     ...source,
     ...overrides,
     id: newId,
-    revision: (source.revision ?? 1) + 1,
-    templateId: source.templateId ?? source.id,
+    revision: overrides?.revision ?? (source.revision ?? 1) + 1,
+    templateId: overrides?.templateId ?? source.templateId ?? source.id,
     groupingMode: overrides?.groupingMode ?? source.groupingMode ?? source.capabilities.grouping ?? "none",
     stages,
     parameters: {

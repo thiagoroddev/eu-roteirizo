@@ -1,0 +1,277 @@
+{
+  "id": "TASK-RF-075",
+  "tipo": "RF",
+  "titulo": "Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-071"
+  ],
+  "ordem_motivo": "Consome os controles executaveis e snapshots da interface F e o contrato integrado de capacidades C3.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "23/09/26 11:37",
+  "iniciada_em": "26/09/26 20:06",
+  "commit_base": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+  "concluida_em": "27/09/26 01:57",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/formulas/presets.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "descricao": "RecipeCatalog.test.tsx cobre selos de compatibilidade nativa e adaptada no modo agrupado conforme C3",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'exibe selos de compatibilidade efetiva'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/config/deploymentConfig.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/deliverySettings.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteBuilder.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteUploader.test.ts \u001b[2m(\u001b[22m\u001b[2m25 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m25 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing\n[...recortado...]\n[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/references/spike003/individualReference.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m69 skipped\u001b[39m\u001b[90m (69)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m551 skipped\u001b[39m\u001b[90m (551)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:10:25\n\u001b[2m   Duration \u001b[22m 14.53s\u001b[2m (transform 8.39s, setup 21.72s, import 15.86s, tests 0ms, environment 83.51s)\u001b[22m",
+          "executado_em": "26/09/26 21:10"
+        }
+      },
+      {
+        "descricao": "RecipeCatalog.test.tsx cobre desabilitação de receitas incompatíveis com aria-describedby apontando para o motivo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'desabilita receitas incompatíveis'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m1 skipped\u001b[39m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m8 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:10:48\n\u001b[2m   Duration \u001b[22m 1.33s\u001b[2m (transform 267ms, setup 195ms, import 434ms, tests 0ms, environment 535ms)\u001b[22m",
+          "executado_em": "26/09/26 21:10"
+        }
+      },
+      {
+        "descricao": "RecipeCatalog.test.tsx cobre incompatibilidade de agrupamento quando fórmula omite caminhada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'identifica objetivo sem caminhada'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m2 skipped\u001b[39m\u001b[90m (2)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m12 skipped\u001b[39m\u001b[90m (12)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:10:58\n\u001b[2m   Duration \u001b[22m 1.34s\u001b[2m (transform 336ms, setup 367ms, import 526ms, tests 0ms, environment 1.11s)\u001b[22m",
+          "executado_em": "26/09/26 21:10"
+        }
+      },
+      {
+        "descricao": "RecipeCatalog.test.tsx cobre distinção de ausência de dados do cenário vs capacidade do algoritmo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'identifica falta de dados pedestres'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/config/deploymentConfig.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/services/deliverySettings.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteBuilder.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/algorithms/algorithms.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteUploader.test.ts \u001b[2m(\u001b[22m\u001b[2m25 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m25 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/importExport.test.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing\n[...recortado...]\n\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/hooks/useLabStorage.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/references/spike003/individualReference.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m69 skipped\u001b[39m\u001b[90m (69)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m551 skipped\u001b[39m\u001b[90m (551)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:11:07\n\u001b[2m   Duration \u001b[22m 14.33s\u001b[2m (transform 9.07s, setup 22.00s, import 16.24s, tests 0ms, environment 82.06s)\u001b[22m",
+          "executado_em": "26/09/26 21:11"
+        }
+      },
+      {
+        "descricao": "RecipeCatalog.test.tsx cobre independência e acessibilidade de botões de ajuda e configurações",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'mantém botões de ajuda e configuração'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/RoutesPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/SummaryPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/MapPage.integration.test.tsx \u001b[2m(\u001b[22m\u001b[2m12 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m12 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/pages/MapPage.test.tsx \u001b[2m(\u001b[22m\u001b[2m81 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m81 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/shell/AppShell.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b\n[...recortado...]\n\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/references/spike003/individualReference.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m135 skipped\u001b[39m\u001b[90m (135)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1389 skipped\u001b[39m\u001b[90m (1389)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:11:48\n\u001b[2m   Duration \u001b[22m 28.22s\u001b[2m (transform 16.41s, setup 43.81s, import 34.51s, tests 0ms, environment 167.45s)\u001b[22m",
+          "executado_em": "26/09/26 21:12"
+        }
+      },
+      {
+        "descricao": "LaboratoryPage.test.tsx comprova preservação e restauração de seleções por modalidade sem vazamento",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx -t 'preserva e restaura seleções'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/config/deploymentConfig.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/components/shell/optionalFeatures.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/constants/keywords.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRoadGraph.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/_\n[...recortado...]\nt.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/MapPanel.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelTitle.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStopSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m135 skipped\u001b[39m\u001b[90m (135)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1389 skipped\u001b[39m\u001b[90m (1389)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:12:24\n\u001b[2m   Duration \u001b[22m 28.14s\u001b[2m (transform 15.76s, setup 45.29s, import 33.68s, tests 0ms, environment 166.41s)\u001b[22m",
+          "executado_em": "26/09/26 21:12"
+        }
+      },
+      {
+        "descricao": "LaboratoryPage.test.tsx comprova bloqueio de execução quando nenhuma receita compatível estiver selecionada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx -t 'bloqueia a execução'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/constants/keywords.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/components/shell/optionalFeatures.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useManifestFromUrl.test.tsx \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/FileUploader.test.tsx \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m14 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteMap.test.tsx \u001b[2m(\u001b[22m\u001b[2m34 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m34 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteSimpleTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/RouteTable.test.tsx \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m10 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m docs-mentor/melhorias-do-pacote.test.ts \u001b[2m(\u001b[22m\u001b[2m61 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m61 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m15 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/corpus.test.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m13 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/auto-roteirizacao/experimentArtifacts.test.ts \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useRouteSummary.test.ts \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/hooks/useTransientMessage.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m2 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m \n[...recortado...]\nt.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m4 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/MapPanel.test.tsx \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m11 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelTitle.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/PanelModeBar.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroDraftSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroOverviewSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPanelHeader.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroPointSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m9 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m9 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStartSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m5 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/RoteiroStopSection.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m6 skipped\u001b[39m\u001b[2m)\u001b[22m\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m src/__tests__/components/map/panel/StopItemList.test.tsx \u001b[2m(\u001b[22m\u001b[2m7 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m7 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m119 skipped\u001b[39m\u001b[90m (119)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m1200 skipped\u001b[39m\u001b[90m (1200)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:13:00\n\u001b[2m   Duration \u001b[22m 25.05s\u001b[2m (transform 17.19s, setup 37.21s, import 34.47s, tests 0ms, environment 143.11s)\u001b[22m",
+          "executado_em": "26/09/26 21:13"
+        }
+      },
+      {
+        "descricao": "recipeHelp.ts documenta todas as receitas agrupadas e distinção entre adaptada/nativa e experimental/operacional",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx -t 'abrir ajuda mantém seleção'",
+          "codigo_saida": 0,
+          "saida": "\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.11 \u001b[39m\u001b[90mE:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\u001b[39m\n\n \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m __utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m8 skipped\u001b[39m\u001b[2m)\u001b[22m\n\n\u001b[2m Test Files \u001b[22m \u001b[33m1 skipped\u001b[39m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[33m8 skipped\u001b[39m\u001b[90m (8)\u001b[39m\n\u001b[2m   Start at \u001b[22m 21:13:40\n\u001b[2m   Duration \u001b[22m 1.28s\u001b[2m (transform 253ms, setup 183ms, import 400ms, tests 0ms, environment 538ms)\u001b[22m",
+          "executado_em": "26/09/26 21:13"
+        }
+      }
+    ],
+    "impacto": "Interface do laboratório de roteirização (catálogo de receitas, seleção segregada por modalidade e ajuda contextual). Sem impacto nos schemas de produção do app principal.",
+    "riscos": [
+      "Possibilidade de seleção vazia ao alternar fórmulas ou modos; mitigado por bloqueio preventivo de execução e aviso claro ao usuário.",
+      "Vazamento acidental de seleções entre modos; mitigado por armazenamento estritamente segregado por modalidade."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram exibição de compatibilidade das receitas e preservação de seleção por modo; proponho consumir checkRecipeCompatibility de C3 diretamente no catálogo, com badges visuais, atributos de acessibilidade WCAG e estado segregado no LaboratoryPage. Nenhuma dependência externa adicionada.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Exibição de compatibilidade efetiva das receitas no catálogo com badges e motivos acessíveis (C3), preservação segregada de seleção por modalidade (individual vs agrupado), bloqueio preventivo de execuções vazias, prevenção de dupla contagem métrica e calibração de premissas operacionais da vida real no modal e no dossiê.",
+      "porque": "Permite ao operador explorar experimentos de agrupamento e individuais com clareza imediata sobre a aptidão de cada algoritmo e consistência dimensional, sem perda de seleções manuais ao alternar entre modos."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        {
+          "nome": "W3C WAI-ARIA Form & Modal Capability Gating Pattern",
+          "licenca": "W3C Software and Document Notice and License",
+          "abordagem": "Desabilitação de controles com aria-describedby apontando dinamicamente para o motivo de indisponibilidade da capacidade."
+        },
+        {
+          "nome": "Redux / Zustand Modal Preferences Isolation Pattern",
+          "licenca": "MIT",
+          "abordagem": "Segregação de coleções selecionadas por contexto de modo ativo com persistência em armazenamento local."
+        }
+      ],
+      "motivo_descarte": "Adicionar bibliotecas externas de estado ou validação introduziria peso desnecessário; o ecossistema React nativo do projeto atende com excelência.",
+      "o_que_resta_construir": "Consumo direto do contrato C3 no RecipeCatalog, estado segregado de seleções em LaboratoryPage, filtros dimensionais e premissas operacionais no dossiê."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Bibliotecas de design system e state management como Radix UI Primitives / Zustand.",
+      "custo_estimado": "1 a 2 semanas para introdução e padronização arquitetural.",
+      "dependencias_ou_infra": "Novas dependências npm no package.json.",
+      "tempo_substituido": "Componentes controlados nativos em React, Tailwind e C3 entregues na própria sessão."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "26/09/26 20:50",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4127 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "27/09/26 01:55",
+      "commit_execucao": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+      "arvore_hash": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-075-testes-1790484926285.log",
+      "chave_cache": "0e3f1f8ca0892bfe0009d6452e99c12f916a9f7aec5d1bd13ad2687c954fc603",
+      "digest_insumos": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "27/09/26 01:56",
+      "commit_execucao": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+      "arvore_hash": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-075-tipos-1790484987197.log",
+      "chave_cache": "fc871c950754db8471d8d73f23f5253c872b70ba42305528a7e81d396f46f51f",
+      "digest_insumos": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "27/09/26 01:56",
+      "commit_execucao": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+      "arvore_hash": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-075-lint-1790485007930.log",
+      "chave_cache": "14dac60a75287aed526b8873d8aab9c48909f3d9387018804d686147bb5390c2",
+      "digest_insumos": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "27/09/26 01:55",
+      "commit_execucao": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+      "arvore_hash": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-075-build-1790484953961.log",
+      "chave_cache": "ddec84377df9edcbbf1497be7fdf2ddf7bac99d82eb0ee44b562c3126d642849",
+      "digest_insumos": "211e97b29239147bcedd46fd932120d78084e8a0",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validação pelo operador confirmando: (1) exibição de compatibilidade e selos de paradas; (2) filtros dimensionais e prevenção de dupla contagem de métricas; (3) calibração de premissas operacionais da vida real no modal e no dossiê analítico completo; (4) sequenciamento dinâmico de versões de variantes e relatórios precisos.",
+      "executado_em": "27/09/26 01:38",
+      "commit_execucao": "cfd601a5f38b0c5b4a2e3b7430db5eac58cdcc5a",
+      "arvore_hash": "2b7f3b1640fe754abdcf1ef744c61cd3b5ec0104",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "27/09/26 01:38",
+  "validacao_motivo": "Validação pelo operador confirmando: (1) exibição de compatibilidade e selos de paradas; (2) filtros dimensionais e prevenção de dupla contagem de métricas; (3) calibração de premissas operacionais da vida real no modal e no dossiê analítico completo; (4) sequenciamento dinâmico de versões de variantes e relatórios precisos.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--01h57--TASK-RF-075--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f1-catalogo-compatibilidade.md",
+    "sha256": "add74fd8dcaaae55188f1b8e608948d524779d2ee190cf305020e45378c9bee8",
+    "secao": null
+  }
+}

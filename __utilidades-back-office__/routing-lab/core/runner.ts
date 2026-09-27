@@ -11,7 +11,7 @@
  * 7. Cancelamento cooperativo: cancelamento preserva todas as tentativas já finalizadas, marcando a rodada como 'cancelled'.
  */
 
-import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
+import type { LabStop, Scenario, ScenarioEndpoints, OperationalAssumptions } from "./types";
 import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { GroupingConfig } from "./grouping";
@@ -51,6 +51,7 @@ export interface LabRunRequest {
   readonly captureDecisionTrace?: boolean;
   readonly walkingProvider?: LocalWalkingProvider;
   readonly stops?: readonly LabStop[];
+  readonly assumptions?: Partial<OperationalAssumptions>;
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
@@ -292,7 +293,10 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       let validityErrors: LabRunAttempt["validityErrors"];
 
       if (isGrouped && stopAdapter) {
-        const groupedEval = reconstructGroupedSolution(execResult.sequence, stopAdapter, request.scenario, request.roadProvider, walkingProvider, { endpoints: activeEndpoints });
+        const groupedEval = reconstructGroupedSolution(execResult.sequence, stopAdapter, request.scenario, request.roadProvider, walkingProvider, {
+          endpoints: activeEndpoints,
+          assumptions: request.assumptions,
+        });
         metrics = groupedEval.metrics;
         legs = groupedEval.legs;
         validity = groupedEval.validity;
@@ -300,6 +304,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       } else {
         const evalResult = evaluateRoute(request.scenario, execResult.sequence, deliveryMatrix!, {
           endpoints: activeEndpoints,
+          assumptions: request.assumptions,
         });
         metrics = evalResult.metrics;
         legs = evalResult.legs;
@@ -429,6 +434,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     endpoints: activeEndpoints,
     formula: request.formula,
     groupingConfig: request.groupingConfig,
+    assumptions: request.assumptions,
     status: runStatus,
     commonPreparationMs,
     totalDurationMs,

@@ -16,6 +16,51 @@ export const FORMULA_METRIC_LABELS = {
   waitSeconds: { label: "Tempo de espera", unit: "Segundos" },
 } as const satisfies Record<MetricField, { label: string; unit: string }>;
 
+export interface MetricImpact {
+  readonly active: string;
+  readonly inactive: string;
+}
+
+export const FORMULA_METRIC_IMPACT: Record<string, MetricImpact> = {
+  vehicleTravelSeconds: {
+    active: "O algoritmo penaliza o tempo em trânsito do veículo, buscando vias mais rápidas e encurtando deslocamentos veiculares.",
+    inactive: "O algoritmo trata o tempo de trânsito como CUSTO ZERO. O veículo pode dar voltas imensas pela cidade sem penalidade se as outras variáveis não mudarem.",
+  },
+  vehicleDistanceMeters: {
+    active: "O algoritmo prioriza o menor percurso viário em metros, podando voltas e retornos desnecessários na malha de ruas.",
+    inactive: "O algoritmo fica 'cego' para a quilometragem viária: percursos de 6 km ou 20 km têm o mesmo peso se as outras variáveis forem iguais.",
+  },
+  walkingSeconds: {
+    active:
+      "Penaliza caminhadas a pé longas. Em paradas agrupadas (Cluster-First), a caminhada interna de cada parada é fixa; portanto, alterar a sequência entre paradas veiculares não altera este valor.",
+    inactive: "O algoritmo não pontua o esforço pedestre de deslocamento entre o veículo e os clientes.",
+  },
+  walkStreetMeters: {
+    active: "Penaliza a distância caminhada a pé sobre a malha viária de calçadas.",
+    inactive: "Distâncias caminhadas na rua são ignoradas pelo otimizador de rota.",
+  },
+  estimatedAccessMeters: {
+    active: "Penaliza acessos fora do eixo viário (ida e volta do pino de entrega à via pública).",
+    inactive: "Acessos fora da via não geram custo no objetivo local.",
+  },
+  serviceSeconds: {
+    active: "Pondera o tempo de atendimento aos clientes. Se todas as entregas do romaneio forem atendidas, o total é constante em relação à ordem das paradas.",
+    inactive: "O tempo de entrega física nos clientes não interfere no ordenamento da rota.",
+  },
+  stopOverheadSeconds: {
+    active: "Penaliza o ato físico de manobrar e estacionar o veículo a cada parada. Incentiva agrupar mais pacotes a pé numa mesma parada veicular.",
+    inactive: "Estacionar 10 vezes ou 50 vezes tem exatamente o mesmo custo para o algoritmo.",
+  },
+  stopCount: {
+    active: "Penaliza a quantidade total de paradas físicas do percurso.",
+    inactive: "A contagem de paradas não é penalizada.",
+  },
+  waitSeconds: {
+    active: "Penaliza tempos ociosos ou de espera em janelas de horário.",
+    inactive: "Tempos ociosos de espera são desconsiderados.",
+  },
+};
+
 const FORMULA_UNITS: Record<FormulaUnit, string> = { meters: "Metros", seconds: "Segundos", points: "Pontos de custo" };
 
 export const formulaUnitLabel = (formula: FormulaDefinition): string => (formula.id === "preset-spike003-hypothesis" ? "Metros equivalentes (custo)" : (FORMULA_UNITS[formula.unit] ?? formula.unit));
@@ -82,8 +127,10 @@ export const FORMULA_METRIC_HELP: Record<MetricField, readonly string[]> = {
 const FORMULA_PRESET_HELP: Readonly<Record<string, string>> = {
   "preset-vehicle-distance":
     "Distância Veicular soma somente os metros percorridos pelo veículo, multiplicados pelo peso. A caminhada ainda não integra este preset; sua inclusão opcional está prevista para uma próxima fatia.",
+  "preset-total-distance": "Distância Total Percorrida soma diretamente os metros rodados pelo veículo e os metros caminhados a pé pelo entregador (na malha e em acessos fora da rede).",
   "preset-modeled-time":
     "Tempo Modelado soma deslocamento veicular, caminhada, atendimento, tempo adicional de parada e espera. Em cada parcela, peso 1 mantém o tempo calculado em segundos. Se alterar pesos, o score passa a ser tempo ponderado e pode deixar de representar a duração estimada da operação.",
+  "preset-balanced-time": "Tempo Balanceado foca na duração operacional aplicando peso adicional (1,5×) ao esforço físico de caminhada a pé do entregador.",
   "preset-spike003-hypothesis":
     "Hipótese SPIKE-003 combina distância veicular, penalidade padrão de 400 metros equivalentes por parada e 0,5 vez as distâncias de acesso e caminhada. São escolhas de custo experimental, não uma conversão física de tempo em distância; os pesos são editáveis.",
 };
@@ -139,6 +186,8 @@ export const LAB_LABELS = {
     CUSTOMIZE_RECIPE: "Personalizar",
     SELECT_ALL: "Selecionar Todas",
     DESELECT_ALL: "Desmarcar Todas",
+    DELETE_CUSTOM_RECIPE: "Excluir receita personalizada",
+    CREATE_CUSTOM_RECIPE: "+ Nova Variante",
   },
 
   RECIPE_HELP: {
@@ -159,6 +208,21 @@ export const LAB_LABELS = {
     CUSTOM_NOTICE:
       "Esta variante compartilha o executor da receita base. Os valores registrados não garantem que o executor os aplique; o transporte de receitas personalizadas ao Worker ainda será evoluído.",
     PARAMETER_LABELS: { multiStart: "Múltiplos pontos de partida", maxOperations: "Limite de operações", timeoutMs: "Tempo limite (ms)" },
+  },
+
+  COMPATIBILITY: {
+    NATIVE_BADGE: "Compatível nativamente",
+    ADAPTED_BADGE: "Compatível via adaptação",
+    INDIVIDUAL_BADGE: "Individual",
+    GROUP_ONLY_BADGE: "Exclusiva de paradas",
+    INCOMPATIBLE_BADGE: "Incompatível no modo agrupado",
+    NO_DATA_BADGE: "Indisponível (Sem dados pedestres)",
+    NO_WALKING_BADGE: "Incompatível (Sem caminhada na fórmula)",
+    REASON_NO_GROUPING: "Receita não suporta agrupamento (capacidade declarada: none).",
+    REASON_GROUP_ONLY: "Receita exclusiva para modalidade de agrupamento prévio (paradas).",
+    REASON_NO_DATA: "Dados de rede pedestre indisponíveis no cenário (capacidade não encobre ausência de dados).",
+    REASON_NO_WALKING: "Caminhada omitida ou desativada no objetivo local; incompatível com modo operacional agrupado.",
+    NO_COMPATIBLE_SELECTED: "Selecione ao menos uma receita compatível para iniciar a rodada.",
   },
 
   FORMULA_EDITOR: {
@@ -216,6 +280,9 @@ export const LAB_LABELS = {
 
   RECIPE_EDITOR: {
     TITLE: "Personalizar Receita",
+    TITLE_CREATE: "Criar Nova Variante",
+    BASE_ALGORITHM: "Algoritmo Base (Modelo):",
+    SELECT_BASE_ALGORITHM: "Selecione o algoritmo base...",
     NAME: "Nome da Variante:",
     DESCRIPTION: "Descrição:",
     PARAMETERS: "Parâmetros do Algoritmo:",
@@ -231,10 +298,13 @@ export const LAB_LABELS = {
     DISABLED: "Inativo",
     CANCEL: "Cancelar",
     SAVE: "Salvar Variante",
+    OVERLAP_INCLUDED_IN_AGGREGATE: "Já incluído no total agregado ativo",
+    OVERLAP_AGGREGATE_DISABLED: "Desative os componentes individuais para usar este total agregado",
     ERRORS: {
       INVALID_WEIGHT: "O peso deve ser um número finito maior que zero.",
       DUPLICATE_TERM: "Este termo já está incluído na fórmula.",
       NO_ACTIVE_TERMS: "A fórmula deve possuir ao menos um termo ativo com peso maior que zero.",
+      DIMENSIONAL_OVERLAP: "Sobreposição dimensional detectada: desative o componente ou o agregado para evitar dupla contagem.",
     },
   },
 

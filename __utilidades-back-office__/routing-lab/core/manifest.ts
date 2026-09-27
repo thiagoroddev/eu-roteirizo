@@ -6,7 +6,7 @@
  * permitindo comparação justa e auditoria offline.
  */
 
-import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
+import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, OperationalAssumptions, RouteLeg, Scenario, ScenarioEndpoints, TechnicalValidity } from "./types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { RecipeSnapshot } from "./recipe";
@@ -58,6 +58,7 @@ export interface LabRunManifest {
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly groupingConfig?: GroupingConfig;
+  readonly assumptions?: Partial<OperationalAssumptions>;
   readonly status: LabRunStatus;
   readonly commonPreparationMs: number;
   readonly totalDurationMs: number;

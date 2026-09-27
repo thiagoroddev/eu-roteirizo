@@ -353,4 +353,27 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("**5 entregas**");
     expect(fullReport).toContain("**10 pacotes**");
   });
+
+  it("generateFullLabReport documenta premissas operacionais da vida real", () => {
+    const fullReport = generateFullLabReport({
+      scenario: mockScenario,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: mockFormula,
+      attempts: mockAttempts,
+      assumptions: {
+        vehicleSpeedKmH: 30,
+        walkingSpeedMps: 1.5,
+        baseDeliverySeconds: 120,
+        additionalPackageSeconds: 45,
+        stopOverheadSeconds: 40,
+      },
+    });
+
+    expect(fullReport).toContain("### 2.5 Premissas Operacionais da Vida Real (Calibração do Tempo)");
+    expect(fullReport).toContain("**30.0 km/h**");
+    expect(fullReport).toContain("**5.4 km/h** (1.50 m/s)");
+    expect(fullReport).toContain("**120 s**");
+    expect(fullReport).toContain("**45 s** por pacote extra no mesmo local");
+    expect(fullReport).toContain("**40 s** por parada");
+  });
 });

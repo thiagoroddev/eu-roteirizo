@@ -5,7 +5,7 @@
 
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts } from "./eligibility";
@@ -16,6 +16,7 @@ export interface LabReportParams {
   readonly endpoints?: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly groupingConfig?: GroupingConfig;
+  readonly assumptions?: Partial<OperationalAssumptions>;
   readonly attempts?: readonly LabRunAttempt[];
   readonly focusedAttemptId?: string | null;
   readonly activeTraces?: readonly StepDecisionTrace[];
@@ -114,7 +115,13 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     const cpuMs = `${att.durationMs.toFixed(0)} ms`;
     const ops = `${att.operationsUsed} ops (${att.stepsUsed} passos)`;
 
-    lines.push(`| ${rank} | **${att.recipeName}** | ${statusText} | \`${scoreText}\` | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
+    const recipeVersionSuffix = att.recipeVersion ? `(v${att.recipeVersion})` : "";
+    const recipeDisplay =
+      recipeVersionSuffix && !att.recipeName.includes(recipeVersionSuffix) && !att.recipeName.toLowerCase().includes(`v${att.recipeVersion}`.toLowerCase())
+        ? `${att.recipeName} ${recipeVersionSuffix}`
+        : att.recipeName;
+
+    lines.push(`| ${rank} | **${recipeDisplay}** | ${statusText} | \`${scoreText}\` | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
   });
 
   lines.push("");
@@ -126,12 +133,48 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
     completed.forEach((att) => {
       const scoreStr = att.scoreBreakdown ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : String(att.score);
-      lines.push(`- **${att.recipeName}** (Score: \`${scoreStr}\`):`);
+      const recipeVersionSuffix = att.recipeVersion ? `(v${att.recipeVersion})` : "";
+      const recipeDisplay =
+        recipeVersionSuffix && !att.recipeName.includes(recipeVersionSuffix) && !att.recipeName.toLowerCase().includes(`v${att.recipeVersion}`.toLowerCase())
+          ? `${att.recipeName} ${recipeVersionSuffix}`
+          : att.recipeName;
+
+      lines.push(`- **${recipeDisplay}** (Score da Avaliação Comum: \`${scoreStr}\`):`);
+
+      // 1. Variáveis utilizadas pelo algoritmo na sua busca heurística interna
+      const optFormula = att.recipeSnapshot?.objectiveFormula;
+      if (optFormula) {
+        const activeTerms = (optFormula.terms ?? []).filter((t) => t.enabled !== false && t.weight > 0);
+        const inactiveTerms = (optFormula.terms ?? []).filter((t) => t.enabled === false || t.weight <= 0);
+
+        lines.push(`  - **Fórmula de Busca Própria da Variante** (Objetivo Local: \`${optFormula.unit}\`):`);
+        if (activeTerms.length > 0) {
+          lines.push(`    - _Variáveis Ativas na Busca_: ${activeTerms.map((t) => `\`${t.metric}\` (peso: ${t.weight})`).join(", ")}`);
+        }
+        if (inactiveTerms.length > 0) {
+          lines.push(`    - _Variáveis Desativadas na Busca_: ${inactiveTerms.map((t) => `\`${t.metric}\``).join(", ")} (desconsideradas pelo algoritmo durante a otimização)`);
+        }
+      } else {
+        lines.push(`  - **Fórmula de Busca da Receita**: _Herdou a fórmula de objetivo global da bancada_`);
+      }
+
+      // 2. Grandezas físicas brutas computadas na solução
+      if (att.metrics) {
+        lines.push(`  - **Grandezas Físicas Computadas no Percurso**:`);
+        lines.push(`    - Distância do Veículo: **${fmtDist(att.metrics.vehicleDistanceMeters)}** (${att.metrics.vehicleDistanceMeters?.toFixed(1) ?? "0"} m)`);
+        lines.push(`    - Tempo de Trânsito do Veículo: **${fmtDur(att.metrics.vehicleTravelSeconds)}** (${att.metrics.vehicleTravelSeconds?.toFixed(1) ?? "0"} s)`);
+        lines.push(`    - Caminhada Pedestre: **${fmtDist(att.metrics.walkStreetMeters)}** (Tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`);
+        lines.push(`    - Tempo de Atendimento: **${fmtDur(att.metrics.serviceSeconds)}**`);
+        lines.push(`    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} paradas)`);
+      }
+
+      // 3. Contribuição de cada termo sob a régua de avaliação comum da bancada
+      lines.push(`  - **Decomposição sob a Régua Comum da Bancada (${formula.name})**:`);
       att.scoreBreakdown?.terms.forEach((term) => {
-        lines.push(`  - \`${term.metric}\`: valor bruto = **${term.rawValue}**, peso = **${term.weight}**, contribuição = **${term.contribution.toFixed(2)}**`);
+        lines.push(`    - \`${term.metric}\`: valor bruto = **${term.rawValue}**, peso = **${term.weight}**, contribuição = **${term.contribution.toFixed(2)}**`);
       });
       if (formula.constantTerm) {
-        lines.push(`  - Termo constante: **${formula.constantTerm}**`);
+        lines.push(`    - Termo constante: **${formula.constantTerm}**`);
       }
     });
     lines.push("");
@@ -454,6 +497,23 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Máximo de Entregas por Parada**: ${grouping.maxDeliveriesPerStop !== undefined ? `**${grouping.maxDeliveriesPerStop} entregas**` : "_Ilimitado_"}`);
     lines.push(`- **Máximo de Pacotes por Parada**: ${grouping.maxPackagesPerStop !== undefined ? `**${grouping.maxPackagesPerStop} pacotes**` : "_Ilimitado_"}`);
   }
+  lines.push("");
+
+  // 2.5 Premissas Operacionais da Vida Real (Calibração do Tempo)
+  const assumptions = manifest?.assumptions ?? params.assumptions;
+  const vehSpeed = assumptions?.vehicleSpeedKmH ?? 25;
+  const walkSpeedMps = assumptions?.walkingSpeedMps ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps;
+  const walkSpeedKmH = ((walkSpeedMps * 3600) / 1000).toFixed(1);
+  const baseDelivery = assumptions?.baseDeliverySeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.baseDeliverySeconds;
+  const extraPackage = assumptions?.additionalPackageSeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.additionalPackageSeconds;
+  const stopOverhead = assumptions?.stopOverheadSeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.stopOverheadSeconds;
+
+  lines.push("### 2.5 Premissas Operacionais da Vida Real (Calibração do Tempo)");
+  lines.push(`- **Velocidade Média do Veículo**: **${vehSpeed.toFixed(1)} km/h**`);
+  lines.push(`- **Velocidade de Caminhada Pedestre**: **${walkSpeedKmH} km/h** (${walkSpeedMps.toFixed(2)} m/s)`);
+  lines.push(`- **Tempo Base de Atendimento (1ª Entrega)**: **${baseDelivery.toFixed(0)} s**`);
+  lines.push(`- **Tempo Adicional por Pacote**: **${extraPackage.toFixed(0)} s** por pacote extra no mesmo local`);
+  lines.push(`- **Overhead de Parada / Manobra**: **${stopOverhead.toFixed(0)} s** por parada`);
   lines.push("");
 
   // 3. Resultados Comparativos das Tentativas

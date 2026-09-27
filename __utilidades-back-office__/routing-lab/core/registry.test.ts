@@ -40,12 +40,13 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     }
   });
 
-  it("inicializa com os 4 presets de fórmulas canônicas", () => {
+  it("inicializa com os 5 presets de fórmulas canônicas", () => {
     const formulas = defaultLabRegistry.listFormulas();
-    expect(formulas).toHaveLength(4);
+    expect(formulas).toHaveLength(5);
 
     const ids = formulas.map((f) => f.id);
     expect(ids).toContain("preset-vehicle-distance");
+    expect(ids).toContain("preset-total-distance");
     expect(ids).toContain("preset-modeled-time");
     expect(ids).toContain("preset-spike003-hypothesis");
     expect(ids).toContain("preset-balanced-time");
@@ -208,8 +209,15 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     expect(resSemCaminhada.strategy).toBe("incompatible");
     expect(resSemCaminhada.reason).toContain("Caminhada omitida ou desativada no objetivo local");
 
-    // 2.4 Modo individual sempre resolve com sucesso
-    const resIndividual = registry.resolveComposition("nn-adapted-grouped", {
+    // 2.4 Receita de paradas é rejeitada no modo individual por exclusividade
+    const resGroupedInIndividual = registry.resolveComposition("nn-adapted-grouped", {
+      requestedMode: "individual",
+    });
+    expect(resGroupedInIndividual.isResolved).toBe(false);
+    expect(resGroupedInIndividual.strategy).toBe("incompatible");
+
+    // 2.5 Modo individual resolve com sucesso para receitas individuais
+    const resIndividual = registry.resolveComposition("imported-order-individual", {
       requestedMode: "individual",
     });
     expect(resIndividual.isResolved).toBe(true);

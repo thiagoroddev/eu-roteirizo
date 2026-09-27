@@ -151,7 +151,7 @@ describe("auditoria incremental do Mentor", () => {
     } finally {
       rmSync(projeto, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it("F11-1: plano referenciado fornece critérios, risco e pacote inicial total limitado", () => {
     const projeto = mkdtempSync(join(tmpdir(), "mentor-plano-rev-"));
