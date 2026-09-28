@@ -603,32 +603,53 @@ export const LaboratoryMap = ({
 
             // 3. Traçado do Circuito Pedestre com Tooltips e Popups por Trecho
             if (showWalkCircuits && circuitNodes.length > 2) {
-              for (let segIdx = 0; segIdx < circuitNodes.length - 1; segIdx++) {
+              const totalSegs = circuitNodes.length - 1;
+              for (let segIdx = 0; segIdx < totalSegs; segIdx++) {
                 const fromNode = circuitNodes[segIdx];
                 const toNode = circuitNodes[segIdx + 1];
-                const segDist = computeHaversineMeters({ lat: fromNode.coord[0], lng: fromNode.coord[1] }, { lat: toNode.coord[0], lng: toNode.coord[1] });
-                const segSeconds = Math.round(segDist / (effectiveAssumptions.walkingSpeedMps || 1.0));
+                const walkSeg = stopMetric?.walkSegments?.[segIdx];
+                const isNetwork = walkSeg ? walkSeg.evidence?.category === "network" || walkSeg.isConnected : true;
+                const segDist = walkSeg?.distanceMeters ?? computeHaversineMeters({ lat: fromNode.coord[0], lng: fromNode.coord[1] }, { lat: toNode.coord[0], lng: toNode.coord[1] });
+                const segSeconds = walkSeg?.durationSeconds ?? Math.round(segDist / (effectiveAssumptions.walkingSpeedMps || 1.0));
                 const segDistStr = formatDist(segDist);
                 const segTimeStr = formatDuration(segSeconds);
+                const streetsList = walkSeg?.streetNames && walkSeg.streetNames.length > 0 ? walkSeg.streetNames.join(" ➔ ") : null;
+                const isFocusedSeg = focusedStopId === stop.id && focusedAddressIndex === segIdx;
+
+                // Geometria da polilinha: se o walkSeg contiver os nós viários da malha OSM, utiliza o traçado de rua real
+                const polylineCoords: L.LatLngExpression[] =
+                  walkSeg?.path && walkSeg.path.length >= 2 ? walkSeg.path.map((pt) => [pt.lat, pt.lng] as [number, number]) : [fromNode.coord, toNode.coord];
+
+                // Estende bounds com os vértices da caminhada para garantir enquadramento fiel
+                polylineCoords.forEach((pt) => bounds.extend(pt));
 
                 const segText =
-                  `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${circuitNodes.length - 1}</strong><br/>` +
+                  `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${totalSegs}</strong><br/>` +
                   `De: ${fromNode.label}<br/>` +
                   `Para: ${toNode.label}<br/>` +
-                  `Distância de caminhada (malha viária): <strong>${segDistStr}</strong><br/>` +
+                  `Distância de caminhada (${isNetwork ? "malha viária" : "linha reta/aérea"}): <strong>${segDistStr}</strong><br/>` +
                   `Tempo de caminhada: <strong>${segTimeStr}</strong><br/>` +
+                  (streetsList ? `🛣️ Vias a pé: <strong>${streetsList}</strong><br/>` : "") +
                   `<span style="color: #ea580c; font-size: 10px;">Parada #${seqNumber} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
 
-                const segmentLine = L.polyline([fromNode.coord, toNode.coord], {
-                  color: "#f97316", // Laranja vibrante do circuito a pé
-                  weight: 4,
-                  opacity: 0.95,
-                  dashArray: "4, 6",
+                const segmentLine = L.polyline(polylineCoords, {
+                  color: isFocusedSeg ? "#ea580c" : "#f97316", // Destaque laranja quando focado
+                  weight: isFocusedSeg ? 5 : 3.5,
+                  opacity: isFocusedSeg ? 1 : 0.85,
+                  dashArray: isNetwork ? "4, 6" : "2, 5",
                 }).bindTooltip(segText, { direction: "top", sticky: true, offset: [0, -20] });
 
                 if (typeof segmentLine.bindPopup === "function") {
                   segmentLine.bindPopup(segText);
                 }
+
+                if (typeof segmentLine.on === "function") {
+                  segmentLine.on("click", (e: L.LeafletMouseEvent) => {
+                    if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                    onFocusStop?.(stop.id, segIdx);
+                  });
+                }
+
                 layers.addLayer(segmentLine);
               }
             }

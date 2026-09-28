@@ -153,4 +153,52 @@ describe("LegInspector component", () => {
     fireEvent.click(nextBtn);
     expect(onNextAddr).toHaveBeenCalledTimes(1);
   });
+
+  it("exibe vias percorridas a pé no trecho pedestre da parada", () => {
+    const mockStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -23.55, lng: -46.63 } },
+      deliveryIds: ["del_1", "del_2"],
+      packageCount: 3,
+      kind: "grouped" as const,
+    };
+
+    render(
+      <LegInspector
+        leg={mockLeg}
+        legIndex={0}
+        totalLegs={5}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 0,
+          totalStops: 2,
+          activeAddressIndex: 0,
+          totalAddresses: 2,
+          walkingDistanceMeters: 45,
+          walkingDurationSeconds: 45,
+          streetNames: ["Rua Visconde de Pirajá", "Rua Garcia d'Ávila"],
+        }}
+      />
+    );
+
+    expect(screen.getByText(/Vias a pé:/i)).toBeDefined();
+    expect(screen.getByText("Rua Visconde de Pirajá ➔ Rua Garcia d'Ávila")).toBeDefined();
+  });
+
+  it("exibe segundos entre parênteses quando o tempo estimado do trecho veicular for menor que 1 minuto", () => {
+    const shortLeg: RouteLeg = {
+      ...mockLeg,
+      vehicleDistanceMeters: 113,
+      vehicleDurationSeconds: 18,
+    };
+
+    render(<LegInspector leg={shortLeg} legIndex={0} totalLegs={5} onPrevLeg={() => {}} onNextLeg={() => {}} />);
+
+    // Compacto: (0.3 min (18s))
+    expect(screen.getByText("(0.3 min (18s))")).toBeDefined();
+
+    // Expande para ver o grid
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+    expect(screen.getByText("0.3 min (18s)")).toBeDefined();
+  });
 });

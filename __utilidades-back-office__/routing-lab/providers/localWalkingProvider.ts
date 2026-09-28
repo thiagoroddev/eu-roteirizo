@@ -17,16 +17,8 @@ import { pedestrianGraph } from "../../../src/utils/routing/pedestrian";
 import { matchToGraph } from "../../../src/utils/routing/match";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { haversine } from "../../../src/utils/routing/geo";
-import type { Coordinate, PathEvidence } from "../core/types";
-
-export interface WalkingRouteSegment {
-  readonly distanceMeters: number;
-  readonly durationSeconds: number;
-  readonly path: readonly Coordinate[];
-  readonly streetNames: readonly string[];
-  readonly isConnected: boolean;
-  readonly evidence: PathEvidence;
-}
+import type { Coordinate, PathEvidence, WalkingRouteSegment } from "../core/types";
+export type { WalkingRouteSegment };
 
 export interface WalkingCircuitResult {
   readonly distanceMeters: number;

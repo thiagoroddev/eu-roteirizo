@@ -182,6 +182,8 @@ export const evaluateGroupedSolution = (
       deliveryCount: memberDeliveries.length,
       packageCount: stopPackages,
       deliveryUnitCount: stopUnitsCount,
+      walkCircuitPath: circuit.path,
+      walkSegments: circuit.segments,
     });
   }
 

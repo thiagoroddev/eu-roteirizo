@@ -936,4 +936,122 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(indTooltip).toContain("Tempo de parada (veículo):");
     expect(indTooltip).toContain("Tempo total na parada:");
   });
+
+  it("renderiza pernas do circuito a pé acompanhando os vértices da malha viária e exibe vias nos tooltips quando disponíveis", () => {
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const polylineTooltipMock = vi.fn().mockReturnThis();
+
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) {
+              dblClickHandler = handler;
+            }
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+
+    vi.mocked(L.polyline).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          on: vi.fn().mockReturnThis(),
+          bindTooltip: polylineTooltipMock,
+          bindPopup: vi.fn().mockReturnThis(),
+        }) as unknown as L.Polyline
+    );
+
+    const groupedAttemptWithWalkSegments = {
+      attemptId: "att_walk_seg_test",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE com Malha Pedestre",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 15,
+      stepsUsed: 2,
+      durationMs: 20,
+      routeSequence: ["stop_1"],
+      stops: [
+        {
+          id: "stop_1",
+          anchor: { position: { lat: -22.98, lng: -43.2 } },
+          deliveryIds: ["del_1", "del_2"],
+          packageCount: 3,
+          kind: "grouped" as const,
+          importedSequence: 1,
+        },
+      ],
+      stopMetrics: [
+        {
+          stopId: "stop_1",
+          walkStreetMeters: 250,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 250,
+          walkingSeconds: 250,
+          serviceSeconds: 150,
+          overheadSeconds: 30,
+          totalStopSeconds: 430,
+          deliveryCount: 2,
+          packageCount: 3,
+          deliveryUnitCount: 2,
+          walkSegments: [
+            {
+              distanceMeters: 120,
+              durationSeconds: 120,
+              path: [
+                { lat: -22.98, lng: -43.2 },
+                { lat: -22.981, lng: -43.201 },
+                { lat: -22.982, lng: -43.202 },
+              ],
+              streetNames: ["Rua Garcia d'Ávila", "Rua Visconde de Pirajá"],
+              isConnected: true,
+              evidence: {
+                source: "network" as const,
+                category: "network" as const,
+                providerId: "local-walking",
+                isNetworkProven: true,
+                isCoincident: false,
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    render(
+      <LaboratoryMap scenario={mockScenario} attempts={[groupedAttemptWithWalkSegments]} selectedAttemptId="att_walk_seg_test" showWalkCircuits={true} focusedStopId="stop_1" focusedAddressIndex={0} />
+    );
+
+    expect(dblClickHandler).toBeDefined();
+
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+
+    // Verifica que L.polyline foi chamado com os 3 vértices da malha viária
+    const polylineCalls = vi.mocked(L.polyline).mock.calls;
+    const multiVertexCall = polylineCalls.find((call) => {
+      const coords = call[0] as Array<[number, number]>;
+      return Array.isArray(coords) && coords.length === 3;
+    });
+    expect(multiVertexCall).toBeDefined();
+
+    // Verifica que o trecho focado recebeu cor de destaque
+    const focusedCall = polylineCalls.find((call) => {
+      const opts = call[1] as { color?: string; weight?: number };
+      return opts?.color === "#ea580c" && opts?.weight === 5;
+    });
+    expect(focusedCall).toBeDefined();
+
+    // Verifica que as vias a pé aparecem no tooltip do trecho
+    const tooltipTexts = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
+    const segTooltip = tooltipTexts.find((t) => t.includes("Rua Garcia d'Ávila ➔ Rua Visconde de Pirajá"));
+    expect(segTooltip).toBeDefined();
+    expect(segTooltip).toContain("Distância de caminhada (malha viária): <strong>120 m</strong>");
+  });
 });

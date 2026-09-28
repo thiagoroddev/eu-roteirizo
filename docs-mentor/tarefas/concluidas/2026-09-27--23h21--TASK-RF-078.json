@@ -1,0 +1,198 @@
+{
+  "id": "TASK-RF-078",
+  "revisao_incremental_requerida": true,
+  "tipo": "RF",
+  "titulo": "Traçado viário da caminhada nos circuitos pedestres e detalhamento de vias a pé",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "27/09/26 21:49",
+  "iniciada_em": "27/09/26 21:50",
+  "commit_base": "bc8dc7863437d2a0f54a5dba4cf95df19d81649d",
+  "concluida_em": "27/09/26 23:21",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/types.ts - adicao de walkCircuitPath e walkSegments na interface StopMetrics",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - preenchimento das geometrias e segmentos viarios pedestres calculados em StopMetrics",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts - testes unitarios para retencao de geometria e segmentos de caminhada",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - renderizacao das polilinhas pedestres acompanhando vias reais OSM e exibicao de nomes de ruas",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - testes unitarios para polilinhas viarias de caminhada e tooltips com vias",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - exibicao de vias percorridas a pe e metricas reais do trecho pedestre",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - testes unitarios para inspecao de vias a pe",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - extracao do segmento pedestre ativo e repasse de vias ao LegInspector",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts - reexportacao limpa de WalkingRouteSegment a partir de core/types"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "StopMetrics armazena walkCircuitPath e walkSegments gerados pelo LocalWalkingProvider",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts"
+      },
+      {
+        "texto": "LaboratoryMap renderiza polilinhas tracejadas de caminhada acompanhando vertices viarios das ruas OSM quando disponiveis",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "tooltips e popups dos segmentos a pe exibem distancia, tempo e nomes das vias percorridas a pe",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "LegInspector exibe vias percorridas a pe na inspecao de parada ao navegar entre enderecos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx"
+      }
+    ],
+    "pedido_original": "ok tudo validado aparentemente no mapa e cards (fantando apenas o da fatia restante do tracejado da caminhada)... sem push, inicie a proxima fatia relacionada... isso pode ficar pra fatia que vai cuidar dos traçados de caminhada se for melhor... ser possivel navegar entre os endereços dentro da parada, o card 'inspeção de trecho' vira 'inspeção de parada' e mostra a dintancia e tempo de um pra outro (malha viaria)",
+    "solucao_sugerida": "Desenhar o tracejado real da caminhada pela malha viária e exibir a distância e tempo viários de um endereço para o outro",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Projeção e renderização das geometrias viárias pré-computadas pelo LocalWalkingProvider diretamente como Leaflet Polylines multi-vértices",
+        "pegaria_o_caso": "Sim, entrega traçado fiel sobre as ruas e calçadas OSM com zero latência em tempo de interação",
+        "custo": "Baixo, reusa o grafo e os segmentos já calculados na avaliação da rodada"
+      },
+      {
+        "pratica": "Consulta dinâmica assíncrona a API externa ou servidor Valhalla/OSRM pedestre em tempo real para cada parada aberta no mapa",
+        "pegaria_o_caso": "Sim, mas adicionaria dependência de rede, latência de renderização e inconsistência com o grafo local estrito",
+        "custo": "Alto, traria fragilidade operacional e violaria a premissa de execução local e determinística do laboratório"
+      }
+    ],
+    "problema_canonico": "Street-Matched Pedestrian Circuit Geometry and Footpath Wayfinding",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar. O aproveitamento da geometria calculada pelo LocalWalkingProvider é a abordagem canônica ideal.",
+      "o_que_preocupa": "Garantir fallback gracioso caso uma parada específica tenha sido avaliada em cenário sintético sem grafo OSM.",
+      "o_que_existe_pronto_80_porcento": "LocalWalkingProvider.findWalkingCircuit já calcula e retorna todos os segmentos e coordenadas das vias."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Valhalla / GraphHopper pedestrian routing",
+        "OSRM foot profile with polyline geometry"
+      ],
+      "motivo_descarte": "O projeto já possui motor local puro em TypeScript (LocalWalkingProvider) baseado no A* e grafo OSM em memória.",
+      "o_que_resta_construir": "Preservação da geometria no StopMetrics e renderização nas polilinhas do Leaflet."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Provedores de roteirização pedestre comerciais (Google Directions Walking API, Mapbox Walking)",
+      "custo_estimado": "US$ 5 a US$ 10 por 1000 requisições",
+      "dependencias_ou_infra": "Servidor backend ou chaves de API externas com tráfego de dados na rede",
+      "tempo_substituido": "Aproximadamente 2 semanas de desenvolvimento de infraestrutura de rede e proxies"
+    },
+    "impacto": "Módulos de avaliação agrupada (evaluateGrouped), tipos (types), visualização geoespacial (LaboratoryMap), inspeção de trechos (LegInspector) e página de laboratório (LaboratoryPage)",
+    "riscos": [
+      "Descontinuidades pontuais na malha OSM onde um segmento não encontre caminho viário devem usar fallback haversine claro sem travar a interface"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o traçado da caminhada viária. Proponho repassar os segmentos viários já calculados no motor para o mapa e o card de inspeção, mantendo o Leaflet leve e estritamente determinístico.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Renderização fiel das polilinhas pedestres na malha viária OSM e detalhamento das vias a pé na inspeção da parada.",
+      "a_direcao_se_mantem": true,
+      "porque": "Completa o detalhamento visual e de explicabilidade dos circuitos a pé no laboratório de roteirização."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "27/09/26 22:35",
+      "commit_execucao": "bc8dc7863437d2a0f54a5dba4cf95df19d81649d",
+      "arvore_hash": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-078-tipos-1790559300713.log",
+      "chave_cache": "54b68b83f98072f4137ab4b5f65209adcc7c27ca05989f5a47d80b16069d69f0",
+      "digest_insumos": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "27/09/26 22:35",
+      "commit_execucao": "bc8dc7863437d2a0f54a5dba4cf95df19d81649d",
+      "arvore_hash": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-078-lint-1790559324330.log",
+      "chave_cache": "f294eb67964c461ba17112035be32b270267f18c066c88dd2c8504ab268d55d9",
+      "digest_insumos": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4131 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "27/09/26 22:38",
+      "commit_execucao": "bc8dc7863437d2a0f54a5dba4cf95df19d81649d",
+      "arvore_hash": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-078-testes-1790559506626.log",
+      "chave_cache": "56e4fa87272fcbeaf1f687923834b49a71cacc1b8cfd606f91697c40ca96e8c8",
+      "digest_insumos": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "27/09/26 22:38",
+      "commit_execucao": "bc8dc7863437d2a0f54a5dba4cf95df19d81649d",
+      "arvore_hash": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-078-build-1790559533190.log",
+      "chave_cache": "1708c551c4a705ce7da94cf1ba0fe7148392d5c9beb78cd466e37007ae4de810",
+      "digest_insumos": "a50b454a58ee5bc90149da181208642b6cbc28b0",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--23h21--TASK-RF-078--estudo-humano.md"
+}

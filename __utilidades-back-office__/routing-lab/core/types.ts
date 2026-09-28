@@ -152,6 +152,15 @@ export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
   accessPolicy: "round_trip",
 };
 
+export interface WalkingRouteSegment {
+  readonly distanceMeters: number;
+  readonly durationSeconds: number;
+  readonly path: readonly Coordinate[];
+  readonly streetNames: readonly string[];
+  readonly isConnected: boolean;
+  readonly evidence: PathEvidence;
+}
+
 export interface StopMetrics {
   readonly stopId: string;
   readonly walkStreetMeters: number;
@@ -164,6 +173,8 @@ export interface StopMetrics {
   readonly deliveryCount: number;
   readonly packageCount: number;
   readonly deliveryUnitCount: number;
+  readonly walkCircuitPath?: readonly Coordinate[];
+  readonly walkSegments?: readonly WalkingRouteSegment[];
 }
 
 export interface GroupedSolution {

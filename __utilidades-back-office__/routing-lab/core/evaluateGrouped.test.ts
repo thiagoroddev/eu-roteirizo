@@ -287,4 +287,55 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
     expect(res.metrics.estimatedAccessMeters).toBe(16);
     expect(res.metrics.walkingSeconds).toBe(16);
   });
+
+  it("preserva walkCircuitPath e walkSegments em StopMetrics para traçado da caminhada", () => {
+    const dA = createMockDelivery("dA", -22.95, -43.19, 2);
+    const dB = createMockDelivery("dB", -22.951, -43.191, 2);
+    const scenario = createMockScenario([dA, dB]);
+
+    const stop: LabStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -22.949, lng: -43.19 } },
+      deliveryIds: ["dA", "dB"],
+      packageCount: 2,
+      kind: "grouped",
+    };
+
+    const mockSegments = [
+      {
+        distanceMeters: 25,
+        durationSeconds: 25,
+        path: [stop.anchor.position, dA.coordinate],
+        streetNames: ["Rua A"],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      },
+      {
+        distanceMeters: 30,
+        durationSeconds: 30,
+        path: [dA.coordinate, dB.coordinate],
+        streetNames: ["Rua B"],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      },
+    ];
+
+    const mockWalkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 55,
+        durationSeconds: 55,
+        path: [stop.anchor.position, dA.coordinate, dB.coordinate, stop.anchor.position],
+        segments: mockSegments,
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const res = evaluateGroupedSolution(scenario, [stop], dummyRoadProvider, mockWalkingProvider);
+    expect(res.stopMetrics).toHaveLength(1);
+    const m = res.stopMetrics[0];
+    expect(m.walkCircuitPath).toHaveLength(4);
+    expect(m.walkSegments).toHaveLength(2);
+    expect(m.walkSegments![0].streetNames).toEqual(["Rua A"]);
+  });
 });

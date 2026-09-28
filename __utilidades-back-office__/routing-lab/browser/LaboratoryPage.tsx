@@ -526,11 +526,15 @@ export const LaboratoryPage = () => {
     // Coordenadas para cálculo do salto pedestre
     const prevCoord = addrIdx === 0 ? stop.anchor.position : (scenario.deliveries.find((d) => d.id === stop.deliveryIds[addrIdx - 1])?.coordinate ?? stop.anchor.position);
     const destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
-    const legDist = computeHaversineMeters(prevCoord, destCoord);
-    const legDuration = Math.round(legDist / (assumptions.walkingSpeedMps || 1.0));
 
-    // Métricas da parada
+    // Métricas da parada e segmento pedestre ativo
     const stopMetric = focusedAttempt.stopMetrics?.find((m) => m.stopId === stop.id);
+    const activeSegment = stopMetric?.walkSegments?.[addrIdx];
+    const isNetworkSegment = activeSegment ? activeSegment.evidence?.category === "network" || activeSegment.isConnected : false;
+    const legDist = activeSegment?.distanceMeters ?? computeHaversineMeters(prevCoord, destCoord);
+    const legDuration = activeSegment?.durationSeconds ?? Math.round(legDist / (assumptions.walkingSpeedMps || 1.0));
+    const segmentStreetNames = activeSegment?.streetNames && activeSegment.streetNames.length > 0 ? activeSegment.streetNames : undefined;
+
     const memberDeliveries = stop.deliveryIds.map((dId) => scenario.deliveries.find((d) => d.id === dId)).filter((d): d is NormalizedDelivery => d !== undefined);
     const distancesToAnchor = memberDeliveries.map((del) => computeHaversineMeters(stop.anchor.position, del.coordinate));
     const maxDistToAnchor = distancesToAnchor.length > 0 ? Math.max(...distancesToAnchor) : 0;
@@ -567,7 +571,8 @@ export const LaboratoryPage = () => {
       legTo: toLabel,
       walkingDistanceMeters: legDist,
       walkingDurationSeconds: legDuration,
-      isWalkingStreet: true,
+      isWalkingStreet: activeSegment ? isNetworkSegment : true,
+      streetNames: segmentStreetNames,
       deliveryServiceSeconds: delServiceSeconds,
       deliveryPackageCount: activeDelivery?.packages?.length ?? 1,
       stopWalkMeters: walkMeters,

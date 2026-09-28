@@ -34,6 +34,7 @@ export interface StopInspectionInfo {
   readonly stopTotalSeconds?: number;
   readonly searchRadiusMeters?: number;
   readonly maxDistToAnchorMeters?: number;
+  readonly streetNames?: readonly string[];
 }
 
 export interface LegInspectorProps {
@@ -61,6 +62,15 @@ const formatDuration = (seconds?: number): string => {
   const mins = Math.round(seconds / 60);
   if (seconds < 60) return `${Math.round(seconds)}s`;
   return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
+};
+
+const formatEstimatedMinutes = (seconds?: number): string => {
+  if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
+  const mins = (seconds / 60).toFixed(1);
+  if (seconds < 60) {
+    return `${mins} min (${Math.round(seconds)}s)`;
+  }
+  return `${mins} min`;
 };
 
 const formatNodeLabel = (id?: string | null): string => {
@@ -111,6 +121,7 @@ export const LegInspector = ({
       stopTotalSeconds,
       searchRadiusMeters,
       maxDistToAnchorMeters,
+      streetNames,
     } = focusedStop;
 
     const activeAddrIdx = activeAddressIndex ?? 0;
@@ -207,6 +218,13 @@ export const LegInspector = ({
             </div>
           )}
         </div>
+
+        {/* Vias Percorridas a Pé no Trecho */}
+        {streetNames && streetNames.length > 0 && (
+          <div className="text-[11px] bg-muted/30 p-1.5 px-2 rounded border border-border/50 text-muted-foreground">
+            <span className="font-semibold text-foreground">Vias a pé:</span> <span className="text-foreground/90 font-medium italic">{streetNames.join(" ➔ ")}</span>
+          </div>
+        )}
 
         {/* Endereço / Notas do Endereço Ativo */}
         {activeDelivery && (
@@ -307,7 +325,7 @@ export const LegInspector = ({
             {toLabel}
           </span>
           <span className="border-l border-border pl-1.5 text-foreground font-semibold">{(leg.vehicleDistanceMeters / 1000).toFixed(2)} km</span>
-          <span className="text-muted-foreground text-[10px]">({(leg.vehicleDurationSeconds / 60).toFixed(1)} min)</span>
+          <span className="text-muted-foreground text-[10px]">({formatEstimatedMinutes(leg.vehicleDurationSeconds)})</span>
         </div>
 
         {/* Botão de Inspecionar Endereços da Parada, Expansão e Fechar */}
@@ -440,7 +458,7 @@ export const LegInspector = ({
           </strong>
         </div>
         <div>
-          <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{(leg.vehicleDurationSeconds / 60).toFixed(1)} min</strong>
+          <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
         </div>
         <div>
           <span>Pontos no traçado:</span> <strong className="text-foreground font-mono">{leg.vehiclePathCoordinates.length}</strong>
