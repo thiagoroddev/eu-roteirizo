@@ -28,7 +28,15 @@ describe("artefatos locais fora da tarefa (TASK-RF-079)", () => {
   });
 
   it("mantém a trava para rastreados, fontes, configurações e exclusões amplas", () => {
-    for (const arquivo of ["laboratorio/entrada.xlsx", "laboratorio/app.ts", "laboratorio/package.json", "laboratorio/tsconfig.json", "src/rota.json", "laboratorio/**", "laboratorio/../src/rota.json"]) {
+    for (const arquivo of [
+      "laboratorio/entrada.xlsx",
+      "laboratorio/app.ts",
+      "laboratorio/package.json",
+      "laboratorio/tsconfig.json",
+      "src/rota.json",
+      "laboratorio/**",
+      "laboratorio/../src/rota.json",
+    ]) {
       const naoRastreados = new Set(arquivo.endsWith("entrada.xlsx") ? [] : [arquivo]);
       expect(() => artefatosLocaisForaDaTarefa([arquivo], naoRastreados, lab)).toThrow();
     }
@@ -47,7 +55,23 @@ describe("artefatos locais fora da tarefa (TASK-RF-079)", () => {
       git(projeto, "config", "user.email", "teste@mentor.invalid");
       git(projeto, "add", ".");
       git(projeto, "commit", "-m", "docs: estado inicial");
-      mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", "Corrigir processo do Mentor", "--esforco", "P/P", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard", "--perfil", "compacto");
+      mentor(
+        projeto,
+        "task",
+        "nova",
+        "--tipo",
+        "CHORE",
+        "--titulo",
+        "Corrigir processo do Mentor",
+        "--esforco",
+        "P/P",
+        "--origem",
+        "titulo-autossuficiente",
+        "--cerimonia",
+        "Standard",
+        "--perfil",
+        "compacto"
+      );
       mentor(projeto, "task", "puxar", "TASK-CHORE-001");
       mentor(projeto, "task", "iniciar", "TASK-CHORE-001");
       const caminhoTarefa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-CHORE-001.json");

@@ -20,6 +20,23 @@ export type LabRunStatus = "pending" | "running" | "completed" | "cancelled" | "
 
 export type LabAttemptStatus = "completed" | "cancelled" | "budget-exhausted" | "failed" | "incompatible";
 
+export interface ComparisonContext {
+  readonly version: 1;
+  readonly runId: string;
+  readonly protocolFingerprint: string;
+  readonly formulaFingerprint: string;
+  readonly deliveries: readonly { readonly id: string; readonly packageIds: readonly string[]; readonly accessWalkMeters?: number }[];
+  readonly fixedPartitionFingerprint?: string;
+  readonly limits?: GroupingConfig;
+}
+
+export interface CohortWinners {
+  readonly cohort: string;
+  readonly individual: string | null;
+  readonly grouped: string | null;
+  readonly tiedAttemptIds: readonly string[];
+}
+
 export interface LabRunAttempt {
   readonly attemptId: string;
   readonly recipeId: string;
@@ -27,6 +44,10 @@ export interface LabRunAttempt {
   readonly recipeVersion: string;
   readonly status: LabAttemptStatus;
   readonly recipeSnapshot?: RecipeSnapshot;
+  readonly comparisonRole?: "candidate" | "reference";
+  readonly executionMode?: "individual" | "grouped";
+  readonly comparisonContext?: ComparisonContext;
+  readonly constraintEvidence?: readonly { readonly stopId: string; readonly maxWalkFromAnchorMeters: number; readonly networkProven: boolean }[];
   readonly validity?: TechnicalValidity;
   readonly validityErrors?: readonly string[];
   readonly eligibility?: AttemptEligibility;
@@ -65,6 +86,7 @@ export interface LabRunManifest {
   readonly totalDurationMs: number;
   readonly attempts: readonly LabRunAttempt[];
   readonly winningAttemptId?: string | null;
+  readonly winnersByCohort?: readonly CohortWinners[];
 }
 
 // ---------------------------------------------------------------------------

@@ -232,3 +232,7 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **17/09/26 11:21** · Trava no CLI: em projetos com PR obrigatorio (revisao_antes_do_merge), impedir mentor task iniciar a partir da main quando local estiver ahead de origin/main, e adicionar lembrete ao finalizar orientando push do ramo e abertura de PR em vez de merge local
 
 - **23/09/26 16:47** · Planejada; Fatia 1 aplicada localmente na TASK-CHORE-031 e registrada em "Corrigidas aqui". O plano completo continua em `docs-mentor/rascunhos/auditoria-incremental-do-mentor.md`; checkpoint, integração ao fechamento e migração do legado permanecem trabalho futuro. As auditorias AUD-005/006 e sua política não foram reescritas.
+
+- **28/09/26 14:04** · RF-073: lint encontrou dois erros de Prettier já presentes em docs-mentor/melhorias-do-pacote.test.ts após a correção de artefatos locais da RF-079. Aplicada somente formatação automática nesse teste, sem alterar .mentor ou seu comportamento; confirmar no gate lint desta tarefa.
+
+- **28/09/26 14:33** · O classificador de riscoDaMudanca inclui documentos de planejamento no teste persist/storage/schema dos nomes alterados; h2b-estudos-persistidos.md gerou bloqueio manual de persistência na RF-073 sem alteração de armazenamento pessoal. Fechamento autorizado seguiu com dispensa explícita e evidências, sem alegar validação humana. Revisar filtragem de caminhos auditáveis em melhoria futura.

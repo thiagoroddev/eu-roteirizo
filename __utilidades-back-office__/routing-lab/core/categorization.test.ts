@@ -4,6 +4,29 @@ import type { LabRunAttempt } from "./manifest";
 
 describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () => {
   const attemptReference: LabRunAttempt = {
+    comparisonRole: "reference",
+    executionMode: "individual",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_ref",
     recipeId: "imported-order-individual",
     recipeName: "Ordem Original",
@@ -30,6 +53,29 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
   };
 
   const attemptNN: LabRunAttempt = {
+    comparisonRole: "candidate",
+    executionMode: "individual",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_nn",
     recipeId: "nearest-neighbor-road-v1",
     recipeName: "Vizinho Mais Próximo",
@@ -56,6 +102,29 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
   };
 
   const attemptGrouped: LabRunAttempt = {
+    comparisonRole: "candidate",
+    executionMode: "grouped",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["stop_1", "stop_2"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_grouped",
     recipeId: "two-opt-stops-adapted-v1",
     recipeName: "2-Opt Agrupado",
@@ -65,6 +134,31 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
     durationMs: 50,
     operationsUsed: 80,
     stepsUsed: 5,
+    stopMetrics: [
+      {
+        stopId: "stop_1",
+        walkStreetMeters: 400,
+        estimatedAccessMeters: 0,
+        totalWalkMeters: 400,
+        walkingSeconds: 240,
+        serviceSeconds: 300,
+        overheadSeconds: 60,
+        totalStopSeconds: 600,
+        deliveryCount: 5,
+        packageCount: 5,
+        deliveryUnitCount: 5,
+        walkSegments: [
+          {
+            distanceMeters: 400,
+            durationSeconds: 240,
+            path: [],
+            streetNames: [],
+            isConnected: true,
+            evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+          },
+        ],
+      },
+    ],
     stops: [
       {
         id: "stop_1",
@@ -96,6 +190,13 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
       totalModeledTimeSeconds: 900,
     },
   };
+
+  it("explicit role and executed mode", () => {
+    expect(categorizeAttempt({ ...attemptNN, recipeId: "human-baseline-reference" })).toBe("individual");
+    expect(categorizeAttempt({ ...attemptNN, stops: attemptGrouped.stops })).toBe("individual");
+    expect(computeTradeOffDossier([{ ...attemptNN, comparisonContext: undefined }]).bestIndividual).toBeNull();
+    expect(computeTradeOffDossier([attemptNN, { ...attemptGrouped, comparisonContext: { ...attemptGrouped.comparisonContext!, protocolFingerprint: "other" } }]).winnerCategory).toBeNull();
+  });
 
   it("categorizeAttempt classifica corretamente individual, grouped e reference", () => {
     expect(categorizeAttempt(attemptReference)).toBe("reference");

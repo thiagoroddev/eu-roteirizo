@@ -6,7 +6,7 @@ import type { CanonicalRouteMetrics, RouteLeg } from "./types";
 const mockMetrics: CanonicalRouteMetrics = {
   vehicleDistanceMeters: 5000,
   vehicleTravelSeconds: 600,
-  walkStreetMeters: 100,
+  walkStreetMeters: 0,
   estimatedAccessMeters: 20,
   walkingSeconds: 100,
   serviceSeconds: 300,
@@ -15,10 +15,19 @@ const mockMetrics: CanonicalRouteMetrics = {
   deliveryCount: 5,
   packageCount: 5,
   waitSeconds: 0,
-  totalModeledTimeSeconds: 1170,
+  totalModeledTimeSeconds: 1150,
 };
 
 const createMockAttempt = (overrides: Partial<LabRunAttempt> = {}): LabRunAttempt => ({
+  comparisonRole: "candidate",
+  executionMode: "individual",
+  comparisonContext: {
+    version: 1,
+    runId: "run",
+    protocolFingerprint: "same",
+    formulaFingerprint: "formula",
+    deliveries: ["d1", "d2", "d3", "d4", "d5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+  },
   attemptId: "att_1",
   recipeId: "recipe_1",
   recipeName: "Receita 1",
@@ -52,6 +61,48 @@ const createMockAttempt = (overrides: Partial<LabRunAttempt> = {}): LabRunAttemp
     },
   ],
   ...overrides,
+});
+
+describe("RF-073 operational comparison", () => {
+  const context = { version: 1, runId: "run", protocolFingerprint: "same", formulaFingerprint: "formula", deliveries: ["d1", "d2", "d3", "d4", "d5"].map((id) => ({ id, packageIds: [id + "_pkg"] })) };
+  const candidate = (id: string, vehicle: number, walk: number, score: number) =>
+    ({
+      ...createMockAttempt({ attemptId: id, score, metrics: { ...mockMetrics, vehicleTravelSeconds: vehicle, walkingSeconds: walk, totalModeledTimeSeconds: vehicle + walk + 450 } }),
+      comparisonRole: "candidate",
+      executionMode: "individual",
+      comparisonContext: context,
+    }) as LabRunAttempt;
+  it("operational ranking uses complete total time", () => {
+    const a = candidate("a", 100, 120, 1);
+    const b = candidate("b", 150, 20, 999);
+    expect(getWinningAttemptId([a, b])).toBe("b");
+    expect(getWinningAttemptId([{ ...b, comparisonRole: "reference" } as LabRunAttempt])).toBeNull();
+    expect(getWinningAttemptId([{ ...b, metrics: { ...b.metrics!, serviceSeconds: undefined } } as unknown as LabRunAttempt])).toBeNull();
+  });
+  it("cohorts profiles and ties", () => {
+    const a = candidate("a", 100, 120, 1);
+    const b = { ...candidate("b", 150, 20, 1), comparisonContext: { ...context, protocolFingerprint: "other" } } as LabRunAttempt;
+    expect(getWinningAttemptId([a, b])).toBeNull();
+    const estimated = {
+      ...a,
+      legs: [{ ...a.legs![0], evidence: { ...a.legs![0].evidence!, isNetworkProven: false } }],
+      eligibility: { isEligible: true, profile: "approximate", reasons: [], hasEstimates: true, isComplete: true, isValid: true },
+    } as LabRunAttempt;
+    expect(getWinningAttemptId([estimated], { profile: "strict" })).toBeNull();
+    expect(getWinningAttemptId([candidate("z", 100, 120, 1), a])).toBe("a");
+  });
+
+  it("checks exact coverage, common formula and operational limits", () => {
+    const a = candidate("a", 100, 120, 1);
+    const b = candidate("b", 150, 20, 999);
+    expect(rankLabAttempts([a, b], { ruler: "experimental" }).winner?.attemptId).toBe("a");
+    expect(rankLabAttempts([a, { ...b, comparisonContext: { ...context, formulaFingerprint: "other" } } as LabRunAttempt], { ruler: "experimental" }).winner).toBeNull();
+    expect(getWinningAttemptId([{ ...a, routeSequence: ["d1", "d2", "d3", "d4", "unknown"] }])).toBeNull();
+    expect(getWinningAttemptId([{ ...a, routeSequence: ["d1", "d2", "d3", "d4", "d4"] }])).toBeNull();
+    expect(getWinningAttemptId([{ ...a, comparisonContext: { ...context, limits: { enabled: true, maxWalkingRadiusMeters: 150, maxPackagesPerStop: 0 } } } as LabRunAttempt])).toBeNull();
+    expect(getWinningAttemptId([{ ...a, metrics: { ...a.metrics!, totalModeledTimeSeconds: 1 } }])).toBeNull();
+    expect(getWinningAttemptId([{ ...a, comparisonContext: undefined }])).toBeNull();
+  });
 });
 
 describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
@@ -146,7 +197,7 @@ describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
     const nanAttempt = createMockAttempt({
       score: NaN,
     });
-    expect(evaluateAttemptEligibility(nanAttempt).isEligible).toBe(false);
+    expect(evaluateAttemptEligibility(nanAttempt, { ruler: "experimental" }).isEligible).toBe(false);
 
     const infAttempt = createMockAttempt({
       metrics: {
@@ -163,8 +214,8 @@ describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
     expect(evaluateAttemptEligibility(createMockAttempt({ status: "incompatible", error: "Não suporta extremos" })).isEligible).toBe(false);
   });
 
-  it("rankLabAttempts ordena elegíveis por menor score e isola inelegíveis", () => {
-    const completeWorst = createMockAttempt({ attemptId: "worst", score: 2000 });
+  it("rankLabAttempts ordena elegíveis por menor tempo total e isola inelegíveis", () => {
+    const completeWorst = createMockAttempt({ attemptId: "worst", score: 2000, metrics: { ...mockMetrics, vehicleTravelSeconds: 700, totalModeledTimeSeconds: 1250 } });
     const completeBest = createMockAttempt({ attemptId: "best", score: 1000 });
     const incompleteTiny = createMockAttempt({ attemptId: "tiny_incomplete", score: 50, validity: "incomplete" });
 

@@ -1,0 +1,278 @@
+{
+  "id": "TASK-RF-073",
+  "tipo": "RF",
+  "titulo": "Estudar referências humanas e comparar vencedores por modalidade",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-076",
+    "TASK-RF-062"
+  ],
+  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-67"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/09/26 15:06",
+  "iniciada_em": "28/09/26 13:42",
+  "commit_base": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+  "concluida_em": "28/09/26 14:33",
+  "plano": {
+    "pedido_original": "planeje a TASK-RF-073",
+    "solucao_sugerida": "Comparar vencedores por modalidade com referência humana apenas visual; proposta de separar anotações persistidas em H2b.",
+    "problema_canonico": "Comparação controlada de experimentos, validade de benchmarks e ranqueamento multicritério.",
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts",
+      "__utilidades-back-office__/routing-lab/core/categorization.ts",
+      "__utilidades-back-office__/routing-lab/core/categorization.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "docs-mentor/melhorias-do-pacote.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Tempo total completo determina vencedor operacional, independente de scores próprios; referência, cobertura incompleta e parcelas ausentes não vencem.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > operational ranking uses complete total time",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: operational ranking uses complete total time; parcelas ausentes e referência excluídas. Log docs-mentor/.evidencias/logs/TASK-RF-073-testes-1790615864482.log.",
+          "executado_em": "28/09/26 14:18"
+        }
+      },
+      {
+        "texto": "Papel explícito e modalidade executada substituem heurísticas de nomes e quantidade de paradas; legado sem prova tem diagnóstico.",
+        "teste": "__utilidades-back-office__/routing-lab/core/categorization.test.ts > explicit role and executed mode",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: explicit role and executed mode; legado sem comprovação diagnosticado. Mesmo log de testes da RF-073.",
+          "executado_em": "28/09/26 14:18"
+        }
+      },
+      {
+        "texto": "Coortes incompatíveis não compartilham campeão; perfil strict é reavaliado; empate e ausência de elegíveis são explícitos.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > cohorts profiles and ties",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: cohorts profiles and ties e checks exact coverage common formula and operational limits. Mesmo log de testes da RF-073.",
+          "executado_em": "28/09/26 14:18"
+        }
+      },
+      {
+        "texto": "Contexto congelado e serializável; reavaliação experimental preserva métricas físicas e vencedor operacional; referência visual não muda protocolo.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > immutable operational comparison",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: immutable operational comparison e paridade one_way/round_trip entre modalidades. Mesmo log de testes da RF-073.",
+          "executado_em": "28/09/26 14:18"
+        }
+      },
+      {
+        "texto": "Tabela distingue réguas, modalidade e coorte; referências separadas, sinais corretos e ausência distinta de zero.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > modality winners and comparable deltas",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: modality winners and comparable deltas e labels tied winners directly on their badges; smoke real em Chrome confirmou alternância e empate. Mesmo log de testes da RF-073.",
+          "executado_em": "28/09/26 14:18"
+        }
+      },
+      {
+        "texto": "Relatório reproduz campeões, exclusões, empates e pressupostos executados; sem ganho universal para parcial nem promoção automática.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > report agrees with operational dossier",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "APROVADO no gate testes: report agrees with operational dossier; mesma composição e rótulos de ranking/tie entre tabela e relatório. Mesmo log de testes da RF-073.",
+          "executado_em": "28/09/26 14:18"
+        }
+      }
+    ],
+    "alternativas_profissionais": [
+      {
+        "pratica": "Protocolo imutável local com comparadores puros compartilhados",
+        "pegaria_o_caso": "Sim: reutiliza manifesto, dossiê e E1 e aplica as regras específicas de cobertura e tempo total.",
+        "custo": "11 arquivos; nenhuma dependência ou serviço novo."
+      },
+      {
+        "pratica": "Tracking externo com MLflow ou Aim",
+        "pegaria_o_caso": "Parcial: resolve registro e exploração de experimentos; cobertura, modalidade, ranking físico e integração ao navegador ainda precisam ser construídos.",
+        "custo": "Runtime/serviço ou ponte de exportação; estimativa de 0–1 semana poupada em H2b, zero diretamente no ranking."
+      }
+    ],
+    "discordancia": {
+      "o_que_preocupa": "Históricos sem protocolo perderem elegibilidade e qualidade de caminhada insuficientemente comprovada.",
+      "o_que_existe_pronto_80_porcento": "Manifestos/dossiê/E1 existentes resolvem apresentação e persistência. MLflow/Aim cobrem tracking genérico, não 80% das regras específicas.",
+      "o_que_faria_diferente": "Dividir comparação e caderno de estudos; abandonar recorte automático alimentado pela referência conforme pedido mais recente."
+    },
+    "estado_da_arte": {
+      "motivo_descarte": "MLflow: adaptação de runtime/serviço à UI local. Aim: adaptação do SDK Python/armazenamento ao navegador. Reconsiderar para estudos maiores.",
+      "implementacoes_consolidadas": [
+        "MLflow Tracking — Apache-2.0 — https://mlflow.org/docs/latest/ml/tracking/",
+        "Aim — Apache-2.0 — https://github.com/aimhubio/aim"
+      ],
+      "o_que_resta_construir": "Protocolo, cobertura, qualidade viária, modalidades, duas réguas e integração mapa/dossiê."
+    },
+    "custo_de_oportunidade": {
+      "custo_estimado": "Estimativa sem benchmark: zero semanas poupadas no ranking específico; 0–1 semana na infraestrutura futura de estudos.",
+      "tempo_substituido": "Reutilização das estruturas locais; não reconstruir otimizador ou persistência.",
+      "dependencias_ou_infra": "Nenhuma nova no plano recomendado; alternativa externa exige runtime/serviço ou exportação.",
+      "o_que_existe_pronto": "Tracking genérico externo; manifesto, dossiê e persistência E1 internos."
+    },
+    "meio_de_validacao": {
+      "meio": "Testes de regressão e validação manual orientada no laboratório",
+      "roteiro": "Executar individual/agrupado; trocar fórmula; testar referência parcial, ausência de elegíveis e legado; exportar e conferir pressupostos e campeões. Importação automática e isolamento integral são BG-028.",
+      "por_que_nao_basta": "Usabilidade dos rótulos e legibilidade de históricos exigem inspeção no protótipo.",
+      "o_teste_cobre": "Cobertura, coortes, perfil strict, métricas completas, modalidade, empate, reavaliação e paridade tela/relatório.",
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": "Usabilidade dos rótulos e legibilidade de históricos exigem inspeção no protótipo."
+    },
+    "composicao": {
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O ranking pelo score e as heurísticas de nomes eram insuficientes. A revisão revelou acesso individual em uma via versus agrupado ida/volta; o runner agora aplica o mesmo perfil. Históricos sem protocolo não sustentam elegibilidade operacional.",
+      "o_que_esta_fatia_entrega": "Comparação operacional por tempo total completo, régua experimental separada, papel/modalidade/protocolo explícitos e mesmos campeões/empates/exclusões no manifesto, tabela e relatório. H2b registrada como TASK-RF-080 na reserva.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mantém a comparação controlada e a referência visual independente; importação integral fica na BG-028 e estudos persistidos na RF-080."
+    },
+    "impacto": "Laboratório: vencedores passam a seguir tempo total completo; legado continua legível, sem fabricar elegibilidade. Nenhuma alteração de importação nesta fatia.",
+    "riscos": [
+      "API de ranking compartilhada: revisar consumidores antes de executar.",
+      "Snapshots legados podem não provar comparabilidade.",
+      "Proveniência de caminhada deve satisfazer perfil strict.",
+      "11 arquivos perto do limite; revisar divisão se novo contrato for necessário.",
+      "Isolamento integral da importação só será demonstrado na BG-028."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard completo, IA G: 11 arquivos após divisão proposta. Reutiliza estruturas existentes; H2b mantém anotações e persistência fora desta execução. Acompanhou a execução somente formatação Prettier do teste de melhorias do Mentor, que tinha dois erros preexistentes no lint; sem alteração funcional ou novo arquivo de produto."
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "28/09/26 13:48",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [17 linhas omitidas] ...\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 14:17",
+      "commit_execucao": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-073-testes-1790615864482.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm notice\nnpm notice New minor version of npm available! 11.12.1 -> 11.20.0\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 14:13",
+      "commit_execucao": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-073-tipos-1790615610005.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm notice\nnpm notice New minor version of npm available! 11.12.1 -> 11.20.0\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 14:14",
+      "commit_execucao": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-073-lint-1790615641322.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [27 linhas omitidas] ...\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 14:18",
+      "commit_execucao": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-073-build-1790615898746.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "28/09/26 14:33",
+      "commit_execucao": "c34f2fb9e06646438d25faebed26f1b56ec77c41",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Protótipo pessoal: AGENTS.md permite avançar sem validação manual e o mantenedor autorizou commit e push. Tipos, lint, 1458 testes e build aprovados; smoke da IA concluído. O risco automático veio apenas do nome do documento de planejamento h2b-estudos-persistidos.md, não de mudança de armazenamento pessoal nesta tarefa. Sugestões manuais permanecem disponíveis; não houve confirmação de teste humano.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "descricao": "LaboratoryMap.tsx interpola stop.notes diretamente em tooltipContent passado a bindTooltip/bindPopup. Campos importados podem virar HTML sem escape; o contexto afirma mitigação por escapeHtml, mas essa fronteira do laboratório não a aplica. Fora do escopo de ranking; revisar na fronteira de importação/mapa da BG-028, com aprovação de seu plano.",
+      "classe": 1,
+      "destino": "tarefa",
+      "ref": "TASK-BG-028"
+    }
+  ],
+  "validacao": "dispensado",
+  "validado_em": "28/09/26 14:33",
+  "validacao_motivo": "Protótipo pessoal: AGENTS.md permite avançar sem validação manual e o mantenedor autorizou commit e push. Tipos, lint, 1458 testes e build aprovados; smoke da IA concluído. O risco automático veio apenas do nome do documento de planejamento h2b-estudos-persistidos.md, não de mudança de armazenamento pessoal nesta tarefa. Sugestões manuais permanecem disponíveis; não houve confirmação de teste humano.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-28--14h33--TASK-RF-073--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2-implementation-plan.md",
+    "sha256": "33291385de32879e0da91e590e5e2ed50a3edfed3454db816d105e506d26bed6",
+    "secao": null
+  }
+}

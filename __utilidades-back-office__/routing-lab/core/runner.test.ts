@@ -21,6 +21,7 @@ const createMockRoadProvider = (): RoadRoutingProvider => ({
       path: [from, to],
       streetNames: ["Rua Teste"],
       isConnected: true,
+      evidence: { source: "network", category: "network", providerId: "test-road", isNetworkProven: true, isCoincident: false },
     };
   },
 });
@@ -37,6 +38,42 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "pkg2" }], estimatedAccessMeters: 10 },
       { pointId: "p3", coordinate: { lat: -22.97, lng: -43.21 }, packages: [{ id: "pkg3" }], estimatedAccessMeters: 8 },
     ],
+  });
+
+  it("immutable operational comparison", async () => {
+    const request = { runId: "immutable", scenario, roadProvider, roadGraphFingerprint: "graph", recipes: [registry.getRecipe("nearest-neighbor-road-v1")!], formula: PRESET_VEHICLE_DISTANCE };
+    const manifest = await executeLabRun(request);
+    const replay = JSON.parse(JSON.stringify(manifest)) as typeof manifest;
+    expect(replay.attempts[0].comparisonRole).toBe("candidate");
+    expect(replay.attempts[0].executionMode).toBe("individual");
+    expect(replay.attempts[0].comparisonContext).toEqual(manifest.attempts[0].comparisonContext);
+    const reeval = reEvaluateRunManifest(replay, PRESET_MODELED_TIME);
+    expect(reeval.winningAttemptId).toBe(replay.winningAttemptId);
+    expect(reeval.winnersByCohort).toEqual(replay.winnersByCohort);
+    expect(reeval.attempts[0].metrics).toEqual(replay.attempts[0].metrics);
+    expect(reeval.attempts[0].score).not.toBe(replay.attempts[0].score);
+    const visualChange = await executeLabRun({ ...request, scenario: { ...scenario, importedOrder: [...scenario.importedOrder].reverse() } });
+    expect(visualChange.attempts[0].comparisonContext).toEqual(manifest.attempts[0].comparisonContext);
+    expect(reEvaluateRunManifest({ ...replay, status: "cancelled", winningAttemptId: null }, PRESET_MODELED_TIME).winningAttemptId).toBeNull();
+  });
+
+  it.each(["one_way", "round_trip"] as const)("individual and grouped singletons share access policy %s", async (accessPolicy) => {
+    const single = createIndividualScenario({
+      id: "single",
+      title: "Single",
+      deliveries: [{ pointId: "p", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "pkg" }], estimatedAccessMeters: 5 }],
+    });
+    const manifest = await executeLabRun({
+      runId: "access",
+      scenario: single,
+      roadProvider,
+      roadGraphFingerprint: "graph",
+      recipes: [registry.getRecipe("nearest-neighbor-road-v1")!, registry.getRecipe("nearest-neighbor-grouped-v1")!],
+      formula: PRESET_MODELED_TIME,
+      assumptions: { accessPolicy },
+    });
+    expect(manifest.attempts.map((a) => a.metrics?.estimatedAccessMeters)).toEqual(accessPolicy === "round_trip" ? [10, 10] : [5, 5]);
+    expect(manifest.attempts[0].metrics?.totalModeledTimeSeconds).toBe(manifest.attempts[1].metrics?.totalModeledTimeSeconds);
   });
 
   it("executa coorte de receitas com métricas, scores e callbacks de progresso", async () => {
@@ -367,7 +404,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(attempt.score).toBe(Infinity);
     expect(attempt.scoreBreakdown?.status).toBe("unavailable");
     expect(attempt.scoreBreakdown?.unavailableReason).toContain("metricaInexistente");
-    expect(attempt.eligibility?.isEligible).toBe(false);
+    expect(attempt.eligibility?.isEligible).toBe(true); // Experimental score unavailable does not invalidate complete physical metrics.
   });
 
   // Critério 9: catálogo gerador compatível resolve bruto sem referência humana

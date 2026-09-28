@@ -13,7 +13,7 @@ import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
-import { rankLabAttempts } from "../../core/eligibility";
+import { rankLabAttempts, comparisonRanks, isComparisonTie, comparisonCohort, computeCohortWinners, canCompareMetrics, evaluateAttemptEligibility } from "../../core/eligibility";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
 
 export interface ComparisonTableProps {
@@ -52,6 +52,7 @@ function fmtDur(seconds?: number | null): string {
 export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual", scenarioDeliveryCount }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
+  const [ruler, setRuler] = useState<"operational" | "experimental">("operational");
   const [isCopied, setIsCopied] = useState(false);
 
   // Categorização das tentativas
@@ -74,38 +75,12 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
     } else {
       sourceList = categorized[activeTab];
     }
-    const ranked = rankLabAttempts(sourceList, { profile: "strict" });
+    const ranked = rankLabAttempts(sourceList, { profile: "strict", ruler });
     return [...ranked.rankedEligible, ...ranked.ineligible];
-  }, [activeTab, attempts, categorized]);
+  }, [activeTab, attempts, categorized, ruler]);
 
-  // Mapeia posições no ranking para exibição de badge (#1, #2, etc.)
-  const rankMap = useMemo(() => {
-    // Calculamos o ranking para receitas algorítmicas (referências nunca recebem medalha/ranking)
-    const map = new Map<string, number>();
-
-    const rankGroup = (list: readonly LabRunAttempt[]) => {
-      const nonReferences = list.filter((att) => categorizeAttempt(att) !== "reference");
-      const ranked = rankLabAttempts(nonReferences, { profile: "strict" });
-      ranked.rankedEligible.forEach((att, idx) => {
-        map.set(att.attemptId, idx + 1);
-      });
-    };
-
-    if (activeTab === "all") {
-      // No modo "all", ranqueia todas as receitas algorítmicas juntas (um único campeão #1 geral)
-      const nonReferences = attempts.filter((att) => categorizeAttempt(att) !== "reference");
-      const ranked = rankLabAttempts(nonReferences, { profile: "strict" });
-      ranked.rankedEligible.forEach((att, idx) => {
-        map.set(att.attemptId, idx + 1);
-      });
-    } else if (activeTab === "reference") {
-      // Referências não disputam ranking algorítmico
-    } else {
-      rankGroup(categorized[activeTab]);
-    }
-
-    return map;
-  }, [activeTab, attempts, categorized]);
+  const rankMap = useMemo(() => comparisonRanks(attempts, { profile: "strict", ruler }), [attempts, ruler]);
+  const cohortWinners = computeCohortWinners(attempts);
 
   if (attempts.length === 0) {
     return (
@@ -185,6 +160,23 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
 
   return (
     <div className="space-y-4">
+      <div className="text-xs space-y-2">
+        <p>Melhor desta rodada, sob este protocolo; sem promoção automática. Referências são apenas visuais.</p>
+        <p>Operacional: menor tempo total completo. Experimental: score sob a mesma fórmula de avaliação.</p>
+        <button type="button" aria-pressed={ruler === "operational"} onClick={() => setRuler("operational")}>
+          Ranking operacional
+        </button>
+        {" · "}
+        <button type="button" aria-pressed={ruler === "experimental"} onClick={() => setRuler("experimental")}>
+          Ranking experimental
+        </button>
+        {cohortWinners.map((cohort, idx) => (
+          <p key={cohort.cohort}>
+            Coorte {idx + 1}: individual {attempts.find((a) => a.attemptId === cohort.individual)?.recipeName ?? "sem candidato elegível"}; agrupada{" "}
+            {attempts.find((a) => a.attemptId === cohort.grouped)?.recipeName ?? "sem candidato elegível"}. {cohort.tiedAttemptIds.length > 1 ? "Empate entre candidatos; ordem estável por ID." : ""}
+          </p>
+        ))}
+      </div>
       {/* 1. Painel Superior: Dossiê Reconciliado e Cards de Destaque */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Card 1: Melhor Individual */}
@@ -294,7 +286,7 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
               </span>
             )}
           </div>
-          {tradeOff.bestIndividual && tradeOff.bestGrouped ? (
+          {tradeOff.bestIndividual && tradeOff.bestGrouped && tradeOff.vehicleDistanceDeltaMeters !== null ? (
             <div className="space-y-1.5 text-[11px]">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Deslocamento Veicular:</span>
@@ -307,13 +299,17 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Custo de Caminhada:</span>
                 <span className="font-mono text-foreground">
-                  +{fmtDist(tradeOff.walkingDistanceDeltaMeters ?? 0)} (+{fmtDur(tradeOff.walkingTimeDeltaSeconds ?? 0)})
+                  {tradeOff.walkingDistanceDeltaMeters !== null && tradeOff.walkingDistanceDeltaMeters >= 0 ? "+" : ""}
+                  {fmtDist(tradeOff.walkingDistanceDeltaMeters)} ({tradeOff.walkingTimeDeltaSeconds !== null && tradeOff.walkingTimeDeltaSeconds >= 0 ? "+" : ""}
+                  {fmtDur(tradeOff.walkingTimeDeltaSeconds)})
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Consolidação de Paradas:</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
-                  {tradeOff.stopCountReduction !== null ? `-${tradeOff.stopCountReduction} paradas (-${tradeOff.stopCountReductionPercent?.toFixed(0)}%)` : "—"}
+                  {tradeOff.stopCountReduction !== null
+                    ? `${-tradeOff.stopCountReduction} paradas (${tradeOff.stopCountReductionPercent === null ? "—" : (-tradeOff.stopCountReductionPercent).toFixed(0)}%)`
+                    : "—"}
                 </span>
               </div>
               <div className="pt-1 border-t border-border/60 text-[10px] text-muted-foreground italic leading-tight">{tradeOff.verdictExplanation}</div>
@@ -476,14 +472,23 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
 
                   let deltaPercent: string | null = null;
                   let isBetter = false;
-                  if (score !== undefined && baselineScore !== null && Number.isFinite(score) && Number.isFinite(baselineScore) && baselineScore > 0) {
+                  if (
+                    baselineAttempt &&
+                    canCompareMetrics(attempt, baselineAttempt) &&
+                    attempt.comparisonContext?.formulaFingerprint === baselineAttempt.comparisonContext?.formulaFingerprint &&
+                    score !== undefined &&
+                    baselineScore !== null &&
+                    Number.isFinite(score) &&
+                    Number.isFinite(baselineScore) &&
+                    baselineScore > 0
+                  ) {
                     const diff = ((score - baselineScore) / baselineScore) * 100;
                     deltaPercent = `${diff > 0 ? "+" : ""}${diff.toFixed(1)}%`;
                     isBetter = diff < 0; // Para métricas de custo/tempo/distância, menor é melhor
                   }
 
                   const stopCount = metrics?.stopCount ?? attempt.stops?.length ?? (category === "grouped" ? "—" : (attempt.routeSequence?.length ?? "—"));
-                  const totalDistance = metrics ? (metrics.vehicleDistanceMeters ?? 0) + (metrics.walkStreetMeters ?? 0) : undefined;
+                  const totalDistance = metrics ? metrics.vehicleDistanceMeters + metrics.walkStreetMeters + metrics.estimatedAccessMeters : undefined;
 
                   return (
                     <tr key={attempt.attemptId} className={`hover:bg-muted/30 transition-colors ${isSelected ? "bg-primary/5 font-medium" : ""}`}>
@@ -498,7 +503,9 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
                           </span>
                         ) : rankNumber ? (
                           rankNumber === 1 ? (
-                            <span className="inline-flex items-center justify-center px-1 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">🏆 #1</span>
+                            <span className="inline-flex items-center justify-center px-1 py-0.2 rounded text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                              {isComparisonTie(attempt, attempts, { ruler }) ? "Empate #1" : "🏆 #1"}
+                            </span>
                           ) : (
                             <span className="inline-flex items-center justify-center text-[11px] font-mono text-muted-foreground">#{rankNumber}</span>
                           )
@@ -517,10 +524,20 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
                       </td>
 
                       {/* Modalidade */}
-                      <td className="py-2.5 px-2">{getCategoryBadge(category)}</td>
+                      <td className="py-2.5 px-2">
+                        {getCategoryBadge(category)}
+                        <span className="block text-[10px]">
+                          {comparisonCohort(attempt) ? `Coorte ${cohortWinners.findIndex((c) => c.cohort === comparisonCohort(attempt)) + 1}` : "Comparabilidade não comprovada"}
+                        </span>
+                      </td>
 
                       {/* Status */}
-                      <td className="py-2.5 px-2">{getStatusBadge(attempt.status)}</td>
+                      <td className="py-2.5 px-2">
+                        {getStatusBadge(attempt.status)}
+                        <span className="block text-[10px]" title={evaluateAttemptEligibility(attempt).reasons.join("; ")}>
+                          {evaluateAttemptEligibility(attempt).reasons[0]}
+                        </span>
+                      </td>
 
                       {/* Score */}
                       <td className="py-2.5 px-3 text-right font-mono font-semibold">
@@ -545,7 +562,7 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
                       <td className="py-2.5 px-2.5 text-right font-mono text-muted-foreground">{fmtDist(metrics?.vehicleDistanceMeters)}</td>
 
                       {/* Distância a Pé */}
-                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{metrics?.walkStreetMeters ? fmtDist(metrics.walkStreetMeters) : "0 m"}</td>
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDist(metrics?.walkStreetMeters)}</td>
 
                       {/* Tempo Total Modelado */}
                       <td
@@ -561,7 +578,7 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
                       <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDur(metrics?.vehicleTravelSeconds)}</td>
 
                       {/* Tempo a Pé */}
-                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{metrics?.walkingSeconds ? fmtDur(metrics.walkingSeconds) : "0 s"}</td>
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDur(metrics?.walkingSeconds)}</td>
 
                       {/* Operações / Duração CPU */}
                       <td className="py-2.5 px-2 text-right font-mono text-muted-foreground text-[11px]">

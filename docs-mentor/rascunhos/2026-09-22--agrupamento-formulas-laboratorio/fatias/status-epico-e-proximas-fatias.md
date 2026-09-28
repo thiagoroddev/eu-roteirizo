@@ -1,8 +1,8 @@
 # Status do Épico TASK-RF-059 e Fatias Pendentes
 
-Atualizado em 27/09/2026.
+Atualizado em 28/09/2026.
 
-Este documento consolida o progresso de execução do épico **`TASK-RF-059`** (*Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais*), registrando as 21 fatias já concluídas e detalhando o planejamento técnico das fatias pendentes identificadas nas validações práticas.
+Este documento consolida o progresso de execução do épico **`TASK-RF-059`** (*Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais*), registrando as 22 fatias já concluídas e detalhando o planejamento técnico das fatias pendentes identificadas nas validações práticas.
 
 ---
 
@@ -39,11 +39,13 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 ## 2. Fatias Pendentes Anotadas
 
 ### Fatia H2 (`TASK-RF-073`): Estudo de Referências Humanas e Vencedores por Modalidade
+- **Concluída; commit e push autorizados:** `h2-implementation-plan.md`, copiado integralmente para a narrativa da tarefa. RF-073 entrega comparação por tempo total completo, ranking experimental separado e vencedores/empates coerentes por modalidade/coorte; TASK-RF-080 preserva observações, hipóteses e persistência de estudos na reserva. Gates finais: tipos, lint, 1.458 testes e build aprovados; smoke no navegador realizado pela IA. A tarefa foi fechada pelo CLI; entrega local e publicação autorizadas pelo mantenedor. Validação humana dispensada no protótipo, sem confundir o smoke da IA com teste humano.
 - **Objetivo**: Tratar a referência humana importada por JSON sem que seja classificada ou concorra indevidamente como uma receita computada (pois ela não executa algoritmo nem gera operações de busca).
 - **Escopo**:
   - Distinguir claramente o papel da "Linha de Base / Referência Humana" na tabela de resultados e nos rankings.
   - Eliminar anomalia visual de "dois vencedores" simultâneos ou duplicados nas fórmulas individuais e agrupadas.
-  - Exibir a comparação relativa do algoritmo em relação à referência (ex.: "X% mais rápido", "Y metros a menos de caminhada").
+  - Exibir diferenças apenas quando métricas e protocolo forem comparáveis; referência parcial não sustenta ganho percentual para o universo completo. Melhor desta rodada não promove receita automaticamente.
+  - Respeitar o pedido mais recente: a referência é visual e não define recortes ou objetivos de cálculo. A prova integral de isolamento das importações pertence à BG-028.
 
 ---
 
@@ -84,3 +86,10 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
     - Endereços no mesmo lado da via: traçado corre continuamente sobre a mesma calçada.
     - Endereços em lados opostos: traçado segue pela calçada de origem até o ponto de travessia (na esquina ou perpendicularmente) e conecta à calçada oposta.
     - Projeção e renderização no `LaboratoryMap.tsx` via Leaflet Polylines deslocadas.
+
+### Nova Fatia I3 (`TASK-BG-028`): Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório
+- **Dependência:** conclusão da H2 (`TASK-RF-073`), que estabelece a referência humana na comparação. A sequência evita mudanças concorrentes na mesma fronteira de importação e avaliação.
+- **Problema observado:** o roteiro configurado exportado pelo app e o romaneio bruto parecem aparecer como receitas. O roteiro JSON só vira referência visual após seleção manual; o relato também sugere que sua proximidade dos resultados pode indicar contaminação do cálculo, hipótese que ainda precisa ser reproduzida. A importação bruta exibe números de sequência e omite a categoria indefinida.
+- **Comportamento esperado:** JSON configurado abre automaticamente como camada de referência humana no mapa, com grupos e estatísticas no dossiê e nos cards sem selecioná-lo como receita; romaneio bruto fornece apenas o universo de entregas, sem virar referência ou item de receita. No mapa bruto, os pontos aparecem sem numeração, nas categorias Comercial, Residencial e Indefinido, reutilizando `src/utils/inferLocationType.ts`.
+- **Invariante central:** as receitas recebem somente o universo e parâmetros do cenário executável. Mostrar, ocultar ou alterar ordem, agrupamentos e métricas da referência JSON não pode mudar entradas, resultados ou métricas das receitas. A referência serve à comparação visual humana.
+- **Critérios e testes registrados em `TASK-BG-028.json`; implementação permanece na reserva até a fatia H2 ser concluída.**

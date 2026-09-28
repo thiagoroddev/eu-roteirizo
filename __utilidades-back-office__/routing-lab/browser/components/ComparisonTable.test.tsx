@@ -15,6 +15,29 @@ describe("ComparisonTable component", () => {
   };
 
   const attemptBaseline: LabRunAttempt = {
+    comparisonRole: "reference",
+    executionMode: "individual",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_baseline",
     recipeId: "imported-order-individual",
     recipeName: "Ordem Original",
@@ -41,6 +64,29 @@ describe("ComparisonTable component", () => {
   };
 
   const attemptNN: LabRunAttempt = {
+    comparisonRole: "candidate",
+    executionMode: "individual",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_nn",
     recipeId: "nearest-neighbor-road-v1",
     recipeName: "Vizinho Mais Próximo",
@@ -67,6 +113,29 @@ describe("ComparisonTable component", () => {
   };
 
   const attemptTwoOpt: LabRunAttempt = {
+    comparisonRole: "candidate",
+    executionMode: "individual",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_two_opt",
     recipeId: "two-opt-directed-v1",
     recipeName: "2-Opt Refinado",
@@ -93,6 +162,29 @@ describe("ComparisonTable component", () => {
   };
 
   const attemptGrouped: LabRunAttempt = {
+    comparisonRole: "candidate",
+    executionMode: "grouped",
+    comparisonContext: {
+      version: 1,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    },
+    routeSequence: ["stop_1", "stop_2"],
+    legs: [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ],
     attemptId: "att_grouped",
     recipeId: "two-opt-stops-adapted-v1",
     recipeName: "2-Opt Agrupado",
@@ -102,6 +194,31 @@ describe("ComparisonTable component", () => {
     durationMs: 60,
     operationsUsed: 80,
     stepsUsed: 5,
+    stopMetrics: [
+      {
+        stopId: "stop_1",
+        walkStreetMeters: 400,
+        estimatedAccessMeters: 0,
+        totalWalkMeters: 400,
+        walkingSeconds: 240,
+        serviceSeconds: 300,
+        overheadSeconds: 60,
+        totalStopSeconds: 600,
+        deliveryCount: 5,
+        packageCount: 5,
+        deliveryUnitCount: 5,
+        walkSegments: [
+          {
+            distanceMeters: 400,
+            durationSeconds: 240,
+            path: [],
+            streetNames: [],
+            isConnected: true,
+            evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+          },
+        ],
+      },
+    ],
     stops: [
       {
         id: "stop_1",
@@ -133,6 +250,21 @@ describe("ComparisonTable component", () => {
       totalModeledTimeSeconds: 910,
     },
   };
+
+  it("modality winners and comparable deltas", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, attemptNN, attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(screen.getByText(/Individual Vence/)).toBeDefined();
+    expect(screen.getByRole("button", { name: "Ranking operacional" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Ranking experimental" }));
+    expect(screen.getByRole("button", { name: "Ranking experimental" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(/Individual Vence/)).toBeDefined();
+    expect(screen.getByText(/sem promoção automática/)).toBeDefined();
+  });
+
+  it("labels tied winners directly on their badges", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, { ...attemptTwoOpt, attemptId: "tie", recipeName: "Empatada" }]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(screen.getAllByText("Empate #1")).toHaveLength(2);
+  });
 
   it("renderiza mensagem amigável quando não há tentativas", () => {
     render(<ComparisonTable attempts={[]} formula={mockFormula} onSelectAttempt={() => {}} />);
@@ -195,7 +327,7 @@ describe("ComparisonTable component", () => {
 
     // Card 3: Balanço Multimodal (Trade-off) com veredito
     expect(screen.getByText("Balanço Multimodal (Trade-off)")).toBeDefined();
-    expect(screen.getByText(/Agrupada Vence/i)).toBeDefined();
+    expect(screen.getByText(/Individual Vence/i)).toBeDefined();
     expect(screen.getByText(/Consolidação de Paradas:/i)).toBeDefined();
     expect(screen.getByText(/-3 paradas/i)).toBeDefined(); // de 5 para 2 paradas
   });

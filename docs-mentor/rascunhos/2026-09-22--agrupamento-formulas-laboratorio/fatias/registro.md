@@ -8,6 +8,7 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 
 | Fatia | Tarefa | Título | Plano |
 |---|---|---|---|
+| I3 | TASK-BG-028 | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | `status-epico-e-proximas-fatias.md` |
 | A | TASK-RF-060 | Rótulos de fórmula em português e ajuda acessível das receitas | `a-rotulos-ajuda.md` |
 | B1a | TASK-BG-025 | Registrar proveniência dos caminhos e estimativas | `b1a-proveniencia.md` |
 | B1b | TASK-BG-026 | Separar validade cobertura e elegibilidade das tentativas | `b1b-validade.md` |
@@ -29,8 +30,14 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 | G2 | TASK-RF-076 | Navegação de mapa pelo StepNavigator, botão detalhes e layout de cards (Concluída) | `g-inspecao.md` |
 | G3 | TASK-RF-077 | Telemetria analítica de paradas, desambiguação de endereços e tempos (Concluída) | `g-inspecao.md` |
 | G4 | TASK-RF-078 | Traçado viário da caminhada nos circuitos pedestres e vias a pé (Concluída) | `g-inspecao.md` |
-| H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade (Pendente na reserva) | `h2-estudo.md` |
+| H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade (Concluída; fechamento e publicação autorizados) | `h2-implementation-plan.md` |
+| H2b | TASK-RF-080 | Registrar observações hipóteses e resultados de estudos do laboratório (Reserva) | `h2b-estudos-persistidos.md` |
 | I1 | [pendente] | Penalização de cruzamentos e semáforos veicular e pedestre (Anotada) | `status-epico-e-proximas-fatias.md` |
 | I2 | TASK-RF-079 | Traçado sobre calçada com continuidade lateral e travessias explícitas (Concluída; validada pelo mantenedor) | `status-epico-e-proximas-fatias.md` |
+| I3 | TASK-BG-028 | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | `status-epico-e-proximas-fatias.md` |
 
 Consulte o documento completo [Status do Épico e Próximas Fatias](status-epico-e-proximas-fatias.md) para o histórico consolidado e a especificação detalhada das fatias pendentes. Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.
+
+Divisão H2 aprovada pelo mantenedor: `h2-estudo.md` preserva o desenho original. `h2-implementation-plan.md` orienta a comparação operacional/experimental em RF-073; TASK-RF-080 preserva anotações persistidas em H2b. O pedido mais recente mantém a referência apenas visual; recorte automático guiado por ela não integra o plano revisado. A separação das importações e a prova de isolamento integral continuam na BG-028.
+
+Para o fechamento parcial de H2, o CLI criou RF-67, requisito específico da comparação por tempo completo/modalidade, mantendo origem RF-64 e composição TASK-RF-059. RF-64 já estava marcado como implementado no catálogo antes desta execução; esse estado histórico não significa que todas as fatias do épico estejam entregues. RF-67 foi implementado pelo fechamento da RF-073 no CLI, após autorização do mantenedor.

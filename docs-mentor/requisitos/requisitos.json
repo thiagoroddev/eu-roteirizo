@@ -949,5 +949,27 @@
     "criado_em": "28/09/26 09:31",
     "implementado_em": "28/09/26 12:36",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-67",
+    "tipo": "RF",
+    "enunciado": "Comparar tentativas do laboratório por tempo total completo e modalidade com referência visual independente",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Ranking operacional por tempo total com cobertura e evidência completas",
+      "Ranking experimental separado sob fórmula comum",
+      "Referência humana excluída dos vencedores",
+      "Coortes modalidades empates e exclusões reconciliados entre manifesto tabela e relatório",
+      "Perfil operacional de acesso igual entre modalidades"
+    ],
+    "tarefas": [
+      "TASK-RF-073"
+    ],
+    "adr": null,
+    "criado_em": "28/09/26 14:21",
+    "implementado_em": "28/09/26 14:33",
+    "pendente_de_validacao": false
   }
 ]

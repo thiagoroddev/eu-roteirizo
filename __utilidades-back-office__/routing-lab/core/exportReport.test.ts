@@ -377,8 +377,33 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("**40 s** por parada");
   });
 
-  it("generateComparisonReport inclui dossiê de reconciliação multimodal quando há receitas de ambas as modalidades", () => {
+  it("report agrees with operational dossier", () => {
+    const comparisonContext = {
+      version: 1 as const,
+      runId: "run",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      deliveries: ["del_1", "del_2", "del_3"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+    };
+    const legs: RouteLeg[] = [
+      {
+        fromDeliveryId: "del_1",
+        toDeliveryId: "del_2",
+        vehiclePathCoordinates: [],
+        vehicleDistanceMeters: 1,
+        vehicleDurationSeconds: 1,
+        walkDistanceMeters: 0,
+        status: "connected",
+        streetNames: [],
+        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+      },
+    ];
     const attemptIndividual: LabRunAttempt = {
+      comparisonRole: "candidate",
+      executionMode: "individual",
+      comparisonContext,
+      legs,
+      routeSequence: ["del_1", "del_2", "del_3"],
       attemptId: "att_ind",
       recipeId: "nearest-neighbor-road-v1",
       recipeName: "Vizinho Individual",
@@ -405,6 +430,36 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     };
 
     const attemptGrouped: LabRunAttempt = {
+      comparisonRole: "candidate",
+      executionMode: "grouped",
+      comparisonContext,
+      legs,
+      routeSequence: ["stop_1"],
+      stopMetrics: [
+        {
+          stopId: "stop_1",
+          walkStreetMeters: 300,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 300,
+          walkingSeconds: 150,
+          serviceSeconds: 180,
+          overheadSeconds: 30,
+          totalStopSeconds: 360,
+          deliveryCount: 3,
+          packageCount: 3,
+          deliveryUnitCount: 3,
+          walkSegments: [
+            {
+              distanceMeters: 300,
+              durationSeconds: 150,
+              path: [],
+              streetNames: [],
+              isConnected: true,
+              evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+            },
+          ],
+        },
+      ],
       attemptId: "att_grp",
       recipeId: "two-opt-stops-adapted-v1",
       recipeName: "2-Opt Multimodal",
@@ -450,6 +505,10 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("O agrupamento multimodal venceu");
     expect(report).toContain("🚶📦 Agrupada");
     expect(report).toContain("🚗 Individual");
+    expect(report).toContain("sem promoção automática");
+    const partial = generateComparisonReport([{ ...attemptGrouped, comparisonRole: "reference", validity: "incomplete", recipeName: "Humana parcial" }, attemptIndividual], mockFormula);
+    expect(partial).toContain("Referência humana apenas visual");
+    expect(partial).not.toContain("O agrupamento multimodal venceu");
   });
 
   it("generateSequenceReport resolve coordenadas reais e contagem de pacotes para paradas agrupadas sem N/D", () => {

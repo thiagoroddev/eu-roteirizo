@@ -1,7 +1,8 @@
 {
-  "id": "TASK-RF-073",
+  "id": "TASK-RF-080",
+  "revisao_incremental_requerida": true,
   "tipo": "RF",
-  "titulo": "Estudar referências humanas e comparar vencedores por modalidade",
+  "titulo": "Registrar observações hipóteses e resultados de estudos do laboratório",
   "fatia_de": "TASK-RF-059",
   "estado": "aberta",
   "cerimonia": "Standard",
@@ -13,10 +14,9 @@
     "ia": "G"
   },
   "depende_de": [
-    "TASK-RF-076",
-    "TASK-RF-062"
+    "TASK-RF-073"
   ],
-  "ordem_motivo": "Pré-requisitos técnicos definidos no plano da fatia.",
+  "ordem_motivo": "O estudo persistido utiliza o protocolo e as duas réguas de comparação da RF-073.",
   "fila": "reserva",
   "ordem": null,
   "origem": "RF-64",
@@ -24,7 +24,7 @@
     "RF-64"
   ],
   "sem_requisito_motivo": null,
-  "criada_em": "22/09/26 15:06",
+  "criada_em": "28/09/26 13:43",
   "iniciada_em": null,
   "commit_base": null,
   "concluida_em": null,
@@ -49,8 +49,8 @@
   "cancelamento_motivo": null,
   "narrativa": null,
   "plano_ref": {
-    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2-estudo.md",
-    "sha256": "4a76650a495f5a949abe311f051585451c530c7f49c8d740d9fd3e4860dd0649",
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2b-estudos-persistidos.md",
+    "sha256": "2eaa785568a4264bca6b595abe4937da054adb07fc34370c316fcb7f76b6fcd6",
     "secao": null
   }
 }

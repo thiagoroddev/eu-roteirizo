@@ -5,7 +5,7 @@
 
 import type { LabRunAttempt } from "./manifest";
 import type { EligibilityProfile } from "./types";
-import { rankLabAttempts } from "./eligibility";
+import { rankLabAttempts, areAttemptsComparable, TIME_TOLERANCE_SECONDS } from "./eligibility";
 
 export type AttemptCategory = "individual" | "grouped" | "reference";
 
@@ -13,36 +13,16 @@ export type AttemptCategory = "individual" | "grouped" | "reference";
  * Classifica uma tentativa na sua categoria correspondente.
  */
 export function categorizeAttempt(attempt: LabRunAttempt): AttemptCategory {
-  const recipeId = attempt.recipeId.toLowerCase();
-
-  // 1. Linha de base / referência humana / ordem importada
-  if (
-    recipeId === "imported-order-individual" ||
-    recipeId === "imported-order-grouped" ||
-    recipeId === "spike003-individual-reference" ||
-    recipeId.includes("imported-order") ||
-    recipeId.includes("reference") ||
-    recipeId.includes("baseline") ||
-    recipeId.includes("humano") ||
-    recipeId.includes("human")
-  ) {
-    return "reference";
-  }
-
-  // 2. Receitas multimodais / agrupadas
-  if (
-    (attempt.stops && attempt.stops.length > 0) ||
-    attempt.recipeSnapshot?.groupingMode === "adapted" ||
+  if (attempt.comparisonRole === "reference") return "reference";
+  if (attempt.executionMode) return attempt.executionMode;
+  // Exact legacy IDs only preserve display; operational eligibility still requires a protocol.
+  if (!attempt.comparisonRole && ["imported-order-individual", "imported-order-grouped", "spike003-individual-reference"].includes(attempt.recipeId)) return "reference";
+  return attempt.recipeSnapshot?.groupingMode === "adapted" ||
     attempt.recipeSnapshot?.groupingMode === "native" ||
-    recipeId.includes("stops") ||
-    recipeId.includes("grouped") ||
-    recipeId.includes("cluster")
-  ) {
-    return "grouped";
-  }
-
-  // 3. Demais: Heurísticas veiculares individuais ponto a ponto
-  return "individual";
+    attempt.recipeSnapshot?.capabilities.grouping === "native" ||
+    attempt.recipeSnapshot?.capabilities.grouping === "adapted"
+    ? "grouped"
+    : "individual";
 }
 
 export interface CategorizedAttempts {
@@ -96,7 +76,7 @@ export function computeTradeOffDossier(attempts: readonly LabRunAttempt[], optio
   const bestIndividual = rankLabAttempts(individual, options).winner;
   const bestGrouped = rankLabAttempts(grouped, options).winner;
 
-  if (!bestIndividual || !bestGrouped) {
+  if (!bestIndividual || !bestGrouped || !areAttemptsComparable(bestIndividual, bestGrouped)) {
     return {
       bestIndividual,
       bestGrouped,
@@ -113,7 +93,9 @@ export function computeTradeOffDossier(attempts: readonly LabRunAttempt[], optio
           ? "Nenhuma receita elegível executada nas categorias individual e agrupada."
           : !bestIndividual
             ? "Execute ao menos uma receita individual elegível para comparar o trade-off."
-            : "Execute ao menos uma receita agrupada elegível para comparar o trade-off.",
+            : !bestGrouped
+              ? "Execute ao menos uma receita agrupada elegível para comparar o trade-off."
+              : "Coortes incompatíveis: sem vencedor conjunto ou diferenças comparáveis.",
     };
   }
 
@@ -122,8 +104,8 @@ export function computeTradeOffDossier(attempts: readonly LabRunAttempt[], optio
   const vehDistDelta = grpVehDist - indVehDist;
   const vehDistDeltaPct = indVehDist > 0 ? ((grpVehDist - indVehDist) / indVehDist) * 100 : null;
 
-  const indWalkDist = bestIndividual.metrics?.walkStreetMeters ?? 0;
-  const grpWalkDist = bestGrouped.metrics?.walkStreetMeters ?? 0;
+  const indWalkDist = bestIndividual.metrics!.walkStreetMeters + bestIndividual.metrics!.estimatedAccessMeters;
+  const grpWalkDist = bestGrouped.metrics!.walkStreetMeters + bestGrouped.metrics!.estimatedAccessMeters;
   const walkDistDelta = grpWalkDist - indWalkDist;
 
   const indWalkSec = bestIndividual.metrics?.walkingSeconds ?? 0;
@@ -142,20 +124,28 @@ export function computeTradeOffDossier(attempts: readonly LabRunAttempt[], optio
   let winnerCategory: "grouped" | "individual" | "tie" | null = null;
   let verdictExplanation = "";
 
-  if (indScore !== undefined && grpScore !== undefined && Number.isFinite(indScore) && Number.isFinite(grpScore)) {
-    scoreDeltaPct = indScore > 0 ? ((grpScore - indScore) / indScore) * 100 : 0;
-    const diff = grpScore - indScore;
-    if (Math.abs(diff) < 0.001) {
+  if (bestIndividual.metrics && bestGrouped.metrics) {
+    scoreDeltaPct =
+      indScore !== undefined &&
+      grpScore !== undefined &&
+      Number.isFinite(indScore) &&
+      Number.isFinite(grpScore) &&
+      indScore > 0 &&
+      bestIndividual.comparisonContext?.formulaFingerprint === bestGrouped.comparisonContext?.formulaFingerprint
+        ? ((grpScore - indScore) / indScore) * 100
+        : null;
+    const diff = bestGrouped.metrics!.totalModeledTimeSeconds - bestIndividual.metrics!.totalModeledTimeSeconds;
+    if (Math.abs(diff) <= TIME_TOLERANCE_SECONDS) {
       winnerCategory = "tie";
-      verdictExplanation = "Empate técnico entre a melhor receita individual e a melhor agrupada sob a fórmula ativa.";
+      verdictExplanation = "Empate técnico entre a melhor receita individual e a melhor agrupada pelo tempo total modelado.";
     } else if (diff < 0) {
       winnerCategory = "grouped";
-      const pct = Math.abs(scoreDeltaPct).toFixed(1);
-      verdictExplanation = `O agrupamento multimodal venceu com pontuação ${pct}% superior (menor custo) sob a fórmula configurada.`;
+      const pct = Math.abs((diff / bestIndividual.metrics!.totalModeledTimeSeconds) * 100).toFixed(1);
+      verdictExplanation = `O agrupamento multimodal venceu com tempo total ${pct}% menor sob o protocolo executado.`;
     } else {
       winnerCategory = "individual";
-      const pct = Math.abs(scoreDeltaPct).toFixed(1);
-      verdictExplanation = `A abordagem individual ponto a ponto venceu com pontuação ${pct}% superior sob a fórmula configurada.`;
+      const pct = Math.abs((diff / bestGrouped.metrics!.totalModeledTimeSeconds) * 100).toFixed(1);
+      verdictExplanation = `A abordagem individual ponto a ponto venceu com tempo total ${pct}% menor sob o protocolo executado.`;
     }
   } else {
     verdictExplanation = "Pontuações não disponíveis para reconciliação.";

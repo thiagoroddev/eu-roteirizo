@@ -8,7 +8,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions, type LabStop } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
-import { rankLabAttempts } from "./eligibility";
+import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 
 export interface LabReportParams {
@@ -40,14 +40,14 @@ export interface LabReportParams {
 
 /** Formata metros em km ou m */
 function fmtDist(meters?: number | null): string {
-  if (meters === undefined || meters === null || Number.isNaN(meters)) return "0 m";
+  if (meters === undefined || meters === null || Number.isNaN(meters)) return "N/D";
   if (!Number.isFinite(meters)) return "Infinito";
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
 }
 
 /** Formata segundos em min ou s */
 function fmtDur(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "0 s";
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "N/D";
   if (!Number.isFinite(seconds)) return "Infinito";
   if (seconds >= 3600) {
     const h = Math.floor(seconds / 3600);
@@ -79,9 +79,17 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   }
   lines.push("");
 
+  lines.push("Melhor desta rodada, sob este protocolo; sem promoção automática. Referências apenas visuais.");
+  lines.push("Ranking operacional: menor tempo total completo. Score experimental: fórmula comum de avaliação.");
+  for (const [idx, cohort] of computeCohortWinners(attempts).entries()) {
+    lines.push(
+      `- Coorte ${idx + 1}: individual ${attempts.find((a) => a.attemptId === cohort.individual)?.recipeName ?? "sem candidato elegível"}; agrupada ${attempts.find((a) => a.attemptId === cohort.grouped)?.recipeName ?? "sem candidato elegível"}.`
+    );
+    if (cohort.tiedAttemptIds.length > 1) lines.push("Empate entre candidatos; representante estável por ID.");
+  }
   // Dossiê de Reconciliação Multimodal (quando há tanto individual quanto agrupada)
   const tradeOff = computeTradeOffDossier(attempts);
-  if (tradeOff.bestIndividual && tradeOff.bestGrouped) {
+  if (tradeOff.bestIndividual && tradeOff.bestGrouped && tradeOff.vehicleDistanceDeltaMeters !== null) {
     lines.push("#### Dossiê de Reconciliação Multimodal (Trade-off Individual vs Agrupada)");
     lines.push("");
     lines.push(
@@ -96,24 +104,31 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         ? `Economia de **${fmtDist(Math.abs(tradeOff.vehicleDistanceDeltaMeters ?? 0))}** (${tradeOff.vehicleDistanceDeltaPercent?.toFixed(1)}%)`
         : `Acréscimo de **${fmtDist(tradeOff.vehicleDistanceDeltaMeters ?? 0)}**`;
     lines.push(`- **Deslocamento Veicular**: ${deltaKmStr}`);
-    lines.push(`- **Caminhada Pedestre Adicional**: **+${fmtDist(tradeOff.walkingDistanceDeltaMeters ?? 0)}** (+${fmtDur(tradeOff.walkingTimeDeltaSeconds ?? 0)})`);
-    lines.push(`- **Redução de Paradas Veiculares**: **-${tradeOff.stopCountReduction} paradas** (-${tradeOff.stopCountReductionPercent?.toFixed(0)}%)`);
-    lines.push(`- **Veredito da Fórmula**: ${tradeOff.verdictExplanation}`);
+    lines.push(
+      `- **Caminhada Pedestre Adicional**: **${(tradeOff.walkingDistanceDeltaMeters ?? 0) >= 0 ? "+" : ""}${fmtDist(tradeOff.walkingDistanceDeltaMeters)}** (${(tradeOff.walkingTimeDeltaSeconds ?? 0) >= 0 ? "+" : ""}${fmtDur(tradeOff.walkingTimeDeltaSeconds)})`
+    );
+    lines.push(
+      `- **Redução de Paradas Veiculares**: **${-(tradeOff.stopCountReduction ?? 0)} paradas** (${tradeOff.stopCountReductionPercent === null ? "N/D" : (-tradeOff.stopCountReductionPercent).toFixed(0)}%)`
+    );
+    lines.push(`- **Veredito operacional**: ${tradeOff.verdictExplanation}`);
     lines.push("");
   }
 
-  lines.push("| # | Receita | Modalidade | Status | Score Final | Paradas | Distância Veículo (malha viária) | Distância a Pé (malha viária) | Duração Total | Tempo CPU | Operações |");
+  lines.push("| # | Receita | Modalidade | Status | Score experimental | Paradas | Distância Veículo (malha viária) | Distância a Pé (malha viária) | Duração Total | Tempo CPU | Operações |");
   lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
 
   // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
   const ranking = rankLabAttempts(attempts, { profile: "strict" });
   const sorted = [...ranking.rankedEligible, ...ranking.ineligible];
+  for (const att of ranking.ineligible) lines.splice(lines.length - 2, 0, `${att.recipeName}: ${evaluateAttemptEligibility(att).reasons.join("; ")}`);
+  const ranks = comparisonRanks(attempts);
   const eligibleSet = new Set(ranking.rankedEligible.map((a) => a.attemptId));
 
-  sorted.forEach((att, idx) => {
+  sorted.forEach((att) => {
     const isEligible = eligibleSet.has(att.attemptId);
-    const rank = isEligible ? `${idx + 1}º` : "-";
+    const rank = isEligible && ranks.has(att.attemptId) ? `${ranks.get(att.attemptId)}º${isComparisonTie(att, attempts) ? " (empate)" : ""}` : "-";
     const category = categorizeAttempt(att);
+
     const categoryText = category === "grouped" ? "🚶📦 Agrupada" : category === "reference" ? "👤 Referência" : "🚗 Individual";
     const stopCount = att.metrics?.stopCount ?? att.stops?.length ?? (category === "grouped" ? "-" : (att.routeSequence?.length ?? "-"));
 

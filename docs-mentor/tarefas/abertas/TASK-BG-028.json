@@ -1,0 +1,115 @@
+{
+  "id": "TASK-BG-028",
+  "revisao_incremental_requerida": true,
+  "tipo": "BG",
+  "titulo": "Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório",
+  "fatia_de": "TASK-RF-059",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-073"
+  ],
+  "ordem_motivo": "TASK-RF-073 estabelece a referência humana na comparação; esta tarefa aplica esse contrato à importação e ao mapa. A sequência evita mudanças concorrentes nos mesmos fluxos e garante que o cálculo automatizado permaneça separado da referência visual.",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "28/09/26 13:10",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/scenario.ts",
+      "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "evidencia": null,
+        "teste": "scenarioImport.test.ts e scenario.test.ts",
+        "texto": "A importação preserva a origem semântica: roteiro configurado do app é referência humana visual; romaneio bruto é apenas universo de entregas e não vira referência humana."
+      },
+      {
+        "evidencia": null,
+        "teste": "LaboratoryPage.test.tsx",
+        "texto": "Ao importar roteiro JSON configurado, a referência abre selecionada no mapa com grupos e resumo estatístico no dossiê e nos cards, sem escolher o item no catálogo e sem executar receitas para revelá-la."
+      },
+      {
+        "evidencia": null,
+        "teste": "RecipeCatalog.test.tsx e runner.test.ts",
+        "texto": "Arquivos importados e referências humanas não entram como receitas, tentativas executáveis nem vencedores; receitas canônicas continuam disponíveis para o universo bruto."
+      },
+      {
+        "evidencia": null,
+        "teste": "runner.test.ts e LaboratoryPage.test.tsx",
+        "texto": "Com mesmo universo bruto, configuração, extremos e malha, mostrar, ocultar ou alterar os dados do roteiro de referência não muda entradas do worker, resultados das receitas ou métricas comparadas."
+      },
+      {
+        "evidencia": null,
+        "teste": "LaboratoryMap.test.tsx",
+        "texto": "Importação de romaneio bruto mostra os pontos sem números ou sequência de rota, usando as categorias Comercial, Residencial e Indefinido e o classificador existente do app."
+      }
+    ],
+    "impacto": "Afeta os fluxos de importação, mapa e apresentação do laboratório e exige uma fronteira verificável entre referência visual e entradas dos algoritmos.",
+    "riscos": [
+      "O JSON do roteiro configurado pode conter métricas ausentes ou calculadas em perfil diferente; o resumo deve identificar a proveniência e não fabricar indicadores.",
+      "Remover toda noção de ordem original quebraria receitas reais; o artefato importado não pode virar receita, mas algoritmos canônicos continuam selecionáveis sobre o universo de entregas.",
+      "A evidência atual é uma suspeita de contaminação. Comparar o mesmo romaneio, extremos, perfil, configuração e malha é necessário para distinguir vazamento de diferenças de entrada.",
+      "Achado da RF-073: notas importadas entram diretamente no HTML dos tooltips/popups do LaboratoryMap.tsx. Reavaliar escape seguro no Portão 1 desta tarefa; registro de risco não autoriza ampliar a implementação sem revisar o plano."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Foi pedido separar três papéis hoje confundidos no laboratório (arquivo de referência, dados brutos e receita) e provar isolamento dos resultados. Alterar os adaptadores, a página, o mapa, o catálogo e o runner com um teste correspondente por fronteira limita a mudança ao fluxo que mistura esses papéis; a dependência explícita da fatia 073 evita mudanças concorrentes no contrato de referência.",
+    "pedido_original": "Quando eu importo um json (roteiro configurado exportado pelo app normal) ou um romaneio, eles aparecem na lista de catologos de receitas, mas eles não são receitas, não deve mais aparecer em receitas, e por padrão o json sempre vai ser mostrado automaticamente no mapa seu roteiro configurado, com agrupamentos feitos, estatisticas já disponiveis no dossier e cards estatisticos (atualmente só mostra isso depois de rodar os calculos). O roteiro configurado importado do json sempre deve entrar na comparação como referencia visual apenas para o humano testador (atualmente precisa seleciona-lo em receitas). Quando for importação de roteiro bruto, não é pra virar referencia igual como é com o json, pq o original não tem otimização alguma, não serve pra referencia, basta mostrar os pontos no mapa sem numeração alguma, apenas a cor de comercial, residencial ou indefinido (reparei que atualmente em geram no laboratorio só mostra residencial ou comercial , mas tb deve ter indefinido como é no app nornal, já tem utililitário pra isso). Isso vai garantir que a referencia não influencia nos calculos, pq eu tive impressão que ao usar um json, o resultado dos calculos foram muito parecido com a referencia, mas ao usar o romaneio bruto da mesma rota houve calculos diferentes. Essa tarefa busca eliminar qualquer bug do tipo. A referncia é para o usuario comparar visualmente, não para ser usado nos calculos das receitas. A numeração dos indereços vindo do romaneio bruto.",
+    "solucao_sugerida": "Separar explicitamente a referência visual do roteiro configurado da entrada bruta das receitas; mostrar a referência e seus indicadores ao importar o JSON, sem deixar sua ordem, agrupamentos ou métricas afetarem o cálculo.",
+    "alternativas_profissionais": [
+      {
+        "custo": "Mudança local no modelo/adaptadores e UI; sem dependências novas.",
+        "pratica": "Discriminador semântico de origem no adaptador de importação, com visualização da referência isolada do cenário executável.",
+        "pegaria_o_caso": "Sim: diferencia pelo formato de origem em vez de deduzir o papel a partir das paradas; permite renderizar o JSON automaticamente e manter o runner independente da referência."
+      },
+      {
+        "custo": "Menor alteração inicial no modelo, porém pede auditoria de cada consumidor e testes de não regressão em todas as rotas de cálculo.",
+        "pratica": "Manter o modelo unificado e retirar os campos de referência na fronteira de execução.",
+        "pegaria_o_caso": "Parcialmente: pode impedir vazamento para o algoritmo, mas mantém risco de catálogo, indicadores e recortes usarem o roteiro humano como uma tentativa calculada."
+      }
+    ],
+    "problema_canonico": "Contaminação da avaliação por sua referência (evaluation leakage); a suspeita de vazamento ainda deve ser reproduzida e provada por invariância dos cálculos.",
+    "discordancia": {
+      "o_que_existe_pronto_80_por_cento": "Scenario já tem referenceRoute/stops; categorization já conhece tentativas de referência e o app já fornece inferLocationType para as três classes de ponto. Reutilizar esses contratos/utilitários onde couber.",
+      "o_que_preocupa": "A semelhança observada ainda é uma impressão, não prova de que o JSON influencia o cálculo; uma comparação controlada deve identificar e fixar a fronteira real do vazamento antes da correção.",
+      "o_que_faria_diferente": "Separaria a origem do cenário, a referência humana de exibição e a entrada entregue ao runner, mantendo-os ligados apenas por IDs de entregas."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
