@@ -27,6 +27,7 @@ import { prepareStopSequenceAdapter, reconstructGroupedSolution } from "./stopAd
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
 import { type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest, canonicalJsonStringify, sha256, computeFormulaFingerprint } from "./manifest";
 import { validateEndpoints } from "./endpoints";
+import { projectExecutableScenario } from "./scenario";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
 
 export interface LabAttemptProgress {
@@ -58,6 +59,7 @@ export interface LabRunRequest {
 }
 
 export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
+  request = { ...request, scenario: projectExecutableScenario(request.scenario) };
   const startTime = Date.now();
   const activeEndpoints = request.endpoints ?? request.scenario.endpoints;
 
@@ -70,6 +72,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       .sort((a, b) => a.id.localeCompare(b.id))
   );
   const limits = request.groupingConfig ? Object.freeze({ ...request.groupingConfig }) : undefined;
+  const fixedStops = request.stops?.length ? request.stops : request.scenario.stops?.length ? request.scenario.stops : undefined;
   const comparisonContext = Object.freeze({
     version: 1 as const,
     runId: request.runId,
@@ -103,7 +106,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     formulaFingerprint: computeFormulaFingerprint(request.formula),
     deliveries,
     limits,
-    fixedPartitionFingerprint: request.stops ? sha256(canonicalJsonStringify(request.stops)) : undefined,
+    fixedPartitionFingerprint: fixedStops ? sha256(canonicalJsonStringify(fixedStops)) : undefined,
   });
   // 1. Validação de endpoints contra o cenário
   const validation = validateEndpoints(activeEndpoints, request.scenario);
@@ -176,10 +179,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     if (hasGroupedRecipes) {
       budgetController.setPhase("grouping");
       let stops: readonly LabStop[];
-      if (request.stops && request.stops.length > 0) {
-        stops = request.stops;
-      } else if (request.scenario.stops && request.scenario.stops.length > 0) {
-        stops = request.scenario.stops;
+      if (fixedStops) {
+        stops = fixedStops;
       } else {
         // Agrupa romaneios brutos sem referência humana prévia
         const groupingResult = await buildPreRoutingGroupsAsync(request.scenario, walkingProvider, {

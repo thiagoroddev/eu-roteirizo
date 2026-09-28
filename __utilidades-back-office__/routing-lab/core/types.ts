@@ -4,6 +4,8 @@
  * Contratos puros de dados sem dependência de React, DOM, IndexedDB ou Node fs.
  */
 
+import type { DeliveryPoint, PlannedRoute } from "../../../src/types/routing";
+
 export interface Coordinate {
   readonly lat: number;
   readonly lng: number;
@@ -66,6 +68,10 @@ export interface ExportedRouteReference {
   readonly startEndpoint?: EndpointPolicy;
   readonly sourceFileName?: string;
   readonly exportedAt?: string;
+  readonly orderSource?: "rows" | "points";
+  readonly sourceRoute?: PlannedRoute;
+  readonly sourcePoints?: readonly DeliveryPoint[];
+  readonly diagnostics?: readonly string[];
 }
 
 export type EndpointPolicyKind = "free" | "fixedDelivery" | "externalCoordinate" | "returnToOrigin";
@@ -260,6 +266,7 @@ export interface Scenario {
   readonly stops?: readonly LabStop[];
   readonly parentScenarioId?: string;
   readonly comparisonScope?: ComparisonScope;
+  readonly importOrigin?: "raw-manifest" | "configured-route" | "lab-experiment" | "synthetic";
 }
 
 export interface RunManifest {

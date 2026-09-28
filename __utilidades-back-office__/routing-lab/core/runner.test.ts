@@ -40,6 +40,64 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     ],
   });
 
+  it("does not inherit human groups in direct runner calls", async () => {
+    const humanStop = { id: "human", anchor: { position: scenario.deliveries[0].coordinate }, deliveryIds: scenario.importedOrder, packageCount: 3, kind: "grouped" as const };
+    const referenceRoute = {
+      routeName: "Human",
+      stops: [humanStop],
+      sequence: scenario.importedOrder,
+      coverage: {
+        plannedDeliveryIds: scenario.importedOrder,
+        unplannedDeliveryIds: [],
+        isComplete: true,
+        isPartial: false,
+        isEmpty: false,
+        universeDeliveryCount: 3,
+        plannedDeliveryCount: 3,
+        unknownUniverse: false,
+      },
+    };
+    const request = { runId: "isolation", scenario, roadProvider, roadGraphFingerprint: "graph", recipes: [registry.getRecipe("nearest-neighbor-grouped-v1")!], formula: PRESET_VEHICLE_DISTANCE };
+    const baseline = await executeLabRun(request);
+    const imported = await executeLabRun({ ...request, scenario: { ...scenario, stops: [humanStop], referenceRoute } });
+    expect(imported.attempts[0].stops).toEqual(baseline.attempts[0].stops);
+    expect(imported.attempts[0].routeSequence).toEqual(baseline.attempts[0].routeSequence);
+    expect(imported.attempts[0].metrics).toEqual(baseline.attempts[0].metrics);
+    const explicit = await executeLabRun({ ...request, stops: [humanStop], scenario: { ...scenario, referenceRoute } });
+    expect(explicit.attempts[0].stops).toEqual([humanStop]);
+    expect(explicit.attempts[0].comparisonContext?.fixedPartitionFingerprint).toBeDefined();
+    const experiment = await executeLabRun({ ...request, scenario: { ...scenario, stops: [humanStop], referenceRoute, importOrigin: "lab-experiment" } });
+    expect(experiment.attempts[0].stops).toEqual([humanStop]);
+    expect(experiment.attempts[0].comparisonContext?.fixedPartitionFingerprint).toBe(explicit.attempts[0].comparisonContext?.fixedPartitionFingerprint);
+  });
+
+  it("keeps physical results invariant across human metadata for both modalities", async () => {
+    const stop = { id: "human", anchor: { position: scenario.deliveries[0].coordinate }, deliveryIds: [...scenario.importedOrder].reverse(), packageCount: 3, kind: "grouped" as const };
+    const referenceRoute = {
+      routeName: "Human",
+      stops: [stop],
+      sequence: stop.deliveryIds,
+      coverage: {
+        plannedDeliveryIds: scenario.importedOrder,
+        unplannedDeliveryIds: [],
+        isComplete: true,
+        isPartial: false,
+        isEmpty: false,
+        universeDeliveryCount: 3,
+        plannedDeliveryCount: 3,
+        unknownUniverse: false,
+      },
+    };
+    const recipes = [registry.getRecipe("imported-order-individual")!, registry.getRecipe("nearest-neighbor-grouped-v1")!];
+    const request = { runId: "same-seed", scenario, roadProvider, roadGraphFingerprint: "graph", recipes, formula: PRESET_MODELED_TIME, seed: 12 };
+    const baseline = await executeLabRun(request);
+    const variant = await executeLabRun({ ...request, scenario: { ...scenario, referenceRoute, stops: [stop], importOrigin: "configured-route" } });
+    const comparable = (manifest: typeof baseline) => manifest.attempts.map((a) => ({ sequence: a.routeSequence, stops: a.stops, metrics: a.metrics, score: a.score, context: a.comparisonContext }));
+    expect(comparable(variant)).toEqual(comparable(baseline));
+    expect(variant.scenario?.referenceRoute).toBeUndefined();
+    expect(variant.attempts.every((a) => a.comparisonRole === "candidate")).toBe(true);
+  });
+
   it("immutable operational comparison", async () => {
     const request = { runId: "immutable", scenario, roadProvider, roadGraphFingerprint: "graph", recipes: [registry.getRecipe("nearest-neighbor-road-v1")!], formula: PRESET_VEHICLE_DISTANCE };
     const manifest = await executeLabRun(request);

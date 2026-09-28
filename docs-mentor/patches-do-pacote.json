@@ -230,10 +230,10 @@
       "arquivo": "scripts/cobertura-incremental.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "35c3018b06228af9",
-      "tarefa_ref": "TASK-CHORE-033",
-      "evidencia_teste": "politica contextual do Mentor",
-      "registrado_em": "24/09/26 07:18"
+      "digest_local": "3ff0e8065db3c3a9",
+      "tarefa_ref": "TASK-BG-029",
+      "evidencia_teste": null,
+      "registrado_em": "28/09/26 16:32"
     },
     {
       "arquivo": "guia/00-indice.md",

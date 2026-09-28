@@ -25,6 +25,7 @@ export interface CreateScenarioOptions {
   readonly stops?: readonly LabStop[];
   readonly parentScenarioId?: string;
   readonly comparisonScope?: ComparisonScope;
+  readonly importOrigin?: Scenario["importOrigin"];
 }
 
 const DEFAULT_ENDPOINTS: ScenarioEndpoints = {
@@ -107,7 +108,18 @@ export function createIndividualScenario(options: CreateScenarioOptions): Scenar
     stops: options.stops,
     parentScenarioId: options.parentScenarioId,
     comparisonScope: options.comparisonScope,
+    importOrigin: options.importOrigin,
   };
+}
+
+/** Projects only operational inputs; the saved human route remains in the presentation scenario. */
+export function projectExecutableScenario(scenario: Scenario): Scenario {
+  const operational = { ...scenario };
+  delete operational.referenceRoute;
+  delete operational.importOrigin;
+  const isHumanImport = scenario.importOrigin === "configured-route" || (!!scenario.referenceRoute && scenario.importOrigin !== "lab-experiment");
+  if (isHumanImport) delete operational.stops;
+  return operational;
 }
 
 /**

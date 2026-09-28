@@ -1,12 +1,92 @@
 import { describe, expect, it } from "vitest";
-import { parseScenarioJson } from "./scenarioImport";
+import { readFileSync } from "node:fs";
+import { parseScenarioFile, parseScenarioJson } from "./scenarioImport";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { exportExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT } from "./importExport";
 import { createIndividualScenario } from "../core/scenario";
-import { createLabRunManifest } from "../core/manifest";
+import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/manifest";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 
 describe("scenarioImport.ts", () => {
+  it("normalizes the real JSON and spreadsheet pair without logging personal payloads", async () => {
+    const dir = "__utilidades-back-office__/romaneios/25-09-26/";
+    const json = parseScenarioJson(readFileSync(dir + "2026-09-25-9D6V-IPANEMA.json", "utf8")).scenario;
+    const fileName = "25-09-2026 THIAGO SILVA RODRIGUES.xlsx";
+    const bytes = readFileSync(dir + fileName);
+    const raw = (await parseScenarioFile(new File([new Uint8Array(bytes)], fileName))).scenario;
+    // Comparing digests avoids exposing addresses and tracking codes on CI assertion failure.
+    const fingerprint = (s: typeof json) => sha256(canonicalJsonStringify({ deliveries: s.deliveries, importedOrder: s.importedOrder, endpoints: s.endpoints }));
+    expect(fingerprint(json)).toBe(fingerprint(raw));
+    expect(raw.importOrigin).toBe("raw-manifest");
+    expect(raw.referenceRoute).toBeUndefined();
+    expect(json.referenceRoute?.sourceRoute?.stops).toHaveLength(13);
+  });
+  it("keeps configured order and groups out of the executable universe", () => {
+    const payload = {
+      schema: ROUTE_EXPORT_SCHEMA_V1,
+      version: 1,
+      manifestId: "isolated",
+      routeName: "Reference",
+      points: [
+        { id: "a", lat: -22.95, lng: -43.19, address: "Casa", packageCount: 1, packages: [{ id: "pa" }] },
+        { id: "b", lat: -22.96, lng: -43.2, address: "Loja", packageCount: 1, packages: [{ id: "pb" }] },
+      ],
+      route: { startPoint: { lat: -22.94, lng: -43.18 }, stops: [{ id: "human", order: 1, vehicleStop: { lat: -22.94, lng: -43.18 }, pointIds: ["b", "a"], reversed: true, radiusMeters: 80 }] },
+    };
+    const scenario = parseScenarioJson(JSON.stringify(payload)).scenario;
+    expect(scenario.importedOrder).toEqual(["del_a", "del_b"]);
+    expect(scenario.stops).toBeUndefined();
+    expect(scenario.endpoints).toEqual({ start: { kind: "free" }, end: { kind: "free" } });
+    expect(scenario.referenceRoute?.sequence).toEqual(["del_b", "del_a"]);
+    expect(scenario.importOrigin).toBe("configured-route");
+    expect(scenario.referenceRoute?.sourceRoute?.stops[0]).toMatchObject({ reversed: true, radiusMeters: 80, pointIds: ["b", "a"] });
+    expect(scenario.referenceRoute?.orderSource).toBe("points");
+  });
+
+  it("uses original rows independently of reference membership and preserves all packages", () => {
+    const rows = [
+      { Latitude: -22.95, Longitude: -43.19, "Destination Address": "Casa", "SPX TN": "pa" },
+      { Latitude: -22.95, Longitude: -43.19, "Destination Address": "Casa", "SPX TN": "pa2" },
+      { Latitude: -22.96, Longitude: -43.2, "Destination Address": "Loja", "SPX TN": "pb" },
+    ];
+    const payload = {
+      schema: ROUTE_EXPORT_SCHEMA_V1,
+      version: 1,
+      manifestId: "rows",
+      routeName: "Rows",
+      rows,
+      points: [{ id: "human_b", lat: -22.96, lng: -43.2, address: "Loja", packages: [{ id: "pb" }] }],
+      route: { stops: [{ id: "s", order: 1, vehicleStop: { lat: -22.96, lng: -43.2 }, pointIds: ["human_b"] }] },
+    };
+    const imported = parseScenarioJson(JSON.stringify(payload)).scenario;
+    expect(imported.deliveries.map((d) => d.packages.map((p) => p.id))).toEqual([["pa", "pa2"], ["pb"]]);
+    expect(imported.referenceRoute?.sequence).toEqual([imported.deliveries[1].id]);
+    expect(imported.referenceRoute?.coverage.unplannedDeliveryIds).toEqual([imported.deliveries[0].id]);
+    expect(imported.referenceRoute?.coverage.isPartial).toBe(true);
+    expect(imported.referenceRoute?.orderSource).toBe("rows");
+    const changed = parseScenarioJson(JSON.stringify({ ...payload, route: { ...payload.route, stops: [] } })).scenario;
+    expect(changed.deliveries).toEqual(imported.deliveries);
+    expect(changed.importedOrder).toEqual(imported.importedOrder);
+    expect(changed.endpoints).toEqual(imported.endpoints);
+  });
+
+  it("diagnoses unknown and repeated reference members without inventing deliveries", () => {
+    const payload = {
+      schema: ROUTE_EXPORT_SCHEMA_V1,
+      version: 1,
+      manifestId: "invalid",
+      routeName: "Invalid",
+      points: [{ id: "a", lat: -22.95, lng: -43.19, address: "Casa", packages: [{ id: "pa" }] }],
+      route: { stops: [{ id: "s", order: 1, vehicleStop: { lat: -22.95, lng: -43.19 }, pointIds: ["a", "a", "missing"] }] },
+    };
+    const imported = parseScenarioJson(JSON.stringify(payload)).scenario;
+    expect(imported.deliveries).toHaveLength(1);
+    expect(imported.referenceRoute?.coverage.isComplete).toBe(false);
+    expect(imported.referenceRoute?.coverage.plannedDeliveryCount).toBe(1);
+    expect(imported.referenceRoute?.diagnostics).toHaveLength(2);
+    expect(imported.referenceRoute?.sourceRoute?.stops[0].pointIds).toEqual(["a", "a", "missing"]);
+    expect(() => parseScenarioJson(JSON.stringify({ ...payload, route: { stops: [{ ...payload.route.stops[0], vehicleStop: { lat: null, lng: -43.19 } }] } }))).toThrow();
+  });
   it("importa com sucesso um roteiro exportado de rota única do app (formato HWGA)", () => {
     const exportedRoute = {
       schema: ROUTE_EXPORT_SCHEMA_V1,
@@ -59,10 +139,10 @@ describe("scenarioImport.ts", () => {
 
     expect(result.formatDetected).toBe("eu-roteirizo/roteiro/v1");
     expect(result.scenario.deliveries).toHaveLength(2);
-    expect(result.scenario.deliveries[0].pointId).toBe("pt_2");
-    expect(result.scenario.deliveries[1].pointId).toBe("pt_1");
-    expect(result.scenario.importedOrder).toEqual(["del_pt_2", "del_pt_1"]);
-    expect(result.scenario.deliveries[1].packages).toHaveLength(2);
+    expect(result.scenario.deliveries[0].pointId).toBe("pt_1");
+    expect(result.scenario.deliveries[1].pointId).toBe("pt_2");
+    expect(result.scenario.importedOrder).toEqual(["del_pt_1", "del_pt_2"]);
+    expect(result.scenario.deliveries[0].packages).toHaveLength(2);
   });
 
   it("importa pacote exportado do laboratório", () => {
@@ -296,7 +376,7 @@ describe("scenarioImport.ts", () => {
     expect(ref.coverage.isEmpty).toBe(false);
   });
 
-  it("preserva ponto de início do roteiro exportado para alinhamento de receitas", () => {
+  it("preserva início na referência sem configurar extremos das receitas", () => {
     const exportedWithStart = {
       schema: ROUTE_EXPORT_SCHEMA_V1,
       version: 1,
@@ -323,8 +403,8 @@ describe("scenarioImport.ts", () => {
     expect(res.scenario.referenceRoute?.startEndpoint?.kind).toBe("externalCoordinate");
     expect(res.scenario.referenceRoute?.startEndpoint?.externalCoordinate).toEqual({ lat: -22.91, lng: -43.15 });
 
-    // O cenário inicializa endpoints.start com esse ponto para permitir que outras receitas partam do mesmo local
-    expect(res.scenario.endpoints.start.kind).toBe("externalCoordinate");
-    expect(res.scenario.endpoints.start.externalCoordinate).toEqual({ lat: -22.91, lng: -43.15 });
+    // Executable endpoints remain neutral, independently of the human start.
+    expect(res.scenario.endpoints.start.kind).toBe("free");
+    expect(res.scenario.endpoints.start.externalCoordinate).toBeUndefined();
   });
 });

@@ -10,8 +10,8 @@
   "valor": "importante",
   "urgencia": "normal",
   "esforco": {
-    "humano": "M",
-    "ia": "G"
+    "humano": "G",
+    "ia": "XG"
   },
   "depende_de": [
     "TASK-RF-073"
@@ -30,57 +30,86 @@
   "concluida_em": null,
   "plano": {
     "muda": [
-      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
-      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
       "__utilidades-back-office__/routing-lab/core/scenario.ts",
       "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
       "__utilidades-back-office__/routing-lab/core/runner.ts",
       "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts",
       "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
       "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
       "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
       "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
-      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx",
-      "__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx"
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
     ],
     "criterios_aceite": [
       {
-        "evidencia": null,
-        "teste": "scenarioImport.test.ts e scenario.test.ts",
-        "texto": "A importação preserva a origem semântica: roteiro configurado do app é referência humana visual; romaneio bruto é apenas universo de entregas e não vira referência humana."
+        "texto": "Mesmo universo bruto, seed, grafo, extremos e parâmetros; trocar ordem/grupos/âncoras/configuração/metadados da referência produz entradas operacionais iguais e resultados iguais para receitas individuais e agrupadas. Ignorar apenas runId/datas e demais campos administrativos ao comparar; não ignorar métricas, partições ou sequências.",
+        "teste": "runner.test.ts e scenario.test.ts",
+        "evidencia": null
       },
       {
-        "evidencia": null,
-        "teste": "LaboratoryPage.test.tsx",
-        "texto": "Ao importar roteiro JSON configurado, a referência abre selecionada no mapa com grupos e resumo estatístico no dossiê e nos cards, sem escolher o item no catálogo e sem executar receitas para revelá-la."
+        "texto": "JSON e planilha pareados passam pela mesma normalização de universo/pacotes e começam com extremos livres. Onde faltam linhas originais, o teste deve declarar a limitação, não atribuir toda diferença à referência.",
+        "teste": "scenarioImport.test.ts",
+        "evidencia": null
       },
       {
-        "evidencia": null,
-        "teste": "RecipeCatalog.test.tsx e runner.test.ts",
-        "texto": "Arquivos importados e referências humanas não entram como receitas, tentativas executáveis nem vencedores; receitas canônicas continuam disponíveis para o universo bruto."
+        "texto": "Mostrar, ocultar ou selecionar referência não dispara cálculo, não modifica payload START_RUN e não muda vencedores. Alterar fórmula para reavaliar candidatos não altera indicadores do perfil humano.",
+        "teste": "LaboratoryPage.test.tsx e runner.test.ts",
+        "evidencia": null
       },
       {
-        "evidencia": null,
-        "teste": "runner.test.ts e LaboratoryPage.test.tsx",
-        "texto": "Com mesmo universo bruto, configuração, extremos e malha, mostrar, ocultar ou alterar os dados do roteiro de referência não muda entradas do worker, resultados das receitas ou métricas comparadas."
+        "texto": "JSON abre automaticamente o roteiro como configurado no app normal, preservando ordem, grupos, membros, âncoras, início, sentido pedestre, raio, ignorados e perfil; cards/dossiê disponíveis sem executar receitas. Referência parcial/vazia ou importação inválida não reutiliza indicadores anteriores.",
+        "teste": "LaboratoryPage.test.tsx e referencePresentation.test.ts",
+        "evidencia": null
       },
       {
-        "evidencia": null,
+        "texto": "Bruto reproduz o estado de Criar roteiro do app normal: endereços individuais livres, sem grupos de parada, números de visita, início/fim ou configuração de roteiro herdados. Classificação Comercial, Residencial e Indefinido usa utilitários/modelos existentes; defaults de tempos/velocidades e controles do laboratório não são zerados.",
         "teste": "LaboratoryMap.test.tsx",
-        "texto": "Importação de romaneio bruto mostra os pontos sem números ou sequência de rota, usando as categorias Comercial, Residencial e Indefinido e o classificador existente do app."
+        "evidencia": null
+      },
+      {
+        "texto": "Catálogo e lista de executáveis não contêm artefatos importados. Algoritmo canônico de ordem original permanece disponível e opera na ordem bruta.",
+        "teste": "LaboratoryPage.test.tsx e runner.test.ts",
+        "evidencia": null
+      },
+      {
+        "texto": "Referência não entra em manifesto, score, ranking, seleção de campeão ou partição implícita. Pacotes antigos/novos mantêm checksum e estudos com partição explicitamente executada.",
+        "teste": "importExport.test.ts e storage.test.ts",
+        "evidencia": null
+      },
+      {
+        "texto": "Strings como `<img src=x onerror=...>`, aspas, `&` e tags em notas/IDs/nome da referência não geram elementos ou atributos ativos nos tooltips/popups; usar `escapeHtml` já existente para strings HTML ou DOM/textContent para texto simples.",
+        "teste": "LaboratoryMap.test.tsx",
+        "evidencia": null
+      },
+      {
+        "texto": "A passagem A → B mantém os gates verdes; cada filha deve registrar vermelho nas regressões pertinentes antes da implementação e executar tipos, lint, suíte e build pelo CLI Mentor. Planejamento atual não declara novos testes aprovados.",
+        "teste": "gates CLI das duas filhas",
+        "evidencia": null
       }
     ],
-    "impacto": "Afeta os fluxos de importação, mapa e apresentação do laboratório e exige uma fronteira verificável entre referência visual e entradas dos algoritmos.",
+    "impacto": "Coordenadora proposta em duas filhas A (9 arquivos) e B (10 arquivos). A elimina reutilização de ordem, grupos e extremos humanos nos cálculos; B apresenta referência, estatísticas e dossiê antes da execução, pontos brutos em três categorias e texto importado seguro. Não executar como fatia XG única.",
     "riscos": [
-      "O JSON do roteiro configurado pode conter métricas ausentes ou calculadas em perfil diferente; o resumo deve identificar a proveniência e não fabricar indicadores.",
-      "Remover toda noção de ordem original quebraria receitas reais; o artefato importado não pode virar receita, mas algoritmos canônicos continuam selecionáveis sobre o universo de entregas.",
-      "A evidência atual é uma suspeita de contaminação. Comparar o mesmo romaneio, extremos, perfil, configuração e malha é necessário para distinguir vazamento de diferenças de entrada.",
-      "Achado da RF-073: notas importadas entram diretamente no HTML dos tooltips/popups do LaboratoryMap.tsx. Reavaliar escape seguro no Portão 1 desta tarefa; registro de risco não autoriza ampliar a implementação sem revisar o plano."
+      "Plano XG exige aprovação da divisão A/B e criação das filhas antes de execução.",
+      "JSON sem rows pode não conservar identidade/ordem equivalente à planilha; declarar limitação do fallback points.",
+      "Resultados atuais podem mudar por remoção dos grupos e extremos herdados; preservar históricos sem rerun ou sobrescrita.",
+      "Indicadores da referência usam configuração humana e estimativa identificada; não fabricar métricas/protocolo ou ganhos contra perfis distintos.",
+      "Legados e pacotes com partição explícita devem manter checksum e contrato operacional.",
+      "Strings importadas atualmente entram em HTML de tooltips/popups; escape proposto na fatia B, sujeito ao Portão 1."
     ],
     "dependencias_novas": [],
-    "proporcionalidade": "Foi pedido separar três papéis hoje confundidos no laboratório (arquivo de referência, dados brutos e receita) e provar isolamento dos resultados. Alterar os adaptadores, a página, o mapa, o catálogo e o runner com um teste correspondente por fronteira limita a mudança ao fluxo que mistura esses papéis; a dependência explícita da fatia 073 evita mudanças concorrentes no contrato de referência.",
-    "pedido_original": "Quando eu importo um json (roteiro configurado exportado pelo app normal) ou um romaneio, eles aparecem na lista de catologos de receitas, mas eles não são receitas, não deve mais aparecer em receitas, e por padrão o json sempre vai ser mostrado automaticamente no mapa seu roteiro configurado, com agrupamentos feitos, estatisticas já disponiveis no dossier e cards estatisticos (atualmente só mostra isso depois de rodar os calculos). O roteiro configurado importado do json sempre deve entrar na comparação como referencia visual apenas para o humano testador (atualmente precisa seleciona-lo em receitas). Quando for importação de roteiro bruto, não é pra virar referencia igual como é com o json, pq o original não tem otimização alguma, não serve pra referencia, basta mostrar os pontos no mapa sem numeração alguma, apenas a cor de comercial, residencial ou indefinido (reparei que atualmente em geram no laboratorio só mostra residencial ou comercial , mas tb deve ter indefinido como é no app nornal, já tem utililitário pra isso). Isso vai garantir que a referencia não influencia nos calculos, pq eu tive impressão que ao usar um json, o resultado dos calculos foram muito parecido com a referencia, mas ao usar o romaneio bruto da mesma rota houve calculos diferentes. Essa tarefa busca eliminar qualquer bug do tipo. A referncia é para o usuario comparar visualmente, não para ser usado nos calculos das receitas. A numeração dos indereços vindo do romaneio bruto.",
-    "solucao_sugerida": "Separar explicitamente a referência visual do roteiro configurado da entrada bruta das receitas; mostrar a referência e seus indicadores ao importar o JSON, sem deixar sua ordem, agrupamentos ou métricas afetarem o cálculo.",
+    "proporcionalidade": "Pedido de paridade com dois fluxos existentes do app normal, adaptados às peculiaridades do laboratório. Reutilizar parser, estado inicial, modelos de marcadores, categorias e estimativas, sem novo editor de roteiro ou motor. As 19 fronteiras de produto/testes permanecem divididas em A/B para isolamento de execução e apresentação. Aprovação do Portão 1 pendente.",
+    "pedido_original": "Quando eu importo um json (roteiro configurado exportado pelo app normal) ou um romaneio, eles aparecem na lista de catologos de receitas, mas eles não são receitas, não deve mais aparecer em receitas, e por padrão o json sempre vai ser mostrado automaticamente no mapa seu roteiro configurado, com agrupamentos feitos, estatisticas já disponiveis no dossier e cards estatisticos (atualmente só mostra isso depois de rodar os calculos). O roteiro configurado importado do json sempre deve entrar na comparação como referencia visual apenas para o humano testador (atualmente precisa seleciona-lo em receitas). Quando for importação de roteiro bruto, não é pra virar referencia igual como é com o json, pq o original não tem otimização alguma, não serve pra referencia, basta mostrar os pontos no mapa sem numeração alguma, apenas a cor de comercial, residencial ou indefinido (reparei que atualmente em geram no laboratorio só mostra residencial ou comercial , mas tb deve ter indefinido como é no app nornal, já tem utililitário pra isso). Isso vai garantir que a referencia não influencia nos calculos, pq eu tive impressão que ao usar um json, o resultado dos calculos foram muito parecido com a referencia, mas ao usar o romaneio bruto da mesma rota houve calculos diferentes. Essa tarefa busca eliminar qualquer bug do tipo. A referncia é para o usuario comparar visualmente, não para ser usado nos calculos das receitas. A numeração dos indereços vindo do romaneio bruto.\nEsclarecimento do mantenedor: reproduzir no laboratório o estado do app normal após Criar roteiro para bruto (endereços individuais sem numeração/grupos e sem configuração herdada), e a abertura exata do roteiro configurado para JSON. O importado é referência visual, não receita; reutilizar comportamento existente, sem inventar fluxo novo.",
+    "solucao_sugerida": "Adaptar contratos, parsing, modelos de marcadores e estimativas já existentes no app normal aos fluxos do laboratório: bruto no estado inicial de Criar roteiro; JSON como roteiro humano configurado para visualização; dados de execução das receitas independentes.",
     "alternativas_profissionais": [
       {
         "custo": "Mudança local no modelo/adaptadores e UI; sem dependências novas.",
@@ -95,13 +124,53 @@
     ],
     "problema_canonico": "Contaminação da avaliação por sua referência (evaluation leakage); a suspeita de vazamento ainda deve ser reproduzida e provada por invariância dos cálculos.",
     "discordancia": {
-      "o_que_existe_pronto_80_por_cento": "Scenario já tem referenceRoute/stops; categorization já conhece tentativas de referência e o app já fornece inferLocationType para as três classes de ponto. Reutilizar esses contratos/utilitários onde couber.",
       "o_que_preocupa": "A semelhança observada ainda é uma impressão, não prova de que o JSON influencia o cálculo; uma comparação controlada deve identificar e fixar a fronteira real do vazamento antes da correção.",
-      "o_que_faria_diferente": "Separaria a origem do cenário, a referência humana de exibição e a entrada entregue ao runner, mantendo-os ligados apenas por IDs de entregas."
+      "o_que_faria_diferente": "Separaria a origem do cenário, a referência humana de exibição e a entrada entregue ao runner, mantendo-os ligados apenas por IDs de entregas.",
+      "o_que_existe_pronto_80_porcento": "App normal: createInitialBuilderState/HYDRATE, parseAndValidateRouteJson/extractAllRowsFromPayload, computeRoteiroMarkerModels/pointDominantType, plannedRouteTotals e escapeHtml; laboratório: RF-073, parser bruto e persistência E1. Adaptar esses contratos, sem reproduzir serviços que gravam nos bancos do produto."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "Regressões determinísticas, fixtures pareadas e smoke orientado no laboratório",
+      "roteiro": "Importar JSON antes de calcular; conferir grupos/cards/dossiê; rodar candidatos e alternar referência; importar bruto equivalente sem números com três categorias; igualar extremos/perfil e comparar resultados; testar parcial, inválido e reabertura.",
+      "por_que_nao_basta": "Legibilidade, seleção do mapa e troca de arquivos precisam conferência prática; smoke da IA não é validação humana.",
+      "o_teste_cobre": "Invariância operacional, origem, cobertura, pacote/legado, estimativas, pinos e escape de HTML."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Entrega coordenada de importação e comparação visual independente em duas filhas propostas.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O adaptador atual ordena pelo roteiro humano e o runner herda grupos; somente excluir referências do ranking não isola algoritmos.",
+      "a_direcao_se_mantem": true,
+      "porque": "A RF-073 oferece ranking físico separado; BG-028 completa a fronteira de importação e apresentação, preservando a referência exclusivamente visual."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Utilitários existentes do app normal: builder/HYDRATE, parseAndValidateRouteJson, marcadores e plannedRouteTotals",
+        "TypeScript: contratos tipados; Zod/Ajv: validação de schemas; OWASP: escape de texto em HTML"
+      ],
+      "motivo_descarte": "Zod/Ajv não resolvem isolamento de avaliação e exigiriam reescrever formatos já validados; manter utilitários existentes, sem dependência nova. Conforme alternativas do plano integral aprovado.",
+      "o_que_resta_construir": "Adaptadores de origem, projeção operacional e apresentação independente de referência no laboratório, divididos nas fatias A/B aprovadas."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "App normal: createInitialBuilderState/HYDRATE, parseAndValidateRouteJson/extractAllRowsFromPayload, computeRoteiroMarkerModels/pointDominantType, plannedRouteTotals e escapeHtml; laboratório: RF-073, parser bruto e persistência E1. Adaptar esses contratos, sem reproduzir serviços que gravam nos bancos do produto.",
+      "custo_estimado": "Mudança local em 9 arquivos A e 10 arquivos B; esforço conforme divisão M/G, sem motor novo.",
+      "dependencias_ou_infra": "Nenhuma dependência ou infraestrutura nova; reutilizar contratos e funções puras do app normal.",
+      "tempo_substituido": "Zero semanas economizadas estimadas por framework novo nesta barreira operacional; sem benchmark. Reutilização evita duplicar parser, marcadores e estimador conforme plano aprovado."
     }
   },
   "gates": {},
-  "achados": [],
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Levantamento: scenarioImport constrói entregas na ordem de route.stops e grava as mesmas paradas em scenario.stops; runner agrupado consome essas paradas automaticamente. O extremo inicial exportado também difere do bruto. Caminhos de influência confirmados; causalidade integral do caso relatado ainda depende de comparação controlada.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-028"
+    },
+    {
+      "classe": 1,
+      "descricao": "Achado RF-073 confirmado: notas/IDs importados interpolados em HTML de tooltips/popups do LaboratoryMap. Correção restrita ao mapa integra o plano aprovado da BG-030; ainda não implementada nesta fatia operacional.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-028"
+    }
+  ],
   "validacao": "nao_requer",
   "validado_em": null,
   "validacao_motivo": null,
@@ -111,5 +180,18 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i3-bg028-implementation-plan.md",
+    "sha256": "aa3bf6f85700271933254ecbc56012a8da96f7769e64f76d25ae214c84b7c625",
+    "secao": null
+  },
+  "plano_do_epico": {
+    "contrato_entre_fatias": {
+      "forma": "Origem aditiva, snapshot humano separado e projeção pura do cenário executável, preservando formatos existentes.",
+      "tipo": "codigo",
+      "dados_compartilhados": "Scenario, ExportedRouteReference e projectExecutableScenario; BG-030 consome a fronteira implementada pela BG-029."
+    },
+    "revisoes_de_estrategia": []
+  }
 }

@@ -1,12 +1,92 @@
 import { describe, it, expect } from "vitest";
 import { exportExperimentPackage, importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT, LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT } from "./importExport";
-import { createIndividualScenario } from "../core/scenario";
+import { createIndividualScenario, projectExecutableScenario } from "../core/scenario";
+import { parseScenarioJson } from "./scenarioImport";
 import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/manifest";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { LabStop } from "../core/types";
 
 describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
+  it.each([LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT])("retains optional visual origin through %s checksums", (format) => {
+    const visual = createIndividualScenario({
+      id: "reference-roundtrip",
+      title: "Reference",
+      importOrigin: "configured-route",
+      deliveries: [{ pointId: "a", coordinate: { lat: 0, lng: 0 } }],
+      referenceRoute: {
+        routeName: "Human",
+        stops: [],
+        sequence: [],
+        orderSource: "points",
+        diagnostics: [],
+        coverage: {
+          plannedDeliveryIds: [],
+          unplannedDeliveryIds: ["del_a"],
+          isComplete: false,
+          isPartial: false,
+          isEmpty: true,
+          universeDeliveryCount: 1,
+          plannedDeliveryCount: 0,
+          unknownUniverse: false,
+        },
+      },
+    });
+    const manifest = createLabRunManifest({
+      runId: "reference-package",
+      scenario: visual,
+      roadGraphFingerprint: "g",
+      endpoints: visual.endpoints,
+      formula: PRESET_VEHICLE_DISTANCE,
+      status: "completed",
+      attempts: [],
+    });
+    const json = exportExperimentPackage(manifest, visual, { format });
+    expect(importExperimentPackage(json).scenario).toEqual(JSON.parse(JSON.stringify(visual)));
+    const changed = JSON.parse(json);
+    changed.scenario.referenceRoute.routeName = "Tampered";
+    expect(() => importExperimentPackage(JSON.stringify(changed))).toThrow();
+  });
+  it.each([LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT])("preserves legacy operational partitions but isolates explicit human origins through %s", (format) => {
+    const stops: LabStop[] = [{ id: "fixed", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_a"], packageCount: 1, kind: "singleton" }];
+    const legacy = createIndividualScenario({
+      id: "legacy-fixed",
+      title: "Legacy",
+      deliveries: [{ pointId: "a", coordinate: { lat: 0, lng: 0 } }],
+      stops,
+      referenceRoute: {
+        routeName: "Visual",
+        stops,
+        sequence: ["del_a"],
+        coverage: {
+          plannedDeliveryIds: ["del_a"],
+          unplannedDeliveryIds: [],
+          isComplete: true,
+          isPartial: false,
+          isEmpty: false,
+          universeDeliveryCount: 1,
+          plannedDeliveryCount: 1,
+          unknownUniverse: false,
+        },
+      },
+    });
+    for (const origin of [undefined, "configured-route"] as const) {
+      const source = { ...legacy, importOrigin: origin };
+      const manifest = createLabRunManifest({
+        runId: "partition-roundtrip",
+        scenario: source,
+        roadGraphFingerprint: "g",
+        endpoints: source.endpoints,
+        formula: PRESET_VEHICLE_DISTANCE,
+        status: "completed",
+        attempts: [],
+      });
+      const parsed = parseScenarioJson(exportExperimentPackage(manifest, source, { format })).scenario;
+      expect(parsed.importOrigin).toBe(origin ?? "lab-experiment");
+      expect(projectExecutableScenario(parsed).stops).toEqual(origin ? undefined : stops);
+      expect(projectExecutableScenario(parsed).referenceRoute).toBeUndefined();
+    }
+  });
   const scenario = createIndividualScenario({
     id: "scen_pkg_1",
     title: "Cenário de Exportação",

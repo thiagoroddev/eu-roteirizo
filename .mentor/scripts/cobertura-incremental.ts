@@ -94,6 +94,8 @@ function herancaValida(fonte: FonteDeCobertura, revisao: RevisaoIncremental, cam
 
 export function arquivoExigeRevisao(caminho: string): boolean {
   const p = caminho.replace(/\\/g, '/')
+  // These requirement indexes are generated views, already omitted by auditar preparar.
+  if (p === 'docs-mentor/requisitos/implementados.md' || p === 'docs-mentor/requisitos/pendentes.md') return false
   if (p.startsWith('docs-mentor/tarefas/') || p.startsWith('docs-mentor/auditorias/') || p.startsWith('docs-mentor/.evidencias/')) return false
   if (p === 'docs-mentor/contexto.json') return true
   if (p.startsWith('docs-mentor/')) return /\.test\.[cm]?[jt]sx?$/.test(p) || /^(docs-mentor\/(requisitos|adrs|padroes-de-stack|arquitetura\/ADR)\/)/.test(p)

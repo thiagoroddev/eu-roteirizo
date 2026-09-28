@@ -2,6 +2,11 @@
   "_leia": "Excecoes de teto DESTE projeto. Sobrepoe .mentor/tetos.json e sobrevive a um `instalar --forcar`, que reescreve o arquivo do pacote. O arquivo do projeto vem primeiro na busca, entao a primeira excecao que casa vence.",
   "excecoes": [
     {
+      "caminho": "docs-mentor/tarefas/concluidas/*TASK-BG-029--estudo-humano.md",
+      "teto": 32000,
+      "motivo": "Preservação integral do plano técnico aprovado e do desfecho com quatro revisões e correção do Mentor, conforme AGENTS.md. Exceção somente desta narrativa, sem truncar o plano nem ampliar teto das demais tarefas."
+    },
+    {
       "caminho": "docs-mentor/tarefas/concluidas/*TASK-RF-073--estudo-humano.md",
       "teto": 28000,
       "motivo": "Preservação integral obrigatória do plano técnico aprovado e do desfecho real da RF-073, conforme AGENTS.md. Exceção limitada a esta narrativa, sem truncar o plano nem ampliar o teto das outras tarefas."

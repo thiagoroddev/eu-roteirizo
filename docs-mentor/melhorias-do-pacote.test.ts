@@ -14,9 +14,19 @@ import { MARCA_PLANO_NO_TITULO } from "../.mentor/scripts/tipos.ts";
 import type { Contexto, Tarefa } from "../.mentor/scripts/tipos.ts";
 import { carregarAuditorias, resolver as resolverAuditoria } from "../.mentor/scripts/cmd-auditar.ts";
 import { dividirEmPartes, hashSha256, interpretarNameStatus, prepararRevisaoIncremental, registrarRevisaoIncremental, validarCaminhoContextual } from "../.mentor/scripts/revisao-incremental.ts";
-import { escopoExclusivoDoMentor, fonteDoRef, fonteLocal, verificarCobertura, fingerprintDoRef, verificarEnvioIncremental } from "../.mentor/scripts/cobertura-incremental.ts";
+import { arquivoExigeRevisao, escopoExclusivoDoMentor, fonteDoRef, fonteLocal, verificarCobertura, fingerprintDoRef, verificarEnvioIncremental } from "../.mentor/scripts/cobertura-incremental.ts";
 import { perfilDeProcesso, politicaDaTarefa } from "../.mentor/scripts/politica-rigor.ts";
 import { artefatosLocaisForaDaTarefa } from "../.mentor/scripts/cmd-tarefa.ts";
+
+describe("vistas geradas de requisitos na cobertura (TASK-BG-029)", () => {
+  it("dispensa os dois índices gerados e mantém a revisão de requisitos normativos", () => {
+    expect(arquivoExigeRevisao("docs-mentor/requisitos/implementados.md")).toBe(false);
+    expect(arquivoExigeRevisao("docs-mentor\\requisitos\\pendentes.md")).toBe(false);
+    expect(arquivoExigeRevisao("docs-mentor/requisitos/RF-64.json")).toBe(true);
+    expect(arquivoExigeRevisao("docs-mentor/requisitos/novo.md")).toBe(true);
+    expect(arquivoExigeRevisao("docs-mentor/adrs/ADR-001.md")).toBe(true);
+  });
+});
 
 describe("artefatos locais fora da tarefa (TASK-RF-079)", () => {
   const lab = ["laboratorio/**"];

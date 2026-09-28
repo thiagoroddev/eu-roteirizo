@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Índices gerados de requisitos exigidos pela cobertura (TASK-BG-029)
+
+- Estado: aplicada aqui.
+- Caso real: em 28/09/26, fechamento BG-029 recusado mesmo após REV-003 APROVADO. O capturador omite requisitos/implementados.md como vista gerada, mas arquivoExigeRevisao o classificava como normativo e a cobertura cobrava arquivo ausente.
+- Correção: excluir somente os dois índices gerados implementados.md/pendentes.md dessa classificação; manter revisão de arquivos RF, documentos normativos novos e ADRs. Sem exclusão ampla de requisitos.
+- Arquivos: .mentor/scripts/cobertura-incremental.ts e docs-mentor/melhorias-do-pacote.test.ts; patch registrado pelo CLI.
+- Teste: regressão dirigida passou (1 caso); proteção verifica os dois índices e três caminhos normativos que continuam exigindo revisão.
+- Levar ao pacote: alinhar classificação de cobertura às vistas excluídas pelo capturador antes de atualizar este projeto.
+
 ### Entradas locais alheias ao escopo no fechamento (TASK-RF-079)
 
 - **Estado:** aplicada aqui em 28/09/26; falta levar ao pacote.

@@ -9,7 +9,8 @@
 |---|---|---|---|---|---|---|
 | `TASK-BG-019` | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | BG | importante | M/G | titulo-autossuficiente |
 | `TASK-BG-020` | Sumario carregar a malha viaria com o ponto inicial, igual ao mapa | - | BG | importante | P/P | titulo-autossuficiente |
-| `TASK-BG-028` | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | 4/25 de TASK-RF-059 | BG | importante | M/G | RF-64 |
+| `TASK-BG-028` | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | epico, 1 fatias | BG | importante | G/XG | RF-64 |
+| `TASK-BG-030` | Reproduzir importação visual do app normal no laboratório com referência independente | 2/2 de TASK-BG-028 | BG | importante | M/G | RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-023` | Atualizar esbuild para corrigir GHSA-g7r4-m6w7-qqqr (leitura de arquivo pelo servidor de desenvolvimento no Windows) | - | CHORE | importante | P/P | titulo-autossuficiente |

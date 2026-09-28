@@ -12,6 +12,8 @@ import {
   isStorageQuotaExceeded,
   resetQuotaStatus,
   simulateStorageQuotaErrorForTest,
+  saveScenario,
+  getScenario,
   LAB_DATABASE_NAME,
   LAB_STORES,
   saveActiveLabSession,
@@ -24,6 +26,35 @@ import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { openDB } from "idb";
 
 describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
+  it("persists a visual reference without creating a run or an operational partition", async () => {
+    const scenario = createIndividualScenario({
+      id: "human-source",
+      title: "Human source",
+      importOrigin: "configured-route",
+      deliveries: [{ pointId: "a", coordinate: { lat: 0, lng: 0 } }],
+      referenceRoute: {
+        routeName: "Saved route",
+        stops: [],
+        sequence: [],
+        diagnostics: ["Partial"],
+        orderSource: "points",
+        coverage: {
+          plannedDeliveryIds: [],
+          unplannedDeliveryIds: ["del_a"],
+          isComplete: false,
+          isPartial: false,
+          isEmpty: true,
+          universeDeliveryCount: 1,
+          plannedDeliveryCount: 0,
+          unknownUniverse: false,
+        },
+      },
+    });
+    await saveScenario(scenario);
+    expect(await getScenario(scenario.id)).toEqual(scenario);
+    expect((await getScenario(scenario.id))?.stops).toBeUndefined();
+    expect(await listLabRuns()).toEqual([]);
+  });
   const scenario = createIndividualScenario({
     id: "scen_storage_1",
     title: "Cenário Persistência",

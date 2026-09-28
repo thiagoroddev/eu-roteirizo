@@ -1,0 +1,256 @@
+{
+  "schema": "auditoria-incremental/1",
+  "id": "REV-001",
+  "estado": "reprovada",
+  "tarefas": [
+    "TASK-BG-029"
+  ],
+  "tarefa_solicitada": "TASK-BG-029",
+  "revisao_anterior": null,
+  "preparada_em": "28/09/26 16:18",
+  "registrada_em": "28/09/26 16:22",
+  "base": "62623dac244522481816d6bdf7ef9daea89ca147",
+  "alvo": "62623dac244522481816d6bdf7ef9daea89ca147",
+  "arvore_retrato": "0f91774df1d24ffd49544808e200bd10a535e58d",
+  "unidade": {
+    "id": "CHG-679c682952ac",
+    "commits": []
+  },
+  "assinaturas_tarefas": {
+    "TASK-BG-029": "488cce46a79dac9cf305a7c89c3cf8da5fb8cb3e9a39dc1668c0e0fba6412b45"
+  },
+  "contratos": [
+    {
+      "caminho": ".mentor/guia/06-persistencia.md",
+      "sha256": "0a35554d90022f2d524c70f378a30b9bea22f98088ad5695b27a3438fe8871d1"
+    },
+    {
+      "caminho": ".mentor/guia/07-codigo.md",
+      "sha256": "b0a5f660b5c249f26be846d0f5c5d126803e0cc9f93c3d5b147e9973b856527a"
+    },
+    {
+      "caminho": ".mentor/guia/08-interacao.md",
+      "sha256": "5878202edd1b5527f5524e1725d16a06c5fb81c74eb2ff1fe17d589552193e4e"
+    },
+    {
+      "caminho": ".mentor/nucleo.md",
+      "sha256": "d9e911eb881ca204b06fe4c2da2f986f64672c1210edcc630f13d9933545b658"
+    },
+    {
+      "caminho": ".mentor/processos/revisao.md",
+      "sha256": "97832fc7d82624cb9a7045c5cb91a1313b1d8b11178f62acc53c9ff63f64623d"
+    },
+    {
+      "caminho": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i3-bg028-implementation-plan.md",
+      "sha256": "aa3bf6f85700271933254ecbc56012a8da96f7769e64f76d25ae214c84b7c625"
+    }
+  ],
+  "sessao_revisora": "Subagente independente /root/revisao_bg029; revisão iniciada pelo dossiê REV-001, sem participação na implementação. Contexto herdado da tarefa existe e a declaração não prova independência técnica.",
+  "pacote_inicial_caracteres": 17118,
+  "arquivos": [
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "d52c4cfdc5928ed4384eb42b407edff302e0da288aa670c5ab2fb9019808e611",
+      "sha256_base": "00cd09f6d5b388ce7977391c890143410d69bfc3099be2278e250257367cb235",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2124
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "e15be25c4965addd1b8ebb5a0036e5d8cf72343c3e100d6d3ebe1e186de42f84",
+      "sha256_base": "ec8deca15a79895b418cfd24651484730d4a142aee81362e60b32b2125ca79e8",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 8164
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "3f3b4ffee89e478ba95787cd19ac4f9c0618daafed2f8ebfd83def16cccbffae",
+      "sha256_base": "4be119702b7bf26afba8957327d649a918d45bdfa229530c7ec792d9d7470008",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 15731
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "9f720b8302952d6ecc18bf600bd06b166d83614fea73f159fe104412b95a9c53",
+      "sha256_base": "75869e0f0323c5a34984c902fccf567b0b9deee10495ed79166d21aa9e902d3b",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 1852
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "c33e3eb51cb78b91ea89565b9b7769f40b94125dc0653c0bea86302fb6dd9b39",
+      "sha256_base": "b3adffb3698926c0d06948c1702bf7aee9940e4252304e374c73c8f64c6fd384",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 4283
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "cbb0856c2f85780f1fb64e74e718eecc06196a46062c029aaa6a0685bb3f471c",
+      "sha256_base": "54dbd4d9e19acef328762b4a2e0695713f8a620779e99a96f33f373396524f87",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2934
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "4a2261060afe7ad72de11e0cdab5f44677ca46ffce43cc7bae422a9775721dcb",
+      "sha256_base": "4f04dd753f561aa4e2bbc4acac3d53244aaab6aa6ade848db93f642c1b39d231",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2177
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/scenario.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "5f84023703af202f50485ddbaaea60e525f7f28d51705a3539216f19ce57c7e9",
+      "sha256_base": "ffbaf92c6d7412a55e943f7480746a5d0c1b80f1773ef18fea1ea7a5b731b121",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 1506
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/types.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "aba69c1027da70b1885359a700b42f6065e86683435ecd89e497a25eceb7fe5e",
+      "sha256_base": "a2a020536c835888d87433f4a06a04cf4eaed33a3d45c86d03f50343841116d1",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 1310
+    }
+  ],
+  "regras": [
+    {
+      "regra": "persistência e migração",
+      "pergunta": "O que acontece com dados já persistidos, upgrade parcial e concorrência entre abas?"
+    },
+    {
+      "regra": "corretude e cálculos",
+      "pergunta": "Há um caso de borda, contrato ou requisito cujo resultado o diff contradiz?"
+    },
+    {
+      "regra": "interface e uso",
+      "pergunta": "O fluxo, estado de erro e interação do usuário continuam compreensíveis e cobertos?"
+    }
+  ],
+  "partes": [
+    {
+      "id": "REV-001-P01",
+      "arquivo": "REV-001-parte-01.md",
+      "caracteres": 14075,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+        "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-001-P02",
+      "arquivo": "REV-001-parte-02.md",
+      "caracteres": 25801,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+        "__utilidades-back-office__/routing-lab/browser/storage.test.ts",
+        "__utilidades-back-office__/routing-lab/core/runner.test.ts"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-001-P03",
+      "arquivo": "REV-001-parte-03.md",
+      "caracteres": 11918,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/core/runner.ts",
+        "__utilidades-back-office__/routing-lab/core/scenario.test.ts",
+        "__utilidades-back-office__/routing-lab/core/scenario.ts",
+        "__utilidades-back-office__/routing-lab/core/types.ts"
+      ],
+      "lida": true
+    }
+  ],
+  "veredito": "REPROVADO",
+  "nao_verificado": [
+    "Gates não reexecutados pelo revisor: tipos/lint/testes/build considerados somente como evidências registradas no dossiê; não foi realizada validação manual de navegador nem teste concorrente entre abas.",
+    "Apresentação visual, catálogo integrado da LaboratoryPage, escape de HTML nos mapas, transporte START_RUN e dossiê sem manifesto pertencem à fatia B/BG-030 e não estão cobertos por esta unidade de nove arquivos.",
+    "Pacotes reais antigos do operador não foram abertos nem reexecutados; o bloqueio foi constatado por composição dos caminhos completos capturados nos contextos 01, 04 e 05. Nenhum payload pessoal foi impresso."
+  ],
+  "pendencias": [
+    {
+      "nivel": "bloqueia",
+      "descricao": "browser/scenarioImport.ts, caminho de pacote v1/v2 (~498), classifica pacote legado sem importOrigin e com referenceRoute como configured-route. core/scenario.ts projectExecutableScenario então elimina scenario.stops, e runner.ts recalcula agrupamentos. Um estudo exportado antes do metadado, com scenario.stops legítimo de partição explicitamente executada e referenceRoute preservada para apresentação, perde a configuração operacional ao importar e executar novamente; importExperimentPackage valida checksum, mas seu manifesto é descartado pelo parser antes de distinguir o estudo. Isto contradiz critério 4 e o contrato de preservar pacotes/partições explícitas. Os testes novos cobrem lab-experiment já rotulado em chamada direta e round-trip da origem visual, mas não o round-trip v1/v2 legado com referência + partição operacional. Preservar a classificação de pacote de experimento no legado e acrescentar regressão que importe pacote válido, execute cenário importado e confira a partição/fingerprint; manter configured-route explícito protegido contra herança humana.",
+      "tarefas": [
+        "TASK-BG-029"
+      ],
+      "id": "REV-001-B01",
+      "destino": "tarefa",
+      "ref": "TASK-BG-029",
+      "resolvida_em": "28/09/26 16:23"
+    }
+  ],
+  "contextos": [
+    {
+      "arquivo": "__utilidades-back-office__/routing-lab/browser/importExport.ts",
+      "motivo": "Como checksum, legado e origem distinguem partição operacional de grupos humanos?",
+      "sha256": "920d9bcfb27c3ea9be9b1df9072bf85fe4281499b639fd774076882e4ceac56a",
+      "caracteres": 9084,
+      "gerado_em": "28/09/26 16:19"
+    },
+    {
+      "arquivo": "src/utils/routing/points.ts",
+      "motivo": "A reconciliação por ID ou coordenada corresponde à identidade gerada no universo bruto?",
+      "sha256": "c5fd540d2855d4c4e71d976de05c530bb75ada2a9e94ffae3afb92ed05a23524",
+      "caracteres": 3080,
+      "gerado_em": "28/09/26 16:20"
+    },
+    {
+      "arquivo": "src/services/routeExport.ts",
+      "motivo": "Qual validação e sanitização do contrato protege snapshot e formatos legados?",
+      "sha256": "02e31bd87502fc46646dc3d22ccf7b5dec89af5097a54572bc2c026d6b1628b9",
+      "caracteres": 14366,
+      "gerado_em": "28/09/26 16:20"
+    },
+    {
+      "arquivo": "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "motivo": "O manifesto e o agrupamento usam exclusivamente a projeção; partições são preservadas nos estudos?",
+      "sha256": "cbb0856c2f85780f1fb64e74e718eecc06196a46062c029aaa6a0685bb3f471c",
+      "caracteres": 24369,
+      "gerado_em": "28/09/26 16:20"
+    },
+    {
+      "arquivo": "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "motivo": "Verificar caminhos completos, neutralidade e fallback de pacote após validação do checksum.",
+      "sha256": "3f3b4ffee89e478ba95787cd19ac4f9c0618daafed2f8ebfd83def16cccbffae",
+      "caracteres": 24639,
+      "gerado_em": "28/09/26 16:20"
+    }
+  ]
+}

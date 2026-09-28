@@ -1,0 +1,40 @@
+# Contexto adicional para REV-003
+
+Arquivo: docs-mentor/requisitos/implementados.md
+Pergunta: Examinar vista gerada omitida das partes e confirmar vínculos BG-029/BG-030 sem redefinir ou promover RF-64.
+SHA-256: 0d4dfc25abe8064727d05e86d48644d553a42f96b340f98b0e474fffc1a7dcd4
+
+```
+# Requisitos implementados
+
+<!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
+
+| ID | Tipo | Enunciado | Prioridade | Tarefas |
+|---|---|---|---|---|
+| `RF-20` | RF | Permitir alternar entre a sequencia Original e Meu roteiro; quando o roteiro for importado sem romaneio, Original fica indisponivel. | essencial | TASK-RF-013 |
+| `RF-34` | RF | Oferecer o botao Auto-roteirizar sobre um motor local testavel sem UI. O padrao Menos conversoes combina distancia e penalidade D3 com peso de 400m. O motor escolhe paradas do veiculo em pontos livres das ruas, independentes dos enderecos, agrupa entregas dentro do raio geometrico da ancora e devolve roteiro editavel com caminhos de veiculo e circuitos a pe coerentes. | importante | TASK-RF-029, TASK-RF-030, TASK-RF-031, TASK-RF-032, TASK-RF-033, TASK-RF-034, TASK-SPIKE-001, TASK-TEST-004, TASK-SPIKE-002, TASK-RF-049, TASK-RF-050, TASK-RF-051, TASK-RF-052, TASK-RF-053, TASK-RF-054, TASK-RF-055, TASK-RF-056, TASK-RF-057, TASK-RF-058, TASK-RF-012 |
+| `RF-36` | RF | Exportar e importar Roteiro em JSON para compartilhar ou continuar em outro dispositivo. | importante | TASK-RF-013 |
+| `RF-44` | RF | A tela inicial deve listar romaneios salvos com cards tipados, roteiros vinculados e atalho para abrir o mapa em Meu roteiro. | importante | TASK-RF-013, TASK-RF-028 |
+| `RN-15` | RN | Pn/En representa a nova ordem do Meu roteiro; Shopee Stop/Sequence permanece como identidade historica da planilha original. | essencial | TASK-RF-013, TASK-RF-024 |
+| `RN-21` | RN | Cada rota pode ter no maximo um Roteiro vinculado; roteiro importado sem romaneio vira standalone. | essencial | TASK-RF-013 |
+| `RF-50` | RF | Permitir inserir nova parada em posicao arbitraria e reordenar paradas existentes no rascunho do roteiro | importante | TASK-RF-035 |
+| `RF-51` | RF | Permitir recomecar rascunho no cabecalho e focar ultima parada ao deletar com rotulo Deletar parada | importante | TASK-RF-036 |
+| `RF-52` | RF | Garantir que o ponto semente escolhido pelo usuario seja a ancora e primeiro ponto da parada | importante | TASK-RF-037, TASK-RF-030, TASK-SPIKE-002 |
+| `RF-53` | RF | Resumo da parada agrupada com endereco completo do veiculo no titulo e selecao automatica da primeira entrega ao desagrupar | importante | TASK-RF-038 |
+| `RF-54` | RF | Nome unico para exportacao de roteiros em JSON composto por data do romaneio, 4 ultimos caracteres do AT e bairro predominante | importante | TASK-RF-039 |
+| `RF-55` | RF | Permitir ignorar enderecos perigosos ou fora de rota excluindo-os da conclusao do roteiro e agrupando-os no painel | importante | TASK-RF-040, TASK-RF-042 |
+| `RF-56` | RF | Inclusao do ponto inicial na malha viaria do mapa para roteirizacao completa ate a primeira parada | importante | TASK-RF-041 |
+| `RF-57` | RF | Alternar o tracado do roteiro no mapa entre rota inteira e trecho da parada selecionada, com passagens repetidas distinguiveis por acumulo de opacidade | importante | TASK-RF-043 |
+| `RF-58` | RF | Navegar entre paradas firmadas do Meu roteiro com avancar/retroceder ciclico no cabecalho do painel | importante | TASK-RF-044 |
+| `RF-59` | RF | Exibir a distancia de deslocamento entre paradas consecutivas na lista completa do roteiro | importante | TASK-RF-045 |
+| `RN-23` | RN | A parada padrao do veiculo fica na via em frente ao pino de cada endereco, por projecao geometrica; o planejamento considera possivel parar junto a qualquer endereco e nao procura vaga, permissao nem disponibilidade de estacionamento. | essencial | TASK-BG-016, TASK-BG-022 |
+| `RF-60` | RF | Ordenar a lista de romaneios salvos do uso mais recente para o mais antigo, independente da data de importacao | importante | TASK-RF-046, TASK-RF-048 |
+| `RF-61` | RF | Guardar o resumo de cada roteiro salvo (paradas, km do veiculo, km a pe, tempo total e progresso de construcao) para exibir e comparar roteiros na lista de romaneios salvos | importante | TASK-RF-047, TASK-RF-048 |
+| `RF-62` | RF | Exibir em cada rota da lista de romaneios salvos o nome do bairro com mais entregas, sem a contagem, reaproveitando o calculo de bairros do Sumario | desejavel | TASK-RF-048 |
+| `RF-63` | RF | Pesquisar romaneios salvos por nome da rota ou codigo AT, mostrando dentro de cada card apenas as rotas correspondentes (X de N rotas) | importante | TASK-REF-013, TASK-RF-048 |
+| `RF-64` | RF | Comparar no laboratório receitas individuais e agrupadas sobre romaneios brutos e roteiros humanos completos ou parciais, com fórmulas extensíveis, parâmetros editáveis e explicação das estratégias | importante | TASK-BG-025, TASK-BG-026, TASK-BG-027, TASK-RF-061, TASK-RF-062, TASK-RF-063, TASK-RF-064, TASK-RF-074, TASK-RF-065, TASK-RF-066, TASK-RF-067, TASK-RF-068, TASK-RF-069, TASK-RF-070, TASK-RF-071, TASK-RF-075, TASK-RF-072, TASK-RF-076, TASK-RF-077, TASK-RF-078, TASK-BG-028, TASK-BG-029, TASK-BG-030, TASK-RF-059, TASK-RF-080, TASK-RF-060, TASK-RF-079, TASK-RF-073 |
+| `RF-65` | RF | Explicar receitas e pesos da avaliação do laboratório em português com ajuda acessível e bloqueio de pesos inválidos | importante | TASK-RF-060 |
+| `RF-66` | RF | Exibir circuitos pedestres sobre calçadas aproximadas com travessias explícitas entre lados e em interseções | importante | TASK-RF-079 |
+| `RF-67` | RF | Comparar tentativas do laboratório por tempo total completo e modalidade com referência visual independente | importante | TASK-RF-073 |
+
+```

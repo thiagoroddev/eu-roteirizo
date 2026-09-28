@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { createIndividualScenario, validateScenario } from "./scenario";
+import { createIndividualScenario, projectExecutableScenario, validateScenario } from "./scenario";
 
 describe("core/scenario - Normalização e Validação de Cenário Individual", () => {
+  it("projects legacy human groups separately from explicit experiment partitions", () => {
+    const base = createIndividualScenario({ id: "projection", title: "Projection", deliveries: [{ pointId: "a", coordinate: { lat: 0, lng: 0 } }] });
+    const stop = { id: "s", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_a"], packageCount: 1, kind: "singleton" as const };
+    const referenceRoute = {
+      routeName: "Reference",
+      stops: [stop],
+      sequence: ["del_a"],
+      coverage: {
+        plannedDeliveryIds: ["del_a"],
+        unplannedDeliveryIds: [],
+        isComplete: true,
+        isPartial: false,
+        isEmpty: false,
+        universeDeliveryCount: 1,
+        plannedDeliveryCount: 1,
+        unknownUniverse: false,
+      },
+    };
+    const legacy = { ...base, stops: [stop], referenceRoute };
+    const projected = projectExecutableScenario(legacy);
+    expect(projected.referenceRoute).toBeUndefined();
+    expect(projected.stops).toBeUndefined();
+    expect(projected.deliveries).toEqual(base.deliveries);
+    expect(projected.importedOrder).toEqual(base.importedOrder);
+    expect(legacy.stops).toEqual([stop]);
+    expect(projectExecutableScenario({ ...legacy, importOrigin: "lab-experiment" }).stops).toEqual([stop]);
+    expect(projectExecutableScenario({ ...base, stops: [stop] }).stops).toEqual([stop]);
+  });
   it("normaliza lista simples de entregas preservando ordem e atributos", () => {
     const scenario = createIndividualScenario({
       id: "cenario-teste-1",
