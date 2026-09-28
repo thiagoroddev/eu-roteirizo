@@ -9,7 +9,9 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Layers, X } from "lucide-react";
-import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, NormalizedDelivery, LabStop } from "../../core/types";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, NormalizedDelivery, LabStop, OperationalAssumptions } from "../../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
+import { computeDeliveryServiceSeconds } from "../../core/evaluateGrouped";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
 import type { GroupingConfig } from "../../core/grouping";
@@ -23,6 +25,10 @@ export interface LaboratoryMapProps {
   readonly attempts?: readonly LabRunAttempt[];
   readonly selectedAttemptId?: string | null;
   readonly activeStepTrace?: StepDecisionTrace | null;
+  readonly assumptions?: OperationalAssumptions;
+  readonly focusedStopId?: string | null;
+  readonly focusedAddressIndex?: number;
+  readonly onFocusStop?: (stopId: string, addressIndex?: number) => void;
   /** Configuração de agrupamento da rodada ativa */
   readonly groupingConfig?: GroupingConfig;
   /** Sequência ordenada de entregas da receita ativa */
@@ -86,6 +92,10 @@ export const LaboratoryMap = ({
   attempts = [],
   selectedAttemptId,
   activeStepTrace,
+  assumptions,
+  focusedStopId,
+  focusedAddressIndex,
+  onFocusStop,
   groupingConfig,
   activeSequence,
   pinNumberingMode,
@@ -113,6 +123,13 @@ export const LaboratoryMap = ({
   const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
   const [expandedStopIds, setExpandedStopIds] = useState<Set<string>>(new Set());
   const [prevAttemptId, setPrevAttemptId] = useState<string | null | undefined>(selectedAttemptId);
+
+  // Expande automaticamente a parada focada para inspeção sem efeito colateral de setState
+  const effectiveExpandedStopIds = useMemo(() => {
+    if (!focusedStopId) return expandedStopIds;
+    if (expandedStopIds.has(focusedStopId)) return expandedStopIds;
+    return new Set([...expandedStopIds, focusedStopId]);
+  }, [expandedStopIds, focusedStopId]);
 
   // Redefine paradas expandidas ao alternar a receita ativa sem acionar setState em useEffect
   if (selectedAttemptId !== prevAttemptId) {
@@ -351,7 +368,7 @@ export const LaboratoryMap = ({
         const anchorCoord: L.LatLngExpression = [stop.anchor.position.lat, stop.anchor.position.lng];
         bounds.extend(anchorCoord);
 
-        const isExpanded = expandedStopIds.has(stop.id);
+        const isExpanded = effectiveExpandedStopIds.has(stop.id);
         const originalOrder = stop.importedSequence ?? index + 1;
         const routeOrder = sequenceIndexMap.get(stop.id) ?? sequenceIndexMap.get(stop.deliveryIds[0]);
         const isRouteMode = effectivePinMode === "route" && routeOrder !== undefined;
@@ -407,12 +424,14 @@ export const LaboratoryMap = ({
           // Métricas da parada (se calculadas na execução ativa)
           const activeAttempt = attempts.find((a) => a.attemptId === selectedAttemptId) ?? attempts[0] ?? null;
           const stopMetric = activeAttempt?.stopMetrics?.find((m) => m.stopId === stop.id);
+          const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
 
           // Distância e tempo de caminhada circular
           let walkDistanceMeters = stopMetric?.walkStreetMeters;
           let walkDurationSeconds = stopMetric?.walkingSeconds;
 
-          if (walkDistanceMeters === undefined || !Number.isFinite(walkDistanceMeters)) {
+          const hasSeparatedMembers = memberDeliveries.some((d) => computeHaversineMeters(stop.anchor.position, d.coordinate) > 1);
+          if (walkDistanceMeters === undefined || !Number.isFinite(walkDistanceMeters) || (walkDistanceMeters === 0 && hasSeparatedMembers)) {
             // Fallback: cálculo do circuito pedestre [âncora, ...membros, âncora]
             let circuitMeters = 0;
             let currentPt = stop.anchor.position;
@@ -424,12 +443,20 @@ export const LaboratoryMap = ({
               circuitMeters += computeHaversineMeters(currentPt, stop.anchor.position);
             }
             walkDistanceMeters = circuitMeters;
-            walkDurationSeconds = Math.round(circuitMeters / 1.0); // 1.0 m/s
+            walkDurationSeconds = Math.round(circuitMeters / (effectiveAssumptions.walkingSpeedMps || 1.0));
           }
 
-          const radiusMeters = groupingConfig?.maxWalkingRadiusMeters ?? 150;
+          // Tempos decompostos sem omitir nenhuma parcela
+          const stopServiceSeconds = stopMetric?.serviceSeconds ?? memberDeliveries.reduce((sum, d) => sum + computeDeliveryServiceSeconds(d, effectiveAssumptions).serviceSeconds, 0);
+          const stopOverheadSeconds = stopMetric?.overheadSeconds ?? effectiveAssumptions.stopOverheadSeconds;
+          const totalStopSeconds = (walkDurationSeconds ?? 0) + stopServiceSeconds + stopOverheadSeconds;
+
+          const radiusMeters = groupingConfig?.searchRadiusMeters ?? groupingConfig?.maxWalkingRadiusMeters ?? 150;
           const distWalkStr = formatDist(walkDistanceMeters);
           const timeWalkStr = formatDuration(walkDurationSeconds);
+          const serviceTimeStr = formatDuration(stopServiceSeconds);
+          const overheadTimeStr = formatDuration(stopOverheadSeconds);
+          const totalStopTimeStr = formatDuration(totalStopSeconds);
           const maxDistAnchorStr = formatDist(maxDistToAnchor);
 
           if (!isExpanded) {
@@ -447,17 +474,30 @@ export const LaboratoryMap = ({
             const tooltipContent =
               `<strong>Parada Agrupada #${seqNumber}</strong> <span style="background: ${isStopCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">${isStopCommercial ? "COMERCIAL 🏢" : "RESIDENCIAL 🏠"}</span> <span style="background: #ea580c; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">AGRUPADA (${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})</span><br/>` +
               `Endereços: <strong>${stop.deliveryIds.length}</strong> · Pacotes: <strong>${stop.packageCount}</strong><br/>` +
-              `🚶 Caminhada circular: <strong>${distWalkStr}</strong> (${timeWalkStr})<br/>` +
-              `🎯 Raio máx. configurado: <strong>${radiusMeters} m</strong> · Mais distante da âncora: <strong>${maxDistAnchorStr}</strong>` +
+              `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
+              `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
+              `📦 Tempo de entrega (todos os endereços): <strong>${serviceTimeStr}</strong><br/>` +
+              `🛑 Tempo de parada (veículo): <strong>${overheadTimeStr}</strong><br/>` +
+              `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
+              `🎯 Raio de agrupamento configurado: <strong>${radiusMeters} m</strong><br/>` +
+              `📏 Distância de caminhada da mais distante da âncora (linha reta/aérea): <strong>${maxDistAnchorStr}</strong>` +
               `${stop.notes ? `<br/>${stop.notes}` : ""}<br/>` +
-              `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para desagrupar e ver circuito a pé</span>`;
+              `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para desagrupar</span>`;
 
             marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
+            if (typeof marker.bindPopup === "function") {
+              marker.bindPopup(tooltipContent);
+            }
 
             if (typeof marker.on === "function") {
+              marker.on("click", (e: L.LeafletMouseEvent) => {
+                if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                onFocusStop?.(stop.id, 0);
+              });
               marker.on("dblclick", (e: L.LeafletMouseEvent) => {
                 if (L.DomEvent) L.DomEvent.stopPropagation(e);
                 toggleStopExpansion(stop.id);
+                onFocusStop?.(stop.id, 0);
               });
             }
 
@@ -473,15 +513,27 @@ export const LaboratoryMap = ({
             });
 
             const anchorMarker = L.marker(anchorCoord, { icon: anchorIcon, zIndexOffset: 700 });
-            anchorMarker.bindTooltip(
+            const anchorTooltip =
               `<strong>Âncora Viária #${seqNumber}</strong><br/>` +
-                `Veículo estacionado · <strong>${stop.deliveryIds.length} endereços a pé</strong> (📦 ${stop.packageCount} pacotes)<br/>` +
-                `🚶 Caminhada circular: <strong>${distWalkStr}</strong> (${timeWalkStr})<br/>` +
-                `🎯 Raio máx: <strong>${radiusMeters} m</strong> · Mais distante da âncora: <strong>${maxDistAnchorStr}</strong><br/>` +
-                `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para recolher parada</span>`,
-              { direction: "top", offset: [0, -14] }
-            );
+              `Veículo estacionado · <strong>${stop.deliveryIds.length} endereços a pé</strong> (📦 ${stop.packageCount} pacotes)<br/>` +
+              `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
+              `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
+              `📦 Tempo de entrega (todos os endereços): <strong>${serviceTimeStr}</strong><br/>` +
+              `🛑 Tempo de parada (veículo): <strong>${overheadTimeStr}</strong><br/>` +
+              `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
+              `🎯 Raio de agrupamento configurado: <strong>${radiusMeters} m</strong><br/>` +
+              `📏 Distância de caminhada da mais distante da âncora (linha reta/aérea): <strong>${maxDistAnchorStr}</strong><br/>` +
+              `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para recolher parada</span>`;
+
+            anchorMarker.bindTooltip(anchorTooltip, { direction: "top", offset: [0, -14] });
+            if (typeof anchorMarker.bindPopup === "function") {
+              anchorMarker.bindPopup(anchorTooltip);
+            }
             if (typeof anchorMarker.on === "function") {
+              anchorMarker.on("click", (e: L.LeafletMouseEvent) => {
+                if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                onFocusStop?.(stop.id, 0);
+              });
               anchorMarker.on("dblclick", (e: L.LeafletMouseEvent) => {
                 if (L.DomEvent) L.DomEvent.stopPropagation(e);
                 toggleStopExpansion(stop.id);
@@ -509,24 +561,35 @@ export const LaboratoryMap = ({
               const isDelCommercial = isCommercialDelivery(del);
               const memberBg = isDelCommercial ? "#2563eb" : "#10b981";
               const distToAnchor = computeHaversineMeters(stop.anchor.position, del.coordinate);
+              const memServiceSeconds = computeDeliveryServiceSeconds(del, effectiveAssumptions).serviceSeconds;
+              const isMemFocused = focusedStopId === stop.id && (focusedAddressIndex ?? 0) === memIdx;
 
               const memberIcon = L.divIcon({
-                className: "routing-lab-stop-member-pin",
-                html: `<div style="background-color: ${memberBg}; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 3px #f97316, 0 2px 6px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; cursor: pointer;" title="Endereço #${del.pointId ?? del.importedSequence} (Membro · ${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"})">${memIdx + 1}</div>`,
-                iconSize: [22, 22],
-                iconAnchor: [11, 11],
+                className: `routing-lab-stop-member-pin ${isMemFocused ? "routing-lab-member-focused" : ""}`,
+                html: `<div style="background-color: ${memberBg}; color: #ffffff; width: ${isMemFocused ? "26px" : "22px"}; height: ${isMemFocused ? "26px" : "22px"}; border-radius: 50%; border: ${isMemFocused ? "3px" : "2px"} solid #ffffff; box-shadow: 0 0 0 ${isMemFocused ? "4px #f97316" : "3px #f97316"}, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: ${isMemFocused ? "12px" : "10px"}; font-weight: 800; cursor: pointer;" title="Endereço #${del.pointId ?? del.importedSequence} (Membro · ${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"})">${memIdx + 1}</div>`,
+                iconSize: [isMemFocused ? 26 : 22, isMemFocused ? 26 : 22],
+                iconAnchor: [isMemFocused ? 13 : 11, isMemFocused ? 13 : 11],
               });
 
-              const memMarker = L.marker(memLatlng, { icon: memberIcon, zIndexOffset: 500 });
-              memMarker.bindTooltip(
+              const memMarker = L.marker(memLatlng, { icon: memberIcon, zIndexOffset: isMemFocused ? 800 : 500 });
+              const memTooltip =
                 `<strong>Endereço #${del.pointId ?? del.importedSequence}</strong> <span style="background: ${isDelCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 9px;">${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span><br/>` +
-                  `Endereço ${memIdx + 1}/${stop.deliveryIds.length} da Parada #${seqNumber}<br/>` +
-                  `📏 Distância até a âncora: <strong>${formatDist(distToAnchor)}</strong><br/>` +
-                  `Pacotes: ${del.packages.length}${del.notes ? `<br/>${del.notes}` : ""}<br/>` +
-                  `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para recolher parada</span>`,
-                { direction: "top", offset: [0, -10] }
-              );
+                `Endereço ${memIdx + 1}/${stop.deliveryIds.length} da Parada #${seqNumber}<br/>` +
+                `📦 Pacotes: <strong>${del.packages.length}</strong><br/>` +
+                `⏱️ Tempo de entrega: <strong>${formatDuration(memServiceSeconds)}</strong><br/>` +
+                `📏 Distância de caminhada até a âncora (linha reta/aérea): <strong>${formatDist(distToAnchor)}</strong>` +
+                `${del.notes ? `<br/>${del.notes}` : ""}<br/>` +
+                `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para recolher</span>`;
+
+              memMarker.bindTooltip(memTooltip, { direction: "top", offset: [0, -10] });
+              if (typeof memMarker.bindPopup === "function") {
+                memMarker.bindPopup(memTooltip);
+              }
               if (typeof memMarker.on === "function") {
+                memMarker.on("click", (e: L.LeafletMouseEvent) => {
+                  if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                  onFocusStop?.(stop.id, memIdx);
+                });
                 memMarker.on("dblclick", (e: L.LeafletMouseEvent) => {
                   if (L.DomEvent) L.DomEvent.stopPropagation(e);
                   toggleStopExpansion(stop.id);
@@ -538,29 +601,34 @@ export const LaboratoryMap = ({
             // Fecha o circuito a pé retornando à âncora
             circuitNodes.push({ coord: [stop.anchor.position.lat, stop.anchor.position.lng], label: "🚗 Retorno ao Veículo" });
 
-            // 3. Traçado do Circuito Pedestre com Tooltips por Trecho
+            // 3. Traçado do Circuito Pedestre com Tooltips e Popups por Trecho
             if (showWalkCircuits && circuitNodes.length > 2) {
               for (let segIdx = 0; segIdx < circuitNodes.length - 1; segIdx++) {
                 const fromNode = circuitNodes[segIdx];
                 const toNode = circuitNodes[segIdx + 1];
                 const segDist = computeHaversineMeters({ lat: fromNode.coord[0], lng: fromNode.coord[1] }, { lat: toNode.coord[0], lng: toNode.coord[1] });
-                const segSeconds = Math.round(segDist / 1.0);
+                const segSeconds = Math.round(segDist / (effectiveAssumptions.walkingSpeedMps || 1.0));
                 const segDistStr = formatDist(segDist);
                 const segTimeStr = formatDuration(segSeconds);
 
+                const segText =
+                  `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${circuitNodes.length - 1}</strong><br/>` +
+                  `De: ${fromNode.label}<br/>` +
+                  `Para: ${toNode.label}<br/>` +
+                  `Distância de caminhada (malha viária): <strong>${segDistStr}</strong><br/>` +
+                  `Tempo de caminhada: <strong>${segTimeStr}</strong><br/>` +
+                  `<span style="color: #ea580c; font-size: 10px;">Parada #${seqNumber} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
+
                 const segmentLine = L.polyline([fromNode.coord, toNode.coord], {
                   color: "#f97316", // Laranja vibrante do circuito a pé
-                  weight: 3.5,
+                  weight: 4,
                   opacity: 0.95,
                   dashArray: "4, 6",
-                }).bindTooltip(
-                  `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${circuitNodes.length - 1}</strong><br/>` +
-                    `De: ${fromNode.label}<br/>` +
-                    `Para: ${toNode.label}<br/>` +
-                    `Distância: <strong>${segDistStr}</strong> (~${segTimeStr})<br/>` +
-                    `<span style="color: #ea580c; font-size: 10px;">Parada #${seqNumber} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`,
-                  { direction: "center", sticky: true }
-                );
+                }).bindTooltip(segText, { direction: "top", sticky: true, offset: [0, -20] });
+
+                if (typeof segmentLine.bindPopup === "function") {
+                  segmentLine.bindPopup(segText);
+                }
                 layers.addLayer(segmentLine);
               }
             }
@@ -570,6 +638,10 @@ export const LaboratoryMap = ({
           const singleDelivery = scenario.deliveries.find((d) => d.id === stop.deliveryIds[0]);
           const isSingleCommercial = singleDelivery ? isCommercialDelivery(singleDelivery) : false;
           const singletonFillColor = isSingleCommercial ? "#2563eb" : "#10b981";
+          const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
+          const singleServiceSeconds = singleDelivery ? computeDeliveryServiceSeconds(singleDelivery, effectiveAssumptions).serviceSeconds : 0;
+          const singleOverheadSeconds = effectiveAssumptions.stopOverheadSeconds;
+          const singleTotalSeconds = singleServiceSeconds + singleOverheadSeconds;
 
           const stopIcon = L.divIcon({
             className: `routing-lab-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
@@ -579,11 +651,19 @@ export const LaboratoryMap = ({
           });
 
           const marker = L.marker(anchorCoord, { icon: stopIcon, zIndexOffset });
-          const tooltipContent = `<strong>Parada #${seqNumber}</strong> <span style="background: ${isSingleCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${isSingleCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span>${
-            singleDelivery?.notes ? `<br/>${singleDelivery.notes}` : singleDelivery ? ` (${singleDelivery.pointId})` : ""
-          }<br/>Pacotes: ${stop.packageCount}`;
+          const tooltipContent =
+            `<strong>Parada #${seqNumber}</strong> <span style="background: ${isSingleCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${isSingleCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span>${
+              singleDelivery?.notes ? `<br/>${singleDelivery.notes}` : singleDelivery ? ` (${singleDelivery.pointId})` : ""
+            }<br/>` +
+            `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${stop.packageCount}</strong><br/>` +
+            `⏱️ Tempo de entrega: <strong>${formatDuration(singleServiceSeconds)}</strong><br/>` +
+            `🛑 Tempo de parada (veículo): <strong>${formatDuration(singleOverheadSeconds)}</strong><br/>` +
+            `⏳ Tempo total na parada: <strong>${formatDuration(singleTotalSeconds)}</strong> (entrega + parada)`;
 
           marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
+          if (typeof marker.bindPopup === "function") {
+            marker.bindPopup(tooltipContent);
+          }
 
           if (onSetStartEndpoint && typeof marker.on === "function" && singleDelivery) {
             marker.on("click", (e: L.LeafletMouseEvent) => {
@@ -687,13 +767,27 @@ export const LaboratoryMap = ({
 
         const commercialBadge = ` <span style="background: ${isDelCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span>`;
 
-        const tooltipContent = `<strong>Parada #${seqNumber}</strong>${commercialBadge}${stepBadge}${
-          isStart ? ` <span style="background: #10b981; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${startBadgeText}</span>` : ""
-        }${
-          isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
-        }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>Pacotes: ${delivery.packages.length}${startActionHint}${lastStopHint}`;
+        const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
+        const delServiceSeconds = computeDeliveryServiceSeconds(delivery, effectiveAssumptions).serviceSeconds;
+        const delOverheadSeconds = effectiveAssumptions.stopOverheadSeconds;
+        const delTotalSeconds = delServiceSeconds + delOverheadSeconds;
+
+        const tooltipContent =
+          `<strong>Parada #${seqNumber}</strong>${commercialBadge}${stepBadge}${
+            isStart ? ` <span style="background: #10b981; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${startBadgeText}</span>` : ""
+          }${
+            isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
+          }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>` +
+          `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${delivery.packages.length}</strong><br/>` +
+          `⏱️ Tempo de entrega: <strong>${formatDuration(delServiceSeconds)}</strong><br/>` +
+          `🛑 Tempo de parada (veículo): <strong>${formatDuration(delOverheadSeconds)}</strong><br/>` +
+          `⏳ Tempo total na parada: <strong>${formatDuration(delTotalSeconds)}</strong> (entrega + parada)` +
+          `${startActionHint}${lastStopHint}`;
 
         marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
+        if (typeof marker.bindPopup === "function") {
+          marker.bindPopup(tooltipContent);
+        }
 
         if (onSetStartEndpoint && typeof marker.on === "function") {
           marker.on("click", (e: L.LeafletMouseEvent) => {
@@ -946,9 +1040,9 @@ export const LaboratoryMap = ({
             }).bindTooltip(
               `<strong>Passo ${activeStepTrace.stepIndex}: Perna Ativa na Malha Viária</strong><br/>` +
                 `De: ${fromLabel} ➔ Para: ${chosenLabel}<br/>` +
-                `Distância Ruas: ${formatDist(correspondingLeg?.vehicleDistanceMeters ?? chosenCand?.distanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}<br/>` +
+                `Distância de veículo (malha viária): <strong>${formatDist(correspondingLeg?.vehicleDistanceMeters ?? chosenCand?.distanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}</strong><br/>` +
                 `<span style="font-size: 10px; color: #444;">${activeStepTrace.rationale}</span>`,
-              { direction: "top", offset: [0, -10] }
+              { direction: "top", offset: [0, -20] }
             );
             layers.addLayer(roadLine);
           } else {
@@ -959,7 +1053,7 @@ export const LaboratoryMap = ({
               opacity: 0.95,
             }).bindTooltip(`Passo ${activeStepTrace.stepIndex}: ${activeStepTrace.rationale}`, {
               direction: "top",
-              offset: [0, -10],
+              offset: [0, -20],
             });
             layers.addLayer(fallbackLine);
           }
@@ -975,10 +1069,14 @@ export const LaboratoryMap = ({
             weight: 2.5,
             opacity: 0.85,
             dashArray: "4, 4",
-          }).bindTooltip(`<strong>Passo ${activeStepTrace.stepIndex}: Linha Reta Aérea (Referência)</strong><br/>` + `Distância Aérea: ${formatDist(straightMeters)}`, {
-            direction: "center",
-            sticky: true,
-          });
+          }).bindTooltip(
+            `<strong>Passo ${activeStepTrace.stepIndex}: Linha Reta Aérea (Referência)</strong><br/>` + `Distância de veículo (linha reta/aérea): <strong>${formatDist(straightMeters)}</strong>`,
+            {
+              direction: "top",
+              sticky: true,
+              offset: [0, -20],
+            }
+          );
           layers.addLayer(straightLine);
         }
 
@@ -1008,9 +1106,9 @@ export const LaboratoryMap = ({
                 dashArray: "4, 4",
               }).bindTooltip(
                 `<strong>Opção Descartada na Malha Viária: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
-                  `Distância Ruas: ${formatDist(c.distanceMeters)} (${c.deltaMeters !== undefined && c.deltaMeters > 0 ? `+${Math.round(c.deltaMeters)}m` : ""})<br/>` +
+                  `Distância de veículo (malha viária): <strong>${formatDist(c.distanceMeters)}</strong> (${c.deltaMeters !== undefined && c.deltaMeters > 0 ? `+${Math.round(c.deltaMeters)}m` : ""})<br/>` +
                   `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
-                { direction: "center", sticky: true }
+                { direction: "top", sticky: true, offset: [0, -20] }
               );
               layers.addLayer(roadRay);
             }
@@ -1025,9 +1123,9 @@ export const LaboratoryMap = ({
                 dashArray: "4, 4",
               }).bindTooltip(
                 `<strong>Opção Descartada em Linha Reta: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
-                  `Distância Aérea: ${formatDist(candStraightMeters)}<br/>` +
+                  `Distância de veículo (linha reta/aérea): <strong>${formatDist(candStraightMeters)}</strong><br/>` +
                   `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
-                { direction: "center", sticky: true }
+                { direction: "top", sticky: true, offset: [0, -20] }
               );
               layers.addLayer(straightRay);
             }
@@ -1074,7 +1172,7 @@ export const LaboratoryMap = ({
     attempts,
     activeAttempt,
     selectedAttemptId,
-    expandedStopIds,
+    effectiveExpandedStopIds,
     onSelectLeg,
     onSetStartEndpoint,
     activeStepTrace,
@@ -1091,6 +1189,11 @@ export const LaboratoryMap = ({
     showRoadDiscarded,
     showStraightDiscarded,
     groupingConfig?.maxWalkingRadiusMeters,
+    groupingConfig?.searchRadiusMeters,
+    assumptions,
+    focusedAddressIndex,
+    focusedStopId,
+    onFocusStop,
   ]);
 
   return (

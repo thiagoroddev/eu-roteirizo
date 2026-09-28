@@ -385,7 +385,7 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
             rawDeliveries.push({
               pointId: pt.id,
               coordinate: { lat: pt.lat, lng: pt.lng },
-              roadProjection: stop.vehicleStop ? { position: { lat: stop.vehicleStop.lat, lng: stop.vehicleStop.lng } } : { position: { lat: pt.lat, lng: pt.lng } },
+              roadProjection: { position: { lat: pt.lat, lng: pt.lng } },
               estimatedAccessMeters: 0,
               packages: pt.packages?.map((pkg: { id: string }) => ({ id: pkg.id })) ?? [{ id: `pkg_${pt.id}` }],
               importedSequence: rawDeliveries.length + 1,

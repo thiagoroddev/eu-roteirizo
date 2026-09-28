@@ -6,13 +6,14 @@
  */
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode, OperationalAssumptions } from "../core/types";
+import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode, OperationalAssumptions, NormalizedDelivery } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { StepDecisionTrace, CandidateEvaluation } from "../core/trace";
 import { computeHaversineMeters } from "../core/trace";
+import { computeDeliveryServiceSeconds } from "../core/evaluateGrouped";
 import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
@@ -38,7 +39,7 @@ import { RecipeCatalog } from "./components/RecipeCatalog";
 import { FormulaEditorModal } from "./components/FormulaEditorModal";
 import { RunControls } from "./components/RunControls";
 import { LaboratoryMap } from "./components/LaboratoryMap";
-import { LegInspector } from "./components/LegInspector";
+import { LegInspector, type StopInspectionInfo } from "./components/LegInspector";
 import { ComparisonTable } from "./components/ComparisonTable";
 import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
@@ -499,6 +500,86 @@ export const LaboratoryPage = () => {
     }
   }, [activeLegIndex, totalLegs]);
 
+  // Estado de inspeção de parada focada e navegação interna entre endereços
+  const [focusedStopId, setFocusedStopId] = useState<string | null>(null);
+  const [focusedAddressIndex, setFocusedAddressIndex] = useState<number>(0);
+
+  const destStopForLeg = useMemo(() => {
+    if (!activeLeg?.toDeliveryId || !focusedAttempt?.stops) return null;
+    return focusedAttempt.stops.find((s) => s.id === activeLeg.toDeliveryId && s.deliveryIds.length > 1) ?? null;
+  }, [activeLeg, focusedAttempt]);
+
+  const focusedStopInfo = useMemo<StopInspectionInfo | null>(() => {
+    if (!focusedStopId || !focusedAttempt?.stops) return null;
+    const stopIndex = focusedAttempt.stops.findIndex((s) => s.id === focusedStopId);
+    if (stopIndex === -1) return null;
+    const stop = focusedAttempt.stops[stopIndex];
+    const totalAddresses = stop.deliveryIds.length;
+    const addrIdx = Math.min(Math.max(0, focusedAddressIndex), Math.max(0, totalAddresses - 1));
+    const activeDelId = stop.deliveryIds[addrIdx];
+    const activeDelivery = scenario.deliveries.find((d) => d.id === activeDelId);
+
+    // Identifica nós de origem e destino da perna pedestre
+    const fromLabel = addrIdx === 0 ? "🚗 Âncora (Veículo Estacionado)" : `📍 Endereço ${addrIdx} (#${stop.deliveryIds[addrIdx - 1]?.replace("del_", "")})`;
+    const toLabel = `📍 Endereço ${addrIdx + 1} (#${activeDelId?.replace("del_", "")})`;
+
+    // Coordenadas para cálculo do salto pedestre
+    const prevCoord = addrIdx === 0 ? stop.anchor.position : (scenario.deliveries.find((d) => d.id === stop.deliveryIds[addrIdx - 1])?.coordinate ?? stop.anchor.position);
+    const destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
+    const legDist = computeHaversineMeters(prevCoord, destCoord);
+    const legDuration = Math.round(legDist / (assumptions.walkingSpeedMps || 1.0));
+
+    // Métricas da parada
+    const stopMetric = focusedAttempt.stopMetrics?.find((m) => m.stopId === stop.id);
+    const memberDeliveries = stop.deliveryIds.map((dId) => scenario.deliveries.find((d) => d.id === dId)).filter((d): d is NormalizedDelivery => d !== undefined);
+    const distancesToAnchor = memberDeliveries.map((del) => computeHaversineMeters(stop.anchor.position, del.coordinate));
+    const maxDistToAnchor = distancesToAnchor.length > 0 ? Math.max(...distancesToAnchor) : 0;
+
+    let walkMeters = stopMetric?.walkStreetMeters;
+    let walkSeconds = stopMetric?.walkingSeconds;
+    if (walkMeters === undefined || !Number.isFinite(walkMeters) || walkMeters === 0) {
+      let circMeters = 0;
+      let curr = stop.anchor.position;
+      for (const m of memberDeliveries) {
+        circMeters += computeHaversineMeters(curr, m.coordinate);
+        curr = m.coordinate;
+      }
+      if (memberDeliveries.length > 0) {
+        circMeters += computeHaversineMeters(curr, stop.anchor.position);
+      }
+      walkMeters = circMeters;
+      walkSeconds = Math.round(circMeters / (assumptions.walkingSpeedMps || 1.0));
+    }
+
+    const delServiceSeconds = activeDelivery ? computeDeliveryServiceSeconds(activeDelivery, assumptions).serviceSeconds : 0;
+    const stopServiceSeconds = stopMetric?.serviceSeconds ?? memberDeliveries.reduce((sum, d) => sum + computeDeliveryServiceSeconds(d, assumptions).serviceSeconds, 0);
+    const stopOverheadSeconds = stopMetric?.overheadSeconds ?? assumptions.stopOverheadSeconds;
+    const stopTotalSeconds = (walkSeconds ?? 0) + stopServiceSeconds + stopOverheadSeconds;
+
+    return {
+      stop,
+      stopIndex,
+      totalStops: focusedAttempt.stops.length,
+      activeAddressIndex: addrIdx,
+      totalAddresses,
+      activeDelivery,
+      legFrom: fromLabel,
+      legTo: toLabel,
+      walkingDistanceMeters: legDist,
+      walkingDurationSeconds: legDuration,
+      isWalkingStreet: true,
+      deliveryServiceSeconds: delServiceSeconds,
+      deliveryPackageCount: activeDelivery?.packages?.length ?? 1,
+      stopWalkMeters: walkMeters,
+      stopWalkSeconds: walkSeconds,
+      stopServiceSeconds,
+      stopOverheadSeconds,
+      stopTotalSeconds,
+      searchRadiusMeters: groupingConfig?.searchRadiusMeters ?? groupingConfig?.maxWalkingRadiusMeters ?? 150,
+      maxDistToAnchorMeters: maxDistToAnchor,
+    };
+  }, [focusedStopId, focusedAddressIndex, focusedAttempt, scenario, assumptions, groupingConfig]);
+
   const activeExecutedEndpoints = useMemo(() => {
     return labRunner.manifest?.endpoints ?? endpoints;
   }, [labRunner.manifest?.endpoints, endpoints]);
@@ -548,7 +629,7 @@ export const LaboratoryPage = () => {
           ? (fromDel.pointId ?? fromDel.id.replace("del_", ""))
           : fromStop
             ? fromStop.deliveryIds.length > 1
-              ? `Parada Agrupada (${fromStop.deliveryIds.length} entregas)`
+              ? `Parada Agrupada (${fromStop.deliveryIds.length} endereços)`
               : `Parada #${fromStop.id.replace("stop_", "")}`
             : activeExecutedEndpoints.start.kind === "externalCoordinate"
               ? "Ponto de Partida do Veículo 🚗"
@@ -559,7 +640,7 @@ export const LaboratoryPage = () => {
             ? (toDel.pointId ?? toDel.id.replace("del_", ""))
             : toStop
               ? toStop.deliveryIds.length > 1
-                ? `Parada Agrupada (${toStop.deliveryIds.length} entregas)`
+                ? `Parada Agrupada (${toStop.deliveryIds.length} endereços)`
                 : `Parada #${toStop.id.replace("stop_", "")}`
               : toId.replace("del_", "");
 
@@ -818,23 +899,53 @@ export const LaboratoryPage = () => {
                   : undefined
               }
               onClearStartEndpoint={handleClearStartEndpoint}
+              assumptions={assumptions}
+              focusedStopId={focusedStopId}
+              focusedAddressIndex={focusedAddressIndex}
+              onFocusStop={(stopId, addrIdx) => {
+                setFocusedStopId(stopId);
+                setFocusedAddressIndex(addrIdx ?? 0);
+                setIsInspectorDismissed(false);
+              }}
             />
 
-            {/* Inspeção do Trecho Flutuante Sobre o Mapa (nasce contraído com navegação < >) */}
-            {activeLeg && activeLegIndex !== null && !isInspectorDismissed && (
+            {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (nasce contraído com navegação < >) */}
+            {((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
               <div className="absolute bottom-4 left-4 z-[400] max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
-                <LegInspector leg={activeLeg} legIndex={activeLegIndex} totalLegs={totalLegs} onPrevLeg={handlePrevLeg} onNextLeg={handleNextLeg} onClose={() => setIsInspectorDismissed(true)} />
+                <LegInspector
+                  leg={activeLeg}
+                  legIndex={activeLegIndex}
+                  totalLegs={totalLegs}
+                  onPrevLeg={handlePrevLeg}
+                  onNextLeg={handleNextLeg}
+                  focusedStop={focusedStopInfo}
+                  onPrevAddress={() => setFocusedAddressIndex((i) => Math.max(0, i - 1))}
+                  onNextAddress={() => setFocusedAddressIndex((i) => (focusedStopInfo ? Math.min((focusedStopInfo.totalAddresses ?? 1) - 1, i + 1) : i))}
+                  onClearFocusedStop={() => setFocusedStopId(null)}
+                  onInspectStopAddresses={
+                    destStopForLeg
+                      ? () => {
+                          setFocusedStopId(destStopForLeg.id);
+                          setFocusedAddressIndex(0);
+                          setIsInspectorDismissed(false);
+                        }
+                      : undefined
+                  }
+                  onClose={() => setIsInspectorDismissed(true)}
+                />
               </div>
             )}
-            {activeLeg && activeLegIndex !== null && isInspectorDismissed && (
+            {((activeLeg && activeLegIndex !== null) || focusedStopInfo) && isInspectorDismissed && (
               <button
                 type="button"
                 onClick={() => setIsInspectorDismissed(false)}
                 className="absolute bottom-4 left-4 z-[400] px-2.5 py-1.5 rounded-lg border border-border bg-card/90 backdrop-blur shadow-md hover:bg-card text-xs font-medium text-foreground cursor-pointer flex items-center gap-1.5 select-none"
-                title="Reabrir painel de inspeção de trechos"
+                title="Reabrir painel de inspeção"
               >
                 <span>
-                  🔍 Navegar Trecho #{activeLegIndex + 1}/{totalLegs}
+                  {focusedStopInfo
+                    ? `🔍 Inspeção da Parada #${focusedStopInfo.stopIndex + 1} (${(focusedStopInfo.activeAddressIndex ?? 0) + 1}/${focusedStopInfo.totalAddresses ?? 1})`
+                    : `🔍 Navegar Trecho #${activeLegIndex! + 1}/${totalLegs}`}
                 </span>
               </button>
             )}

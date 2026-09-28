@@ -96,8 +96,8 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
 
   // 2. Entregas da sequência
   routeSequence.forEach((deliveryId, idx) => {
-    const delivery = deliveryMap.get(deliveryId);
-    const stop = stopMap.get(deliveryId);
+    const delivery = deliveryMap.get(deliveryId) ?? scenario.deliveries.find((d) => d.id === deliveryId || `stop_${d.id}` === deliveryId || d.pointId === deliveryId.replace("stop_", ""));
+    const stop = stopMap.get(deliveryId) ?? stops?.find((s) => s.id === deliveryId || s.deliveryIds.includes(deliveryId));
     const leg = isExternalStart ? legs[idx] : idx > 0 ? legs[idx - 1] : undefined;
     const legDist = leg ? leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0) : 0;
     const cumDist = isExternalStart ? (cumulativeDistances[idx + 1] ?? 0) : (cumulativeDistances[idx] ?? 0);
@@ -120,6 +120,10 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
       } else if (stop.deliveryIds.length > 1) {
         title = `Parada #${idx + 1} (${stop.deliveryIds.length} endereços)`;
         subtitle = stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : `Coordenadas: ${stop.anchor.position.lat.toFixed(5)}, ${stop.anchor.position.lng.toFixed(5)}`;
+      } else {
+        const memberDel = deliveryMap.get(stop.deliveryIds[0]) ?? delivery;
+        title = memberDel?.pointId ?? `Parada #${idx + 1}`;
+        subtitle = memberDel?.notes ?? (stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : `Coordenadas: ${stop.anchor.position.lat.toFixed(5)}, ${stop.anchor.position.lng.toFixed(5)}`);
       }
     }
 
@@ -183,7 +187,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
           <button
             type="button"
             onClick={async () => {
-              const text = generateSequenceReport(scenario, routeSequence, legs, activeEndpoints);
+              const text = generateSequenceReport(scenario, routeSequence, legs, activeEndpoints, stops);
               const ok = await copyToClipboard(text);
               if (ok) {
                 setIsCopied(true);
@@ -207,8 +211,12 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
               <th className="py-2 px-2.5 font-medium w-12 text-center">#</th>
               <th className="py-2 px-2.5 font-medium">Parada / Posto</th>
               <th className="py-2 px-2.5 font-medium text-center">Pacotes</th>
-              <th className="py-2 px-2.5 font-medium text-right">Trecho</th>
-              <th className="py-2 px-2.5 font-medium text-right">Acumulado</th>
+              <th className="py-2 px-2.5 font-medium text-right" title="Distância do trecho (veículo + caminhada) (malha viária)">
+                Dist. Trecho (malha viária)
+              </th>
+              <th className="py-2 px-2.5 font-medium text-right" title="Distância acumulada (veículo + caminhada) (malha viária)">
+                Dist. Acumulada (malha viária)
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

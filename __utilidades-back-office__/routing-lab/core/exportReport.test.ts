@@ -451,4 +451,35 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("🚶📦 Agrupada");
     expect(report).toContain("🚗 Individual");
   });
+
+  it("generateSequenceReport resolve coordenadas reais e contagem de pacotes para paradas agrupadas sem N/D", () => {
+    const stops = [
+      {
+        id: "stop_1",
+        anchor: { position: { lat: -22.9845, lng: -43.2045 }, streetName: "Rua Visconde de Pirajá" },
+        deliveryIds: ["del_1", "del_2"],
+        packageCount: 3,
+        kind: "grouped" as const,
+      },
+      {
+        id: "stop_2",
+        anchor: { position: { lat: -22.9865, lng: -43.2065 } },
+        deliveryIds: ["del_3"],
+        packageCount: 3,
+        kind: "singleton" as const,
+      },
+    ];
+
+    const report = generateSequenceReport(mockScenario, ["stop_1", "stop_2"], undefined, undefined, stops);
+
+    expect(report).toContain("### Sequência Completa de Paradas (2 paradas/pontos)");
+    expect(report).toContain("🚶📦 Parada Agrupada");
+    expect(report).toContain("`-22.984500, -43.204500`");
+    expect(report).toContain("2 endereços a pé (📦 3 pacotes)");
+    expect(report).toContain("Âncora: Rua Visconde de Pirajá");
+    expect(report).toContain("📦 Parada");
+    expect(report).toContain("`-22.986500, -43.206500`");
+    expect(report).not.toContain("Coordenadas: N/D");
+    expect(report).not.toContain("`N/D`");
+  });
 });

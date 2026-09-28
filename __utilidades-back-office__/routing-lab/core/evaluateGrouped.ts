@@ -131,7 +131,7 @@ export const evaluateGroupedSolution = (
 
     // Circuito pedestre fechado: âncora -> membro 1 -> membro 2 -> ... -> âncora
     const anchorCoord = stop.anchor.position;
-    const memberCoords = memberDeliveries.map((d) => d.roadProjection?.position ?? d.coordinate);
+    const memberCoords = memberDeliveries.map((d) => d.coordinate);
     const circuit: WalkingCircuitResult = walkingProvider.findWalkingCircuit(anchorCoord, memberCoords);
 
     let stopWalkStreetMeters = circuit.distanceMeters;

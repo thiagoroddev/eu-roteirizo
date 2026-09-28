@@ -5,7 +5,7 @@
 
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions } from "./types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions, type LabStop } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts } from "./eligibility";
@@ -102,7 +102,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
   }
 
-  lines.push("| # | Receita | Modalidade | Status | Score Final | Paradas | Distância Veículo | Distância a Pé | Duração Total | Tempo CPU | Operações |");
+  lines.push("| # | Receita | Modalidade | Status | Score Final | Paradas | Distância Veículo (malha viária) | Distância a Pé (malha viária) | Duração Total | Tempo CPU | Operações |");
   lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
 
   // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
@@ -190,9 +190,9 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
       // 2. Grandezas físicas brutas computadas na solução
       if (att.metrics) {
         lines.push(`  - **Grandezas Físicas Computadas no Percurso**:`);
-        lines.push(`    - Distância do Veículo: **${fmtDist(att.metrics.vehicleDistanceMeters)}** (${att.metrics.vehicleDistanceMeters?.toFixed(1) ?? "0"} m)`);
+        lines.push(`    - Distância de Veículo (malha viária): **${fmtDist(att.metrics.vehicleDistanceMeters)}** (${att.metrics.vehicleDistanceMeters?.toFixed(1) ?? "0"} m)`);
         lines.push(`    - Tempo de Trânsito do Veículo: **${fmtDur(att.metrics.vehicleTravelSeconds)}** (${att.metrics.vehicleTravelSeconds?.toFixed(1) ?? "0"} s)`);
-        lines.push(`    - Caminhada Pedestre: **${fmtDist(att.metrics.walkStreetMeters)}** (Tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`);
+        lines.push(`    - Distância de Caminhada (malha viária): **${fmtDist(att.metrics.walkStreetMeters)}** (Tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`);
         lines.push(`    - Tempo de Atendimento: **${fmtDur(att.metrics.serviceSeconds)}**`);
         lines.push(`    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} paradas)`);
       }
@@ -215,7 +215,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
 /**
  * Gera a tabela da sequência completa de paradas do itinerário (Markdown).
  */
-export function generateSequenceReport(scenario: Scenario, routeSequence: readonly string[], legs?: readonly RouteLeg[], endpoints?: ScenarioEndpoints): string {
+export function generateSequenceReport(scenario: Scenario, routeSequence?: readonly string[], legs?: readonly RouteLeg[], endpoints?: ScenarioEndpoints, stops?: readonly LabStop[]): string {
   if (!routeSequence || routeSequence.length === 0) {
     return "_Nenhuma rota disponível para listagem._";
   }
@@ -224,6 +224,7 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
   const isExternalStart = activeEndpoints?.start.kind === "externalCoordinate" && !!activeEndpoints.start.externalCoordinate;
   const isCircular = isExternalStart && activeEndpoints?.end.kind === "returnToOrigin";
   const deliveryMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+  const stopMap = new Map((stops ?? []).map((s) => [s.id, s]));
 
   let cumDist = 0;
   let cumDur = 0;
@@ -240,7 +241,7 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
     lines.push("> **Modo**: Rota Aberta Convencional");
   }
   lines.push("");
-  lines.push("| Passo | Tipo | Identificador | Endereço / Notas | Coordenadas | Pacotes | Distância Trecho | Tempo Trecho | Distância Acumulada | Tempo Acumulado |");
+  lines.push("| Passo | Tipo | Identificador | Endereço / Notas | Coordenadas | Pacotes | Distância Trecho (malha viária) | Tempo Trecho | Distância Acumulada (malha viária) | Tempo Acumulado |");
   lines.push("|---|---|---|---|---|---|---|---|---|---|");
 
   let stepNumber = 1;
@@ -252,9 +253,11 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
     stepNumber++;
   }
 
-  // 2. Entregas ordenadas
-  routeSequence.forEach((delId, idx) => {
-    const del = deliveryMap.get(delId);
+  // 2. Entregas e Paradas ordenadas
+  routeSequence.forEach((nodeId, idx) => {
+    const del = deliveryMap.get(nodeId) ?? scenario.deliveries.find((d) => d.id === nodeId || `stop_${d.id}` === nodeId || d.pointId === nodeId.replace("stop_", ""));
+    const stop = stopMap.get(nodeId) ?? stops?.find((s) => s.id === nodeId || s.deliveryIds.includes(nodeId));
+
     let leg: RouteLeg | undefined;
     if (isExternalStart) {
       leg = legs && legs.length > idx ? legs[idx] : undefined;
@@ -267,15 +270,37 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
     cumDist += legDist;
     cumDur += legDur;
 
-    const label = del?.pointId ?? delId.replace("del_", "");
-    const address = del?.notes || "Parada de entrega";
-    const coordStr = del ? `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\`` : "N/D";
-    const pkgCount = del?.packages?.length ?? 1;
+    let typeStr = "📦 Entrega";
+    let label = del?.pointId ?? nodeId.replace("del_", "");
+    let address = del?.notes || "Parada de entrega";
+    let coordStr = del ? `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\`` : "N/D";
+    let pkgCount: number | string = del?.packages?.length ?? 1;
+
+    if (stop) {
+      pkgCount = stop.packageCount;
+      coordStr = `\`${stop.anchor.position.lat.toFixed(6)}, ${stop.anchor.position.lng.toFixed(6)}\``;
+
+      if (stop.deliveryIds.length > 1) {
+        typeStr = "🚶📦 Parada Agrupada";
+        label = stop.notes || `Parada #${stepNumber} (${stop.deliveryIds.length} endereços)`;
+        address = `${stop.deliveryIds.length} endereços a pé (📦 ${stop.packageCount} pacotes)${stop.anchor.streetName ? ` · Âncora: ${stop.anchor.streetName}` : ""}`;
+      } else {
+        typeStr = "📦 Parada";
+        const memberDel = deliveryMap.get(stop.deliveryIds[0]) ?? del;
+        label = memberDel?.pointId ?? stop.id.replace("stop_", "");
+        address = memberDel?.notes || (stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : "Parada de entrega");
+      }
+    } else if (del) {
+      label = del.pointId ?? nodeId.replace("del_", "");
+      address = del.notes || "Parada de entrega";
+      coordStr = `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\``;
+      pkgCount = del.packages.length;
+    }
 
     const distTrecho = !isExternalStart && idx === 0 ? "Partida" : fmtDist(legDist);
     const durTrecho = !isExternalStart && idx === 0 ? "0 s" : fmtDur(legDur);
 
-    lines.push(`| ${stepNumber} | 📦 Entrega | \`${label}\` | ${address} | ${coordStr} | ${pkgCount} | ${distTrecho} | ${durTrecho} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`);
+    lines.push(`| ${stepNumber} | ${typeStr} | \`${label}\` | ${address} | ${coordStr} | ${pkgCount} | ${distTrecho} | ${durTrecho} | ${fmtDist(cumDist)} | ${fmtDur(cumDur)} |`);
 
     stepNumber++;
   });
@@ -296,7 +321,7 @@ export function generateSequenceReport(scenario: Scenario, routeSequence: readon
   }
 
   lines.push("");
-  lines.push(`- **Distância Total Percorrida**: ${fmtDist(cumDist)}`);
+  lines.push(`- **Distância Total Percorrida (veículo + caminhada) (malha viária)**: ${fmtDist(cumDist)}`);
   lines.push(`- **Tempo Total em Deslocamento**: ${fmtDur(cumDur)}`);
   lines.push("");
 
@@ -354,9 +379,9 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
   lines.push("");
   lines.push(`- **Origem**: \`${leg.fromDeliveryId ?? "Ponto de Partida 🚗"}\``);
   lines.push(`- **Destino**: \`${leg.toDeliveryId ?? "Retorno à Base 🏁"}\``);
-  lines.push(`- **Distância de Veículo**: ${fmtDist(leg.vehicleDistanceMeters)} (${leg.vehicleDistanceMeters.toFixed(0)} m)`);
+  lines.push(`- **Distância de Veículo (malha viária)**: ${fmtDist(leg.vehicleDistanceMeters)} (${leg.vehicleDistanceMeters.toFixed(0)} m)`);
   if (leg.walkDistanceMeters) {
-    lines.push(`- **Distância a Pé**: ${fmtDist(leg.walkDistanceMeters)}`);
+    lines.push(`- **Distância de Caminhada (malha viária)**: ${fmtDist(leg.walkDistanceMeters)}`);
   }
   lines.push(`- **Tempo Estimado**: ${fmtDur(leg.vehicleDurationSeconds)}`);
   lines.push(`- **Vértices Viários no Traçado (Polilinha Leaflet)**: ${leg.vehiclePathCoordinates.length} coordenadas`);
@@ -564,7 +589,7 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Score**: \`${scoreVal}\``);
     lines.push(`- **Total de Trechos Viários (Legs)**: ${focusedAttempt.legs?.length ?? 0}`);
     lines.push("");
-    lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints));
+    lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints, focusedAttempt.stops));
     lines.push("");
 
     // 5. Explicabilidade Algorítmica Passo a Passo

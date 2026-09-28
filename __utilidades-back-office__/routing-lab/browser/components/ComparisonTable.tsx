@@ -428,14 +428,14 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
                 <th scope="col" className="py-2.5 px-2 text-center">
                   Paradas
                 </th>
-                <th scope="col" className="py-2.5 px-2.5 text-right">
-                  Dist. Total
+                <th scope="col" className="py-2.5 px-2.5 text-right" title="Distância total percorrida somando veículo e caminhada a pé (malha viária)">
+                  Dist. Total (veículo + a pé)
                 </th>
-                <th scope="col" className="py-2.5 px-2.5 text-right">
-                  Dist. Veicular
+                <th scope="col" className="py-2.5 px-2.5 text-right" title="Distância viária percorrida pelo veículo (malha viária)">
+                  Dist. Veículo (malha viária)
                 </th>
-                <th scope="col" className="py-2.5 px-2 text-right">
-                  Dist. a Pé
+                <th scope="col" className="py-2.5 px-2.5 text-right" title="Distância total de caminhada a pé nos circuitos (malha viária)">
+                  Dist. Caminhada (malha viária)
                 </th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">
                   Tempo Total

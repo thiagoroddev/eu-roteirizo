@@ -265,7 +265,7 @@ describe("ComparisonTable component", () => {
     render(<ComparisonTable attempts={[attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
     // Cabeçalhos devem existir
-    expect(screen.getByText("Dist. Total")).toBeDefined();
+    expect(screen.getByText(/Dist\. Total/i)).toBeDefined();
     expect(screen.getByText("Tempo Veículo")).toBeDefined();
     expect(screen.getByText("Tempo a Pé")).toBeDefined();
 

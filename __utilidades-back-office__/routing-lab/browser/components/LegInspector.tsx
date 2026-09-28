@@ -6,10 +6,35 @@
  */
 
 import { useState } from "react";
-import type { RouteLeg } from "../../core/types";
-import { Info, X, AlertTriangle, ArrowRight, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
+import type { RouteLeg, LabStop, NormalizedDelivery } from "../../core/types";
+import { Info, X, AlertTriangle, ArrowRight, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin } from "lucide-react";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
+
+export interface StopInspectionInfo {
+  readonly stop: LabStop;
+  readonly stopIndex: number;
+  readonly totalStops: number;
+  readonly activeAddressIndex?: number;
+  readonly totalAddresses?: number;
+  readonly walkDistanceMeters?: number;
+  readonly walkDurationSeconds?: number;
+  readonly activeDelivery?: NormalizedDelivery;
+  readonly legFrom?: string;
+  readonly legTo?: string;
+  readonly walkingDistanceMeters?: number;
+  readonly walkingDurationSeconds?: number;
+  readonly isWalkingStreet?: boolean;
+  readonly deliveryServiceSeconds?: number;
+  readonly deliveryPackageCount?: number;
+  readonly stopWalkMeters?: number;
+  readonly stopWalkSeconds?: number;
+  readonly stopServiceSeconds?: number;
+  readonly stopOverheadSeconds?: number;
+  readonly stopTotalSeconds?: number;
+  readonly searchRadiusMeters?: number;
+  readonly maxDistToAnchorMeters?: number;
+}
 
 export interface LegInspectorProps {
   readonly leg: RouteLeg | null;
@@ -19,11 +44,217 @@ export interface LegInspectorProps {
   readonly onNextLeg?: () => void;
   readonly onClose?: () => void;
   readonly initialExpanded?: boolean;
+  readonly focusedStop?: StopInspectionInfo | null;
+  readonly onPrevAddress?: () => void;
+  readonly onNextAddress?: () => void;
+  readonly onClearFocusedStop?: () => void;
+  readonly onInspectStopAddresses?: () => void;
 }
 
-export const LegInspector = ({ leg, legIndex, totalLegs, onPrevLeg, onNextLeg, onClose, initialExpanded = false }: LegInspectorProps) => {
+const formatDist = (meters?: number): string => {
+  if (meters === undefined || isNaN(meters)) return "—";
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+};
+
+const formatDuration = (seconds?: number): string => {
+  if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
+  const mins = Math.round(seconds / 60);
+  if (seconds < 60) return `${Math.round(seconds)}s`;
+  return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
+};
+
+const formatNodeLabel = (id?: string | null): string => {
+  if (!id) return "Partida / Retorno";
+  if (id === "start-external") return "Partida 🚗";
+  if (id.startsWith("stop_")) return `Parada #${id.replace("stop_", "")}`;
+  if (id.startsWith("del_")) return `#${id.replace("del_", "")}`;
+  return `#${id}`;
+};
+
+export const LegInspector = ({
+  leg,
+  legIndex,
+  totalLegs,
+  onPrevLeg,
+  onNextLeg,
+  onClose,
+  initialExpanded = false,
+  focusedStop,
+  onPrevAddress,
+  onNextAddress,
+  onClearFocusedStop,
+  onInspectStopAddresses,
+}: LegInspectorProps) => {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
+
+  // Se houver parada focada, exibe o painel de inspeção de parada com navegação entre endereços
+  if (focusedStop) {
+    const {
+      stop,
+      stopIndex,
+      totalStops,
+      activeAddressIndex,
+      totalAddresses,
+      activeDelivery,
+      legFrom,
+      legTo,
+      walkingDistanceMeters,
+      walkingDurationSeconds,
+      isWalkingStreet = true,
+      deliveryServiceSeconds,
+      deliveryPackageCount,
+      stopWalkMeters,
+      stopWalkSeconds,
+      stopServiceSeconds,
+      stopOverheadSeconds,
+      stopTotalSeconds,
+      searchRadiusMeters,
+      maxDistToAnchorMeters,
+    } = focusedStop;
+
+    const activeAddrIdx = activeAddressIndex ?? 0;
+    const totalAddr = totalAddresses ?? stop.deliveryIds.length;
+    const hasPrevAddr = onPrevAddress !== undefined && activeAddrIdx > 0;
+    const hasNextAddr = onNextAddress !== undefined && activeAddrIdx < totalAddr - 1;
+    const finalStopWalkMeters = stopWalkMeters ?? focusedStop.walkDistanceMeters;
+    const finalStopWalkSeconds = stopWalkSeconds ?? focusedStop.walkDurationSeconds;
+
+    return (
+      <div className="p-3 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-2xl text-xs space-y-2.5 select-none max-w-sm w-full animate-in fade-in duration-150">
+        {/* Cabeçalho com Navegação de Endereços < > */}
+        <div className="flex items-center justify-between border-b border-border pb-1.5">
+          <div className="flex items-center gap-1.5 font-semibold text-foreground">
+            <MapPin className="h-4 w-4 text-orange-500 shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+              Inspeção da Parada #{stopIndex + 1}/{totalStops}
+            </span>
+            <div className="flex items-center gap-1 ml-1">
+              <button
+                type="button"
+                onClick={onPrevAddress}
+                disabled={!hasPrevAddr}
+                aria-label="Endereço anterior"
+                title="Endereço anterior na parada"
+                className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="h-3 w-3" />
+              </button>
+              <span className="font-mono text-xs px-0.5 whitespace-nowrap">
+                Endereço #{activeAddrIdx + 1}/{totalAddr}
+              </span>
+              <button
+                type="button"
+                onClick={onNextAddress}
+                disabled={!hasNextAddr}
+                aria-label="Próximo endereço"
+                title="Próximo endereço na parada"
+                className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+              >
+                <ChevronRight className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {onClearFocusedStop && (
+              <button
+                type="button"
+                onClick={onClearFocusedStop}
+                className="px-2 py-0.5 rounded border border-border bg-background hover:bg-muted text-primary text-[10px] font-semibold transition-colors cursor-pointer"
+                title="Voltar para a navegação de trechos veiculares entre paradas"
+              >
+                Ver Trecho
+              </button>
+            )}
+            {onClose && (
+              <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted cursor-pointer" aria-label="Fechar inspeção">
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Trecho Pedestre De ➔ Para */}
+        {legFrom && legTo && (
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] bg-muted/40 p-1.5 px-2 rounded">
+            <span className="truncate max-w-[130px]" title={legFrom}>
+              {legFrom}
+            </span>
+            <ArrowRight className="h-3 w-3 text-orange-500 flex-shrink-0" />
+            <span className="truncate max-w-[130px]" title={legTo}>
+              {legTo}
+            </span>
+          </div>
+        )}
+
+        {/* Métricas do Trecho a Pé do Endereço Focal */}
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
+          <div>
+            <span>Distância de caminhada ({isWalkingStreet ? "malha viária" : "linha reta/aérea"}):</span> <strong className="text-foreground font-mono">{formatDist(walkingDistanceMeters)}</strong>
+          </div>
+          <div>
+            <span>Tempo de caminhada:</span> <strong className="text-foreground font-mono">{formatDuration(walkingDurationSeconds)}</strong>
+          </div>
+          {deliveryPackageCount !== undefined && (
+            <div>
+              <span>Pacotes no endereço:</span> <strong className="text-foreground font-mono">📦 {deliveryPackageCount}</strong>
+            </div>
+          )}
+          {deliveryServiceSeconds !== undefined && (
+            <div>
+              <span>Tempo de entrega:</span> <strong className="text-foreground font-mono">⏱️ {formatDuration(deliveryServiceSeconds)}</strong>
+            </div>
+          )}
+        </div>
+
+        {/* Endereço / Notas do Endereço Ativo */}
+        {activeDelivery && (
+          <div className="text-[11px] text-muted-foreground px-1 space-y-0.5">
+            <div>
+              <span className="font-semibold text-foreground">Identificador:</span> #{activeDelivery.pointId ?? activeDelivery.importedSequence}
+            </div>
+            {activeDelivery.notes && (
+              <div className="truncate max-w-sm text-foreground/80 font-medium" title={activeDelivery.notes}>
+                {activeDelivery.notes}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Totais Consolidados da Parada */}
+        <div className="border-t border-border pt-1.5 space-y-1 text-[11px] text-muted-foreground">
+          <div className="font-semibold text-foreground text-[10px] uppercase tracking-wider">
+            Totais da Parada #{stopIndex + 1} ({stop.deliveryIds.length} endereços · 📦 {stop.packageCount} pacotes)
+          </div>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+            <div>
+              <span>Caminhada circular (malha viária):</span> <strong className="text-foreground">{formatDist(finalStopWalkMeters)}</strong>
+            </div>
+            <div>
+              <span>Tempo a pé:</span> <strong className="text-foreground">{formatDuration(finalStopWalkSeconds)}</strong>
+            </div>
+            <div>
+              <span>Tempo de entrega:</span> <strong className="text-foreground">{formatDuration(stopServiceSeconds)}</strong>
+            </div>
+            <div>
+              <span>Tempo de parada (veículo):</span> <strong className="text-foreground">{formatDuration(stopOverheadSeconds)}</strong>
+            </div>
+            <div className="col-span-2 pt-0.5 border-t border-border/50 flex items-center justify-between text-foreground font-medium text-[11px]">
+              <span>Tempo total na parada:</span>
+              <strong className="font-mono text-emerald-600 dark:text-emerald-400">{formatDuration(stopTotalSeconds)}</strong>
+            </div>
+            <div>
+              <span>Raio configurado:</span> <strong className="text-foreground">{searchRadiusMeters ?? 150} m</strong>
+            </div>
+            <div>
+              <span>Mais distante da âncora:</span> <strong className="text-foreground">{formatDist(maxDistToAnchorMeters)}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!leg || legIndex === null) return null;
 
@@ -31,8 +262,8 @@ export const LegInspector = ({ leg, legIndex, totalLegs, onPrevLeg, onNextLeg, o
   const hasPrev = onPrevLeg !== undefined && legIndex > 0;
   const hasNext = onNextLeg !== undefined && legIndex < total - 1;
 
-  const fromLabel = leg.fromDeliveryId ? leg.fromDeliveryId.replace("del_", "#") : "Partida 🚗";
-  const toLabel = leg.toDeliveryId ? leg.toDeliveryId.replace("del_", "#") : "Retorno 🏁";
+  const fromLabel = leg.fromDeliveryId ? formatNodeLabel(leg.fromDeliveryId) : "Partida 🚗";
+  const toLabel = leg.toDeliveryId ? formatNodeLabel(leg.toDeliveryId) : "Retorno 🏁";
   const isEstimated = leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected";
 
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
@@ -79,8 +310,19 @@ export const LegInspector = ({ leg, legIndex, totalLegs, onPrevLeg, onNextLeg, o
           <span className="text-muted-foreground text-[10px]">({(leg.vehicleDurationSeconds / 60).toFixed(1)} min)</span>
         </div>
 
-        {/* Botão de Expansão e Fechar */}
+        {/* Botão de Inspecionar Endereços da Parada, Expansão e Fechar */}
         <div className="flex items-center gap-1 border-l border-border pl-1.5 ml-auto">
+          {onInspectStopAddresses && (
+            <button
+              type="button"
+              onClick={onInspectStopAddresses}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-medium transition-colors cursor-pointer"
+              title="Inspecionar endereços a pé desta parada"
+            >
+              <MapPin className="h-3 w-3" />
+              <span>Endereços</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
@@ -177,10 +419,22 @@ export const LegInspector = ({ leg, legIndex, totalLegs, onPrevLeg, onNextLeg, o
         <span className="truncate">{leg.toDeliveryId ?? "Retorno à Base 🏁"}</span>
       </div>
 
+      {/* Botão de Ação Rápida para Inspecionar Endereços da Parada de Destino (se for parada agrupada) */}
+      {onInspectStopAddresses && (
+        <button
+          type="button"
+          onClick={onInspectStopAddresses}
+          className="w-full py-1.5 px-2.5 rounded border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <MapPin className="h-3.5 w-3.5 text-orange-500" />
+          <span>Inspecionar Endereços desta Parada a Pé</span>
+        </button>
+      )}
+
       {/* Grid de Métricas Principais */}
       <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
         <div>
-          <span>Distância:</span>{" "}
+          <span>Distância de veículo ({isEstimated ? "linha reta/aérea" : "malha viária"}):</span>{" "}
           <strong className="text-foreground font-mono">
             {(leg.vehicleDistanceMeters / 1000).toFixed(2)} km ({leg.vehicleDistanceMeters.toFixed(0)}m)
           </strong>

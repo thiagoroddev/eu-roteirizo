@@ -159,7 +159,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
       for (let insIdx = 0; insIdx <= group.members.length; insIdx++) {
         checkBudget();
         const candidateMemberList = [...group.members.slice(0, insIdx), del, ...group.members.slice(insIdx)];
-        const candidateCoords = candidateMemberList.map((m) => m.roadProjection?.position ?? m.coordinate);
+        const candidateCoords = candidateMemberList.map((m) => m.coordinate);
 
         const testCircuit = walkingProvider.findWalkingCircuit(group.anchor.position, candidateCoords);
 
@@ -195,7 +195,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
 
       // 2.7 Limite de distância individual a partir da âncora (maxWalkFromStopMeters)
       if (config.maxWalkFromStopMeters) {
-        const directToDel = walkingProvider.findWalkingSegment(group.anchor.position, del.roadProjection?.position ?? del.coordinate);
+        const directToDel = walkingProvider.findWalkingSegment(group.anchor.position, del.coordinate);
         if (directToDel.distanceMeters > config.maxWalkFromStopMeters) {
           recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}`);
           continue;
@@ -217,7 +217,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
       targetGroup.members.splice(bestInsertionIndex, 0, del);
       targetGroup.bestCircuit = bestCircuitForCandidate;
     } else {
-      const initialCoord = del.roadProjection?.position ?? del.coordinate;
+      const initialCoord = del.coordinate;
       const initialCircuit = walkingProvider.findWalkingCircuit(del.roadProjection.position, [initialCoord]);
       workingGroups.push({
         id: `stop_g${groupCounter++}`,

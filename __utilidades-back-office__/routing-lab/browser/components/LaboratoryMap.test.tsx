@@ -38,6 +38,7 @@ vi.mock("leaflet", () => ({
     marker: vi.fn(() => ({
       addTo: vi.fn(),
       bindTooltip: vi.fn().mockReturnThis(),
+      bindPopup: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
     })),
     divIcon: vi.fn((opts) => opts),
@@ -45,6 +46,7 @@ vi.mock("leaflet", () => ({
       addTo: vi.fn(),
       on: vi.fn().mockReturnThis(),
       bindTooltip: vi.fn().mockReturnThis(),
+      bindPopup: vi.fn().mockReturnThis(),
     })),
   },
 }));
@@ -839,9 +841,13 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(groupedStopTooltip).toBeDefined();
     expect(groupedStopTooltip).toContain("AGRUPADA (2 endereços, 📦 4)");
     expect(groupedStopTooltip).toContain("Endereços: <strong>2</strong>");
-    expect(groupedStopTooltip).toContain("Caminhada circular: <strong>140 m</strong>");
-    expect(groupedStopTooltip).toContain("Raio máx. configurado: <strong>180 m</strong>");
-    expect(groupedStopTooltip).toContain("Mais distante da âncora:");
+    expect(groupedStopTooltip).toContain("Distância de caminhada circular (malha viária): <strong>140 m</strong>");
+    expect(groupedStopTooltip).toContain("Tempo de caminhada total (malha viária): <strong>3 min</strong>");
+    expect(groupedStopTooltip).toContain("Tempo de entrega (todos os endereços):");
+    expect(groupedStopTooltip).toContain("Tempo de parada (veículo):");
+    expect(groupedStopTooltip).toContain("Tempo total na parada:");
+    expect(groupedStopTooltip).toContain("Raio de agrupamento configurado: <strong>180 m</strong>");
+    expect(groupedStopTooltip).toContain("Distância de caminhada da mais distante da âncora (linha reta/aérea):");
   });
 
   it("renderiza pernas do circuito a pe com tooltips individuais por trecho ao desagrupar parada", () => {
@@ -904,6 +910,30 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const polylineCalls = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
     const footLegTooltip = polylineCalls.find((t) => t.includes("Caminhada a Pé · Trecho"));
     expect(footLegTooltip).toBeDefined();
-    expect(footLegTooltip).toContain("Distância: <strong>");
+    expect(footLegTooltip).toContain("Distância de caminhada (malha viária): <strong>");
+  });
+
+  it("exibe quantidade de pacotes, tempo de entrega e tempo total no popup de entrega individual", () => {
+    const bindTooltipMock = vi.fn().mockReturnThis();
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: bindTooltipMock,
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn().mockReturnThis(),
+        }) as unknown as L.Marker
+    );
+
+    render(<LaboratoryMap scenario={mockScenario} />);
+
+    const tooltipCalls = bindTooltipMock.mock.calls.map((c) => String(c[0]));
+    const indTooltip = tooltipCalls.find((t) => t.includes("Parada #1"));
+
+    expect(indTooltip).toBeDefined();
+    expect(indTooltip).toContain("Pacotes: <strong>1</strong>");
+    expect(indTooltip).toContain("Tempo de entrega:");
+    expect(indTooltip).toContain("Tempo de parada (veículo):");
+    expect(indTooltip).toContain("Tempo total na parada:");
   });
 });

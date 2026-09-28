@@ -70,4 +70,87 @@ describe("LegInspector component", () => {
     expect(screen.queryByText(/Vias percorridas:/i)).toBeNull();
     expect(screen.getByRole("button", { name: /Detalhes/i })).toBeDefined();
   });
+
+  it("renderiza painel de inspeção de parada quando focusedStop for fornecido", () => {
+    const onClear = vi.fn();
+    const mockStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -23.55, lng: -46.63 } },
+      deliveryIds: ["del_1", "del_2", "del_3"],
+      packageCount: 5,
+      kind: "grouped" as const,
+    };
+
+    render(
+      <LegInspector
+        leg={mockLeg}
+        legIndex={0}
+        totalLegs={5}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 2,
+          totalStops: 10,
+          walkDistanceMeters: 180,
+          walkDurationSeconds: 120,
+          searchRadiusMeters: 150,
+          maxDistToAnchorMeters: 65,
+        }}
+        onClearFocusedStop={onClear}
+      />
+    );
+
+    expect(screen.getByText("Inspeção da Parada #3/10")).toBeDefined();
+    expect(screen.getByText(/3 endereços/)).toBeDefined();
+    expect(screen.getByText("180 m")).toBeDefined();
+    expect(screen.getByText("2 min")).toBeDefined();
+    expect(screen.getByText("150 m")).toBeDefined();
+    expect(screen.getByText("65 m")).toBeDefined();
+
+    const verTrechoBtn = screen.getByRole("button", { name: /Ver Trecho/i });
+    fireEvent.click(verTrechoBtn);
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it("permite navegar entre endereços de uma parada usando < e >", () => {
+    const onPrevAddr = vi.fn();
+    const onNextAddr = vi.fn();
+    const mockStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -23.55, lng: -46.63 } },
+      deliveryIds: ["del_1", "del_2", "del_3"],
+      packageCount: 5,
+      kind: "grouped" as const,
+    };
+
+    render(
+      <LegInspector
+        leg={mockLeg}
+        legIndex={0}
+        totalLegs={5}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 0,
+          totalStops: 3,
+          activeAddressIndex: 1,
+          totalAddresses: 3,
+          stopWalkMeters: 180,
+          stopWalkSeconds: 120,
+        }}
+        onPrevAddress={onPrevAddr}
+        onNextAddress={onNextAddr}
+      />
+    );
+
+    expect(screen.getByText("Endereço #2/3")).toBeDefined();
+
+    const prevBtn = screen.getByRole("button", { name: /endereço anterior/i });
+    expect(prevBtn).toHaveProperty("disabled", false);
+    fireEvent.click(prevBtn);
+    expect(onPrevAddr).toHaveBeenCalledTimes(1);
+
+    const nextBtn = screen.getByRole("button", { name: /próximo endereço/i });
+    expect(nextBtn).toHaveProperty("disabled", false);
+    fireEvent.click(nextBtn);
+    expect(onNextAddr).toHaveBeenCalledTimes(1);
+  });
 });

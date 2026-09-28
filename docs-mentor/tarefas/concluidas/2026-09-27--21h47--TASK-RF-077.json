@@ -1,0 +1,190 @@
+{
+  "id": "TASK-RF-077",
+  "revisao_incremental_requerida": true,
+  "tipo": "RF",
+  "titulo": "Telemetria de paradas agrupadas, navegacao de enderecos e enriquecimento de popups e cards",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-076"
+  ],
+  "ordem_motivo": "TASK-RF-076 estabelece o layout dos cards e o ranking reconciliado; TASK-RF-077 detalha a telemetria interna das paradas agrupadas, popups viarios e navegacao de enderecos.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "27/09/26 20:12",
+  "iniciada_em": "27/09/26 20:12",
+  "commit_base": "3712549d06c1aec53771c4676d3ca9ce2b8d0b5e",
+  "concluida_em": "27/09/26 21:47",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - enriquecimento dos popups de paradas e linhas de circuito a pe com telemetria e substituicao de 'entregas' por 'enderecos'",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - testes unitarios para novos popups e metricas de paradas e circuitos",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - resolucao de dados e coordenadas reais para paradas agrupadas no dossie analitico",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - testes unitarios de resolucao de paradas agrupadas no relatorio",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx - resolucao de coordenadas e detalhes de paradas agrupadas sem N/D",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - integracao de foco de parada, indice de enderecos e navegacao hierarquica",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - painel de inspecao de parada com navegacao de enderecos e decomposicao de tempos",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - testes unitarios de inspecao de parada e navegacao entre enderecos",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - qualificacao explicita de modalidade e malha viaria nas colunas de distancia",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - testes unitarios de cabecalhos e rotulos com qualificadores de distancia",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts - preservacao de coordenadas fisicas das entregas membros em paradas agrupadas",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - calculo da caminhada pedestre utilizando coordenadas reais dos membros",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts - validacao de distancias a pe utilizando coordenadas fisicas"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "substitui 'entregas' por 'enderecos' nos popups e rotulos de paradas do mapa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "popup de parada agrupada exibe tempo e distancia de caminhada circular na malha, raio de agrupamento configurado e distancia do endereco mais distante da ancora",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "linhas de circuito a pe entre enderecos exibem popup com distancia em metros e tempo de caminhada do trecho",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      },
+      {
+        "texto": "itinerario detalhado e dossie analitico markdown resolvem coordenadas, pacotes e enderecos reais para paradas agrupadas sem N/D",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      }
+    ],
+    "pedido_original": "o popup de parada deve mostrar mais dados: tempo de caminha total (malha viaria), distancia de caminhada circular total (malha viaria), Raio de agrupamento configurado na formula atual, Distancia da mais distante do ancora... mudar no popup 'entregas' para 'endereços' e onde mais tiver essa nomenclarura ambigua... o da distancia entre os endereços da parada pode ser só pelo popup que aparece na linha entre eles se for menos trabalhoso... 2 - apenas ao focar numa parada desagrupada, se tiver agrupama mantem inspeção de trecho (se o plano for usar o mesmo card). Se tiver agrupado, a seta pula pra proxima parada.",
+    "solucao_sugerida": "Enriquecer popup de parada com telemetria viária, trocar entregas por endereços, exibir popup nos segmentos a pé entre endereços, e manter inspeção de trecho pulando de parada em parada quando agrupado",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Popups com telemetria contextual (Leaflet Popups com badges de métricas viárias) e tooltips interativas sobre os segmentos de polilinha pedestre",
+        "pegaria_o_caso": "Sim, atende com leveza e precisão a demanda operacional sem poluir a interface fixa nem sobrecarregar o renderizador do Leaflet",
+        "custo": "Baixo, reutiliza componentes e geometrias já calculadas pelo LocalWalkingProvider"
+      },
+      {
+        "pratica": "Painel lateral fixo dedicado (sidebar inspector) exibindo árvore hierárquica de paradas e sub-endereços com gráfico de elevação e perfil viário",
+        "pegaria_o_caso": "Sim, mas ocuparia espaço lateral excessivo da tela do mapa e aumentaria a complexidade cognitiva desnecessariamente",
+        "custo": "Alto, exigiria nova barra lateral redimensionável e gerenciador complexo de layouts aninhados"
+      }
+    ],
+    "problema_canonico": "Pedestrian Delivery Circuit Telemetry and Hierarchical Stop Inspector",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar. O uso de popups sobre as pernas pedestres do mapa associado a popups ricos no pino da parada é o padrão de excelência de UX geoespacial.",
+      "o_que_preocupa": "Garantir que a polilinha pedestre receba interatividade com hit-test confortável (weight transparente maior) para o operador clicar com facilidade.",
+      "o_que_existe_pronto_80_porcento": "As geometrias e distâncias dos circuitos pedestres já são computadas pelo LocalWalkingProvider e estão disponíveis nas tentativas."
+    },
+    "impacto": "Módulos de visualização no mapa (LaboratoryMap), lista de detalhes (RouteDetailsList) e relatório analítico (exportReport)",
+    "riscos": [
+      "Paradas sem membros múltiplos não devem exibir métricas pedestres redundantes ou zeradas desnecessariamente"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram mais dados no popup de parada (tempo e distância a pé, raio e distância máxima da âncora), troca de vocabulário para 'endereços', popup de distância/tempo nas linhas pedestres e manutenção de trechos de parada em parada. Proponho enriquecer os popups do Leaflet em LaboratoryMap e sanear a resolução de dados de paradas em exportReport e RouteDetailsList.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Telemetria completa de paradas agrupadas, popups viários de percursos pedestres, vocabulário desambiguado ('endereços') e resolução limpa de dados no dossiê.",
+      "a_direcao_se_mantem": true,
+      "porque": "Completa a inteligência multimodal do laboratório, permitindo auditar o circuito a pé de cada parada."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "27/09/26 21:32",
+      "commit_execucao": "3712549d06c1aec53771c4676d3ca9ce2b8d0b5e",
+      "arvore_hash": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-077-tipos-1790555520398.log",
+      "chave_cache": "4e9cd6d19fd9b0ee0862b039ecf6c4e29406b0063c6786f17cfb1acf7aa61dd5",
+      "digest_insumos": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "27/09/26 21:32",
+      "commit_execucao": "3712549d06c1aec53771c4676d3ca9ce2b8d0b5e",
+      "arvore_hash": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-077-lint-1790555543651.log",
+      "chave_cache": "c58f02f046fef9cb6cf100e8bf855f7a2f11ae5b392a09596cb457b6e81071a3",
+      "digest_insumos": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4134 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "27/09/26 21:35",
+      "commit_execucao": "3712549d06c1aec53771c4676d3ca9ce2b8d0b5e",
+      "arvore_hash": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-077-testes-1790555718303.log",
+      "chave_cache": "4b95f25ea9a6f4f84371ec7eb635840a07cd9efe5ffdb30d2b79c5b6ee842dbb",
+      "digest_insumos": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "27/09/26 21:35",
+      "commit_execucao": "3712549d06c1aec53771c4676d3ca9ce2b8d0b5e",
+      "arvore_hash": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-077-build-1790555747990.log",
+      "chave_cache": "7587cec9069f7c1e835e89533c900d4ce02794168513e184c8698ab5b8e50ae9",
+      "digest_insumos": "23aaf0361df575e933616104f8a462d2dbeac985",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-27--21h47--TASK-RF-077--estudo-humano.md"
+}
