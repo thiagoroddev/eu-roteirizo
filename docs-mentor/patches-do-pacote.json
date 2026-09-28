@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.12.0",
       "digest_base": "5ea2e9b95009767b",
-      "digest_local": "37c3e51987056c3a",
-      "tarefa_ref": "TASK-RF-079",
-      "evidencia_teste": "artefatos locais fora da tarefa: 3 regressões; typecheck:mentor; lint:mentor",
-      "registrado_em": "28/09/26 12:36"
+      "digest_local": "82f2020f9e577705",
+      "tarefa_ref": "TASK-BG-032",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > iniciar preserva plano preenchido sem plano_ref e só semeia o modelo em plano vazio",
+      "registrado_em": "28/09/26 20:05"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",

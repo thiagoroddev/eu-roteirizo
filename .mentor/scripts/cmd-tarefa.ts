@@ -378,6 +378,9 @@ export function iniciar(id: string, flags: Flags = {}): void {
     porque: `${MARCADOR} confirmada novamente nesta tarefa? Se nao, explique e aponte ADR`,
   }))
 
+  // Plano preenchido antes do inicio e' o que o humano aprovou no portao 1: o modelo so' semeia plano vazio.
+  const planoPreenchido = (tarefa.plano?.muda?.length ?? 0) > 0 || (tarefa.plano?.criterios_aceite?.length ?? 0) > 0
+
   if (tarefa.plano_ref) {
     const planoRes = resolverPlano(tarefa)
     if (!planoRes.revisao_valida) {
@@ -393,6 +396,8 @@ export function iniciar(id: string, flags: Flags = {}): void {
         proporcionalidade: planoRes.proporcionalidade,
       }
     }
+  } else if (planoPreenchido) {
+    // Mantem o plano aprovado; os campos que faltarem aparecem nas travas do finalizar.
   } else if (tarefa.perfil === 'compacto') {
     tarefa.plano = {
       muda: [`${MARCADOR} caminho/arquivo.ext - o que muda nele, em uma linha`],

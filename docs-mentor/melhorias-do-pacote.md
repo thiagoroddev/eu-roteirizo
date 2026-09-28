@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### `task iniciar` apagava o plano aprovado (TASK-BG-032)
+
+- **Estado:** aplicada aqui em 28/09/26; falta levar ao pacote.
+- **Caso real:** em 28/09/26 a TASK-BG-032 foi criada, teve o plano detalhado escrito no JSON e aprovado pelo mantenedor no Portão 1, e só então foi iniciada. O `task iniciar` substituiu o plano inteiro (12 arquivos, 12 critérios, riscos, mérito) pelo modelo com marcadores "PREENCHER", porque só o ramo com `plano_ref` preservava plano existente; tarefas sem `plano_ref`, compactas ou completas, sempre recebiam o modelo. O plano foi recuperado do commit anterior.
+- **O que mudou:** `iniciar` só semeia o modelo quando o plano está vazio (sem `muda` e sem `criterios_aceite`); plano preenchido antes do início é mantido como está, e campos que faltarem continuam barrados pelas travas do `finalizar`.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`; patch registrado pelo CLI.
+- **Teste:** `docs-mentor/melhorias-do-pacote.test.ts`, grupo `task iniciar preserva o plano aprovado`: tarefa completa e compacta com plano preenchido mantêm `muda` e critérios; tarefa sem plano continua recebendo o modelo. Vermelho antes da correção; as 66 regressões do pacote verdes depois; `typecheck:mentor` aprovado; `lint:mentor` sem erros, com os seis avisos preexistentes.
+- **No pacote:** portar a condição de plano preenchido nos dois ramos de modelo do `iniciar` e a regressão antes de atualizar este projeto.
+
 ### Índices gerados de requisitos exigidos pela cobertura (TASK-BG-029)
 
 - Estado: aplicada aqui.

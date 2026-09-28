@@ -117,6 +117,49 @@ describe("artefatos locais fora da tarefa (TASK-RF-079)", () => {
   }, 45_000);
 });
 
+describe("task iniciar preserva o plano aprovado (TASK-BG-032)", () => {
+  it("iniciar preserva plano preenchido sem plano_ref e só semeia o modelo em plano vazio", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-iniciar-plano-"));
+    try {
+      mentor(projeto, "init");
+      git(projeto, "init", "-b", "main");
+      git(projeto, "config", "user.name", "Teste Mentor");
+      git(projeto, "config", "user.email", "teste@mentor.invalid");
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "docs: estado inicial");
+      const nova = (titulo: string, ...extra: string[]) =>
+        mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", titulo, "--esforco", "P/P", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard", ...extra);
+      nova("Tarefa com plano completo aprovado");
+      nova("Tarefa compacta com plano aprovado", "--perfil", "compacto");
+      nova("Tarefa ainda sem plano");
+      const caminho = (id: string) => join(projeto, "docs-mentor", "tarefas", "abertas", `${id}.json`);
+      for (const id of ["TASK-CHORE-001", "TASK-CHORE-002"]) {
+        const t = JSON.parse(readFileSync(caminho(id), "utf8"));
+        t.plano = { ...t.plano, muda: ["src/aprovado.ts"], criterios_aceite: [{ texto: "plano aprovado no portão 1", teste: "src/aprovado.test.ts" }], impacto: "local", riscos: ["baixo"] };
+        writeFileSync(caminho(id), JSON.stringify(t));
+      }
+      const caminhoCtx = join(projeto, "docs-mentor", "contexto.json");
+      const ctx = JSON.parse(readFileSync(caminhoCtx, "utf8"));
+      ctx.limites = { ...ctx.limites, em_execucao: 10 };
+      writeFileSync(caminhoCtx, JSON.stringify(ctx));
+      for (const id of ["TASK-CHORE-001", "TASK-CHORE-002", "TASK-CHORE-003"]) {
+        mentor(projeto, "task", "puxar", id);
+        const saida = mentor(projeto, "task", "iniciar", id);
+        const t = JSON.parse(readFileSync(caminho(id), "utf8"));
+        expect(t.estado, saida).toBe("em-execucao");
+        if (id === "TASK-CHORE-003") {
+          expect(t.plano.muda.join(" ")).toContain("PREENCHER");
+        } else {
+          expect(t.plano.muda).toEqual(["src/aprovado.ts"]);
+          expect(t.plano.criterios_aceite).toEqual([{ texto: "plano aprovado no portão 1", teste: "src/aprovado.test.ts" }]);
+        }
+      }
+    } finally {
+      if (resolve(projeto).startsWith(resolve(tmpdir()) + sep)) rmSync(projeto, { recursive: true, force: true });
+    }
+  }, 60_000);
+});
+
 const RAIZ = resolve(__dirname, "..");
 
 /** Roda o mentor deste projeto sobre outra pasta de projeto, sem tocar no projeto real. */
