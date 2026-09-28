@@ -608,7 +608,8 @@ export const LaboratoryMap = ({
                 const fromNode = circuitNodes[segIdx];
                 const toNode = circuitNodes[segIdx + 1];
                 const walkSeg = stopMetric?.walkSegments?.[segIdx];
-                const isNetwork = walkSeg ? walkSeg.evidence?.category === "network" || walkSeg.isConnected : true;
+                const isNetwork = walkSeg?.evidence?.category === "network";
+                if (walkSeg?.evidence?.category === "unavailable") continue;
                 const segDist = walkSeg?.distanceMeters ?? computeHaversineMeters({ lat: fromNode.coord[0], lng: fromNode.coord[1] }, { lat: toNode.coord[0], lng: toNode.coord[1] });
                 const segSeconds = walkSeg?.durationSeconds ?? Math.round(segDist / (effectiveAssumptions.walkingSpeedMps || 1.0));
                 const segDistStr = formatDist(segDist);
@@ -617,11 +618,19 @@ export const LaboratoryMap = ({
                 const isFocusedSeg = focusedStopId === stop.id && focusedAddressIndex === segIdx;
 
                 // Geometria da polilinha: se o walkSeg contiver os nós viários da malha OSM, utiliza o traçado de rua real
-                const polylineCoords: L.LatLngExpression[] =
-                  walkSeg?.path && walkSeg.path.length >= 2 ? walkSeg.path.map((pt) => [pt.lat, pt.lng] as [number, number]) : [fromNode.coord, toNode.coord];
+                const sidewalkGeometry = isNetwork ? walkSeg?.sidewalkGeometry : undefined;
+                const displayParts = sidewalkGeometry?.parts.length
+                  ? sidewalkGeometry.parts.map((part) => ({ kind: part.kind, reason: part.reason, coords: part.path.map((pt) => [pt.lat, pt.lng] as [number, number]) }))
+                  : [
+                      {
+                        kind: "legacy" as const,
+                        reason: undefined,
+                        coords: walkSeg?.path && walkSeg.path.length >= 2 ? walkSeg.path.map((pt) => [pt.lat, pt.lng] as [number, number]) : [fromNode.coord, toNode.coord],
+                      },
+                    ];
 
                 // Estende bounds com os vértices da caminhada para garantir enquadramento fiel
-                polylineCoords.forEach((pt) => bounds.extend(pt));
+                displayParts.forEach((part) => part.coords.forEach((pt) => bounds.extend(pt)));
 
                 const segText =
                   `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${totalSegs}</strong><br/>` +
@@ -632,25 +641,33 @@ export const LaboratoryMap = ({
                   (streetsList ? `🛣️ Vias a pé: <strong>${streetsList}</strong><br/>` : "") +
                   `<span style="color: #ea580c; font-size: 10px;">Parada #${seqNumber} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
 
-                const segmentLine = L.polyline(polylineCoords, {
-                  color: isFocusedSeg ? "#ea580c" : "#f97316", // Destaque laranja quando focado
-                  weight: isFocusedSeg ? 5 : 3.5,
-                  opacity: isFocusedSeg ? 1 : 0.85,
-                  dashArray: isNetwork ? "4, 6" : "2, 5",
-                }).bindTooltip(segText, { direction: "top", sticky: true, offset: [0, -20] });
+                for (const part of displayParts) {
+                  const approximationText = sidewalkGeometry
+                    ? `<br/><strong>${part.kind === "crossing" ? "Travessia aproximada" : part.kind === "access" ? "Acesso ao endereço/veículo" : "Calçada aproximada"}</strong>` +
+                      (part.reason ? ` · ${part.reason === "side-change" ? "troca de lado" : "interseção"}` : "") +
+                      `<br/>Deslocamento lateral: ${sidewalkGeometry.offsetMeters.toLocaleString("pt-BR")} m · ${sidewalkGeometry.sideInferred ? "Lado inferido" : "Lado pelas coordenadas"}` +
+                      `<br/>Geometria estimada; métricas calculadas no eixo viário.`
+                    : "";
+                  const segmentLine = L.polyline(part.coords, {
+                    color: isFocusedSeg ? "#ea580c" : "#f97316", // Destaque laranja quando focado
+                    weight: isFocusedSeg ? 5 : 3.5,
+                    opacity: isFocusedSeg ? 1 : 0.85,
+                    dashArray: part.kind === "crossing" ? undefined : part.kind === "access" ? "2, 5" : isNetwork ? "4, 6" : "2, 5",
+                  }).bindTooltip(segText + approximationText, { direction: "top", sticky: true, offset: [0, -20] });
 
-                if (typeof segmentLine.bindPopup === "function") {
-                  segmentLine.bindPopup(segText);
+                  if (typeof segmentLine.bindPopup === "function") {
+                    segmentLine.bindPopup(segText + approximationText);
+                  }
+
+                  if (typeof segmentLine.on === "function") {
+                    segmentLine.on("click", (e: L.LeafletMouseEvent) => {
+                      if (L.DomEvent) L.DomEvent.stopPropagation(e);
+                      onFocusStop?.(stop.id, segIdx);
+                    });
+                  }
+
+                  layers.addLayer(segmentLine);
                 }
-
-                if (typeof segmentLine.on === "function") {
-                  segmentLine.on("click", (e: L.LeafletMouseEvent) => {
-                    if (L.DomEvent) L.DomEvent.stopPropagation(e);
-                    onFocusStop?.(stop.id, segIdx);
-                  });
-                }
-
-                layers.addLayer(segmentLine);
               }
             }
           }

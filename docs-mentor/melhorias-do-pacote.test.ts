@@ -16,6 +16,72 @@ import { carregarAuditorias, resolver as resolverAuditoria } from "../.mentor/sc
 import { dividirEmPartes, hashSha256, interpretarNameStatus, prepararRevisaoIncremental, registrarRevisaoIncremental, validarCaminhoContextual } from "../.mentor/scripts/revisao-incremental.ts";
 import { escopoExclusivoDoMentor, fonteDoRef, fonteLocal, verificarCobertura, fingerprintDoRef, verificarEnvioIncremental } from "../.mentor/scripts/cobertura-incremental.ts";
 import { perfilDeProcesso, politicaDaTarefa } from "../.mentor/scripts/politica-rigor.ts";
+import { artefatosLocaisForaDaTarefa } from "../.mentor/scripts/cmd-tarefa.ts";
+
+describe("artefatos locais fora da tarefa (TASK-RF-079)", () => {
+  const lab = ["laboratorio/**"];
+  const dados = ["laboratorio/entrada.xlsx", "laboratorio/foto.jpeg", "laboratorio/rota.json"];
+
+  it("separa somente dados não rastreados explicitamente indicados no laboratório", () => {
+    expect(artefatosLocaisForaDaTarefa(dados, new Set(dados), lab)).toEqual(dados);
+    expect(artefatosLocaisForaDaTarefa([], new Set(dados), lab)).toEqual([]);
+  });
+
+  it("mantém a trava para rastreados, fontes, configurações e exclusões amplas", () => {
+    for (const arquivo of ["laboratorio/entrada.xlsx", "laboratorio/app.ts", "laboratorio/package.json", "laboratorio/tsconfig.json", "src/rota.json", "laboratorio/**", "laboratorio/../src/rota.json"]) {
+      const naoRastreados = new Set(arquivo.endsWith("entrada.xlsx") ? [] : [arquivo]);
+      expect(() => artefatosLocaisForaDaTarefa([arquivo], naoRastreados, lab)).toThrow();
+    }
+  });
+
+  it("CLI exige motivo, preserva código fora do plano e fecha sem incorporar dados locais", () => {
+    const projeto = mkdtempSync(join(tmpdir(), "mentor-artefatos-locais-"));
+    try {
+      mentor(projeto, "init");
+      const caminhoCtx = join(projeto, "docs-mentor", "contexto.json");
+      const ctx = JSON.parse(readFileSync(caminhoCtx, "utf8"));
+      ctx.laboratorio = { caminhos: lab, saidas: [], chaves: [], artefatos_importaveis: [] };
+      writeFileSync(caminhoCtx, JSON.stringify(ctx));
+      git(projeto, "init", "-b", "main");
+      git(projeto, "config", "user.name", "Teste Mentor");
+      git(projeto, "config", "user.email", "teste@mentor.invalid");
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "docs: estado inicial");
+      mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", "Corrigir processo do Mentor", "--esforco", "P/P", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard", "--perfil", "compacto");
+      mentor(projeto, "task", "puxar", "TASK-CHORE-001");
+      mentor(projeto, "task", "iniciar", "TASK-CHORE-001");
+      const caminhoTarefa = join(projeto, "docs-mentor", "tarefas", "abertas", "TASK-CHORE-001.json");
+      const t = JSON.parse(readFileSync(caminhoTarefa, "utf8"));
+      t.plano.muda = [".mentor/processos/revisao.md - ajuste de processo"];
+      t.plano.criterios_aceite = [{ texto: "processo ajustado", teste: "inspeção local" }];
+      t.plano.impacto = "somente Mentor";
+      t.plano.riscos = ["regressão no processo"];
+      writeFileSync(caminhoTarefa, JSON.stringify(t));
+      mkdirSync(join(projeto, ".mentor", "processos"), { recursive: true });
+      writeFileSync(join(projeto, ".mentor", "processos", "revisao.md"), "# Revisão\nAjuste local.\n");
+      writeFileSync(caminhoTarefa.replace(/\.json$/, ".md"), "# Tarefa\n\n## Desfecho\nProcesso ajustado; validação pelo uso natural.\n");
+      mkdirSync(join(projeto, "laboratorio"));
+      writeFileSync(join(projeto, dados[0]!), "entrada fictícia");
+      const comando = ["task", "finalizar", "TASK-CHORE-001", "--artefatos-locais", dados[0]!];
+      const semMotivo = mentorComStatus(projeto, ...comando);
+      expect(semMotivo.status).not.toBe(0);
+      expect(semMotivo.saida).toContain("exige --motivo-artefatos-locais");
+      const motivo = ["--motivo-artefatos-locais", "Entrada fictícia do operador, alheia ao ajuste do Mentor e excluída do commit."];
+      writeFileSync(join(projeto, "laboratorio", "app.ts"), "export const valor = 1;\n");
+      const comCodigo = mentorComStatus(projeto, ...comando, ...motivo);
+      expect(comCodigo.status).not.toBe(0);
+      expect(comCodigo.saida).toContain("laboratorio/app.ts");
+      rmSync(join(projeto, "laboratorio", "app.ts"));
+      const resultado = mentorComStatus(projeto, ...comando, ...motivo);
+      expect(resultado.status, resultado.saida).toBe(0);
+      expect(resultado.saida).toContain("1 artefato(s) local(is)");
+      expect(readFileSync(join(projeto, dados[0]!), "utf8")).toBe("entrada fictícia");
+      expect(spawnSync("git", ["ls-files", "--", dados[0]!], { cwd: projeto, encoding: "utf8" }).stdout).toBe("");
+    } finally {
+      if (resolve(projeto).startsWith(resolve(tmpdir()) + sep)) rmSync(projeto, { recursive: true, force: true });
+    }
+  }, 45_000);
+});
 
 const RAIZ = resolve(__dirname, "..");
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { LaboratoryMap } from "./LaboratoryMap";
-import type { Scenario, NormalizedDelivery } from "../../core/types";
+import type { Scenario, NormalizedDelivery, WalkingDisplayGeometry } from "../../core/types";
 import type { StepDecisionTrace } from "../../core/trace";
 import L from "leaflet";
 
@@ -83,6 +83,90 @@ const mockScenario: Scenario = {
 describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("renders approximate sidewalks and explicit crossings with focused interaction instead of the centerline", () => {
+    const onFocusStop = vi.fn();
+    const geometry: WalkingDisplayGeometry = {
+      approximate: true,
+      offsetMeters: 3.5,
+      sideInferred: true,
+      path: [
+        { lat: -22.98, lng: -43.19997 },
+        { lat: -22.981, lng: -43.20097 },
+        { lat: -22.981, lng: -43.20103 },
+      ],
+      parts: [
+        {
+          kind: "sidewalk",
+          path: [
+            { lat: -22.98, lng: -43.19997 },
+            { lat: -22.981, lng: -43.20097 },
+          ],
+        },
+        {
+          kind: "crossing",
+          reason: "side-change",
+          path: [
+            { lat: -22.981, lng: -43.20097 },
+            { lat: -22.981, lng: -43.20103 },
+          ],
+        },
+      ],
+    };
+    const attempt = {
+      attemptId: "sidewalk-attempt",
+      recipeId: "grouped",
+      recipeName: "Agrupada",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 0,
+      stepsUsed: 0,
+      durationMs: 0,
+      routeSequence: ["s"],
+      stops: [{ id: "s", anchor: { position: mockDeliveries[0].coordinate }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const }],
+      stopMetrics: [
+        {
+          stopId: "s",
+          walkStreetMeters: 120,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 120,
+          walkingSeconds: 120,
+          serviceSeconds: 0,
+          overheadSeconds: 0,
+          totalStopSeconds: 120,
+          deliveryCount: 2,
+          packageCount: 2,
+          deliveryUnitCount: 2,
+          walkSegments: [
+            {
+              distanceMeters: 120,
+              durationSeconds: 120,
+              path: [mockDeliveries[0].coordinate, mockDeliveries[1].coordinate],
+              streetNames: ["Rua sintética"],
+              isConnected: true,
+              evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              sidewalkGeometry: geometry,
+            },
+          ],
+        },
+      ],
+    };
+    render(<LaboratoryMap scenario={mockScenario} attempts={[attempt]} selectedAttemptId={attempt.attemptId} focusedStopId="s" focusedAddressIndex={0} showWalkCircuits onFocusStop={onFocusStop} />);
+    const marker = vi.mocked(L.marker).mock.results[0].value;
+    const expand = vi.mocked(marker.on).mock.calls.find((call: unknown[]) => call[0] === "dblclick")?.[1] as () => void;
+    act(() => expand());
+    const calls = vi.mocked(L.polyline).mock.calls;
+    const crossingIndex = calls.findIndex((call) => JSON.stringify(call[0]) === JSON.stringify(geometry.parts[1].path.map((p) => [p.lat, p.lng])));
+    expect(crossingIndex).toBeGreaterThanOrEqual(0);
+    const crossing = vi.mocked(L.polyline).mock.results[crossingIndex].value;
+    expect(calls[crossingIndex][1]).toEqual(expect.objectContaining({ color: "#ea580c", weight: 5, dashArray: undefined }));
+    expect(crossing.bindTooltip).toHaveBeenCalledWith(expect.stringContaining("Travessia aproximada"), expect.anything());
+    expect(crossing.bindTooltip).toHaveBeenCalledWith(expect.stringContaining("Lado inferido"), expect.anything());
+    const click = vi.mocked(crossing.on).mock.calls.find((call: unknown[]) => call[0] === "click")?.[1] as () => void;
+    act(() => click());
+    expect(onFocusStop).toHaveBeenCalledWith("s", 0);
+    expect(calls.some((call) => JSON.stringify(call[0]) === JSON.stringify(geometry.parts[0].path.map((p) => [p.lat, p.lng])))).toBe(true);
   });
 
   it("renderiza o container do mapa com região acessível e dica de interação", () => {
@@ -613,7 +697,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     // Ao expandir, o circuito a pé pontilhado em laranja deve ter sido instanciado
     const polylineCalls = vi.mocked(L.polyline).mock.calls;
     const orangeFootCircuitCall = polylineCalls.find(
-      (c) => (c[1] as { color?: string; dashArray?: string })?.color === "#f97316" && (c[1] as { color?: string; dashArray?: string })?.dashArray === "4, 6"
+      (c) => (c[1] as { color?: string; dashArray?: string })?.color === "#f97316" && (c[1] as { color?: string; dashArray?: string })?.dashArray === "2, 5"
     );
     expect(orangeFootCircuitCall).toBeDefined();
   });
@@ -910,7 +994,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const polylineCalls = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
     const footLegTooltip = polylineCalls.find((t) => t.includes("Caminhada a Pé · Trecho"));
     expect(footLegTooltip).toBeDefined();
-    expect(footLegTooltip).toContain("Distância de caminhada (malha viária): <strong>");
+    expect(footLegTooltip).toContain("Distância de caminhada (linha reta/aérea): <strong>");
   });
 
   it("exibe quantidade de pacotes, tempo de entrega e tempo total no popup de entrega individual", () => {

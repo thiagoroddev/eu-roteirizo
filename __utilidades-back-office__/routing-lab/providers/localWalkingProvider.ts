@@ -14,11 +14,12 @@ import type { LatLng } from "../../../src/types/routing";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { pathToLatLngs } from "../../../src/utils/routing/graph";
 import { pedestrianGraph } from "../../../src/utils/routing/pedestrian";
-import { matchToGraph } from "../../../src/utils/routing/match";
+import { matchToGraph, nearestEdge } from "../../../src/utils/routing/match";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate, PathEvidence, WalkingRouteSegment } from "../core/types";
 export type { WalkingRouteSegment };
+import { buildSidewalkGeometry } from "./sidewalkGeometry";
 
 export interface WalkingCircuitResult {
   readonly distanceMeters: number;
@@ -93,7 +94,7 @@ export class LocalWalkingProvider {
   /**
    * Encontra o trajeto pedestre entre dois pontos sobre o grafo ou estimativa.
    */
-  public findWalkingSegment(from: Coordinate, to: Coordinate): WalkingRouteSegment {
+  public findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate): WalkingRouteSegment {
     // Mesma coordenada: deslocamento nulo
     if (from.lat === to.lat && from.lng === to.lng) {
       return {
@@ -153,11 +154,33 @@ export class LocalWalkingProvider {
       }
 
       const fullCoordinates: Coordinate[] = [from, ...streetPath, to];
+      const hasStreetDirection = streetPath.some((point) => haversine(streetPath[0], point) > 0.0001);
+      const matchedEdge = !hasStreetDirection ? nearestEdge(this.pedGraph, from) : null;
+      const tangentFrom = matchedEdge ? this.pedGraph.coords.get(matchedEdge.from) : undefined;
+      const tangentTo = matchedEdge ? this.pedGraph.coords.get(matchedEdge.to) : undefined;
+      const junctions = result.path.flatMap((node, index) => {
+        // Degree-two nodes and map-match projections are not intersections.
+        const neighbors = [...new Set((toMatch.graph.adj.get(node) ?? []).map((edge) => edge.to))];
+        if (neighbors.length < 3) return [];
+        const branches = neighbors
+          .filter((neighbor) => neighbor !== result.path![index - 1] && neighbor !== result.path![index + 1])
+          .flatMap((neighbor) => {
+            const coordinate = toMatch.graph.coords.get(neighbor);
+            return coordinate ? [coordinate] : [];
+          });
+        return [{ index, branches }];
+      });
+      const sidewalkGeometry = buildSidewalkGeometry(streetPath, from, to, {
+        previousSidewalkPosition,
+        ...(tangentFrom && tangentTo ? { tangent: [tangentFrom, tangentTo] } : {}),
+        junctions,
+      });
 
       return {
         distanceMeters: totalDistance,
         durationSeconds,
         path: fullCoordinates,
+        ...(sidewalkGeometry ? { sidewalkGeometry } : {}),
         streetNames,
         isConnected: true,
         evidence: {
@@ -207,9 +230,14 @@ export class LocalWalkingProvider {
     let hasDisconnected = false;
     let totalMeters = 0;
     let totalSeconds = 0;
+    let previousSidewalkPosition: Coordinate | undefined;
 
     for (let i = 0; i < hops.length - 1; i++) {
-      const seg = this.findWalkingSegment(hops[i], hops[i + 1]);
+      const seg = this.findWalkingSegment(hops[i], hops[i + 1], previousSidewalkPosition);
+      const lastPart = seg.sidewalkGeometry?.parts.at(-1);
+      // Zero-length legs preserve continuity; a disconnected/estimated leg resets it.
+      if (lastPart) previousSidewalkPosition = lastPart.kind === "access" ? lastPart.path[0] : lastPart.path.at(-1);
+      else if (seg.distanceMeters !== 0) previousSidewalkPosition = undefined;
       segments.push(seg);
       if (!seg.isConnected || !Number.isFinite(seg.distanceMeters)) {
         hasDisconnected = true;

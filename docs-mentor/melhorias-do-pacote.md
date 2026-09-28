@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Entradas locais alheias ao escopo no fechamento (TASK-RF-079)
+
+- **Estado:** aplicada aqui em 28/09/26; falta levar ao pacote.
+- **Problema:** ao encerrar TASK-RF-079 após a validação humana do mapa, o CLI classificou 45 entradas novas do operador em `__utilidades-back-office__/romaneios/` (planilhas, imagens e um JSON) como código fora do plano. Não faziam parte da implementação e não deveriam ser incluídas no commit.
+- **O que mudou:** `task finalizar --artefatos-locais "caminho;a;b" --motivo-artefatos-locais "..."` permite declarar explicitamente entradas não rastreadas do laboratório fora da tarefa. Exige caminhos exatos, justificativa substantiva e formatos de dados; recusa fontes executáveis, configurações reconhecidas, arquivos rastreados, curingas e caminhos fora do laboratório. Nenhuma extensão ou pasta é ignorada automaticamente. O CLI registra quantidade e motivo na narrativa ao concluir; a seleção de arquivos do commit continua sendo responsabilidade do operador.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cli.ts`.
+- **Teste:** três regressões em `docs-mentor/melhorias-do-pacote.test.ts` no grupo `artefatos locais fora da tarefa`: seleção explícita, recusas de escopo e integração do CLI com motivo obrigatório, fonte fora do plano ainda bloqueada e entrada preservada sem rastreamento. Vermelho antes da implementação; verde após a correção. `typecheck:mentor` aprovado; `lint:mentor` sem erros, com seis avisos preexistentes.
+- **No pacote:** portar a distinção explícita de entradas locais no fechamento, a ajuda do CLI e as regressões antes de atualizar este projeto. Não substituir por exclusão automática de JSON ou de pastas inteiras.
+
 ### Sugestões ativas de validação manual pelo usuário em protótipo
 
 - **Estado:** aplicada aqui em 27/09/26; falta levar ao pacote.

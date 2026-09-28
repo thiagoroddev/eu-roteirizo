@@ -43,7 +43,69 @@ const createSyntheticWalkingGraph = (): RoadGraph => {
   return { coords, adj };
 };
 
+const meterPoint = (x: number, y: number) => ({ lat: y / ((6371000 * Math.PI) / 180), lng: x / ((6371000 * Math.PI) / 180) });
+const junctionGraph = (withBranch: boolean): RoadGraph => {
+  const coords = new Map<NodeId, { lat: number; lng: number }>([
+    ["A", meterPoint(0, 0)],
+    ["B", meterPoint(50, 0)],
+    ["C", meterPoint(100, 0)],
+    ["D", meterPoint(50, 100)],
+  ]);
+  const adj = new Map<NodeId, Edge[]>();
+  for (const [from, to] of [["A", "B"], ["B", "C"], ...(withBranch ? [["B", "D"]] : [])]) {
+    adj.set(from, [...(adj.get(from) ?? []), { to, weight: haversine(coords.get(from)!, coords.get(to)!), wayName: "Rua sintética" }]);
+  }
+  return { coords, adj };
+};
+
 describe("localWalkingProvider.ts - Provedor de Roteamento Pedestre", () => {
+  it("crosses the actual T branch only on its physical side, without mutating the graph", () => {
+    const graph = junctionGraph(true);
+    const before = [...graph.adj].map(([id, edges]) => [id, edges.map((edge) => ({ ...edge }))]);
+    const provider = new LocalWalkingProvider(graph);
+    const north = provider.findWalkingSegment(meterPoint(10, 8), meterPoint(90, 8));
+    const south = provider.findWalkingSegment(meterPoint(10, -8), meterPoint(90, -8));
+    expect(north.sidewalkGeometry?.parts.filter((part) => part.reason === "intersection")).toHaveLength(1);
+    expect(south.sidewalkGeometry?.parts.some((part) => part.reason === "intersection")).toBe(false);
+    expect([...graph.adj]).toEqual(before);
+  });
+
+  it("shows a perpendicular crossing for opposite addresses with coincident map projections", () => {
+    const provider = new LocalWalkingProvider(junctionGraph(false));
+    const segment = provider.findWalkingSegment(meterPoint(25, 8), meterPoint(25, -8));
+    const crossing = segment.sidewalkGeometry?.parts.find((part) => part.reason === "side-change");
+    expect(crossing).toBeDefined();
+    expect(haversine(crossing!.path[0], crossing!.path.at(-1)!)).toBeCloseTo(7, 4);
+    expect(crossing!.path[0].lng).toBeCloseTo(crossing!.path.at(-1)!.lng, 10);
+  });
+
+  it("preserves routing costs while adding approximate sidewalk geometry and closing the circuit", () => {
+    const provider = new LocalWalkingProvider(createSyntheticWalkingGraph());
+    const anchor = { lat: -22.9502, lng: -43.19 };
+    const members = [
+      { lat: -22.9504, lng: -43.19008 },
+      { lat: -22.9506, lng: -43.18992 },
+    ];
+    const circuit = provider.findWalkingCircuit(anchor, members);
+    const originalSegments = [provider.findWalkingSegment(anchor, members[0]), provider.findWalkingSegment(members[0], members[1]), provider.findWalkingSegment(members[1], anchor)];
+    expect(circuit.distanceMeters).toBe(originalSegments.reduce((sum, segment) => sum + segment.distanceMeters, 0));
+    for (const segment of circuit.segments) {
+      expect(segment.sidewalkGeometry?.approximate).toBe(true);
+      expect(segment.sidewalkGeometry?.offsetMeters).toBe(3.5);
+      expect(segment.sidewalkGeometry?.path[0]).toEqual(segment.path[0]);
+      expect(segment.sidewalkGeometry?.path.at(-1)).toEqual(segment.path.at(-1));
+    }
+    expect(circuit.segments[1].sidewalkGeometry?.parts.some((part) => part.reason === "side-change")).toBe(true);
+    expect(circuit.segments.at(-1)?.sidewalkGeometry?.path.at(-1)).toEqual(anchor);
+  });
+
+  it("does not claim sidewalks for estimated or unavailable paths", () => {
+    const from = { lat: 0, lng: 0 };
+    const to = { lat: 0, lng: 0.01 };
+    expect(new LocalWalkingProvider(null).findWalkingSegment(from, to).sidewalkGeometry).toBeUndefined();
+    expect(new LocalWalkingProvider(null, { fallbackOnUnreachable: true }).findWalkingSegment(from, to).sidewalkGeometry).toBeUndefined();
+  });
+
   it("distingue rede pedestre derivada, desconexão e estimativa", () => {
     const graph = createSyntheticWalkingGraph();
 

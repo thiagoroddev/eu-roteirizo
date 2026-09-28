@@ -31,6 +31,6 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 | G4 | TASK-RF-078 | Traçado viário da caminhada nos circuitos pedestres e vias a pé (Concluída) | `g-inspecao.md` |
 | H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade (Pendente na reserva) | `h2-estudo.md` |
 | I1 | [pendente] | Penalização de cruzamentos e semáforos veicular e pedestre (Anotada) | `status-epico-e-proximas-fatias.md` |
-| I2 | [pendente] | Traçado sobre calçada com separação de lado par e ímpar (Anotada) | `status-epico-e-proximas-fatias.md` |
+| I2 | TASK-RF-079 | Traçado sobre calçada com continuidade lateral e travessias explícitas (Concluída; validada pelo mantenedor) | `status-epico-e-proximas-fatias.md` |
 
 Consulte o documento completo [Status do Épico e Próximas Fatias](status-epico-e-proximas-fatias.md) para o histórico consolidado e a especificação detalhada das fatias pendentes. Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.

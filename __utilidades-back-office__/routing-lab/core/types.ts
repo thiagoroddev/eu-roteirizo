@@ -152,6 +152,21 @@ export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
   accessPolicy: "round_trip",
 };
 
+/** Display approximation over a centerline, never evidence of a mapped sidewalk. */
+export interface WalkingDisplayPart {
+  readonly kind: "sidewalk" | "crossing" | "access";
+  readonly path: readonly Coordinate[];
+  readonly reason?: "side-change" | "intersection";
+}
+
+export interface WalkingDisplayGeometry {
+  readonly path: readonly Coordinate[];
+  readonly parts: readonly WalkingDisplayPart[];
+  readonly offsetMeters: number;
+  readonly approximate: true;
+  readonly sideInferred: boolean;
+}
+
 export interface WalkingRouteSegment {
   readonly distanceMeters: number;
   readonly durationSeconds: number;
@@ -159,6 +174,8 @@ export interface WalkingRouteSegment {
   readonly streetNames: readonly string[];
   readonly isConnected: boolean;
   readonly evidence: PathEvidence;
+  /** Optional display-only geometry; path and costs retain the routing baseline. */
+  readonly sidewalkGeometry?: WalkingDisplayGeometry;
 }
 
 export interface StopMetrics {

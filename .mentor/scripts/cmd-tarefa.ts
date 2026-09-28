@@ -27,6 +27,21 @@ import { politicaDaTarefa } from './politica-rigor.ts'
 
 type Flags = Record<string, string | undefined>
 
+/** Exclusao explicita de entradas locais: nunca automatica por extensao ou por pasta. */
+export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados: Set<string>, caminhosDoLab: string[]): string[] {
+  return [...new Set(candidatos)].map((candidato) => {
+    const arquivo = candidato.trim().replace(/\\/g, '/')
+    const nome = arquivo.split('/').at(-1) ?? ''
+    if (!arquivo || isAbsolute(arquivo) || arquivo.split('/').includes('..') || /[*?]/.test(arquivo) ||
+      !naoRastreados.has(arquivo) || !caminhoCorrespondeDeclaracao(arquivo, caminhosDoLab) ||
+      !/\.(?:xlsx|csv|tsv|pdf|png|jpe?g|webp|json)$/i.test(nome) || nome.startsWith('.') ||
+      /^(?:package(?:-lock)?|(?:ts|js)config(?:\..*)?|.*(?:config|settings))\.json$/i.test(nome)) {
+      throw new Error(`Artefato local invalido: ${arquivo}. Indique somente caminhos exatos de dados nao rastreados no laboratorio; fontes, configuracoes e arquivos rastreados continuam no plano.`)
+    }
+    return arquivo
+  })
+}
+
 function exigir(flags: Flags, nome: string): string {
   const v = flags[nome]
   if (!v) throw new Error(`Falta --${nome}`)
@@ -1143,6 +1158,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   }
 
   // Disciplina de escopo Git vs plano.muda (AUD-001-B05: previne arquivos fantasmas)
+  let registroArtefatosLocais = ''
   if (tarefa.commit_base) {
     const arquivosSet = new Set<string>()
     if (tarefa.pausas && tarefa.pausas.length > 0) {
@@ -1181,8 +1197,18 @@ export function finalizar(id: string, flags: Flags = {}): void {
       cwd: caminhos().raiz,
       encoding: 'utf8',
     })
-    if (rUntracked.status === 0 && rUntracked.stdout) {
-      rUntracked.stdout.split('\n').forEach((f) => arquivosSet.add(f.trim().replace(/\\/g, '/')))
+    const naoRastreados = new Set((rUntracked.status === 0 ? rUntracked.stdout : '').split('\n').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean))
+    naoRastreados.forEach((f) => arquivosSet.add(f))
+    if (flags['artefatos-locais']) {
+      const motivo = flags['motivo-artefatos-locais']?.trim()
+      if (!motivo || motivo === 'true' || motivo.length < MOTIVO_MINIMO_DE_DISPENSA) {
+        impedimentos.push('--artefatos-locais exige --motivo-artefatos-locais substantivo: de quem sao os dados e por que ficam fora da tarefa e do commit')
+      } else {
+        const artefatos = artefatosLocaisForaDaTarefa(flags['artefatos-locais'].split(';'), naoRastreados, laboratorioDe(ctx).caminhos ?? [])
+        artefatos.forEach((f) => arquivosSet.delete(f))
+        registroArtefatosLocais = `${artefatos.length} artefato(s) local(is) nao rastreado(s) fora da tarefa e do commit: ${motivo}`
+        console.warn(`! ${registroArtefatosLocais}`)
+      }
     }
     const arquivosModificados = [...arquivosSet].filter(Boolean)
     const declarados = extrairCaminhosDeclarados(planoResolvido.muda)
@@ -1327,6 +1353,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     return
   }
 
+  if (registroArtefatosLocais) escreverTexto(narrativa, `${lerTexto(narrativa)}\n\nExclusao explicita de entradas locais no fechamento: ${registroArtefatosLocais}\n`)
   tarefa.estado = 'concluida'
   tarefa.concluida_em = agora().log
 

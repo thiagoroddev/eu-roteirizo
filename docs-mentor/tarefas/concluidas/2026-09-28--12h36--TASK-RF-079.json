@@ -1,0 +1,253 @@
+{
+  "id": "TASK-RF-079",
+  "revisao_incremental_requerida": true,
+  "tipo": "RF",
+  "titulo": "Traçar circuitos pedestres em calçadas aproximadas com continuidade lateral e travessias explícitas",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-078"
+  ],
+  "ordem_motivo": "Consome WalkingRouteSegment e as geometrias walkSegments preservadas pela TASK-RF-078 no mapa e na avaliação agrupada.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-66"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "28/09/26 09:32",
+  "iniciada_em": "28/09/26 09:32",
+  "commit_base": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+  "concluida_em": "28/09/26 12:36",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.ts",
+      "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      ".mentor/scripts/cmd-tarefa.ts",
+      ".mentor/scripts/cli.ts",
+      "docs-mentor/melhorias-do-pacote.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Deslocamento métrico de 3,5 m contínuo no mesmo lado; inversão preserva calçada física",
+        "teste": "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.test.ts",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Testes de geometria confirmam offset métrico de 3,5 m, continuidade do lado físico e inversão sem trocar de calçada.",
+          "executado_em": "28/09/26 09:54"
+        }
+      },
+      {
+        "texto": "Mudança de lado produz travessia perpendicular explícita; interseções produzem conexões sem diagonais indevidas",
+        "teste": "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.test.ts",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Testes de geometria e provedor confirmam travessia perpendicular de 7 m entre lados e cruzamento de interseção em T apenas no lado com via lateral.",
+          "executado_em": "28/09/26 09:54"
+        }
+      },
+      {
+        "texto": "Curvas, duplicatas, retornos e projeção coincidente produzem coordenadas finitas; ambiguidades indicadas como inferidas",
+        "teste": "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.test.ts",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Testes verificam finitude e limites de junções, vértices repetidos, retorno, origem ambígua e projeções coincidentes com direção recuperada da via.",
+          "executado_em": "28/09/26 09:54"
+        }
+      },
+      {
+        "texto": "Circuito fecha na âncora, preserva custos e transmite geometria opcional pela avaliação",
+        "teste": "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts e __utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Testes do provedor preservam distância do roteamento original e fechamento na âncora; evaluateGrouped retém sidewalkGeometry nos segmentos sem alterar o contrato de métricas.",
+          "executado_em": "28/09/26 09:54"
+        }
+      },
+      {
+        "texto": "Mapa renderiza calçadas e travessias aproximadas com foco e fallback para históricos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Teste do mapa confirma uso de calçada deslocada, travessia sólida, indicação de lado inferido, seleção do trecho e compatibilidade de históricos sem geometria nova.",
+          "executado_em": "28/09/26 09:54"
+        }
+      }
+    ],
+    "pedido_original": "Traçado na Calçada com Separação Par / Ímpar (Offset Lateral): deslocamento paralelo das polilinhas de caminhada a pé (≈3.5m) para a calçada esquerda ou direita baseando-se no lado do endereço em relação ao vetor da rua. A linha corre sobre a calçada e faz uma travessia transversal explícita na rua apenas quando troca de lado (par ➔ ímpar) ou na esquina.",
+    "solucao_sugerida": "Parallel line offset de 3,5 m com produto vetorial para detectar lado físico e conexões transversais.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Turf lineOffset (MIT)",
+        "pegaria_o_caso": "Resolve offset métrico; ainda exige continuidade, acessos, ambiguidades e travessias.",
+        "custo": "Nova dependência e adaptadores GeoJSON; economia estimada inferior a uma semana."
+      },
+      {
+        "pratica": "Leaflet.PolylineOffset (MIT)",
+        "pegaria_o_caso": "Resolve separação visual em pixels, não mantém 3,5 m com zoom nem fornece geometria ao Worker/CLI.",
+        "custo": "Plugin Leaflet e lógica adicional para offset métrico; não substitui o módulo puro."
+      }
+    ],
+    "problema_canonico": "Parallel line offset e side-aware pedestrian route visualization",
+    "discordancia": {
+      "o_que_faria_diferente": "Usar coordenadas como evidência primária; não assumir ímpar à esquerda e par à direita.",
+      "o_que_preocupa": "Grafo derivado do veículo não certifica calçadas ou travessias; 3,5 m é aproximação fixa.",
+      "o_que_existe_pronto_80_porcento": "Turf lineOffset fornece offset; projeção métrica e map matching já existem no projeto."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Turf lineOffset, MIT, https://turfjs.org/docs/api/lineOffset",
+        "Leaflet.PolylineOffset, MIT, https://github.com/bbecquet/Leaflet.PolylineOffset"
+      ],
+      "motivo_descarte": "Turf acrescenta dependência para operação local limitada; Leaflet usa pixels e acopla à renderização.",
+      "o_que_resta_construir": "Continuidade lateral por circuito, detecção de troca de lado, travessias, acessos e proveniência."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Offset genérico em Turf e separação visual em Leaflet",
+      "custo_estimado": "Sem licença paga, MIT",
+      "dependencias_ou_infra": "Pacote JS novo caso adotado; módulo proposto sem dependências.",
+      "tempo_substituido": "Estimativa inferior a uma semana para o offset isolado; integração permanece."
+    },
+    "impacto": "Exibição de circuitos agrupados no laboratório; custos e evidência viária permanecem originais.",
+    "riscos": [
+      "Lado indeterminado para endereços no eixo",
+      "Junções agudas e retornos",
+      "Travessias e calçadas apenas aproximadas",
+      "Históricos não possuem campos novos"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram traçado nas calçadas com travessias; proponho um módulo puro e sua integração no provedor/mapa, do tamanho do pedido por reutilizar A*, projeções e dados já preservados.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "I2: calçadas aproximadas e travessias explícitas sobre walkSegments da G4.",
+      "a_direcao_se_mantem": true,
+      "porque": "Completa inspeção espacial sem alterar régua comum de custos; I1 e H2 permanecem pendentes."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "28/09/26 09:39",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:29668) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "28/09/26 09:52",
+      "commit_execucao": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-079-testes-1790599966100.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "28/09/26 09:48",
+      "commit_execucao": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-079-tipos-1790599734767.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "28/09/26 09:49",
+      "commit_execucao": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-079-lint-1790599756224.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "28/09/26 09:53",
+      "commit_execucao": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-079-build-1790600016401.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Humano confirmou a validação com \"ok validade\" e enviou Screenshot 2026-09-28 120803.png: captura mostra circuito laranja lateral às ruas, conexões em esquinas e trechos transversais. Conferência visual aprovada; não houve relato de medição métrica ou roteiro detalhado.",
+      "executado_em": "28/09/26 12:28",
+      "commit_execucao": "711bcdfeff919105bf885fc000e3dea5c3905ef8",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "28/09/26 12:28",
+  "validacao_motivo": "Humano confirmou a validação com \"ok validade\" e enviou Screenshot 2026-09-28 120803.png: captura mostra circuito laranja lateral às ruas, conexões em esquinas e trechos transversais. Conferência visual aprovada; não houve relato de medição métrica ou roteiro detalhado.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-28--12h36--TASK-RF-079--estudo-humano.md"
+}

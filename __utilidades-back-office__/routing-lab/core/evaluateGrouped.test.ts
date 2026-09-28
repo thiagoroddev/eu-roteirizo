@@ -306,6 +306,13 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
         distanceMeters: 25,
         durationSeconds: 25,
         path: [stop.anchor.position, dA.coordinate],
+        sidewalkGeometry: {
+          path: [stop.anchor.position, dA.coordinate],
+          parts: [{ kind: "sidewalk" as const, path: [stop.anchor.position, dA.coordinate] }],
+          offsetMeters: 3.5,
+          approximate: true as const,
+          sideInferred: true,
+        },
         streetNames: ["Rua A"],
         isConnected: true,
         evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
@@ -337,5 +344,6 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
     expect(m.walkCircuitPath).toHaveLength(4);
     expect(m.walkSegments).toHaveLength(2);
     expect(m.walkSegments![0].streetNames).toEqual(["Rua A"]);
+    expect(m.walkSegments![0].sidewalkGeometry).toEqual(mockSegments[0].sidewalkGeometry);
   });
 });

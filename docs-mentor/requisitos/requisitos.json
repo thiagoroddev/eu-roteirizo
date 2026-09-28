@@ -929,5 +929,25 @@
     "criado_em": "23/09/26 06:13",
     "implementado_em": "23/09/26 10:37",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-66",
+    "tipo": "RF",
+    "enunciado": "Exibir circuitos pedestres sobre calçadas aproximadas com travessias explícitas entre lados e em interseções",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Offset métrico de 3,5 m com continuidade da calçada",
+      "Troca de lado com travessia perpendicular explícita",
+      "Geometria aproximada com proveniência e compatibilidade de históricos"
+    ],
+    "tarefas": [
+      "TASK-RF-079"
+    ],
+    "adr": null,
+    "criado_em": "28/09/26 09:31",
+    "implementado_em": "28/09/26 12:36",
+    "pendente_de_validacao": false
   }
 ]

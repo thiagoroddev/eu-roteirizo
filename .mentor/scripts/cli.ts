@@ -64,6 +64,8 @@ mentor <comando>
   task vincular-plano <ID> --arquivo <path> [--secao <id>]
                                        vincula plano a tarefa sem copiar narrativa
   task finalizar <ID>                  fecha, vincula requisito, regenera as vistas
+       [--artefatos-locais "a;b"]      dados nao rastreados no laboratorio, fora da tarefa e do commit
+       [--motivo-artefatos-locais "..."] justificativa obrigatoria da exclusao explicita
        [--produto-tocado "..."]        spike que mudou arquivo fora do laboratorio, e por que
   plano [registrar|importar|listar]    plano portatil (versao, revisao SHA-256 e contrato)
        registrar --arquivo <caminho> [--secao <id>] [--titulo <titulo>]
