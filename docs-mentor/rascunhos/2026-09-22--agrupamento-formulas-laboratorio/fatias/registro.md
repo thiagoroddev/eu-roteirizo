@@ -25,7 +25,12 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 | E2b | TASK-RF-070 | Controlar orçamento progresso e cancelamento durante preparação e busca | `e2b-cancelamento.md` |
 | F | TASK-RF-071 | Integrar editor de fórmulas e controles executáveis de agrupamento | `f-interface.md` |
 | F1 | TASK-RF-075 | Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade | `f1-catalogo-compatibilidade.md` |
-| G | TASK-RF-072 | Inspecionar grupos e exportar dossiê reconciliado | `g-inspecao.md` |
-| H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade | `h2-estudo.md` |
+| G1 | TASK-RF-072 | Inspecionar grupos e exportar dossiê reconciliado (Concluída) | `g-inspecao.md` |
+| G2 | TASK-RF-076 | Navegação de mapa pelo StepNavigator, botão detalhes e layout de cards (Concluída) | `g-inspecao.md` |
+| G3 | TASK-RF-077 | Telemetria analítica de paradas, desambiguação de endereços e tempos (Concluída) | `g-inspecao.md` |
+| G4 | TASK-RF-078 | Traçado viário da caminhada nos circuitos pedestres e vias a pé (Concluída) | `g-inspecao.md` |
+| H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade (Pendente na reserva) | `h2-estudo.md` |
+| I1 | [pendente] | Penalização de cruzamentos e semáforos veicular e pedestre (Anotada) | `status-epico-e-proximas-fatias.md` |
+| I2 | [pendente] | Traçado sobre calçada com separação de lado par e ímpar (Anotada) | `status-epico-e-proximas-fatias.md` |
 
-Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.
+Consulte o documento completo [Status do Épico e Próximas Fatias](status-epico-e-proximas-fatias.md) para o histórico consolidado e a especificação detalhada das fatias pendentes. Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.

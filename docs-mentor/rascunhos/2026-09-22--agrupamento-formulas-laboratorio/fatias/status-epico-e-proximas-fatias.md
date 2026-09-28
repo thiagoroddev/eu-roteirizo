@@ -1,0 +1,86 @@
+# Status do Épico TASK-RF-059 e Fatias Pendentes
+
+Atualizado em 27/09/2026.
+
+Este documento consolida o progresso de execução do épico **`TASK-RF-059`** (*Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais*), registrando as 21 fatias já concluídas e detalhando o planejamento técnico das fatias pendentes identificadas nas validações práticas.
+
+---
+
+## 1. Quadro de Fatias Concluídas
+
+Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação nos gates (`tipos`, `lint`, `testes`, `build`), com seus planos técnicos preservados e comitados na branch `main`:
+
+| Fatia | Tarefa | Título / Escopo | Status |
+|:---:|:---:|---|:---:|
+| **A** | `TASK-RF-060` | Rótulos de fórmula em português e ajuda acessível das receitas | Concluída |
+| **B1a** | `TASK-BG-025` | Registrar proveniência dos caminhos e estimativas | Concluída |
+| **B1b** | `TASK-BG-026` | Separar validade, cobertura e elegibilidade das tentativas | Concluída |
+| **B2** | `TASK-BG-027` | Reconciliar relatórios com o snapshot executado | Concluída |
+| **C1** | `TASK-RF-061` | Preservar domínio de paradas e referência humana completa ou parcial | Concluída |
+| **H1** | `TASK-RF-062` | Derivar recortes comparáveis sem alterar a referência humana | Concluída |
+| **C2** | `TASK-RF-063` | Avaliar caminhada, atendimento e custos das paradas agrupadas | Concluída |
+| **F0** | `TASK-RF-064` | Definir métricas extensíveis e fórmulas com ativação por termo | Concluída |
+| **C3** | `TASK-RF-074` | Adaptar algoritmos em receitas com custos pedestres e compatibilidade | Concluída |
+| **D1** | `TASK-RF-065` | Compor agrupamento inicial configurável com as receitas | Concluída |
+| **D2a** | `TASK-RF-066` | Aplicar objetivo efetivo nos construtores sobre paradas | Concluída |
+| **D2b** | `TASK-RF-067` | Refinar sequências dirigidas de paradas pelo objetivo comum | Concluída |
+| **E1** | `TASK-RF-068` | Persistir pacotes, configurações e resultados versionados do laboratório | Concluída |
+| **E2a** | `TASK-RF-069` | Executar receitas configuráveis com paridade entre Worker e CLI | Concluída |
+| **E2b** | `TASK-RF-070` | Controlar orçamento, progresso e cancelamento durante preparação e busca | Concluída |
+| **F** | `TASK-RF-071` | Integrar editor de fórmulas e controles executáveis de agrupamento | Concluída |
+| **F1** | `TASK-RF-075` | Exibir compatibilidade efetiva das receitas e preservar seleção por modo | Concluída |
+| **G1** | `TASK-RF-072` | Inspecionar grupos e exportar dossiê reconciliado | Concluída |
+| **G2** | `TASK-RF-076` | Navegação de mapa pelo StepNavigator, botão detalhes e layout de cards | Concluída |
+| **G3** | `TASK-RF-077` | Telemetria analítica de paradas, desambiguação de endereços e tempos | Concluída |
+| **G4** | `TASK-RF-078` | Traçado viário da caminhada nos circuitos pedestres e detalhamento de vias a pé | Concluída |
+
+---
+
+## 2. Fatias Pendentes Anotadas
+
+### Fatia H2 (`TASK-RF-073`): Estudo de Referências Humanas e Vencedores por Modalidade
+- **Objetivo**: Tratar a referência humana importada por JSON sem que seja classificada ou concorra indevidamente como uma receita computada (pois ela não executa algoritmo nem gera operações de busca).
+- **Escopo**:
+  - Distinguir claramente o papel da "Linha de Base / Referência Humana" na tabela de resultados e nos rankings.
+  - Eliminar anomalia visual de "dois vencedores" simultâneos ou duplicados nas fórmulas individuais e agrupadas.
+  - Exibir a comparação relativa do algoritmo em relação à referência (ex.: "X% mais rápido", "Y metros a menos de caminhada").
+
+---
+
+### Nova Fatia I1: Penalização de Cruzamentos e Semáforos (Veicular e Pedestre)
+- **Problema Observado**:
+  - Tanto o tempo veicular quanto o tempo de caminhada a pé atualmente dividem a distância viária pela velocidade média constante (ex.: 25 km/h para carro e 1.0 m/s para pedestre), desconsiderando o impacto de interrupções em esquinas e semáforos.
+  - No mundo real:
+    - **Veículos**: Param em sinais vermelhos e cruzamentos movimentados (nós com múltiplas vias convergentes), acumulando de 15 a 45 segundos por semáforo.
+    - **Pedestres**: Precisam esperar brechas no fluxo de tráfego ou sinais de pedestre para atravessar vias transversais nas esquinas, acumulando de 10 a 20 segundos por travessia.
+- **Proposta Técnica**:
+  - **Identificação de Cruzamentos**: No grafo OSM (`RoadGraph`), nós com grau $\ge 3$ são classificados como interseções viárias.
+  - **Parâmetros Configuráveis**:
+    - `vehicleIntersectionPenaltySeconds`: tempo médio de espera semafórica/cruzamento veicular (ex.: 15s).
+    - `pedestrianCrossingPenaltySeconds`: tempo médio de travessia a pé em esquinas (ex.: 10s).
+  - **Cálculo da Duração**:
+    - Veículo: $T_{\text{veículo}} = \left(\frac{\text{distância}}{V_{\text{veículo}}}\right) + (N_{\text{cruzamentos}} \times T_{\text{semáforo}})$.
+    - Pedestre: $T_{\text{a pé}} = \left(\frac{\text{distância}}{V_{\text{pedestre}}}\right) + (N_{\text{cruzamentos}} \times T_{\text{travessia}})$.
+  - **Integração**:
+    - `LocalWalkingProvider` aplica a penalização ao circuito de caminhada a pé.
+    - `localVehicleProvider` / avaliação veicular incorpora os atrasos de cruzamento na perna veicular.
+    - O card `LegInspector` detalha a contagem de cruzamentos atravessados no trecho.
+
+---
+
+### Nova Fatia I2: Traçado de Caminhada sobre a Calçada com Separação Par / Ímpar
+- **Problema Observado**:
+  - As linhas tracejadas da caminhada a pé acompanham o eixo central da rua (`centerline` do OSM), pois o OSM não possui geometrias independentes para cada calçada na maioria das cidades.
+  - Visualmente e operacionalmente, o entregador caminha pela calçada do lado correspondente (par ou ímpar) e só cruza a pista de rodagem quando muda de lado ou na esquina.
+- **Proposta Técnica**:
+  - **Deslocamento Lateral Paralelo (Parallel Line Offset)**:
+    - Para cada segmento viário da caminhada, calcular o vetor normal perpendicular à via.
+    - Deslocar a polilinha em $\approx 3.5\text{m}$ lateralmente para a calçada esquerda ou direita.
+  - **Detecção do Lado da Rua**:
+    - Usar o produto vetorial 2D entre o vetor da via $\vec{AB}$ e o vetor da coordenada do endereço $\vec{AP}$:
+      - Produto vetorial $> 0 \implies$ Calçada esquerda (ímpar).
+      - Produto vetorial $< 0 \implies$ Calçada direita (par).
+  - **Lógica de Conexão e Travessia**:
+    - Endereços no mesmo lado da via: traçado corre continuamente sobre a mesma calçada.
+    - Endereços em lados opostos: traçado segue pela calçada de origem até o ponto de travessia (na esquina ou perpendicularmente) e conecta à calçada oposta.
+    - Projeção e renderização no `LaboratoryMap.tsx` via Leaflet Polylines deslocadas.
