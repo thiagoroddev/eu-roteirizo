@@ -28,6 +28,8 @@ import { deriveScenarioSubset } from "../core/comparisonScope";
 import type { GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
+import { projectExecutableScenario } from "../core/scenario";
+import { buildReferencePresentation } from "./referencePresentation";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -45,7 +47,7 @@ import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
 
-import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions } from "./storage";
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions, saveScenario, getScenario } from "./storage";
 
 const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
 const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["imported-order-grouped", "nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
@@ -57,6 +59,16 @@ export const LaboratoryPage = () => {
   const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
   const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
   const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => loadLabAssumptions());
+  const reference = useMemo(() => buildReferencePresentation(baseScenario), [baseScenario]);
+  const [showReference, setShowReference] = useState(() => !!baseScenario.referenceRoute);
+  const runPresentationRef = useRef<Scenario | null>(null);
+  const scenarioIdentityRef = useRef(baseScenario);
+  const graphRequestRef = useRef(0);
+  // Cada troca de cenário invalida consultas assíncronas iniciadas antes dela (histórico, pacote).
+  const scenarioLoadRef = useRef(0);
+  useEffect(() => {
+    scenarioIdentityRef.current = baseScenario;
+  }, [baseScenario]);
 
   // Deriva dinamicamente o cenário ativo conforme o escopo de comparação selecionado
   const scenario = useMemo(() => {
@@ -140,7 +152,15 @@ export const LaboratoryPage = () => {
   // 5. Motor de Execução (Web Worker)
   const labRunner = useLabRunner({
     onRunCompleted: (manifest) => {
-      void persistRun(manifest);
+      const presentation = runPresentationRef.current;
+      void persistRun(manifest)
+        .then(async () => {
+          if (presentation && presentation.id === manifest.scenario?.id) await saveScenario(presentation);
+        })
+        .catch((err: unknown) => {
+          // A rodada já está no estado da tela; falha ao gravar (ex.: cota) só impede a reabertura pelo histórico.
+          console.warn("[routing-lab] Falha ao salvar rodada ou referência no histórico:", err);
+        });
     },
   });
 
@@ -232,7 +252,10 @@ export const LaboratoryPage = () => {
     clearActiveLabSession();
     labRunner.resetRun();
     const defaultScenario = generateSyntheticScenario(15, "Cenário Médio (15 entregas)");
+    scenarioLoadRef.current++;
+    graphRequestRef.current++;
     setBaseScenario(defaultScenario);
+    setShowReference(false);
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
     setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
@@ -247,6 +270,8 @@ export const LaboratoryPage = () => {
   };
 
   const loadGraphForScenario = useCallback(async (scen: Scenario, forceDownload = false): Promise<RoadGraph | null> => {
+    const requestId = ++graphRequestRef.current;
+    setRoadGraph(null);
     if (!scen.deliveries || scen.deliveries.length === 0) {
       setRoadGraph(null);
       setRoadGraphStatus("idle");
@@ -267,6 +292,7 @@ export const LaboratoryPage = () => {
     try {
       if (!forceDownload) {
         const cached = await getCachedGraph(bbox);
+        if (requestId !== graphRequestRef.current) return null;
         if (cached && cached.coords.size > 0) {
           setRoadGraph(cached);
           setRoadGraphStatus("ready");
@@ -277,6 +303,7 @@ export const LaboratoryPage = () => {
 
       setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
       const result = await loadRoadGraph(bbox);
+      if (requestId !== graphRequestRef.current) return null;
       if (result.graph && result.graph.coords.size > 0) {
         setRoadGraph(result.graph);
         setRoadGraphStatus("ready");
@@ -289,6 +316,7 @@ export const LaboratoryPage = () => {
         return null;
       }
     } catch (err) {
+      if (requestId !== graphRequestRef.current) return null;
       console.warn("[routing-lab] Falha ao carregar malha viária OSM:", err);
       setRoadGraph(null);
       setRoadGraphStatus("fallback");
@@ -306,7 +334,12 @@ export const LaboratoryPage = () => {
   const handleSelectScenario = useCallback(
     (newScen: Scenario) => {
       clearActiveLabSession();
+      scenarioLoadRef.current++;
       setBaseScenario(newScen);
+      scenarioIdentityRef.current = newScen;
+      graphRequestRef.current++;
+      setRoadGraph(null);
+      setShowReference(!!newScen.referenceRoute);
       setScopeMode("universe");
       labRunner.resetRun();
       setSelectedAttemptId(null);
@@ -361,6 +394,7 @@ export const LaboratoryPage = () => {
     }
 
     let fingerprint = "synthetic_geodesic_v1";
+    if (scenarioIdentityRef.current !== baseScenario) return;
     if (currentGraph && currentGraph.coords && currentGraph.coords.size > 0) {
       fingerprint = computeRoadGraphFingerprint(currentGraph);
       console.info(`[routing-lab] Rodada com malha viária OSM (${currentGraph.coords.size} nós). Fingerprint: ${fingerprint.slice(0, 8)}...`);
@@ -368,9 +402,11 @@ export const LaboratoryPage = () => {
       console.info("[routing-lab] Nenhuma malha viária OSM disponível. O executor utilizará o provedor sintético/geodésico estimado.");
     }
 
+    runPresentationRef.current = scenario;
+    setShowReference(false);
     labRunner.startRun({
       runId,
-      scenario,
+      scenario: projectExecutableScenario(scenario),
       roadGraphFingerprint: fingerprint,
       recipeIds: executableRecipeIds,
       customRecipes: customRecipes.map(createRecipeSnapshot),
@@ -414,13 +450,19 @@ export const LaboratoryPage = () => {
   };
 
   const handleImportPackage = async (file: File) => {
+    const loadToken = ++scenarioLoadRef.current;
     try {
       const text = await file.text();
       const pkg = importExperimentPackage(text);
+      if (loadToken !== scenarioLoadRef.current) return;
 
       // Carrega para o estado atual
       setBaseScenario(pkg.scenario);
-      setScopeMode(pkg.scenario.comparisonScope?.mode ?? "universe");
+      scenarioIdentityRef.current = pkg.scenario;
+      graphRequestRef.current++;
+      setRoadGraph(null);
+      setShowReference(!!pkg.scenario.referenceRoute);
+      setScopeMode(pkg.scenario.importOrigin === "configured-route" ? "universe" : (pkg.scenario.comparisonScope?.mode ?? "universe"));
       setFormula(pkg.manifest.formula);
       if (pkg.manifest.endpoints) {
         setEndpoints(pkg.manifest.endpoints);
@@ -462,11 +504,12 @@ export const LaboratoryPage = () => {
   }, [selectedAttemptId, displayedAttempts]);
 
   const focusedAttempt = useMemo(() => {
+    if (showReference && reference) return null;
     if (activeAttemptId) {
       return displayedAttempts.find((a) => a.attemptId === activeAttemptId) ?? null;
     }
     return displayedAttempts.find((a) => a.status === "completed") ?? null;
-  }, [activeAttemptId, displayedAttempts]);
+  }, [activeAttemptId, displayedAttempts, showReference, reference]);
 
   const totalLegs = focusedAttempt?.legs?.length ?? 0;
 
@@ -720,6 +763,7 @@ export const LaboratoryPage = () => {
       activeTraces,
       roadGraphInfo,
       roadGraphStatus,
+      reference,
     });
   }, [
     labRunner.manifest,
@@ -733,6 +777,7 @@ export const LaboratoryPage = () => {
     activeTraces,
     roadGraphInfo,
     roadGraphStatus,
+    reference,
   ]);
 
   const handleDownloadFullReport = useCallback(() => {
@@ -874,8 +919,15 @@ export const LaboratoryPage = () => {
           <div className="relative w-full rounded-lg border border-border overflow-hidden">
             <LaboratoryMap
               scenario={scenario}
-              endpoints={isPickingStartCoordinate || displayedAttempts.length === 0 ? endpoints : activeExecutedEndpoints}
-              attempts={displayedAttempts}
+              reference={showReference ? reference : null}
+              endpoints={
+                showReference && reference
+                  ? { start: baseScenario.referenceRoute?.startEndpoint ?? { kind: "free" }, end: { kind: "free" } }
+                  : isPickingStartCoordinate || displayedAttempts.length === 0
+                    ? endpoints
+                    : activeExecutedEndpoints
+              }
+              attempts={showReference && reference ? [] : displayedAttempts}
               selectedAttemptId={activeAttemptId}
               activeStepTrace={activeStepTrace}
               activeSequence={focusedAttempt?.routeSequence}
@@ -891,10 +943,13 @@ export const LaboratoryPage = () => {
               isPickingStartCoordinate={isPickingStartCoordinate}
               onCancelPickStartCoordinate={() => setIsPickingStartCoordinate(false)}
               onSelectLeg={handleSelectLeg}
-              onSelectAttempt={setSelectedAttemptId}
-              onSetStartEndpoint={displayedAttempts.length > 0 || labRunner.manifest ? undefined : handleSetStartEndpoint}
+              onSelectAttempt={(id) => {
+                setShowReference(false);
+                setSelectedAttemptId(id);
+              }}
+              onSetStartEndpoint={showReference || displayedAttempts.length > 0 || labRunner.manifest ? undefined : handleSetStartEndpoint}
               onSetExternalStartCoordinate={
-                isPickingStartCoordinate || (displayedAttempts.length === 0 && !labRunner.manifest)
+                !showReference && (isPickingStartCoordinate || (displayedAttempts.length === 0 && !labRunner.manifest))
                   ? (coord) => {
                       handleSetExternalStartCoordinate(coord);
                       if (isPickingStartCoordinate) {
@@ -903,7 +958,7 @@ export const LaboratoryPage = () => {
                     }
                   : undefined
               }
-              onClearStartEndpoint={handleClearStartEndpoint}
+              onClearStartEndpoint={showReference ? undefined : handleClearStartEndpoint}
               assumptions={assumptions}
               focusedStopId={focusedStopId}
               focusedAddressIndex={focusedAddressIndex}
@@ -1023,13 +1078,23 @@ export const LaboratoryPage = () => {
             attempts={displayedAttempts}
             formula={activeExecutedFormula}
             selectedAttemptId={activeAttemptId}
-            onSelectAttempt={setSelectedAttemptId}
+            reference={reference}
+            referenceSelected={showReference}
+            onToggleReference={() => {
+              setShowReference((previous) => !previous);
+              setSelectedLegIndex(null);
+              setFocusedStopId(null);
+            }}
+            onSelectAttempt={(id) => {
+              setShowReference(false);
+              setSelectedAttemptId(id);
+            }}
             scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
           />
         </div>
 
         {/* 2. Barra de Ações Analíticas e Dossiê para IA */}
-        {displayedAttempts.some((a) => a.status === "completed") && (
+        {(reference || displayedAttempts.some((a) => a.status === "completed")) && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card shadow-sm">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-md bg-primary/10 text-primary">
@@ -1136,22 +1201,34 @@ export const LaboratoryPage = () => {
         isLoading={isLoadingHistory}
         onClose={() => setIsHistoryOpen(false)}
         onLoadRun={async (loadedManifest) => {
+          const loadToken = ++scenarioLoadRef.current;
+          let presentation: Scenario | null = null;
+          try {
+            if (loadedManifest.scenario) {
+              // O manifesto guarda só a projeção executável; o snapshot com a referência vem do cenário salvo da mesma revisão.
+              const snapshot = await getScenario(loadedManifest.scenario.id);
+              presentation = snapshot?.revision === loadedManifest.scenario.revision && snapshot.importedAt === loadedManifest.scenario.importedAt ? snapshot : loadedManifest.scenario;
+            } else {
+              // Legado sem cenário embutido: exige título e contagem, para não associar outro arquivo à rodada.
+              const allScenarios = await listScenarios();
+              presentation = allScenarios.find((s) => s.title === loadedManifest.scenarioName && s.deliveries.length === loadedManifest.deliveryCount) ?? null;
+            }
+          } catch {
+            presentation = loadedManifest.scenario ?? null;
+          }
+          if (loadToken !== scenarioLoadRef.current) return;
           labRunner.setManifest(loadedManifest);
           setFormula(loadedManifest.formula);
-          if (loadedManifest.scenario) {
-            setBaseScenario(loadedManifest.scenario);
-            setScopeMode(loadedManifest.scenario.comparisonScope?.mode ?? "universe");
+          if (presentation) {
+            setBaseScenario(presentation);
+            scenarioIdentityRef.current = presentation;
+            graphRequestRef.current++;
+            setRoadGraph(null);
+            setShowReference(!!presentation.referenceRoute);
+            setScopeMode(loadedManifest.scenario?.comparisonScope?.mode ?? presentation.comparisonScope?.mode ?? "universe");
           } else {
-            try {
-              const allScenarios = await listScenarios();
-              const matched = allScenarios.find((s) => s.title === loadedManifest.scenarioName || s.deliveries.length === loadedManifest.deliveryCount);
-              if (matched) {
-                setBaseScenario(matched);
-                setScopeMode(matched.comparisonScope?.mode ?? "universe");
-              }
-            } catch {
-              // ignore
-            }
+            // Legado sem cenário correspondente: não deixar a referência do cenário atual esconder as tentativas carregadas.
+            setShowReference(false);
           }
           if (loadedManifest.endpoints) {
             setEndpoints(loadedManifest.endpoints);

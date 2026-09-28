@@ -168,3 +168,112 @@ Vazio: bruto sem referência mostra pontos livres, três categorias, sem sequên
 
 Pedido explícito do mantenedor: avisar quando o fluxo completo estiver pronto para teste manual e fornecer roteiro prático. Não tratar aprovação de implementação como validação humana.
 
+
+## Interrupção solicitada pelo mantenedor
+
+Sessão encerrada a pedido para continuação em outra IA. Implementação parcial não commitada; não liberada para teste manual. Ponto de retomada e pendências reais em docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg030.md. A tarefa permanece em execução no CLI, sem fechamento, commit ou push.
+
+## Retomada em 28/09
+
+Retomada a partir do handoff, sem novo Portão 1 (plano integral já aprovado) e sem sair dos 10 arquivos declarados.
+
+- **Classificação em três categorias quebrou dois testes antigos do mapa.** Eles assumiam a regra anterior do laboratório: sem pista de tipo, o endereço virava residencial por exclusão. O plano manda o contrário ("ausência de pista não vira residencial"), então as asserções passaram a esperar Indefinido (cinza) e os rótulos sem emoji do app normal. O anel verde do início fixado continua conferido.
+- **Expansão da referência:** o mapa usava o primeiro ID de um `Set` que admite vários, e o duplo clique numa segunda parada não trocava a expansão. Agora a referência tem estado próprio de uma parada por vez, como no app normal; duplo clique num membro recolhe. Regressão confere as coordenadas renderizadas em cada passo.
+- **Histórico:** o caminho legado sem cenário embutido associava rodada por título **ou** contagem de entregas, o que ligava arquivo errado com a mesma quantidade de pontos. Passou a exigir título **e** contagem. As consultas assíncronas (histórico e pacote) ganharam um contador de carga de cenário: se outro arquivo for aberto durante a consulta, a resposta antiga é descartada antes de tocar no estado.
+- **Escape duplo nos trechos a pé:** os rótulos dos nós do circuito já recebiam `escapeHtml` na montagem e de novo no tooltip; um ID com `&` apareceria como `&amp;amp;`. O escape ficou só no sink. A regressão adversarial foi conferida por mutação: reintroduzindo o escape duplo, ela falha.
+- **Regressões novas na página:** alternar a referência não chama o runner nem muda indicadores; reavaliar com outra fórmula não recalcula o perfil humano; START_RUN recebe cenário sem `referenceRoute`, `importOrigin` e `stops`, com extremos livres e o mesmo universo; histórico reabre o snapshot com referência da mesma revisão; importação inválida preserva o cenário e trocar para cenário sem referência remove os indicadores humanos; o roteiro humano não aparece como receita no catálogo.
+- **Auditoria dos sinks HTML do mapa:** o restante das interpolações em tooltips/ícones são números, constantes internas ou rótulos de classificação; texto importado (notas, IDs, vias, justificativas, motivos de descarte, rótulos de nós) passa por `escapeHtml`. Nome da referência e de receitas vão por JSX. Tooltips da referência e do bruto vêm de `buildPointTooltipHtml` do app normal, que já escapa.
+
+## Desfecho e Validação Real
+
+### Smoke da IA no navegador (não é validação humana)
+
+Laboratório servido em modo `laboratory` na porta 5174 (a 5173 estava ocupada por outro servidor). Par real de 25/09 (JSON exportado e planilha bruta do mesmo dia), carregado pelo campo de importação.
+
+- **JSON antes de calcular:** referência aberta automaticamente no mapa (13 paradas P1–P13, início e traçado do veículo), cards com 65/65 endereços planejados e indicadores estimados em linha reta pelo perfil do roteiro; dossiê disponível sem rodada.
+- **Bruto:** 65 pontos livres, sem número de visita (apenas os selos de pacotes múltiplos), sem referência nem dossiê herdados. Três cores na paleta do app normal: 27 Comercial, 24 Residencial, 14 Indefinido. **Contagem errada, corrigida depois:** ver REV-005-B01 e a ampliação de escopo abaixo; após a correção o bruto dá 31/21/13, igual ao app normal.
+- **Equivalência controlada:** mesmas três receitas padrão, extremos livres, nos dois arquivos. Resultados idênticos: Vizinho Mais Próximo e 2-opt 9,96 km / 3h16; Ordem Original de Importação 26,22 km / 3h55. A ordem original opera na ordem bruta, não no roteiro humano. A importação do segundo arquivo zerou a tabela da rodada anterior antes de calcular.
+- **Alternância:** após a rodada, "Mostrar referência" troca o mapa para o roteiro humano (14 marcadores) e "Ocultar" volta ao candidato (65 paradas numeradas), sem nova rodada.
+- **Histórico:** com cenário sintético aberto, reabrir a rodada do bruto não trouxe referência; reabrir a rodada do JSON trouxe referência e as 3 tentativas.
+- Console sem erros. Capturas de tela do painel falharam de forma intermitente; a conferência foi feita pelo DOM.
+
+### Armadilhas e limites
+
+- O teste de reabertura pelo histórico passava isolado e falhou na suíte completa: o IndexedDB falso demora mais sob carga e o `findByRole` desiste em 1 s. Prazo da espera ampliado; não é defeito do produto.
+- Estimativa da referência é em linha reta e identificada como tal; refinamento por malha viária não foi implementado (opcional no plano).
+- A legenda do mapa usa as cores do laboratório (azul/verde/cinza), enquanto os pinos da referência e do bruto usam o registro neon do app normal (ciano/verde/cinza). As categorias batem; o tom difere.
+- Achado classe 4, fora do escopo: a tabela de passos (`StepNavigator`) diz "mais próximo que a escolha humana" mesmo para romaneio bruto, onde não há escolha humana; a comparação é com a ordem importada. Pertence à coordenadora TASK-BG-028 ou a tarefa própria; não corrigido aqui.
+
+### Gates
+
+Bateria pelo CLI (`task gates`) na árvore final, após a ampliação de escopo: tipos APROVADO (`TASK-BG-030-tipos-1790627609059.log`), lint APROVADO (`TASK-BG-030-lint-1790627633908.log`), testes APROVADO (`TASK-BG-030-testes-1790627822818.log`), build APROVADO (`TASK-BG-030-build-1790627848409.log`). As baterias anteriores são de outras árvores e não valem como prova: a de `…1790626322753`…`…1790626561313` passou antes da ampliação; a de testes `…1790626257807` FALHOU pelo tempo de espera descrito acima. Vermelho TDD registrado antes da implementação (`TASK-BG-030-testes-1790624565380.log`). Os quatro critérios de aceite têm evidência de comando registrada pelo CLI, todos com código 0.
+
+Validação manual humana: pendente.
+
+### Revisão independente REV-006: APROVADO
+
+Subagente novo, sem participação na implementação nem na REV-005; vinculada à REV-005 pelo CLI e registrada em 28/09/26 17:46. B01 conferido como corrigido, sem efeito nos algoritmos (nenhum código em `core/` lê os campos novos; a impressão digital do cenário não os inclui), sem vazamento da referência e com todos os sinks HTML escapados uma única vez. Achados não bloqueantes:
+
+- **R01:** bordas do formato ainda montam a linha do pacote com regras diferentes entre referência e demais vistas: ponto de JSON legado sem pacotes, pacote com endereço vazio, fallback de coordenadas fora do Rio. No export V1 com pacotes e no par real de 25/09 as três vistas coincidem.
+- **R02 / R03:** repetem REV-005-R02 (a/b) e R03, não feitas nesta fatia.
+- **O05:** ao reabrir rodada legada sem cenário correspondente, a referência do cenário atual continua nos cards e no dossiê ao lado de tentativas de outro romaneio.
+- **O06:** tons diferentes entre pinos de tentativa (paleta do laboratório) e referência/bruto (paleta neon do app); `typeColor` compara pelo texto do rótulo.
+- **O07:** restauração dos mocks do Leaflet fora de try/finally; alguns testes declarados antes do `beforeEach`.
+
+Proposta de destino, a decidir pelo mantenedor: R01, R02, R03, O05 e O06 como pendências da coordenadora TASK-BG-028; O07 como observação.
+
+### Revisão independente REV-005: REPROVADO
+
+Subagente novo, sem participação na implementação. Veredito registrado pelo CLI em 28/09/26 17:24.
+
+- **B01 (bloqueante), confirmado no código:** a classificação de endereço diverge do app normal. `resolveLocationType` usa a coluna `Location Type` como fallback quando a inferência pelo complemento fica indefinida; o laboratório não guarda essa coluna em `NormalizedPackage` (perde-se em `scenarioImport.ts`), e `deliveryPointForPresentation` grava só a inferência pelo texto. Efeito: no bruto e nos pinos de candidatos, endereço sem complemento reconhecível vira Indefinido onde o app normal mostra Residencial/Comercial; o mesmo endereço muda de cor entre referência (que conserva a coluna em `sourcePoints`) e candidatos. Contraria o critério 3. A correção exige `core/types.ts` e `browser/scenarioImport.ts`, fora dos arquivos declarados: volta a PLANEJAR, decisão do mantenedor.
+- **R02 (recomendação):** snapshot com referência em registro único por `scenario.id`; `saveLabRun` sobrescreve com a projeção. Reimportar o mesmo JSON ou reimportar o pacote exportado faz rodadas antigas reabrirem sem referência. `saveScenario` rejeitado (cota) fica sem tratamento dentro de `void`.
+- **R03 (recomendação):** requisição de malha superada devolve `null`, indistinguível de "sem malha"; a rodada pode seguir com fingerprint sintético. A guarda em `handleStartRun` compara só `baseScenario`, não o escopo.
+- **O04:** reabrir rodada legada sem cenário correspondente mantém `showReference` do cenário anterior.
+- **O05:** o dossiê Markdown escapa `&` como `&amp;` no texto cru; sem risco de segurança. Nenhum sink do mapa sem escape ou com escape duplo.
+- **O06:** testes novos declarados antes do `beforeEach`; o teste "hostis" troca a implementação de `L.marker`/`L.polyline` sem restaurar.
+
+Sem vazamento da referência para START_RUN, ranking ou manifesto.
+
+## Ampliação de escopo autorizada (opção 1) e correção de B01
+
+O mantenedor escolheu a opção 1: ampliar a BG-030 com `core/types.ts`, `browser/scenarioImport.ts` e `browser/scenarioImport.test.ts` (13 arquivos). Plano, riscos e proporcionalidade atualizados no JSON da tarefa.
+
+- `NormalizedPackage` ganhou `locationType` opcional (coluna "Location Type" como veio). A importação passou a guardar em cada pacote o **próprio** endereço da linha original e essa coluna, nos dois caminhos (linhas/planilha e fallback por pontos do JSON). A apresentação entrega os dois ao `resolveLocationType` do app normal, sem pré-calcular a inferência.
+- **A causa real no par de 25/09 não era a coluna.** Uma sonda no par real mostrou a coluna vazia nos 85 pacotes. O que divergia: 10 pontos têm pacotes com complementos diferentes (ex.: um apartamento e uma sala no mesmo prédio), e a importação atribuía a todos o endereço do ponto. O app normal classifica cada pacote pelo próprio endereço, com "comercial vence". Com o endereço por pacote, o bruto passou de 27/24/14 para **31 Comercial / 21 Residencial / 13 Indefinido**, igual ao app normal. A coluna continua necessária para romaneios que a trazem preenchida (o app usa como fallback).
+- Regressões: o teste do par real compara, por digest, o tipo de cada endereço no bruto e no JSON com os pontos do app normal (`sourcePoints`) como oráculo; teste sintético cobre endereço por pacote e coluna preservada; apresentação cobre complemento que manda, coluna como fallback e ponto misto; mapa cobre pinos de tentativa com a coluna. Mutações conferidas: tirar o fallback da coluna derruba os testes sintéticos da apresentação e do mapa; voltar ao endereço do ponto derruba o teste do par real e o da importação.
+- Campos só de apresentação: a equivalência de cálculo JSON × bruto foi repetida no navegador após a mudança, com os mesmos resultados (9,96 km NN e 2-opt; 26,22 km ordem original). Cenários, rodadas e pacotes já salvos não foram migrados; os importados antes desta mudança seguem classificando só pela inferência do endereço do ponto.
+- Dentro do escopo, a partir da revisão: O04 corrigido (reabrir legado sem cenário oculta a referência para mostrar as tentativas carregadas); R02c corrigido (falha ao gravar rodada/snapshot é registrada em aviso, sem rejeição solta); O06 parcial (o teste "hostis" restaura os mocks do Leaflet). R02 (a/b), R03 e o restante de O06 não foram feitos: ficam como recomendação para a coordenadora TASK-BG-028.
+
+## Uso real pelo mantenedor e redução de escopo aprovada (28/09)
+
+O mantenedor usou o laboratório com o roteiro `romaneios/2/2025-12-15-HWGA-LAGOA.json` (33 paradas, 59 endereços, 77 pacotes), em **modo agrupado**, fórmula de tempo balanceado com ponderação de caminhada e malha carregada. O smoke da IA tinha coberto só o modo individual; os defeitos abaixo apareceram fora dele.
+
+| Relato | Causa | Destino |
+|---|---|---|
+| Referência sem malha, sem navegação, foco, desagrupar e popups do laboratório | desenhada por caminho paralelo (`referencePresentation.ts`); esses recursos só existem para tentativas avaliadas | fatia nova de tela |
+| Referência fora da lista comparativa | fora por projeto (plano da BG-028: "sem score, sem tentativa") | fatias novas |
+| Card da referência parado em 6,41 km / 1,71 km / 2h43 contra 13,1 km / 3,6 km / ~2h19 no app | estimativa em **linha reta** com o perfil do JSON, nunca refeita com malha ou com os parâmetros da bancada | fatias novas |
+| Receitas agrupadas muito piores que o app (15 paradas, 6,49 km a pé, 3h41+) | diferenças de modelo: raio de agrupamento da bancada 150 m (app: 30 m e escolhas humanas por parada), caminhada 1,0 m/s (app: 5 km/h), custo de parada da bancada (60 s; o app não tem); partição diferente da humana. Se há também defeito de cálculo só a referência avaliada com os mesmos parâmetros vai isolar | fatia nova de núcleo |
+| Todas as receitas "sem candidato elegível" | **a rodada do mantenedor rodou sem malha**: todas as pernas estimadas/sintéticas. Reprodução da IA com o mesmo arquivo, modo agrupado, tempo balanceado e malha pronta (4.191 nós): as 6 receitas elegíveis, 0 pernas e 0 trechos a pé sem prova, mesma partição (15 paradas, 6,49 km a pé), ordem original 16,63 km contra 17,82 km no relatório dele. Causa provável: clicar em Executar durante "Baixando malha…" faz `handleStartRun` iniciar um segundo download em vez de aguardar o que está em andamento; se ele falha, a rodada segue sintética sem aviso evidente. O perfil estrito desclassificar pernas sintéticas é o comportamento projetado | fatia nova de tela (aguardar a carga em andamento; rodada sem malha explícita na tela e no dossiê) |
+| "Ordem Original de Importação" ainda no catálogo | é receita sobre a ordem das linhas da planilha, não o arquivo; nome confunde | fatia nova de tela: remover do catálogo |
+
+A análise levou a uma revisão do desenho: a referência humana deve ser **reavaliada pelo mesmo motor** das receitas (mesma malha, mesmos tempos e velocidades), prática consolidada em benchmark de roteirização. O isolamento necessário é só não ser **entrada** das receitas. O mantenedor aprovou:
+
+1. **A BG-030 fecha com o que já funciona:** bruto em paridade com o app (três categorias, endereço por pacote), escape de HTML, isolamento do START_RUN, guardas do histórico. A referência visual atual fica **provisória**, substituída pela fatia de tela. A validação humana desta tarefa cobre o bruto.
+2. **Duas filhas novas da TASK-BG-028:** núcleo (avaliar a solução humana fixa pelo avaliador agrupado, com malha, parâmetros da bancada e fórmula ativa, como tentativa de referência fora da disputa de campeão) e tela (referência como tentativa no mapa, na tabela com deltas, nos cards e no dossiê).
+3. **"Ordem Original de Importação"** sai do catálogo de receitas. A referência aparece sempre no mapa, carregada com a malha e com os dados do JSON; o card mostra os valores avaliados com as variáveis ativas, que podem diferir do app.
+4. **Parâmetros do app** carregados automaticamente do JSON na importação. O laboratório não é limitado pelo app: parâmetros só dele continuam dele.
+
+### Validação humana do bruto (28/09)
+
+O mantenedor importou o romaneio bruto de 25/09 no laboratório: pontos livres sem numeração, em três cores, com a malha em cache; rodou no individual e respondeu "individual está ok". A barra de navegação que ele sentiu falta é a da **referência inicial** do JSON, que só aparece depois dos cálculos porque a referência provisória não é tentativa; ele mesmo esclareceu. Os demais pontos do mesmo teste (grupo da referência sem malha, popup com um só endereço, sem aviso de carga junto ao mapa, "Ordem Original" no catálogo) ficam nas TASK-BG-032 e TASK-BG-033. Validação registrada pelo CLI. A IA confirmou no navegador que, depois de rodar no individual, a navegação por trechos e passos e a seção de explicabilidade aparecem normalmente.
+
+Nos números da rodada agrupada do JSON de 25/09 feita por ele (melhor receita: 5,78 km de veículo, 5,61 km a pé, 3h14) contra o app (4,7 km, 5,7 km a pé, ~2h41), a maior parte da diferença de tempo vem da caminhada a 1,0 m/s na bancada (1h34 para 5,61 km) contra 5 km/h no app (cerca de 1h08). É exatamente o que a TASK-BG-032 corrige ao levar os parâmetros do JSON até os provedores.
+
+### Achados obrigatórios (§6)
+
+- **Classe 4, requisito contradito pelo código (app normal):** a tela do app usa `estimateConfig = {...config do roteiro, ...preferência global}` (`src/pages/MapPage.tsx:183`, RF-007.2), mas a exportação grava `toPlannedRoute(builderState).config` (`MapPage.tsx:1223`), sem a preferência global de tempo de entrega. Um JSON exportado não prova quais tempos estavam ativos. Os seis JSONs do corpus trazem exatamente os padrões do código. Correção proposta ao mantenedor como tarefa própria do app normal.
+- **Classe 4, regra declarada contradita:** o laboratório grava o cache da malha OSM no banco do produto (`eu-roteirizo-routing`, via `src/services/graphCache.ts`), contra o isolamento declarado em `routing-lab/browser/storage.ts`. Só avisado; pertence à coordenadora TASK-BG-028.
+- Os achados não bloqueantes da REV-006 (R01, R02, R03, O05, O06) foram incorporados ao planejamento das filhas novas; R01 e R02 tendem a desaparecer com a referência avaliada no manifesto.
+

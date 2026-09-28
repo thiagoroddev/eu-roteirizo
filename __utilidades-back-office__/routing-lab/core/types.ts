@@ -22,6 +22,8 @@ export interface NormalizedPackage {
   readonly trackingNumber?: string;
   readonly sequence?: number;
   readonly addressRaw?: string;
+  /** Coluna "Location Type" da planilha, como veio. Só apresentação: é o fallback de resolveLocationType do app normal. */
+  readonly locationType?: string;
   readonly originalIndex?: number;
   readonly deliveryUnitKey?: string;
 }

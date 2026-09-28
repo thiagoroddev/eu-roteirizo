@@ -10,10 +10,12 @@ import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
+import type { ReferencePresentation } from "../browser/referencePresentation";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
   readonly scenario: Scenario;
+  readonly reference?: ReferencePresentation | null;
   readonly endpoints?: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly groupingConfig?: GroupingConfig;
@@ -471,6 +473,28 @@ export function generateFullLabReport(params: LabReportParams): string {
   lines.push("");
 
   // 2. Parâmetros e Variáveis de Cálculo
+  if (params.reference) {
+    const reference = params.reference;
+    const text = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    lines.push("## Referência humana · comparação visual", "");
+    lines.push(`- **Roteiro importado**: ${text(reference.routeName)}`);
+    lines.push("- Papel: referência visual do humano; não executada, sem score, ranking ou protocolo de candidato.");
+    lines.push(`- Indicadores: ${reference.estimateLabel}.`);
+    lines.push(`- Cobertura: ${reference.coverage.plannedDeliveryCount}/${reference.coverage.universeDeliveryCount} endereços; ${reference.route.stops.length} paradas.`);
+    const totals = reference.totals;
+    lines.push(
+      `- Veículo: ${totals ? fmtDist(totals.distanceVehicleKm * 1000) : "N/D"}; a pé: ${totals ? fmtDist(totals.distanceWalkKm * 1000) : "N/D"}; tempo total: ${totals ? fmtDur(totals.timeTotalMin * 60) : "N/D"}.`
+    );
+    for (const diagnostic of reference.diagnostics) lines.push(`- Diagnóstico: ${text(diagnostic)}`);
+    lines.push("", "### Configuração humana preservada", "");
+    // Indentation keeps imported strings from creating Markdown fences or active HTML.
+    lines.push(
+      ...JSON.stringify(reference.route, null, 2)
+        .split("\n")
+        .map((line) => `    ${line}`),
+      ""
+    );
+  }
   lines.push("## 2. Parâmetros e Variáveis de Cálculo");
   lines.push("");
 

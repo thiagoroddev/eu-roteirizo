@@ -91,4 +91,5 @@
 | 27/09/26 23:21 | [`TASK-RF-078`](./2026-09-27--23h21--TASK-RF-078--estudo-humano.md) | RF | Traçado viário da caminhada nos circuitos pedestres e detalhamento de vias a pé | 23/25 de TASK-RF-059 | concluida | nao_requer |
 | 28/09/26 12:36 | [`TASK-RF-079`](./2026-09-28--12h36--TASK-RF-079--estudo-humano.md) | RF | Traçar circuitos pedestres em calçadas aproximadas com continuidade lateral e travessias explícitas | 24/25 de TASK-RF-059 | concluida | aprovado |
 | 28/09/26 14:33 | [`TASK-RF-073`](./2026-09-28--14h33--TASK-RF-073--estudo-humano.md) | RF | Estudar referências humanas e comparar vencedores por modalidade | 18/25 de TASK-RF-059 | concluida | dispensado |
-| 28/09/26 16:37 | [`TASK-BG-029`](./2026-09-28--16h37--TASK-BG-029--estudo-humano.md) | BG | Isolar universo bruto e entrada das receitas da referência humana importada | 1/2 de TASK-BG-028 | concluida | dispensado |
+| 28/09/26 16:37 | [`TASK-BG-029`](./2026-09-28--16h37--TASK-BG-029--estudo-humano.md) | BG | Isolar universo bruto e entrada das receitas da referência humana importada | 1/4 de TASK-BG-028 | concluida | dispensado |
+| 28/09/26 19:55 | [`TASK-BG-030`](./2026-09-28--19h55--TASK-BG-030--estudo-humano.md) | BG | Reproduzir importação visual do app normal no laboratório com referência independente | 2/4 de TASK-BG-028 | concluida | aprovado |

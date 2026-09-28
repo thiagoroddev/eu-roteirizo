@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Reproduzir importação visual do app normal no laboratório com referência independente",
   "fatia_de": "TASK-BG-028",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,7 +17,7 @@
     "TASK-BG-029"
   ],
   "ordem_motivo": "Consome origem, snapshot humano e projeção operacional implementados na BG-029.",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "RF-64",
   "requisitos": [
@@ -25,9 +25,9 @@
   ],
   "sem_requisito_motivo": null,
   "criada_em": "28/09/26 15:51",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "28/09/26 16:38",
+  "commit_base": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+  "concluida_em": "28/09/26 19:55",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts",
@@ -39,28 +39,51 @@
       "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
       "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
       "__utilidades-back-office__/routing-lab/core/exportReport.ts",
-      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts"
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts"
     ],
     "criterios_aceite": [
       {
         "texto": "Mostrar, ocultar ou selecionar referência não dispara cálculo, não modifica payload START_RUN e não muda vencedores. Alterar fórmula para reavaliar candidatos não altera indicadores do perfil humano.",
         "teste": "LaboratoryPage.test.tsx e runner.test.ts",
-        "evidencia": null
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx __utilidades-back-office__/routing-lab/core/runner.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  2 passed (2)\n      Tests  36 passed (36)\n   Start at  17:37:45\n   Duration  10.33s (transform 1.69s, setup 389ms, import 2.25s, tests 7.61s, environment 1.21s)\n\n(node:18392) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+          "executado_em": "28/09/26 17:37"
+        }
       },
       {
         "texto": "JSON abre automaticamente o roteiro como configurado no app normal, preservando ordem, grupos, membros, âncoras, início, sentido pedestre, raio, ignorados e perfil; cards/dossiê disponíveis sem executar receitas. Referência parcial/vazia ou importação inválida não reutiliza indicadores anteriores.",
         "teste": "LaboratoryPage.test.tsx e referencePresentation.test.ts",
-        "evidencia": null
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx __utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  2 passed (2)\n      Tests  24 passed (24)\n   Start at  17:37:58\n   Duration  9.60s (transform 1.42s, setup 369ms, import 1.97s, tests 7.32s, environment 1.15s)\n\n(node:11776) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+          "executado_em": "28/09/26 17:38"
+        }
       },
       {
         "texto": "Bruto reproduz o estado de Criar roteiro do app normal: endereços individuais livres, sem grupos de parada, números de visita, início/fim ou configuração de roteiro herdados. Classificação Comercial, Residencial e Indefinido usa utilitários/modelos existentes; defaults de tempos/velocidades e controles do laboratório não são zerados.",
-        "teste": "LaboratoryMap.test.tsx",
-        "evidencia": null
+        "teste": "LaboratoryMap.test.tsx, referencePresentation.test.ts e scenarioImport.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx __utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts __utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  3 passed (3)\n      Tests  50 passed (50)\n   Start at  17:38:10\n   Duration  2.11s (transform 1.67s, setup 564ms, import 2.24s, tests 449ms, environment 1.81s)",
+          "executado_em": "28/09/26 17:38"
+        }
       },
       {
         "texto": "Strings como `<img src=x onerror=...>`, aspas, `&` e tags em notas/IDs/nome da referência não geram elementos ou atributos ativos nos tooltips/popups; usar `escapeHtml` já existente para strings HTML ou DOM/textContent para texto simples.",
         "teste": "LaboratoryMap.test.tsx",
-        "evidencia": null
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t \"escape|hostis\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  2 passed | 28 skipped (30)\n   Start at  17:38:14\n   Duration  1.84s (transform 677ms, setup 185ms, import 882ms, tests 44ms, environment 541ms)",
+          "executado_em": "28/09/26 17:38"
+        }
       }
     ],
     "impacto": "Fatia B — Paridade visual do plano aprovado da BG-028; escopo restrito aos arquivos declarados desta filha.",
@@ -70,10 +93,11 @@
       "Resultados atuais podem mudar por remoção dos grupos e extremos herdados; preservar históricos sem rerun ou sobrescrita.",
       "Indicadores da referência usam configuração humana e estimativa identificada; não fabricar métricas/protocolo ou ganhos contra perfis distintos.",
       "Legados e pacotes com partição explícita devem manter checksum e contrato operacional.",
-      "Strings importadas atualmente entram em HTML de tooltips/popups; escape proposto na fatia B, sujeito ao Portão 1."
+      "Strings importadas atualmente entram em HTML de tooltips/popups; escape proposto na fatia B, sujeito ao Portão 1.",
+      "Ampliação autorizada pelo mantenedor em 28/09 após REV-005-B01: campo opcional aditivo em NormalizedPackage muda o conteúdo (e a impressão digital) de cenários importados daqui em diante; cenários, rodadas e pacotes já salvos continuam como estão, sem migração nem nova versão do banco."
     ],
     "dependencias_novas": [],
-    "proporcionalidade": "Fatia B — Paridade visual divide o escopo aprovado em 10 arquivos, reutilizando contratos existentes do app normal. Sem dependências novas ou mudança fora da fronteira desta fatia.",
+    "proporcionalidade": "Fatia B — Paridade visual em 10 arquivos, ampliada para 13 por autorização explícita do mantenedor (opção 1 após REV-005-B01): pediram a classificação igual à do app normal; proponho guardar no pacote importado o endereço e a coluna Location Type originais (campo opcional em core/types.ts, preenchido em browser/scenarioImport.ts, com regressão em scenarioImport.test.ts) para a apresentação usar resolveLocationType do app normal. É do tamanho do defeito: dado que já existe na planilha e se perdia na importação, sem dependência nova, sem nova versão do banco e sem efeito nos algoritmos. 13 arquivos passa do limite G; a divisão alternativa (filha nova) foi oferecida e recusada.",
     "pedido_original": "Quando eu importo um json (roteiro configurado exportado pelo app normal) ou um romaneio, eles aparecem na lista de catologos de receitas, mas eles não são receitas, não deve mais aparecer em receitas, e por padrão o json sempre vai ser mostrado automaticamente no mapa seu roteiro configurado, com agrupamentos feitos, estatisticas já disponiveis no dossier e cards estatisticos (atualmente só mostra isso depois de rodar os calculos). O roteiro configurado importado do json sempre deve entrar na comparação como referencia visual apenas para o humano testador (atualmente precisa seleciona-lo em receitas). Quando for importação de roteiro bruto, não é pra virar referencia igual como é com o json, pq o original não tem otimização alguma, não serve pra referencia, basta mostrar os pontos no mapa sem numeração alguma, apenas a cor de comercial, residencial ou indefinido (reparei que atualmente em geram no laboratorio só mostra residencial ou comercial , mas tb deve ter indefinido como é no app nornal, já tem utililitário pra isso). Isso vai garantir que a referencia não influencia nos calculos, pq eu tive impressão que ao usar um json, o resultado dos calculos foram muito parecido com a referencia, mas ao usar o romaneio bruto da mesma rota houve calculos diferentes. Essa tarefa busca eliminar qualquer bug do tipo. A referncia é para o usuario comparar visualmente, não para ser usado nos calculos das receitas. A numeração dos indereços vindo do romaneio bruto.\nEsclarecimento do mantenedor: reproduzir no laboratório o estado do app normal após Criar roteiro para bruto (endereços individuais sem numeração/grupos e sem configuração herdada), e a abertura exata do roteiro configurado para JSON. O importado é referência visual, não receita; reutilizar comportamento existente, sem inventar fluxo novo.",
     "solucao_sugerida": "Adaptar contratos, parsing, modelos de marcadores e estimativas já existentes no app normal aos fluxos do laboratório: bruto no estado inicial de Criar roteiro; JSON como roteiro humano configurado para visualização; dados de execução das receitas independentes.",
     "alternativas_profissionais": [
@@ -103,9 +127,9 @@
     },
     "composicao": {
       "o_que_esta_fatia_entrega": "Fatia B — Paridade visual",
-      "o_que_esta_fatia_ensinou_sobre_o_epico": "O adaptador atual ordena pelo roteiro humano e o runner herda grupos; somente excluir referências do ranking não isola algoritmos.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Referência humana apenas desenhada, com estimativa em linha reta e perfil próprio, não serve à comparação: fica sem malha, sem as interações do laboratório e com números incomparáveis. A referência precisa ser reavaliada pelo mesmo motor das receitas; o isolamento necessário é só não ser entrada delas. O bruto em paridade com o app (três categorias por pacote), o escape de HTML e a barreira do START_RUN se sustentaram no uso real.",
       "a_direcao_se_mantem": true,
-      "porque": "A RF-073 oferece ranking físico separado; BG-028 completa a fronteira de importação e apresentação, preservando a referência exclusivamente visual."
+      "porque": "A direção do épico (referência fora dos cálculos, visível para comparação) se mantém; muda a forma de apresentar a referência, agora como tentativa de referência avaliada, em duas filhas novas aprovadas pelo mantenedor em 28/09."
     },
     "estado_da_arte": {
       "implementacoes_consolidadas": [
@@ -122,7 +146,94 @@
       "tempo_substituido": "Zero semanas economizadas estimadas por framework novo nesta barreira operacional; sem benchmark. Reutilização evita duplicar parser, marcadores e estimador conforme plano aprovado."
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "28/09/26 16:42",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5884) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "28/09/26 17:37",
+      "commit_execucao": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+      "arvore_hash": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-030-testes-1790627822818.log",
+      "chave_cache": "13f4047e8f9a2df0b40c720714ec0ebd93454e0bc7d25f80f93b4f0928f95635",
+      "digest_insumos": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "28/09/26 17:33",
+      "commit_execucao": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+      "arvore_hash": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-030-tipos-1790627609059.log",
+      "chave_cache": "3916f1b5640f4f471d8eccd3fc2437d266beba94a893005c015477abc1c71554",
+      "digest_insumos": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "28/09/26 17:33",
+      "commit_execucao": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+      "arvore_hash": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-030-lint-1790627633908.log",
+      "chave_cache": "5dac0913f9f84e45b1c875771dbcff32e0f3573f914590036e446442ef5c66e1",
+      "digest_insumos": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "28/09/26 17:37",
+      "commit_execucao": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+      "arvore_hash": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-030-build-1790627848409.log",
+      "chave_cache": "a48954e6880dab0cd382b82fb5b82e28a1f48d385b796d140ef9bdd547ad93e1",
+      "digest_insumos": "3d055d8e88ead96826a24981a881ef1efedcb0e1",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor em 28/09 no laboratório (localhost:5174): importou o romaneio bruto de 25/09, viu os pontos livres sem numeração em três cores com a malha em cache, rodou no individual e respondeu: individual está ok. A falta da barra de navegação foi esclarecida por ele como da referência inicial do JSON; ela, a malha, os popups e o aviso de carga da referência e a Ordem Original no catálogo são escopo das TASK-BG-032 e TASK-BG-033, conforme a redução de escopo aprovada.",
+      "executado_em": "28/09/26 19:51",
+      "commit_execucao": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+      "arvore_hash": "ef5bf8c3f526be652eb4a1ca253b7c604b75b056",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [
     {
       "classe": 4,
@@ -135,18 +246,30 @@
       "descricao": "Achado RF-073 confirmado: notas/IDs importados interpolados em HTML de tooltips/popups do LaboratoryMap. Correção restrita ao mapa integra o plano aprovado da BG-030; ainda não implementada nesta fatia operacional.",
       "destino": "tarefa",
       "ref": "TASK-BG-028"
+    },
+    {
+      "classe": 4,
+      "descricao": "App normal: a tela estima com a preferência global de tempo de entrega sobreposta à config do roteiro (src/pages/MapPage.tsx:183, RF-007.2), mas a exportação grava toPlannedRoute(builderState).config (MapPage.tsx:1223) sem ela; o JSON não prova os tempos ativos. Correção proposta como tarefa própria do app normal, pendente de aprovação.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-028"
+    },
+    {
+      "classe": 4,
+      "descricao": "O laboratório grava o cache da malha OSM no banco do produto (eu-roteirizo-routing via src/services/graphCache.ts), contra o isolamento declarado em routing-lab/browser/storage.ts. Só avisado.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-028"
     }
   ],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "28/09/26 19:51",
+  "validacao_motivo": "Mantenedor em 28/09 no laboratório (localhost:5174): importou o romaneio bruto de 25/09, viu os pontos livres sem numeração em três cores com a malha em cache, rodou no individual e respondeu: individual está ok. A falta da barra de navegação foi esclarecida por ele como da referência inicial do JSON; ela, a malha, os popups e o aviso de carga da referência e a Ordem Original no catálogo são escopo das TASK-BG-032 e TASK-BG-033, conforme a redução de escopo aprovada.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-09-28--19h55--TASK-BG-030--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i3-bg028-implementation-plan.md",
     "sha256": "aa3bf6f85700271933254ecbc56012a8da96f7769e64f76d25ae214c84b7c625",

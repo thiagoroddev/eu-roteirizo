@@ -15,6 +15,7 @@ import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, comparisonCohort, computeCohortWinners, canCompareMetrics, evaluateAttemptEligibility } from "../../core/eligibility";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
+import type { ReferencePresentation } from "../referencePresentation";
 
 export interface ComparisonTableProps {
   readonly attempts: readonly LabRunAttempt[];
@@ -23,6 +24,44 @@ export interface ComparisonTableProps {
   readonly onSelectAttempt: (attemptId: string) => void;
   readonly defaultBaselineRecipeId?: string;
   readonly scenarioDeliveryCount?: number;
+  readonly reference?: ReferencePresentation | null;
+  readonly referenceSelected?: boolean;
+  readonly onToggleReference?: () => void;
+}
+
+function ReferenceCards({ reference, selected, onToggle }: { reference: ReferencePresentation; selected?: boolean; onToggle?: () => void }) {
+  const totals = reference.totals;
+  return (
+    <section aria-label="Referência humana" className="rounded-lg border border-purple-500/30 bg-card p-4 space-y-3">
+      <p className="text-xs text-muted-foreground">Referência humana · comparação visual</p>
+      <h3 className="font-semibold text-sm">{reference.routeName}</h3>
+      <p className="text-xs text-muted-foreground">{reference.estimateLabel}. Os indicadores usam o perfil humano e não recebem score ou colocação.</p>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+        {[
+          ["Paradas do roteiro", reference.route.stops.length],
+          ["Endereços planejados", `${reference.coverage.plannedDeliveryCount} / ${reference.coverage.universeDeliveryCount}`],
+          ["Distância de veículo", totals ? fmtDist(totals.distanceVehicleKm * 1000) : "N/D"],
+          ["Distância a pé", totals ? fmtDist(totals.distanceWalkKm * 1000) : "N/D"],
+          ["Tempo de entrega", totals ? fmtDur(totals.timeDeliveryMin * 60) : "N/D"],
+          ["Tempo total do roteiro", totals ? fmtDur(totals.timeTotalMin * 60) : "N/D"],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded border border-border p-2">
+            <p className="text-muted-foreground">{label}</p>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      {reference.coverage.isPartial && <p className="text-xs text-amber-600">Roteiro parcial: há endereços fora dos grupos configurados.</p>}
+      {reference.diagnostics.map((diagnostic, index) => (
+        <p key={index} className="text-xs text-amber-600">
+          {diagnostic}
+        </p>
+      ))}
+      <button type="button" aria-pressed={!!selected} onClick={onToggle} className="rounded border border-border px-3 py-1.5 text-xs hover:bg-muted">
+        {selected ? "Ocultar referência no mapa" : "Mostrar referência no mapa"}
+      </button>
+    </section>
+  );
 }
 
 type TabCategory = "all" | AttemptCategory;
@@ -49,7 +88,17 @@ function fmtDur(seconds?: number | null): string {
   return `${Math.round(seconds)} s`;
 }
 
-export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual", scenarioDeliveryCount }: ComparisonTableProps) => {
+export const ComparisonTable = ({
+  attempts,
+  formula,
+  selectedAttemptId,
+  onSelectAttempt,
+  defaultBaselineRecipeId = "imported-order-individual",
+  scenarioDeliveryCount,
+  reference,
+  referenceSelected,
+  onToggleReference,
+}: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
   const [ruler, setRuler] = useState<"operational" | "experimental">("operational");
@@ -84,9 +133,12 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
 
   if (attempts.length === 0) {
     return (
-      <div className="p-8 text-center rounded-lg border border-dashed border-border bg-card">
-        <BarChart3 className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-        <p className="text-xs text-muted-foreground">Nenhuma tentativa executada nesta rodada. Selecione as receitas e clique em &quot;Executar&quot;.</p>
+      <div className="space-y-4">
+        {reference && <ReferenceCards reference={reference} selected={referenceSelected} onToggle={onToggleReference} />}
+        <div className="p-8 text-center rounded-lg border border-dashed border-border bg-card">
+          <BarChart3 className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+          <p className="text-xs text-muted-foreground">Nenhuma tentativa executada nesta rodada. Selecione as receitas e clique em &quot;Executar&quot;.</p>
+        </div>
       </div>
     );
   }
@@ -160,6 +212,7 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
 
   return (
     <div className="space-y-4">
+      {reference && <ReferenceCards reference={reference} selected={referenceSelected} onToggle={onToggleReference} />}
       <div className="text-xs space-y-2">
         <p>Melhor desta rodada, sob este protocolo; sem promoção automática. Referências são apenas visuais.</p>
         <p>Operacional: menor tempo total completo. Experimental: score sob a mesma fórmula de avaliação.</p>

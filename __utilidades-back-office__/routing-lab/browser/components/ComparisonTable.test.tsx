@@ -1,10 +1,33 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { ComparisonTable } from "./ComparisonTable";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
+import { generateSyntheticScenario } from "../syntheticScenarios";
+import { buildReferencePresentation } from "../referencePresentation";
 
 describe("ComparisonTable component", () => {
+  it("offers human indicators and selection before any candidate exists", () => {
+    const scenario = generateSyntheticScenario(0, "Human");
+    const reference = buildReferencePresentation({
+      ...scenario,
+      referenceRoute: {
+        routeName: "Human",
+        stops: [],
+        sequence: [],
+        coverage: { plannedDeliveryIds: [], unplannedDeliveryIds: [], isComplete: false, isPartial: false, isEmpty: true, universeDeliveryCount: 0, plannedDeliveryCount: 0, unknownUniverse: false },
+      },
+    })!;
+    const select = vi.fn();
+    const toggle = vi.fn();
+    render(<ComparisonTable attempts={[]} formula={mockFormula} onSelectAttempt={select} reference={reference} referenceSelected onToggleReference={toggle} />);
+    const panel = screen.getByRole("region", { name: "Referência humana" });
+    expect(within(panel).getByText("Tempo total do roteiro")).toBeDefined();
+    expect(within(panel).queryByText(/#1/)).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "Ocultar referência no mapa" }));
+    expect(toggle).toHaveBeenCalledOnce();
+    expect(select).not.toHaveBeenCalled();
+  });
   const mockFormula: FormulaDefinition = {
     id: "formula_test",
     revision: 1,

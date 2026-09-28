@@ -1,0 +1,380 @@
+{
+  "schema": "auditoria-incremental/1",
+  "id": "REV-006",
+  "estado": "aprovada",
+  "tarefas": [
+    "TASK-BG-030"
+  ],
+  "tarefa_solicitada": "TASK-BG-030",
+  "revisao_anterior": "REV-005",
+  "preparada_em": "28/09/26 17:38",
+  "registrada_em": "28/09/26 17:46",
+  "base": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+  "alvo": "5ca2b3aa0add3d0f2856b9d7a71df05119e993a3",
+  "arvore_retrato": "b7162b0ea75c587454a16cf9ace01065f9211d87",
+  "unidade": {
+    "id": "CHG-dcf62aa97136",
+    "commits": []
+  },
+  "assinaturas_tarefas": {
+    "TASK-BG-030": "ab9bf7231065b9e2bc1d485ff8a3586f1c08ff0f97587624fefaa2548ce43bd4"
+  },
+  "contratos": [
+    {
+      "caminho": ".mentor/guia/04-processo.md",
+      "sha256": "680a820085ed49b572c7e853fef085bfc1192efc954d991e74432bc8654badaf"
+    },
+    {
+      "caminho": ".mentor/guia/06-persistencia.md",
+      "sha256": "0a35554d90022f2d524c70f378a30b9bea22f98088ad5695b27a3438fe8871d1"
+    },
+    {
+      "caminho": ".mentor/guia/07-codigo.md",
+      "sha256": "b0a5f660b5c249f26be846d0f5c5d126803e0cc9f93c3d5b147e9973b856527a"
+    },
+    {
+      "caminho": ".mentor/guia/08-interacao.md",
+      "sha256": "5878202edd1b5527f5524e1725d16a06c5fb81c74eb2ff1fe17d589552193e4e"
+    },
+    {
+      "caminho": ".mentor/guia/09-seguranca.md",
+      "sha256": "84459565643b06652e1c7064c638379a4300064e00fed47296d04f293fc78b6d"
+    },
+    {
+      "caminho": ".mentor/guia/10-qualidade.md",
+      "sha256": "96b7d0dd2cd3a20e5880a7011eb960f562c170219537689881956c05a9d03b16"
+    },
+    {
+      "caminho": ".mentor/nucleo.md",
+      "sha256": "d9e911eb881ca204b06fe4c2da2f986f64672c1210edcc630f13d9933545b658"
+    },
+    {
+      "caminho": ".mentor/processos/revisao.md",
+      "sha256": "97832fc7d82624cb9a7045c5cb91a1313b1d8b11178f62acc53c9ff63f64623d"
+    },
+    {
+      "caminho": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i3-bg028-implementation-plan.md",
+      "sha256": "aa3bf6f85700271933254ecbc56012a8da96f7769e64f76d25ae214c84b7c625"
+    }
+  ],
+  "sessao_revisora": "Subagente revisor novo, criado só para a REV-006, sem participação na implementação da TASK-BG-030 nem na REV-005 ou revisões anteriores. Contexto recebido: prompt curto do agente principal com os focos (B01, O04, R02c, O06, vazamento para runner/ranking/manifesto, sinks HTML, nível dos testes). Lidos: .mentor/processos/revisao.md, REV-006-dossie.md, as seis partes (P01 a P06) integralmente, REV-006.json, REV-005.json (formato e achados B01, R02, R03, O04, O05, O06), TASK-BG-030.json (plano, 13 arquivos, critérios) e a seção 'Ampliação de escopo autorizada' de TASK-BG-030.md. Para verificar, li código atual fora do diff: src/utils/inferLocationType.ts (resolveLocationType), src/utils/markers/roteiroModels.ts (pointDominantType, stopColor), stopGrouping.ts (dominantType), markerColors.ts, markerSvg.ts (escape do número), scenarioImport.ts (caminhos rows, points, parseRawRows e sourcePoints), core/scenario.ts (projectExecutableScenario), core/manifest.ts (computeScenarioFingerprint), core/comparisonScope.ts, hooks/useLabStorage.ts, storage.ts (saveLabRun) e trechos de LaboratoryPage.tsx e LaboratoryMap.tsx (handleStartRun, onLoadRun, handleImportPackage, todos os bindTooltip/bindPopup/html). Procurei leitores de addressRaw/locationType no laboratório: só apresentação. Rodei testes focados (referencePresentation, scenarioImport, LaboratoryMap, ComparisonTable, exportReport: 73 passaram; LaboratoryPage: 20 passaram) e uma sonda descartável no scratchpad, fora do repositório, para confirmar R01. Nenhum arquivo de produto, teste ou tarefa foi alterado. Essa declaração não prova independência técnica.",
+  "pacote_inicial_caracteres": 20753,
+  "arquivos": [
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "d6722df7686a80835661c9962d7679c57bda0a8039c4e54e38740db7f0a0379e",
+      "sha256_base": "900da3e7371cd3ee909c948358e836c712296b2a3dd262a6ec0e6b6e119cd25a",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 11164
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "f9b684184a064028517730771c7f67db9c2337c0bdbea679200836c56efd535a",
+      "sha256_base": "1c52a2cf0c6374631b04818639d33c9770413f829dc6e2b8f8875358d99e9119",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 15420
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "a09b3a9eebefbce4bf201f0b63c1ac94fa093d4c22b960acc328231f89acb3a2",
+      "sha256_base": "7f5b6596e0a3fb0bb63eff9da287db39924bfec2e50077a9c7fc7d5cbc4db02d",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2200
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "aa40da921636c601f4835838f984985cc26a740e47913582a805b26b1a552cda",
+      "sha256_base": "1883a62b920f214f013c988a1c1592ca37028f224ebd9286d75eca27eb09a8f5",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 5885
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "06be0ccec7d25771a20fe07ae92e1bdf7d33512f4a1c98535b7f848f6cad2582",
+      "sha256_base": "2ee5cce124d4b1c88a12d6f07ee5d0f55237ca0e9c2f5b4f5002c534a47bface",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 10254
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "63e5e9526938b17d98cbbc65c48a074b82bf6cdb848cea0b83ef851ae5af9f89",
+      "sha256_base": "4975a6f68dd3efb72c8e7628e40adfee93d4141601790e4eb2cf7992a3c860ce",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 33741
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts",
+      "status": "adicionado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "7028accd660b587330def64ac370f1f717e25f8095abb55d5e2c7aa4f8369e5b",
+      "sha256_base": null,
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 6500
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts",
+      "status": "adicionado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "35da9f3ebc386b5171071dda8c5ba2222e6b45c4164a4c2fc57ff5518cba100f",
+      "sha256_base": null,
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 5963
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "0d13876970d74a463fe15b95ee335917d70814df5e60af60f6dd712bf8e0660e",
+      "sha256_base": "e15be25c4965addd1b8ebb5a0036e5d8cf72343c3e100d6d3ebe1e186de42f84",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 3269
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "f068ba4041a2fc56d78483b5bb2fe45bc6ccf29a4e5c9b55fee0ad7adcc960ea",
+      "sha256_base": "9658a7c58ef85b6fe0fcda8d69b4757f02fc85e3adfdc10bdefe1e853f7089e9",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2629
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "f944b5dfb10ef48cfcee3f997fd49c88f386041308b134a3e75fd767cf82f427",
+      "sha256_base": "8fef64fc4f962c49d09b30264217571fc4cc9a106fb9f67617eb706dee172fb2",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2437
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "e11ae59a1a8bce43277bac443316b2dbccaedeac473c4b8b10743be779e65f0a",
+      "sha256_base": "de5845c2d12c1065461d4d4a0d3d7f0ea357b41157c704fc572754310564df9d",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 2603
+    },
+    {
+      "caminho": "__utilidades-back-office__/routing-lab/core/types.ts",
+      "status": "modificado",
+      "modo": "100644",
+      "caminho_anterior": null,
+      "sha256": "65acf2273b92dbed13017f8afd99680d0ce84bc1889c669d84ec7fa256f0c668",
+      "sha256_base": "aba69c1027da70b1885359a700b42f6065e86683435ecd89e497a25eceb7fe5e",
+      "ambiguidade": null,
+      "motivo_omissao": null,
+      "caracteres": 662
+    }
+  ],
+  "regras": [
+    {
+      "regra": "persistência e migração",
+      "pergunta": "O que acontece com dados já persistidos, upgrade parcial e concorrência entre abas?"
+    },
+    {
+      "regra": "corretude e cálculos",
+      "pergunta": "Há um caso de borda, contrato ou requisito cujo resultado o diff contradiz?"
+    },
+    {
+      "regra": "interface e uso",
+      "pergunta": "O fluxo, estado de erro e interação do usuário continuam compreensíveis e cobertos?"
+    },
+    {
+      "regra": "integridade das salvaguardas",
+      "pergunta": "A mudança mantém a regra e a evidência verificável ou abre um caminho de bypass?"
+    },
+    {
+      "regra": "segurança e privacidade",
+      "pergunta": "Há segredo ou dado pessoal exposto, ou permissão além do necessário?"
+    }
+  ],
+  "partes": [
+    {
+      "id": "REV-006-P01",
+      "arquivo": "REV-006-parte-01.md",
+      "caracteres": 16143,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-006-P02",
+      "arquivo": "REV-006-parte-02.md",
+      "caracteres": 28758,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+        "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+        "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-006-P03",
+      "arquivo": "REV-006-parte-03.md",
+      "caracteres": 15323,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-006-P04",
+      "arquivo": "REV-006-parte-04.md",
+      "caracteres": 29691,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-006-P05",
+      "arquivo": "REV-006-parte-05.md",
+      "caracteres": 26841,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+        "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts",
+        "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts"
+      ],
+      "lida": true
+    },
+    {
+      "id": "REV-006-P06",
+      "arquivo": "REV-006-parte-06.md",
+      "caracteres": 16977,
+      "arquivos": [
+        "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts",
+        "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+        "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+        "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+        "__utilidades-back-office__/routing-lab/core/types.ts"
+      ],
+      "lida": true
+    }
+  ],
+  "veredito": "APROVADO",
+  "nao_verificado": [
+    "Gates não foram reexecutados pelo revisor (prova separada). Rodei só testes focados: 5 arquivos com 73 testes e LaboratoryPage.test.tsx com 20, todos verdes; runner.test.ts não foi relido nem rodado, então 'não muda vencedores' se apoia na projeção do payload (projectExecutableScenario) e na evidência registrada.",
+    "Sem validação no navegador: tons dos pinos, legenda, desagrupar com duplo clique, troca de arquivos e reabertura pelo histórico com IndexedDB real não foram vistos na tela. As corridas de R03 foram deduzidas da leitura do código, não reproduzidas.",
+    "As mutações declaradas na narrativa (tirar o fallback da coluna, voltar ao endereço do ponto) não foram reexecutadas; conferi por leitura que o teste de pinos com a coluna e o teste do par real falhariam com o código da REV-005. A sonda descartável só cobriu os casos de borda de R01.",
+    "Cenários, rodadas e pacotes já salvos antes da mudança não foram migrados (declarado na tarefa); não conferi o comportamento deles num banco real."
+  ],
+  "pendencias": [
+    {
+      "nivel": "recomendacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "Nas bordas do formato, a referência e as demais vistas ainda aplicam regras diferentes para montar a linha do pacote. Onde: browser/scenarioImport.ts:185-192 (packageSourceFields: endereço vazio ou só espaços cai no endereço do ponto), :409 (ponto sem pacotes vira [{ id }] sem addressRaw) e :479-480 (sourcePoints usa '??', então endereço '' fica vazio e ponto sem pacotes fica com packages []), e browser/referencePresentation.ts:24 e :34. Cenário confirmado com sonda descartável: JSON legado (sem manifestId) com o ponto 'Rua A, 1, apto 2' sem pacotes aparece Indefinido (#E8ECF2) na referência e Residencial no bruto, com a referência oculta e nos pinos de tentativa; um pacote com 'Destination Address' vazio num ponto 'Rua B, 2, sala 3' fica Indefinido na referência e Comercial nas outras vistas. A referência é a que bate com o app normal (que classifica pelas linhas). O fallback de parseRawRows para coordenadas fora do Rio (scenarioImport.ts:293-305) também não guarda a coluna. O fluxo principal (export V1 com pacotes e o par real de 25/09) fica igual, por isso não bloqueia. Sugestão: uma única função que monta a linha do pacote para sourcePoints e para NormalizedPackage, e um teste com ponto sem pacotes e endereço vazio.",
+      "id": "REV-006-R01",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "recomendacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "REV-005-R02 (a) e (b) continuam valendo; só (c) foi corrigido (LaboratoryPage.tsx:155-163 agora trata a falha com console.warn, sem rejeição solta). (a) handleImportPackage (LaboratoryPage.tsx:477) chama persistRun, e saveLabRun (storage.ts:93) grava manifest.scenario, a projeção sem referência, na mesma chave scenario.id do snapshot, com a mesma revision/importedAt: exportar a rodada de um JSON e reimportar o pacote faz a rodada original, reaberta pelo histórico (LaboratoryPage.tsx:1209-1210), aparecer sem a referência. (b) o id do JSON é determinístico (scenarioImport.ts:494) e o importedAt muda a cada importação, então reimportar o mesmo JSON e rodar de novo faz as rodadas antigas caírem no fallback sem referência. Em (c) o usuário ainda não recebe aviso na tela. Sugestão mantida: snapshot numa chave própria (por runId ou id+importedAt) que a projeção não sobrescreva.",
+      "id": "REV-006-R02",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "recomendacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "REV-005-R03 continua valendo, código inalterado. loadGraphForScenario devolve null quando a requisição é superada (LaboratoryPage.tsx:295, 306 e 319), indistinguível de 'sem malha'; handleStartRun (:393) então segue com currentGraph nulo e fingerprint synthetic_geodesic_v1 se, durante o await, o botão de baixar malha (:900), o efeito de troca de escopo (:330) ou um duplo clique em Executar dispararem outra carga. A guarda de :397 compara só baseScenario, então trocar universo/recorte durante o await inicia a rodada com o 'scenario' antigo do closure. Sugestão mantida: sentinela de 'superada' para abortar ou reaguardar, e scopeMode na identidade.",
+      "id": "REV-006-R03",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "observacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "B01 conferido como corrigido no fluxo principal. A importação guarda em cada pacote o próprio endereço e a coluna Location Type (scenarioImport.ts:185-192, :224 e :408), e deliveryPointForPresentation (referencePresentation.ts:23-37) entrega a linha a resolveLocationType sem pré-calcular inferência. O app normal lê só essas duas colunas (inferLocationType.ts resolveLocationType; stopGrouping.ts dominantType), então bruto, referência oculta e pinos de tentativa (LaboratoryMap.tsx:77-82, 'comercial vence' igual a stopColor) chegam à mesma categoria que os sourcePoints. Sem efeito nos algoritmos: nenhum código de core/ lê addressRaw ou locationType, computeScenarioFingerprint (manifest.ts:227-231) não inclui esses campos, e o START_RUN recebe projectExecutableScenario (sem referenceRoute, importOrigin e stops humanos), verificado na fronteira da página. A referência não entra no ranking (ReferenceCards fica fora de rankLabAttempts) e no dossiê aparece em seção própria, sem score. Sinks HTML: todos os bindTooltip/bindPopup/html de LaboratoryMap.tsx com texto importado passam por escapeHtml uma única vez; os modelos do app escapam endereço e número (markerSvg.ts); nome e diagnósticos da referência vão por JSX. O04 corrigido em LaboratoryPage.tsx:1229-1232. O teste de pinos com a coluna (LaboratoryMap.test.tsx, 'pinos de tentativa...') falharia com o código da REV-005, que gravava a inferência em LOCATION_TYPE.",
+      "id": "REV-006-O04",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "observacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "Efeito lateral da correção de O04: ao reabrir uma rodada legada sem cenário correspondente, baseScenario não muda, então a referência do cenário atual (LaboratoryPage.tsx:62) continua nos cards da ComparisonTable e entra no dossiê (reference no generateFullLabReport) ao lado das tentativas de outro romaneio. Cenário: JSON 'Rota X' aberto, reabrir pelo histórico uma rodada legada de outro arquivo sem correspondência de título e contagem: a tela mostra 'Referência humana · Rota X' acima das tentativas carregadas e 'Baixar Dossiê' mistura as duas. Manter o cenário atual nesse caso já era comportamento anterior; o novo é a referência aparecer nos cards e no dossiê.",
+      "id": "REV-006-O05",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "observacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "A categoria é a mesma nas três vistas, mas o tom não. Referência e bruto usam a paleta neon do modo roteiro (src/utils/markers/markerColors.ts:33-37: comercial #66E0FF/#00A8E8, indefinido #E8ECF2), os pinos de tentativa usam typeColor (LaboratoryMap.tsx:78: #2563eb, #10b981, #64748b) e a legenda usa texto blue-600/emerald-600/muted (LaboratoryMap.tsx:1330). Ao trocar da referência para uma tentativa, o mesmo endereço passa de ciano claro a azul escuro, e o Indefinido de cinza quase branco a cinza ardósia. O app normal também muda de paleta entre modos, então não está errado; vale conferir na validação visual. typeColor compara com o texto de locationTypeLabel ('Comercial'/'Residencial'): se esse rótulo mudar no app, todos os pinos de tentativa ficam cinza sem falha de tipo.",
+      "id": "REV-006-O06",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    },
+    {
+      "nivel": "observacao",
+      "tarefas": [
+        "TASK-BG-030"
+      ],
+      "descricao": "O06 ficou parcial, como declarado. O teste 'hostis' restaura os mocks do Leaflet só no fim (LaboratoryMap.test.tsx:1272-1273), fora de try/finally: se uma asserção anterior falhar, o mock vaza e os testes seguintes falham em cascata, escondendo a causa. Continuam declarados antes do beforeEach ou das constantes do describe: LaboratoryPage.test.tsx:91, LaboratoryMap.test.tsx:88, ComparisonTable.test.tsx:10 (usa mockFormula declarado em :31) e exportReport.test.ts:11 (usa mockScenario de :46). Funcionam pela ordem de coleta do Vitest. No nível certo: classificação testada como função pura contra pointDominantType do app, paridade do par real com sourcePoints como oráculo comparando digests (sem expor endereço em falha de CI), e pinos de tentativa no componente.",
+      "id": "REV-006-O07",
+      "destino": null,
+      "ref": null,
+      "resolvida_em": null
+    }
+  ],
+  "contextos": []
+}

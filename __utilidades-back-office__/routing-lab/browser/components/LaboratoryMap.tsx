@@ -16,11 +16,15 @@ import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
 import type { GroupingConfig } from "../../core/grouping";
 import { computeHaversineMeters } from "../../core/trace";
-import { inferLocationType } from "../../../../src/utils/inferLocationType";
-import { ICON_KEYS } from "../../../../src/constants";
+import { pointDominantType } from "../../../../src/utils/markers/roteiroModels";
+import { locationTypeLabel } from "../../../../src/utils/markers/markerModels";
+import { escapeHtml } from "../../../../src/utils/escapeHtml";
+import { createMarkerDivIcon } from "../../../../src/utils/markers/markerIcon";
+import { rawPresentationModels, referencePresentationModels, referencePresentationPaths, deliveryPointForPresentation, type ReferencePresentation } from "../referencePresentation";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
+  readonly reference?: ReferencePresentation | null;
   readonly endpoints?: ScenarioEndpoints;
   readonly attempts?: readonly LabRunAttempt[];
   readonly selectedAttemptId?: string | null;
@@ -70,24 +74,16 @@ const formatDuration = (seconds?: number): string => {
   return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
 };
 
-/** Classifica se a entrega é comercial analisando notas, endereço cru ou identificador */
-const isCommercialDelivery = (del: NormalizedDelivery): boolean => {
-  const textToAnalyze = del.notes || del.packages?.[0]?.addressRaw || del.pointId || "";
-  if (!textToAnalyze) return false;
-  const inferred = inferLocationType(textToAnalyze);
-  return inferred === ICON_KEYS.OFFICE_CORRECTED;
-};
-
-/** Classifica se a parada agrupada é comercial (se contiver pelo menos 1 membro comercial) */
-const isCommercialStop = (stop: LabStop, deliveriesMap: Map<string, NormalizedDelivery>): boolean => {
-  return stop.deliveryIds.some((delId) => {
-    const del = deliveriesMap.get(delId);
-    return del ? isCommercialDelivery(del) : false;
-  });
+const deliveryTypeLabel = (delivery?: NormalizedDelivery): string => (delivery ? locationTypeLabel(pointDominantType(deliveryPointForPresentation(delivery))) : "Indefinido");
+const typeColor = (type: string): string => (type === "Comercial" ? "#2563eb" : type === "Residencial" ? "#10b981" : "#64748b");
+const stopTypeLabel = (stop: LabStop, deliveries: Map<string, NormalizedDelivery>): string => {
+  const labels = stop.deliveryIds.map((id) => deliveryTypeLabel(deliveries.get(id)));
+  return labels.includes("Comercial") ? "Comercial" : labels.includes("Residencial") ? "Residencial" : "Indefinido";
 };
 
 export const LaboratoryMap = ({
   scenario,
+  reference,
   endpoints,
   attempts = [],
   selectedAttemptId,
@@ -122,7 +118,10 @@ export const LaboratoryMap = ({
   const [isLegendOpen, setIsLegendOpen] = useState(false);
   const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
   const [expandedStopIds, setExpandedStopIds] = useState<Set<string>>(new Set());
-  const [prevAttemptId, setPrevAttemptId] = useState<string | null | undefined>(selectedAttemptId);
+  // Como no app normal, a referência humana desagrupa uma parada por vez.
+  const [expandedReferenceStopId, setExpandedReferenceStopId] = useState<string | null>(null);
+  const viewKey = `${reference ? "reference:" + reference.route.id : (selectedAttemptId ?? "raw")}:${scenario.id}:${scenario.importedAt}`;
+  const [prevAttemptId, setPrevAttemptId] = useState(viewKey);
 
   // Expande automaticamente a parada focada para inspeção sem efeito colateral de setState
   const effectiveExpandedStopIds = useMemo(() => {
@@ -132,9 +131,10 @@ export const LaboratoryMap = ({
   }, [expandedStopIds, focusedStopId]);
 
   // Redefine paradas expandidas ao alternar a receita ativa sem acionar setState em useEffect
-  if (selectedAttemptId !== prevAttemptId) {
-    setPrevAttemptId(selectedAttemptId);
+  if (viewKey !== prevAttemptId) {
+    setPrevAttemptId(viewKey);
     setExpandedStopIds(new Set());
+    setExpandedReferenceStopId(null);
   }
 
   const toggleStopExpansion = (stopId: string) => {
@@ -363,7 +363,50 @@ export const LaboratoryMap = ({
     const deliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
 
     // 1.A. Renderização quando a rota ativa for Multimodal / Agrupada
-    if (hasGroupedStops && activeAttempt?.stops) {
+    const rawView = !activeAttempt && !effectiveSequence && (scenario.importOrigin === "raw-manifest" || scenario.importOrigin === "configured-route");
+    if (reference || rawView) {
+      const expandedMembers = new Set(reference?.route.stops.find((stop) => stop.id === expandedReferenceStopId)?.pointIds ?? []);
+      const models = reference ? referencePresentationModels(reference, expandedReferenceStopId) : rawPresentationModels(scenario);
+      for (const model of models) {
+        const coordinate: L.LatLngExpression = [model.lat, model.lng];
+        bounds.extend(coordinate);
+        const marker = L.marker(coordinate, { icon: createMarkerDivIcon({ ...model.iconProps, scale: 0.45 }) });
+        if (model.tooltipHtml) {
+          marker.bindTooltip(model.tooltipHtml);
+          if (typeof marker.bindPopup === "function") marker.bindPopup(model.tooltipHtml);
+        }
+        if (typeof marker.on === "function") {
+          if (reference && model.kind === "stop") marker.on("dblclick", () => setExpandedReferenceStopId(model.key));
+          else if (reference && expandedMembers.has(model.key)) marker.on("dblclick", () => setExpandedReferenceStopId(null));
+          else if (!reference && onSetStartEndpoint)
+            marker.on("click", (event: L.LeafletMouseEvent) => {
+              L.DomEvent?.stopPropagation(event);
+              onSetStartEndpoint(model.key);
+            });
+        }
+        layers.addLayer(marker);
+      }
+      if (reference) {
+        const paths = referencePresentationPaths(reference);
+        if (showFullRoute && paths.vehicle.length > 1)
+          layers.addLayer(
+            L.polyline(
+              paths.vehicle.map((p) => [p.lat, p.lng] as [number, number]),
+              { color: "#a855f7", weight: 4, dashArray: "8 4" }
+            )
+          );
+        if (showWalkCircuits)
+          for (const circuit of paths.walking) {
+            if (circuit.path.length > 1)
+              layers.addLayer(
+                L.polyline(
+                  circuit.path.map((p) => [p.lat, p.lng] as [number, number]),
+                  { color: "#f97316", weight: 2, dashArray: "4 4" }
+                )
+              );
+          }
+      }
+    } else if (hasGroupedStops && activeAttempt?.stops) {
       activeAttempt.stops.forEach((stop, index) => {
         const anchorCoord: L.LatLngExpression = [stop.anchor.position.lat, stop.anchor.position.lng];
         bounds.extend(anchorCoord);
@@ -378,8 +421,8 @@ export const LaboratoryMap = ({
         const isEnd = !isCircularRoute && ((isRouteMode && effectiveSequence && routeOrder === effectiveSequence.length) || index === activeAttempt.stops!.length - 1);
 
         // Regra de cores: se contiver entrega comercial, fica Azul (#2563eb); caso contrário, Verde (#10b981)
-        const isStopCommercial = isCommercialStop(stop, deliveriesMap);
-        const fillColor = isStopCommercial ? "#2563eb" : "#10b981";
+        const stopType = stopTypeLabel(stop, deliveriesMap);
+        const fillColor = typeColor(stopType);
 
         const isStepOrigin = !!(
           activeStepTrace &&
@@ -464,7 +507,7 @@ export const LaboratoryMap = ({
             const badgeHeight = isStepActive ? 28 : 22;
             const badgeIcon = L.divIcon({
               className: `routing-lab-stop-pin routing-lab-grouped-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
-              html: `<div style="display: inline-flex; align-items: stretch; height: ${badgeHeight}px; background-color: ${fillColor}; border: ${borderWidth} solid ${borderColor}; border-radius: 5px; box-shadow: ${boxShadow}; overflow: hidden; cursor: pointer; white-space: nowrap; font-family: system-ui, sans-serif; user-select: none;" title="Parada Agrupada #${seqNumber} (${isStopCommercial ? "Comercial 🏢" : "Residencial 🏠"} · ${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})"><span style="display: flex; align-items: center; justify-content: center; min-width: ${isStepActive ? "24px" : "20px"}; padding: 0 4px; color: #ffffff; font-size: ${isStepActive ? "12px" : "11px"}; font-weight: 800;">${seqNumber}</span><span style="display: flex; align-items: center; gap: 2px; background-color: #f97316; color: #ffffff; padding: 0 4px; font-size: ${isStepActive ? "10px" : "9px"}; font-weight: 700; border-left: 1px solid rgba(255,255,255,0.7);">📦${stop.packageCount}</span></div>`,
+              html: `<div style="display: inline-flex; align-items: stretch; height: ${badgeHeight}px; background-color: ${fillColor}; border: ${borderWidth} solid ${borderColor}; border-radius: 5px; box-shadow: ${boxShadow}; overflow: hidden; cursor: pointer; white-space: nowrap; font-family: system-ui, sans-serif; user-select: none;" title="Parada Agrupada #${escapeHtml(String(seqNumber))} (${stopType} · ${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})"><span style="display: flex; align-items: center; justify-content: center; min-width: ${isStepActive ? "24px" : "20px"}; padding: 0 4px; color: #ffffff; font-size: ${isStepActive ? "12px" : "11px"}; font-weight: 800;">${escapeHtml(String(seqNumber))}</span><span style="display: flex; align-items: center; gap: 2px; background-color: #f97316; color: #ffffff; padding: 0 4px; font-size: ${isStepActive ? "10px" : "9px"}; font-weight: 700; border-left: 1px solid rgba(255,255,255,0.7);">📦${stop.packageCount}</span></div>`,
               iconSize: [isStepActive ? 56 : 48, badgeHeight],
               iconAnchor: [isStepActive ? 28 : 24, Math.round(badgeHeight / 2)],
             });
@@ -472,7 +515,7 @@ export const LaboratoryMap = ({
             const marker = L.marker(anchorCoord, { icon: badgeIcon, zIndexOffset });
 
             const tooltipContent =
-              `<strong>Parada Agrupada #${seqNumber}</strong> <span style="background: ${isStopCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">${isStopCommercial ? "COMERCIAL 🏢" : "RESIDENCIAL 🏠"}</span> <span style="background: #ea580c; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">AGRUPADA (${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})</span><br/>` +
+              `<strong>Parada Agrupada #${escapeHtml(String(seqNumber))}</strong> <span style="background: ${typeColor(stopType)}; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">${stopType.toUpperCase()}</span> <span style="background: #ea580c; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">AGRUPADA (${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})</span><br/>` +
               `Endereços: <strong>${stop.deliveryIds.length}</strong> · Pacotes: <strong>${stop.packageCount}</strong><br/>` +
               `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
               `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
@@ -481,7 +524,7 @@ export const LaboratoryMap = ({
               `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
               `🎯 Raio de agrupamento configurado: <strong>${radiusMeters} m</strong><br/>` +
               `📏 Distância de caminhada da mais distante da âncora (linha reta/aérea): <strong>${maxDistAnchorStr}</strong>` +
-              `${stop.notes ? `<br/>${stop.notes}` : ""}<br/>` +
+              `${stop.notes ? `<br/>${escapeHtml(String(stop.notes))}` : ""}<br/>` +
               `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para desagrupar</span>`;
 
             marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
@@ -507,14 +550,14 @@ export const LaboratoryMap = ({
             // 1. Âncora viária do veículo
             const anchorIcon = L.divIcon({
               className: "routing-lab-stop-anchor-pin",
-              html: `<div style="background-color: #ea580c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 3px #ea580c, 0 3px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;" title="Âncora da Parada #${seqNumber} (Veículo estacionado) - Duplo clique para recolher">🚗</div>`,
+              html: `<div style="background-color: #ea580c; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 3px #ea580c, 0 3px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;" title="Âncora da Parada #${escapeHtml(String(seqNumber))} (Veículo estacionado) - Duplo clique para recolher">🚗</div>`,
               iconSize: [28, 28],
               iconAnchor: [14, 14],
             });
 
             const anchorMarker = L.marker(anchorCoord, { icon: anchorIcon, zIndexOffset: 700 });
             const anchorTooltip =
-              `<strong>Âncora Viária #${seqNumber}</strong><br/>` +
+              `<strong>Âncora Viária #${escapeHtml(String(seqNumber))}</strong><br/>` +
               `Veículo estacionado · <strong>${stop.deliveryIds.length} endereços a pé</strong> (📦 ${stop.packageCount} pacotes)<br/>` +
               `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
               `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
@@ -558,27 +601,27 @@ export const LaboratoryMap = ({
               circuitNodes.push({ coord: memLatlng, label: delLabel });
 
               // Cores do membro individual: verde residencial ou azul comercial + anel laranja de pertencimento ao grupo
-              const isDelCommercial = isCommercialDelivery(del);
-              const memberBg = isDelCommercial ? "#2563eb" : "#10b981";
+              const deliveryType = deliveryTypeLabel(del);
+              const memberBg = typeColor(deliveryType);
               const distToAnchor = computeHaversineMeters(stop.anchor.position, del.coordinate);
               const memServiceSeconds = computeDeliveryServiceSeconds(del, effectiveAssumptions).serviceSeconds;
               const isMemFocused = focusedStopId === stop.id && (focusedAddressIndex ?? 0) === memIdx;
 
               const memberIcon = L.divIcon({
                 className: `routing-lab-stop-member-pin ${isMemFocused ? "routing-lab-member-focused" : ""}`,
-                html: `<div style="background-color: ${memberBg}; color: #ffffff; width: ${isMemFocused ? "26px" : "22px"}; height: ${isMemFocused ? "26px" : "22px"}; border-radius: 50%; border: ${isMemFocused ? "3px" : "2px"} solid #ffffff; box-shadow: 0 0 0 ${isMemFocused ? "4px #f97316" : "3px #f97316"}, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: ${isMemFocused ? "12px" : "10px"}; font-weight: 800; cursor: pointer;" title="Endereço #${del.pointId ?? del.importedSequence} (Membro · ${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"})">${memIdx + 1}</div>`,
+                html: `<div style="background-color: ${memberBg}; color: #ffffff; width: ${isMemFocused ? "26px" : "22px"}; height: ${isMemFocused ? "26px" : "22px"}; border-radius: 50%; border: ${isMemFocused ? "3px" : "2px"} solid #ffffff; box-shadow: 0 0 0 ${isMemFocused ? "4px #f97316" : "3px #f97316"}, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: ${isMemFocused ? "12px" : "10px"}; font-weight: 800; cursor: pointer;" title="Endereço #${escapeHtml(String(del.pointId ?? del.importedSequence))} (Membro · ${deliveryType})">${memIdx + 1}</div>`,
                 iconSize: [isMemFocused ? 26 : 22, isMemFocused ? 26 : 22],
                 iconAnchor: [isMemFocused ? 13 : 11, isMemFocused ? 13 : 11],
               });
 
               const memMarker = L.marker(memLatlng, { icon: memberIcon, zIndexOffset: isMemFocused ? 800 : 500 });
               const memTooltip =
-                `<strong>Endereço #${del.pointId ?? del.importedSequence}</strong> <span style="background: ${isDelCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 9px;">${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span><br/>` +
-                `Endereço ${memIdx + 1}/${stop.deliveryIds.length} da Parada #${seqNumber}<br/>` +
+                `<strong>Endereço #${escapeHtml(String(del.pointId ?? del.importedSequence))}</strong> <span style="background: ${typeColor(deliveryType)}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 9px;">${deliveryType}</span><br/>` +
+                `Endereço ${memIdx + 1}/${stop.deliveryIds.length} da Parada #${escapeHtml(String(seqNumber))}<br/>` +
                 `📦 Pacotes: <strong>${del.packages.length}</strong><br/>` +
                 `⏱️ Tempo de entrega: <strong>${formatDuration(memServiceSeconds)}</strong><br/>` +
                 `📏 Distância de caminhada até a âncora (linha reta/aérea): <strong>${formatDist(distToAnchor)}</strong>` +
-                `${del.notes ? `<br/>${del.notes}` : ""}<br/>` +
+                `${del.notes ? `<br/>${escapeHtml(String(del.notes))}` : ""}<br/>` +
                 `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para recolher</span>`;
 
               memMarker.bindTooltip(memTooltip, { direction: "top", offset: [0, -10] });
@@ -634,12 +677,12 @@ export const LaboratoryMap = ({
 
                 const segText =
                   `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${totalSegs}</strong><br/>` +
-                  `De: ${fromNode.label}<br/>` +
-                  `Para: ${toNode.label}<br/>` +
+                  `De: ${escapeHtml(String(fromNode.label))}<br/>` +
+                  `Para: ${escapeHtml(String(toNode.label))}<br/>` +
                   `Distância de caminhada (${isNetwork ? "malha viária" : "linha reta/aérea"}): <strong>${segDistStr}</strong><br/>` +
                   `Tempo de caminhada: <strong>${segTimeStr}</strong><br/>` +
-                  (streetsList ? `🛣️ Vias a pé: <strong>${streetsList}</strong><br/>` : "") +
-                  `<span style="color: #ea580c; font-size: 10px;">Parada #${seqNumber} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
+                  (streetsList ? `🛣️ Vias a pé: <strong>${escapeHtml(String(streetsList))}</strong><br/>` : "") +
+                  `<span style="color: #ea580c; font-size: 10px;">Parada #${escapeHtml(String(seqNumber))} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
 
                 for (const part of displayParts) {
                   const approximationText = sidewalkGeometry
@@ -674,8 +717,8 @@ export const LaboratoryMap = ({
         } else {
           // Singleton stop (1 entrega)
           const singleDelivery = scenario.deliveries.find((d) => d.id === stop.deliveryIds[0]);
-          const isSingleCommercial = singleDelivery ? isCommercialDelivery(singleDelivery) : false;
-          const singletonFillColor = isSingleCommercial ? "#2563eb" : "#10b981";
+          const singleType = deliveryTypeLabel(singleDelivery);
+          const singletonFillColor = typeColor(singleType);
           const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
           const singleServiceSeconds = singleDelivery ? computeDeliveryServiceSeconds(singleDelivery, effectiveAssumptions).serviceSeconds : 0;
           const singleOverheadSeconds = effectiveAssumptions.stopOverheadSeconds;
@@ -683,15 +726,15 @@ export const LaboratoryMap = ({
 
           const stopIcon = L.divIcon({
             className: `routing-lab-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
-            html: `<div style="background-color: ${singletonFillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 30 ? "13px" : seqNumber >= 100 ? "9px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber} (${isSingleCommercial ? "Comercial 🏢" : "Residencial 🏠"})">${seqNumber}</div>`,
+            html: `<div style="background-color: ${singletonFillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 30 ? "13px" : seqNumber >= 100 ? "9px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${escapeHtml(String(seqNumber))} (${singleType})">${escapeHtml(String(seqNumber))}</div>`,
             iconSize: [pinSize, pinSize],
             iconAnchor: [pinAnchor, pinAnchor],
           });
 
           const marker = L.marker(anchorCoord, { icon: stopIcon, zIndexOffset });
           const tooltipContent =
-            `<strong>Parada #${seqNumber}</strong> <span style="background: ${isSingleCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${isSingleCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span>${
-              singleDelivery?.notes ? `<br/>${singleDelivery.notes}` : singleDelivery ? ` (${singleDelivery.pointId})` : ""
+            `<strong>Parada #${escapeHtml(String(seqNumber))}</strong> <span style="background: ${typeColor(singleType)}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${singleType}</span>${
+              singleDelivery?.notes ? `<br/>${escapeHtml(String(singleDelivery.notes))}` : singleDelivery ? ` (${escapeHtml(String(singleDelivery.pointId))})` : ""
             }<br/>` +
             `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${stop.packageCount}</strong><br/>` +
             `⏱️ Tempo de entrega: <strong>${formatDuration(singleServiceSeconds)}</strong><br/>` +
@@ -742,8 +785,8 @@ export const LaboratoryMap = ({
         }
 
         // Classificação: comercial (azul #2563eb) vs residencial (verde #10b981)
-        const isDelCommercial = isCommercialDelivery(delivery);
-        const fillColor = isDelCommercial ? "#2563eb" : "#10b981";
+        const deliveryType = deliveryTypeLabel(delivery);
+        const fillColor = typeColor(deliveryType);
 
         // Identificação se a parada faz parte do passo ativo (origem ou destino)
         const isStepOrigin = !!(activeStepTrace && (activeStepTrace.fromDeliveryId === delivery.id || (!activeStepTrace.fromDeliveryId && index === 0)));
@@ -780,7 +823,7 @@ export const LaboratoryMap = ({
 
         const pinIcon = L.divIcon({
           className: `routing-lab-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
-          html: `<div style="background-color: ${fillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 30 ? "13px" : seqNumber >= 100 ? "9px" : isExplicitFixedStart ? "12px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${seqNumber} (${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"}${isStepOrigin ? " - Origem do Passo Ativo" : isStepDestination ? " - Destino do Passo Ativo" : isStart ? (isCircularRoute ? " - Início e Retorno" : " - Ponto de Partida") : isEnd ? " - Ponto de Término" : ""})">${seqNumber}</div>`,
+          html: `<div style="background-color: ${fillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 30 ? "13px" : seqNumber >= 100 ? "9px" : isExplicitFixedStart ? "12px" : "11px"}; font-weight: 700; font-family: system-ui, sans-serif; cursor: pointer;" title="Parada #${escapeHtml(String(seqNumber))} (${deliveryType}${isStepOrigin ? " - Origem do Passo Ativo" : isStepDestination ? " - Destino do Passo Ativo" : isStart ? (isCircularRoute ? " - Início e Retorno" : " - Ponto de Partida") : isEnd ? " - Ponto de Término" : ""})">${escapeHtml(String(seqNumber))}</div>`,
           iconSize: [pinSize, pinSize],
           iconAnchor: [pinAnchor, pinAnchor],
         });
@@ -803,7 +846,7 @@ export const LaboratoryMap = ({
             ? ` <span style="background: #059669; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">DESTINO DO PASSO 🎯</span>`
             : "";
 
-        const commercialBadge = ` <span style="background: ${isDelCommercial ? "#2563eb" : "#10b981"}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${isDelCommercial ? "Comercial 🏢" : "Residencial 🏠"}</span>`;
+        const commercialBadge = ` <span style="background: ${typeColor(deliveryType)}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${deliveryType}</span>`;
 
         const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
         const delServiceSeconds = computeDeliveryServiceSeconds(delivery, effectiveAssumptions).serviceSeconds;
@@ -811,11 +854,11 @@ export const LaboratoryMap = ({
         const delTotalSeconds = delServiceSeconds + delOverheadSeconds;
 
         const tooltipContent =
-          `<strong>Parada #${seqNumber}</strong>${commercialBadge}${stepBadge}${
+          `<strong>Parada #${escapeHtml(String(seqNumber))}</strong>${commercialBadge}${stepBadge}${
             isStart ? ` <span style="background: #10b981; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${startBadgeText}</span>` : ""
           }${
-            isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${originalOrder})</span>` : ""
-          }${delivery.notes ? `<br/>${delivery.notes}` : ` (${delivery.pointId})`}<br/>` +
+            isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${escapeHtml(String(originalOrder))})</span>` : ""
+          }${delivery.notes ? `<br/>${escapeHtml(String(delivery.notes))}` : ` (${escapeHtml(String(delivery.pointId))})`}<br/>` +
           `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${delivery.packages.length}</strong><br/>` +
           `⏱️ Tempo de entrega: <strong>${formatDuration(delServiceSeconds)}</strong><br/>` +
           `🛑 Tempo de parada (veículo): <strong>${formatDuration(delOverheadSeconds)}</strong><br/>` +
@@ -1077,9 +1120,9 @@ export const LaboratoryMap = ({
               lineJoin: "round",
             }).bindTooltip(
               `<strong>Passo ${activeStepTrace.stepIndex}: Perna Ativa na Malha Viária</strong><br/>` +
-                `De: ${fromLabel} ➔ Para: ${chosenLabel}<br/>` +
+                `De: ${escapeHtml(String(fromLabel))} ➔ Para: ${escapeHtml(String(chosenLabel))}<br/>` +
                 `Distância de veículo (malha viária): <strong>${formatDist(correspondingLeg?.vehicleDistanceMeters ?? chosenCand?.distanceMeters ?? activeStepTrace.cumulativeDistanceMeters)}</strong><br/>` +
-                `<span style="font-size: 10px; color: #444;">${activeStepTrace.rationale}</span>`,
+                `<span style="font-size: 10px; color: #444;">${escapeHtml(String(activeStepTrace.rationale))}</span>`,
               { direction: "top", offset: [0, -20] }
             );
             layers.addLayer(roadLine);
@@ -1089,7 +1132,7 @@ export const LaboratoryMap = ({
               color: "#10b981",
               weight: 6,
               opacity: 0.95,
-            }).bindTooltip(`Passo ${activeStepTrace.stepIndex}: ${activeStepTrace.rationale}`, {
+            }).bindTooltip(`Passo ${activeStepTrace.stepIndex}: ${escapeHtml(String(activeStepTrace.rationale))}`, {
               direction: "top",
               offset: [0, -20],
             });
@@ -1143,9 +1186,9 @@ export const LaboratoryMap = ({
                 opacity: 0.85,
                 dashArray: "4, 4",
               }).bindTooltip(
-                `<strong>Opção Descartada na Malha Viária: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
+                `<strong>Opção Descartada na Malha Viária: #${escapeHtml(String(label))}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${escapeHtml(String(originalCandOrder))})</span>` : ""}<br/>` +
                   `Distância de veículo (malha viária): <strong>${formatDist(c.distanceMeters)}</strong> (${c.deltaMeters !== undefined && c.deltaMeters > 0 ? `+${Math.round(c.deltaMeters)}m` : ""})<br/>` +
-                  `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
+                  `<span style="font-size: 10px; color: #444;">${escapeHtml(String(c.reason ?? "Preterida pelo algoritmo"))}</span>`,
                 { direction: "top", sticky: true, offset: [0, -20] }
               );
               layers.addLayer(roadRay);
@@ -1160,9 +1203,9 @@ export const LaboratoryMap = ({
                 opacity: 0.75,
                 dashArray: "4, 4",
               }).bindTooltip(
-                `<strong>Opção Descartada em Linha Reta: #${label}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${originalCandOrder})</span>` : ""}<br/>` +
+                `<strong>Opção Descartada em Linha Reta: #${escapeHtml(String(label))}</strong>${originalCandOrder ? ` <span style="font-size: 10px; color: #ccc;">(Original #${escapeHtml(String(originalCandOrder))})</span>` : ""}<br/>` +
                   `Distância de veículo (linha reta/aérea): <strong>${formatDist(candStraightMeters)}</strong><br/>` +
-                  `<span style="font-size: 10px; color: #444;">${c.reason ?? "Preterida pelo algoritmo"}</span>`,
+                  `<span style="font-size: 10px; color: #444;">${escapeHtml(String(c.reason ?? "Preterida pelo algoritmo"))}</span>`,
                 { direction: "top", sticky: true, offset: [0, -20] }
               );
               layers.addLayer(straightRay);
@@ -1206,11 +1249,13 @@ export const LaboratoryMap = ({
     };
   }, [
     scenario,
+    reference,
     endpoints,
     attempts,
     activeAttempt,
     selectedAttemptId,
     effectiveExpandedStopIds,
+    expandedReferenceStopId,
     onSelectLeg,
     onSetStartEndpoint,
     activeStepTrace,
@@ -1262,7 +1307,15 @@ export const LaboratoryMap = ({
           <span className="w-2.5 h-2.5 rounded-full bg-blue-600 flex-shrink-0" />
           <div className="truncate">
             <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
-            <strong className="text-foreground font-semibold">{activeAttempt ? `${activeAttempt.recipeName} (v${activeAttempt.recipeVersion})` : "Todas as receitas (Melhor em azul)"}</strong>
+            <strong className="text-foreground font-semibold">
+              {reference
+                ? `${reference.routeName} · referência humana`
+                : activeAttempt
+                  ? `${activeAttempt.recipeName} (v${activeAttempt.recipeVersion})`
+                  : attempts.length
+                    ? "Todas as receitas (Melhor em azul)"
+                    : "Endereços livres · sem roteiro"}
+            </strong>
             {activeAttempt && (
               <span className="ml-1.5 text-[10px] text-muted-foreground font-mono">
                 · {activeAttempt.stops && activeAttempt.stops.length > 0 ? `${activeAttempt.stops.length} paradas agrupadas` : `${scenario.deliveries.length} paradas`}
@@ -1274,6 +1327,11 @@ export const LaboratoryMap = ({
       </div>
 
       {/* Dica discreta de interação */}
+      <div aria-label="Tipos de endereço" className="absolute bottom-2 left-2 z-[300] bg-background/90 text-[10px] px-2 py-1 rounded border border-border flex gap-2">
+        <span className="text-blue-600">Comercial</span>
+        <span className="text-emerald-600">Residencial</span>
+        <span className="text-muted-foreground">Indefinido</span>
+      </div>
       <div className="absolute bottom-2 right-2 z-[300] bg-background/80 backdrop-blur text-[10px] text-muted-foreground px-2 py-0.5 rounded border border-border pointer-events-none select-none">
         Clique no mapa define ponto de partida · Duplo-clique em parada desagrupa circuito a pé · Duplo-clique no mapa enquadra tudo
       </div>

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseScenarioFile, parseScenarioJson } from "./scenarioImport";
+import { convertDeliveryPointsToScenario, parseScenarioFile, parseScenarioJson } from "./scenarioImport";
+import { deliveryPointForPresentation } from "./referencePresentation";
+import { projectExecutableScenario } from "../core/scenario";
+import { pointDominantType } from "../../../src/utils/markers/roteiroModels";
+import { COLUMN_NAMES } from "../../../src/constants";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { exportExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT } from "./importExport";
 import { createIndividualScenario } from "../core/scenario";
@@ -20,6 +24,38 @@ describe("scenarioImport.ts", () => {
     expect(raw.importOrigin).toBe("raw-manifest");
     expect(raw.referenceRoute).toBeUndefined();
     expect(json.referenceRoute?.sourceRoute?.stops).toHaveLength(13);
+
+    // Paridade de classificação: os pontos do app normal (sourcePoints) são o oráculo; bruto e JSON devem dar o mesmo tipo por endereço.
+    const key = (lat: number, lng: number) => `${lat.toFixed(5)},${lng.toFixed(5)}`;
+    const labTypes = (s: typeof json) => s.deliveries.map((d) => `${key(d.coordinate.lat, d.coordinate.lng)}:${pointDominantType(deliveryPointForPresentation(d))}`).sort();
+    const appTypes = json.referenceRoute!.sourcePoints!.map((p) => `${key(p.lat, p.lng)}:${pointDominantType(p)}`).sort();
+    expect(sha256(labTypes(raw).join("|"))).toBe(sha256(appTypes.join("|")));
+    expect(sha256(labTypes(json).join("|"))).toBe(sha256(appTypes.join("|")));
+  });
+
+  it("preserva endereço e Location Type de cada pacote, sem alterar o universo executável", () => {
+    const row = (address: string, type: string) => ({ [COLUMN_NAMES.DESTINATION_ADDRESS]: address, [COLUMN_NAMES.LOCATION_TYPE]: type });
+    const { scenario } = convertDeliveryPointsToScenario(
+      [
+        {
+          id: "p1",
+          lat: -22.98,
+          lng: -43.2,
+          address: "Rua Sem Pista, 10",
+          packageCount: 2,
+          packages: [
+            { id: "k1", tracking: "T1", rawData: row("Rua Sem Pista, 10", "HOME") },
+            { id: "k2", tracking: "T2", rawData: row("Rua Sem Pista, 10, sala 2", "") },
+          ],
+        },
+      ],
+      "tipos"
+    );
+    const [first, second] = scenario.deliveries[0].packages;
+    expect(first).toMatchObject({ id: "k1", addressRaw: "Rua Sem Pista, 10", locationType: "HOME" });
+    expect(second).toMatchObject({ id: "k2", addressRaw: "Rua Sem Pista, 10, sala 2" });
+    expect(second).not.toHaveProperty("locationType");
+    expect(projectExecutableScenario(scenario).deliveries[0].packages).toHaveLength(2);
   });
   it("keeps configured order and groups out of the executable universe", () => {
     const payload = {

@@ -4,8 +4,45 @@ import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { StepDecisionTrace } from "./trace";
+import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
+import { buildReferencePresentation, deliveryPointForPresentation } from "../browser/referencePresentation";
 
 describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
+  it("exports human configuration and immediate estimates without executing a recipe", () => {
+    const scenario: Scenario = {
+      ...mockScenario,
+      referenceRoute: {
+        routeName: "Human",
+        stops: [],
+        sequence: [],
+        coverage: {
+          plannedDeliveryIds: mockScenario.importedOrder,
+          unplannedDeliveryIds: [],
+          isComplete: true,
+          isPartial: false,
+          isEmpty: false,
+          universeDeliveryCount: 3,
+          plannedDeliveryCount: 3,
+          unknownUniverse: false,
+        },
+        sourcePoints: mockScenario.deliveries.map(deliveryPointForPresentation),
+        sourceRoute: {
+          id: "human",
+          createdAt: "2026-09-28",
+          startPoint: null,
+          config: DEFAULT_ROUTING_CONFIG,
+          stops: [{ id: "group", order: 1, vehicleStop: mockScenario.deliveries[0].coordinate, pointIds: [...mockScenario.importedOrder], radiusMeters: 80, reversed: true }],
+        },
+      },
+    };
+    const report = generateFullLabReport({ scenario, reference: buildReferencePresentation(scenario), formula: mockFormula, attempts: [] });
+    expect(report).toContain("Referência humana · comparação visual");
+    expect(report).toContain("sem score, ranking ou protocolo");
+    expect(report).toContain('"reversed": true');
+    expect(report).toContain('"radiusMeters": 80');
+    expect(report).toContain("Estimativa em linha reta");
+    expect(report).not.toContain("NaN");
+  });
   const mockScenario: Scenario = {
     id: "scen_rio_sul",
     revision: 1,

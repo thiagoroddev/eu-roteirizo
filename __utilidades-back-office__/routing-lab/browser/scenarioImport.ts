@@ -178,6 +178,21 @@ export function extractAtCodesFromRows(rows: Array<Record<string, unknown>>): st
 }
 
 /**
+ * Endereço e "Location Type" da linha original do pacote. O app normal classifica cada pacote pelo
+ * próprio endereço e usa a coluna como fallback; sem isso o laboratório pinta de Indefinido o que o app
+ * mostra como Residencial/Comercial. Só apresentação: nenhum algoritmo lê esses campos.
+ */
+function packageSourceFields(rawData: unknown, pointAddress: string | undefined): { addressRaw?: string; locationType?: string } {
+  const row = rawData && typeof rawData === "object" ? (rawData as Record<string, unknown>) : {};
+  const address = row[COLUMN_NAMES.DESTINATION_ADDRESS];
+  const locationType = row[COLUMN_NAMES.LOCATION_TYPE];
+  return {
+    addressRaw: typeof address === "string" && address.trim() ? address : pointAddress,
+    ...(typeof locationType === "string" && locationType.trim() ? { locationType } : {}),
+  };
+}
+
+/**
  * Converte DeliveryPoint[] gerados pelos utilitários nativos em um Scenario para o laboratório.
  */
 export function convertDeliveryPointsToScenario(
@@ -206,7 +221,7 @@ export function convertDeliveryPointsToScenario(
       packages: point.packages.map((pkg, pIdx) => ({
         id: pkg.id || `pkg_${idx + 1}_${pIdx + 1}`,
         trackingNumber: pkg.tracking,
-        addressRaw: point.address,
+        ...packageSourceFields(pkg.rawData, point.address),
         originalIndex: idx + 1,
       })),
       importedSequence: idx + 1,
@@ -389,7 +404,9 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
             coordinate: { lat: pt.lat, lng: pt.lng },
             notes: pt.address,
             importedSequence: index + 1,
-            packages: pt.packages?.length ? pt.packages.map((pkg) => ({ id: pkg.id, trackingNumber: pkg.tracking, addressRaw: pt.address, originalIndex: index + 1 })) : [{ id: "pkg_" + pt.id }],
+            packages: pt.packages?.length
+              ? pt.packages.map((pkg) => ({ id: pkg.id, trackingNumber: pkg.tracking, ...packageSourceFields(pkg.rawData, pt.address), originalIndex: index + 1 }))
+              : [{ id: "pkg_" + pt.id }],
           })),
         });
     if (base.deliveries.length === 0) throw new Error("Roteiro exportado não contém pontos de entrega válidos.");
