@@ -5,7 +5,7 @@
  * mantendo o mapa interativo e os controles fluidos mesmo em instâncias complexas.
  */
 
-import { executeLabRun, reEvaluateRunManifest } from "../core/runner";
+import { evaluateReferenceRun, executeLabRun, reEvaluateRunManifest } from "../core/runner";
 import { LabRegistry } from "../core/registry";
 import { cloneRecipe, type Recipe } from "../core/recipe";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
@@ -14,6 +14,8 @@ import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
 import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
+import type { OperationalAssumptions } from "../core/types";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 if (typeof self !== "undefined") {
   console.info("[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.");
@@ -45,6 +47,18 @@ function postToMain(response: LabWorkerResponse): void {
   }
 }
 
+/** Provedores viário e pedestre com as velocidades da bancada; malha real quando houver, geodésico sem ela. */
+function createProviders(roadGraph: RoadGraph | null | undefined, assumptions: Partial<OperationalAssumptions> | undefined) {
+  const hasGraph = !!roadGraph && !!roadGraph.coords && roadGraph.coords.size > 0;
+  const vehicleSpeedKmH = assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(assumptions.vehicleSpeedKmH) && assumptions.vehicleSpeedKmH > 0 ? assumptions.vehicleSpeedKmH : undefined;
+  const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : undefined;
+  return {
+    hasGraph,
+    roadProvider: hasGraph ? new LocalRoadProvider(roadGraph ?? null, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH }),
+    walkingProvider: new LocalWalkingProvider(hasGraph ? (roadGraph ?? null) : null, { fallbackOnUnreachable: true, walkingSpeedMps }),
+  };
+}
+
 export async function handleWorkerMessage(request: LabWorkerRequest): Promise<void> {
   switch (request.type) {
     case "PREPARE_RUN": {
@@ -53,7 +67,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -129,15 +143,9 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
-        // Provedores viário e pedestre: usa malha viária real se fornecida, ou provedores sintéticos/geodésicos
-        const roadProvider = roadGraph && roadGraph.coords && roadGraph.coords.size > 0 ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true }) : new SyntheticRoadProvider();
+        const { hasGraph, roadProvider, walkingProvider } = createProviders(roadGraph, assumptions);
 
-        const walkingProvider =
-          roadGraph && roadGraph.coords && roadGraph.coords.size > 0
-            ? new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true })
-            : new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
-
-        if (roadGraph && roadGraph.coords && roadGraph.coords.size > 0) {
+        if (hasGraph && roadGraph) {
           console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);
         } else {
           console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.");
@@ -154,6 +162,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           groupingConfig,
           endpoints,
           assumptions,
+          reference,
           budget: {
             ...budget,
             abortSignal: currentAbortController.signal,
@@ -220,6 +229,19 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           currentAbortController = null;
           currentRunId = null;
         }
+      }
+      break;
+    }
+
+    case "EVALUATE_REFERENCE": {
+      // Independente da rodada: não toca em currentRunId nem no cancelamento dela.
+      const { requestId, scenario, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig } = request.payload;
+      try {
+        const { roadProvider, walkingProvider } = createProviders(roadGraph, assumptions);
+        const attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
+        postToMain({ type: "REFERENCE_EVALUATED", requestId, attempt });
+      } catch (err) {
+        postToMain({ type: "REFERENCE_FAILED", requestId, error: err instanceof Error ? err.message : String(err) });
       }
       break;
     }

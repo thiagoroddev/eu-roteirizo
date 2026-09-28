@@ -560,3 +560,79 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(manifest.attempts[0].stops).toBeDefined();
   });
 });
+
+describe("core/runner.ts - referência humana avaliada (TASK-BG-032)", () => {
+  const registry = new LabRegistry();
+  const roadProvider = createMockRoadProvider();
+  const scenario = createIndividualScenario({
+    id: "scen_ref",
+    title: "Cenário com referência",
+    deliveries: [
+      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "pkg1" }] },
+      { pointId: "p2", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "pkg2" }] },
+      { pointId: "p3", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "pkg3" }] },
+    ],
+  });
+  const [d1, d2, d3] = scenario.importedOrder;
+  const reference = {
+    routeName: "Humano",
+    stops: [
+      { id: "h2", anchor: { position: { lat: -22.9505, lng: -43.1905 } }, deliveryIds: [d2, d1], packageCount: 2, kind: "grouped" as const, importedSequence: 1 },
+      { id: "h1", anchor: { position: { lat: -22.9601, lng: -43.2001 } }, deliveryIds: [d3], packageCount: 1, kind: "singleton" as const, importedSequence: 2 },
+    ],
+    sequence: [d2, d1, d3],
+    coverage: {
+      plannedDeliveryIds: [d2, d1, d3],
+      unplannedDeliveryIds: [],
+      isComplete: true,
+      isPartial: false,
+      isEmpty: false,
+      universeDeliveryCount: 3,
+      plannedDeliveryCount: 3,
+      unknownUniverse: false,
+    },
+  };
+  const request = {
+    runId: "with-reference",
+    scenario,
+    roadProvider,
+    roadGraphFingerprint: "graph",
+    recipes: [registry.getRecipe("nearest-neighbor-grouped-v1")!, registry.getRecipe("nearest-neighbor-road-v1")!],
+    formula: PRESET_MODELED_TIME,
+  };
+
+  it("referência entra no manifesto sem alterar tentativas, vencedores nem coorte", async () => {
+    const without = await executeLabRun(request);
+    const withReference = await executeLabRun({ ...request, reference });
+    const candidates = withReference.attempts.filter((a) => a.comparisonRole === "candidate");
+    const physical = (a: (typeof candidates)[number]) => ({
+      id: a.attemptId,
+      sequence: a.routeSequence,
+      stops: a.stops,
+      metrics: a.metrics,
+      score: a.score,
+      context: a.comparisonContext,
+      eligibility: a.eligibility,
+    });
+    expect(candidates.map(physical)).toEqual(without.attempts.map(physical));
+    expect(withReference.winningAttemptId).toBe(without.winningAttemptId);
+    expect(withReference.winnersByCohort).toEqual(without.winnersByCohort);
+    const human = withReference.attempts.at(-1)!;
+    expect(withReference.attempts).toHaveLength(without.attempts.length + 1);
+    expect(human).toMatchObject({ recipeId: "human-reference", comparisonRole: "reference", executionMode: "grouped", status: "completed", validity: "valid" });
+    expect(human.comparisonContext).toEqual(candidates[0].comparisonContext);
+    expect(human.routeSequence).toEqual(["h2", "h1"]);
+    expect(human.eligibility?.isEligible).toBe(false);
+    expect(withReference.scenario?.referenceRoute).toBeUndefined();
+  });
+
+  it("reEvaluateRunManifest reescora a referência", async () => {
+    const manifest = await executeLabRun({ ...request, reference });
+    const human = manifest.attempts.at(-1)!;
+    const rescored = reEvaluateRunManifest(manifest, PRESET_VEHICLE_DISTANCE).attempts.at(-1)!;
+    expect(rescored.metrics).toEqual(human.metrics);
+    expect(rescored.score).toBe(human.metrics!.vehicleDistanceMeters);
+    expect(rescored.score).not.toBe(human.score);
+    expect(rescored.eligibility?.isEligible).toBe(false);
+  });
+});

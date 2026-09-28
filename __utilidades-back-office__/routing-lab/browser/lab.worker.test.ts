@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { handleWorkerMessage, setPostMessageForTest } from "./lab.worker";
-import type { LabWorkerRequest, LabWorkerResponse } from "./workerProtocol";
+import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { createIndividualScenario } from "../core/scenario";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { RecipeSnapshot } from "../core/recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
 
@@ -162,5 +162,64 @@ describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
       expect(completed.manifest.attempts).toHaveLength(1);
       expect(completed.manifest.attempts[0].recipeId).toBe("custom-selected");
     }
+  });
+});
+
+describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada (TASK-BG-032)", () => {
+  const responses: LabWorkerResponse[] = [];
+  beforeEach(() => {
+    responses.length = 0;
+    setPostMessageForTest((res) => responses.push(res));
+  });
+  afterEach(() => {
+    setPostMessageForTest(null);
+  });
+
+  const scenario = createIndividualScenario({
+    id: "scen_worker_reference",
+    title: "Referência no Worker",
+    deliveries: [
+      { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "k1" }] },
+      { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "k2" }] },
+    ],
+  });
+  const [d1, d2] = scenario.importedOrder;
+  const reference = {
+    routeName: "Humano",
+    stops: [{ id: "h", anchor: { position: { lat: -22.955, lng: -43.195 } }, deliveryIds: [d1, d2], packageCount: 2, kind: "grouped" as const }],
+    sequence: [d1, d2],
+    coverage: { plannedDeliveryIds: [d1, d2], unplannedDeliveryIds: [], isComplete: true, isPartial: false, isEmpty: false, universeDeliveryCount: 2, plannedDeliveryCount: 2, unknownUniverse: false },
+  };
+
+  it("EVALUATE_REFERENCE responde com o requestId e marca a avaliação geodésica sem malha", async () => {
+    await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "ref_7", scenario, reference, roadGraphFingerprint: "synthetic_geodesic_v1", formula: PRESET_MODELED_TIME } });
+    const response = responses.find((r) => r.type === "REFERENCE_EVALUATED");
+    expect(response).toMatchObject({ type: "REFERENCE_EVALUATED", requestId: "ref_7" });
+    if (response?.type === "REFERENCE_EVALUATED") {
+      expect(response.attempt).toMatchObject({ comparisonRole: "reference", status: "completed", referenceProvenance: { evaluationSource: "geodesic" } });
+    }
+  });
+
+  it("valida o pedido de avaliação da referência e a referência no START_RUN", () => {
+    const payload = { requestId: "r", scenario, reference, roadGraphFingerprint: "g", formula: PRESET_MODELED_TIME };
+    expect(isValidWorkerRequest({ type: "EVALUATE_REFERENCE", payload })).toBe(true);
+    expect(isValidWorkerRequest({ type: "EVALUATE_REFERENCE", payload: { ...payload, requestId: 3 } })).toBe(false);
+    expect(isValidWorkerRequest({ type: "EVALUATE_REFERENCE", payload: { ...payload, reference: { routeName: "sem paradas" } } })).toBe(false);
+    expect(isValidWorkerRequest({ type: "START_RUN", payload: { runId: "r", scenario, formula: PRESET_MODELED_TIME, recipeIds: ["nearest-neighbor-road-v1"], reference } })).toBe(true);
+  });
+
+  it("START_RUN aplica as velocidades da bancada aos provedores", async () => {
+    const vehicleSeconds = async (vehicleSpeedKmH: number) => {
+      responses.length = 0;
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: { runId: `speed_${vehicleSpeedKmH}`, scenario, roadGraphFingerprint: "g", recipeIds: ["nearest-neighbor-road-v1"], formula: PRESET_MODELED_TIME, assumptions: { vehicleSpeedKmH } },
+      });
+      const done = responses.find((r) => r.type === "RUN_COMPLETED");
+      return done?.type === "RUN_COMPLETED" ? done.manifest.attempts[0].metrics!.vehicleTravelSeconds : Number.NaN;
+    };
+    const fast = await vehicleSeconds(36);
+    const slow = await vehicleSeconds(18);
+    expect(slow / fast).toBeCloseTo(2, 1);
   });
 });

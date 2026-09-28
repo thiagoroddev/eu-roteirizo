@@ -1,0 +1,339 @@
+{
+  "id": "TASK-BG-032",
+  "revisao_incremental_requerida": true,
+  "tipo": "BG",
+  "titulo": "Avaliar o roteiro humano importado como tentativa de referência pelo motor do laboratório",
+  "fatia_de": "TASK-BG-028",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "28/09/26 19:23",
+  "iniciada_em": "28/09/26 19:55",
+  "commit_base": "56f835b656396b17bc04896e28b1a0cc55e16dfb",
+  "concluida_em": "28/09/26 20:45",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.ts",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/importExport.ts",
+      "__utilidades-back-office__/routing-lab/browser/importExport.test.ts",
+      ".mentor/scripts/cmd-tarefa.ts",
+      "docs-mentor/melhorias-do-pacote.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Avalia a partição e a ordem humanas sem reordenar nem reancorar (inclusive paradas de um só membro); métricas batem com oráculo independente (plannedRouteTotals do app nos mesmos grafos sintéticos, âncoras sobre a aresta, custo de parada 0).",
+        "teste": "core/referenceEvaluation.test.ts > avalia a partição e a ordem humanas sem reordenar nem reancorar",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t \"avalia a partição\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:17\n   Duration  1.73s (transform 411ms, setup 201ms, import 466ms, tests 22ms, environment 556ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Referência parcial ou com membros unresolved_* vira tentativa incomplete com diagnóstico; membro duplicado vira invalid; referência vazia vira incompatible; nada lança erro nem fabrica entregas.",
+        "teste": "core/referenceEvaluation.test.ts > referência parcial vira tentativa incompleta com diagnóstico",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t \"referência parcial\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:21\n   Duration  1.41s (transform 410ms, setup 186ms, import 470ms, tests 20ms, environment 546ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "A referência é avaliada com os extremos da bancada (os mesmos das receitas); início externo soma a perna inicial; fixedDelivery que não pertence ao roteiro humano vira incompatible; o início do roteiro humano fica como informação (humanStart e humanStartLeg).",
+        "teste": "core/referenceEvaluation.test.ts > extremos da bancada aplicados à referência",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t \"extremos da bancada\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:25\n   Duration  1.42s (transform 405ms, setup 186ms, import 464ms, tests 20ms, environment 559ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "mapAppRoutingConfigToAssumptions leva walkingSpeedKmh, vehicleSpeedKmh, deliveryBaseSeconds e deliveryPerPackageSeconds do JSON para a bancada, mantém intactos os parâmetros só do laboratório, lista autoRadiusMeters como não mapeado e mantém o valor da bancada quando o do JSON é inválido.",
+        "teste": "core/referenceEvaluation.test.ts > mapeia route.config para OperationalAssumptions",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t \"mapeia route.config\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:28\n   Duration  1.41s (transform 419ms, setup 184ms, import 480ms, tests 7ms, environment 556ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "canCompareWithReference compara com candidata da mesma rodada mesmo quando a referência viola limites opcionais de agrupamento; não compara referência parcial, avulsa ou de outra rodada.",
+        "teste": "core/referenceEvaluation.test.ts > canCompareWithReference",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t canCompareWithReference",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:32\n   Duration  1.40s (transform 395ms, setup 188ms, import 454ms, tests 25ms, environment 550ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "summarizeEvidenceGaps distingue rodada sem malha, perna de veículo em fallback e trecho a pé estimado, sem dados pessoais.",
+        "teste": "core/referenceEvaluation.test.ts > summarizeEvidenceGaps",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts -t summarizeEvidenceGaps",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  20:27:36\n   Duration  1.41s (transform 405ms, setup 186ms, import 466ms, tests 22ms, environment 551ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Com e sem reference no pedido, as receitas saem iguais (sequência, paradas, métricas, score, contexto, winnersByCohort); a referência entra no manifesto depois das receitas, com o mesmo comparisonContext, comparisonRole reference e nunca vencedora.",
+        "teste": "core/runner.test.ts > referência entra no manifesto sem alterar tentativas, vencedores nem coorte",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts -t \"referência entra no manifesto\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 17 skipped (18)\n   Start at  20:27:40\n   Duration  1.36s (transform 358ms, setup 185ms, import 401ms, tests 30ms, environment 561ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Mudar a fórmula reescora a referência (no manifesto e a avulsa) sem refazer a avaliação física, pelo mesmo caminho completo de reEvaluateRunManifest.",
+        "teste": "core/runner.test.ts > reEvaluateRunManifest reescora a referência; browser/hooks/useLabRunner.test.ts > reevaluateRun sem Worker usa reEvaluateRunManifest e reescora a avulsa",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts -t \"reescora\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  2 passed (2)\n      Tests  2 passed | 25 skipped (27)\n   Start at  20:27:43\n   Duration  1.47s (transform 657ms, setup 382ms, import 754ms, tests 52ms, environment 1.19s)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "EVALUATE_REFERENCE responde com o requestId certo; sem malha a avaliação sai marcada como geodésica; o validador aceita e recusa corretamente; START_RUN e EVALUATE_REFERENCE aplicam as velocidades da bancada aos provedores (tempo de veículo dobra entre 36 e 18 km/h).",
+        "teste": "browser/lab.worker.test.ts",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts -t \"referência avaliada e velocidades\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  3 passed | 3 skipped (6)\n   Start at  20:27:47\n   Duration  1.36s (transform 375ms, setup 185ms, import 424ms, tests 28ms, environment 542ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Resposta de avaliação superada não substitui a referência atual; clearReference encerra o Worker da referência; rodada e referência usam Workers diferentes.",
+        "teste": "browser/hooks/useLabRunner.test.ts > avaliação superada não substitui a referência atual",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts -t \"avaliação superada\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 8 skipped (9)\n   Start at  20:27:50\n   Duration  1.27s (transform 277ms, setup 182ms, import 300ms, tests 22ms, environment 564ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Pacote de experimento com tentativa agrupada automática e com referência reimporta; pacote com membro removido é rejeitado.",
+        "teste": "browser/importExport.test.ts > reimporta tentativa agrupada e referência; rejeita adulteração",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/importExport.test.ts -t \"reimporta tentativa agrupada\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 12 skipped (13)\n   Start at  20:27:54\n   Duration  1.29s (transform 291ms, setup 187ms, import 361ms, tests 9ms, environment 548ms)",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "A causa do \"nenhum candidato elegível\" no roteiro HWGA-Lagoa fica registrada com evidência reproduzível: com malha pronta as receitas agrupadas são elegíveis e sem prova de malha nenhuma perna; a comparação laboratório × app no roteiro real é feita no smoke da TASK-BG-033, com os parâmetros do app carregados.",
+        "teste": "nao se aplica: script de diagnóstico retirado do escopo em 28/09 (malha congelada exige o leitor de corpus com checagem de hash); evidência da reprodução no navegador registrada no Desfecho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Reprodução no navegador em 28/09 com romaneios/2/2025-12-15-HWGA-LAGOA.json, modo agrupado, tempo balanceado e malha pronta (4.191 nós): 6 receitas agrupadas elegíveis, 0 pernas e 0 trechos a pé sem prova de malha; a rodada do mantenedor, toda sintética, rodou sem malha. Script de diagnóstico retirado do escopo; comparação laboratório × app no smoke da TASK-BG-033.",
+          "executado_em": "28/09/26 20:27"
+        }
+      },
+      {
+        "texto": "Correção do Mentor: task iniciar preserva o plano já preenchido e aprovado de tarefa sem plano_ref; só escreve o modelo com marcadores quando o plano está vazio.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > iniciar preserva plano preenchido sem plano_ref",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"iniciar preserva\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 65 skipped (66)\n   Start at  20:27:58\n   Duration  5.09s (transform 334ms, setup 189ms, import 367ms, tests 3.80s, environment 553ms)",
+          "executado_em": "28/09/26 20:28"
+        }
+      }
+    ],
+    "impacto": "Núcleo do laboratório: nova avaliação da referência humana como tentativa fora da disputa, mensagem nova do Worker, velocidades da bancada passam a chegar aos provedores (muda métricas de quem usa velocidades fora do padrão) e importação de pacote passa a aceitar tentativas agrupadas. Nenhuma mudança no app normal, em persistência ou em versão do banco.",
+    "riscos": [
+      "Vazamento da referência para as receitas: coberto pelo critério de invariância do runner (receitas iguais com e sem referência).",
+      "Resultados mudam para quem tem velocidades fora do padrão, porque hoje elas não chegam aos provedores (25 km/h e 1,0 m/s fixos); a coorte muda junto e os históricos não são reexecutados.",
+      "Diferenças de modelo que ficam registradas, sem correção aqui: acesso (receitas estacionam no próprio pino e não pagam o encaixe na rua; a referência paga a ida e volta desde a âncora na rua, o que favorece levemente as receitas), atendimento (deliveryUnitKey nunca preenchido, o app separa unidades por complemento), JSON antigo sem prova dos tempos ativos (TASK-BG-031) e fallback de veículo 1,35x a linha reta contra linha reta no app.",
+      "Desempenho: matchToGraph clona o grafo a cada chamada (100 a 250 clones por avaliação); aceitável dentro do Worker, nunca na thread principal.",
+      "A importação completa campos ausentes da config com padrões; o mapeamento não distingue valor explícito de padrão em arquivo antigo.",
+      "Correção local do Mentor (task iniciar sobrescrevia plano aprovado por modelo): patch registrado e entrada em melhorias-do-pacote.md; levar ao pacote antes de atualizar o mentor-agent."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram comparar o roteiro humano com as receitas de forma justa, avaliado na importação e em cada rodada, com os parâmetros do app carregados. Proponho um módulo puro que chama o avaliador agrupado existente, o runner anexando a tentativa de referência depois das receitas, uma mensagem de Worker e o hook com estado da referência: 11 arquivos de produto, sem avaliador, fórmula ou persistência novos e sem tocar no adaptador de sequenciamento nem na elegibilidade. As únicas correções extras são as que tornariam o pedido falso: velocidades que nunca chegam aos provedores, importação de pacote que rejeitaria a referência e reavaliação por fórmula com dois caminhos divergentes. Acréscimos declarados em 28/09: saiu o script de diagnóstico (a reprodução no navegador já respondeu a causa) e entrou a correção do Mentor que apagou este plano no task iniciar (2 arquivos do Mentor).",
+    "pedido_original": "Eu preciso do json apenas pra comparar o resultado calculado pelas receitas com o meu proprio. [...] ok autorizado opção 1 [reavaliar a referência com o motor do laboratório]. [...] no card de informaçoes da referencia mostrar os dados corretos de acordo com as variáveis ativas da formula (pode ser realmente diferente do app normal de tiver variaveis diferentes). 3-carregar automaticamente o parametro do app [...] O laboratório não pode ser limitado pelo app. [...] ao importar json, sempre mostra no mapa automaticamente o roteiro como ele é, com seus dados disponiveis. Apos os calculos obviamente pode-se observer o roteiros das outras receitas uma de cada vez. Caso não tenha ficado claro, referencia não fica fixa no mapa sempre.",
+    "solucao_sugerida": "Reavaliar o roteiro importado com o motor do laboratório (opção 1 proposta pela IA e escolhida pelo mantenedor), carregando os parâmetros do app do JSON.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Reavaliar a solução de referência sob a mesma função de custo, malha e parâmetros dos candidatos (prática de benchmark de roteirização: a solução de referência é recalculada, não comparada pelos números que trouxe).",
+        "pegaria_o_caso": "Sim: números comparáveis por construção, e a referência ganha as interações das tentativas.",
+        "custo": "Módulo puro, runner, Worker e hook; 12 arquivos; sem dependência nova."
+      },
+      {
+        "pratica": "Comparar com os totais estimados pelo app e exportados no arquivo.",
+        "pegaria_o_caso": "Não: modelos diferentes (linha reta/refino do app, custo de parada e acesso do laboratório) e o arquivo não traz totais nem prova os tempos ativos; a comparação continuaria injusta.",
+        "custo": "Menor, mas exigiria mudar o export do app e não resolveria a justiça da comparação."
+      }
+    ],
+    "problema_canonico": "Avaliação de solução fixa sob a mesma função de custo (solution evaluation / baseline benchmarking em VRP), com separação entre entrada do otimizador e referência de comparação (evaluation leakage).",
+    "discordancia": {
+      "o_que_preocupa": "As assimetrias de modelo (acesso e unidades de atendimento) continuam enviesando a comparação mesmo com a referência avaliada; ficam explícitas no card e no dossiê e merecem tarefa própria, porque corrigi-las muda todas as receitas.",
+      "o_que_faria_diferente": "Nada no desenho; só não criaria modo novo no adaptador de sequenciamento usado por todas as receitas: a referência chama o avaliador agrupado diretamente.",
+      "o_que_existe_pronto_80_porcento": "evaluateGroupedSolution (core/evaluateGrouped.ts), reEvaluateRunManifest (core/runner.ts), papel reference na elegibilidade e na categorização, validateGroupingPartition e computeStopsFingerprint."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "VROOM, modo de plano para rotas fornecidas pelo usuário (BSD-2-Clause)",
+        "Google OR-Tools, RoutingModel.ReadAssignmentFromRoutes para avaliar uma atribuição dada (Apache-2.0)",
+        "jsprit, SolutionAnalyser para métricas de uma solução dada (Apache-2.0)"
+      ],
+      "motivo_descarte": "Todas avaliam rotas de veículo; nenhuma modela o circuito a pé por parada com malha de pedestre, o custo de parada e a fórmula extensível do laboratório. Adotar exigiria portar o modelo inteiro; o laboratório já tem o avaliador que as receitas usam, e a comparação justa exige exatamente ele.",
+      "o_que_resta_construir": "Adaptador da referência importada para o avaliador existente, mensagem de Worker, estado no hook e regra de comparação da referência."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Avaliador agrupado, reavaliação por fórmula, papel de referência na elegibilidade e categorização.",
+      "custo_estimado": "12 arquivos, esforço humano M e IA G.",
+      "dependencias_ou_infra": "Nenhuma dependência nova; malha OSM local congelada só para o diagnóstico, sem commit.",
+      "tempo_substituido": "Zero semanas economizadas por ferramenta externa: nenhuma avalia o modelo multimodal do laboratório; sem benchmark."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "Oráculo com plannedRouteTotals em grafos sintéticos, invariância do runner, protocolo do Worker e diagnóstico reproduzível com o roteiro real HWGA-Lagoa.",
+      "roteiro": "Fatia sem tela. Rodar o diagnóstico com o JSON HWGA-Lagoa e a malha local; conferir no relatório a reconciliação com o app e as lacunas de evidência. A validação humana ponta a ponta acontece na TASK-BG-033, que mostra a referência avaliada.",
+      "por_que_nao_basta": "Os números só ganham sentido para o mantenedor na tela; por isso a validação humana fica na fatia de tela, e esta fatia propõe dispensa justificada no Portão 2.",
+      "o_teste_cobre": "Partição e ordem humanas preservadas, cobertura parcial, extremos, mapeamento de parâmetros, comparação com candidatos, invariância das receitas, reescore por fórmula, protocolo, concorrência e pacote."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Núcleo da referência avaliada: avaliação da solução humana fixa pelo mesmo motor das receitas, contrato para a tela e diagnóstico reproduzível.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Com os mesmos parâmetros, o avaliador do laboratório reproduz o estimador do app no roteiro humano (oráculo no modo geodésico); as diferenças vistas pelo mantenedor vinham de parâmetros que nunca chegavam aos provedores, de partição diferente e das assimetrias de acesso e unidades de atendimento. A referência pode ser comparada pelo mesmo motor sem virar entrada das receitas. O Mentor apagava plano aprovado no task iniciar; corrigido localmente.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direção do épico se mantém: a referência continua fora das entradas das receitas e visível para comparação; muda só a forma, agora avaliada pelo mesmo motor."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32732) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "28/09/26 20:44",
+      "commit_execucao": "c23cbf5375cfc4dafeca270411d6f05a332d0a3b",
+      "arvore_hash": "b0e4b91939d989af4886a412a52e4ee7ee9cfb0e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-032-testes-1790639099928.log",
+      "chave_cache": "0e6ea606088e052f16ab64d56845c69df4cc9c499cebfb1812c2b5c40a23770b",
+      "digest_insumos": "b0e4b91939d989af4886a412a52e4ee7ee9cfb0e",
+      "vermelho_dispensado": {
+        "dispensado_em": "28/09/26 20:33",
+        "motivo": "Vermelho real observado antes da implementação e registrado sem a flag --esperando-vermelho por engano da IA: log docs-mentor/.evidencias/logs/TASK-BG-032-testes-1790637313750.log, gerado pelo CLI em 28/09 com as regressões novas e sem o código, mostra 8 falhas em 5 arquivos (módulo core/referenceEvaluation.ts inexistente, runner sem reference, Worker sem EVALUATE_REFERENCE e sem velocidades, hook sem estado da referência, pacote agrupado recusado) e 1.488 testes antigos verdes. A implementação posterior deixou as mesmas regressões verdes."
+      }
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "28/09/26 20:23",
+      "commit_execucao": "56f835b656396b17bc04896e28b1a0cc55e16dfb",
+      "arvore_hash": "1ff166a027893cbb155af453f71a21730403013f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-032-tipos-1790637780844.log",
+      "chave_cache": "c5e5c3446fd86fb195cda7d8c73d19533b0f173bad26a8c4c433f827eec0eb5b",
+      "digest_insumos": "1ff166a027893cbb155af453f71a21730403013f",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "28/09/26 20:23",
+      "commit_execucao": "56f835b656396b17bc04896e28b1a0cc55e16dfb",
+      "arvore_hash": "1ff166a027893cbb155af453f71a21730403013f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-032-lint-1790637803978.log",
+      "chave_cache": "0ba97b4771ae5061d327929f5ab134f75ee09139d451ee0fa47dafed341addfe",
+      "digest_insumos": "1ff166a027893cbb155af453f71a21730403013f",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "28/09/26 20:34",
+      "commit_execucao": "c23cbf5375cfc4dafeca270411d6f05a332d0a3b",
+      "arvore_hash": "c3f1defa910333fcda4a98bed5cdb96700dc88de",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-032-build-1790638451230.log",
+      "chave_cache": "7fc3b09b61e41bbe299c5bafbad847518bbd5024de0a89739b2d45e488ef3d5c",
+      "digest_insumos": "c3f1defa910333fcda4a98bed5cdb96700dc88de",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "28/09/26 20:32",
+      "commit_execucao": "56f835b656396b17bc04896e28b1a0cc55e16dfb",
+      "arvore_hash": "c3f1defa910333fcda4a98bed5cdb96700dc88de",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Fatia de núcleo sem tela: a avaliação da referência só aparece para o usuário na TASK-BG-033, onde a validação humana ponta a ponta é obrigatória. Cobertura desta fatia por oráculo contra o estimador do app, testes de invariância do runner, protocolo, hook e pacote. Dispensa decidida pelo mantenedor em 28/09.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "28/09/26 20:32",
+  "validacao_motivo": "Fatia de núcleo sem tela: a avaliação da referência só aparece para o usuário na TASK-BG-033, onde a validação humana ponta a ponta é obrigatória. Cobertura desta fatia por oráculo contra o estimador do app, testes de invariância do runner, protocolo, hook e pacote. Dispensa decidida pelo mantenedor em 28/09.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-28--20h45--TASK-BG-032--estudo-humano.md"
+}

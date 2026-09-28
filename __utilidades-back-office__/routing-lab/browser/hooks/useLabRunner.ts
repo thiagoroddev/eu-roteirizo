@@ -8,12 +8,13 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { LabRunManifest, LabRunAttempt } from "../../core/manifest";
 import { createLabRunManifest } from "../../core/manifest";
-import type { LabAttemptProgress } from "../../core/runner";
+import { reEvaluateRunManifest, rescoreAttempt, type LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
-import type { StartRunPayload, LabWorkerRequest, LabWorkerResponse } from "../workerProtocol";
-import { reevaluateManifestWithFormula } from "../../formulas/evaluate";
+import type { EvaluateReferencePayload, StartRunPayload, LabWorkerRequest, LabWorkerResponse } from "../workerProtocol";
 
 export type LabRunnerStatus = "idle" | "running" | "completed" | "cancelled" | "failed";
+
+export type ReferenceEvaluationStatus = "idle" | "evaluating" | "ready" | "failed";
 
 export interface UseLabRunnerOptions {
   readonly workerFactory?: () => Worker;
@@ -32,6 +33,12 @@ export interface UseLabRunnerReturn {
   readonly reevaluateRun: (newFormula: FormulaDefinition) => void;
   readonly resetRun: () => void;
   readonly setManifest: (manifest: LabRunManifest | null) => void;
+  /** Roteiro humano avaliado fora de rodada (importação, malha pronta, parâmetros ou extremos novos). */
+  readonly referenceAttempt: LabRunAttempt | null;
+  readonly referenceStatus: ReferenceEvaluationStatus;
+  readonly referenceError: string | null;
+  readonly evaluateReference: (payload: Omit<EvaluateReferencePayload, "requestId">) => void;
+  readonly clearReference: () => void;
 }
 
 export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerReturn {
@@ -40,6 +47,9 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
   const [progress, setProgress] = useState<LabAttemptProgress | null>(null);
   const [completedAttempts, setCompletedAttempts] = useState<readonly LabRunAttempt[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [referenceAttempt, setReferenceAttempt] = useState<LabRunAttempt | null>(null);
+  const [referenceStatus, setReferenceStatus] = useState<ReferenceEvaluationStatus>("idle");
+  const [referenceError, setReferenceError] = useState<string | null>(null);
 
   const workerRef = useRef<Worker | null>(null);
   const activeRunIdRef = useRef<string | null>(null);
@@ -48,6 +58,10 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
   const hardCancelTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runStartTimeRef = useRef<string | null>(null);
   const runStartTimestampRef = useRef<number | null>(null);
+  // Worker próprio da referência: nunca cruza a guarda de runId da rodada.
+  const referenceWorkerRef = useRef<Worker | null>(null);
+  const referenceSequenceRef = useRef(0);
+  const currentReferenceRequestRef = useRef<string | null>(null);
 
   const cleanupWorker = useCallback(() => {
     if (hardCancelTimeoutRef.current) {
@@ -62,11 +76,23 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
     activePayloadRef.current = null;
   }, []);
 
+  const stopReferenceWorker = useCallback(() => {
+    referenceWorkerRef.current?.terminate();
+    referenceWorkerRef.current = null;
+  }, []);
+
   useEffect(() => {
     return () => {
       cleanupWorker();
+      stopReferenceWorker();
     };
-  }, [cleanupWorker]);
+  }, [cleanupWorker, stopReferenceWorker]);
+
+  const instantiateWorker = useCallback((): Worker => {
+    if (options.workerFactory) return options.workerFactory();
+    if (typeof Worker === "undefined") throw new Error("Ambiente não suporta Web Workers.");
+    return new Worker(new URL("../lab.worker.ts", import.meta.url), { type: "module" });
+  }, [options]);
 
   const handleWorkerMessage = useCallback(
     (event: MessageEvent<LabWorkerResponse>) => {
@@ -180,26 +206,13 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
       setCompletedAttempts([]);
       setManifest(null);
 
-      let worker: Worker | null = null;
+      let worker: Worker;
       try {
-        if (options.workerFactory) {
-          worker = options.workerFactory();
-        } else if (typeof Worker !== "undefined") {
-          worker = new Worker(new URL("../lab.worker.ts", import.meta.url), {
-            type: "module",
-          });
-        }
+        worker = instantiateWorker();
       } catch (err) {
         const msg = `Falha ao instanciar Web Worker: ${err instanceof Error ? err.message : String(err)}`;
         console.error("[useLabRunner]", msg, err);
         setError(msg);
-        setStatus("failed");
-        return;
-      }
-
-      if (!worker) {
-        console.error("[useLabRunner] Ambiente não suporta Web Workers.");
-        setError("Ambiente não suporta Web Workers.");
         setStatus("failed");
         return;
       }
@@ -243,7 +256,7 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
         cleanupWorker();
       }
     },
-    [cleanupWorker, handleWorkerMessage, options]
+    [cleanupWorker, handleWorkerMessage, instantiateWorker]
   );
 
   const cancelRun = useCallback((reason = "Cancelado pelo usuário") => {
@@ -311,8 +324,64 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
     }, 250);
   }, []);
 
+  const evaluateReference = useCallback(
+    (payload: Omit<EvaluateReferencePayload, "requestId">) => {
+      const requestId = `ref_${++referenceSequenceRef.current}`;
+      currentReferenceRequestRef.current = requestId;
+      stopReferenceWorker();
+      setReferenceAttempt(null);
+      setReferenceError(null);
+      setReferenceStatus("evaluating");
+      let worker: Worker;
+      try {
+        worker = instantiateWorker();
+      } catch (err) {
+        setReferenceError(err instanceof Error ? err.message : String(err));
+        setReferenceStatus("failed");
+        return;
+      }
+      referenceWorkerRef.current = worker;
+      const isCurrent = () => currentReferenceRequestRef.current === requestId;
+      const finish = () => {
+        if (referenceWorkerRef.current === worker) stopReferenceWorker();
+      };
+      worker.onmessage = (event: MessageEvent<LabWorkerResponse>) => {
+        const msg = event.data;
+        // Resposta de avaliação superada (outro arquivo, malha ou parâmetro) é descartada.
+        if (!msg || (msg.type !== "REFERENCE_EVALUATED" && msg.type !== "REFERENCE_FAILED") || msg.requestId !== requestId || !isCurrent()) return;
+        if (msg.type === "REFERENCE_EVALUATED") {
+          setReferenceAttempt(msg.attempt);
+          setReferenceStatus("ready");
+        } else {
+          setReferenceError(msg.error);
+          setReferenceStatus("failed");
+        }
+        finish();
+      };
+      worker.onerror = (err) => {
+        if (!isCurrent()) return;
+        setReferenceError(err.message || "Erro no Worker ao avaliar a referência.");
+        setReferenceStatus("failed");
+        finish();
+      };
+      const request: LabWorkerRequest = { type: "EVALUATE_REFERENCE", payload: { ...payload, requestId } };
+      worker.postMessage(request);
+    },
+    [instantiateWorker, stopReferenceWorker]
+  );
+
+  const clearReference = useCallback(() => {
+    currentReferenceRequestRef.current = null;
+    stopReferenceWorker();
+    setReferenceAttempt(null);
+    setReferenceError(null);
+    setReferenceStatus("idle");
+  }, [stopReferenceWorker]);
+
   const reevaluateRun = useCallback(
     (newFormula: FormulaDefinition) => {
+      // Fórmula nova só reescora: métricas físicas da referência avulsa ficam como estão.
+      setReferenceAttempt((previous) => (previous ? rescoreAttempt(previous, newFormula) : previous));
       if (!manifest) return;
 
       if (workerRef.current) {
@@ -325,8 +394,8 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
         };
         workerRef.current.postMessage(request);
       } else {
-        // Reavaliação síncrona/direta quando sem worker ativo
-        const updated = reevaluateManifestWithFormula(manifest, newFormula);
+        // Mesmo caminho do Worker: score, impressão digital da fórmula, elegibilidade e vencedores.
+        const updated = reEvaluateRunManifest(manifest, newFormula);
         setManifest(updated);
         setCompletedAttempts(updated.attempts);
       }
@@ -357,5 +426,10 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
     reevaluateRun,
     resetRun,
     setManifest,
+    referenceAttempt,
+    referenceStatus,
+    referenceError,
+    evaluateReference,
+    clearReference,
   };
 }

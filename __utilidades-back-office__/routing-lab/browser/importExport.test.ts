@@ -409,3 +409,58 @@ describe("browser/importExport.ts - Intercâmbio de Pacotes Offline", () => {
     expect(additionalTerm?.enabled).toBe(true);
   });
 });
+
+describe("browser/importExport.ts - tentativas agrupadas e referência avaliada (TASK-BG-032)", () => {
+  const grouped = createIndividualScenario({
+    id: "grouped-package",
+    title: "Agrupado",
+    deliveries: ["a", "b", "c"].map((pointId, i) => ({ pointId, coordinate: { lat: -22.95 - i * 0.001, lng: -43.19 }, packages: [{ id: `k${pointId}` }] })),
+  });
+  const [da, db, dc] = grouped.importedOrder;
+  const stop = (id: string, deliveryIds: string[]): LabStop => ({
+    id,
+    anchor: { position: { lat: -22.95, lng: -43.19 } },
+    deliveryIds,
+    packageCount: deliveryIds.length,
+    kind: deliveryIds.length > 1 ? "grouped" : "singleton",
+  });
+  const attempt = (recipeId: string, stops: LabStop[], comparisonRole: "candidate" | "reference") => ({
+    attemptId: `run_${recipeId}`,
+    recipeId,
+    recipeName: recipeId,
+    recipeVersion: "1",
+    status: "completed" as const,
+    validity: "valid" as const,
+    comparisonRole,
+    executionMode: "grouped" as const,
+    routeSequence: stops.map((s) => s.id),
+    stops,
+    operationsUsed: 0,
+    stepsUsed: 0,
+    durationMs: 0,
+  });
+  const manifest = createLabRunManifest({
+    runId: "grouped-package",
+    scenario: grouped,
+    roadGraphFingerprint: "g",
+    endpoints: grouped.endpoints,
+    formula: PRESET_MODELED_TIME,
+    status: "completed",
+    attempts: [attempt("nearest-neighbor-grouped-v1", [stop("s1", [da, db]), stop("s2", [dc])], "candidate"), attempt("human-reference", [stop("h1", [db, da, dc])], "reference")],
+  });
+
+  it("reimporta tentativa agrupada e referência; rejeita adulteração", () => {
+    const json = exportExperimentPackage(manifest, grouped);
+    expect(importExperimentPackage(json).manifest.attempts).toHaveLength(2);
+
+    const forged = JSON.parse(json);
+    forged.manifest.attempts[0].stops[1].deliveryIds = [];
+    forged.checksum = sha256(canonicalJsonStringify({ scenario: forged.scenario, manifest: forged.manifest }));
+    expect(() => importExperimentPackage(JSON.stringify(forged))).toThrow("Estrutura inválida no pacote");
+
+    const duplicated = JSON.parse(json);
+    duplicated.manifest.attempts[1].stops[0].deliveryIds = [db, db, dc];
+    duplicated.checksum = sha256(canonicalJsonStringify({ scenario: duplicated.scenario, manifest: duplicated.manifest }));
+    expect(() => importExperimentPackage(JSON.stringify(duplicated))).toThrow("Estrutura inválida no pacote");
+  });
+});

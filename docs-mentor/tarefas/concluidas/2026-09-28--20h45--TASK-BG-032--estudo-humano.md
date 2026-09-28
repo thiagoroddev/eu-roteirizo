@@ -118,3 +118,39 @@ Plano detalhado aprovado pelo mantenedor em 28/09 ("2- aprovado"), com os acrés
 ## Validação
 
 Fatia sem tela: testes automatizados, oráculo com o estimador do app e diagnóstico com o roteiro real. A validação humana ponta a ponta fica na TASK-BG-033; no Portão 2 desta fatia a IA propõe dispensa justificada, decisão do mantenedor.
+
+## Desfecho e Validação Real
+
+### O que foi entregue
+
+- `core/referenceEvaluation.ts`: a referência humana é avaliada pelo mesmo `evaluateGroupedSolution` das receitas, com partição, ordem de paradas (campo `order` do roteiro, estável), ordem de membros (a ordem de caminhada do app, já varrida com o sentido pedestre) e âncoras humanas preservadas, inclusive em parada de um só endereço. Mapeamento `route.config` → bancada, origem de cada parâmetro, cobertura parcial como `incomplete`, repetição como `invalid`, roteiro sem parada avaliável e extremo fixo incompatível como `incompatible`, deltas por `canCompareWithReference` e lacunas de evidência sem dado pessoal.
+- `core/runner.ts`: `buildComparisonContext` extraído sem mudar valores; `LabRunRequest.reference` em campo próprio (a barreira continua apagando `scenario.referenceRoute`); a referência entra no manifesto depois das receitas, com o mesmo contexto, fora do orçamento e nunca vencedora; `rescoreAttempt` e `evaluateReferenceRun` para a avaliação avulsa.
+- Worker e protocolo: `EVALUATE_REFERENCE` → `REFERENCE_EVALUATED`/`REFERENCE_FAILED`, sem tocar na rodada; `START_RUN` repassa a referência; provedores recebem as velocidades da bancada.
+- Hook: `referenceAttempt`, `referenceStatus`, `referenceError`, `evaluateReference`, `clearReference`, em Worker próprio; resposta superada é descartada; nova avaliação limpa o valor anterior em vez de mostrar número velho; `reevaluateRun` usa um só caminho (`reEvaluateRunManifest`) e reescora a referência avulsa mesmo sem manifesto.
+- `browser/importExport.ts`: tentativa agrupada é validada contra as próprias paradas; pacote de rodada agrupada, que antes era recusado na reimportação, passa, e adulteração continua recusada.
+
+Nada disso aparece na tela ainda: a página só passa a pedir a avaliação e a mostrar a referência como tentativa na TASK-BG-033.
+
+### Comportamento observado e armadilhas
+
+- **O oráculo bateu com o app.** No modo geodésico, com os parâmetros do app (5 km/h, 25 km/h, 120 s, 30 s) e custo de parada 0, a avaliação do laboratório reproduz o `plannedRouteTotals` do app no mesmo roteiro: distâncias de veículo e a pé, atendimento exato e tempo total com diferença abaixo de 5 s. O avaliador, portanto, calcula como o app quando as variáveis são as mesmas; as diferenças que o mantenedor viu vêm de parâmetro (caminhada a 1,0 m/s, custo de parada), de partição diferente e das assimetrias A4 e A5.
+- **As velocidades da bancada nunca chegavam ao cálculo** (25 km/h e 1,0 m/s fixos nos provedores). Com a correção, o tempo de veículo dobra entre 36 e 18 km/h no teste do Worker. Quem usava velocidade fora do padrão vai ver métricas diferentes em rodadas novas; históricos não são reexecutados.
+- **Defeito do Mentor encontrado nesta tarefa:** o `task iniciar` apagou o plano aprovado (12 arquivos, 12 critérios) e pôs o modelo com marcadores, porque só o ramo com `plano_ref` preservava plano existente. O plano foi recuperado do commit anterior; a correção entrou no `.mentor/` deste projeto, com regressão, patch registrado e entrada em `docs-mentor/melhorias-do-pacote.md`. Sem ela, a TASK-BG-033 perderia o plano da mesma forma.
+- **Script de diagnóstico retirado do escopo.** A malha congelada de 09/09 só carrega pelo leitor de corpus com checagem de hash, que recusaria o arquivo (o corpus mudou). A pergunta que o script respondia foi resolvida antes pela reprodução no navegador (malha pronta → 6 receitas elegíveis, nenhuma perna sem prova; a rodada do mantenedor rodou sem malha). A comparação laboratório × app no roteiro real vai para o smoke da TASK-BG-033, onde os parâmetros do app já estarão carregados.
+- Um teste meu do critério 5 aplicava o limite violado também à candidata, que ficaria inelegível por mérito próprio; corrigido antes da implementação para o caso certo (só a referência viola o limite).
+- `Array.isArray` sobre array `readonly` estreita para `any[]` no TypeScript; na validação de pacote as variáveis ficaram tipadas explicitamente.
+
+### O que não foi feito
+
+- A4 (receitas estacionam no próprio pino e não pagam o encaixe; a referência paga a ida e volta desde a âncora na rua) e A5 (o laboratório não preenche `deliveryUnitKey` e não separa unidades comerciais por complemento como o app) continuam registrados; corrigir muda todas as receitas e merece tarefa própria. A4 favorece levemente as receitas; A5 afeta os dois lados igualmente.
+- A opção `applyAutoRadius` do plano não foi criada: não há consumidor; `autoRadiusMeters` aparece como não mapeado na proveniência.
+- A8 (encaixe na aresta mais próxima de qualquer classe) ficou como hipótese: não houve perna sem prova com malha pronta.
+
+### Gates, critérios e revisão
+
+- Vermelho TDD antes da implementação: `TASK-BG-032-testes-1790637313750.log` (8 falhas, todas nos testes novos; 1.488 antigos verdes).
+- Bateria pelo CLI na árvore final: tipos `TASK-BG-032-tipos-1790637780844.log`, lint `TASK-BG-032-lint-1790637803978.log`, testes `TASK-BG-032-testes-1790637987671.log`, build `TASK-BG-032-build-1790638017623.log`, todos APROVADO. Regressões do Mentor: 66 verdes.
+- Os 13 critérios têm evidência registrada pelo CLI, código 0; o 12º por saída descrita.
+- Revisão independente (REV) não executada por decisão do mantenedor em 28/09 (custo de tokens em janela longa). O fechamento a exigia: o perfil do projeto é enxuto, mas a regra textual de persistência (`.mentor/scripts/sensivel.ts:22`) casou com "persistência" numa frase negativa do plano ("sem ... persistência nova") e, somada ao risco de dado pessoal atual, marcou risco concreto. Falso positivo anotado para o pacote. O mantenedor escolheu desligar a revisão incremental no projeto (`docs-mentor/contexto.json`, `auditoria.revisao_incremental_ativa: false`, religável).
+- Vermelho TDD: o vermelho real foi registrado sem a flag `--esperando-vermelho` por engano da IA; registrada dispensa citando o log real. Gate de testes reexecutado na árvore final (`TASK-BG-032-testes-1790638649806.log`) e build (`TASK-BG-032-build-1790638451230.log`), ambos APROVADO.
+- Validação humana: fatia sem tela; a IA propõe dispensa justificada, com validação ponta a ponta na TASK-BG-033. Decisão do mantenedor no Portão 2.

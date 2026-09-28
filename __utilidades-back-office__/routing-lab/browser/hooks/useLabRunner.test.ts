@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useLabRunner } from "./useLabRunner";
 import { createIndividualScenario } from "../../core/scenario";
 import { PRESET_VEHICLE_DISTANCE, PRESET_MODELED_TIME } from "../../formulas/presets";
-import type { LabRunManifest, LabRunAttempt } from "../../core/manifest";
+import { computeFormulaFingerprint, type LabRunManifest, type LabRunAttempt } from "../../core/manifest";
 
 describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
   const scenario = createIndividualScenario({
@@ -547,5 +547,145 @@ describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
 
     expect(result.current.status).toBe("completed");
     expect(result.current.manifest?.runId).toBe("run_new");
+  });
+});
+
+describe("browser/hooks/useLabRunner.ts - referência avaliada (TASK-BG-032)", () => {
+  const scenario = createIndividualScenario({
+    id: "scen_hook_reference",
+    title: "Referência no hook",
+    deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "k1" }] }],
+  });
+  const reference = {
+    routeName: "Humano",
+    stops: [{ id: "h", anchor: { position: { lat: -22.9501, lng: -43.1901 } }, deliveryIds: [...scenario.importedOrder], packageCount: 1, kind: "singleton" as const }],
+    sequence: [...scenario.importedOrder],
+    coverage: {
+      plannedDeliveryIds: [...scenario.importedOrder],
+      unplannedDeliveryIds: [],
+      isComplete: true,
+      isPartial: false,
+      isEmpty: false,
+      universeDeliveryCount: 1,
+      plannedDeliveryCount: 1,
+      unknownUniverse: false,
+    },
+  };
+  const metrics = {
+    vehicleDistanceMeters: 1200,
+    vehicleTravelSeconds: 170,
+    walkStreetMeters: 40,
+    estimatedAccessMeters: 0,
+    walkingSeconds: 30,
+    serviceSeconds: 120,
+    stopOverheadSeconds: 30,
+    stopCount: 1,
+    deliveryCount: 1,
+    packageCount: 1,
+    waitSeconds: 0,
+    totalModeledTimeSeconds: 350,
+  };
+  const context = { version: 1 as const, runId: "run_hook", protocolFingerprint: "p", formulaFingerprint: "antiga", deliveries: [{ id: scenario.importedOrder[0], packageIds: ["k1"] }] };
+  const attempt = (overrides: Partial<LabRunAttempt>): LabRunAttempt => ({
+    attemptId: "a",
+    recipeId: "r",
+    recipeName: "R",
+    recipeVersion: "1",
+    status: "completed",
+    validity: "valid",
+    executionMode: "grouped",
+    comparisonContext: context,
+    metrics,
+    score: 350,
+    operationsUsed: 0,
+    stepsUsed: 0,
+    durationMs: 0,
+    ...overrides,
+  });
+  const fakeWorkers = () => {
+    const created: { posted: unknown[]; terminated: boolean; onmessage: ((ev: MessageEvent) => void) | null }[] = [];
+    const factory = () => {
+      const worker = {
+        posted: [] as unknown[],
+        terminated: false,
+        onmessage: null as ((ev: MessageEvent) => void) | null,
+        onerror: null,
+        onmessageerror: null,
+        postMessage(data: unknown) {
+          worker.posted.push(data);
+        },
+        terminate() {
+          worker.terminated = true;
+        },
+      };
+      created.push(worker);
+      return worker as unknown as Worker;
+    };
+    return { created, factory };
+  };
+  const requestIdOf = (worker: { posted: unknown[] }) => (worker.posted[0] as { type: string; payload: { requestId: string } }).payload.requestId;
+
+  it("avaliação superada não substitui a referência atual", () => {
+    const { created, factory } = fakeWorkers();
+    const { result } = renderHook(() => useLabRunner({ workerFactory: factory }));
+    act(() => result.current.evaluateReference({ scenario, reference, roadGraphFingerprint: "g1", formula: PRESET_MODELED_TIME }));
+    act(() => result.current.evaluateReference({ scenario, reference, roadGraphFingerprint: "g2", formula: PRESET_MODELED_TIME }));
+    expect(created).toHaveLength(2);
+    expect((created[0].posted[0] as { type: string }).type).toBe("EVALUATE_REFERENCE");
+    expect(created[0].terminated).toBe(true);
+    const [first, second] = created.map(requestIdOf);
+    expect(first).not.toBe(second);
+
+    act(() => created[0].onmessage?.({ data: { type: "REFERENCE_EVALUATED", requestId: first, attempt: attempt({ comparisonRole: "reference", score: 1 }) } } as MessageEvent));
+    expect(result.current.referenceAttempt).toBeNull();
+    expect(result.current.referenceStatus).toBe("evaluating");
+
+    act(() => created[1].onmessage?.({ data: { type: "REFERENCE_EVALUATED", requestId: second, attempt: attempt({ comparisonRole: "reference", score: 2 }) } } as MessageEvent));
+    expect(result.current.referenceAttempt?.score).toBe(2);
+    expect(result.current.referenceStatus).toBe("ready");
+
+    // Rodada e referência não compartilham Worker.
+    act(() => result.current.startRun({ runId: "run_x", scenario, roadGraphFingerprint: "g", recipeIds: ["r"], formula: PRESET_MODELED_TIME }));
+    expect(created).toHaveLength(3);
+    expect((created[2].posted[0] as { type: string }).type).toBe("START_RUN");
+
+    act(() => result.current.clearReference());
+    expect(result.current.referenceAttempt).toBeNull();
+    expect(result.current.referenceStatus).toBe("idle");
+  });
+
+  it("reevaluateRun sem Worker usa reEvaluateRunManifest e reescora a avulsa", () => {
+    const { created, factory } = fakeWorkers();
+    const { result } = renderHook(() => useLabRunner({ workerFactory: factory }));
+    act(() => result.current.evaluateReference({ scenario, reference, roadGraphFingerprint: "g", formula: PRESET_MODELED_TIME }));
+    act(() =>
+      created[0].onmessage?.({
+        data: { type: "REFERENCE_EVALUATED", requestId: requestIdOf(created[0]), attempt: attempt({ comparisonRole: "reference", comparisonContext: { ...context, runId: "avulsa" } }) },
+      } as MessageEvent)
+    );
+
+    // Sem manifesto, a fórmula nova ainda reescora a referência avulsa.
+    act(() => result.current.reevaluateRun(PRESET_VEHICLE_DISTANCE));
+    expect(result.current.referenceAttempt?.score).toBe(1200);
+
+    const manifest = {
+      runId: "run_hook",
+      createdAt: new Date().toISOString(),
+      status: "completed",
+      totalDurationMs: 1,
+      commonPreparationMs: 0,
+      scenarioFingerprint: "s",
+      roadGraphFingerprint: "g",
+      scenarioName: scenario.title,
+      deliveryCount: 1,
+      packageCount: 1,
+      endpoints: scenario.endpoints,
+      formula: PRESET_MODELED_TIME,
+      attempts: [attempt({ comparisonRole: "candidate" })],
+    } as LabRunManifest;
+    act(() => result.current.setManifest(manifest));
+    act(() => result.current.reevaluateRun(PRESET_MODELED_TIME));
+    expect(result.current.manifest?.attempts[0].comparisonContext?.formulaFingerprint).toBe(computeFormulaFingerprint(PRESET_MODELED_TIME));
+    expect(result.current.manifest?.winnersByCohort).toBeDefined();
   });
 });

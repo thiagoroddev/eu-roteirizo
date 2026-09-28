@@ -5,7 +5,7 @@
  * provendo streaming de progresso, emissão incremental de tentativas e cancelamento responsivo.
  */
 
-import type { Scenario, ScenarioEndpoints, OperationalAssumptions } from "../core/types";
+import type { ExportedRouteReference, Scenario, ScenarioEndpoints, OperationalAssumptions } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { BudgetOptions } from "../core/budget";
@@ -14,7 +14,7 @@ import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
 import type { RecipeSnapshot } from "../core/recipe";
 import type { GroupingConfig } from "../core/grouping";
 
-export type LabWorkerRequestType = "PREPARE_RUN" | "START_RUN" | "CANCEL_RUN" | "REEVALUATE_RUN";
+export type LabWorkerRequestType = "PREPARE_RUN" | "START_RUN" | "CANCEL_RUN" | "REEVALUATE_RUN" | "EVALUATE_REFERENCE";
 
 export interface PrepareRunPayload {
   readonly runId: string;
@@ -36,6 +36,21 @@ export interface StartRunPayload {
   readonly seed?: number;
   readonly roadGraph?: RoadGraph | null;
   readonly assumptions?: Partial<OperationalAssumptions>;
+  /** Roteiro humano avaliado depois das receitas; nunca vai dentro do cenário. */
+  readonly reference?: ExportedRouteReference;
+}
+
+/** Avaliação só da referência (importação, malha pronta, parâmetros ou extremos novos). */
+export interface EvaluateReferencePayload {
+  readonly requestId: string;
+  readonly scenario: Scenario;
+  readonly reference: ExportedRouteReference;
+  readonly roadGraphFingerprint: string;
+  readonly roadGraph?: RoadGraph | null;
+  readonly formula: FormulaDefinition;
+  readonly endpoints?: ScenarioEndpoints;
+  readonly assumptions?: Partial<OperationalAssumptions>;
+  readonly groupingConfig?: GroupingConfig;
 }
 
 export interface CancelRunPayload {
@@ -52,9 +67,19 @@ export type LabWorkerRequest =
   | { readonly type: "PREPARE_RUN"; readonly payload: PrepareRunPayload }
   | { readonly type: "START_RUN"; readonly payload: StartRunPayload }
   | { readonly type: "CANCEL_RUN"; readonly payload: CancelRunPayload }
-  | { readonly type: "REEVALUATE_RUN"; readonly payload: ReevaluateRunPayload };
+  | { readonly type: "REEVALUATE_RUN"; readonly payload: ReevaluateRunPayload }
+  | { readonly type: "EVALUATE_REFERENCE"; readonly payload: EvaluateReferencePayload };
 
-export type LabWorkerResponseType = "RUN_STARTED" | "PROGRESS" | "ATTEMPT_COMPLETED" | "RUN_COMPLETED" | "RUN_CANCELLED" | "REEVALUATION_COMPLETED" | "ERROR";
+export type LabWorkerResponseType =
+  | "RUN_STARTED"
+  | "PROGRESS"
+  | "ATTEMPT_COMPLETED"
+  | "RUN_COMPLETED"
+  | "RUN_CANCELLED"
+  | "REEVALUATION_COMPLETED"
+  | "REFERENCE_EVALUATED"
+  | "REFERENCE_FAILED"
+  | "ERROR";
 
 export type LabWorkerResponse =
   | { readonly type: "RUN_STARTED"; readonly runId: string }
@@ -63,6 +88,8 @@ export type LabWorkerResponse =
   | { readonly type: "RUN_COMPLETED"; readonly manifest: LabRunManifest }
   | { readonly type: "RUN_CANCELLED"; readonly runId: string; readonly manifest: LabRunManifest }
   | { readonly type: "REEVALUATION_COMPLETED"; readonly manifest: LabRunManifest }
+  | { readonly type: "REFERENCE_EVALUATED"; readonly requestId: string; readonly attempt: LabRunAttempt }
+  | { readonly type: "REFERENCE_FAILED"; readonly requestId: string; readonly error: string }
   | { readonly type: "ERROR"; readonly runId?: string; readonly error: string };
 
 /**
@@ -73,7 +100,7 @@ export function isValidWorkerRequest(msg: unknown): msg is LabWorkerRequest {
   const m = msg as Record<string, unknown>;
   if (typeof m.type !== "string") return false;
 
-  const validTypes: LabWorkerRequestType[] = ["PREPARE_RUN", "START_RUN", "CANCEL_RUN", "REEVALUATE_RUN"];
+  const validTypes: LabWorkerRequestType[] = ["PREPARE_RUN", "START_RUN", "CANCEL_RUN", "REEVALUATE_RUN", "EVALUATE_REFERENCE"];
   if (!validTypes.includes(m.type as LabWorkerRequestType)) return false;
 
   if (!m.payload || typeof m.payload !== "object") return false;
@@ -84,6 +111,11 @@ export function isValidWorkerRequest(msg: unknown): msg is LabWorkerRequest {
     const hasRecipeIds = Array.isArray(p.recipeIds) && p.recipeIds.length > 0;
     const hasCustomRecipes = Array.isArray(p.customRecipes) && p.customRecipes.length > 0;
     if (!hasRecipeIds && !hasCustomRecipes) return false;
+  }
+
+  if (m.type === "EVALUATE_REFERENCE") {
+    const p = m.payload as Partial<EvaluateReferencePayload>;
+    if (typeof p.requestId !== "string" || !p.scenario || !p.formula || !Array.isArray(p.reference?.stops)) return false;
   }
 
   return true;
@@ -97,6 +129,16 @@ export function isValidWorkerResponse(msg: unknown): msg is LabWorkerResponse {
   const m = msg as Record<string, unknown>;
   if (typeof m.type !== "string") return false;
 
-  const validTypes: LabWorkerResponseType[] = ["RUN_STARTED", "PROGRESS", "ATTEMPT_COMPLETED", "RUN_COMPLETED", "RUN_CANCELLED", "REEVALUATION_COMPLETED", "ERROR"];
+  const validTypes: LabWorkerResponseType[] = [
+    "RUN_STARTED",
+    "PROGRESS",
+    "ATTEMPT_COMPLETED",
+    "RUN_COMPLETED",
+    "RUN_CANCELLED",
+    "REEVALUATION_COMPLETED",
+    "REFERENCE_EVALUATED",
+    "REFERENCE_FAILED",
+    "ERROR",
+  ];
   return validTypes.includes(m.type as LabWorkerResponseType);
 }

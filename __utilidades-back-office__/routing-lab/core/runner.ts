@@ -12,7 +12,7 @@
  */
 
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
-import type { LabStop, Scenario, ScenarioEndpoints, OperationalAssumptions } from "./types";
+import type { ExportedRouteReference, LabStop, Scenario, ScenarioEndpoints, OperationalAssumptions } from "./types";
 import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { GroupingConfig } from "./grouping";
@@ -25,10 +25,11 @@ import { createEffectiveObjectiveEvaluator } from "./objective";
 import { buildPreRoutingGroupsAsync } from "../grouping/preRouting";
 import { prepareStopSequenceAdapter, reconstructGroupedSolution } from "./stopAdapter";
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
-import { type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest, canonicalJsonStringify, sha256, computeFormulaFingerprint } from "./manifest";
+import { type ComparisonContext, type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest, canonicalJsonStringify, sha256, computeFormulaFingerprint } from "./manifest";
 import { validateEndpoints } from "./endpoints";
 import { projectExecutableScenario } from "./scenario";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
+import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, type ReferenceRunAttempt } from "./referenceEvaluation";
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -54,31 +55,41 @@ export interface LabRunRequest {
   readonly walkingProvider?: LocalWalkingProvider;
   readonly stops?: readonly LabStop[];
   readonly assumptions?: Partial<OperationalAssumptions>;
+  /** Roteiro humano a avaliar depois das receitas. Campo próprio: a barreira apaga `scenario.referenceRoute`. */
+  readonly reference?: ExportedRouteReference;
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
 
-export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
-  request = { ...request, scenario: projectExecutableScenario(request.scenario) };
-  const startTime = Date.now();
-  const activeEndpoints = request.endpoints ?? request.scenario.endpoints;
+export interface ComparisonContextInput {
+  readonly runId: string;
+  /** Cenário já projetado para execução. */
+  readonly scenario: Scenario;
+  readonly endpoints: ScenarioEndpoints;
+  readonly assumptions: OperationalAssumptions;
+  readonly roadGraphFingerprint: string;
+  readonly formula: FormulaDefinition;
+  readonly groupingConfig?: GroupingConfig;
+  readonly fixedStops?: readonly LabStop[];
+}
 
-  const assumptions = Object.freeze({ ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...request.assumptions });
+/** Protocolo comum da rodada: o que precisa ser igual para duas tentativas serem comparáveis. */
+export function buildComparisonContext(input: ComparisonContextInput): ComparisonContext {
+  const { assumptions } = input;
   const deliveries = Object.freeze(
-    request.scenario.deliveries
+    input.scenario.deliveries
       .map((d) =>
         Object.freeze({ id: d.id, packageIds: Object.freeze(d.packages.map((p) => p.id).sort()), accessWalkMeters: d.estimatedAccessMeters * (assumptions.accessPolicy === "one_way" ? 1 : 2) })
       )
       .sort((a, b) => a.id.localeCompare(b.id))
   );
-  const limits = request.groupingConfig ? Object.freeze({ ...request.groupingConfig }) : undefined;
-  const fixedStops = request.stops?.length ? request.stops : request.scenario.stops?.length ? request.scenario.stops : undefined;
-  const comparisonContext = Object.freeze({
+  const limits = input.groupingConfig ? Object.freeze({ ...input.groupingConfig }) : undefined;
+  return Object.freeze({
     version: 1 as const,
-    runId: request.runId,
+    runId: input.runId,
     protocolFingerprint: sha256(
       canonicalJsonStringify({
-        deliveries: request.scenario.deliveries
+        deliveries: input.scenario.deliveries
           .map((d) => ({
             id: d.id,
             pointId: d.pointId,
@@ -88,9 +99,9 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
             packageIds: d.packages.map((p) => p.id).sort(),
           }))
           .sort((a, b) => a.id.localeCompare(b.id)),
-        endpoints: activeEndpoints,
+        endpoints: input.endpoints,
         assumptions,
-        graph: request.roadGraphFingerprint,
+        graph: input.roadGraphFingerprint,
         limits: limits
           ? {
               maxWalkingRadiusMeters: limits.maxWalkingRadiusMeters,
@@ -103,10 +114,30 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           : null,
       })
     ),
-    formulaFingerprint: computeFormulaFingerprint(request.formula),
+    formulaFingerprint: computeFormulaFingerprint(input.formula),
     deliveries,
     limits,
-    fixedPartitionFingerprint: fixedStops ? sha256(canonicalJsonStringify(fixedStops)) : undefined,
+    fixedPartitionFingerprint: input.fixedStops ? sha256(canonicalJsonStringify(input.fixedStops)) : undefined,
+  });
+}
+
+export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
+  request = { ...request, scenario: projectExecutableScenario(request.scenario) };
+  const startTime = Date.now();
+  const activeEndpoints = request.endpoints ?? request.scenario.endpoints;
+
+  const assumptions = Object.freeze({ ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...request.assumptions });
+  const limits = request.groupingConfig ? Object.freeze({ ...request.groupingConfig }) : undefined;
+  const fixedStops = request.stops?.length ? request.stops : request.scenario.stops?.length ? request.scenario.stops : undefined;
+  const comparisonContext = buildComparisonContext({
+    runId: request.runId,
+    scenario: request.scenario,
+    endpoints: activeEndpoints,
+    assumptions,
+    roadGraphFingerprint: request.roadGraphFingerprint,
+    formula: request.formula,
+    groupingConfig: request.groupingConfig,
+    fixedStops,
   });
   // 1. Validação de endpoints contra o cenário
   const validation = validateEndpoints(activeEndpoints, request.scenario);
@@ -498,6 +529,24 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     }
   }
 
+  // 5. Roteiro humano avaliado pelo mesmo motor e protocolo, depois das receitas e fora do orçamento delas.
+  // Nunca vence: a elegibilidade exclui o papel "reference".
+  if (request.reference && runStatus !== "cancelled") {
+    const referenceAttempt = evaluateReferenceAttempt({
+      attemptId: `${request.runId}_${HUMAN_REFERENCE_RECIPE_ID}`,
+      scenario: request.scenario,
+      reference: request.reference,
+      roadProvider: request.roadProvider,
+      walkingProvider,
+      assumptions,
+      endpoints: activeEndpoints,
+      formula: request.formula,
+      comparisonContext,
+    });
+    attempts.push(referenceAttempt);
+    request.onAttemptComplete?.(referenceAttempt);
+  }
+
   const totalDurationMs = Date.now() - startTime;
   const winningAttemptId = runStatus === "completed" ? getWinningAttemptId(attempts, { profile: "strict" }) : null;
 
@@ -536,24 +585,65 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
  * Recalcula scores, breakdowns e elegibilidade de cada tentativa preservando
  * todas as rotas, pernas e métricas físicas intactas.
  */
-export function reEvaluateRunManifest(manifest: LabRunManifest, newFormula: FormulaDefinition): LabRunManifest {
-  const updatedAttempts = manifest.attempts.map((attempt) => {
-    if (!attempt.metrics || (attempt.status !== "completed" && attempt.status !== "budget-exhausted")) {
-      return attempt;
-    }
-    const formulaResult = evaluateFormula(attempt.metrics, newFormula);
-    let updated: LabRunAttempt = {
-      ...attempt,
-      score: formulaResult.score,
-      scoreBreakdown: formulaResult,
-      comparisonContext: attempt.comparisonContext ? { ...attempt.comparisonContext, formulaFingerprint: computeFormulaFingerprint(newFormula) } : undefined,
-    };
-    updated = {
-      ...updated,
-      eligibility: evaluateAttemptEligibility(updated, { profile: "strict" }),
-    };
-    return updated;
+/** Reescora uma tentativa sob outra fórmula, sem refazer a avaliação física. */
+export function rescoreAttempt<T extends LabRunAttempt>(attempt: T, newFormula: FormulaDefinition): T {
+  if (!attempt.metrics || (attempt.status !== "completed" && attempt.status !== "budget-exhausted")) {
+    return attempt;
+  }
+  const formulaResult = evaluateFormula(attempt.metrics, newFormula);
+  const updated: T = {
+    ...attempt,
+    score: formulaResult.score,
+    scoreBreakdown: formulaResult,
+    comparisonContext: attempt.comparisonContext ? { ...attempt.comparisonContext, formulaFingerprint: computeFormulaFingerprint(newFormula) } : undefined,
+  };
+  return { ...updated, eligibility: evaluateAttemptEligibility(updated, { profile: "strict" }) };
+}
+
+export interface ReferenceRunRequest {
+  readonly requestId: string;
+  readonly scenario: Scenario;
+  readonly reference: ExportedRouteReference;
+  readonly roadProvider: RoadRoutingProvider;
+  readonly walkingProvider: LocalWalkingProvider;
+  readonly roadGraphFingerprint: string;
+  readonly formula: FormulaDefinition;
+  readonly endpoints?: ScenarioEndpoints;
+  readonly assumptions?: Partial<OperationalAssumptions>;
+  readonly groupingConfig?: GroupingConfig;
+}
+
+/**
+ * Avalia só a referência, fora de uma rodada (ao importar o JSON ou mudar malha e parâmetros).
+ * Usa o requestId como rodada própria: por isso não gera deltas até entrar numa rodada.
+ */
+export function evaluateReferenceRun(request: ReferenceRunRequest): ReferenceRunAttempt {
+  const scenario = projectExecutableScenario(request.scenario);
+  const endpoints = request.endpoints ?? scenario.endpoints;
+  const assumptions = Object.freeze({ ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...request.assumptions });
+  return evaluateReferenceAttempt({
+    attemptId: `${request.requestId}_${HUMAN_REFERENCE_RECIPE_ID}`,
+    scenario,
+    reference: request.reference,
+    roadProvider: request.roadProvider,
+    walkingProvider: request.walkingProvider,
+    assumptions,
+    endpoints,
+    formula: request.formula,
+    comparisonContext: buildComparisonContext({
+      runId: request.requestId,
+      scenario,
+      endpoints,
+      assumptions,
+      roadGraphFingerprint: request.roadGraphFingerprint,
+      formula: request.formula,
+      groupingConfig: request.groupingConfig,
+    }),
   });
+}
+
+export function reEvaluateRunManifest(manifest: LabRunManifest, newFormula: FormulaDefinition): LabRunManifest {
+  const updatedAttempts = manifest.attempts.map((attempt) => rescoreAttempt(attempt, newFormula));
 
   const winningAttemptId = manifest.status === "completed" ? getWinningAttemptId(updatedAttempts, { profile: "strict" }) : null;
 

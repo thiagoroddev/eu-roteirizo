@@ -8,7 +8,7 @@
  */
 
 import { canonicalJsonStringify, sha256, type LabRunManifest } from "../core/manifest";
-import type { Scenario } from "../core/types";
+import type { LabStop, Scenario } from "../core/types";
 
 export const LAB_EXPERIMENT_PACKAGE_V1_FORMAT = "eu-roteirizo/lab-experiment/v1" as const;
 export const LAB_EXPERIMENT_PACKAGE_V2_FORMAT = "eu-roteirizo/lab-experiment/v2" as const;
@@ -90,12 +90,33 @@ function validateStructuralIntegrity(manifest: LabRunManifest, scenario: Scenari
 
   // 3. Validação das tentativas no manifesto
   if (manifest.attempts && Array.isArray(manifest.attempts)) {
+    const universe = new Set(scenario.deliveries.map((d) => d.id));
     for (const attempt of manifest.attempts) {
       if (attempt.status === "completed" && attempt.validity === "valid" && attempt.routeSequence) {
-        const seq = attempt.routeSequence;
+        const seq: readonly string[] = attempt.routeSequence;
         const seqSet = new Set(seq);
+        const corrupted = new Error(`Estrutura inválida no pacote: tentativa "${attempt.recipeId}" possui rota com cobertura corrompida ou entregas duplicadas/ausentes.`);
         if (seqSet.size !== seq.length) {
-          throw new Error(`Estrutura inválida no pacote: tentativa "${attempt.recipeId}" possui rota com cobertura corrompida ou entregas duplicadas/ausentes.`);
+          throw corrupted;
+        }
+
+        // Tentativa agrupada traz a própria partição (automática ou do roteiro humano): valida contra ela.
+        const ownStops: readonly LabStop[] | undefined = attempt.stops;
+        if (ownStops && ownStops.length > 0) {
+          const stopIds = new Set(ownStops.map((s) => s.id));
+          const members = ownStops.flatMap((s) => s.deliveryIds ?? []);
+          const brokenPartition =
+            stopIds.size !== ownStops.length ||
+            seq.length !== ownStops.length ||
+            seq.some((id) => !stopIds.has(id)) ||
+            ownStops.some((s) => !s.deliveryIds?.length) ||
+            new Set(members).size !== members.length ||
+            members.some((id) => !universe.has(id)) ||
+            members.length !== universe.size;
+          if (brokenPartition) {
+            throw corrupted;
+          }
+          continue;
         }
 
         // Se o cenário tem paradas e a rota referencia paradas:
