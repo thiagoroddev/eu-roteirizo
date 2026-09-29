@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseScenarioJson } from "./scenarioImport";
-import { buildReferencePresentation, deliveryPointForPresentation, rawPresentationModels, referencePresentationModels, referencePresentationPaths } from "./referencePresentation";
+import { deliveryPointForPresentation, rawPresentationModels } from "./referencePresentation";
 import { pointDominantType } from "../../../src/utils/markers/roteiroModels";
 import { locationTypeLabel } from "../../../src/utils/markers/markerModels";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
 import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
-import { plannedRouteTotals } from "../../../src/utils/routing/estimates";
 
 function referenceScenarioFixture() {
   return parseScenarioJson(
@@ -46,30 +45,9 @@ function referenceScenarioFixture() {
 }
 
 describe("independent human reference presentation", () => {
-  it("preserves the saved route and uses the normal app estimator without fabricating an attempt", () => {
-    const scenario = referenceScenarioFixture();
-    const before = JSON.stringify(scenario);
-    const reference = buildReferencePresentation(scenario)!;
-    expect(reference.route).toEqual(scenario.referenceRoute!.sourceRoute);
-    expect(reference.totals).toEqual(plannedRouteTotals(reference.route, reference.points));
-    expect(reference.totals!.timeDeliveryMin).toBe(3);
-    expect(reference).not.toHaveProperty("score");
-    expect(reference).not.toHaveProperty("attemptId");
-    expect(JSON.stringify(scenario)).toBe(before);
-    const paths = referencePresentationPaths(reference);
-    expect(paths.vehicle[0]).toEqual(reference.route.startPoint);
-    expect(paths.walking[0].path[1]).toMatchObject({ lng: 0.001 });
-    expect(paths.walking[0].path.at(-1)).toEqual(reference.route.stops[0].vehicleStop);
-    expect(referencePresentationModels(reference)[0].iconProps.number).toBe("P1");
-    expect(referencePresentationModels(reference, "group").filter((model) => model.kind === "address")).toHaveLength(2);
-  });
-  it("shows N/D for missing legacy profiles, empty routes and unresolved members", () => {
-    const scenario = referenceScenarioFixture();
-    const reference = scenario.referenceRoute!;
-    expect(buildReferencePresentation({ ...scenario, referenceRoute: { ...reference, sourceRoute: undefined } })!.totals).toBeNull();
-    expect(buildReferencePresentation({ ...scenario, referenceRoute: { ...reference, sourceRoute: { ...reference.sourceRoute!, stops: [] } } })!.totals).toBeNull();
-    expect(buildReferencePresentation({ ...scenario, referenceRoute: { ...reference, sourcePoints: [] } })!.totals).toBeNull();
-    expect(buildReferencePresentation({ ...scenario, referenceRoute: undefined })).toBeNull();
+  it("só sobrevivem as funções do bruto; a referência passa a ser tentativa avaliada", async () => {
+    const module = await import("./referencePresentation");
+    expect(Object.keys(module).sort()).toEqual(["deliveryPointForPresentation", "rawPresentationModels"]);
   });
   it("creates free raw markers with all three types and safely escaped addresses", () => {
     const scenario = referenceScenarioFixture();

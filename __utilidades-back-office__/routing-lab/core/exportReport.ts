@@ -10,12 +10,11 @@ import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
-import type { ReferencePresentation } from "../browser/referencePresentation";
+import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
   readonly scenario: Scenario;
-  readonly reference?: ReferencePresentation | null;
   readonly endpoints?: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
   readonly groupingConfig?: GroupingConfig;
@@ -122,7 +121,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
   const ranking = rankLabAttempts(attempts, { profile: "strict" });
   const sorted = [...ranking.rankedEligible, ...ranking.ineligible];
-  for (const att of ranking.ineligible) lines.splice(lines.length - 2, 0, `${att.recipeName}: ${evaluateAttemptEligibility(att).reasons.join("; ")}`);
+  for (const att of ranking.ineligible.filter((attempt) => !isReferenceAttempt(attempt))) lines.splice(lines.length - 2, 0, `${att.recipeName}: ${evaluateAttemptEligibility(att).reasons.join("; ")}`);
   const ranks = comparisonRanks(attempts);
   const eligibleSet = new Set(ranking.rankedEligible.map((a) => a.attemptId));
 
@@ -473,27 +472,58 @@ export function generateFullLabReport(params: LabReportParams): string {
   lines.push("");
 
   // 2. Parâmetros e Variáveis de Cálculo
-  if (params.reference) {
-    const reference = params.reference;
+  const reference = attempts.find(isReferenceAttempt);
+  if (reference) {
+    const provenance = reference.referenceProvenance;
     const text = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    lines.push("## Referência humana · comparação visual", "");
-    lines.push(`- **Roteiro importado**: ${text(reference.routeName)}`);
-    lines.push("- Papel: referência visual do humano; não executada, sem score, ranking ou protocolo de candidato.");
-    lines.push(`- Indicadores: ${reference.estimateLabel}.`);
-    lines.push(`- Cobertura: ${reference.coverage.plannedDeliveryCount}/${reference.coverage.universeDeliveryCount} endereços; ${reference.route.stops.length} paradas.`);
-    const totals = reference.totals;
+    lines.push("## Referência humana avaliada", "", `- **Roteiro importado**: ${text(provenance.routeName)}`);
+    lines.push("- Sequência, âncoras e agrupamentos humanos preservados; fora do ranking e do trade-off das receitas.");
+    lines.push(`- ${provenance.evaluationSource === "network" ? "Avaliação viária" : "Avaliação geodésica"} pelo motor do laboratório.`);
+    lines.push(`- Cobertura: ${provenance.coverage.plannedDeliveryCount}/${provenance.coverage.universeDeliveryCount} endereços.`);
     lines.push(
-      `- Veículo: ${totals ? fmtDist(totals.distanceVehicleKm * 1000) : "N/D"}; a pé: ${totals ? fmtDist(totals.distanceWalkKm * 1000) : "N/D"}; tempo total: ${totals ? fmtDur(totals.timeTotalMin * 60) : "N/D"}.`
+      `- Veículo: ${fmtDist(reference.metrics?.vehicleDistanceMeters)}; a pé: ${fmtDist(reference.metrics?.walkStreetMeters)}; tempo total: ${fmtDur(reference.metrics?.totalModeledTimeSeconds)}.`
     );
-    for (const diagnostic of reference.diagnostics) lines.push(`- Diagnóstico: ${text(diagnostic)}`);
-    lines.push("", "### Configuração humana preservada", "");
-    // Indentation keeps imported strings from creating Markdown fences or active HTML.
+    if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
+    lines.push("", "### Parâmetros efetivos e origem", "");
+    for (const parameter of provenance.parameterSources) lines.push(`- ${parameter.key}: ${parameter.value} (${parameter.source === "app" ? "JSON do app" : "laboratório"}).`);
+    lines.push("", "### Perfil exportado pelo app · informativo", "");
+    if (!provenance.appConfig) lines.push("Perfil original indisponível no arquivo legado.");
+    const original = {
+      config: provenance.appConfig,
+      humanStart: provenance.humanStart,
+      humanStartLeg: provenance.humanStartLeg,
+      stops: reference.stops?.map((stop) => ({ ...stop, radiusMeters: provenance.stopRadiusMeters[stop.id] })),
+    };
     lines.push(
-      ...JSON.stringify(reference.route, null, 2)
+      ...JSON.stringify(original, null, 2)
         .split("\n")
         .map((line) => `    ${line}`),
       ""
     );
+    lines.push("### Delta vs referência", "");
+    for (const attempt of attempts.filter((a) => !isReferenceAttempt(a))) {
+      const comparable = canCompareWithReference(attempt, reference);
+      const baseline = reference.score;
+      const delta =
+        comparable && baseline && Number.isFinite(baseline) && Number.isFinite(attempt.score)
+          ? `${(((attempt.score! - baseline) / baseline) * 100).toFixed(1)}%`
+          : "N/D (protocolos ou cobertura incompatíveis)";
+      lines.push(`- ${text(attempt.recipeName)}: ${delta}.`);
+    }
+  }
+  if (attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph) || manifest?.roadGraphFingerprint === "synthetic_geodesic_v1")
+    lines.push("Rodada sem malha viária · métricas geodésicas estimadas.", "");
+  for (const attempt of attempts) {
+    const gaps = summarizeEvidenceGaps(attempt);
+    if (gaps.vehicleLegs.unproven || gaps.walkSegments.unproven) {
+      lines.push(
+        `### Lacunas de evidência · ${attempt.recipeName}`,
+        `- Veículo: ${gaps.vehicleLegs.unproven}/${gaps.vehicleLegs.total}; caminhada: ${gaps.walkSegments.unproven}/${gaps.walkSegments.total}.`
+      );
+      for (const gap of [...gaps.vehicleLegs.items, ...gaps.walkSegments.items])
+        lines.push(`- Segmento ${gap.index + 1}: ${gap.source}; ${gap.providerId}; ${gap.reason ?? "sem prova de rede"}; ${fmtDist(gap.distanceMeters)}.`);
+      lines.push("");
+    }
   }
   lines.push("## 2. Parâmetros e Variáveis de Cálculo");
   lines.push("");

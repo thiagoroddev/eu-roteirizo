@@ -3,30 +3,43 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { ComparisonTable } from "./ComparisonTable";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
-import { generateSyntheticScenario } from "../syntheticScenarios";
-import { buildReferencePresentation } from "../referencePresentation";
+import { fixtureCandidate, fixtureContext, fixturePartialReference, fixtureReferenceAttempt } from "../__fixtures__/referenceAttempt";
+import { PRESET_MODELED_TIME } from "../../formulas/presets";
 
 describe("ComparisonTable component", () => {
-  it("offers human indicators and selection before any candidate exists", () => {
-    const scenario = generateSyntheticScenario(0, "Human");
-    const reference = buildReferencePresentation({
-      ...scenario,
-      referenceRoute: {
-        routeName: "Human",
-        stops: [],
-        sequence: [],
-        coverage: { plannedDeliveryIds: [], unplannedDeliveryIds: [], isComplete: false, isPartial: false, isEmpty: true, universeDeliveryCount: 0, plannedDeliveryCount: 0, unknownUniverse: false },
-      },
-    })!;
+  it("mostra a referência avaliada como linha própria, base dos deltas e cards com valores avaliados", () => {
+    const reference = fixtureReferenceAttempt();
+    const candidate = fixtureCandidate(reference);
     const select = vi.fn();
-    const toggle = vi.fn();
-    render(<ComparisonTable attempts={[]} formula={mockFormula} onSelectAttempt={select} reference={reference} referenceSelected onToggleReference={toggle} />);
-    const panel = screen.getByRole("region", { name: "Referência humana" });
-    expect(within(panel).getByText("Tempo total do roteiro")).toBeDefined();
-    expect(within(panel).queryByText(/#1/)).toBeNull();
-    fireEvent.click(within(panel).getByRole("button", { name: "Ocultar referência no mapa" }));
-    expect(toggle).toHaveBeenCalledOnce();
-    expect(select).not.toHaveBeenCalled();
+    render(<ComparisonTable attempts={[candidate, reference]} formula={PRESET_MODELED_TIME} onSelectAttempt={select} />);
+
+    const panel = screen.getByRole("region", { name: "Referência humana avaliada" });
+    expect(within(panel).getByRole("heading", { name: "Minha rota" })).toBeDefined();
+    expect(within(panel).getByText(/Avaliação geodésica/)).toBeDefined();
+    expect(within(panel).getByText(/Velocidade a pé/)).toBeDefined();
+    expect(within(panel).getByText(/Perfil exportado pelo app/)).toBeDefined();
+    expect(within(panel).queryByText(/linha reta/)).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: /Ver no mapa/ }));
+    expect(select).toHaveBeenCalledWith(reference.attemptId);
+
+    const rows = screen.getAllByRole("row");
+    const referenceRow = rows.find((row) => within(row).queryByText(reference.recipeName))!;
+    expect(within(referenceRow).getByText("Ref")).toBeDefined();
+    expect(within(referenceRow).getByText("BASELINE")).toBeDefined();
+    expect(within(referenceRow).getByText("Fora do ranking · referência avaliada")).toBeDefined();
+    const candidateRow = rows.find((row) => within(row).queryByText(candidate.recipeName))!;
+    expect(within(candidateRow).getByText("+20.0%")).toBeDefined();
+    expect(screen.getByText(/Baseline de comparação:/).textContent).toContain(reference.recipeName);
+  });
+
+  it("referência parcial não gera delta e rodada sem malha fica identificada", () => {
+    const partial = fixtureReferenceAttempt(fixturePartialReference, fixtureContext);
+    const candidate = fixtureCandidate(fixtureReferenceAttempt());
+    render(<ComparisonTable attempts={[candidate, partial]} formula={PRESET_MODELED_TIME} onSelectAttempt={vi.fn()} />);
+    const candidateRow = screen.getAllByRole("row").find((row) => within(row).queryByText(candidate.recipeName))!;
+    expect(within(candidateRow).queryByText(/%$/)).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Referência humana avaliada" })).getByText(/Roteiro parcial/)).toBeDefined();
+    expect(screen.getByText(/Rodada sem malha viária/)).toBeDefined();
   });
   const mockFormula: FormulaDefinition = {
     id: "formula_test",

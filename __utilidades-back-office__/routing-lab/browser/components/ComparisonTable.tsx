@@ -15,7 +15,7 @@ import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, comparisonCohort, computeCohortWinners, canCompareMetrics, evaluateAttemptEligibility } from "../../core/eligibility";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
-import type { ReferencePresentation } from "../referencePresentation";
+import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps, type ReferenceRunAttempt } from "../../core/referenceEvaluation";
 
 export interface ComparisonTableProps {
   readonly attempts: readonly LabRunAttempt[];
@@ -24,26 +24,36 @@ export interface ComparisonTableProps {
   readonly onSelectAttempt: (attemptId: string) => void;
   readonly defaultBaselineRecipeId?: string;
   readonly scenarioDeliveryCount?: number;
-  readonly reference?: ReferencePresentation | null;
-  readonly referenceSelected?: boolean;
-  readonly onToggleReference?: () => void;
 }
 
-function ReferenceCards({ reference, selected, onToggle }: { reference: ReferencePresentation; selected?: boolean; onToggle?: () => void }) {
-  const totals = reference.totals;
+function ReferenceCards({ reference, selected, onSelect }: { reference: ReferenceRunAttempt; selected: boolean; onSelect: () => void }) {
+  const provenance = reference.referenceProvenance;
+  const metrics = reference.metrics;
+  const gaps = summarizeEvidenceGaps(reference);
+  const parameterLabels: Record<string, string> = {
+    walkingSpeedMps: "Velocidade a pé (m/s)",
+    vehicleSpeedKmH: "Velocidade do veículo (km/h)",
+    baseDeliverySeconds: "Entrega base (s)",
+    additionalPackageSeconds: "Pacote adicional (s)",
+    stopOverheadSeconds: "Tempo de parada (s)",
+    accessPolicy: "Política de acesso",
+    serviceTimeModel: "Modelo de serviço",
+  };
   return (
-    <section aria-label="Referência humana" className="rounded-lg border border-purple-500/30 bg-card p-4 space-y-3">
-      <p className="text-xs text-muted-foreground">Referência humana · comparação visual</p>
-      <h3 className="font-semibold text-sm">{reference.routeName}</h3>
-      <p className="text-xs text-muted-foreground">{reference.estimateLabel}. Os indicadores usam o perfil humano e não recebem score ou colocação.</p>
+    <section aria-label="Referência humana avaliada" className="rounded-lg border border-purple-500/30 bg-card p-4 space-y-3">
+      <h3 className="font-semibold text-sm">{provenance.routeName}</h3>
+      <p className="text-xs text-muted-foreground">
+        {provenance.evaluationSource === "network" ? "Avaliação viária" : "Avaliação geodésica"} · sequência e agrupamentos humanos preservados · fora do ranking.
+      </p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
         {[
-          ["Paradas do roteiro", reference.route.stops.length],
-          ["Endereços planejados", `${reference.coverage.plannedDeliveryCount} / ${reference.coverage.universeDeliveryCount}`],
-          ["Distância de veículo", totals ? fmtDist(totals.distanceVehicleKm * 1000) : "N/D"],
-          ["Distância a pé", totals ? fmtDist(totals.distanceWalkKm * 1000) : "N/D"],
-          ["Tempo de entrega", totals ? fmtDur(totals.timeDeliveryMin * 60) : "N/D"],
-          ["Tempo total do roteiro", totals ? fmtDur(totals.timeTotalMin * 60) : "N/D"],
+          ["Paradas do roteiro", metrics?.stopCount ?? reference.stops?.length],
+          ["Endereços planejados", `${provenance.coverage.plannedDeliveryCount} / ${provenance.coverage.universeDeliveryCount}`],
+          ["Distância de veículo", fmtDist(metrics?.vehicleDistanceMeters)],
+          ["Distância a pé", fmtDist(metrics ? metrics.walkStreetMeters + metrics.estimatedAccessMeters : undefined)],
+          ["Tempo de entrega", fmtDur(metrics?.serviceSeconds)],
+          ["Tempo total do roteiro", fmtDur(metrics?.totalModeledTimeSeconds)],
+          ["Score experimental", Number.isFinite(reference.score) ? reference.score?.toFixed(1) : "N/D"],
         ].map(([label, value]) => (
           <div key={label} className="rounded border border-border p-2">
             <p className="text-muted-foreground">{label}</p>
@@ -51,14 +61,35 @@ function ReferenceCards({ reference, selected, onToggle }: { reference: Referenc
           </div>
         ))}
       </div>
-      {reference.coverage.isPartial && <p className="text-xs text-amber-600">Roteiro parcial: há endereços fora dos grupos configurados.</p>}
-      {reference.diagnostics.map((diagnostic, index) => (
+      <p className="text-xs text-muted-foreground">
+        Prova de rede: veículo {gaps.vehicleLegs.total - gaps.vehicleLegs.unproven}/{gaps.vehicleLegs.total} trechos; caminhada {gaps.walkSegments.total - gaps.walkSegments.unproven}/
+        {gaps.walkSegments.total} segmentos.
+      </p>
+      {!provenance.coverage.isComplete && <p className="text-xs text-amber-600">Roteiro parcial: há endereços fora dos grupos configurados; deltas indisponíveis.</p>}
+      <ul className="text-xs text-muted-foreground">
+        {provenance.parameterSources.map((parameter) => (
+          <li key={parameter.key}>
+            {parameterLabels[parameter.key]}: {typeof parameter.value === "number" ? Number(parameter.value.toFixed(3)) : parameter.value} ·{" "}
+            {parameter.source === "app" ? "JSON do app" : "laboratório"}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        A bancada usa os extremos escolhidos no card 2, tempo de parada, acesso predial e unidades de atendimento próprios. Trechos sem prova viária podem usar estimativa com fator 1,35; por isso os
+        totais podem diferir do app.
+      </p>
+      <details className="text-xs">
+        <summary>Perfil exportado pelo app · informativo</summary>
+        {provenance.appConfig ? <pre>{JSON.stringify(provenance.appConfig, null, 2)}</pre> : <p>Perfil original indisponível no arquivo legado.</p>}
+      </details>
+      {reference.error && <p role="alert">{reference.error}</p>}
+      {reference.diagnostics?.map((diagnostic, index) => (
         <p key={index} className="text-xs text-amber-600">
           {diagnostic}
         </p>
       ))}
-      <button type="button" aria-pressed={!!selected} onClick={onToggle} className="rounded border border-border px-3 py-1.5 text-xs hover:bg-muted">
-        {selected ? "Ocultar referência no mapa" : "Mostrar referência no mapa"}
+      <button type="button" aria-pressed={selected} onClick={onSelect} className="rounded border border-border px-3 py-1.5 text-xs hover:bg-muted">
+        Ver no mapa
       </button>
     </section>
   );
@@ -88,21 +119,14 @@ function fmtDur(seconds?: number | null): string {
   return `${Math.round(seconds)} s`;
 }
 
-export const ComparisonTable = ({
-  attempts,
-  formula,
-  selectedAttemptId,
-  onSelectAttempt,
-  defaultBaselineRecipeId = "imported-order-individual",
-  scenarioDeliveryCount,
-  reference,
-  referenceSelected,
-  onToggleReference,
-}: ComparisonTableProps) => {
+export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual", scenarioDeliveryCount }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
   const [ruler, setRuler] = useState<"operational" | "experimental">("operational");
   const [isCopied, setIsCopied] = useState(false);
+
+  const reference = attempts.find(isReferenceAttempt);
+  const withoutRoadGraph = attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph);
 
   // Categorização das tentativas
   const categorized = useMemo(() => groupAttemptsByCategory(attempts), [attempts]);
@@ -111,7 +135,7 @@ export const ComparisonTable = ({
   const tradeOff = useMemo(() => computeTradeOffDossier(attempts), [attempts]);
 
   // Baseline padrão: busca explicitamente a receita de baseline concluída
-  const defaultBaselineAttempt = attempts.find((a) => a.recipeId === defaultBaselineRecipeId && a.status === "completed");
+  const defaultBaselineAttempt = reference ?? attempts.find((a) => a.recipeId === defaultBaselineRecipeId && a.status === "completed");
   const effectiveBaselineId = baselineAttemptId ?? defaultBaselineAttempt?.attemptId ?? null;
   const baselineAttempt = attempts.find((a) => a.attemptId === effectiveBaselineId);
   const baselineScore = baselineAttempt?.score ?? null;
@@ -134,7 +158,7 @@ export const ComparisonTable = ({
   if (attempts.length === 0) {
     return (
       <div className="space-y-4">
-        {reference && <ReferenceCards reference={reference} selected={referenceSelected} onToggle={onToggleReference} />}
+        {reference && <ReferenceCards reference={reference} selected={selectedAttemptId === reference.attemptId} onSelect={() => onSelectAttempt(reference.attemptId)} />}
         <div className="p-8 text-center rounded-lg border border-dashed border-border bg-card">
           <BarChart3 className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
           <p className="text-xs text-muted-foreground">Nenhuma tentativa executada nesta rodada. Selecione as receitas e clique em &quot;Executar&quot;.</p>
@@ -212,9 +236,10 @@ export const ComparisonTable = ({
 
   return (
     <div className="space-y-4">
-      {reference && <ReferenceCards reference={reference} selected={referenceSelected} onToggle={onToggleReference} />}
+      {reference && <ReferenceCards reference={reference} selected={selectedAttemptId === reference.attemptId} onSelect={() => onSelectAttempt(reference.attemptId)} />}
+      {withoutRoadGraph && <p className="text-xs text-amber-600">Rodada sem malha viária · distâncias e tempos geodésicos estimados.</p>}
       <div className="text-xs space-y-2">
-        <p>Melhor desta rodada, sob este protocolo; sem promoção automática. Referências são apenas visuais.</p>
+        <p>Melhor desta rodada, sob este protocolo; sem promoção automática. A referência humana serve à comparação; não orienta a construção das receitas.</p>
         <p>Operacional: menor tempo total completo. Experimental: score sob a mesma fórmula de avaliação.</p>
         <button type="button" aria-pressed={ruler === "operational"} onClick={() => setRuler("operational")}>
           Ranking operacional
@@ -429,7 +454,7 @@ export const ComparisonTable = ({
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground self-end sm:self-auto">
             {selectedAttemptId && (
               <button type="button" onClick={() => onSelectAttempt("")} className="text-primary hover:underline font-medium cursor-pointer">
-                Exibir todas as rotas
+                Selecionar primeira rota
               </button>
             )}
             <div>
@@ -527,7 +552,7 @@ export const ComparisonTable = ({
                   let isBetter = false;
                   if (
                     baselineAttempt &&
-                    canCompareMetrics(attempt, baselineAttempt) &&
+                    (isReferenceAttempt(baselineAttempt) ? canCompareWithReference(attempt, baselineAttempt) : canCompareMetrics(attempt, baselineAttempt)) &&
                     attempt.comparisonContext?.formulaFingerprint === baselineAttempt.comparisonContext?.formulaFingerprint &&
                     score !== undefined &&
                     baselineScore !== null &&
@@ -588,7 +613,7 @@ export const ComparisonTable = ({
                       <td className="py-2.5 px-2">
                         {getStatusBadge(attempt.status)}
                         <span className="block text-[10px]" title={evaluateAttemptEligibility(attempt).reasons.join("; ")}>
-                          {evaluateAttemptEligibility(attempt).reasons[0]}
+                          {isReferenceAttempt(attempt) ? "Fora do ranking · referência avaliada" : evaluateAttemptEligibility(attempt).reasons[0]}
                         </span>
                       </td>
 

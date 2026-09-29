@@ -4,10 +4,7 @@ import { LaboratoryMap } from "./LaboratoryMap";
 import type { Scenario, NormalizedDelivery, WalkingDisplayGeometry } from "../../core/types";
 import type { StepDecisionTrace } from "../../core/trace";
 import L from "leaflet";
-import { parseScenarioJson } from "../scenarioImport";
-import { buildReferencePresentation } from "../referencePresentation";
-import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../../src/types/routeExport";
-import { DEFAULT_ROUTING_CONFIG } from "../../../../src/types/routing";
+import { fixtureReferenceAttempt, fixtureScenario } from "../__fixtures__/referenceAttempt";
 
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
@@ -100,50 +97,36 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(tooltipMarkup).not.toContain("<img");
     expect(tooltipMarkup).toContain("&lt;img");
   });
+
+  it("romaneio bruto usa círculos do laboratório sem numeração, com três cores e popups", () => {
+    const deliveries = ["OFFICE", "HOME", undefined].map((locationType, index) => ({
+      ...mockDeliveries[index],
+      notes: `Rua Sem Pista, ${10 + index}`,
+      packages: [{ id: `pkg-${index}`, locationType }],
+    }));
+    render(<LaboratoryMap scenario={{ ...mockScenario, importOrigin: "raw-manifest", deliveries, importedOrder: deliveries.map((d) => d.id) }} />);
+    const colors = ["#00A8E8", "#00C86E", "#B4BAC4"];
+    const labels = ["Comercial", "Residencial", "Indefinido"];
+    const icons = vi.mocked(L.divIcon).mock.calls.map(([options]) => options!);
+    expect(icons).toHaveLength(3);
+    icons.forEach((icon, index) => {
+      expect(icon.className).toContain("routing-lab-delivery-pin");
+      const container = document.createElement("div");
+      container.innerHTML = String(icon.html);
+      expect(container.textContent).toBe("");
+      expect(container.querySelector("svg")).toBeNull();
+      expect(String(icon.html)).toContain(`background-color: ${colors[index]}`);
+      expect(String(icon.html)).toContain("border-radius: 50%");
+      const popup = vi.mocked(L.marker).mock.results[index].value.bindPopup.mock.calls[0][0];
+      expect(popup).toContain(deliveries[index].notes);
+      expect(popup).toContain(labels[index]);
+      expect(popup).toContain("Pacotes");
+      expect(popup).not.toContain("Parada #");
+    });
+    expect(L.polyline).not.toHaveBeenCalled();
+  });
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it("desagrupa uma parada da referência humana por vez, como no app normal", () => {
-    const point = (id: string, lat: number) => ({ id, lat, lng: 0, address: `Rua ${id}, casa`, packageCount: 1, packages: [{ id: `p-${id}`, rawData: {} }] });
-    const scenario = parseScenarioJson(
-      JSON.stringify({
-        schema: ROUTE_EXPORT_SCHEMA_V1,
-        version: 1,
-        manifestId: "map-expansion",
-        routeName: "Referência",
-        points: [point("a1", 0.001), point("a2", 0.002), point("b1", 0.011), point("b2", 0.012)],
-        route: {
-          id: "human",
-          createdAt: "2026-09-28",
-          startPoint: null,
-          config: { ...DEFAULT_ROUTING_CONFIG },
-          stops: [
-            { id: "stop-a", order: 1, vehicleStop: { lat: 0.0015, lng: 0 }, pointIds: ["a1", "a2"], radiusMeters: 80 },
-            { id: "stop-b", order: 2, vehicleStop: { lat: 0.0115, lng: 0 }, pointIds: ["b1", "b2"], radiusMeters: 80 },
-          ],
-        },
-      })
-    ).scenario;
-    const reference = buildReferencePresentation(scenario)!;
-    render(<LaboratoryMap scenario={scenario} reference={reference} />);
-
-    const renderedLats = () => vi.mocked(L.marker).mock.calls.map(([coordinate]) => (coordinate as [number, number])[0]);
-    const dblclickAt = (lat: number) => {
-      const index = renderedLats().indexOf(lat);
-      const marker = vi.mocked(L.marker).mock.results[index].value;
-      const handler = (vi.mocked(marker.on).mock.calls as unknown[][]).find((call) => call[0] === "dblclick")?.[1] as () => void;
-      vi.mocked(L.marker).mockClear();
-      act(() => handler());
-    };
-
-    expect(renderedLats()).toEqual([0.0015, 0.0115]);
-    dblclickAt(0.0015);
-    expect(renderedLats().sort()).toEqual([0.001, 0.002, 0.0115]);
-    dblclickAt(0.0115);
-    expect(renderedLats().sort()).toEqual([0.0015, 0.011, 0.012]);
-    dblclickAt(0.011);
-    expect(renderedLats()).toEqual([0.0015, 0.0115]);
   });
 
   it("renders approximate sidewalks and explicit crossings with focused interaction instead of the centerline", () => {
@@ -333,7 +316,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const del3Html = htmlSnippets.find((h) => h.includes(">3</div>"));
     expect(del3Html).toBeDefined();
     // Sem pista de tipo no endereço: Indefinido (cinza), como no app normal; o anel verde marca o início.
-    expect(del3Html).toContain("background-color: #64748b");
+    expect(del3Html).toContain("background-color: #B4BAC4");
     expect(del3Html).toContain("0 0 0 3px #10b981");
   });
 
@@ -653,12 +636,12 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     // Grupo com entrega comercial deve receber azul #2563eb
     const commGroupHtml = htmlSnippets.find((h) => h.includes("(Comercial ·"));
     expect(commGroupHtml).toBeDefined();
-    expect(commGroupHtml).toContain("background-color: #2563eb");
+    expect(commGroupHtml).toContain("background-color: #00A8E8");
 
     // Parada exclusivamente residencial deve receber verde #10b981
     const resGroupHtml = htmlSnippets.find((h) => h.includes("(Residencial)"));
     expect(resGroupHtml).toBeDefined();
-    expect(resGroupHtml).toContain("background-color: #10b981");
+    expect(resGroupHtml).toContain("background-color: #00C86E");
   });
 
   it("respeita flags de visibilidade de camadas (showFullRoute, showStepRoute)", () => {
@@ -1278,7 +1261,53 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const withoutColumn = { ...mockDeliveries[1], notes: "Rua Sem Pista, 12", packages: [{ id: "pkg-nocol", addressRaw: "Rua Sem Pista, 12" }] };
     render(<LaboratoryMap scenario={{ ...mockScenario, deliveries: [withColumn, withoutColumn], importedOrder: [withColumn.id, withoutColumn.id] }} />);
     const html = vi.mocked(L.divIcon).mock.calls.map(([options]) => String((options as { html?: string })?.html ?? ""));
-    expect(html.find((h) => h.includes(">1</div>"))).toContain("background-color: #10b981");
-    expect(html.find((h) => h.includes(">2</div>"))).toContain("background-color: #64748b");
+    expect(html.find((h) => h.includes(">1</div>"))).toContain("background-color: #00C86E");
+    expect(html.find((h) => h.includes(">2</div>"))).toContain("background-color: #B4BAC4");
+  });
+  it("referência avaliada usa o caminho agrupado", () => {
+    const markerTips: string[] = [];
+    const polylineTips: string[] = [];
+    const previousMarker = vi.mocked(L.marker).getMockImplementation();
+    const previousPolyline = vi.mocked(L.polyline).getMockImplementation();
+    const tip = (store: string[]) =>
+      vi.fn(function (this: unknown, html: unknown) {
+        store.push(String(html));
+        return this;
+      });
+    vi.mocked(L.marker).mockImplementation(() => ({ addTo: vi.fn(), bindTooltip: tip(markerTips), bindPopup: vi.fn().mockReturnThis(), on: vi.fn().mockReturnThis() }) as unknown as L.Marker);
+    vi.mocked(L.polyline).mockImplementation(() => ({ addTo: vi.fn(), on: vi.fn().mockReturnThis(), bindTooltip: tip(polylineTips), bindPopup: vi.fn().mockReturnThis() }) as unknown as L.Polyline);
+    try {
+      const reference = fixtureReferenceAttempt();
+      render(<LaboratoryMap scenario={fixtureScenario} attempts={[reference]} graphStatusText="Malha OSM pronta (10 nós viários)" />);
+      const icons = vi
+        .mocked(L.divIcon)
+        .mock.calls.map(([options]) => String((options as { html?: string })?.html ?? ""))
+        .join("\n");
+      expect(icons).toContain("Parada Agrupada #1");
+      expect(markerTips.join("\n")).toContain("Raio da parada no roteiro humano: <strong>45 m</strong>");
+      expect(markerTips.join("\n")).not.toContain("Raio de agrupamento configurado");
+      expect(polylineTips.some((t) => t.includes("Trecho 1/1") && t.includes("Distância de veículo"))).toBe(true);
+      expect(screen.getByText(/Minha rota · referência humana/)).toBeDefined();
+      expect(screen.getByText(/avaliação geodésica/i)).toBeDefined();
+      expect(screen.getByText("Malha OSM pronta (10 nós viários)")).toBeDefined();
+    } finally {
+      vi.mocked(L.marker).mockImplementation(previousMarker!);
+      vi.mocked(L.polyline).mockImplementation(previousPolyline!);
+    }
+  });
+
+  it("cor por categoria com a paleta do app", () => {
+    const reference = fixtureReferenceAttempt();
+    render(<LaboratoryMap scenario={fixtureScenario} attempts={[reference]} focusedStopId="P1" />);
+    const html = vi.mocked(L.divIcon).mock.calls.map(([options]) => String((options as { html?: string })?.html ?? ""));
+    expect(html.find((h) => h.includes("(Membro · Comercial)"))).toContain("background-color: #00A8E8");
+    expect(html.find((h) => h.includes("(Membro · Residencial)"))).toContain("background-color: #00C86E");
+    const indefinite = html.find((h) => h.includes("(Indefinido)"));
+    expect(indefinite).toContain("background-color: #B4BAC4");
+    expect(indefinite).toContain("color: #2A2F38");
+    const legend = screen.getByLabelText("Tipos de endereço");
+    expect(legend.querySelector("[data-category=commercial]")?.getAttribute("data-color")).toBe("#00A8E8");
+    expect(legend.querySelector("[data-category=residential]")?.getAttribute("data-color")).toBe("#00C86E");
+    expect(legend.querySelector("[data-category=indefinite]")?.getAttribute("data-color")).toBe("#B4BAC4");
   });
 });

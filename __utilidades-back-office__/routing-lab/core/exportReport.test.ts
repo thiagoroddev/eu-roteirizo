@@ -4,43 +4,39 @@ import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { StepDecisionTrace } from "./trace";
-import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
-import { buildReferencePresentation, deliveryPointForPresentation } from "../browser/referencePresentation";
+import { fixtureCandidate, fixtureReferenceAttempt, fixtureScenario } from "../browser/__fixtures__/referenceAttempt";
+import { PRESET_MODELED_TIME } from "../formulas/presets";
 
 describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
-  it("exports human configuration and immediate estimates without executing a recipe", () => {
-    const scenario: Scenario = {
-      ...mockScenario,
-      referenceRoute: {
-        routeName: "Human",
-        stops: [],
-        sequence: [],
-        coverage: {
-          plannedDeliveryIds: mockScenario.importedOrder,
-          unplannedDeliveryIds: [],
-          isComplete: true,
-          isPartial: false,
-          isEmpty: false,
-          universeDeliveryCount: 3,
-          plannedDeliveryCount: 3,
-          unknownUniverse: false,
-        },
-        sourcePoints: mockScenario.deliveries.map(deliveryPointForPresentation),
-        sourceRoute: {
-          id: "human",
-          createdAt: "2026-09-28",
-          startPoint: null,
-          config: DEFAULT_ROUTING_CONFIG,
-          stops: [{ id: "group", order: 1, vehicleStop: mockScenario.deliveries[0].coordinate, pointIds: [...mockScenario.importedOrder], radiusMeters: 80, reversed: true }],
-        },
-      },
-    };
-    const report = generateFullLabReport({ scenario, reference: buildReferencePresentation(scenario), formula: mockFormula, attempts: [] });
-    expect(report).toContain("Referência humana · comparação visual");
-    expect(report).toContain("sem score, ranking ou protocolo");
-    expect(report).toContain('"reversed": true');
-    expect(report).toContain('"radiusMeters": 80');
-    expect(report).toContain("Estimativa em linha reta");
+  it("seção de referência avaliada", () => {
+    const reference = fixtureReferenceAttempt();
+    const candidate = fixtureCandidate(reference);
+    const manifest = {
+      runId: "run_fixture",
+      createdAt: "2026-09-28T12:00:00.000Z",
+      scenarioFingerprint: "s",
+      scenarioName: fixtureScenario.title,
+      deliveryCount: 3,
+      packageCount: 3,
+      roadGraphFingerprint: "synthetic_geodesic_v1",
+      endpoints: fixtureScenario.endpoints,
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      commonPreparationMs: 1,
+      totalDurationMs: 1,
+      attempts: [candidate, reference],
+      winningAttemptId: candidate.attemptId,
+    } as LabRunManifest;
+    const report = generateFullLabReport({ manifest, scenario: fixtureScenario, formula: PRESET_MODELED_TIME, attempts: manifest.attempts });
+    expect(report).toContain("## Referência humana avaliada");
+    expect(report).toContain("Minha rota");
+    expect(report).toContain("Avaliação geodésica");
+    expect(report).toContain("Perfil exportado pelo app");
+    expect(report).toContain('"radiusMeters": 45');
+    expect(report).toContain("Delta vs referência");
+    expect(report).toContain("Rodada sem malha viária");
+    expect(report).not.toContain("Estimativa em linha reta");
+    expect(report).not.toContain("Referência humana apenas visual");
     expect(report).not.toContain("NaN");
   });
   const mockScenario: Scenario = {

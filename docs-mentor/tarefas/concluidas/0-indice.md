@@ -94,3 +94,4 @@
 | 28/09/26 16:37 | [`TASK-BG-029`](./2026-09-28--16h37--TASK-BG-029--estudo-humano.md) | BG | Isolar universo bruto e entrada das receitas da referência humana importada | 1/4 de TASK-BG-028 | concluida | dispensado |
 | 28/09/26 19:55 | [`TASK-BG-030`](./2026-09-28--19h55--TASK-BG-030--estudo-humano.md) | BG | Reproduzir importação visual do app normal no laboratório com referência independente | 2/4 de TASK-BG-028 | concluida | aprovado |
 | 28/09/26 20:45 | [`TASK-BG-032`](./2026-09-28--20h45--TASK-BG-032--estudo-humano.md) | BG | Avaliar o roteiro humano importado como tentativa de referência pelo motor do laboratório | 3/4 de TASK-BG-028 | concluida | dispensado |
+| 28/09/26 22:24 | [`TASK-BG-033`](./2026-09-28--22h24--TASK-BG-033--estudo-humano.md) | BG | Exibir a referência avaliada como tentativa no mapa, na tabela e no dossiê do laboratório | 4/4 de TASK-BG-028 | concluida | aprovado |

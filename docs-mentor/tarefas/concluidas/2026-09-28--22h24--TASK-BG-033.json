@@ -1,0 +1,337 @@
+{
+  "id": "TASK-BG-033",
+  "revisao_incremental_requerida": true,
+  "tipo": "BG",
+  "titulo": "Exibir a referência avaliada como tentativa no mapa, na tabela e no dossiê do laboratório",
+  "fatia_de": "TASK-BG-028",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-032"
+  ],
+  "ordem_motivo": "Compila contra o contrato criado na TASK-BG-032: core/referenceEvaluation.ts (tipos e funções puras), mensagem EVALUATE_REFERENCE e campos da referência no hook useLabRunner; além disso edita oito arquivos da TASK-BG-030, que precisa estar commitada antes.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "28/09/26 19:23",
+  "iniciada_em": "28/09/26 20:45",
+  "commit_base": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+  "concluida_em": "28/09/26 22:24",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/__fixtures__/referenceAttempt.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Importar o JSON configurado aplica na bancada os parâmetros do app (mapeamento da TASK-BG-032), persistidos como padrão com aviso visível da origem de cada parâmetro, e pede evaluateReference com o cenário projetado e a referência separada.",
+        "teste": "browser/LaboratoryPage.test.tsx > importar JSON configurado aplica parâmetros e pede a avaliação",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > importar JSON configurado aplica parâmetros e pede a avaliação. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Ao importar, o mapa mostra automaticamente o roteiro humano avaliado e, antes de qualquer cálculo, ele já tem a barra de navegação (trechos e passos), a sequência completa e o foco por parada, como as receitas depois da rodada; depois de uma rodada a referência é um item selecionável entre as receitas, visto um de cada vez, sem ficar sobreposto fixo; selecioná-la não chama startRun.",
+        "teste": "browser/LaboratoryPage.test.tsx > referência inicial navegável antes dos cálculos e selecionável depois",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > referência inicial navegável antes dos cálculos e selecionável depois. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "O START_RUN recebe o cenário projetado e a referência em campo próprio (reference), nunca dentro do cenário.",
+        "teste": "browser/LaboratoryPage.test.tsx > START_RUN com referência separada",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > START_RUN com referência separada. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "A referência é desenhada pelo caminho de tentativas agrupadas do mapa: âncoras humanas, desagrupar, circuitos a pé na malha e popups em todas as linhas contínuas e tracejadas, com o raio da parada humana no popup.",
+        "teste": "browser/components/LaboratoryMap.test.tsx > referência avaliada usa o caminho agrupado",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/components/LaboratoryMap.test.tsx > referência avaliada usa o caminho agrupado. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "A cor dos pinos segue a categoria de endereço (chave, não texto do rótulo) com a paleta do app, igual no bruto, na referência, nas candidatas e na legenda. Os pontos de romaneio bruto usam círculos do laboratório sem numeração, preservando popups com endereço, pacotes e categoria.",
+        "teste": "browser/components/LaboratoryMap.test.tsx > cor por categoria com a paleta do app; romaneio bruto usa círculos do laboratório sem numeração, com três cores e popups",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/components/LaboratoryMap.test.tsx > cor por categoria com a paleta do app; romaneio bruto usa círculos do laboratório sem numeração, com três cores e popups. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "A referência aparece na tabela como linha própria, sem rank nem troféu, é a base padrão dos deltas quando comparável, e os cards mostram os valores avaliados pela bancada, a fonte (malha ou geodésica), os parâmetros com origem e o perfil original do JSON como informação; referência parcial não gera delta.",
+        "teste": "browser/components/ComparisonTable.test.tsx (dois casos)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/components/ComparisonTable.test.tsx (dois casos). Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Ordem Original de Importação (individual e agrupada) não aparece no catálogo de receitas nem nas seleções padrão, e sessão antiga com essas ids não as executa; o código continua para rodadas antigas, CLI e variantes.",
+        "teste": "browser/LaboratoryPage.test.tsx > receitas ocultas fora do catálogo",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > receitas ocultas fora do catálogo. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "O dossiê traz a referência avaliada em seção própria, fora de vencedores e do trade-off, com proveniência, parâmetros e lacunas de evidência, sem estimativa em linha reta.",
+        "teste": "core/exportReport.test.ts > seção de referência avaliada",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: core/exportReport.test.ts > seção de referência avaliada. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Executar durante a carga da malha aguarda a carga em andamento em vez de iniciar outra; o estado da malha (carregando, pronta, sem malha) aparece junto do mapa, e não só na barra superior; se não houver malha, a rodada fica identificada como sem malha viária na tela, na tabela e no dossiê; trocar o escopo durante a carga não roda o cenário antigo.",
+        "teste": "browser/LaboratoryPage.test.tsx > rodada aguarda a malha em carga e identifica rodada sem malha",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > rodada aguarda a malha em carga e identifica rodada sem malha. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "O histórico reabre a referência a partir do manifesto exibido; rodada antiga sem cenário correspondente não mostra a referência do cenário atual.",
+        "teste": "browser/LaboratoryPage.test.tsx > referência vem do manifesto exibido",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > referência vem do manifesto exibido. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Com só a referência avaliada, clicar no mapa ainda define o início da bancada.",
+        "teste": "browser/LaboratoryPage.test.tsx > início com referência avulsa",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > início com referência avulsa. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Do desenho paralelo sobrevivem só deliveryPointForPresentation e rawPresentationModels; nenhum arquivo importa as funções removidas.",
+        "teste": "browser/referencePresentation.test.ts + gate de tipos",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/referencePresentation.test.ts + gate de tipos. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      },
+      {
+        "texto": "Ao importar JSON configurado com partida, o início importado passa a ser o padrão da bancada e aparece no mapa antes de executar receitas; sem partida, o início fica livre. A escolha no card 2 continua editável e vale para a referência e para as receitas, com reavaliação da referência. Sessões e rodadas reabertas conservam seus extremos salvos.",
+        "teste": "browser/LaboratoryPage.test.tsx > importar JSON configurado aplica parâmetros e pede a avaliação; JSON sem partida mantém início livre mesmo após importar outro JSON com partida; início escolhido no card vale para referência e receitas; START_RUN com referência separada",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Test Files 140 passed; Tests 1511 passed. Gate completo: docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log. Teste vinculado: browser/LaboratoryPage.test.tsx > importar JSON configurado aplica parâmetros e pede a avaliação; JSON sem partida mantém início livre mesmo após importar outro JSON com partida; início escolhido no card vale para referência e receitas; START_RUN com referência separada. Smoke real: JSON Ipanema com partida automática e primeiro trecho antes dos cálculos; bruto com 65 círculos sem números, três categorias e popup. Detalhes na narrativa; Mantenedor confirmou: validado. pode finalizar e commitar.",
+          "executado_em": "28/09/26 22:24"
+        }
+      }
+    ],
+    "impacto": "Tela do laboratório: a referência passa a ser tentativa avaliada no mapa, na tabela, nos cards e no dossiê; sai o desenho paralelo em linha reta; parâmetros do app aplicados na importação; Ordem Original oculta do catálogo; rodada durante a carga da malha passa a aguardá-la; paleta de pinos unificada com a do app. Refinamento após validação: partida do JSON adotada automaticamente quando existe e romaneio bruto com círculos do laboratório sem numeração.",
+    "riscos": [
+      "Muitos testes precisam ser ajustados (sessões com ids imported-order e o teste de START_RUN atual).",
+      "O efeito que pede a avaliação pode disparar em cascata; protegido por requestId e pela fórmula fora das dependências.",
+      "Parâmetros do JSON persistidos passam a valer também para romaneios brutos importados depois; o aviso na tela deixa isso visível.",
+      "Trocar a paleta muda todos os pinos; conferir contraste dos números.",
+      "Rodadas antigas deixam de mostrar a referência desenhada; intencional.",
+      "O card da referência não vai bater com o do app; as causas ficam escritas no próprio card (início fora do protocolo, custo de parada da bancada, fallback 1,35x, acesso e unidades de atendimento).",
+      "Refinamento autorizado pelo mantenedor após teste em 28/09: importar a partida do JSON como padrão compartilhado por referência e receitas; não impor esse padrão sobre extremos escolhidos manualmente ou salvos em sessões/rodadas."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram a referência como tentativa no mapa, na tabela, nos cards e no dossiê, sem ficar fixa no mapa, a saída da Ordem Original do catálogo e os parâmetros do app carregados. Proponho trocar o desenho paralelo pelo caminho de tentativas que já existe, ocultar as receitas em vez de apagá-las e corrigir nos mesmos arquivos os achados de revisão e a rodada que sai sem malha: 11 arquivos, que removem mais código do que criam. Acréscimo declarado em 28/09 após o teste do mantenedor: estado da malha visível junto ao mapa (chip do mapa, mesmo arquivo), porque o aviso só na barra superior passou despercebido.",
+    "pedido_original": "ao importar json, sempre mostra no mapa automaticamente o roteiro como ele é, com seus dados disponiveis. Apos os calculos obviamente pode-se observer o roteiros das outras receitas uma de cada vez. Caso não tenha ficado claro, referencia não fica fixa no mapa sempre. [...] os pontos agrupado do json importado aparecem, mas a malha viaria não é carregada. Não é possível navegar entre as paradas, muito menos clicar nelas e obter foco automatico, e desagrupar as paradas para obter detalhes. Após fazer os calculos, a referencia (o roteiro do json) não aparece na lista comparativa. [...] as informações dos popups tem que ser do laboratório pois é mais completo pra análise, que tem popup em todas as linhas tracejadas e continuas de todo tipo. [...] 2-remover do catálogo de receitas [a Ordem Original de Importação].",
+    "solucao_sugerida": "Usar na referência os mesmos recursos de mapa, popups e tabela das receitas calculadas.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Renderizar a referência como mais uma tentativa pelo caminho já existente de tentativas agrupadas (uma única fonte de verdade de apresentação).",
+        "pegaria_o_caso": "Sim: malha, foco, navegação, desagrupar, popups e tabela vêm prontos e iguais aos das receitas.",
+        "custo": "11 arquivos; remove o desenho paralelo."
+      },
+      {
+        "pratica": "Manter o desenho paralelo e copiar para ele as interações do laboratório.",
+        "pegaria_o_caso": "Parcialmente: duplicaria código e os números continuariam em linha reta, sem comparação justa.",
+        "custo": "Maior e divergente a cada mudança nas tentativas."
+      }
+    ],
+    "problema_canonico": "Sem nome canônico próprio: apresentação de solução de referência (baseline) num painel de comparação de benchmark.",
+    "discordancia": {
+      "o_que_preocupa": "O card da referência continuará diferente do app enquanto as assimetrias de acesso e de unidades de atendimento existirem; precisa explicar as causas na própria tela para não parecer defeito.",
+      "o_que_faria_diferente": "Nada no desenho; só não sobreporia a referência de forma permanente ao mapa, como o mantenedor confirmou.",
+      "o_que_existe_pronto_80_porcento": "Caminho de tentativas agrupadas do LaboratoryMap, ComparisonTable com aba de referências e deltas, dossiê por tentativa e o contrato da TASK-BG-032."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Leaflet, já usado pelo mapa do laboratório (BSD-2-Clause)",
+        "deck.gl TripsLayer para visualização de rotas (MIT)",
+        "kepler.gl para comparação visual de trajetos (MIT)"
+      ],
+      "motivo_descarte": "O laboratório já desenha tentativas com Leaflet, com popups, circuitos a pé e inspeção próprios; deck.gl ou kepler.gl duplicariam a camada de mapa sem trazer a inspeção do laboratório.",
+      "o_que_resta_construir": "Ligar a tentativa de referência ao caminho existente de mapa, tabela e dossiê, e o estado da página."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Mapa, tabela e dossiê de tentativas do laboratório.",
+      "custo_estimado": "11 arquivos, esforço humano G (validação com muitas interações) e IA G.",
+      "dependencias_ou_infra": "Nenhuma dependência nova.",
+      "tempo_substituido": "Zero semanas economizadas por biblioteca externa; sem benchmark."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "Roteiro humano ponta a ponta no navegador, no modo que o mantenedor usa, depois de smoke da IA nas mesmas condições.",
+      "roteiro": "Importar o JSON HWGA-Lagoa e esperar Malha OSM pronta: conferir o roteiro no mapa com malha, popups em todas as linhas, foco, navegação e desagrupar; conferir parâmetros do app aplicados com aviso; conferir que Ordem Original não está no catálogo; rodar no modo agrupado com tempo balanceado: referência na tabela como linha própria com deltas e cards com valores avaliados; alternar referência e receitas uma de cada vez; mudar a fórmula e ver só o score mudar; clicar Executar durante a carga da malha e ver a rodada esperar; reabrir pelo histórico; importar o romaneio bruto e conferir cores iguais ao app. Na nova importação, conferir a partida original já selecionada e visível antes dos cálculos; liberar ou mudar no card 2. JSON sem partida fica livre. Romaneio bruto usa círculos do laboratório, sem números, com comercial/residencial/indefinido e popups.",
+      "por_que_nao_basta": "Interações de mapa, legibilidade dos cards e o sentido dos números para o mantenedor só se conferem usando a tela.",
+      "o_teste_cobre": "Estado da página, payload do runner, caminho de desenho, cores por categoria, tabela e deltas, catálogo, dossiê, carga da malha e histórico."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Tela da referência avaliada: mapa, tabela, cards e dossiê com a referência como tentativa, Ordem Original fora do catálogo e rodada que aguarda a malha.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "No planejamento: a rodada do mantenedor saiu sem malha porque Executar durante a carga dispara outro download e a tela não deixa isso evidente. Atualizar no fechamento com o que a execução ensinar.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direção do épico se mantém: referência visível para comparação e fora das entradas das receitas, agora com as mesmas ferramentas de inspeção das receitas."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "28/09/26 22:05",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [17 linhas omitidas] ...\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 22:11",
+      "commit_execucao": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm notice\nnpm notice New minor version of npm available! 11.12.1 -> 11.20.0\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 22:07",
+      "commit_execucao": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-033-tipos-1790644042777.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm notice\nnpm notice New minor version of npm available! 11.12.1 -> 11.20.0\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 22:07",
+      "commit_execucao": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-033-lint-1790644073551.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [27 linhas omitidas] ...\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.20.0\nnpm notice To update run: npm install -g npm@11.20.0\nnpm notice",
+      "executado_em": "28/09/26 22:11",
+      "commit_execucao": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-033-build-1790644318653.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor confirmou: validado. pode finalizar e commitar, após a entrega da partida automática do JSON e dos círculos brutos sem números, com três cores e popups. Smokes reais e gates de 1.511 testes documentados na narrativa; aceite humano explícito, sem relato individual adicional de passos.",
+      "executado_em": "28/09/26 22:24",
+      "commit_execucao": "344ff5ec5837b8ff1adf2e99eafa78a0076f39ed",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "28/09/26 22:24",
+  "validacao_motivo": "Mantenedor confirmou: validado. pode finalizar e commitar, após a entrega da partida automática do JSON e dos círculos brutos sem números, com três cores e popups. Smokes reais e gates de 1.511 testes documentados na narrativa; aceite humano explícito, sem relato individual adicional de passos.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-28--22h24--TASK-BG-033--estudo-humano.md"
+}

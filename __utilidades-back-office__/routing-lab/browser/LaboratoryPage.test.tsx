@@ -1,15 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { LaboratoryPage } from "./LaboratoryPage";
-import { clearActiveLabSession, saveActiveLabSession, saveLabRun, saveScenario } from "./storage";
+import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions } from "./storage";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { generateSyntheticScenario } from "./syntheticScenarios";
 import { parseScenarioJson } from "./scenarioImport";
-import { projectExecutableScenario } from "../core/scenario";
-import type { LabRunManifest } from "../core/manifest";
+import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { getCachedGraph } from "../../../src/services/graphCache";
+import { fixtureCandidate, fixtureHumanStart, fixtureHumanStops, fixtureReference, fixtureReferenceAttempt, fixtureScenario } from "./__fixtures__/referenceAttempt";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 
 const mapMethods = {
@@ -45,12 +48,15 @@ vi.mock("leaflet", () => ({
     marker: vi.fn(() => ({
       addTo: vi.fn(),
       bindTooltip: vi.fn().mockReturnThis(),
+      bindPopup: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
     })),
     divIcon: vi.fn(() => ({})),
     polyline: vi.fn(() => ({
       addTo: vi.fn(),
       on: vi.fn().mockReturnThis(),
+      bindTooltip: vi.fn().mockReturnThis(),
+      bindPopup: vi.fn().mockReturnThis(),
     })),
   },
 }));
@@ -71,8 +77,10 @@ vi.mock("./exportUtils", () => ({
 let mockLabRunnerOverride: Record<string, unknown> | null = null;
 vi.mock("./hooks/useLabRunner", () => ({
   useLabRunner: () => {
-    if (mockLabRunnerOverride) return mockLabRunnerOverride;
+    const referenceDefaults = { referenceAttempt: null, referenceStatus: "idle", referenceError: null, evaluateReference: vi.fn(), clearReference: vi.fn() };
+    if (mockLabRunnerOverride) return { ...referenceDefaults, ...mockLabRunnerOverride };
     return {
+      ...referenceDefaults,
       status: "idle",
       manifest: null,
       progress: null,
@@ -88,49 +96,6 @@ vi.mock("./hooks/useLabRunner", () => ({
 }));
 
 describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
-  it("shows the saved human reference and dossier before running recipes", () => {
-    const scenario = generateSyntheticScenario(2, "Human import");
-    const points = scenario.deliveries.map((d) => ({ id: d.id, ...d.coordinate, address: "Casa", packageCount: 1, packages: [{ id: d.id, rawData: {} }] }));
-    saveActiveLabSession({
-      scenario: {
-        ...scenario,
-        importOrigin: "configured-route",
-        referenceRoute: {
-          routeName: "Minha referência visual",
-          stops: [],
-          sequence: [],
-          coverage: {
-            plannedDeliveryIds: [],
-            unplannedDeliveryIds: scenario.importedOrder,
-            isComplete: false,
-            isPartial: false,
-            isEmpty: true,
-            universeDeliveryCount: 2,
-            plannedDeliveryCount: 0,
-            unknownUniverse: false,
-          },
-          sourcePoints: points,
-          sourceRoute: {
-            id: "human",
-            createdAt: "2026-09-28",
-            startPoint: null,
-            stops: [],
-            config: { walkingSpeedKmh: 5, vehicleSpeedKmh: 30, deliveryBaseSeconds: 120, deliveryPerPackageSeconds: 30, autoRadiusMeters: 150 },
-          },
-        },
-      },
-      endpoints: scenario.endpoints,
-      formula: PRESET_MODELED_TIME,
-      selectedRecipeIds: [],
-      manifest: null,
-      selectedAttemptId: null,
-      currentStepIndex: 1,
-    });
-    render(<LaboratoryPage />);
-    expect(screen.getByRole("heading", { name: "Minha referência visual" })).toBeDefined();
-    expect(screen.getByText("Referência humana · comparação visual")).toBeDefined();
-    expect(screen.getByRole("button", { name: /Baixar Dossiê/i })).toBeDefined();
-  });
   beforeEach(() => {
     vi.clearAllMocks();
     clearActiveLabSession();
@@ -266,7 +231,7 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   it("exibe informações do status da malha viária nos controles de execução", () => {
     render(<LaboratoryPage />);
 
-    expect(screen.getByText(/Verificando malha viária|Malha local ativa|Malha viária indisponível/i)).toBeDefined();
+    expect(screen.getAllByText(/Verificando malha viária|Malha local ativa|Malha viária indisponível/i).length).toBeGreaterThan(0);
   });
 
   it("edição de origem não reescreve rodada exportada", () => {
@@ -637,41 +602,38 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   });
 });
 
-function configuredRouteScenario() {
+const FREE = { start: { kind: "free" as const }, end: { kind: "free" as const } };
+
+/** JSON exportado pelo app: um grupo humano com dois endereços, início e perfil com tempo base de 150 s. */
+const humanRoutePayload = () => {
   const point = (id: string, lng: number, address: string, type: string) => ({
     id,
-    lat: 0,
+    lat: -22.98,
     lng,
     address,
     packageCount: 1,
     packages: [{ id: `p-${id}`, rawData: { [COLUMN_NAMES.DESTINATION_ADDRESS]: address, [COLUMN_NAMES.LOCATION_TYPE]: type } }],
   });
-  return parseScenarioJson(
-    JSON.stringify({
-      schema: ROUTE_EXPORT_SCHEMA_V1,
-      version: 1,
-      manifestId: "page-fixture",
-      routeName: "Roteiro humano salvo",
-      points: [point("a", 0, "Rua A, 1, casa", ICON_KEYS.HOME), point("b", 0.001, "Rua B, 2, loja", ICON_KEYS.OFFICE)],
-      route: {
-        id: "human",
-        createdAt: "2026-09-28",
-        startPoint: { lat: 0, lng: -0.001 },
-        config: { ...DEFAULT_ROUTING_CONFIG },
-        ignoredPointIds: [],
-        stops: [{ id: "group", order: 1, vehicleStop: { lat: 0, lng: 0.0005 }, pointIds: ["b", "a"], radiusMeters: 80 }],
-      },
-    })
-  ).scenario;
-}
+  return {
+    schema: ROUTE_EXPORT_SCHEMA_V1,
+    version: 1,
+    manifestId: "page-fixture",
+    routeName: "Roteiro humano salvo",
+    points: [point("a", -43.2, "Rua A, 1, casa", ICON_KEYS.HOME), point("b", -43.201, "Rua B, 2, loja", ICON_KEYS.OFFICE)],
+    route: {
+      id: "human",
+      createdAt: "2026-09-28",
+      startPoint: { lat: -22.979, lng: -43.199 },
+      config: { ...DEFAULT_ROUTING_CONFIG, deliveryBaseSeconds: 150 },
+      ignoredPointIds: [],
+      stops: [{ id: "group", order: 1, vehicleStop: { lat: -22.9801, lng: -43.2005 }, pointIds: ["b", "a"], radiusMeters: 80 }],
+    },
+  };
+};
+const configuredRouteScenario = () => parseScenarioJson(JSON.stringify(humanRoutePayload())).scenario;
+const fixtureSession = () => ({ ...fixtureScenario, importOrigin: "configured-route" as const, referenceRoute: fixtureReference });
 
-/** Valores exibidos nos cards da referência (sem o rótulo do botão de visibilidade). */
-function referenceIndicators(): string[] {
-  const region = screen.getByRole("region", { name: "Referência humana" });
-  return Array.from(region.querySelectorAll("strong")).map((value) => value.textContent ?? "");
-}
-
-function idleRunner(overrides: Record<string, unknown> = {}) {
+function runnerWith(overrides: Record<string, unknown> = {}) {
   return {
     status: "idle",
     manifest: null,
@@ -683,130 +645,258 @@ function idleRunner(overrides: Record<string, unknown> = {}) {
     reevaluateRun: vi.fn(),
     resetRun: vi.fn(),
     setManifest: vi.fn(),
+    referenceAttempt: null,
+    referenceStatus: "idle",
+    referenceError: null,
+    evaluateReference: vi.fn(),
+    clearReference: vi.fn(),
     ...overrides,
   };
 }
 
-describe("browser/LaboratoryPage.tsx - referência humana independente dos cálculos", () => {
+const manifestWith = (attempts: readonly LabRunAttempt[]) =>
+  ({
+    runId: "run_fixture",
+    createdAt: "2026-09-28T12:00:00.000Z",
+    scenarioFingerprint: "s",
+    scenarioName: fixtureScenario.title,
+    deliveryCount: 3,
+    packageCount: 3,
+    roadGraphFingerprint: "synthetic_geodesic_v1",
+    endpoints: FREE,
+    formula: PRESET_MODELED_TIME,
+    status: "completed",
+    commonPreparationMs: 1,
+    totalDurationMs: 1,
+    attempts,
+  }) as LabRunManifest;
+
+describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK-BG-033)", () => {
+  afterEach(() => vi.unstubAllGlobals());
   beforeEach(() => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+      removeItem: (key: string) => stored.delete(key),
+    });
     vi.clearAllMocks();
     clearActiveLabSession();
+    saveLabAssumptions(DEFAULT_OPERATIONAL_ASSUMPTIONS);
     mockLabRunnerOverride = null;
   });
 
-  it("alterna a referência e muda a fórmula sem disparar cálculo nem alterar indicadores; START_RUN recebe só a projeção executável", async () => {
-    const scenario = configuredRouteScenario();
+  it("importar JSON configurado aplica parâmetros e pede a avaliação", async () => {
+    const evaluateReference = vi.fn();
     const startRun = vi.fn();
-    mockLabRunnerOverride = idleRunner({ startRun });
-    saveActiveLabSession({ scenario, endpoints: { start: { kind: "free" }, end: { kind: "free" } }, formula: PRESET_MODELED_TIME, selectedRecipeIds: ["imported-order-individual"] });
+    mockLabRunnerOverride = runnerWith({ evaluateReference, startRun });
     render(<LaboratoryPage />);
-
-    const indicators = referenceIndicators;
-    const before = indicators();
-    expect(screen.getByRole("heading", { name: "Roteiro humano salvo" })).toBeDefined();
-    expect(before).not.toContain("N/D");
-
-    const toggle = screen.getByRole("button", { name: /Ocultar referência no mapa/i });
-    fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: /Mostrar referência no mapa/i }));
-    expect(startRun).not.toHaveBeenCalled();
-    expect(indicators()).toEqual(before);
-
-    // O artefato humano não é receita executável.
-    expect(screen.queryByRole("checkbox", { name: /Roteiro humano salvo/i })).toBeNull();
-
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/Importar Romaneio Bruto/i), { target: { files: [new File([JSON.stringify(humanRoutePayload())], "rota.json", { type: "application/json" })] } });
+    });
+    await waitFor(() => expect(evaluateReference.mock.calls.some(([p]) => p.reference?.routeName === "Roteiro humano salvo")).toBe(true));
+    const payload = evaluateReference.mock.calls.at(-1)![0];
+    expect(payload.scenario.referenceRoute).toBeUndefined();
+    expect(payload.scenario.stops).toBeUndefined();
+    expect(payload.reference.stops).toHaveLength(1);
+    expect(payload.endpoints).toEqual({ start: configuredRouteScenario().referenceRoute!.startEndpoint, end: FREE.end });
+    expect((screen.getByLabelText("Ponto de Partida") as HTMLSelectElement).value).toBe("externalCoordinate");
+    expect(payload.assumptions).toMatchObject({ walkingSpeedMps: 5 / 3.6, baseDeliverySeconds: 150 });
+    expect(loadLabAssumptions()).toMatchObject({ walkingSpeedMps: 5 / 3.6, baseDeliverySeconds: 150 });
+    expect(screen.getByText(/Parâmetros do app carregados do JSON/)).toBeDefined();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Executar Receitas Selecionadas/i }));
     });
-    expect(startRun).toHaveBeenCalledTimes(1);
-    const payload = startRun.mock.calls[0][0];
-    expect(payload.scenario.referenceRoute).toBeUndefined();
-    expect(payload.scenario.importOrigin).toBeUndefined();
-    expect(payload.scenario.stops).toBeUndefined();
-    expect(payload.endpoints).toEqual({ start: { kind: "free" }, end: { kind: "free" } });
-    expect(payload.scenario.deliveries.map((d: { id: string }) => d.id)).toEqual(scenario.deliveries.map((d) => d.id));
-    expect(indicators()).toEqual(before);
+    await waitFor(() => expect(startRun).toHaveBeenCalledTimes(1));
+    expect(startRun.mock.calls[0][0].endpoints).toEqual(payload.endpoints);
+
+    fireEvent.change(screen.getByLabelText("Ponto de Partida"), { target: { value: "free" } });
+    await waitFor(() => expect(evaluateReference.mock.calls.at(-1)![0].endpoints).toEqual(FREE));
   });
 
-  it("reavaliar com outra fórmula não recalcula o perfil humano", () => {
-    const scenario = configuredRouteScenario();
-    const reevaluateRun = vi.fn();
-    const manifest = {
-      runId: "run_formula_ref",
-      createdAt: "2026-09-28T12:00:00.000Z",
-      scenarioFingerprint: "fp",
-      scenarioName: scenario.title,
-      deliveryCount: scenario.deliveries.length,
-      packageCount: 2,
-      roadGraphFingerprint: "synthetic_geodesic_v1",
-      endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
-      formula: PRESET_MODELED_TIME,
-      status: "completed" as const,
-      commonPreparationMs: 1,
-      totalDurationMs: 1,
-      attempts: [],
-    };
-    mockLabRunnerOverride = idleRunner({ status: "completed", manifest, reevaluateRun });
-    saveActiveLabSession({ scenario, endpoints: { start: { kind: "free" }, end: { kind: "free" } }, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+  it("JSON sem partida mantém início livre mesmo após importar outro JSON com partida", async () => {
+    const evaluateReference = vi.fn();
+    mockLabRunnerOverride = runnerWith({ evaluateReference });
     render(<LaboratoryPage />);
+    const payload = humanRoutePayload();
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/Importar Romaneio Bruto/i), { target: { files: [new File([JSON.stringify(payload)], "com-partida.json", { type: "application/json" })] } });
+    });
+    await waitFor(() => expect((screen.getByLabelText("Ponto de Partida") as HTMLSelectElement).value).toBe("externalCoordinate"));
 
-    const indicators = referenceIndicators;
-    const before = indicators();
+    const withoutStart = { ...payload, routeName: "Roteiro sem partida", route: { ...payload.route, startPoint: undefined } };
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/Importar Romaneio Bruto/i), { target: { files: [new File([JSON.stringify(withoutStart)], "sem-partida.json", { type: "application/json" })] } });
+    });
+    await waitFor(() => expect(evaluateReference.mock.calls.at(-1)![0].reference.routeName).toBe("Roteiro sem partida"));
+    expect(evaluateReference.mock.calls.at(-1)![0].endpoints).toEqual(FREE);
+    expect((screen.getByLabelText("Ponto de Partida") as HTMLSelectElement).value).toBe("free");
+  });
+
+  it("referência inicial navegável antes dos cálculos e selecionável depois", () => {
+    const startRun = vi.fn();
+    const reference = fixtureReferenceAttempt();
+    mockLabRunnerOverride = runnerWith({ startRun, referenceAttempt: reference, referenceStatus: "ready" });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    render(<LaboratoryPage />);
+    expect(screen.getByRole("heading", { name: /Explicabilidade Algorítmica e Sequência Completa \(Referência humana · Minha rota\)/ })).toBeDefined();
+    expect(screen.getByRole("button", { name: /Próximo trecho/ })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Ver no mapa/ }));
+    expect(startRun).not.toHaveBeenCalled();
+  });
+
+  it("START_RUN com referência separada", async () => {
+    const startRun = vi.fn();
+    mockLabRunnerOverride = runnerWith({ startRun });
+    const scenario = configuredRouteScenario();
+    saveActiveLabSession({ scenario, endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: ["nearest-neighbor-road-v1"] });
+    render(<LaboratoryPage />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Executar Receitas Selecionadas/i }));
+    });
+    await waitFor(() => expect(startRun).toHaveBeenCalledTimes(1));
+    const payload = startRun.mock.calls[0][0];
+    expect(payload.scenario.referenceRoute).toBeUndefined();
+    expect(payload.scenario.stops).toBeUndefined();
+    expect(payload.scenario.importOrigin).toBeUndefined();
+    expect(payload.reference).toEqual(scenario.referenceRoute);
+    expect(payload.endpoints).toEqual(FREE);
+  });
+
+  it("fórmula nova reescora pela via do hook, mesmo sem rodada", () => {
+    const reevaluateRun = vi.fn();
+    const startRun = vi.fn();
+    mockLabRunnerOverride = runnerWith({ reevaluateRun, startRun, referenceAttempt: fixtureReferenceAttempt(), referenceStatus: "ready" });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    render(<LaboratoryPage />);
     fireEvent.click(screen.getByText("Ajustar pesos da avaliação"));
     fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
     expect(reevaluateRun).toHaveBeenCalledTimes(1);
-    expect(indicators()).toEqual(before);
+    expect(startRun).not.toHaveBeenCalled();
   });
 
-  it("reabre do histórico o snapshot com referência da mesma revisão, não a projeção salva no manifesto", async () => {
-    const scenario = configuredRouteScenario();
-    const projected = projectExecutableScenario(scenario);
-    await saveLabRun({
-      runId: "run_history_reference",
-      createdAt: "2026-09-28T12:00:00.000Z",
-      scenarioFingerprint: "fp",
-      scenarioName: scenario.title,
-      deliveryCount: scenario.deliveries.length,
-      packageCount: 2,
-      roadGraphFingerprint: "synthetic_geodesic_v1",
-      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+  it("receitas ocultas fora do catálogo", () => {
+    mockLabRunnerOverride = runnerWith();
+    saveActiveLabSession({
+      scenario: generateSyntheticScenario(5, "Catálogo"),
+      endpoints: FREE,
       formula: PRESET_MODELED_TIME,
-      status: "completed",
-      commonPreparationMs: 1,
-      totalDurationMs: 1,
-      attempts: [],
-      scenario: projected,
-    } as LabRunManifest);
-    await saveScenario(scenario);
-
-    mockLabRunnerOverride = idleRunner();
+      selectedRecipeIds: ["imported-order-individual", "nearest-neighbor-road-v1"],
+    });
     render(<LaboratoryPage />);
-    expect(screen.queryByRole("region", { name: "Referência humana" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Ordem Original de Importação/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Executar Receitas Selecionadas \(1\)/ })).toBeDefined();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: /Histórico/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /Abrir/i }, { timeout: 5000 }));
-    expect(await screen.findByRole("heading", { name: "Roteiro humano salvo" }, { timeout: 5000 })).toBeDefined();
-  }, 15000);
+  it("rodada aguarda a malha em carga e identifica o estado da malha junto do mapa", async () => {
+    let resolveGraph: (graph: RoadGraph) => void = () => {};
+    vi.mocked(getCachedGraph).mockImplementationOnce(() => new Promise<RoadGraph>((resolve) => (resolveGraph = resolve)));
+    const startRun = vi.fn();
+    mockLabRunnerOverride = runnerWith({ startRun });
+    saveActiveLabSession({ scenario: generateSyntheticScenario(5, "Carga"), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: ["nearest-neighbor-road-v1"] });
+    render(<LaboratoryPage />);
+    expect(screen.getAllByText("Verificando malha viária...").length).toBeGreaterThanOrEqual(2);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Executar Receitas Selecionadas/i }));
+    });
+    expect(startRun).not.toHaveBeenCalled();
+    expect(vi.mocked(getCachedGraph)).toHaveBeenCalledTimes(1);
+    const graph: RoadGraph = { coords: new Map([["n1", { lat: -22.9, lng: -43.1 }]]), adj: new Map([["n1", []]]) };
+    await act(async () => resolveGraph(graph));
+    await waitFor(() => expect(startRun).toHaveBeenCalledTimes(1));
+    expect(startRun.mock.calls[0][0].roadGraph).toBe(graph);
+  });
 
-  it("importação inválida preserva o cenário coerente; trocar para cenário sem referência remove os indicadores humanos", async () => {
+  it("trocar o escopo durante a carga da malha não roda o cenário antigo", async () => {
+    let resolveGraph: (graph: RoadGraph | null) => void = () => {};
+    vi.mocked(getCachedGraph).mockImplementationOnce(() => new Promise<RoadGraph | null>((resolve) => (resolveGraph = resolve)));
+    const startRun = vi.fn();
+    mockLabRunnerOverride = runnerWith({ startRun });
+    const planned = fixtureHumanStops.slice(0, 1);
+    saveActiveLabSession({
+      scenario: {
+        ...fixtureSession(),
+        referenceRoute: {
+          ...fixtureReference,
+          stops: planned,
+          coverage: {
+            ...fixtureReference.coverage,
+            isComplete: false,
+            isPartial: true,
+            plannedDeliveryIds: planned[0].deliveryIds,
+            plannedDeliveryCount: 2,
+            unplannedDeliveryIds: [fixtureScenario.importedOrder[2]],
+          },
+        },
+      },
+      endpoints: FREE,
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: ["nearest-neighbor-road-v1"],
+    });
+    render(<LaboratoryPage />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Executar Receitas Selecionadas/i }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Recorte do Roteiro \(2\)/i }));
+    await act(async () => resolveGraph(null));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(startRun).not.toHaveBeenCalled();
+  });
+
+  it("referência vem do manifesto exibido", () => {
+    const reference = fixtureReferenceAttempt();
+    const candidate = fixtureCandidate(reference);
+    mockLabRunnerOverride = runnerWith({ status: "completed", manifest: manifestWith([candidate, reference]) });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    const { unmount } = render(<LaboratoryPage />);
+    expect(screen.getAllByText(reference.recipeName).length).toBeGreaterThan(0);
+    unmount();
+
+    // Rodada antiga sem referência: a avaliação avulsa do cenário atual não entra na tabela.
+    mockLabRunnerOverride = runnerWith({ status: "completed", manifest: manifestWith([candidate]), referenceAttempt: reference, referenceStatus: "ready" });
+    render(<LaboratoryPage />);
+    expect(screen.queryByText(reference.recipeName)).toBeNull();
+  });
+
+  it("início com referência avulsa", () => {
+    mockLabRunnerOverride = runnerWith({ referenceAttempt: fixtureReferenceAttempt(), referenceStatus: "ready" });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    render(<LaboratoryPage />);
+    const clicks = mapMethods.on.mock.calls.filter(([event]) => event === "click");
+    const onMapClick = clicks.at(-1)?.[1] as ((e: { latlng: { lat: number; lng: number } }) => void) | undefined;
+    expect(onMapClick).toBeDefined();
+    act(() => onMapClick!({ latlng: { lat: -22.97, lng: -43.19 } }));
+    expect((screen.getByLabelText("Ponto de Partida") as HTMLSelectElement).value).toBe("externalCoordinate");
+  });
+
+  it("início escolhido no card vale para referência e receitas", async () => {
+    const evaluateReference = vi.fn();
+    mockLabRunnerOverride = runnerWith({ evaluateReference });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    render(<LaboratoryPage />);
+    await waitFor(() => expect(evaluateReference).toHaveBeenCalled());
+    fireEvent.click(screen.getAllByRole("button", { name: /Usar partida original/ })[0]);
+    await waitFor(() => expect(evaluateReference.mock.calls.at(-1)![0].endpoints.start).toMatchObject({ kind: "externalCoordinate", externalCoordinate: fixtureHumanStart }));
+  });
+
+  it("importação inválida preserva o cenário; trocar para cenário sem referência limpa a avaliação", async () => {
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
-    mockLabRunnerOverride = idleRunner();
-    saveActiveLabSession({ scenario: configuredRouteScenario(), endpoints: { start: { kind: "free" }, end: { kind: "free" } }, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
+    const clearReference = vi.fn();
+    mockLabRunnerOverride = runnerWith({ clearReference, referenceAttempt: fixtureReferenceAttempt(), referenceStatus: "ready" });
+    saveActiveLabSession({ scenario: fixtureSession(), endpoints: FREE, formula: PRESET_MODELED_TIME, selectedRecipeIds: [] });
     render(<LaboratoryPage />);
-    const before = referenceIndicators();
-
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Importar Romaneio Bruto/i), { target: { files: [new File(["{"], "quebrado.json", { type: "application/json" })] } });
     });
     await waitFor(() => expect(alertSpy).toHaveBeenCalled());
-    expect(referenceIndicators()).toEqual(before);
-
+    expect(clearReference).not.toHaveBeenCalled();
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Cenários Sintéticos Rápidos/i), { target: { value: "tiny" } });
     });
-    expect(screen.queryByRole("region", { name: "Referência humana" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Roteiro humano salvo" })).toBeNull();
+    expect(clearReference).toHaveBeenCalled();
     alertSpy.mockRestore();
   });
 });

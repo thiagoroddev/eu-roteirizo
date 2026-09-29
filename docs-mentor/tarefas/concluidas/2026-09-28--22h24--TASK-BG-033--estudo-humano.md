@@ -90,3 +90,74 @@ Plano detalhado aprovado pelo mantenedor em 28/09 ("2- aprovado"), com os acrés
 ## Validação
 
 Obrigatória, por ser tela. Antes de liberar, smoke da IA no modo que o mantenedor usa: agrupado, malha pronta, tempo balanceado, roteiro HWGA-Lagoa. O roteiro humano está no JSON da tarefa (`meio_de_validacao.roteiro`).
+
+## Interrupção solicitada pelo mantenedor (28/09)
+
+Sessão encerrada a pedido, por limite de tokens, para continuar em outra IA. Testes da fatia escritos e vermelho registrado pelo CLI (`TASK-BG-033-testes-1790639925525.log`, 15 falhas nos testes novos); implementação não iniciada. Ponto de retomada, contratos exatos esperados pelos testes e próximos passos em `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg033.md`. A tarefa segue em execução no CLI, sem fechamento, commit ou push.
+
+
+## Retomada e implementação (28/09)
+
+Implementação nos 11 arquivos aprovados, sem novas fatias: referência pelo avaliador da BG-032 e pelo caminho comum de tentativas; desenho paralelo e estimativas de apresentação removidos. Receitas recebem cenário projetado e referência separada.
+
+A carga da malha mantém uma promessa por cenário. Executar enquanto ela está pendente aguarda essa promessa, e uma troca de universo/recorte invalida a execução antiga. As opções do hook foram estabilizadas com `useMemo`: sem isso, a função de avaliação mudaria a cada render e poderia reiniciar o worker em cascata. Fórmula sem mudança de premissas apenas reescora pelo hook.
+
+Correções nos testes herdados: strings de `join` quebradas, armazenamento local falso para o `localStorage` incompleto do Node e tempos da candidata de fixture reconciliados. A asserção da malha passou a aceitar o aviso nos controles e junto ao mapa, conforme o requisito. Suíte focada anterior: 84 testes.
+
+## Desfecho e Validação Real
+
+### Resultado dos refinamentos após a validação do mantenedor
+
+Os dois ajustes foram implementados nos mesmos arquivos da BG-033. O novo vermelho foi registrado pelo CLI antes da alteração de produto: `TASK-BG-033-testes-1790643919578.log`, com 3 falhas dos requisitos novos e 1.508 testes verdes. Após implementar, a suíte focada dos dois componentes passou com 59 testes. A bateria integral também passou: 140 arquivos e **1.511 testes**, tipos, lint e build. Logs atuais: `docs-mentor/.evidencias/logs/TASK-BG-033-tipos-1790644042777.log`, `docs-mentor/.evidencias/logs/TASK-BG-033-lint-1790644073551.log`, `docs-mentor/.evidencias/logs/TASK-BG-033-testes-1790644290762.log` e `docs-mentor/.evidencias/logs/TASK-BG-033-build-1790644318653.log`. Os 13 critérios foram atualizados pelo CLI e `mentor verificar` e `git diff --check` passaram.
+
+No navegador real, reimportei `2026-09-25-9D6V-IPANEMA.json`: a partida original (-22.98233, -43.20693) já ficou selecionada no card 2 e visível no mapa antes de executar receitas. A sequência passou a incluir o veículo como primeiro item e a navegação mostrou o trecho inicial de 302 m entre a base e a primeira parada, além das 13 paradas humanas. Nenhuma receita foi executada nesse smoke.
+
+Importei em seguida o XLSX bruto da mesma rota: 65 círculos, miolo sem texto ou números, sem SVG do app normal, classificados em 31 comerciais, 21 residenciais e 13 indefinidos. As cores observadas foram azul `#00A8E8`, verde `#00C86E` e cinza `#B4BAC4`. A referência avaliada desapareceu da comparação. O popup do primeiro círculo mostrou endereço, 1 pacote e categoria Comercial. A possibilidade de liberar a partida e a importação de JSON sem partida após outro com partida passaram nos testes automatizados; não foram repetidas manualmente nesse smoke.
+
+Armadilha de ambiente: a aba anterior mantinha o código carregado apesar de o servidor da porta 5174 ter encerrado. Foi necessário iniciar o Vite em modo `laboratory` e recarregar a página; modo normal redireciona `/laboratorio` ao início. Na nova versão, reabrir a sessão manteve os extremos salvos; só uma nova importação adotou a partida do JSON, como previsto. O servidor de teste foi deixado na porta 5174.
+
+O mantenedor confirmou inicialmente a versão anterior como funcionando e, após os dois refinamentos, registrou a validação final e autorizou fechamento e commit, conforme a seção abaixo.
+
+### Comportamento observado no smoke anterior
+
+No smoke anterior, o JSON HWGA-Lagoa abriu com 59 endereços, 33 paradas, malha OSM com 4.191 nós, cards, sequência e navegação disponíveis antes de executar receitas. O catálogo tinha 11 receitas, sem Ordens Originais. Com início livre: 11,13 km de veículo, 2,98 km a pé e 3h26min. Escolhendo a partida original e executando as duas receitas agrupadas padrão em Tempo Balanceado: referência com 13,60 km, 3h32min, prova de rede em 32/33 trechos veiculares e 92/92 segmentos pedestres. A tabela mostrou BASELINE, badge Ref, fora do ranking; deltas das candidatas de +30,2% e +25,5%. "Ver no mapa" voltou à referência. O popup da primeira parada mostrou raio humano de 30 m e decomposição dos tempos.
+
+Foco/desagrupar não foi confirmado nesse smoke: o ponteiro da automação não produziu expansão confiável. Os testes cobrem esse caminho; a confirmação humana posterior não enumerou gestos individuais.
+
+### Armadilhas e limites
+
+- Controles do navegador responderam por teclado quando cliques não abriram diálogo/modal; isso exigiu distinguir limitação da automação de defeito do app.
+- A malha pronta não implica todos os trechos comprovados. O card mostra a proporção e o dossiê lista lacunas, evitando confundir provedor viário com cobertura integral.
+- Os números do laboratório podem diferir do app devido aos extremos escolhidos, tempo de parada, acesso, fallback e unidades de atendimento. As assimetrias A4/A5 já registradas na BG-032 continuam fora desta fatia.
+- Trocar apenas pesos não reconstrói rotas nem métricas físicas. Parâmetros operacionais ou extremos novos exigem nova avaliação avulsa.
+- A referência de rodadas reabertas vem do manifesto exibido; não é recuperada do cenário corrente por associação de arquivo.
+
+### Gates e situação
+
+Antes dos refinamentos, os quatro gates passaram com 1.509 testes; depois, passaram com 1.511 (evidências atuais acima e no JSON). O cache não calculou o fingerprint: os comandos rodaram integralmente. REV permanece desligada por decisão do mantenedor.
+
+### Validação final do mantenedor e Portão 2
+
+Após receber os dois refinamentos, o mantenedor confirmou: "validado. pode finalizar e commitar". É o aceite humano e a autorização do Portão 2; ele não enumerou passos individuais adicionais. Comportamentos e bordas observados constam nos smokes e testes acima. Os 13 critérios foram evidenciados; tipos, lint, 1.511 testes e build passaram, sem mudança posterior de código. Nenhum novo achado fora do escopo nesta etapa; A4/A5 seguem no histórico da BG-032. Fechamento e commit local autorizados; push não autorizado nesta mensagem.
+
+### Roteiro prático para o mantenedor
+
+1. Reimporte o JSON e, antes de executar receitas, confira grupos, cards, navegação por trechos e sequência. Aguarde a malha indicada junto do mapa.
+2. Clique e dê duplo-clique em uma parada agrupada: confira foco, endereços individuais, recolhimento e popups das linhas de veículo e caminhada.
+3. Na nova importação de JSON com partida, confira o veículo e o trecho inicial já presentes; libere ou altere no card 2 se desejar. Depois, execute em modo agrupado com Tempo Balanceado. Alterne candidatas e referência: uma rota por vez, referência sem troféu, deltas disponíveis apenas em protocolos/coberturas comparáveis.
+4. Reabra a rodada pelo histórico e baixe o dossiê. Importe depois um romaneio bruto: pontos sem grupos/numeração, com as três categorias, sem referência humana na comparação.
+
+
+## Refinamentos autorizados após validação do mantenedor (28/09)
+
+O mantenedor confirmou "funcionando" e pediu dois ajustes na própria BG-033. Este pedido substitui a decisão anterior de início livre na importação, preservada acima como histórico do plano aprovado.
+
+1. Em `browser/LaboratoryPage.tsx`, `handleSelectScenario` passa a adotar `referenceRoute.startEndpoint` já validado pelo importador quando o cenário é um JSON configurado. Sem partida, usa início livre; o término continua livre. O card 2 continua editável e os extremos ativos valem igualmente para referência e receitas, sem enviar grupos/ordem humanos ao cenário executável. Sessões salvas, pacotes e rodadas reabertas mantêm seus extremos próprios.
+2. Em `browser/components/LaboratoryMap.tsx`, o ramo bruto passa a desenhar `L.divIcon` com círculo de 22 px, borda branca, sombra e cor por categoria, no padrão dos pinos individuais do laboratório. O miolo fica vazio, sem numeração e sem SVG do app normal. `rawPresentationModels` continua fornecendo posição e tooltip/popup escapado com endereço, pacotes e categoria; `deliveryColor` usa a mesma classificação canônica e as três cores da legenda. Não há grupos nem linhas de referência no romaneio bruto.
+3. Nos testes dos dois componentes, verificar a partida automática e seu compartilhamento com `START_RUN`, a possibilidade de liberar o início no card 2, o JSON sem partida importado depois de outro com partida e os três círculos sem texto/SVG, com popups e sem polilinhas no bruto. Os critérios 5 e 13 do JSON foram atualizados conforme o pedido. Não há novos arquivos de produto, dependências ou fatias.
+
+### Estados e verificação dos refinamentos
+
+A partida automática já está selecionada durante a carga da malha e aparece junto dos pontos; a avaliação segue exibindo seu estado de carga/erro atual. Sem partida o seletor fica livre. Uma importação inválida preserva o cenário atual. Com bruto válido, os círculos aparecem com popups; sem entregas não há pinos. Uma escolha posterior no card 2 prevalece até a próxima importação e não é sobrescrita por renderizações ou pela reabertura da sessão.
+
+Validação manual recebida: o mantenedor viu a referência configurada, os cards e a navegação funcionando; observou a falta da partida inicial automática e solicitou a troca visual dos pinos brutos. Os dois refinamentos foram implementados e passaram no smoke da IA e nos gates descritos em `Desfecho e Validação Real`; receberam confirmação final do mantenedor, registrada abaixo.

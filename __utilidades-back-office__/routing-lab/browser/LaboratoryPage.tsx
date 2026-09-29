@@ -29,7 +29,7 @@ import type { GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
 import { projectExecutableScenario } from "../core/scenario";
-import { buildReferencePresentation } from "./referencePresentation";
+import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -47,10 +47,10 @@ import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
 
-import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions, saveScenario, getScenario } from "./storage";
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions } from "./storage";
 
-const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]);
-const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["imported-order-grouped", "nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
+const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-road-v1", "two-opt-directed-v1"]);
+const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
 
 export const LaboratoryPage = () => {
   const initialSession = useMemo(() => loadActiveLabSession(), []);
@@ -59,9 +59,8 @@ export const LaboratoryPage = () => {
   const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
   const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
   const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => loadLabAssumptions());
-  const reference = useMemo(() => buildReferencePresentation(baseScenario), [baseScenario]);
-  const [showReference, setShowReference] = useState(() => !!baseScenario.referenceRoute);
-  const runPresentationRef = useRef<Scenario | null>(null);
+  const [parameterOriginNotice, setParameterOriginNotice] = useState<string | null>(null);
+  const graphLoadRef = useRef<{ scenario: Scenario; promise: Promise<RoadGraph | null> } | null>(null);
   const scenarioIdentityRef = useRef(baseScenario);
   const graphRequestRef = useRef(0);
   // Cada troca de cenário invalida consultas assíncronas iniciadas antes dela (histórico, pacote).
@@ -82,6 +81,10 @@ export const LaboratoryPage = () => {
     }
     return baseScenario;
   }, [baseScenario, scopeMode]);
+  const executableScenarioRef = useRef(scenario);
+  useEffect(() => {
+    executableScenarioRef.current = scenario;
+  }, [scenario]);
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
   const [isPickingStartCoordinate, setIsPickingStartCoordinate] = useState(false);
@@ -98,7 +101,7 @@ export const LaboratoryPage = () => {
   const baseRegistry = useMemo(() => new LabRegistry(), []);
 
   const allRecipes = useMemo(() => {
-    return [...baseRegistry.listRecipes(), ...customRecipes];
+    return [...baseRegistry.listRecipes(), ...customRecipes].filter((recipe) => recipe.id !== "imported-order-individual" && recipe.id !== "imported-order-grouped");
   }, [baseRegistry, customRecipes]);
 
   const [selectedRecipeIdsByMode, setSelectedRecipeIdsByMode] = useState<{
@@ -150,19 +153,15 @@ export const LaboratoryPage = () => {
   const { savedRuns, isLoading: isLoadingHistory, isQuotaExceeded, persistRun, removeRun } = useLabStorage();
 
   // 5. Motor de Execução (Web Worker)
-  const labRunner = useLabRunner({
-    onRunCompleted: (manifest) => {
-      const presentation = runPresentationRef.current;
-      void persistRun(manifest)
-        .then(async () => {
-          if (presentation && presentation.id === manifest.scenario?.id) await saveScenario(presentation);
-        })
-        .catch((err: unknown) => {
-          // A rodada já está no estado da tela; falha ao gravar (ex.: cota) só impede a reabertura pelo histórico.
-          console.warn("[routing-lab] Falha ao salvar rodada ou referência no histórico:", err);
-        });
-    },
-  });
+  const runnerOptions = useMemo(
+    () => ({
+      onRunCompleted: (manifest: import("../core/manifest").LabRunManifest) => {
+        void persistRun(manifest).catch((err) => console.warn("[routing-lab] Falha ao salvar rodada:", err));
+      },
+    }),
+    [persistRun]
+  );
+  const labRunner = useLabRunner(runnerOptions);
 
   const hasRestoredSessionRef = useRef(false);
 
@@ -251,11 +250,12 @@ export const LaboratoryPage = () => {
   const handleResetSession = () => {
     clearActiveLabSession();
     labRunner.resetRun();
+    labRunner.clearReference();
     const defaultScenario = generateSyntheticScenario(15, "Cenário Médio (15 entregas)");
     scenarioLoadRef.current++;
     graphRequestRef.current++;
     setBaseScenario(defaultScenario);
-    setShowReference(false);
+
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
     setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
@@ -269,67 +269,93 @@ export const LaboratoryPage = () => {
     setCurrentStepIndex(1);
   };
 
-  const loadGraphForScenario = useCallback(async (scen: Scenario, forceDownload = false): Promise<RoadGraph | null> => {
-    const requestId = ++graphRequestRef.current;
-    setRoadGraph(null);
-    if (!scen.deliveries || scen.deliveries.length === 0) {
+  const loadGraphForScenario = useCallback((scen: Scenario, forceDownload = false): Promise<RoadGraph | null> => {
+    if (!forceDownload && graphLoadRef.current?.scenario === scen) return graphLoadRef.current.promise;
+    const promise = (async (): Promise<RoadGraph | null> => {
+      const requestId = ++graphRequestRef.current;
       setRoadGraph(null);
-      setRoadGraphStatus("idle");
-      setRoadGraphInfo(null);
-      return null;
-    }
-
-    const coords = scen.deliveries.map((d) => ({
-      lat: d.coordinate.lat,
-      lng: d.coordinate.lng,
-    }));
-    const bbox = bboxFromPoints(coords, 600);
-    if (!bbox) return null;
-
-    setRoadGraphStatus("loading");
-    setRoadGraphInfo("Verificando malha viária...");
-
-    try {
-      if (!forceDownload) {
-        const cached = await getCachedGraph(bbox);
-        if (requestId !== graphRequestRef.current) return null;
-        if (cached && cached.coords.size > 0) {
-          setRoadGraph(cached);
-          setRoadGraphStatus("ready");
-          setRoadGraphInfo(`Malha OSM em cache (${cached.coords.size} nós viários)`);
-          return cached;
-        }
-      }
-
-      setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
-      const result = await loadRoadGraph(bbox);
-      if (requestId !== graphRequestRef.current) return null;
-      if (result.graph && result.graph.coords.size > 0) {
-        setRoadGraph(result.graph);
-        setRoadGraphStatus("ready");
-        setRoadGraphInfo(`Malha OSM pronta (${result.graph.coords.size} nós viários)`);
-        return result.graph;
-      } else {
+      if (!scen.deliveries || scen.deliveries.length === 0) {
         setRoadGraph(null);
-        setRoadGraphStatus("fallback");
-        setRoadGraphInfo(result.error ? `Sem malha OSM (${result.error}). Modo sintético ativo.` : "Nenhuma rua encontrada na região. Modo sintético ativo.");
+        setRoadGraphStatus("idle");
+        setRoadGraphInfo(null);
         return null;
       }
-    } catch (err) {
-      if (requestId !== graphRequestRef.current) return null;
-      console.warn("[routing-lab] Falha ao carregar malha viária OSM:", err);
-      setRoadGraph(null);
-      setRoadGraphStatus("fallback");
-      setRoadGraphInfo("Falha ao baixar malha OSM. Modo sintético ativo.");
-      return null;
-    }
+
+      const coords = scen.deliveries.map((d) => ({
+        lat: d.coordinate.lat,
+        lng: d.coordinate.lng,
+      }));
+      const bbox = bboxFromPoints(coords, 600);
+      if (!bbox) return null;
+
+      setRoadGraphStatus("loading");
+      setRoadGraphInfo("Verificando malha viária...");
+
+      try {
+        if (!forceDownload) {
+          const cached = await getCachedGraph(bbox);
+          if (requestId !== graphRequestRef.current) return null;
+          if (cached && cached.coords.size > 0) {
+            setRoadGraph(cached);
+            setRoadGraphStatus("ready");
+            setRoadGraphInfo(`Malha OSM em cache (${cached.coords.size} nós viários)`);
+            return cached;
+          }
+        }
+
+        setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
+        const result = await loadRoadGraph(bbox);
+        if (requestId !== graphRequestRef.current) return null;
+        if (result.graph && result.graph.coords.size > 0) {
+          setRoadGraph(result.graph);
+          setRoadGraphStatus("ready");
+          setRoadGraphInfo(`Malha OSM pronta (${result.graph.coords.size} nós viários)`);
+          return result.graph;
+        } else {
+          setRoadGraph(null);
+          setRoadGraphStatus("fallback");
+          setRoadGraphInfo(result.error ? `Sem malha OSM (${result.error}). Modo sintético ativo.` : "Nenhuma rua encontrada na região. Modo sintético ativo.");
+          return null;
+        }
+      } catch (err) {
+        if (requestId !== graphRequestRef.current) return null;
+        console.warn("[routing-lab] Falha ao carregar malha viária OSM:", err);
+        setRoadGraph(null);
+        setRoadGraphStatus("fallback");
+        setRoadGraphInfo("Falha ao baixar malha OSM. Modo sintético ativo.");
+        return null;
+      }
+    })();
+    graphLoadRef.current = { scenario: scen, promise };
+    return promise;
   }, []);
 
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     void loadGraphForScenario(scenario);
   }, [scenario, loadGraphForScenario]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const referenceFormulaRef = useRef(formula);
+  useEffect(() => {
+    referenceFormulaRef.current = formula;
+  }, [formula]);
+  const { evaluateReference, clearReference } = labRunner;
+  useEffect(() => {
+    if (labRunner.manifest || labRunner.status === "running") return;
+    if (!scenario.referenceRoute) {
+      clearReference();
+      return;
+    }
+    evaluateReference({
+      scenario: projectExecutableScenario(scenario),
+      reference: scenario.referenceRoute,
+      roadGraph,
+      roadGraphFingerprint: roadGraph ? computeRoadGraphFingerprint(roadGraph) : "synthetic_geodesic_v1",
+      formula: referenceFormulaRef.current,
+      assumptions,
+      endpoints,
+      groupingConfig,
+    });
+  }, [scenario, roadGraph, assumptions, endpoints, groupingConfig, evaluateReference, clearReference, labRunner.manifest, labRunner.status]);
 
   const handleSelectScenario = useCallback(
     (newScen: Scenario) => {
@@ -339,16 +365,26 @@ export const LaboratoryPage = () => {
       scenarioIdentityRef.current = newScen;
       graphRequestRef.current++;
       setRoadGraph(null);
-      setShowReference(!!newScen.referenceRoute);
+      labRunner.clearReference();
+      const mapped = mapAppRoutingConfigToAssumptions(newScen.referenceRoute?.sourceRoute?.config, assumptions);
+      if (mapped.applied.length) {
+        setAssumptions(mapped.assumptions);
+        saveLabAssumptions(mapped.assumptions);
+        setParameterOriginNotice("Parâmetros do app carregados do JSON; os parâmetros exclusivos do laboratório foram mantidos.");
+      } else setParameterOriginNotice(null);
       setScopeMode("universe");
       labRunner.resetRun();
       setSelectedAttemptId(null);
       setSelectedLegIndex(null);
       setCurrentStepIndex(1);
-      setEndpoints(newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
+      setEndpoints(
+        newScen.importOrigin === "configured-route"
+          ? { start: newScen.referenceRoute?.startEndpoint ?? { kind: "free" }, end: { kind: "free" } }
+          : (newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } })
+      );
       setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
     },
-    [labRunner]
+    [labRunner, assumptions]
   );
 
   const handleSetStartEndpoint = useCallback((deliveryId: string) => {
@@ -388,10 +424,9 @@ export const LaboratoryPage = () => {
     const runId = `run_${new Date().toISOString().replace(/[:.]/g, "-")}`;
     console.info(`[routing-lab] Preparando rodada "${runId}" para o cenário "${scenario.title}"...`);
 
-    let currentGraph = roadGraph;
-    if (!currentGraph && scenario.deliveries.length > 0 && roadGraphStatus !== "fallback") {
-      currentGraph = await loadGraphForScenario(scenario);
-    }
+    const runScenario = scenario;
+    const currentGraph = await loadGraphForScenario(runScenario);
+    if (executableScenarioRef.current !== runScenario) return;
 
     let fingerprint = "synthetic_geodesic_v1";
     if (scenarioIdentityRef.current !== baseScenario) return;
@@ -402,11 +437,10 @@ export const LaboratoryPage = () => {
       console.info("[routing-lab] Nenhuma malha viária OSM disponível. O executor utilizará o provedor sintético/geodésico estimado.");
     }
 
-    runPresentationRef.current = scenario;
-    setShowReference(false);
     labRunner.startRun({
       runId,
       scenario: projectExecutableScenario(scenario),
+      reference: baseScenario.referenceRoute,
       roadGraphFingerprint: fingerprint,
       recipeIds: executableRecipeIds,
       customRecipes: customRecipes.map(createRecipeSnapshot),
@@ -461,7 +495,7 @@ export const LaboratoryPage = () => {
       scenarioIdentityRef.current = pkg.scenario;
       graphRequestRef.current++;
       setRoadGraph(null);
-      setShowReference(!!pkg.scenario.referenceRoute);
+      labRunner.clearReference();
       setScopeMode(pkg.scenario.importOrigin === "configured-route" ? "universe" : (pkg.scenario.comparisonScope?.mode ?? "universe"));
       setFormula(pkg.manifest.formula);
       if (pkg.manifest.endpoints) {
@@ -489,27 +523,13 @@ export const LaboratoryPage = () => {
   }, []);
 
   const displayedAttempts = useMemo(() => {
-    if (labRunner.manifest) {
-      return labRunner.manifest.attempts;
-    }
-    return labRunner.completedAttempts;
-  }, [labRunner.manifest, labRunner.completedAttempts]);
-
-  const activeAttemptId = useMemo(() => {
-    if (selectedAttemptId && displayedAttempts.some((a) => a.attemptId === selectedAttemptId)) {
-      return selectedAttemptId;
-    }
-    // Quando nenhum ID específico é selecionado, retorna null para o mapa exibir todas as rotas concluídas
-    return null;
-  }, [selectedAttemptId, displayedAttempts]);
-
-  const focusedAttempt = useMemo(() => {
-    if (showReference && reference) return null;
-    if (activeAttemptId) {
-      return displayedAttempts.find((a) => a.attemptId === activeAttemptId) ?? null;
-    }
-    return displayedAttempts.find((a) => a.status === "completed") ?? null;
-  }, [activeAttemptId, displayedAttempts, showReference, reference]);
+    if (labRunner.manifest) return labRunner.manifest.attempts;
+    return labRunner.referenceAttempt ? [...labRunner.completedAttempts, labRunner.referenceAttempt] : labRunner.completedAttempts;
+  }, [labRunner.manifest, labRunner.completedAttempts, labRunner.referenceAttempt]);
+  const activeAttemptId =
+    selectedAttemptId && displayedAttempts.some((a) => a.attemptId === selectedAttemptId) ? selectedAttemptId : (displayedAttempts.find((a) => a.status === "completed")?.attemptId ?? null);
+  const focusedAttempt = displayedAttempts.find((a) => a.attemptId === activeAttemptId) ?? null;
+  const reference = displayedAttempts.find(isReferenceAttempt) ?? null;
 
   const totalLegs = focusedAttempt?.legs?.length ?? 0;
 
@@ -763,7 +783,6 @@ export const LaboratoryPage = () => {
       activeTraces,
       roadGraphInfo,
       roadGraphStatus,
-      reference,
     });
   }, [
     labRunner.manifest,
@@ -777,7 +796,6 @@ export const LaboratoryPage = () => {
     activeTraces,
     roadGraphInfo,
     roadGraphStatus,
-    reference,
   ]);
 
   const handleDownloadFullReport = useCallback(() => {
@@ -905,6 +923,13 @@ export const LaboratoryPage = () => {
           </div>
         </div>
 
+        {parameterOriginNotice && (
+          <p role="status" className="text-xs text-muted-foreground">
+            {parameterOriginNotice}
+          </p>
+        )}
+        {labRunner.referenceError && <p role="alert">{labRunner.referenceError}</p>}
+
         {/* Painel do Meio: Mapa em Largura Total e Inspeção Flutuante */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -919,15 +944,9 @@ export const LaboratoryPage = () => {
           <div className="relative w-full rounded-lg border border-border overflow-hidden">
             <LaboratoryMap
               scenario={scenario}
-              reference={showReference ? reference : null}
-              endpoints={
-                showReference && reference
-                  ? { start: baseScenario.referenceRoute?.startEndpoint ?? { kind: "free" }, end: { kind: "free" } }
-                  : isPickingStartCoordinate || displayedAttempts.length === 0
-                    ? endpoints
-                    : activeExecutedEndpoints
-              }
-              attempts={showReference && reference ? [] : displayedAttempts}
+              graphStatusText={roadGraphInfo ?? undefined}
+              endpoints={isPickingStartCoordinate || !labRunner.manifest ? endpoints : activeExecutedEndpoints}
+              attempts={displayedAttempts}
               selectedAttemptId={activeAttemptId}
               activeStepTrace={activeStepTrace}
               activeSequence={focusedAttempt?.routeSequence}
@@ -944,12 +963,11 @@ export const LaboratoryPage = () => {
               onCancelPickStartCoordinate={() => setIsPickingStartCoordinate(false)}
               onSelectLeg={handleSelectLeg}
               onSelectAttempt={(id) => {
-                setShowReference(false);
                 setSelectedAttemptId(id);
               }}
-              onSetStartEndpoint={showReference || displayedAttempts.length > 0 || labRunner.manifest ? undefined : handleSetStartEndpoint}
+              onSetStartEndpoint={labRunner.manifest || displayedAttempts.some((a) => !isReferenceAttempt(a)) ? undefined : handleSetStartEndpoint}
               onSetExternalStartCoordinate={
-                !showReference && (isPickingStartCoordinate || (displayedAttempts.length === 0 && !labRunner.manifest))
+                isPickingStartCoordinate || (!labRunner.manifest && !displayedAttempts.some((a) => !isReferenceAttempt(a)))
                   ? (coord) => {
                       handleSetExternalStartCoordinate(coord);
                       if (isPickingStartCoordinate) {
@@ -958,7 +976,7 @@ export const LaboratoryPage = () => {
                     }
                   : undefined
               }
-              onClearStartEndpoint={showReference ? undefined : handleClearStartEndpoint}
+              onClearStartEndpoint={handleClearStartEndpoint}
               assumptions={assumptions}
               focusedStopId={focusedStopId}
               focusedAddressIndex={focusedAddressIndex}
@@ -1078,15 +1096,7 @@ export const LaboratoryPage = () => {
             attempts={displayedAttempts}
             formula={activeExecutedFormula}
             selectedAttemptId={activeAttemptId}
-            reference={reference}
-            referenceSelected={showReference}
-            onToggleReference={() => {
-              setShowReference((previous) => !previous);
-              setSelectedLegIndex(null);
-              setFocusedStopId(null);
-            }}
             onSelectAttempt={(id) => {
-              setShowReference(false);
               setSelectedAttemptId(id);
             }}
             scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
@@ -1185,13 +1195,11 @@ export const LaboratoryPage = () => {
         onClose={() => setIsFormulaEditorOpen(false)}
         onSave={(newFormula, newAssumptions) => {
           setFormula(newFormula);
-          if (newAssumptions) {
+          if (newAssumptions && JSON.stringify(newAssumptions) !== JSON.stringify(assumptions)) {
             setAssumptions(newAssumptions);
             saveLabAssumptions(newAssumptions);
           }
-          if (labRunner.manifest) {
-            labRunner.reevaluateRun(newFormula);
-          }
+          labRunner.reevaluateRun(newFormula);
         }}
       />
 
@@ -1205,9 +1213,7 @@ export const LaboratoryPage = () => {
           let presentation: Scenario | null = null;
           try {
             if (loadedManifest.scenario) {
-              // O manifesto guarda só a projeção executável; o snapshot com a referência vem do cenário salvo da mesma revisão.
-              const snapshot = await getScenario(loadedManifest.scenario.id);
-              presentation = snapshot?.revision === loadedManifest.scenario.revision && snapshot.importedAt === loadedManifest.scenario.importedAt ? snapshot : loadedManifest.scenario;
+              presentation = loadedManifest.scenario;
             } else {
               // Legado sem cenário embutido: exige título e contagem, para não associar outro arquivo à rodada.
               const allScenarios = await listScenarios();
@@ -1224,11 +1230,8 @@ export const LaboratoryPage = () => {
             scenarioIdentityRef.current = presentation;
             graphRequestRef.current++;
             setRoadGraph(null);
-            setShowReference(!!presentation.referenceRoute);
+            labRunner.clearReference();
             setScopeMode(loadedManifest.scenario?.comparisonScope?.mode ?? presentation.comparisonScope?.mode ?? "universe");
-          } else {
-            // Legado sem cenário correspondente: não deixar a referência do cenário atual esconder as tentativas carregadas.
-            setShowReference(false);
           }
           if (loadedManifest.endpoints) {
             setEndpoints(loadedManifest.endpoints);
