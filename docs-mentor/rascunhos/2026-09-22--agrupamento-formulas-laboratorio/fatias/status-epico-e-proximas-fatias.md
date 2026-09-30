@@ -1,8 +1,8 @@
 # Status do Épico TASK-RF-059 e Fatias Pendentes
 
-Atualizado em 28/09/2026.
+Atualizado em 30/09/2026.
 
-Este documento consolida o progresso de execução do épico **`TASK-RF-059`** (*Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais*), registrando as 22 fatias já concluídas e detalhando o planejamento técnico das fatias pendentes identificadas nas validações práticas.
+Este documento consolida o progresso de execução do épico **`TASK-RF-059`** (*Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais*) e o planejamento técnico das fatias ainda pendentes. Para estados atuais, consultar os JSONs das tarefas; descrições de decisões e planos anteriores permanecem como histórico.
 
 ---
 
@@ -36,7 +36,7 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 
 ---
 
-## 2. Fatias Pendentes Anotadas
+## 2. Fatias Posteriores e Pendências
 
 ### Fatia H2 (`TASK-RF-073`): Estudo de Referências Humanas e Vencedores por Modalidade
 - **Concluída; commit e push autorizados:** `h2-implementation-plan.md`, copiado integralmente para a narrativa da tarefa. RF-073 entrega comparação por tempo total completo, ranking experimental separado e vencedores/empates coerentes por modalidade/coorte; TASK-RF-080 preserva observações, hipóteses e persistência de estudos na reserva. Gates finais: tipos, lint, 1.458 testes e build aprovados; smoke no navegador realizado pela IA. A tarefa foi fechada pelo CLI; entrega local e publicação autorizadas pelo mantenedor. Validação humana dispensada no protótipo, sem confundir o smoke da IA com teste humano.
@@ -50,8 +50,9 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 ---
 
 ### Nova Fatia I1: Penalização de Cruzamentos e Semáforos (Veicular e Pedestre)
+- **Estado em 29/09/26:** proposta anotada; ainda não possui ID de tarefa nem aprovação para execução.
 - **Problema Observado**:
-  - Tanto o tempo veicular quanto o tempo de caminhada a pé atualmente dividem a distância viária pela velocidade média constante (ex.: 25 km/h para carro e 1.0 m/s para pedestre), desconsiderando o impacto de interrupções em esquinas e semáforos.
+  - Tanto o tempo veicular quanto o tempo de caminhada a pé usam velocidade média configurada, sem modelar explicitamente o impacto de interrupções em esquinas e semáforos. Os valores de velocidade são configuráveis; os exemplos numéricos de versões anteriores não representam necessariamente os padrões atuais.
   - No mundo real:
     - **Veículos**: Param em sinais vermelhos e cruzamentos movimentados (nós com múltiplas vias convergentes), acumulando de 15 a 45 segundos por semáforo.
     - **Pedestres**: Precisam esperar brechas no fluxo de tráfego ou sinais de pedestre para atravessar vias transversais nas esquinas, acumulando de 10 a 20 segundos por travessia.
@@ -71,6 +72,7 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 ---
 
 ### Nova Fatia I2: Traçado de Caminhada sobre a Calçada com Separação Par / Ímpar
+- **Estado em 29/09/26:** TASK-RF-079 concluída e validada pelo mantenedor. A descrição abaixo preserva a proposta original; consultar o JSON da tarefa para o desfecho.
 - **Problema Observado**:
   - As linhas tracejadas da caminhada a pé acompanham o eixo central da rua (`centerline` do OSM), pois o OSM não possui geometrias independentes para cada calçada na maioria das cidades.
   - Visualmente e operacionalmente, o entregador caminha pela calçada do lado correspondente (par ou ímpar) e só cruza a pista de rodagem quando muda de lado ou na esquina.
@@ -89,11 +91,13 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 
 ### Nova Fatia I3 (`TASK-BG-028`): Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório
 - **Dependência:** conclusão da H2 (`TASK-RF-073`), que estabelece a referência humana na comparação. A sequência evita mudanças concorrentes na mesma fronteira de importação e avaliação.
-- **Problema observado:** o roteiro configurado exportado pelo app e o romaneio bruto parecem aparecer como receitas. O roteiro JSON só vira referência visual após seleção manual; o relato também sugere que sua proximidade dos resultados pode indicar contaminação do cálculo, hipótese que ainda precisa ser reproduzida. A importação bruta exibe números de sequência e omite a categoria indefinida.
-- **Comportamento esperado:** JSON configurado abre automaticamente como camada de referência humana no mapa, com grupos e estatísticas no dossiê e nos cards sem selecioná-lo como receita; romaneio bruto fornece apenas o universo de entregas, sem virar referência ou item de receita. No mapa bruto, os pontos aparecem sem numeração, nas categorias Comercial, Residencial e Indefinido, reutilizando `src/utils/inferLocationType.ts`.
+- **Problema que motivou a fatia:** o roteiro configurado exportado pelo app e o romaneio bruto apareciam como receitas. O roteiro JSON só virava referência visual após seleção manual; sua proximidade dos resultados suscitou a investigação de contaminação do cálculo. A importação bruta exibia números de sequência e omitia a categoria indefinida.
+- **Comportamento entregue:** JSON configurado abre automaticamente como referência humana no mapa, com grupos e estatísticas no dossiê e nos cards sem selecioná-lo como receita; romaneio bruto fornece o universo de entregas, sem virar referência ou item de receita. No mapa bruto, os pontos aparecem sem numeração, nas categorias Comercial, Residencial e Indefinido, reutilizando `src/utils/inferLocationType.ts`.
 - **Invariante central:** as receitas recebem somente o universo e parâmetros do cenário executável. Mostrar, ocultar ou alterar ordem, agrupamentos e métricas da referência JSON não pode mudar entradas, resultados ou métricas das receitas. A referência serve à comparação visual humana.
-- **Critérios e testes registrados em `TASK-BG-028.json`; implementação permanece na reserva até a fatia H2 ser concluída.**
+- **Estado em 30/09/26:** TASK-BG-028 concluída como coordenadora pelo `task finalizar` (ramo criado na TASK-CHORE-037), sobre as quatro filhas concluídas. O achado do cache da malha OSM compartilhado com o produto virou a dívida DT-013.
 
 Planejamento original da BG-028 registrado em `i3-bg028-implementation-plan.md`, com cópia integral na narrativa aberta. O diagnóstico confirmou caminhos de influência da ordem, dos grupos e do início humano nos cálculos. A proposta inicial separou isolamento operacional e apresentação; a execução posterior acrescentou avaliação física da referência e integração, com decisões e evidências registradas na narrativa da coordenadora e nos JSONs das quatro filhas.
 
-Plano de paridade da BG-028 aprovado e executado nas filhas TASK-BG-029, TASK-BG-030, TASK-BG-032 e TASK-BG-033, todas concluídas. O plano original foi ampliado mediante decisões aprovadas para avaliar a referência no mesmo motor e integrar a navegação. A narrativa aberta da coordenadora registra as substituições de critérios e a validação manual. A próxima lacuna delimitada está na TASK-BG-031: exportar do app normal os tempos globais ativos no JSON.
+Plano de paridade da BG-028 aprovado e executado nas filhas TASK-BG-029, TASK-BG-030, TASK-BG-032 e TASK-BG-033, todas concluídas. O plano original foi ampliado mediante decisões aprovadas para avaliar a referência no mesmo motor e integrar a navegação. A narrativa aberta da coordenadora registra as substituições de critérios e a validação manual. A complementar TASK-BG-031, que exporta os tempos globais ativos do app normal no JSON, foi concluída e validada em 29/09/26.
+
+**Próxima janela:** TASK-RF-080 (H2b) continua aberta na reserva para planejar e implementar anotações persistidas dos estudos; I1 requer decisão de escopo e criação formal de tarefa antes de execução. A coordenadora TASK-BG-028 foi fechada em 30/09/26. Resta, após reconciliar o escopo restante, o fechamento do épico TASK-RF-059, que o `finalizar` só aceita com todas as fatias diretas encerradas: a TASK-RF-080 aberta o bloqueia.

@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório",
   "fatia_de": "TASK-RF-059",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": "completo",
   "valor": "importante",
@@ -27,7 +27,7 @@
   "criada_em": "28/09/26 13:10",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "30/09/26 10:08",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/core/types.ts",
@@ -169,6 +169,12 @@
       "descricao": "Achado RF-073 confirmado: notas/IDs importados interpolados em HTML de tooltips/popups do LaboratoryMap. Correção restrita ao mapa integra o plano aprovado da BG-030; ainda não implementada nesta fatia operacional.",
       "destino": "tarefa",
       "ref": "TASK-BG-028"
+    },
+    {
+      "classe": 4,
+      "descricao": "Encaminhado pela TASK-BG-030: o laboratório usa o graphCache do produto (banco eu-roteirizo-routing), contra a invariante de isolamento declarada em routing-lab/browser/storage.ts. Sem contaminação real enquanto o laboratório roda em outra origem.",
+      "destino": "divida_tecnica",
+      "ref": "DT-013"
     }
   ],
   "validacao": "nao_requer",
@@ -176,11 +182,13 @@
   "validacao_motivo": null,
   "tarefas_geradas": [],
   "adrs": [],
-  "divida_tecnica": [],
+  "divida_tecnica": [
+    "DT-013"
+  ],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-09-30--10h08--TASK-BG-028--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i3-bg028-implementation-plan.md",
     "sha256": "aa3bf6f85700271933254ecbc56012a8da96f7769e64f76d25ae214c84b7c625",

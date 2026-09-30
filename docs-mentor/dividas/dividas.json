@@ -50,5 +50,18 @@
     "tarefa_origem": "TASK-RF-043",
     "paga_em": null,
     "tarefa_pagamento": null
+  },
+  {
+    "id": "DT-013",
+    "tipo": "codigo",
+    "o_que": "O laboratório carrega a malha OSM pelo graphCache do produto (__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx:21 importa src/services/graphCache.ts), que abre o banco IndexedDB eu-roteirizo-routing. O cabeçalho de routing-lab/browser/storage.ts declara como invariante que o laboratório nunca toca esse banco. Achado classe 4 da TASK-BG-030, encaminhado à coordenadora TASK-BG-028.",
+    "motivo": "Decisão do humano, 30/09/26, no fechamento da TASK-BG-028: registrar como dívida. Hoje o laboratório roda em modo laboratory, em outra origem, então o IndexedDB é outro e não há contaminação real; o que existe é a invariante escrita contradita pelo código.",
+    "custo_futuro": "Se laboratório e app passarem a rodar na mesma origem, a malha gravada pelo laboratório entra no cache do produto e vice-versa, e a invariante de isolamento do storage.ts continua enganando quem ler.",
+    "gatilho": "Quando o laboratório passar a rodar na mesma origem do app, ou quando uma tarefa mexer no carregamento da malha no laboratório.",
+    "dono": "Thiago Rodrigues",
+    "criada_em": "30/09/26 10:07",
+    "tarefa_origem": "TASK-BG-028",
+    "paga_em": null,
+    "tarefa_pagamento": null
   }
 ]

@@ -98,3 +98,4 @@
 | 29/09/26 22:55 | [`TASK-BG-031`](./2026-09-29--22h55--TASK-BG-031--estudo-humano.md) | BG | Exportar no JSON do roteiro os tempos de entrega ativos da preferência global | - | concluida | aprovado |
 | 29/09/26 23:27 | [`TASK-CHORE-036`](./2026-09-29--23h27--TASK-CHORE-036--estudo-humano.md) | CHORE | Corrigir pre-push para respeitar REV desativada no contexto enviado | - | concluida | nao_requer |
 | 30/09/26 02:34 | [`TASK-CHORE-037`](./2026-09-30--02h34--TASK-CHORE-037--estudo-humano.md) | CHORE | Permitir finalizar coordenadora de épico com fatias diretas encerradas | - | concluida | nao_requer |
+| 30/09/26 10:08 | [`TASK-BG-028`](./2026-09-30--10h08--TASK-BG-028--estudo-humano.md) | BG | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | 4/25 de TASK-RF-059 | concluida | nao_requer |

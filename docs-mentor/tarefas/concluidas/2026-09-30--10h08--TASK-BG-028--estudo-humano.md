@@ -172,4 +172,44 @@ O plano original deixou de representar três decisões posteriores, aprovadas du
 
 A normalização do universo bruto foi comprovada no par real JSON/XLSX com 65 pontos e 85 volumes na BG-029. BG-030 comprovou o bruto em três categorias, sem numeração, e o escape dos popups. BG-032 comprovou que adicionar/remover a referência não altera sequência, grupos, métricas, score ou vencedores das candidatas. BG-033 entregou mapa navegável, cards e dossiê da referência antes das receitas; o mantenedor confirmou a partida automática do JSON e os círculos/popup do bruto no teste manual. Tipos, lint, testes e build passaram nas quatro filhas; o último gate registrou 140 arquivos e 1.511 testes. Esta reconciliação não reabre código nem autoriza outro commit ou push.
 
-O achado ainda aberto é TASK-BG-031: o app normal usa tempos globais ativos na estimativa, mas os JSONs já exportados não provam esses valores. Isso limita a reconstrução exata do perfil antigo e não invalida o isolamento entre referência e receitas entregue nas quatro filhas.
+À época desta reconciliação, o achado ainda aberto era TASK-BG-031: o app normal usava tempos globais ativos na estimativa, mas os JSONs já exportados não provavam esses valores. Isso limitava a reconstrução exata do perfil antigo e não invalidava o isolamento entre referência e receitas entregue nas quatro filhas. A BG-031 foi concluída e validada em 29/09/26; os novos JSONs exportam os tempos globais ativos. Arquivos antigos sem esses campos continuam sem prova dos valores usados na época. A BG-028 permanece aberta apenas como coordenadora, aguardando fechamento formal no rito do Mentor.
+
+## Desfecho e Validação Real
+
+A BG-028 fecha como coordenadora pelo `task finalizar` (ramo de coordenadora criado na TASK-CHORE-037 em 30/09/26), sem execução, gates, `commit_base` ou diff próprios. A evidência está nas quatro fatias diretas, todas concluídas pelo próprio `finalizar`: TASK-BG-029, TASK-BG-030, TASK-BG-032 e TASK-BG-033. Nenhuma fatia foi cancelada ou absorvida.
+
+### O que cada fatia entregou
+
+- **TASK-BG-029, isolamento operacional:** o universo de cálculo nasce das linhas originais e a referência humana vive em snapshot separado; a projeção executável apaga a referência e seus grupos implícitos. No par real JSON/XLSX de 25/09 (65 pontos, 85 volumes), os dois arquivos deram o mesmo fingerprint de entregas, ordem bruta e extremos; os 13 grupos exportados ficaram só na referência. A REV-001 pegou o parser de pacotes legados apagando partição salva; a correção passou na REV-002/003.
+- **TASK-BG-030, apresentação:** JSON abre a referência no mapa com cards e dossiê antes de calcular; o bruto aparece sem numeração, nas três categorias do app; popups escapados. A contagem inicial do bruto (27/24/14) divergia do app e foi corrigida para 31/21/13 depois da REV-005.
+- **TASK-BG-032, avaliação da referência:** a referência passa pelo mesmo `evaluateGroupedSolution` das receitas, em campo próprio do manifesto, fora do orçamento e nunca vencedora. No modo geodésico com os parâmetros do app, o laboratório reproduziu o `plannedRouteTotals` do app com diferença abaixo de 5 s. Foi aqui que apareceu que as velocidades da bancada nunca chegavam aos provedores.
+- **TASK-BG-033, integração:** mapa navegável, cards e dossiê da referência antes das receitas; partida do JSON adotada como início padrão; bruto em círculos com popup. O mantenedor validou manualmente a partida automática e o bruto e autorizou o fechamento.
+
+Bateria final da última fatia: tipos, lint, 140 arquivos e 1.511 testes e build aprovados pelo CLI.
+
+### Decisões que substituíram o plano original
+
+As três estão detalhadas na reconciliação acima e foram aprovadas durante as fatias: JSON com partida começa com essa partida (não com extremos livres); a referência é avaliada pelo motor, mas não entra no cenário executável, nas receitas nem nos vencedores; as receitas de Ordem Original de Importação saíram do catálogo do laboratório, com o algoritmo mantido para histórico, CLI e variantes.
+
+### O que não foi feito, e por quê
+
+- Validação integral de schemas com Zod ou Ajv: descartada no plano; resolveria estrutura, não a separação entre referência e algoritmo.
+- Refinamento da estimativa da referência pela malha viária antes de calcular: opcional no plano, ficou em linha reta identificada.
+- Assimetrias A4 (encaixe da parada) e A5 (unidades de atendimento): registradas na BG-032; corrigir muda todas as receitas e pede tarefa própria.
+- Caderno de estudos: é a TASK-RF-080, ainda aberta sob a TASK-RF-059. A I1 (cruzamentos e semáforos) segue só anotada.
+- Históricos salvos não foram recalculados: a ordem antiga não se reconstrói sem a fonte bruta.
+
+### Armadilhas e aprendizados
+
+- Excluir a referência só do ranking não isolava nada: o adaptador ordenava pelo roteiro humano e o runner herdava os grupos. A prova de isolamento exigiu testes de invariância (adicionar ou remover a referência não muda sequência, grupos, métricas, score nem vencedores).
+- Resultados agrupados mudaram ao deixar de herdar os grupos humanos. É o comportamento esperado, não regressão.
+- JSONs exportados antes da TASK-BG-031 não provam os tempos globais ativos do app; a BG-031, complementar e fora das fatias, passou a exportá-los em 29/09/26.
+- Ambiente: o laboratório só abre com `vite --mode laboratory`; no modo normal, `/laboratorio` redireciona ao início. Aba antiga com o servidor encerrado mostrava código velho.
+- Mentor: a BG-032 corrigiu o `task iniciar`, que apagava plano já aprovado; esta coordenadora exigiu o ramo novo do `finalizar`.
+
+### Achados encaminhados a esta coordenadora
+
+- Ordem de `route.stops` herdada pelo cálculo (achado 0): resolvido na BG-029.
+- HTML importado sem escape no mapa (achado 1): resolvido na BG-030.
+- Tempos globais ativos ausentes do JSON (BG-030, achado 2): resolvido na BG-031.
+- Texto "mais próximo que a escolha humana" nos passos do romaneio bruto (narrativa da BG-030): vem de `algorithms/importedOrder.ts`, da Ordem Original de Importação, que a BG-033 tirou do catálogo; não aparece mais na interface, mas continua no algoritmo para CLI e histórico.

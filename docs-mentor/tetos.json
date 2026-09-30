@@ -27,6 +27,11 @@
       "motivo": "Vista GERADA por `mentor gerar`, nao prosa que se possa enxugar: lista 168 campos respondidos de um projeto com todos os portoes fechados e ferramentas e requisitos em expansao. O teto de 16.000 cobre os 14.348 caracteres atuais com margem segura."
     },
     {
+      "caminho": "docs-mentor/tarefas/concluidas/*TASK-BG-028--estudo-humano.md",
+      "teto": 36000,
+      "motivo": "Preservação integral do plano técnico aprovado da coordenadora BG-028, da reconciliação das quatro fatias e do desfecho do épico parcial. Exceção somente desta narrativa, sem truncar o plano nem ampliar o teto das demais tarefas."
+    },
+    {
       "caminho": "docs-mentor/tarefas/concluidas/*--estudo-humano.md",
       "teto": 20000,
       "motivo": "Documentos de estudo humano contem o planejamento rico voltado para estudo humano e documentacao tecnica aprofundada da sessao."
