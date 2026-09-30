@@ -173,9 +173,8 @@ function revisaoAtiva(fonte: FonteDeCobertura): boolean {
 
 export function verificarEnvioIncremental(raiz: string, shaLocal: string, shaRemoto: string | null): string[] {
   const alvo = fonteDoRef(raiz, shaLocal)
-  const antes = shaRemoto ? fonteDoRef(raiz, shaRemoto) : null
-  const politicaAtiva = revisaoAtiva(alvo) || (antes ? revisaoAtiva(antes) : false)
-  if (!politicaAtiva) return []
+  // A política do commit enviado governa o envio; o ref remoto é apenas a base do diff.
+  if (!revisaoAtiva(alvo)) return []
   const basePrincipal = !shaRemoto ? git(raiz, ['merge-base', shaLocal, 'refs/remotes/origin/main']) : null
   const baseNova = basePrincipal?.ok ? basePrincipal.bytes.toString('utf8').trim() : null
   const intervalo = shaRemoto ? [`${shaRemoto}..${shaLocal}`] : baseNova ? [`${baseNova}..${shaLocal}`] : [shaLocal, '--not', '--remotes']

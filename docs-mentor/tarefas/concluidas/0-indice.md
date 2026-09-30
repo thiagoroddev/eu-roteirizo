@@ -96,3 +96,4 @@
 | 28/09/26 20:45 | [`TASK-BG-032`](./2026-09-28--20h45--TASK-BG-032--estudo-humano.md) | BG | Avaliar o roteiro humano importado como tentativa de referência pelo motor do laboratório | 3/4 de TASK-BG-028 | concluida | dispensado |
 | 28/09/26 22:24 | [`TASK-BG-033`](./2026-09-28--22h24--TASK-BG-033--estudo-humano.md) | BG | Exibir a referência avaliada como tentativa no mapa, na tabela e no dossiê do laboratório | 4/4 de TASK-BG-028 | concluida | aprovado |
 | 29/09/26 22:55 | [`TASK-BG-031`](./2026-09-29--22h55--TASK-BG-031--estudo-humano.md) | BG | Exportar no JSON do roteiro os tempos de entrega ativos da preferência global | - | concluida | aprovado |
+| 29/09/26 23:27 | [`TASK-CHORE-036`](./2026-09-29--23h27--TASK-CHORE-036--estudo-humano.md) | CHORE | Corrigir pre-push para respeitar REV desativada no contexto enviado | - | concluida | nao_requer |

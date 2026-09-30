@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Pre-push respeita REV desativada no ref enviado (TASK-CHORE-036)
+
+- **Estado:** aplicada aqui em 29/09/26; falta levar ao pacote.
+- **Caso real:** após o mantenedor desligar `revisao_incremental_ativa` por custo de tokens, o push de seis tarefas concluídas foi barrado. O `origin/main` ainda tinha a flag `true`, e `verificarEnvioIncremental` usava `true` em qualquer ponta para exigir REV de tarefas antigas, inclusive arquivos alterados em tarefas posteriores. Nenhum arquivo `REV-000` deve ser preparado nesta fase.
+- **O que mudou:** a obrigatoriedade de REV no pre-push segue somente o contexto do ref enviado. Se a flag final for `false`, não exige REV; se voltar a `true`, mantém o verificador de cobertura, hashes, tarefas e gates. O ref remoto permanece base do diff e os demais controles do hook continuam ativos.
+- **Arquivos:** `.mentor/scripts/cobertura-incremental.ts`; patch registrado pelo CLI.
+- **Teste:** `docs-mentor/melhorias-do-pacote.test.ts`, cenário F11-5: transição `true → false` aceita sem REV; `false → true` volta a exigir. Vermelho antes da correção, verde depois.
+- **No pacote:** portar a decisão pelo contexto do ref enviado e a regressão de transição antes de atualizar o mentor-agent neste projeto.
+
 ### `task iniciar` apagava o plano aprovado (TASK-BG-032)
 
 - **Estado:** aplicada aqui em 28/09/26; falta levar ao pacote.

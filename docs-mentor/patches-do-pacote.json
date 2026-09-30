@@ -230,10 +230,10 @@
       "arquivo": "scripts/cobertura-incremental.ts",
       "versao_base": "0.12.0",
       "digest_base": null,
-      "digest_local": "3ff0e8065db3c3a9",
-      "tarefa_ref": "TASK-BG-029",
+      "digest_local": "69e44b8a2eda1e1f",
+      "tarefa_ref": "TASK-CHORE-036",
       "evidencia_teste": null,
-      "registrado_em": "28/09/26 16:32"
+      "registrado_em": "29/09/26 23:20"
     },
     {
       "arquivo": "guia/00-indice.md",

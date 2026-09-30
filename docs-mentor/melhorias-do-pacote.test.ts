@@ -248,7 +248,7 @@ describe("marca (plano) no titulo do PR de planejamento", () => {
 });
 
 describe("auditoria incremental do Mentor", () => {
-  it("F11-5: metadados de auditoria não mudam a cobertura do contexto", () => {
+  it("F11-5: REV desligada no ref enviado dispensa revisão e reativação volta a exigir", () => {
     const projeto = mkdtempSync(join(tmpdir(), "mentor-contexto-rev-"));
     try {
       git(projeto, "init", "-b", "main");
@@ -290,7 +290,19 @@ describe("auditoria incremental do Mentor", () => {
       git(projeto, "add", ".");
       git(projeto, "commit", "-m", "docs(light): alterar politica");
       const politicaAlterada = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
-      expect(verificarEnvioIncremental(projeto, politicaAlterada, metadados).join(" ")).toContain("sem tarefa revisada");
+      expect(verificarEnvioIncremental(projeto, politicaAlterada, metadados)).toEqual([]);
+
+      writeFileSync(
+        caminho,
+        JSON.stringify({
+          auditoria: { revisao_incremental_ativa: true, cadencia_em_tarefas: 10, ultima_em: "depois" },
+          projeto: { nome: "Teste", maturidade: "prototipo" },
+        })
+      );
+      git(projeto, "add", ".");
+      git(projeto, "commit", "-m", "docs(light): reativar politica");
+      const politicaReativada = spawnSync("git", ["rev-parse", "HEAD"], { cwd: projeto, encoding: "utf8" }).stdout.trim();
+      expect(verificarEnvioIncremental(projeto, politicaReativada, politicaAlterada).join(" ")).toContain("sem tarefa revisada");
     } finally {
       rmSync(projeto, { recursive: true, force: true });
     }
@@ -1983,7 +1995,7 @@ describe("F09: preservacao integral do implementation_plan na narrativa e estudo
     expect(resVerificar.saida).toContain("APROVADO");
 
     const resFinalizar = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001", "--validacao-dispensada");
-    expect(resFinalizar.status).toBe(0);
+    expect(resFinalizar.status, resFinalizar.saida).toBe(0);
 
     const concluidas = join(projeto, "docs-mentor", "tarefas", "concluidas");
     const arqs = readdirSync(concluidas);
