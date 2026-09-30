@@ -49,7 +49,7 @@ import { Footprints } from "lucide-react";
 import { buildDeliveryPoints } from "../utils/routing/points";
 import { suggestionOrigin, draftCandidateIds, farChosenPointIds, isComplete, toPlannedRoute, FAR_POINT_RADIUS_FACTOR, FAR_POINT_MIN_METERS } from "../utils/routing/builder";
 import { getRoteiro, saveRoteiro, deleteRoteiro, saveRoteiroSummary } from "../services/routeStorage";
-import { createRouteExportPayload, downloadRouteJson } from "../services/routeExport";
+import { createRouteExportPayload, downloadRouteJson, withActiveDeliverySettings } from "../services/routeExport";
 import { routeProgress, nextStopSuggestion, suggestedNextSeed } from "../utils/routing/overview";
 import { stopWalkEstimate, plannedRouteTotals, stopLegs } from "../utils/routing/estimates";
 import { adjacentStopId, assignedPointIds, pointsWithinRadius } from "../utils/routing/selectors";
@@ -1220,11 +1220,14 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   };
 
   const handleExportRoute = useCallback(() => {
-    const planned = toPlannedRoute(builderState);
-    const meta = manifestMeta ? { manifestFileName: manifestMeta.fileName, importedAt: manifestMeta.importedAt } : undefined;
+    const planned = withActiveDeliverySettings(toPlannedRoute(builderState), deliverySettings);
+    const meta = {
+      configSource: "active-settings" as const,
+      ...(manifestMeta ? { manifestFileName: manifestMeta.fileName, importedAt: manifestMeta.importedAt } : {}),
+    };
     const payload = createRouteExportPayload(manifestId, routeName, planned, points, rows, undefined, meta);
     downloadRouteJson(payload, manifestMeta ? { fileName: manifestMeta.fileName, importedAt: manifestMeta.importedAt } : undefined);
-  }, [manifestId, routeName, builderState, points, rows, manifestMeta]);
+  }, [manifestId, routeName, builderState, deliverySettings, points, rows, manifestMeta]);
 
   /** Roteiro state header (feedback 08/07: the panel always says the next step). */
   const roteiroComplete = isComplete(builderState);

@@ -13,6 +13,10 @@ import type { DeliveryPoint, PlannedRoute } from "./routing";
 export const ROUTE_EXPORT_SCHEMA_V1 = "eu-roteirizo/roteiro/v1" as const;
 
 export interface ExportedRouteMeta {
+  /** Present when route.config includes the active global delivery-time preference. */
+  configSource?: "active-settings";
+  /** True when at least one stop currently has a manually adjusted vehicle anchor. */
+  hasEditedAnchors?: boolean;
   addressCount?: number;
   stopCount?: number;
   packageCount?: number;

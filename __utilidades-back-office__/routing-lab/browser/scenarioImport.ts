@@ -18,6 +18,7 @@ import { ROUTE_EXPORT_SCHEMA_V1, type ExportedRoutePayloadV1 } from "../../../sr
 import { importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT, LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT } from "./importExport";
 import { processExcelFile } from "../../../src/utils/excelProcessor";
 import { buildDeliveryPoints } from "../../../src/utils/routing/points";
+import { deliveryUnitKey } from "../../../src/utils/routing/estimates";
 import { normalizeColumnKeys } from "../../../src/utils/normalizeColumns";
 import { parseAndValidateRouteJson } from "../../../src/services/routeExport";
 import { normalizeRoutingConfig } from "../../../src/types/routing";
@@ -180,15 +181,17 @@ export function extractAtCodesFromRows(rows: Array<Record<string, unknown>>): st
 /**
  * Endereço e "Location Type" da linha original do pacote. O app normal classifica cada pacote pelo
  * próprio endereço e usa a coluna como fallback; sem isso o laboratório pinta de Indefinido o que o app
- * mostra como Residencial/Comercial. Só apresentação: nenhum algoritmo lê esses campos.
+ * mostra como Residencial/Comercial. A chave de atendimento aplica a mesma distinção
+ * comercial por complemento usada no cálculo do app.
  */
-function packageSourceFields(rawData: unknown, pointAddress: string | undefined): { addressRaw?: string; locationType?: string } {
+function packageSourceFields(rawData: unknown, pointAddress: string | undefined): { addressRaw?: string; locationType?: string; deliveryUnitKey: string } {
   const row = rawData && typeof rawData === "object" ? (rawData as Record<string, unknown>) : {};
   const address = row[COLUMN_NAMES.DESTINATION_ADDRESS];
   const locationType = row[COLUMN_NAMES.LOCATION_TYPE];
   return {
     addressRaw: typeof address === "string" && address.trim() ? address : pointAddress,
     ...(typeof locationType === "string" && locationType.trim() ? { locationType } : {}),
+    deliveryUnitKey: deliveryUnitKey(row),
   };
 }
 

@@ -159,3 +159,17 @@ Levantamento e proposta registrados; nenhuma alteração de produto executada na
 ## Execução aprovada das fatias
 
 O mantenedor respondeu “autorizado” ao plano de paridade com o app normal. O CLI criou TASK-BG-029 (isolamento operacional) e TASK-BG-030 (apresentação), com dependência da segunda na primeira. BG-029 está em execução; BG-030 permanece na reserva até o fechamento autorizado da primeira. O plano integral acima permanece preservado; as referências ao Portão 1 pendente descrevem o estágio original de planejamento. Fechamento, commit e push destas entregas não foram autorizados.
+
+## Reconciliação das fatias concluídas em 29/09/26
+
+Este é o registro histórico do plano original, preservado integralmente acima e no arquivo vinculado. As quatro entregas executadas são TASK-BG-029 (isolamento), TASK-BG-030 (apresentação inicial), TASK-BG-032 (avaliação da referência no motor do laboratório) e TASK-BG-033 (integração, navegação e ajustes validados pelo mantenedor). Todas estão concluídas; os JSONs das tarefas guardam critérios e gates. A BG-028 permanece como coordenadora XG fora do ciclo: o CLI `task fatiar` define que o épico não se executa como uma quinta entrega.
+
+O plano original deixou de representar três decisões posteriores, aprovadas durante as filhas:
+
+1. O JSON configurado com partida importa esse ponto como início padrão da bancada e o desenha imediatamente. O card 2 permite editá-lo; JSON sem partida mantém início livre. O romaneio bruto mantém início livre. Assim, a frase original de que **ambas** as importações começam com extremos livres foi substituída pelo comportamento validado na BG-033.
+2. A referência humana é avaliada pelo mesmo motor físico das candidatas para oferecer navegação e indicadores comparáveis. Sua tentativa fica em campo próprio do manifesto, com score reavaliável quando muda a fórmula. Não entra no cenário executável, na partição implícita, nas receitas nem nos vencedores. Assim, a exclusão absoluta de manifesto e score do critério original foi substituída pela separação de papéis comprovada na BG-032 e integrada na BG-033.
+3. As receitas de Ordem Original de Importação foram retiradas do catálogo e da seleção padrão do laboratório a pedido do mantenedor. O algoritmo permanece no código para histórico, CLI e variantes. Assim, a disponibilidade dessas receitas na interface, prevista inicialmente, foi substituída pela BG-033.
+
+A normalização do universo bruto foi comprovada no par real JSON/XLSX com 65 pontos e 85 volumes na BG-029. BG-030 comprovou o bruto em três categorias, sem numeração, e o escape dos popups. BG-032 comprovou que adicionar/remover a referência não altera sequência, grupos, métricas, score ou vencedores das candidatas. BG-033 entregou mapa navegável, cards e dossiê da referência antes das receitas; o mantenedor confirmou a partida automática do JSON e os círculos/popup do bruto no teste manual. Tipos, lint, testes e build passaram nas quatro filhas; o último gate registrou 140 arquivos e 1.511 testes. Esta reconciliação não reabre código nem autoriza outro commit ou push.
+
+O achado ainda aberto é TASK-BG-031: o app normal usa tempos globais ativos na estimativa, mas os JSONs já exportados não provam esses valores. Isso limita a reconstrução exata do perfil antigo e não invalida o isolamento entre referência e receitas entregue nas quatro filhas.

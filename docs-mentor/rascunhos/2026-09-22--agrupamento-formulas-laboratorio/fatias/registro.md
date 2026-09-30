@@ -1,6 +1,6 @@
 # Registro formal das fatias
 
-Requisito RF-64; épico TASK-RF-059. IDs gerados pelo CLI do Mentor. A primeira fatia, TASK-RF-060, foi iniciada nesta conversa por autorização do mantenedor; as demais permanecem na reserva. Consultar os JSONs das tarefas para o estado atual, sem recriar registros.
+Requisito RF-64; épico TASK-RF-059. IDs gerados pelo CLI do Mentor. Este registro preserva o planejamento e suas revisões; consultar os JSONs das tarefas para o estado atual, sem recriar registros.
 
 Revisão aprovada pelo mantenedor: `../09-caminhada-obrigatoria-e-adaptacao.md`. C3/TASK-RF-074 e F1/TASK-RF-075 foram criadas pelo CLI na reserva; dependências C3 → D1/TASK-RF-065 e F1 → G/TASK-RF-072 registradas. Candidatura ao app exige todas as parcelas temporais do perfil e bons resultados consistentes; menor tempo total é o critério principal. A está concluída; este complemento não reabre sua implementação nem autoriza commit/publicação.
 
@@ -33,7 +33,7 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 | H2b | TASK-RF-080 | Registrar observações hipóteses e resultados de estudos do laboratório (Reserva) | `h2b-estudos-persistidos.md` |
 | I1 | [pendente] | Penalização de cruzamentos e semáforos veicular e pedestre (Anotada) | `status-epico-e-proximas-fatias.md` |
 | I2 | TASK-RF-079 | Traçado sobre calçada com continuidade lateral e travessias explícitas (Concluída; validada pelo mantenedor) | `status-epico-e-proximas-fatias.md` |
-| I3 | TASK-BG-028 | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório (Plano aprovado; BG-029 em execução, BG-030 na reserva) | `i3-bg028-implementation-plan.md` |
+| I3 | TASK-BG-028 | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório (coordenadora XG; BG-029, BG-030, BG-032 e BG-033 concluídas) | `i3-bg028-implementation-plan.md` |
 
 Consulte o documento completo [Status do Épico e Próximas Fatias](status-epico-e-proximas-fatias.md) para o histórico consolidado e a especificação detalhada das fatias pendentes. Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.
 
@@ -43,4 +43,4 @@ Para o fechamento parcial de H2, o CLI criou RF-67, requisito específico da com
 
 Portão 1 da BG-028 aprovado pelo mantenedor. Filhas geradas pelo CLI: TASK-BG-029 isola importação e cálculos; TASK-BG-030 reproduz a apresentação do app normal e depende da primeira. O fluxo conserva os portões próprios de cada entrega.
 
-BG-029: implementação operacional pronta, quatro gates aprovados (138 arquivos/1468 testes), aguardando Portão 2; narrativa registra o par real de 65 pontos/85 volumes. BG-030 permanece na reserva até o fechamento da dependência; apresentação automática e catálogo ainda não foram corrigidos.
+BG-029, BG-030, BG-032 e BG-033 concluídas, com gates e critérios registrados em seus JSONs. BG-033 teve validação manual do mantenedor para partida automática do JSON e visualização do bruto. A reconciliação do plano inicial, inclusive decisões posteriores que o substituem, está na narrativa aberta da coordenadora BG-028. BG-031 permanece como tarefa separada para exportar os tempos globais ativos do app normal no JSON; seu Portão 1 ainda não foi aprovado.

@@ -141,7 +141,8 @@
       "RF-44"
     ],
     "tarefas": [
-      "TASK-RF-013"
+      "TASK-RF-013",
+      "TASK-BG-031"
     ],
     "adr": [],
     "criado_em": "01/09/26 15:27",

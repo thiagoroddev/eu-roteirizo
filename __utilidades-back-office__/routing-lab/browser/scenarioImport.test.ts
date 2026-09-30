@@ -10,8 +10,49 @@ import { exportExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT } from "./import
 import { createIndividualScenario } from "../core/scenario";
 import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/manifest";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { computeDeliveryServiceSeconds } from "../core/evaluateGrouped";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 
 describe("scenarioImport.ts", () => {
+  it("conta unidades comerciais por complemento como o app, sem perder pacotes", () => {
+    const row = (type: string, complement: string) => ({
+      [COLUMN_NAMES.DESTINATION_ADDRESS]: `Rua Exemplo, 10, ${complement}`,
+      [COLUMN_NAMES.LOCATION_TYPE]: type,
+    });
+    const { scenario } = convertDeliveryPointsToScenario(
+      [
+        {
+          id: "com",
+          lat: -22.98,
+          lng: -43.2,
+          address: "Rua Exemplo, 10",
+          packageCount: 2,
+          packages: [
+            { id: "c1", tracking: "C1", rawData: row("OFFICE", "Sala 1") },
+            { id: "c2", tracking: "C2", rawData: row("OFFICE", "Sala 2") },
+          ],
+        },
+        {
+          id: "res",
+          lat: -22.981,
+          lng: -43.201,
+          address: "Rua Exemplo, 20",
+          packageCount: 2,
+          packages: [
+            { id: "r1", tracking: "R1", rawData: row("HOME", "Apto 1") },
+            { id: "r2", tracking: "R2", rawData: row("HOME", "Apto 2") },
+          ],
+        },
+      ],
+      "unidades"
+    );
+    expect(scenario.deliveries).toHaveLength(2);
+    expect(scenario.deliveries.flatMap((delivery) => delivery.packages)).toHaveLength(4);
+    const assumptions = { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, serviceTimeModel: "app_profile" as const, baseDeliverySeconds: 120, additionalPackageSeconds: 35 };
+    expect(computeDeliveryServiceSeconds(scenario.deliveries[0], assumptions)).toEqual({ serviceSeconds: 240, unitCount: 2 });
+    expect(computeDeliveryServiceSeconds(scenario.deliveries[1], assumptions)).toEqual({ serviceSeconds: 155, unitCount: 1 });
+  });
+
   it("normalizes the real JSON and spreadsheet pair without logging personal payloads", async () => {
     const dir = "__utilidades-back-office__/romaneios/25-09-26/";
     const json = parseScenarioJson(readFileSync(dir + "2026-09-25-9D6V-IPANEMA.json", "utf8")).scenario;

@@ -1,11 +1,19 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
 
-import { createRouteExportPayload, serializeRouteExport, parseAndValidateRouteJson, importRoutePayload, extractAllRowsFromPayload, buildExportFileName } from "../../services/routeExport";
+import {
+  createRouteExportPayload,
+  serializeRouteExport,
+  parseAndValidateRouteJson,
+  importRoutePayload,
+  extractAllRowsFromPayload,
+  buildExportFileName,
+  withActiveDeliverySettings,
+} from "../../services/routeExport";
 import { clearRoteiros, getRoteiro } from "../../services/routeStorage";
 import { clearManifests, getManifest, getRouteRows, saveStandaloneManifest } from "../../services/manifestStorage";
 import { COLUMN_NAMES } from "../../constants";
-import { DEFAULT_ROUTING_CONFIG, type DeliveryPoint, type PlannedRoute } from "../../types/routing";
+import { DEFAULT_ROUTING_CONFIG, normalizeRoutingConfig, type DeliveryPoint, type PlannedRoute } from "../../types/routing";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../types/routeExport";
 
 const samplePoints: DeliveryPoint[] = [
@@ -75,6 +83,71 @@ beforeEach(async () => {
 });
 
 describe("routeExport", () => {
+  it("marca no JSON se alguma ancora esta editada sem mudar roteiros antigos", () => {
+    const edited = createRouteExportPayload("m", "rota", sampleRoute, samplePoints);
+    expect(edited.meta?.hasEditedAnchors).toBe(true);
+    expect(parseAndValidateRouteJson(serializeRouteExport(edited))).toMatchObject({ ok: true });
+
+    const untouchedRoute = { ...sampleRoute, stops: sampleRoute.stops.map((stop) => ({ ...stop, vehicleStopIsDefault: true })) };
+    const untouched = createRouteExportPayload("m", "rota", untouchedRoute, samplePoints);
+    expect(untouched.meta?.hasEditedAnchors).toBe(false);
+    const legacy = { ...untouched, meta: { ...untouched.meta } };
+    delete legacy.meta.hasEditedAnchors;
+    expect(parseAndValidateRouteJson(JSON.stringify(legacy))).toMatchObject({ ok: true });
+  });
+
+  it("usa 45 km/h somente como padrao de novas configuracoes", () => {
+    expect(DEFAULT_ROUTING_CONFIG.vehicleSpeedKmh).toBe(45);
+    expect(sampleRoute.config.vehicleSpeedKmh).toBe(45);
+    expect(normalizeRoutingConfig({ vehicleSpeedKmh: 25 }).vehicleSpeedKmh).toBe(25);
+  });
+
+  it("exporta os dois tempos ativos sem alterar a rota guardada nem os demais parâmetros", () => {
+    const savedConfig = { ...DEFAULT_ROUTING_CONFIG, deliveryBaseSeconds: 90, deliveryPerPackageSeconds: 10 };
+    const savedRoute = { ...sampleRoute, config: savedConfig };
+    const exportedRoute = withActiveDeliverySettings(savedRoute, {
+      deliveryBaseSeconds: 180,
+      deliveryPerPackageSeconds: 45,
+    });
+
+    expect(exportedRoute).toEqual({
+      ...savedRoute,
+      config: { ...savedConfig, deliveryBaseSeconds: 180, deliveryPerPackageSeconds: 45 },
+    });
+    expect(exportedRoute).not.toBe(savedRoute);
+    expect(exportedRoute.config).not.toBe(savedConfig);
+    expect(savedRoute.config).toEqual(savedConfig);
+  });
+
+  it("reimporta o snapshot dos tempos ativos e aceita exportação antiga sem proveniência", async () => {
+    const exportedRoute = withActiveDeliverySettings(sampleRoute, {
+      deliveryBaseSeconds: 180,
+      deliveryPerPackageSeconds: 45,
+    });
+    const payload = createRouteExportPayload("man_times", "Rota com tempos", exportedRoute, samplePoints, [], undefined, {
+      configSource: "active-settings",
+    });
+    const parsed = parseAndValidateRouteJson(serializeRouteExport(payload));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.payload.meta?.configSource).toBe("active-settings");
+    expect(parsed.payload.route.config.deliveryBaseSeconds).toBe(180);
+    expect(parsed.payload.route.config.deliveryPerPackageSeconds).toBe(45);
+    expect(parsed.payload.route.stops).toEqual(sampleRoute.stops);
+
+    const imported = await importRoutePayload(parsed.payload);
+    expect(imported.ok).toBe(true);
+    const saved = await getRoteiro("man_times", "Rota com tempos");
+    expect(saved?.config.deliveryBaseSeconds).toBe(180);
+    expect(saved?.config.deliveryPerPackageSeconds).toBe(45);
+    expect(saved?.stops).toEqual(sampleRoute.stops);
+
+    const legacy = createRouteExportPayload("man_old", "Rota antiga", sampleRoute, samplePoints);
+    const parsedLegacy = parseAndValidateRouteJson(serializeRouteExport(legacy));
+    expect(parsedLegacy.ok).toBe(true);
+    if (parsedLegacy.ok) expect(parsedLegacy.payload.meta?.configSource).toBeUndefined();
+  });
+
   it("gera JSON versionado v1 reimportavel com rota e pontos", () => {
     const payload = createRouteExportPayload("man_123", "Minha Rota Ipanema", sampleRoute, samplePoints, { addressCount: 2, stopCount: 2 });
 

@@ -7,6 +7,21 @@ import { fixtureCandidate, fixtureContext, fixturePartialReference, fixtureRefer
 import { PRESET_MODELED_TIME } from "../../formulas/presets";
 
 describe("ComparisonTable component", () => {
+  it("mostra caminhada em km/h, ancora editada e duracao com transporte de minutos", () => {
+    const original = fixtureReferenceAttempt();
+    const reference = {
+      ...original,
+      referenceProvenance: { ...original.referenceProvenance, hasEditedAnchors: true },
+      metrics: { ...original.metrics!, totalModeledTimeSeconds: 3 * 3600 + 59 * 60 + 40 },
+    };
+    render(<ComparisonTable attempts={[reference]} formula={PRESET_MODELED_TIME} onSelectAttempt={vi.fn()} />);
+    const panel = screen.getByRole("region", { name: "Referência humana avaliada" });
+    expect(within(panel).getByText(/Velocidade a pé \(km\/h\): 5/)).toBeDefined();
+    expect(within(panel).getByText(/âncoras ajustadas manualmente/)).toBeDefined();
+    expect(within(panel).getByText("4h 0min")).toBeDefined();
+    expect(within(panel).queryByText(/3h 60min/)).toBeNull();
+  });
+
   it("mostra a referência avaliada como linha própria, base dos deltas e cards com valores avaliados", () => {
     const reference = fixtureReferenceAttempt();
     const candidate = fixtureCandidate(reference);

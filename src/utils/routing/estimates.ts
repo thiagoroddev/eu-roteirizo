@@ -47,7 +47,7 @@ export interface StopWalkEstimate {
  * into ONE per-address unit (`"res"`) — a residence is a single hand-off
  * regardless of apartment. So a point's distinct keys = its distinct deliveries.
  */
-const deliveryUnitKey = (row: RowData): string => {
+export const deliveryUnitKey = (row: RowData): string => {
   const type = resolveLocationType(row);
   const isCommercial = type === ICON_KEYS.OFFICE || type === ICON_KEYS.OFFICE_CORRECTED;
   return isCommercial ? `com:${normalizeComplement(rowComplement(row))}` : "res";

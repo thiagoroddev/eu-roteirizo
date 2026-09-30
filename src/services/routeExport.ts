@@ -10,10 +10,21 @@ import { saveRoteiro } from "./routeStorage";
 import { saveStandaloneManifest, deriveAvailableColsFromRows, findRouteAt } from "./manifestStorage";
 import { COLUMN_NAMES } from "../constants";
 import type { RowData } from "../types";
+import type { DeliverySettings } from "./deliverySettings";
 import { getPrimaryNeighborhood } from "../utils/formatters";
 import zipcodeDataNeighborhood from "../data/CEPs-Hub_RJ_Ilha-do-Governador.json";
 
 const zipcodeMapNeighborhood = new Map(Object.entries(zipcodeDataNeighborhood));
+
+/** Snapshot the settings used by the map without changing the saved route. */
+export const withActiveDeliverySettings = (route: PlannedRoute, settings: DeliverySettings): PlannedRoute => ({
+  ...route,
+  config: {
+    ...route.config,
+    deliveryBaseSeconds: settings.deliveryBaseSeconds,
+    deliveryPerPackageSeconds: settings.deliveryPerPackageSeconds,
+  },
+});
 
 export const deliveryPointToRow = (p: DeliveryPoint, index = 0): RowData => {
   const firstPkg = p.packages?.[0];
@@ -64,6 +75,7 @@ export const createRouteExportPayload = (
     points,
     meta: {
       ...(effectiveMeta ?? {}),
+      hasEditedAnchors: route.stops.some((stop) => stop.vehicleStopIsDefault === false),
       at: effectiveMeta?.at ?? findRouteAt(effectiveRows),
       dominantNeighborhood: effectiveMeta?.dominantNeighborhood ?? getPrimaryNeighborhood(effectiveRows, effectiveCols) ?? getDominantNeighborhood(effectiveRows, points),
     },

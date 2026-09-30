@@ -153,7 +153,7 @@ export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
   walkingSpeedKmh: 5,
   deliveryBaseSeconds: 120, // ⚙️ MANUAL KNOB — a single-package delivery (2 min; edited in MINUTES)
   deliveryPerPackageSeconds: 30, // ⚙️ MANUAL KNOB — each extra package, photo + app data (edited in seconds)
-  vehicleSpeedKmh: 25,
+  vehicleSpeedKmh: 45,
   autoRadiusMeters: 30,
 };
 

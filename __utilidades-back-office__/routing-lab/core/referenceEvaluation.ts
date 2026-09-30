@@ -167,6 +167,8 @@ export interface ReferenceProvenance {
   };
   /** Perfil exportado pelo app (arquivos antigos não provam os tempos ativos da engrenagem). */
   readonly appConfig?: RoutingConfig;
+  /** Current nondefault vehicle anchors, inferred from legacy files too. */
+  readonly hasEditedAnchors: boolean;
   readonly parameterSources: readonly ParameterSourceEntry[];
   readonly unmapped: readonly UnmappedAppParameter[];
   readonly stopRadiusMeters: Readonly<Record<string, number>>;
@@ -234,6 +236,7 @@ export function evaluateReferenceAttempt(input: ReferenceEvaluationInput): Refer
       isComplete: resolved.isComplete,
     },
     appConfig,
+    hasEditedAnchors: reference.sourceRoute?.stops.some((stop) => stop.vehicleStopIsDefault === false) ?? false,
     parameterSources: describeParameterSources(appConfig, assumptions),
     unmapped: mapAppRoutingConfigToAssumptions(appConfig, assumptions).unmapped,
     stopRadiusMeters,

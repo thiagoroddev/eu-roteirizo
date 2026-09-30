@@ -31,7 +31,7 @@ function ReferenceCards({ reference, selected, onSelect }: { reference: Referenc
   const metrics = reference.metrics;
   const gaps = summarizeEvidenceGaps(reference);
   const parameterLabels: Record<string, string> = {
-    walkingSpeedMps: "Velocidade a pé (m/s)",
+    walkingSpeedMps: "Velocidade a pé (km/h)",
     vehicleSpeedKmH: "Velocidade do veículo (km/h)",
     baseDeliverySeconds: "Entrega base (s)",
     additionalPackageSeconds: "Pacote adicional (s)",
@@ -45,6 +45,7 @@ function ReferenceCards({ reference, selected, onSelect }: { reference: Referenc
       <p className="text-xs text-muted-foreground">
         {provenance.evaluationSource === "network" ? "Avaliação viária" : "Avaliação geodésica"} · sequência e agrupamentos humanos preservados · fora do ranking.
       </p>
+      {provenance.hasEditedAnchors && <p className="text-xs text-purple-600">Referência com âncoras ajustadas manualmente.</p>}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
         {[
           ["Paradas do roteiro", metrics?.stopCount ?? reference.stops?.length],
@@ -69,7 +70,8 @@ function ReferenceCards({ reference, selected, onSelect }: { reference: Referenc
       <ul className="text-xs text-muted-foreground">
         {provenance.parameterSources.map((parameter) => (
           <li key={parameter.key}>
-            {parameterLabels[parameter.key]}: {typeof parameter.value === "number" ? Number(parameter.value.toFixed(3)) : parameter.value} ·{" "}
+            {parameterLabels[parameter.key]}:{" "}
+            {typeof parameter.value === "number" ? Number((parameter.key === "walkingSpeedMps" ? parameter.value * 3.6 : parameter.value).toFixed(3)) : parameter.value} ·{" "}
             {parameter.source === "app" ? "JSON do app" : "laboratório"}
           </li>
         ))}
@@ -107,8 +109,9 @@ function fmtDur(seconds?: number | null): string {
   if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "—";
   if (!Number.isFinite(seconds)) return "—";
   if (seconds >= 3600) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.round((seconds % 3600) / 60);
+    const totalMinutes = Math.round(seconds / 60);
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
     return `${h}h ${m}min`;
   }
   if (seconds >= 60) {
