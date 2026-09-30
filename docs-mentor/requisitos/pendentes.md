@@ -23,3 +23,4 @@
 | `RF-68` | RF | Identificar no laboratório a troca de fórmula e desenhar o raio das paradas no mapa como no app normal | importante | TASK-RF-081 |
 | `RF-69` | RF | Criar no laboratório romaneios de teste nomeados, exportados como romaneio bruto importável no laboratório e no app normal | importante | TASK-RF-082 |
 | `RF-70` | RF | Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre | importante | TASK-RF-083, TASK-SPIKE-004 |
+| `RF-71` | RF | Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível | importante | TASK-RF-084 |

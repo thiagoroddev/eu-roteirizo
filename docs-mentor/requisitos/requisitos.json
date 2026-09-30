@@ -1030,5 +1030,23 @@
     "criado_em": "30/09/26 11:40",
     "implementado_em": null,
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-71",
+    "tipo": "RF",
+    "enunciado": "Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Seletor de motor na bancada sem tela nova",
+      "Matriz e circuitos a pé calculados pelo Valhalla antes das receitas",
+      "Motor registrado na rodada e mesmo resultado no Worker e no CLI"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "30/09/26 17:46",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]

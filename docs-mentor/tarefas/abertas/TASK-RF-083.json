@@ -13,8 +13,10 @@
     "humano": "M",
     "ia": "G"
   },
-  "depende_de": [],
-  "ordem_motivo": null,
+  "depende_de": [
+    "TASK-RF-084"
+  ],
+  "ordem_motivo": "A calibração (I1b) soma velocidade e espera de semáforo sobre a matriz do provedor Valhalla, que a TASK-RF-084 (I1a) cria.",
   "fila": "reserva",
   "ordem": null,
   "origem": "RF-70",
