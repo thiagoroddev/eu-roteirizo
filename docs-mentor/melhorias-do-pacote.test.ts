@@ -2019,7 +2019,7 @@ describe("F12: finalizar coordenadora de épico pelas fatias diretas (TASK-CHORE
     writeFileSync(
       join(abertas(), `${id}.md`),
       `# ${id} · Coordenadora\n\n## Reconciliação\nFatias executadas separadamente.\n${desfecho === null ? "" : `\n## Desfecho e Validação Real\n${desfecho}\n`}`,
-      "utf8",
+      "utf8"
     );
   /** Conclusao simulada: a fatia ja' passou pelo proprio finalizar, que nao e' o objeto deste teste. */
   const concluirFatia = (id: string) => {
@@ -2038,8 +2038,7 @@ describe("F12: finalizar coordenadora de épico pelas fatias diretas (TASK-CHORE
     git(projeto, "config", "user.email", "teste@mentor.invalid");
     git(projeto, "add", ".");
     git(projeto, "commit", "-m", "docs: estado inicial");
-    const nova = (titulo: string) =>
-      mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", titulo, "--esforco", "P/XG", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard");
+    const nova = (titulo: string) => mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", titulo, "--esforco", "P/XG", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard");
     nova("Coordenadora do teste");
     mentor(projeto, "task", "fatiar", "TASK-CHORE-001", "--titulos", "Primeira fatia|Segunda fatia|Terceira fatia");
     nova("Tarefa comum com plano de epico e sem fatias");
