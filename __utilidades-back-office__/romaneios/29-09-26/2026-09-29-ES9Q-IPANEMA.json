@@ -1,0 +1,4638 @@
+{
+  "schema": "eu-roteirizo/roteiro/v1",
+  "version": 1,
+  "exportedAt": "2026-09-30T01:03:11.736Z",
+  "manifestId": "f6f7b45c07d8f261e1e02ef790084d0da479e0765e8918002a65c89c17f996e4",
+  "routeName": "Minha rota",
+  "route": {
+    "id": "route_mune33tw",
+    "startPoint": {
+      "lat": -22.97992779527841,
+      "lng": -43.204368352890015
+    },
+    "stops": [
+      {
+        "id": "stop_pt_-22.98140,-43.20700",
+        "order": 1,
+        "vehicleStop": {
+          "lat": -22.981271168997484,
+          "lng": -43.20689987822147
+        },
+        "pointIds": [
+          "pt_-22.98140,-43.20700"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_pt_-22.98260,-43.20700",
+        "order": 2,
+        "vehicleStop": {
+          "lat": -22.98259955730875,
+          "lng": -43.206996038466755
+        },
+        "pointIds": [
+          "pt_-22.98260,-43.20700"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98376,-43.20736",
+        "order": 3,
+        "vehicleStop": {
+          "lat": -22.983878586919836,
+          "lng": -43.20706934129782
+        },
+        "pointIds": [
+          "pt_-22.98371,-43.20724",
+          "pt_-22.98376,-43.20736",
+          "pt_-22.98374,-43.20738"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_pt_-22.98453,-43.20713",
+        "order": 4,
+        "vehicleStop": {
+          "lat": -22.98452677116883,
+          "lng": -43.207113052085155
+        },
+        "pointIds": [
+          "pt_-22.98453,-43.20713"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98616,-43.20800",
+        "order": 5,
+        "vehicleStop": {
+          "lat": -22.986294328767908,
+          "lng": -43.20801251886209
+        },
+        "pointIds": [
+          "pt_-22.98616,-43.20800",
+          "pt_-22.98600,-43.20810"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98600,-43.20920",
+        "order": 6,
+        "vehicleStop": {
+          "lat": -22.98624176853997,
+          "lng": -43.209015921952165
+        },
+        "pointIds": [
+          "pt_-22.98600,-43.20920"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_pt_-22.98594,-43.21163",
+        "order": 7,
+        "vehicleStop": {
+          "lat": -22.986101712908564,
+          "lng": -43.211639482187856
+        },
+        "pointIds": [
+          "pt_-22.98594,-43.21163",
+          "pt_-22.98568,-43.21143"
+        ],
+        "radiusMeters": 50,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98519,-43.21513",
+        "order": 8,
+        "vehicleStop": {
+          "lat": -22.985204891283097,
+          "lng": -43.21507808577235
+        },
+        "pointIds": [
+          "pt_-22.98519,-43.21513"
+        ],
+        "radiusMeters": 40,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98387,-43.21376",
+        "order": 9,
+        "vehicleStop": {
+          "lat": -22.983788449247808,
+          "lng": -43.213730945040886
+        },
+        "pointIds": [
+          "pt_-22.98387,-43.21376",
+          "pt_-22.98379,-43.21404",
+          "pt_-22.98345,-43.21372",
+          "pt_-22.98316,-43.21342",
+          "pt_-22.98410,-43.21347"
+        ],
+        "radiusMeters": 90,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98400,-43.21230",
+        "order": 10,
+        "vehicleStop": {
+          "lat": -22.98384509823775,
+          "lng": -43.212291091784486
+        },
+        "pointIds": [
+          "pt_-22.98400,-43.21230",
+          "pt_-22.98389,-43.21230",
+          "pt_-22.98400,-43.21280",
+          "pt_-22.98380,-43.21270",
+          "pt_-22.98381,-43.21248",
+          "pt_-22.98354,-43.21172",
+          "pt_-22.98389,-43.21189",
+          "pt_-22.98408,-43.21158",
+          "pt_-22.98419,-43.21162"
+        ],
+        "radiusMeters": 80,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98395,-43.21031",
+        "order": 11,
+        "vehicleStop": {
+          "lat": -22.983939782206644,
+          "lng": -43.21030702420174
+        },
+        "pointIds": [
+          "pt_-22.98395,-43.21031",
+          "pt_-22.98391,-43.21070",
+          "pt_-22.98386,-43.21103",
+          "pt_-22.98363,-43.21108",
+          "pt_-22.98333,-43.21138",
+          "pt_-22.98300,-43.21120",
+          "pt_-22.98297,-43.21122",
+          "pt_-22.98388,-43.21004",
+          "pt_-22.98396,-43.20963"
+        ],
+        "radiusMeters": 90,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98408,-43.20869",
+        "order": 12,
+        "vehicleStop": {
+          "lat": -22.984040318442,
+          "lng": -43.20869267407173
+        },
+        "pointIds": [
+          "pt_-22.98408,-43.20869",
+          "pt_-22.98409,-43.20895",
+          "pt_-22.98379,-43.20851",
+          "pt_-22.98393,-43.20827",
+          "pt_-22.98400,-43.20820"
+        ],
+        "radiusMeters": 60,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98518,-43.20773",
+        "order": 13,
+        "vehicleStop": {
+          "lat": -22.9851800686191,
+          "lng": -43.20772539240222
+        },
+        "pointIds": [
+          "pt_-22.98518,-43.20773"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98519,-43.20892",
+        "order": 14,
+        "vehicleStop": {
+          "lat": -22.985115256468333,
+          "lng": -43.20891593194969
+        },
+        "pointIds": [
+          "pt_-22.98519,-43.20892"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98504,-43.21068",
+        "order": 15,
+        "vehicleStop": {
+          "lat": -22.985016722665893,
+          "lng": -43.21068000754842
+        },
+        "pointIds": [
+          "pt_-22.98504,-43.21068",
+          "pt_-22.98523,-43.21039"
+        ],
+        "radiusMeters": 40,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98519,-43.21147",
+        "order": 16,
+        "vehicleStop": {
+          "lat": -22.98519075524601,
+          "lng": -43.21140745006504
+        },
+        "pointIds": [
+          "pt_-22.98519,-43.21147",
+          "pt_-22.98490,-43.21150"
+        ],
+        "radiusMeters": 40,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98500,-43.21230",
+        "order": 17,
+        "vehicleStop": {
+          "lat": -22.98492493148735,
+          "lng": -43.212294556109924
+        },
+        "pointIds": [
+          "pt_-22.98500,-43.21230",
+          "pt_-22.98489,-43.21222"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98479,-43.21453",
+        "order": 18,
+        "vehicleStop": {
+          "lat": -22.98481345059942,
+          "lng": -43.214529262841644
+        },
+        "pointIds": [
+          "pt_-22.98479,-43.21453",
+          "pt_-22.98538,-43.21434"
+        ],
+        "radiusMeters": 70,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98236,-43.21240",
+        "order": 19,
+        "vehicleStop": {
+          "lat": -22.98224492444384,
+          "lng": -43.212396764266636
+        },
+        "pointIds": [
+          "pt_-22.98236,-43.21240",
+          "pt_-22.98226,-43.21206",
+          "pt_-22.98205,-43.21272"
+        ],
+        "radiusMeters": 60,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98156,-43.21124",
+        "order": 20,
+        "vehicleStop": {
+          "lat": -22.98175634127542,
+          "lng": -43.21144071840638
+        },
+        "pointIds": [
+          "pt_-22.98156,-43.21124",
+          "pt_-22.98152,-43.21119"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_pt_-22.98169,-43.21226",
+        "order": 21,
+        "vehicleStop": {
+          "lat": -22.981709784811983,
+          "lng": -43.21226281595746
+        },
+        "pointIds": [
+          "pt_-22.98169,-43.21226"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98093,-43.20952",
+        "order": 22,
+        "vehicleStop": {
+          "lat": -22.980710309350048,
+          "lng": -43.209508115173016
+        },
+        "pointIds": [
+          "pt_-22.98093,-43.20952",
+          "pt_-22.98086,-43.20930"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98091,-43.20794",
+        "order": 23,
+        "vehicleStop": {
+          "lat": -22.980790558552602,
+          "lng": -43.20793799930048
+        },
+        "pointIds": [
+          "pt_-22.98091,-43.20794",
+          "pt_-22.98087,-43.20840"
+        ],
+        "radiusMeters": 50,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98196,-43.20776",
+        "order": 24,
+        "vehicleStop": {
+          "lat": -22.981950708248835,
+          "lng": -43.20776330343013
+        },
+        "pointIds": [
+          "pt_-22.98196,-43.20776",
+          "pt_-22.98192,-43.20824"
+        ],
+        "radiusMeters": 50,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98194,-43.20882",
+        "order": 25,
+        "vehicleStop": {
+          "lat": -22.981889807017296,
+          "lng": -43.20881272085385
+        },
+        "pointIds": [
+          "pt_-22.98194,-43.20882"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98270,-43.20910",
+        "order": 26,
+        "vehicleStop": {
+          "lat": -22.98242810648991,
+          "lng": -43.2088815291826
+        },
+        "pointIds": [
+          "pt_-22.98270,-43.20910"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_pt_-22.98248,-43.20770",
+        "order": 27,
+        "vehicleStop": {
+          "lat": -22.98248962783589,
+          "lng": -43.20770289725675
+        },
+        "pointIds": [
+          "pt_-22.98248,-43.20770"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_pt_-22.98257,-43.20622",
+        "order": 28,
+        "vehicleStop": {
+          "lat": -22.982567141221104,
+          "lng": -43.206218721029906
+        },
+        "pointIds": [
+          "pt_-22.98257,-43.20622"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      }
+    ],
+    "config": {
+      "walkingSpeedKmh": 5,
+      "deliveryBaseSeconds": 120,
+      "deliveryPerPackageSeconds": 35,
+      "vehicleSpeedKmh": 25,
+      "autoRadiusMeters": 30
+    },
+    "createdAt": "2026-09-30T00:51:01.796Z",
+    "ignoredPointIds": []
+  },
+  "rows": [
+    {
+      "Sequence": "-",
+      "Stop": "-",
+      "SPX TN": "BR261036763158Q",
+      "Destination Address": "Rua Visconde de Pirajá, 525, 807",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983908,
+      "Longitude": -43.210697,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": "-",
+      "Stop": "-",
+      "SPX TN": "BR260032510728L",
+      "Destination Address": "Rua Redentor, 316, Apt 201",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.982047,
+      "Longitude": -43.21272,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 2,
+      "Stop": 2,
+      "SPX TN": "BR2683610964597",
+      "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9809322,
+      "Longitude": -43.2095222,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 3,
+      "Stop": 2,
+      "SPX TN": "BR267541320618H",
+      "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9809322,
+      "Longitude": -43.2095222,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 4,
+      "Stop": 2,
+      "SPX TN": "BR2677275868490",
+      "Destination Address": "Avenida Epitácio Pessoa, 1024, Apartamento 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9808636,
+      "Longitude": -43.209301,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 5,
+      "Stop": 3,
+      "SPX TN": "BR268151469317O",
+      "Destination Address": "Avenida Epitácio Pessoa, 1126",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9808712,
+      "Longitude": -43.2083969,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 6,
+      "Stop": 3,
+      "SPX TN": "BR265365801644H",
+      "Destination Address": "Avenida Epitácio Pessoa, 1196, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9809132,
+      "Longitude": -43.207943,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 7,
+      "Stop": 4,
+      "SPX TN": "BR2632830254511",
+      "Destination Address": "R Garcia D Ávila, 147, Restarante Venga Loja B",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9827003,
+      "Longitude": -43.2090988,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-010",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 8,
+      "Stop": 5,
+      "SPX TN": "BR267173759710T",
+      "Destination Address": "Rua Visconde de Pirajá, 452, 803",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837875,
+      "Longitude": -43.2085075,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 9,
+      "Stop": 5,
+      "SPX TN": "BR2641392300802",
+      "Destination Address": "Rua Visconde de Pirajá, 463, Cobertura 1",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.984087,
+      "Longitude": -43.20895,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 10,
+      "Stop": 5,
+      "SPX TN": "BR260179243339G",
+      "Destination Address": "Rua Visconde de Pirajá, 463, Apartamento 803",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.984087,
+      "Longitude": -43.20895,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 11,
+      "Stop": 5,
+      "SPX TN": "BR2638249515326",
+      "Destination Address": "Rua Visconde de Pirajá, 444, Loja 124 Nos 4 Barber",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839306,
+      "Longitude": -43.2082748,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 12,
+      "Stop": 5,
+      "SPX TN": "BR266075905752F",
+      "Destination Address": "Rua Visconde de Pirajá, 437, Loja D ( Galeria P.ovo)",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2081985,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 13,
+      "Stop": 5,
+      "SPX TN": "BR260761889605Z",
+      "Destination Address": "Rua Visconde de Pirajá, 462, 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.984077,
+      "Longitude": -43.208695,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 14,
+      "Stop": 6,
+      "SPX TN": "BR2627748327195",
+      "Destination Address": "Rua Prudente de Morais, 1133, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9851818,
+      "Longitude": -43.2077255,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 15,
+      "Stop": 7,
+      "SPX TN": "BR264481239840W",
+      "Destination Address": "Rua Prudente de Morais, 1231, ap 402",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.985192,
+      "Longitude": -43.208921,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 16,
+      "Stop": 8,
+      "SPX TN": "BR2661366293987",
+      "Destination Address": "Avenida Vieira Souto, 526",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9860001,
+      "Longitude": -43.2092018,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-006",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 17,
+      "Stop": 9,
+      "SPX TN": "BR265450725147W",
+      "Destination Address": "Rua Aníbal de Mendonça, 16, Ap.406",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9856796,
+      "Longitude": -43.2114296,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 18,
+      "Stop": 10,
+      "SPX TN": "BR263061629127C",
+      "Destination Address": "Rua Visconde de Pirajá, 547, Anibal de mendonça 81 garagem",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9841938,
+      "Longitude": -43.2116241,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 19,
+      "Stop": 11,
+      "SPX TN": "BR2637130209256",
+      "Destination Address": "Rua Aníbal de Mendonça, 122, 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983326,
+      "Longitude": -43.2113762,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 20,
+      "Stop": 11,
+      "SPX TN": "BR265637175880X",
+      "Destination Address": "Rua Aníbal de Mendonça, 132",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9829998,
+      "Longitude": -43.2112007,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 21,
+      "Stop": 11,
+      "SPX TN": "BR2619278103306",
+      "Destination Address": "Rua Aníbal de Mendonça, 108, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983629,
+      "Longitude": -43.211075,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 22,
+      "Stop": 11,
+      "SPX TN": "BR260758554684V",
+      "Destination Address": "R Aníbal de Mendonça Ipanema, 132, portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9829674,
+      "Longitude": -43.211216,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 23,
+      "Stop": 11,
+      "SPX TN": "BR2683060406561",
+      "Destination Address": "Rua Aníbal de Mendonça, 122",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983326,
+      "Longitude": -43.2113762,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 24,
+      "Stop": 12,
+      "SPX TN": "BR267701566291X",
+      "Destination Address": "Rua Aníbal de Mendonça, 202, portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9815578,
+      "Longitude": -43.2112389,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 25,
+      "Stop": 12,
+      "SPX TN": "BR262635633534W",
+      "Destination Address": "Rua Aníbal de Mendonça, 199",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9815178,
+      "Longitude": -43.2111931,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 26,
+      "Stop": 13,
+      "SPX TN": "BR2639572836062",
+      "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9813995,
+      "Longitude": -43.2070007,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-000",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 27,
+      "Stop": 14,
+      "SPX TN": "BR2602533533642",
+      "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9813995,
+      "Longitude": -43.2070007,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-000",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 28,
+      "Stop": 15,
+      "SPX TN": "BR260303379444E",
+      "Destination Address": "Rua Nascimento Silva, 352, Apartamento 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819565,
+      "Longitude": -43.2077637,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 29,
+      "Stop": 16,
+      "SPX TN": "BR263134761306Q",
+      "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819164,
+      "Longitude": -43.2082443,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 30,
+      "Stop": 17,
+      "SPX TN": "BR260296556888R",
+      "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819164,
+      "Longitude": -43.2082443,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 31,
+      "Stop": 17,
+      "SPX TN": "BR2662376427664",
+      "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819164,
+      "Longitude": -43.2082443,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 32,
+      "Stop": 17,
+      "SPX TN": "BR263967239157P",
+      "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9819164,
+      "Longitude": -43.2082443,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 33,
+      "Stop": 18,
+      "SPX TN": "BR2686210728788",
+      "Destination Address": "Rua Nascimento Silva, 394, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.981945,
+      "Longitude": -43.2088165,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-026",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 34,
+      "Stop": 19,
+      "SPX TN": "BR263515763840Y",
+      "Destination Address": "Rua Redentor, 112",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9824848,
+      "Longitude": -43.2077026,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 35,
+      "Stop": 20,
+      "SPX TN": "BR268969296374Y",
+      "Destination Address": "Rua Redentor, 52, Apt 101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9825668,
+      "Longitude": -43.2062187,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 36,
+      "Stop": 20,
+      "SPX TN": "BR263552545314V",
+      "Destination Address": "Rua Redentor, 52",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9825668,
+      "Longitude": -43.2062187,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 37,
+      "Stop": 21,
+      "SPX TN": "BR2643514071780",
+      "Destination Address": "Rua Maria Quitéria, 111, Restaudante maria e o boi",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9825993,
+      "Longitude": -43.2070007,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-040",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 38,
+      "Stop": 22,
+      "SPX TN": "BR262911030324J",
+      "Destination Address": "Rua Visconde de Pirajá 414, 310, Edifício quartier",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837646,
+      "Longitude": -43.2073631,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-905",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 39,
+      "Stop": 22,
+      "SPX TN": "BR269502534614V",
+      "Destination Address": "Rua Visconde de Pirajá, 414, Sala 507",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837112,
+      "Longitude": -43.2072449,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 40,
+      "Stop": 22,
+      "SPX TN": "BR2679066279480",
+      "Destination Address": "Rua Visconde de Pirajá, 414, Portaria Eduardo",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837112,
+      "Longitude": -43.2072449,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 41,
+      "Stop": 22,
+      "SPX TN": "BR267286511467L",
+      "Destination Address": "Rua Visconde de Pirajá, 414, Loja armazém do café 114",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837399,
+      "Longitude": -43.2073784,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-905",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 42,
+      "Stop": 23,
+      "SPX TN": "BR268346180851L",
+      "Destination Address": "Rua Maria Quitéria, 62, Empório jardim restaurante",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9845257,
+      "Longitude": -43.2071304,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-040",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 43,
+      "Stop": 24,
+      "SPX TN": "BR264947781780W",
+      "Destination Address": "Avenida Vieira Souto, 478, 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9861565,
+      "Longitude": -43.208004,
+      "Neighborhood": "Ipanema ",
+      "Zipcode": "22420-006",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 44,
+      "Stop": 24,
+      "SPX TN": "BR2699407658829",
+      "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9860001,
+      "Longitude": -43.2080994,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 45,
+      "Stop": 24,
+      "SPX TN": "BR266458239089Q",
+      "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9860001,
+      "Longitude": -43.2080994,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 46,
+      "Stop": 25,
+      "SPX TN": "BR269384293774T",
+      "Destination Address": "Avenida Vieira Souto, 610, Ap801",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9859352,
+      "Longitude": -43.2116318,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-008",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 47,
+      "Stop": 26,
+      "SPX TN": "BR2684411500273",
+      "Destination Address": "Avenida Epitácio Pessoa, 84, Apto 101",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9851856,
+      "Longitude": -43.2151299,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 48,
+      "Stop": 26,
+      "SPX TN": "BR269416294955K",
+      "Destination Address": "Avenida Epitácio Pessoa, 84, Ap:402",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9851856,
+      "Longitude": -43.2151299,
+      "Neighborhood": "Ipanema ",
+      "Zipcode": "22410-090",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 49,
+      "Stop": 27,
+      "SPX TN": "BR260379706954E",
+      "Destination Address": "Rua Visconde de Pirajá, 616, Loja de apoio Pobre Juan",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838715,
+      "Longitude": -43.2137566,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 51,
+      "Stop": 27,
+      "SPX TN": "BR267254208799G",
+      "Destination Address": "Rua Visconde de Pirajá, 644, Apt 402",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9837875,
+      "Longitude": -43.214035,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 52,
+      "Stop": 28,
+      "SPX TN": "BR260337465586V",
+      "Destination Address": "Rua Visconde de Pirajá, 595, 1304",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2127991,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 53,
+      "Stop": 29,
+      "SPX TN": "BR261886748504M",
+      "Destination Address": "Rua Visconde de Pirajá, 580, Sala 319",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838009,
+      "Longitude": -43.2126999,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 54,
+      "Stop": 29,
+      "SPX TN": "BR263340355411R",
+      "Destination Address": "Rua Visconde de Pirajá, 580, Subsolo loja 121",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838009,
+      "Longitude": -43.2126999,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 55,
+      "Stop": 29,
+      "SPX TN": "BR266329200012G",
+      "Destination Address": "Rua Visconde de Pirajá, 595",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2127991,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 56,
+      "Stop": 29,
+      "SPX TN": "BR268371852437E",
+      "Destination Address": "Rua Visconde de Pirajá, 577, Mercado Zona Sul",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 57,
+      "Stop": 29,
+      "SPX TN": "BR2623334581326",
+      "Destination Address": "Rua Visconde de Pirajá, 577, Mercado zonasul",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 58,
+      "Stop": 29,
+      "SPX TN": "BR260857803527R",
+      "Destination Address": "Rua Visconde de Pirajá, 577, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839993,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 59,
+      "Stop": 29,
+      "SPX TN": "BR2631519717138",
+      "Destination Address": "Rua Visconde de Pirajá, 571",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838905,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 60,
+      "Stop": 29,
+      "SPX TN": "BR268588248012G",
+      "Destination Address": "Rua Visconde de Pirajá, 584, 302",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838066,
+      "Longitude": -43.2124825,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-001",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 61,
+      "Stop": 30,
+      "SPX TN": "BR264289739682Q",
+      "Destination Address": "Rua Visconde de Pirajá, 559, Loja garage",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838926,
+      "Longitude": -43.2118864,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 62,
+      "Stop": 30,
+      "SPX TN": "BR265565250221B",
+      "Destination Address": "Rua Visconde de Pirajá, 550, Sub solo sala 115",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9835377,
+      "Longitude": -43.2117233,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 63,
+      "Stop": 30,
+      "SPX TN": "BR267983706274V",
+      "Destination Address": "Rua Visconde de Pirajá 547, 702, Ipanema 2000",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9840791,
+      "Longitude": -43.2115818,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-900",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 64,
+      "Stop": 31,
+      "SPX TN": "BR2645888954661",
+      "Destination Address": "Rua Visconde de Pirajá, 525, Apartamento 302",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839077,
+      "Longitude": -43.2106972,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 65,
+      "Stop": 31,
+      "SPX TN": "BR269549294680K",
+      "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838562,
+      "Longitude": -43.2110329,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 66,
+      "Stop": 31,
+      "SPX TN": "BR263127883834K",
+      "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9838562,
+      "Longitude": -43.2110329,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 67,
+      "Stop": 32,
+      "SPX TN": "BR262180023968U",
+      "Destination Address": "Rua Visconde de Pirajá, 504, Supermercado zonasul",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983881,
+      "Longitude": -43.210041,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 68,
+      "Stop": 32,
+      "SPX TN": "BR2627885860189",
+      "Destination Address": "Rua Visconde de Pirajá 487, 209, Palm nail bar esmalteria 209",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839649,
+      "Longitude": -43.2096329,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 69,
+      "Stop": 32,
+      "SPX TN": "BR2633111554631",
+      "Destination Address": "Rua Visconde de Pirajá, 507",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9839535,
+      "Longitude": -43.2103081,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-003",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 70,
+      "Stop": 33,
+      "SPX TN": "BR2655413937579",
+      "Destination Address": "Rua Prudente de Morais Ipanema, 1441, 104",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9850426,
+      "Longitude": -43.2106819,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 71,
+      "Stop": 33,
+      "SPX TN": "BR267081017340O",
+      "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9852292,
+      "Longitude": -43.2103854,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 72,
+      "Stop": 33,
+      "SPX TN": "BR266171366694N",
+      "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9852292,
+      "Longitude": -43.2103854,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 73,
+      "Stop": 33,
+      "SPX TN": "BR265682153088W",
+      "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9852292,
+      "Longitude": -43.2103854,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 74,
+      "Stop": 34,
+      "SPX TN": "BR2627372123210",
+      "Destination Address": "Rua Prudente de Morais, 1500, Vermelho mulher express",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9848995,
+      "Longitude": -43.2114983,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-042",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 75,
+      "Stop": 34,
+      "SPX TN": "BR268356912710A",
+      "Destination Address": "Rua Aníbal de Mendonça, 31",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9851875,
+      "Longitude": -43.2114716,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-050",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 76,
+      "Stop": 35,
+      "SPX TN": "BR266182327957S",
+      "Destination Address": "Rua Prudente de Morais, 1597, Endereço do trabalho",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9850006,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 77,
+      "Stop": 35,
+      "SPX TN": "BR260802668858R",
+      "Destination Address": "Rua Prudente de Morais, 1597, Coutry club",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9850006,
+      "Longitude": -43.2122993,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 78,
+      "Stop": 35,
+      "SPX TN": "BR2694134713109",
+      "Destination Address": "Rua Prudente de Morais, 1620, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9848881,
+      "Longitude": -43.2122192,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-042",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 79,
+      "Stop": 36,
+      "SPX TN": "BR2629990408466",
+      "Destination Address": "Rua Prudente de Morais, 1597, clube",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9850006,
+      "Longitude": -43.2122993,
+      "Neighborhood": "ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 81,
+      "Stop": 38,
+      "SPX TN": "BR2688101560539",
+      "Destination Address": "Rua Prudente de Morais, 1841, Apto 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.984787,
+      "Longitude": -43.2145271,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22420-043",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 82,
+      "Stop": 39,
+      "SPX TN": "BR2639969379018",
+      "Destination Address": "Rua Visconde de Pirajá, 630, Apartamento 307",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9834453,
+      "Longitude": -43.2137163,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 83,
+      "Stop": 39,
+      "SPX TN": "BR266036673425Y",
+      "Destination Address": "Avenida Henrique Dumont, 125, Apartamento 301",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.98316,
+      "Longitude": -43.2134247,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-060",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 84,
+      "Stop": 39,
+      "SPX TN": "BR268385984264Y",
+      "Destination Address": "Rua Visconde de Pirajá, 630, Tijolada",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9834453,
+      "Longitude": -43.2137163,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-002",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 85,
+      "Stop": 40,
+      "SPX TN": "BR268474278026P",
+      "Destination Address": "Avenida Henrique Dumont, 68, Apto 205",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9841042,
+      "Longitude": -43.2134666,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-060",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 86,
+      "Stop": 40,
+      "SPX TN": "BR269327829155V",
+      "Destination Address": "Avenida Henrique Dumont, 68",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9841042,
+      "Longitude": -43.2134666,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-060",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 87,
+      "Stop": 41,
+      "SPX TN": "BR266618320578N",
+      "Destination Address": "Rua Paul Redfern, 14",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9853802,
+      "Longitude": -43.2143402,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22410-080",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 88,
+      "Stop": 42,
+      "SPX TN": "BR261435844965B",
+      "Destination Address": "Rua Redentor, 294, Apto 501",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9822578,
+      "Longitude": -43.212059,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 89,
+      "Stop": 42,
+      "SPX TN": "BR267479134010O",
+      "Destination Address": "Rua Redentor, 301, Portaria",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9823594,
+      "Longitude": -43.2124037,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-030",
+      "Planned AT": "AT20260929AES9Q"
+    },
+    {
+      "Sequence": 90,
+      "Stop": 43,
+      "SPX TN": "BR2690892850894",
+      "Destination Address": "Rua Nascimento Silva, 538, Apartamento 102",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.9816856,
+      "Longitude": -43.2122612,
+      "Neighborhood": "Ipanema",
+      "Zipcode": "22421-028",
+      "Planned AT": "AT20260929AES9Q"
+    }
+  ],
+  "routes": {
+    "Minha rota": [
+      {
+        "Sequence": "-",
+        "Stop": "-",
+        "SPX TN": "BR261036763158Q",
+        "Destination Address": "Rua Visconde de Pirajá, 525, 807",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983908,
+        "Longitude": -43.210697,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": "-",
+        "Stop": "-",
+        "SPX TN": "BR260032510728L",
+        "Destination Address": "Rua Redentor, 316, Apt 201",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.982047,
+        "Longitude": -43.21272,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 2,
+        "Stop": 2,
+        "SPX TN": "BR2683610964597",
+        "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9809322,
+        "Longitude": -43.2095222,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 3,
+        "Stop": 2,
+        "SPX TN": "BR267541320618H",
+        "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9809322,
+        "Longitude": -43.2095222,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 4,
+        "Stop": 2,
+        "SPX TN": "BR2677275868490",
+        "Destination Address": "Avenida Epitácio Pessoa, 1024, Apartamento 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9808636,
+        "Longitude": -43.209301,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 5,
+        "Stop": 3,
+        "SPX TN": "BR268151469317O",
+        "Destination Address": "Avenida Epitácio Pessoa, 1126",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9808712,
+        "Longitude": -43.2083969,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 6,
+        "Stop": 3,
+        "SPX TN": "BR265365801644H",
+        "Destination Address": "Avenida Epitácio Pessoa, 1196, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9809132,
+        "Longitude": -43.207943,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 7,
+        "Stop": 4,
+        "SPX TN": "BR2632830254511",
+        "Destination Address": "R Garcia D Ávila, 147, Restarante Venga Loja B",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9827003,
+        "Longitude": -43.2090988,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-010",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 8,
+        "Stop": 5,
+        "SPX TN": "BR267173759710T",
+        "Destination Address": "Rua Visconde de Pirajá, 452, 803",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837875,
+        "Longitude": -43.2085075,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 9,
+        "Stop": 5,
+        "SPX TN": "BR2641392300802",
+        "Destination Address": "Rua Visconde de Pirajá, 463, Cobertura 1",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984087,
+        "Longitude": -43.20895,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 10,
+        "Stop": 5,
+        "SPX TN": "BR260179243339G",
+        "Destination Address": "Rua Visconde de Pirajá, 463, Apartamento 803",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984087,
+        "Longitude": -43.20895,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 11,
+        "Stop": 5,
+        "SPX TN": "BR2638249515326",
+        "Destination Address": "Rua Visconde de Pirajá, 444, Loja 124 Nos 4 Barber",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839306,
+        "Longitude": -43.2082748,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 12,
+        "Stop": 5,
+        "SPX TN": "BR266075905752F",
+        "Destination Address": "Rua Visconde de Pirajá, 437, Loja D ( Galeria P.ovo)",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2081985,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 13,
+        "Stop": 5,
+        "SPX TN": "BR260761889605Z",
+        "Destination Address": "Rua Visconde de Pirajá, 462, 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984077,
+        "Longitude": -43.208695,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 14,
+        "Stop": 6,
+        "SPX TN": "BR2627748327195",
+        "Destination Address": "Rua Prudente de Morais, 1133, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9851818,
+        "Longitude": -43.2077255,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 15,
+        "Stop": 7,
+        "SPX TN": "BR264481239840W",
+        "Destination Address": "Rua Prudente de Morais, 1231, ap 402",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.985192,
+        "Longitude": -43.208921,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 16,
+        "Stop": 8,
+        "SPX TN": "BR2661366293987",
+        "Destination Address": "Avenida Vieira Souto, 526",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9860001,
+        "Longitude": -43.2092018,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-006",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 17,
+        "Stop": 9,
+        "SPX TN": "BR265450725147W",
+        "Destination Address": "Rua Aníbal de Mendonça, 16, Ap.406",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9856796,
+        "Longitude": -43.2114296,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 18,
+        "Stop": 10,
+        "SPX TN": "BR263061629127C",
+        "Destination Address": "Rua Visconde de Pirajá, 547, Anibal de mendonça 81 garagem",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9841938,
+        "Longitude": -43.2116241,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 19,
+        "Stop": 11,
+        "SPX TN": "BR2637130209256",
+        "Destination Address": "Rua Aníbal de Mendonça, 122, 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983326,
+        "Longitude": -43.2113762,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 20,
+        "Stop": 11,
+        "SPX TN": "BR265637175880X",
+        "Destination Address": "Rua Aníbal de Mendonça, 132",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9829998,
+        "Longitude": -43.2112007,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 21,
+        "Stop": 11,
+        "SPX TN": "BR2619278103306",
+        "Destination Address": "Rua Aníbal de Mendonça, 108, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983629,
+        "Longitude": -43.211075,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 22,
+        "Stop": 11,
+        "SPX TN": "BR260758554684V",
+        "Destination Address": "R Aníbal de Mendonça Ipanema, 132, portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9829674,
+        "Longitude": -43.211216,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 23,
+        "Stop": 11,
+        "SPX TN": "BR2683060406561",
+        "Destination Address": "Rua Aníbal de Mendonça, 122",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983326,
+        "Longitude": -43.2113762,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 24,
+        "Stop": 12,
+        "SPX TN": "BR267701566291X",
+        "Destination Address": "Rua Aníbal de Mendonça, 202, portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9815578,
+        "Longitude": -43.2112389,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 25,
+        "Stop": 12,
+        "SPX TN": "BR262635633534W",
+        "Destination Address": "Rua Aníbal de Mendonça, 199",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9815178,
+        "Longitude": -43.2111931,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 26,
+        "Stop": 13,
+        "SPX TN": "BR2639572836062",
+        "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9813995,
+        "Longitude": -43.2070007,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-000",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 27,
+        "Stop": 14,
+        "SPX TN": "BR2602533533642",
+        "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9813995,
+        "Longitude": -43.2070007,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-000",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 28,
+        "Stop": 15,
+        "SPX TN": "BR260303379444E",
+        "Destination Address": "Rua Nascimento Silva, 352, Apartamento 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819565,
+        "Longitude": -43.2077637,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 29,
+        "Stop": 16,
+        "SPX TN": "BR263134761306Q",
+        "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819164,
+        "Longitude": -43.2082443,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 30,
+        "Stop": 17,
+        "SPX TN": "BR260296556888R",
+        "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819164,
+        "Longitude": -43.2082443,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 31,
+        "Stop": 17,
+        "SPX TN": "BR2662376427664",
+        "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819164,
+        "Longitude": -43.2082443,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 32,
+        "Stop": 17,
+        "SPX TN": "BR263967239157P",
+        "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9819164,
+        "Longitude": -43.2082443,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 33,
+        "Stop": 18,
+        "SPX TN": "BR2686210728788",
+        "Destination Address": "Rua Nascimento Silva, 394, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.981945,
+        "Longitude": -43.2088165,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-026",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 34,
+        "Stop": 19,
+        "SPX TN": "BR263515763840Y",
+        "Destination Address": "Rua Redentor, 112",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9824848,
+        "Longitude": -43.2077026,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 35,
+        "Stop": 20,
+        "SPX TN": "BR268969296374Y",
+        "Destination Address": "Rua Redentor, 52, Apt 101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9825668,
+        "Longitude": -43.2062187,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 36,
+        "Stop": 20,
+        "SPX TN": "BR263552545314V",
+        "Destination Address": "Rua Redentor, 52",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9825668,
+        "Longitude": -43.2062187,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 37,
+        "Stop": 21,
+        "SPX TN": "BR2643514071780",
+        "Destination Address": "Rua Maria Quitéria, 111, Restaudante maria e o boi",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9825993,
+        "Longitude": -43.2070007,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-040",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 38,
+        "Stop": 22,
+        "SPX TN": "BR262911030324J",
+        "Destination Address": "Rua Visconde de Pirajá 414, 310, Edifício quartier",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837646,
+        "Longitude": -43.2073631,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-905",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 39,
+        "Stop": 22,
+        "SPX TN": "BR269502534614V",
+        "Destination Address": "Rua Visconde de Pirajá, 414, Sala 507",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837112,
+        "Longitude": -43.2072449,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 40,
+        "Stop": 22,
+        "SPX TN": "BR2679066279480",
+        "Destination Address": "Rua Visconde de Pirajá, 414, Portaria Eduardo",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837112,
+        "Longitude": -43.2072449,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 41,
+        "Stop": 22,
+        "SPX TN": "BR267286511467L",
+        "Destination Address": "Rua Visconde de Pirajá, 414, Loja armazém do café 114",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837399,
+        "Longitude": -43.2073784,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-905",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 42,
+        "Stop": 23,
+        "SPX TN": "BR268346180851L",
+        "Destination Address": "Rua Maria Quitéria, 62, Empório jardim restaurante",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9845257,
+        "Longitude": -43.2071304,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-040",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 43,
+        "Stop": 24,
+        "SPX TN": "BR264947781780W",
+        "Destination Address": "Avenida Vieira Souto, 478, 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9861565,
+        "Longitude": -43.208004,
+        "Neighborhood": "Ipanema ",
+        "Zipcode": "22420-006",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 44,
+        "Stop": 24,
+        "SPX TN": "BR2699407658829",
+        "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9860001,
+        "Longitude": -43.2080994,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 45,
+        "Stop": 24,
+        "SPX TN": "BR266458239089Q",
+        "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9860001,
+        "Longitude": -43.2080994,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 46,
+        "Stop": 25,
+        "SPX TN": "BR269384293774T",
+        "Destination Address": "Avenida Vieira Souto, 610, Ap801",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9859352,
+        "Longitude": -43.2116318,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-008",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 47,
+        "Stop": 26,
+        "SPX TN": "BR2684411500273",
+        "Destination Address": "Avenida Epitácio Pessoa, 84, Apto 101",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9851856,
+        "Longitude": -43.2151299,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 48,
+        "Stop": 26,
+        "SPX TN": "BR269416294955K",
+        "Destination Address": "Avenida Epitácio Pessoa, 84, Ap:402",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9851856,
+        "Longitude": -43.2151299,
+        "Neighborhood": "Ipanema ",
+        "Zipcode": "22410-090",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 49,
+        "Stop": 27,
+        "SPX TN": "BR260379706954E",
+        "Destination Address": "Rua Visconde de Pirajá, 616, Loja de apoio Pobre Juan",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838715,
+        "Longitude": -43.2137566,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 51,
+        "Stop": 27,
+        "SPX TN": "BR267254208799G",
+        "Destination Address": "Rua Visconde de Pirajá, 644, Apt 402",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9837875,
+        "Longitude": -43.214035,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 52,
+        "Stop": 28,
+        "SPX TN": "BR260337465586V",
+        "Destination Address": "Rua Visconde de Pirajá, 595, 1304",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2127991,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 53,
+        "Stop": 29,
+        "SPX TN": "BR261886748504M",
+        "Destination Address": "Rua Visconde de Pirajá, 580, Sala 319",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838009,
+        "Longitude": -43.2126999,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 54,
+        "Stop": 29,
+        "SPX TN": "BR263340355411R",
+        "Destination Address": "Rua Visconde de Pirajá, 580, Subsolo loja 121",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838009,
+        "Longitude": -43.2126999,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 55,
+        "Stop": 29,
+        "SPX TN": "BR266329200012G",
+        "Destination Address": "Rua Visconde de Pirajá, 595",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2127991,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 56,
+        "Stop": 29,
+        "SPX TN": "BR268371852437E",
+        "Destination Address": "Rua Visconde de Pirajá, 577, Mercado Zona Sul",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 57,
+        "Stop": 29,
+        "SPX TN": "BR2623334581326",
+        "Destination Address": "Rua Visconde de Pirajá, 577, Mercado zonasul",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 58,
+        "Stop": 29,
+        "SPX TN": "BR260857803527R",
+        "Destination Address": "Rua Visconde de Pirajá, 577, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839993,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 59,
+        "Stop": 29,
+        "SPX TN": "BR2631519717138",
+        "Destination Address": "Rua Visconde de Pirajá, 571",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838905,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 60,
+        "Stop": 29,
+        "SPX TN": "BR268588248012G",
+        "Destination Address": "Rua Visconde de Pirajá, 584, 302",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838066,
+        "Longitude": -43.2124825,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-001",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 61,
+        "Stop": 30,
+        "SPX TN": "BR264289739682Q",
+        "Destination Address": "Rua Visconde de Pirajá, 559, Loja garage",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838926,
+        "Longitude": -43.2118864,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 62,
+        "Stop": 30,
+        "SPX TN": "BR265565250221B",
+        "Destination Address": "Rua Visconde de Pirajá, 550, Sub solo sala 115",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9835377,
+        "Longitude": -43.2117233,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 63,
+        "Stop": 30,
+        "SPX TN": "BR267983706274V",
+        "Destination Address": "Rua Visconde de Pirajá 547, 702, Ipanema 2000",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9840791,
+        "Longitude": -43.2115818,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-900",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 64,
+        "Stop": 31,
+        "SPX TN": "BR2645888954661",
+        "Destination Address": "Rua Visconde de Pirajá, 525, Apartamento 302",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839077,
+        "Longitude": -43.2106972,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 65,
+        "Stop": 31,
+        "SPX TN": "BR269549294680K",
+        "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838562,
+        "Longitude": -43.2110329,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 66,
+        "Stop": 31,
+        "SPX TN": "BR263127883834K",
+        "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9838562,
+        "Longitude": -43.2110329,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 67,
+        "Stop": 32,
+        "SPX TN": "BR262180023968U",
+        "Destination Address": "Rua Visconde de Pirajá, 504, Supermercado zonasul",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983881,
+        "Longitude": -43.210041,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 68,
+        "Stop": 32,
+        "SPX TN": "BR2627885860189",
+        "Destination Address": "Rua Visconde de Pirajá 487, 209, Palm nail bar esmalteria 209",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839649,
+        "Longitude": -43.2096329,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 69,
+        "Stop": 32,
+        "SPX TN": "BR2633111554631",
+        "Destination Address": "Rua Visconde de Pirajá, 507",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9839535,
+        "Longitude": -43.2103081,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-003",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 70,
+        "Stop": 33,
+        "SPX TN": "BR2655413937579",
+        "Destination Address": "Rua Prudente de Morais Ipanema, 1441, 104",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9850426,
+        "Longitude": -43.2106819,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 71,
+        "Stop": 33,
+        "SPX TN": "BR267081017340O",
+        "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9852292,
+        "Longitude": -43.2103854,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 72,
+        "Stop": 33,
+        "SPX TN": "BR266171366694N",
+        "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9852292,
+        "Longitude": -43.2103854,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 73,
+        "Stop": 33,
+        "SPX TN": "BR265682153088W",
+        "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9852292,
+        "Longitude": -43.2103854,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 74,
+        "Stop": 34,
+        "SPX TN": "BR2627372123210",
+        "Destination Address": "Rua Prudente de Morais, 1500, Vermelho mulher express",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9848995,
+        "Longitude": -43.2114983,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-042",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 75,
+        "Stop": 34,
+        "SPX TN": "BR268356912710A",
+        "Destination Address": "Rua Aníbal de Mendonça, 31",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9851875,
+        "Longitude": -43.2114716,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-050",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 76,
+        "Stop": 35,
+        "SPX TN": "BR266182327957S",
+        "Destination Address": "Rua Prudente de Morais, 1597, Endereço do trabalho",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9850006,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 77,
+        "Stop": 35,
+        "SPX TN": "BR260802668858R",
+        "Destination Address": "Rua Prudente de Morais, 1597, Coutry club",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9850006,
+        "Longitude": -43.2122993,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 78,
+        "Stop": 35,
+        "SPX TN": "BR2694134713109",
+        "Destination Address": "Rua Prudente de Morais, 1620, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9848881,
+        "Longitude": -43.2122192,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-042",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 79,
+        "Stop": 36,
+        "SPX TN": "BR2629990408466",
+        "Destination Address": "Rua Prudente de Morais, 1597, clube",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9850006,
+        "Longitude": -43.2122993,
+        "Neighborhood": "ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 81,
+        "Stop": 38,
+        "SPX TN": "BR2688101560539",
+        "Destination Address": "Rua Prudente de Morais, 1841, Apto 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984787,
+        "Longitude": -43.2145271,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22420-043",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 82,
+        "Stop": 39,
+        "SPX TN": "BR2639969379018",
+        "Destination Address": "Rua Visconde de Pirajá, 630, Apartamento 307",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9834453,
+        "Longitude": -43.2137163,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 83,
+        "Stop": 39,
+        "SPX TN": "BR266036673425Y",
+        "Destination Address": "Avenida Henrique Dumont, 125, Apartamento 301",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.98316,
+        "Longitude": -43.2134247,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-060",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 84,
+        "Stop": 39,
+        "SPX TN": "BR268385984264Y",
+        "Destination Address": "Rua Visconde de Pirajá, 630, Tijolada",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9834453,
+        "Longitude": -43.2137163,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-002",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 85,
+        "Stop": 40,
+        "SPX TN": "BR268474278026P",
+        "Destination Address": "Avenida Henrique Dumont, 68, Apto 205",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9841042,
+        "Longitude": -43.2134666,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-060",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 86,
+        "Stop": 40,
+        "SPX TN": "BR269327829155V",
+        "Destination Address": "Avenida Henrique Dumont, 68",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9841042,
+        "Longitude": -43.2134666,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-060",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 87,
+        "Stop": 41,
+        "SPX TN": "BR266618320578N",
+        "Destination Address": "Rua Paul Redfern, 14",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9853802,
+        "Longitude": -43.2143402,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22410-080",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 88,
+        "Stop": 42,
+        "SPX TN": "BR261435844965B",
+        "Destination Address": "Rua Redentor, 294, Apto 501",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9822578,
+        "Longitude": -43.212059,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 89,
+        "Stop": 42,
+        "SPX TN": "BR267479134010O",
+        "Destination Address": "Rua Redentor, 301, Portaria",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9823594,
+        "Longitude": -43.2124037,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-030",
+        "Planned AT": "AT20260929AES9Q"
+      },
+      {
+        "Sequence": 90,
+        "Stop": 43,
+        "SPX TN": "BR2690892850894",
+        "Destination Address": "Rua Nascimento Silva, 538, Apartamento 102",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.9816856,
+        "Longitude": -43.2122612,
+        "Neighborhood": "Ipanema",
+        "Zipcode": "22421-028",
+        "Planned AT": "AT20260929AES9Q"
+      }
+    ]
+  },
+  "availableCols": [
+    "Sequence",
+    "Stop",
+    "SPX TN",
+    "Destination Address",
+    "City",
+    "Latitude",
+    "Longitude",
+    "Neighborhood",
+    "Zipcode",
+    "Planned AT"
+  ],
+  "missingCols": [],
+  "isSingleRoute": true,
+  "points": [
+    {
+      "id": "pt_-22.98391,-43.21070",
+      "lat": -22.983908,
+      "lng": -43.210697,
+      "address": "Rua Visconde de Pirajá, 525, 807",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR261036763158Q",
+          "rawData": {
+            "Sequence": "-",
+            "Stop": "-",
+            "SPX TN": "BR261036763158Q",
+            "Destination Address": "Rua Visconde de Pirajá, 525, 807",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983908,
+            "Longitude": -43.210697,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR261036763158Q"
+        },
+        {
+          "id": "BR2645888954661",
+          "rawData": {
+            "Sequence": 64,
+            "Stop": 31,
+            "SPX TN": "BR2645888954661",
+            "Destination Address": "Rua Visconde de Pirajá, 525, Apartamento 302",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839077,
+            "Longitude": -43.2106972,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2645888954661"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98205,-43.21272",
+      "lat": -22.982047,
+      "lng": -43.21272,
+      "address": "Rua Redentor, 316, Apt 201",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260032510728L",
+          "rawData": {
+            "Sequence": "-",
+            "Stop": "-",
+            "SPX TN": "BR260032510728L",
+            "Destination Address": "Rua Redentor, 316, Apt 201",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.982047,
+            "Longitude": -43.21272,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260032510728L"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98093,-43.20952",
+      "lat": -22.9809322,
+      "lng": -43.2095222,
+      "address": "Avenida Epitácio Pessoa, 1000, apt 102",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2683610964597",
+          "rawData": {
+            "Sequence": 2,
+            "Stop": 2,
+            "SPX TN": "BR2683610964597",
+            "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9809322,
+            "Longitude": -43.2095222,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2683610964597"
+        },
+        {
+          "id": "BR267541320618H",
+          "rawData": {
+            "Sequence": 3,
+            "Stop": 2,
+            "SPX TN": "BR267541320618H",
+            "Destination Address": "Avenida Epitácio Pessoa, 1000, apt 102",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9809322,
+            "Longitude": -43.2095222,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267541320618H"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98086,-43.20930",
+      "lat": -22.9808636,
+      "lng": -43.209301,
+      "address": "Avenida Epitácio Pessoa, 1024, Apartamento 401",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2677275868490",
+          "rawData": {
+            "Sequence": 4,
+            "Stop": 2,
+            "SPX TN": "BR2677275868490",
+            "Destination Address": "Avenida Epitácio Pessoa, 1024, Apartamento 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9808636,
+            "Longitude": -43.209301,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2677275868490"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98087,-43.20840",
+      "lat": -22.9808712,
+      "lng": -43.2083969,
+      "address": "Avenida Epitácio Pessoa, 1126",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR268151469317O",
+          "rawData": {
+            "Sequence": 5,
+            "Stop": 3,
+            "SPX TN": "BR268151469317O",
+            "Destination Address": "Avenida Epitácio Pessoa, 1126",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9808712,
+            "Longitude": -43.2083969,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268151469317O"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98091,-43.20794",
+      "lat": -22.9809132,
+      "lng": -43.207943,
+      "address": "Avenida Epitácio Pessoa, 1196, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265365801644H",
+          "rawData": {
+            "Sequence": 6,
+            "Stop": 3,
+            "SPX TN": "BR265365801644H",
+            "Destination Address": "Avenida Epitácio Pessoa, 1196, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9809132,
+            "Longitude": -43.207943,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR265365801644H"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98270,-43.20910",
+      "lat": -22.9827003,
+      "lng": -43.2090988,
+      "address": "R Garcia D Ávila, 147, Restarante Venga Loja B",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2632830254511",
+          "rawData": {
+            "Sequence": 7,
+            "Stop": 4,
+            "SPX TN": "BR2632830254511",
+            "Destination Address": "R Garcia D Ávila, 147, Restarante Venga Loja B",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9827003,
+            "Longitude": -43.2090988,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-010",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2632830254511"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98379,-43.20851",
+      "lat": -22.9837875,
+      "lng": -43.2085075,
+      "address": "Rua Visconde de Pirajá, 452, 803",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267173759710T",
+          "rawData": {
+            "Sequence": 8,
+            "Stop": 5,
+            "SPX TN": "BR267173759710T",
+            "Destination Address": "Rua Visconde de Pirajá, 452, 803",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837875,
+            "Longitude": -43.2085075,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267173759710T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98409,-43.20895",
+      "lat": -22.984087,
+      "lng": -43.20895,
+      "address": "Rua Visconde de Pirajá, 463, Cobertura 1",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2641392300802",
+          "rawData": {
+            "Sequence": 9,
+            "Stop": 5,
+            "SPX TN": "BR2641392300802",
+            "Destination Address": "Rua Visconde de Pirajá, 463, Cobertura 1",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.984087,
+            "Longitude": -43.20895,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2641392300802"
+        },
+        {
+          "id": "BR260179243339G",
+          "rawData": {
+            "Sequence": 10,
+            "Stop": 5,
+            "SPX TN": "BR260179243339G",
+            "Destination Address": "Rua Visconde de Pirajá, 463, Apartamento 803",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.984087,
+            "Longitude": -43.20895,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260179243339G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98393,-43.20827",
+      "lat": -22.9839306,
+      "lng": -43.2082748,
+      "address": "Rua Visconde de Pirajá, 444, Loja 124 Nos 4 Barber",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2638249515326",
+          "rawData": {
+            "Sequence": 11,
+            "Stop": 5,
+            "SPX TN": "BR2638249515326",
+            "Destination Address": "Rua Visconde de Pirajá, 444, Loja 124 Nos 4 Barber",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839306,
+            "Longitude": -43.2082748,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2638249515326"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98400,-43.20820",
+      "lat": -22.9839993,
+      "lng": -43.2081985,
+      "address": "Rua Visconde de Pirajá, 437, Loja D ( Galeria P.ovo)",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266075905752F",
+          "rawData": {
+            "Sequence": 12,
+            "Stop": 5,
+            "SPX TN": "BR266075905752F",
+            "Destination Address": "Rua Visconde de Pirajá, 437, Loja D ( Galeria P.ovo)",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2081985,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266075905752F"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98408,-43.20869",
+      "lat": -22.984077,
+      "lng": -43.208695,
+      "address": "Rua Visconde de Pirajá, 462, 401",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260761889605Z",
+          "rawData": {
+            "Sequence": 13,
+            "Stop": 5,
+            "SPX TN": "BR260761889605Z",
+            "Destination Address": "Rua Visconde de Pirajá, 462, 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.984077,
+            "Longitude": -43.208695,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260761889605Z"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98518,-43.20773",
+      "lat": -22.9851818,
+      "lng": -43.2077255,
+      "address": "Rua Prudente de Morais, 1133, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2627748327195",
+          "rawData": {
+            "Sequence": 14,
+            "Stop": 6,
+            "SPX TN": "BR2627748327195",
+            "Destination Address": "Rua Prudente de Morais, 1133, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9851818,
+            "Longitude": -43.2077255,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2627748327195"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98519,-43.20892",
+      "lat": -22.985192,
+      "lng": -43.208921,
+      "address": "Rua Prudente de Morais, 1231, ap 402",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264481239840W",
+          "rawData": {
+            "Sequence": 15,
+            "Stop": 7,
+            "SPX TN": "BR264481239840W",
+            "Destination Address": "Rua Prudente de Morais, 1231, ap 402",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.985192,
+            "Longitude": -43.208921,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR264481239840W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98600,-43.20920",
+      "lat": -22.9860001,
+      "lng": -43.2092018,
+      "address": "Avenida Vieira Souto, 526",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2661366293987",
+          "rawData": {
+            "Sequence": 16,
+            "Stop": 8,
+            "SPX TN": "BR2661366293987",
+            "Destination Address": "Avenida Vieira Souto, 526",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9860001,
+            "Longitude": -43.2092018,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-006",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2661366293987"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98568,-43.21143",
+      "lat": -22.9856796,
+      "lng": -43.2114296,
+      "address": "Rua Aníbal de Mendonça, 16, Ap.406",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265450725147W",
+          "rawData": {
+            "Sequence": 17,
+            "Stop": 9,
+            "SPX TN": "BR265450725147W",
+            "Destination Address": "Rua Aníbal de Mendonça, 16, Ap.406",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9856796,
+            "Longitude": -43.2114296,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR265450725147W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98419,-43.21162",
+      "lat": -22.9841938,
+      "lng": -43.2116241,
+      "address": "Rua Visconde de Pirajá, 547, Anibal de mendonça 81 garagem",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR263061629127C",
+          "rawData": {
+            "Sequence": 18,
+            "Stop": 10,
+            "SPX TN": "BR263061629127C",
+            "Destination Address": "Rua Visconde de Pirajá, 547, Anibal de mendonça 81 garagem",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9841938,
+            "Longitude": -43.2116241,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263061629127C"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98333,-43.21138",
+      "lat": -22.983326,
+      "lng": -43.2113762,
+      "address": "Rua Aníbal de Mendonça, 122, 401",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2637130209256",
+          "rawData": {
+            "Sequence": 19,
+            "Stop": 11,
+            "SPX TN": "BR2637130209256",
+            "Destination Address": "Rua Aníbal de Mendonça, 122, 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983326,
+            "Longitude": -43.2113762,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2637130209256"
+        },
+        {
+          "id": "BR2683060406561",
+          "rawData": {
+            "Sequence": 23,
+            "Stop": 11,
+            "SPX TN": "BR2683060406561",
+            "Destination Address": "Rua Aníbal de Mendonça, 122",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983326,
+            "Longitude": -43.2113762,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2683060406561"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98300,-43.21120",
+      "lat": -22.9829998,
+      "lng": -43.2112007,
+      "address": "Rua Aníbal de Mendonça, 132",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265637175880X",
+          "rawData": {
+            "Sequence": 20,
+            "Stop": 11,
+            "SPX TN": "BR265637175880X",
+            "Destination Address": "Rua Aníbal de Mendonça, 132",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9829998,
+            "Longitude": -43.2112007,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR265637175880X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98363,-43.21108",
+      "lat": -22.983629,
+      "lng": -43.211075,
+      "address": "Rua Aníbal de Mendonça, 108, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2619278103306",
+          "rawData": {
+            "Sequence": 21,
+            "Stop": 11,
+            "SPX TN": "BR2619278103306",
+            "Destination Address": "Rua Aníbal de Mendonça, 108, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983629,
+            "Longitude": -43.211075,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2619278103306"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98297,-43.21122",
+      "lat": -22.9829674,
+      "lng": -43.211216,
+      "address": "R Aníbal de Mendonça Ipanema, 132, portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260758554684V",
+          "rawData": {
+            "Sequence": 22,
+            "Stop": 11,
+            "SPX TN": "BR260758554684V",
+            "Destination Address": "R Aníbal de Mendonça Ipanema, 132, portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9829674,
+            "Longitude": -43.211216,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260758554684V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98156,-43.21124",
+      "lat": -22.9815578,
+      "lng": -43.2112389,
+      "address": "Rua Aníbal de Mendonça, 202, portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267701566291X",
+          "rawData": {
+            "Sequence": 24,
+            "Stop": 12,
+            "SPX TN": "BR267701566291X",
+            "Destination Address": "Rua Aníbal de Mendonça, 202, portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9815578,
+            "Longitude": -43.2112389,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267701566291X"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98152,-43.21119",
+      "lat": -22.9815178,
+      "lng": -43.2111931,
+      "address": "Rua Aníbal de Mendonça, 199",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR262635633534W",
+          "rawData": {
+            "Sequence": 25,
+            "Stop": 12,
+            "SPX TN": "BR262635633534W",
+            "Destination Address": "Rua Aníbal de Mendonça, 199",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9815178,
+            "Longitude": -43.2111931,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR262635633534W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98140,-43.20700",
+      "lat": -22.9813995,
+      "lng": -43.2070007,
+      "address": "Rua Barão de Jaguaripe, 186, 501",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2639572836062",
+          "rawData": {
+            "Sequence": 26,
+            "Stop": 13,
+            "SPX TN": "BR2639572836062",
+            "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9813995,
+            "Longitude": -43.2070007,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-000",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2639572836062"
+        },
+        {
+          "id": "BR2602533533642",
+          "rawData": {
+            "Sequence": 27,
+            "Stop": 14,
+            "SPX TN": "BR2602533533642",
+            "Destination Address": "Rua Barão de Jaguaripe, 186, 501",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9813995,
+            "Longitude": -43.2070007,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-000",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2602533533642"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98196,-43.20776",
+      "lat": -22.9819565,
+      "lng": -43.2077637,
+      "address": "Rua Nascimento Silva, 352, Apartamento 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260303379444E",
+          "rawData": {
+            "Sequence": 28,
+            "Stop": 15,
+            "SPX TN": "BR260303379444E",
+            "Destination Address": "Rua Nascimento Silva, 352, Apartamento 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819565,
+            "Longitude": -43.2077637,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260303379444E"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98192,-43.20824",
+      "lat": -22.9819164,
+      "lng": -43.2082443,
+      "address": "Rua Nascimento Silva, 398, Portaria",
+      "packageCount": 4,
+      "packages": [
+        {
+          "id": "BR263134761306Q",
+          "rawData": {
+            "Sequence": 29,
+            "Stop": 16,
+            "SPX TN": "BR263134761306Q",
+            "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819164,
+            "Longitude": -43.2082443,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263134761306Q"
+        },
+        {
+          "id": "BR260296556888R",
+          "rawData": {
+            "Sequence": 30,
+            "Stop": 17,
+            "SPX TN": "BR260296556888R",
+            "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819164,
+            "Longitude": -43.2082443,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260296556888R"
+        },
+        {
+          "id": "BR2662376427664",
+          "rawData": {
+            "Sequence": 31,
+            "Stop": 17,
+            "SPX TN": "BR2662376427664",
+            "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819164,
+            "Longitude": -43.2082443,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2662376427664"
+        },
+        {
+          "id": "BR263967239157P",
+          "rawData": {
+            "Sequence": 32,
+            "Stop": 17,
+            "SPX TN": "BR263967239157P",
+            "Destination Address": "Rua Nascimento Silva, 398, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9819164,
+            "Longitude": -43.2082443,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263967239157P"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98194,-43.20882",
+      "lat": -22.981945,
+      "lng": -43.2088165,
+      "address": "Rua Nascimento Silva, 394, Apto 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2686210728788",
+          "rawData": {
+            "Sequence": 33,
+            "Stop": 18,
+            "SPX TN": "BR2686210728788",
+            "Destination Address": "Rua Nascimento Silva, 394, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.981945,
+            "Longitude": -43.2088165,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-026",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2686210728788"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98248,-43.20770",
+      "lat": -22.9824848,
+      "lng": -43.2077026,
+      "address": "Rua Redentor, 112",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR263515763840Y",
+          "rawData": {
+            "Sequence": 34,
+            "Stop": 19,
+            "SPX TN": "BR263515763840Y",
+            "Destination Address": "Rua Redentor, 112",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9824848,
+            "Longitude": -43.2077026,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263515763840Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98257,-43.20622",
+      "lat": -22.9825668,
+      "lng": -43.2062187,
+      "address": "Rua Redentor, 52, Apt 101",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR268969296374Y",
+          "rawData": {
+            "Sequence": 35,
+            "Stop": 20,
+            "SPX TN": "BR268969296374Y",
+            "Destination Address": "Rua Redentor, 52, Apt 101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9825668,
+            "Longitude": -43.2062187,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268969296374Y"
+        },
+        {
+          "id": "BR263552545314V",
+          "rawData": {
+            "Sequence": 36,
+            "Stop": 20,
+            "SPX TN": "BR263552545314V",
+            "Destination Address": "Rua Redentor, 52",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9825668,
+            "Longitude": -43.2062187,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263552545314V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98260,-43.20700",
+      "lat": -22.9825993,
+      "lng": -43.2070007,
+      "address": "Rua Maria Quitéria, 111, Restaudante maria e o boi",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2643514071780",
+          "rawData": {
+            "Sequence": 37,
+            "Stop": 21,
+            "SPX TN": "BR2643514071780",
+            "Destination Address": "Rua Maria Quitéria, 111, Restaudante maria e o boi",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9825993,
+            "Longitude": -43.2070007,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-040",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2643514071780"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98376,-43.20736",
+      "lat": -22.9837646,
+      "lng": -43.2073631,
+      "address": "Rua Visconde de Pirajá 414, 310, Edifício quartier",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR262911030324J",
+          "rawData": {
+            "Sequence": 38,
+            "Stop": 22,
+            "SPX TN": "BR262911030324J",
+            "Destination Address": "Rua Visconde de Pirajá 414, 310, Edifício quartier",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837646,
+            "Longitude": -43.2073631,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-905",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR262911030324J"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98371,-43.20724",
+      "lat": -22.9837112,
+      "lng": -43.2072449,
+      "address": "Rua Visconde de Pirajá, 414, Sala 507",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR269502534614V",
+          "rawData": {
+            "Sequence": 39,
+            "Stop": 22,
+            "SPX TN": "BR269502534614V",
+            "Destination Address": "Rua Visconde de Pirajá, 414, Sala 507",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837112,
+            "Longitude": -43.2072449,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR269502534614V"
+        },
+        {
+          "id": "BR2679066279480",
+          "rawData": {
+            "Sequence": 40,
+            "Stop": 22,
+            "SPX TN": "BR2679066279480",
+            "Destination Address": "Rua Visconde de Pirajá, 414, Portaria Eduardo",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837112,
+            "Longitude": -43.2072449,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2679066279480"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98374,-43.20738",
+      "lat": -22.9837399,
+      "lng": -43.2073784,
+      "address": "Rua Visconde de Pirajá, 414, Loja armazém do café 114",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267286511467L",
+          "rawData": {
+            "Sequence": 41,
+            "Stop": 22,
+            "SPX TN": "BR267286511467L",
+            "Destination Address": "Rua Visconde de Pirajá, 414, Loja armazém do café 114",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837399,
+            "Longitude": -43.2073784,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-905",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267286511467L"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98453,-43.20713",
+      "lat": -22.9845257,
+      "lng": -43.2071304,
+      "address": "Rua Maria Quitéria, 62, Empório jardim restaurante",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR268346180851L",
+          "rawData": {
+            "Sequence": 42,
+            "Stop": 23,
+            "SPX TN": "BR268346180851L",
+            "Destination Address": "Rua Maria Quitéria, 62, Empório jardim restaurante",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9845257,
+            "Longitude": -43.2071304,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-040",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268346180851L"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98616,-43.20800",
+      "lat": -22.9861565,
+      "lng": -43.208004,
+      "address": "Avenida Vieira Souto, 478, 401",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264947781780W",
+          "rawData": {
+            "Sequence": 43,
+            "Stop": 24,
+            "SPX TN": "BR264947781780W",
+            "Destination Address": "Avenida Vieira Souto, 478, 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9861565,
+            "Longitude": -43.208004,
+            "Neighborhood": "Ipanema ",
+            "Zipcode": "22420-006",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR264947781780W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98600,-43.20810",
+      "lat": -22.9860001,
+      "lng": -43.2080994,
+      "address": "Avenida Vieira Souto, 486, Ap 501",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2699407658829",
+          "rawData": {
+            "Sequence": 44,
+            "Stop": 24,
+            "SPX TN": "BR2699407658829",
+            "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9860001,
+            "Longitude": -43.2080994,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2699407658829"
+        },
+        {
+          "id": "BR266458239089Q",
+          "rawData": {
+            "Sequence": 45,
+            "Stop": 24,
+            "SPX TN": "BR266458239089Q",
+            "Destination Address": "Avenida Vieira Souto, 486, Ap 501",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9860001,
+            "Longitude": -43.2080994,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266458239089Q"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98594,-43.21163",
+      "lat": -22.9859352,
+      "lng": -43.2116318,
+      "address": "Avenida Vieira Souto, 610, Ap801",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR269384293774T",
+          "rawData": {
+            "Sequence": 46,
+            "Stop": 25,
+            "SPX TN": "BR269384293774T",
+            "Destination Address": "Avenida Vieira Souto, 610, Ap801",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9859352,
+            "Longitude": -43.2116318,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-008",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR269384293774T"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98519,-43.21513",
+      "lat": -22.9851856,
+      "lng": -43.2151299,
+      "address": "Avenida Epitácio Pessoa, 84, Apto 101",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2684411500273",
+          "rawData": {
+            "Sequence": 47,
+            "Stop": 26,
+            "SPX TN": "BR2684411500273",
+            "Destination Address": "Avenida Epitácio Pessoa, 84, Apto 101",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9851856,
+            "Longitude": -43.2151299,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2684411500273"
+        },
+        {
+          "id": "BR269416294955K",
+          "rawData": {
+            "Sequence": 48,
+            "Stop": 26,
+            "SPX TN": "BR269416294955K",
+            "Destination Address": "Avenida Epitácio Pessoa, 84, Ap:402",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9851856,
+            "Longitude": -43.2151299,
+            "Neighborhood": "Ipanema ",
+            "Zipcode": "22410-090",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR269416294955K"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98387,-43.21376",
+      "lat": -22.9838715,
+      "lng": -43.2137566,
+      "address": "Rua Visconde de Pirajá, 616, Loja de apoio Pobre Juan",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR260379706954E",
+          "rawData": {
+            "Sequence": 49,
+            "Stop": 27,
+            "SPX TN": "BR260379706954E",
+            "Destination Address": "Rua Visconde de Pirajá, 616, Loja de apoio Pobre Juan",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838715,
+            "Longitude": -43.2137566,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260379706954E"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98379,-43.21404",
+      "lat": -22.9837875,
+      "lng": -43.214035,
+      "address": "Rua Visconde de Pirajá, 644, Apt 402",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267254208799G",
+          "rawData": {
+            "Sequence": 51,
+            "Stop": 27,
+            "SPX TN": "BR267254208799G",
+            "Destination Address": "Rua Visconde de Pirajá, 644, Apt 402",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9837875,
+            "Longitude": -43.214035,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267254208799G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98400,-43.21280",
+      "lat": -22.9839993,
+      "lng": -43.2127991,
+      "address": "Rua Visconde de Pirajá, 595, 1304",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR260337465586V",
+          "rawData": {
+            "Sequence": 52,
+            "Stop": 28,
+            "SPX TN": "BR260337465586V",
+            "Destination Address": "Rua Visconde de Pirajá, 595, 1304",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2127991,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260337465586V"
+        },
+        {
+          "id": "BR266329200012G",
+          "rawData": {
+            "Sequence": 55,
+            "Stop": 29,
+            "SPX TN": "BR266329200012G",
+            "Destination Address": "Rua Visconde de Pirajá, 595",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2127991,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266329200012G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98380,-43.21270",
+      "lat": -22.9838009,
+      "lng": -43.2126999,
+      "address": "Rua Visconde de Pirajá, 580, Sala 319",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR261886748504M",
+          "rawData": {
+            "Sequence": 53,
+            "Stop": 29,
+            "SPX TN": "BR261886748504M",
+            "Destination Address": "Rua Visconde de Pirajá, 580, Sala 319",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838009,
+            "Longitude": -43.2126999,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR261886748504M"
+        },
+        {
+          "id": "BR263340355411R",
+          "rawData": {
+            "Sequence": 54,
+            "Stop": 29,
+            "SPX TN": "BR263340355411R",
+            "Destination Address": "Rua Visconde de Pirajá, 580, Subsolo loja 121",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838009,
+            "Longitude": -43.2126999,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263340355411R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98400,-43.21230",
+      "lat": -22.9839993,
+      "lng": -43.2122993,
+      "address": "Rua Visconde de Pirajá, 577, Mercado Zona Sul",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR268371852437E",
+          "rawData": {
+            "Sequence": 56,
+            "Stop": 29,
+            "SPX TN": "BR268371852437E",
+            "Destination Address": "Rua Visconde de Pirajá, 577, Mercado Zona Sul",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268371852437E"
+        },
+        {
+          "id": "BR2623334581326",
+          "rawData": {
+            "Sequence": 57,
+            "Stop": 29,
+            "SPX TN": "BR2623334581326",
+            "Destination Address": "Rua Visconde de Pirajá, 577, Mercado zonasul",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2623334581326"
+        },
+        {
+          "id": "BR260857803527R",
+          "rawData": {
+            "Sequence": 58,
+            "Stop": 29,
+            "SPX TN": "BR260857803527R",
+            "Destination Address": "Rua Visconde de Pirajá, 577, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839993,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260857803527R"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98389,-43.21230",
+      "lat": -22.9838905,
+      "lng": -43.2122993,
+      "address": "Rua Visconde de Pirajá, 571",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2631519717138",
+          "rawData": {
+            "Sequence": 59,
+            "Stop": 29,
+            "SPX TN": "BR2631519717138",
+            "Destination Address": "Rua Visconde de Pirajá, 571",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838905,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2631519717138"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98381,-43.21248",
+      "lat": -22.9838066,
+      "lng": -43.2124825,
+      "address": "Rua Visconde de Pirajá, 584, 302",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR268588248012G",
+          "rawData": {
+            "Sequence": 60,
+            "Stop": 29,
+            "SPX TN": "BR268588248012G",
+            "Destination Address": "Rua Visconde de Pirajá, 584, 302",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838066,
+            "Longitude": -43.2124825,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-001",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268588248012G"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98389,-43.21189",
+      "lat": -22.9838926,
+      "lng": -43.2118864,
+      "address": "Rua Visconde de Pirajá, 559, Loja garage",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR264289739682Q",
+          "rawData": {
+            "Sequence": 61,
+            "Stop": 30,
+            "SPX TN": "BR264289739682Q",
+            "Destination Address": "Rua Visconde de Pirajá, 559, Loja garage",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838926,
+            "Longitude": -43.2118864,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR264289739682Q"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98354,-43.21172",
+      "lat": -22.9835377,
+      "lng": -43.2117233,
+      "address": "Rua Visconde de Pirajá, 550, Sub solo sala 115",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR265565250221B",
+          "rawData": {
+            "Sequence": 62,
+            "Stop": 30,
+            "SPX TN": "BR265565250221B",
+            "Destination Address": "Rua Visconde de Pirajá, 550, Sub solo sala 115",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9835377,
+            "Longitude": -43.2117233,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR265565250221B"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98408,-43.21158",
+      "lat": -22.9840791,
+      "lng": -43.2115818,
+      "address": "Rua Visconde de Pirajá 547, 702, Ipanema 2000",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267983706274V",
+          "rawData": {
+            "Sequence": 63,
+            "Stop": 30,
+            "SPX TN": "BR267983706274V",
+            "Destination Address": "Rua Visconde de Pirajá 547, 702, Ipanema 2000",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9840791,
+            "Longitude": -43.2115818,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-900",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267983706274V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98386,-43.21103",
+      "lat": -22.9838562,
+      "lng": -43.2110329,
+      "address": "Rua Visconde de Pirajá, 540, Loja 204",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR269549294680K",
+          "rawData": {
+            "Sequence": 65,
+            "Stop": 31,
+            "SPX TN": "BR269549294680K",
+            "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838562,
+            "Longitude": -43.2110329,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR269549294680K"
+        },
+        {
+          "id": "BR263127883834K",
+          "rawData": {
+            "Sequence": 66,
+            "Stop": 31,
+            "SPX TN": "BR263127883834K",
+            "Destination Address": "Rua Visconde de Pirajá, 540, Loja 204",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9838562,
+            "Longitude": -43.2110329,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR263127883834K"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98388,-43.21004",
+      "lat": -22.983881,
+      "lng": -43.210041,
+      "address": "Rua Visconde de Pirajá, 504, Supermercado zonasul",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR262180023968U",
+          "rawData": {
+            "Sequence": 67,
+            "Stop": 32,
+            "SPX TN": "BR262180023968U",
+            "Destination Address": "Rua Visconde de Pirajá, 504, Supermercado zonasul",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983881,
+            "Longitude": -43.210041,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR262180023968U"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98396,-43.20963",
+      "lat": -22.9839649,
+      "lng": -43.2096329,
+      "address": "Rua Visconde de Pirajá 487, 209, Palm nail bar esmalteria 209",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2627885860189",
+          "rawData": {
+            "Sequence": 68,
+            "Stop": 32,
+            "SPX TN": "BR2627885860189",
+            "Destination Address": "Rua Visconde de Pirajá 487, 209, Palm nail bar esmalteria 209",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839649,
+            "Longitude": -43.2096329,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2627885860189"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98395,-43.21031",
+      "lat": -22.9839535,
+      "lng": -43.2103081,
+      "address": "Rua Visconde de Pirajá, 507",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2633111554631",
+          "rawData": {
+            "Sequence": 69,
+            "Stop": 32,
+            "SPX TN": "BR2633111554631",
+            "Destination Address": "Rua Visconde de Pirajá, 507",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9839535,
+            "Longitude": -43.2103081,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-003",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2633111554631"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98504,-43.21068",
+      "lat": -22.9850426,
+      "lng": -43.2106819,
+      "address": "Rua Prudente de Morais Ipanema, 1441, 104",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2655413937579",
+          "rawData": {
+            "Sequence": 70,
+            "Stop": 33,
+            "SPX TN": "BR2655413937579",
+            "Destination Address": "Rua Prudente de Morais Ipanema, 1441, 104",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9850426,
+            "Longitude": -43.2106819,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2655413937579"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98523,-43.21039",
+      "lat": -22.9852292,
+      "lng": -43.2103854,
+      "address": "Rua Prudente de Morais, 1415, Apartamento 401",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR267081017340O",
+          "rawData": {
+            "Sequence": 71,
+            "Stop": 33,
+            "SPX TN": "BR267081017340O",
+            "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9852292,
+            "Longitude": -43.2103854,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267081017340O"
+        },
+        {
+          "id": "BR266171366694N",
+          "rawData": {
+            "Sequence": 72,
+            "Stop": 33,
+            "SPX TN": "BR266171366694N",
+            "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9852292,
+            "Longitude": -43.2103854,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266171366694N"
+        },
+        {
+          "id": "BR265682153088W",
+          "rawData": {
+            "Sequence": 73,
+            "Stop": 33,
+            "SPX TN": "BR265682153088W",
+            "Destination Address": "Rua Prudente de Morais, 1415, Apartamento 401",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9852292,
+            "Longitude": -43.2103854,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR265682153088W"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98490,-43.21150",
+      "lat": -22.9848995,
+      "lng": -43.2114983,
+      "address": "Rua Prudente de Morais, 1500, Vermelho mulher express",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2627372123210",
+          "rawData": {
+            "Sequence": 74,
+            "Stop": 34,
+            "SPX TN": "BR2627372123210",
+            "Destination Address": "Rua Prudente de Morais, 1500, Vermelho mulher express",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9848995,
+            "Longitude": -43.2114983,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-042",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2627372123210"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98519,-43.21147",
+      "lat": -22.9851875,
+      "lng": -43.2114716,
+      "address": "Rua Aníbal de Mendonça, 31",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR268356912710A",
+          "rawData": {
+            "Sequence": 75,
+            "Stop": 34,
+            "SPX TN": "BR268356912710A",
+            "Destination Address": "Rua Aníbal de Mendonça, 31",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9851875,
+            "Longitude": -43.2114716,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-050",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268356912710A"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98500,-43.21230",
+      "lat": -22.9850006,
+      "lng": -43.2122993,
+      "address": "Rua Prudente de Morais, 1597, Endereço do trabalho",
+      "packageCount": 3,
+      "packages": [
+        {
+          "id": "BR266182327957S",
+          "rawData": {
+            "Sequence": 76,
+            "Stop": 35,
+            "SPX TN": "BR266182327957S",
+            "Destination Address": "Rua Prudente de Morais, 1597, Endereço do trabalho",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9850006,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266182327957S"
+        },
+        {
+          "id": "BR260802668858R",
+          "rawData": {
+            "Sequence": 77,
+            "Stop": 35,
+            "SPX TN": "BR260802668858R",
+            "Destination Address": "Rua Prudente de Morais, 1597, Coutry club",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9850006,
+            "Longitude": -43.2122993,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR260802668858R"
+        },
+        {
+          "id": "BR2629990408466",
+          "rawData": {
+            "Sequence": 79,
+            "Stop": 36,
+            "SPX TN": "BR2629990408466",
+            "Destination Address": "Rua Prudente de Morais, 1597, clube",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9850006,
+            "Longitude": -43.2122993,
+            "Neighborhood": "ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2629990408466"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98489,-43.21222",
+      "lat": -22.9848881,
+      "lng": -43.2122192,
+      "address": "Rua Prudente de Morais, 1620, Apto 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2694134713109",
+          "rawData": {
+            "Sequence": 78,
+            "Stop": 35,
+            "SPX TN": "BR2694134713109",
+            "Destination Address": "Rua Prudente de Morais, 1620, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9848881,
+            "Longitude": -43.2122192,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-042",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2694134713109"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98479,-43.21453",
+      "lat": -22.984787,
+      "lng": -43.2145271,
+      "address": "Rua Prudente de Morais, 1841, Apto 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2688101560539",
+          "rawData": {
+            "Sequence": 81,
+            "Stop": 38,
+            "SPX TN": "BR2688101560539",
+            "Destination Address": "Rua Prudente de Morais, 1841, Apto 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.984787,
+            "Longitude": -43.2145271,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22420-043",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2688101560539"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98345,-43.21372",
+      "lat": -22.9834453,
+      "lng": -43.2137163,
+      "address": "Rua Visconde de Pirajá, 630, Apartamento 307",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR2639969379018",
+          "rawData": {
+            "Sequence": 82,
+            "Stop": 39,
+            "SPX TN": "BR2639969379018",
+            "Destination Address": "Rua Visconde de Pirajá, 630, Apartamento 307",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9834453,
+            "Longitude": -43.2137163,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2639969379018"
+        },
+        {
+          "id": "BR268385984264Y",
+          "rawData": {
+            "Sequence": 84,
+            "Stop": 39,
+            "SPX TN": "BR268385984264Y",
+            "Destination Address": "Rua Visconde de Pirajá, 630, Tijolada",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9834453,
+            "Longitude": -43.2137163,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-002",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268385984264Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98316,-43.21342",
+      "lat": -22.98316,
+      "lng": -43.2134247,
+      "address": "Avenida Henrique Dumont, 125, Apartamento 301",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266036673425Y",
+          "rawData": {
+            "Sequence": 83,
+            "Stop": 39,
+            "SPX TN": "BR266036673425Y",
+            "Destination Address": "Avenida Henrique Dumont, 125, Apartamento 301",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.98316,
+            "Longitude": -43.2134247,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-060",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266036673425Y"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98410,-43.21347",
+      "lat": -22.9841042,
+      "lng": -43.2134666,
+      "address": "Avenida Henrique Dumont, 68, Apto 205",
+      "packageCount": 2,
+      "packages": [
+        {
+          "id": "BR268474278026P",
+          "rawData": {
+            "Sequence": 85,
+            "Stop": 40,
+            "SPX TN": "BR268474278026P",
+            "Destination Address": "Avenida Henrique Dumont, 68, Apto 205",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9841042,
+            "Longitude": -43.2134666,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-060",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR268474278026P"
+        },
+        {
+          "id": "BR269327829155V",
+          "rawData": {
+            "Sequence": 86,
+            "Stop": 40,
+            "SPX TN": "BR269327829155V",
+            "Destination Address": "Avenida Henrique Dumont, 68",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9841042,
+            "Longitude": -43.2134666,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-060",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR269327829155V"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98538,-43.21434",
+      "lat": -22.9853802,
+      "lng": -43.2143402,
+      "address": "Rua Paul Redfern, 14",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR266618320578N",
+          "rawData": {
+            "Sequence": 87,
+            "Stop": 41,
+            "SPX TN": "BR266618320578N",
+            "Destination Address": "Rua Paul Redfern, 14",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9853802,
+            "Longitude": -43.2143402,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22410-080",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR266618320578N"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98226,-43.21206",
+      "lat": -22.9822578,
+      "lng": -43.212059,
+      "address": "Rua Redentor, 294, Apto 501",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR261435844965B",
+          "rawData": {
+            "Sequence": 88,
+            "Stop": 42,
+            "SPX TN": "BR261435844965B",
+            "Destination Address": "Rua Redentor, 294, Apto 501",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9822578,
+            "Longitude": -43.212059,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR261435844965B"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98236,-43.21240",
+      "lat": -22.9823594,
+      "lng": -43.2124037,
+      "address": "Rua Redentor, 301, Portaria",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR267479134010O",
+          "rawData": {
+            "Sequence": 89,
+            "Stop": 42,
+            "SPX TN": "BR267479134010O",
+            "Destination Address": "Rua Redentor, 301, Portaria",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9823594,
+            "Longitude": -43.2124037,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-030",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR267479134010O"
+        }
+      ]
+    },
+    {
+      "id": "pt_-22.98169,-43.21226",
+      "lat": -22.9816856,
+      "lng": -43.2122612,
+      "address": "Rua Nascimento Silva, 538, Apartamento 102",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BR2690892850894",
+          "rawData": {
+            "Sequence": 90,
+            "Stop": 43,
+            "SPX TN": "BR2690892850894",
+            "Destination Address": "Rua Nascimento Silva, 538, Apartamento 102",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.9816856,
+            "Longitude": -43.2122612,
+            "Neighborhood": "Ipanema",
+            "Zipcode": "22421-028",
+            "Planned AT": "AT20260929AES9Q"
+          },
+          "tracking": "BR2690892850894"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "configSource": "active-settings",
+    "manifestFileName": "29-09-2026.xlsx",
+    "importedAt": "2026-09-30T00:50:59.870Z",
+    "at": "AT20260929AES9Q",
+    "dominantNeighborhood": "Ipanema"
+  }
+}
