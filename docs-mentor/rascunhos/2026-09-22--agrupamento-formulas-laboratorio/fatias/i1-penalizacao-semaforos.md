@@ -2,6 +2,8 @@
 
 Requisito RF-70; fatia do épico TASK-RF-059 (Standard, esforço M/G a reavaliar). Proposta de plano para o Portão 1, preparada em 30/09/26. **Não autoriza execução.** A proposta original está em `status-epico-e-proximas-fatias.md`, seção "Nova Fatia I1".
 
+> **Suspenso em 30/09/26.** Este plano aguarda o resultado da TASK-SPIKE-004 (`i1-spike-valhalla.md`), aprovada pelo mantenedor como teste de viabilidade do Valhalla no PC. Se o teste passar, este plano será reescrito com o Valhalla como provedor; se não passar, segue como está, corrigindo o A* atual. A D1 (receitas individuais por tempo) vale nos dois casos.
+
 ## Pedido e restrição do mantenedor
 
 Veículos param em semáforos e cruzamentos; pedestres esperam para atravessar. O tempo modelado hoje ignora isso. Restrição explícita (30/09/26): a punição só é útil se os algoritmos a considerarem no cálculo; somar depois do cálculo não serve para nada.
