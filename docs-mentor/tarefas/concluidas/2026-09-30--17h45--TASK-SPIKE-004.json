@@ -1,0 +1,68 @@
+{
+  "id": "TASK-SPIKE-004",
+  "revisao_incremental_requerida": false,
+  "tipo": "SPIKE",
+  "titulo": "Testar a viabilidade do Valhalla no PC como provedor de rotas e matriz do laboratório",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-70",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 13:50",
+  "iniciada_em": "30/09/26 14:40",
+  "commit_base": "c17c6558a49f4745078ee3a984a833f74360900e",
+  "concluida_em": "30/09/26 17:45",
+  "plano": {
+    "muda": [
+      ".gitignore - ignora __utilidades-back-office__/valhalla/.local/",
+      "__utilidades-back-office__/valhalla/preparar.mjs - prepara ambiente, recorte e ladrilhos",
+      "__utilidades-back-office__/valhalla/servir.mjs - sobe o serviço local",
+      "__utilidades-back-office__/valhalla/medir.ts - medição dos critérios",
+      "__utilidades-back-office__/valhalla/README.md - uso em Windows e Ubuntu"
+    ],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null,
+    "saida_do_laboratorio": {
+      "tipo": "relatorio",
+      "artefato": ".mentor-saidas/valhalla-viabilidade/<data>/relatorio.json e resumo.md"
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Valhalla local reproduzível (preparar, servir, medir) e a medição que mostra o que ele resolve e o que não resolve na I1: rápido e estável, mas sem espera de semáforo na duração do carro e com velocidades otimistas.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Trocar o A* pelo Valhalla deixaria o tempo menos realista sem calibração; a espera de semáforo precisa entrar sobre a matriz que as receitas consomem.",
+      "a_direcao_se_mantem": true,
+      "porque": "O épico compara receitas pelo tempo total modelado; a I1 continua necessária e passa a ser feita sobre o Valhalla (I1a provedor, I1b calibração), sem compilar."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-30--17h45--TASK-SPIKE-004--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-spike-valhalla.md",
+    "sha256": "78dd33c753c7d2da08de33dddd493cf8ded815261eee072fffd814e1c1569fae",
+    "secao": null
+  }
+}

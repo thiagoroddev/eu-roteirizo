@@ -100,3 +100,4 @@
 | 30/09/26 02:34 | [`TASK-CHORE-037`](./2026-09-30--02h34--TASK-CHORE-037--estudo-humano.md) | CHORE | Permitir finalizar coordenadora de épico com fatias diretas encerradas | - | concluida | nao_requer |
 | 30/09/26 10:08 | [`TASK-BG-028`](./2026-09-30--10h08--TASK-BG-028--estudo-humano.md) | BG | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório | 4/27 de TASK-RF-059 | concluida | nao_requer |
 | 30/09/26 14:32 | [`TASK-CHORE-038`](./2026-09-30--14h32--TASK-CHORE-038--estudo-humano.md) | CHORE | Atualizar dependências vulneráveis e reverdecer a auditoria da CI | - | concluida | nao_requer |
+| 30/09/26 17:45 | [`TASK-SPIKE-004`](./2026-09-30--17h45--TASK-SPIKE-004--estudo-humano.md) | SPIKE | Testar a viabilidade do Valhalla no PC como provedor de rotas e matriz do laboratório | 27/27 de TASK-RF-059 | concluida | nao_requer |

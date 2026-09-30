@@ -83,3 +83,6 @@ __utilidades-back-office__/auto-roteirizacao/.cache/
 
 # Config local do Claude Code (preview de navegador etc.), nao pertence ao codigo do app.
 .claude/
+
+# Valhalla local do laboratório (TASK-SPIKE-004): ambiente Python, recorte OSM e ladrilhos, nunca no git
+__utilidades-back-office__/valhalla/.local/
