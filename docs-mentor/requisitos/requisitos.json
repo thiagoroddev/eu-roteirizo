@@ -977,5 +977,58 @@
     "criado_em": "28/09/26 14:21",
     "implementado_em": "28/09/26 14:33",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-68",
+    "tipo": "RF",
+    "enunciado": "Identificar no laboratório a troca de fórmula e desenhar o raio das paradas no mapa como no app normal",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Link da avaliação nomeia troca de fórmula e pesos",
+      "Parada selecionada mostra círculo tracejado do raio usado"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "30/09/26 11:40",
+    "implementado_em": null,
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-69",
+    "tipo": "RF",
+    "enunciado": "Criar no laboratório romaneios de teste nomeados, exportados como romaneio bruto importável no laboratório e no app normal",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Pontos marcados no mapa com nome do romaneio",
+      "Tipo nasce residencial e é editável para comercial",
+      "Arquivo no formato xlsx SPX importa no laboratório e no app com o tipo preservado pelo complemento"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "30/09/26 11:40",
+    "implementado_em": null,
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-70",
+    "tipo": "RF",
+    "enunciado": "Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Penalidade entra no custo do caminho mínimo e na matriz usada pelas receitas",
+      "Mesma penalidade na avaliação da referência humana",
+      "Parâmetros configuráveis com proveniência"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "30/09/26 11:40",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]

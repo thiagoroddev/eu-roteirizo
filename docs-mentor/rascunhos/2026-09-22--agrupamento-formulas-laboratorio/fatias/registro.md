@@ -30,10 +30,18 @@ No fechamento de A, criado RF-65 para sua entrega específica de UI/ajuda, mante
 | G3 | TASK-RF-077 | Telemetria analítica de paradas, desambiguação de endereços e tempos (Concluída) | `g-inspecao.md` |
 | G4 | TASK-RF-078 | Traçado viário da caminhada nos circuitos pedestres e vias a pé (Concluída) | `g-inspecao.md` |
 | H2 | TASK-RF-073 | Estudar referências humanas e comparar vencedores por modalidade (Concluída; fechamento e publicação autorizados) | `h2-implementation-plan.md` |
-| H2b | TASK-RF-080 | Registrar observações hipóteses e resultados de estudos do laboratório (Reserva) | `h2b-estudos-persistidos.md` |
-| I1 | [pendente] | Penalização de cruzamentos e semáforos veicular e pedestre (Anotada) | `status-epico-e-proximas-fatias.md` |
+| H2b | TASK-RF-080 | Registrar observações hipóteses e resultados de estudos do laboratório (Reserva; escopo ampliado em 30/09/26 com o raciocínio de cada decisão humana) | `h2b-estudos-persistidos.md` |
+| I1 | TASK-RF-083 | Penalizar semáforos e travessias no custo de trajeto veicular e pedestre dos algoritmos (Reserva; plano proposto para o Portão 1) | `i1-penalizacao-semaforos.md` |
 | I2 | TASK-RF-079 | Traçado sobre calçada com continuidade lateral e travessias explícitas (Concluída; validada pelo mantenedor) | `status-epico-e-proximas-fatias.md` |
 | I3 | TASK-BG-028 | Separar roteiro JSON de referência, romaneio bruto e receitas no laboratório (coordenadora concluída em 30/09/26; BG-029, BG-030, BG-032 e BG-033 concluídas; BG-031 complementar concluída) | `i3-bg028-implementation-plan.md` |
+
+Fora do épico, por decisão do mantenedor em 30/09/26 (ferramentas do laboratório; podem ser feitas antes do fechamento do épico, sem condicioná-lo):
+
+| Item | Tarefa | Título | Plano |
+|---|---|---|---|
+| J1 | TASK-BG-034 | Substituir cenários sintéticos por limite de entregas do romaneio carregado (Reserva) | `j1-limite-de-entregas.md` |
+| J2 | TASK-RF-081 | Identificar a troca de fórmula e desenhar o raio das paradas no mapa (Reserva; RF-68) | `j2-formula-e-raios.md` |
+| J3 | TASK-RF-082 | Criar romaneios de teste no laboratório exportados como romaneio bruto (Reserva; RF-69) | `j3-romaneio-de-teste.md` |
 
 Consulte o documento completo [Status do Épico e Próximas Fatias](status-epico-e-proximas-fatias.md) para o histórico consolidado e a especificação detalhada das fatias pendentes. Planos vinculados pelo CLI. A narrativa de cada fatia deve preservar seu detalhamento integral quando iniciada. Commit, fechamento e publicação continuam sujeitos aos portões próprios.
 
@@ -45,4 +53,4 @@ Portão 1 da BG-028 aprovado pelo mantenedor. Filhas geradas pelo CLI: TASK-BG-0
 
 BG-029, BG-030, BG-032 e BG-033 concluídas, com gates e critérios registrados em seus JSONs. BG-033 teve validação manual do mantenedor para partida automática do JSON e visualização do bruto. A complementar BG-031 também foi concluída e validada em 29/09/26: exporta no JSON os tempos globais ativos do app normal. A reconciliação do plano inicial, inclusive decisões posteriores que o substituem, está na narrativa aberta da coordenadora BG-028.
 
-**Estado para retomada (30/09/26):** TASK-RF-059 e TASK-RF-080 continuam abertas na reserva. A coordenadora TASK-BG-028 foi fechada em 30/09/26 pelo `task finalizar`, que passou a aceitar coordenadora com todas as fatias diretas encerradas (TASK-CHORE-037); o achado do cache OSM virou a dívida DT-013. O mesmo caminho fecha a TASK-RF-059, mas só depois que a RF-080 estiver encerrada. H2b/TASK-RF-080 ainda precisa de planejamento e execução. I1 (penalização de cruzamentos e semáforos) é somente uma proposta anotada, sem ID de tarefa nem aprovação de execução. Depois dessas decisões/entregas, reconciliar e fechar formalmente TASK-RF-059. Os JSONs das tarefas prevalecem sobre descrições históricas deste registro.
+**Estado para retomada (30/09/26):** TASK-RF-059 continua aberta na reserva, com duas fatias abertas: TASK-RF-080 (H2b, escopo ampliado com o raciocínio por decisão; falta plano e Portão 1) e TASK-RF-083 (I1, plano proposto em `i1-penalizacao-semaforos.md`, aguardando as decisões D1 a D5 do Portão 1). A coordenadora TASK-BG-028 foi fechada em 30/09/26 pelo `task finalizar`, que passou a aceitar coordenadora com todas as fatias diretas encerradas (TASK-CHORE-037); o achado do cache OSM virou a dívida DT-013. J1, J2 e J3 ficam fora do épico. O mantenedor quer concluí-las antes de fechar a RF-059, mas o `finalizar` só exige o encerramento da RF-080 e da RF-083. Decisões de 30/09/26: roteirizar no app e anotar no laboratório (sem editor de rota no laboratório); limite de entregas pela ordem do arquivo carregado; tipo do romaneio de teste pelo complemento do endereço. Os JSONs das tarefas prevalecem sobre descrições históricas deste registro.

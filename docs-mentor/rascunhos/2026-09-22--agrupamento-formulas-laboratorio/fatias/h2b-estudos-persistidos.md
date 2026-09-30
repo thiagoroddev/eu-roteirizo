@@ -24,3 +24,16 @@ Persistir pelo mecanismo E1, preservando pacotes e histórico existentes. Observ
 - Histórico e dossiê distinguem evidência, hipótese e recomendação futura, sem promoção automática.
 
 Mapear tipos, storage, pacote, editor, histórico e testes antes de executar. Reavaliar esforço e dividir novamente se ultrapassar o limite do Mentor. Nenhuma dependência externa decidida; MLflow/Aim são alternativas a reconsiderar caso o estudo local cresça. Manual futuro: salvar/reabrir, alterar avaliação e conferir vínculo original, exportar/importar e inspecionar referência parcial.
+
+## Revisão de escopo aprovada em 30/09/26: raciocínio de cada decisão humana
+
+Decisão do mantenedor: não haverá editor de roteirização no laboratório. O mantenedor roteiriza no app normal, exporta o JSON e, no laboratório, anota o raciocínio sobre a referência importada. Motivo: um editor no laboratório refaria paradas, grupos, raios, ordem e arrasto do app (esforço G a XG e duas telas para manter). O laboratório já importa o JSON, avalia a referência pelo mesmo motor das receitas e navega parada por parada (TASK-BG-032 e TASK-BG-033); anotar sobre isso é incremental.
+
+Acréscimo ao escopo desta fatia:
+
+- **Raciocínio por parada:** motivo escolhido de uma lista fechada e texto livre. Lista inicial a validar no plano: mesmo prédio, mesmo lado da calçada, evitar travessia, vaga para estacionar, mão da rua, acesso ou portaria, outro. A lista cresce depois dos primeiros usos, com versão.
+- **Raciocínio por decisão de ordem:** por que esta é a próxima parada, com os mesmos motivos mais os de sequência (menor volta, evitar retorno, mão da rua, semáforo).
+- **Formato para IAs:** JSON versionado com esquema declarado, ligado ao caso, à rodada e à parada ou decisão por ID da referência. A lista fechada é o que permite procurar padrões e propor algoritmos; o texto livre explica.
+- **Momento da anotação:** logo depois de exportar do app, enquanto o raciocínio está fresco. Anotar dentro do app na hora de roteirizar seria mais fiel, mas mexe no produto; fica para reavaliar se a anotação no laboratório se mostrar insuficiente.
+
+Continua valendo: anotar não altera tentativa, score, vencedor nem a referência; receita inspirada em raciocínio vira tarefa própria, testada em outros casos.

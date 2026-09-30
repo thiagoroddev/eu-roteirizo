@@ -50,7 +50,7 @@ Todas as fatias abaixo foram implementadas, validadas com 100% de aprovação no
 ---
 
 ### Nova Fatia I1: Penalização de Cruzamentos e Semáforos (Veicular e Pedestre)
-- **Estado em 29/09/26:** proposta anotada; ainda não possui ID de tarefa nem aprovação para execução.
+- **Estado em 30/09/26:** TASK-RF-083 (requisito RF-70) criada na reserva como fatia do épico. Plano proposto para o Portão 1 em `i1-penalizacao-semaforos.md`, com a restrição do mantenedor: a punição precisa entrar no custo usado pelos algoritmos. A descrição abaixo preserva a proposta original.
 - **Problema Observado**:
   - Tanto o tempo veicular quanto o tempo de caminhada a pé usam velocidade média configurada, sem modelar explicitamente o impacto de interrupções em esquinas e semáforos. Os valores de velocidade são configuráveis; os exemplos numéricos de versões anteriores não representam necessariamente os padrões atuais.
   - No mundo real:
@@ -100,4 +100,4 @@ Planejamento original da BG-028 registrado em `i3-bg028-implementation-plan.md`,
 
 Plano de paridade da BG-028 aprovado e executado nas filhas TASK-BG-029, TASK-BG-030, TASK-BG-032 e TASK-BG-033, todas concluídas. O plano original foi ampliado mediante decisões aprovadas para avaliar a referência no mesmo motor e integrar a navegação. A narrativa aberta da coordenadora registra as substituições de critérios e a validação manual. A complementar TASK-BG-031, que exporta os tempos globais ativos do app normal no JSON, foi concluída e validada em 29/09/26.
 
-**Próxima janela:** TASK-RF-080 (H2b) continua aberta na reserva para planejar e implementar anotações persistidas dos estudos; I1 requer decisão de escopo e criação formal de tarefa antes de execução. A coordenadora TASK-BG-028 foi fechada em 30/09/26. Resta, após reconciliar o escopo restante, o fechamento do épico TASK-RF-059, que o `finalizar` só aceita com todas as fatias diretas encerradas: a TASK-RF-080 aberta o bloqueia.
+**Próxima janela (30/09/26):** decidir D1 a D5 do plano da I1/TASK-RF-083 e, com o Portão 1 aprovado, iniciar a execução (divisão provável em I1a e I1b). Planejar a TASK-RF-080 com o escopo ampliado. Fora do épico, na reserva: TASK-BG-034, TASK-RF-081 e TASK-RF-082 (ver `registro.md`). O épico TASK-RF-059 fecha pelo `task finalizar` quando a RF-080 e a RF-083 estiverem encerradas.
