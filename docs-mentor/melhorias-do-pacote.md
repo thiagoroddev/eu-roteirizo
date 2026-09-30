@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Finalizar coordenadora de épico pelas fatias diretas (TASK-CHORE-037)
+
+- **Estado:** aplicada aqui em 30/09/26; falta levar ao pacote.
+- **Caso real:** em 30/09/26 o mantenedor pediu o fechamento formal da TASK-BG-028, coordenadora das fatias BG-029, BG-030, BG-032 e BG-033, todas concluídas. O `task fatiar` avisa que o épico "não se executa", mas o `task finalizar` só aceitava tarefa em execução e exigia gates, `commit_base` e diff próprios. A única saída era iniciar a coordenadora e fechá-la com `--retroativa` e gates de fachada. Nenhum épico tinha sido fechado até então; a TASK-RF-059 teria o mesmo bloqueio.
+- **O que mudou:** o `finalizar` reconhece coordenadora por `plano_do_epico` **e** ao menos uma tarefa com `fatia_de` apontando para ela. Sem as duas condições, segue o fechamento normal. Na coordenadora: fatia direta aberta, em execução ou pausada bloqueia e é nomeada; fatia cancelada ou absorvida só passa se o `## Desfecho` citar seu ID; exige narrativa com `## Desfecho` preenchido, `plano.composicao` quando a coordenadora também é fatia, e achados com destino. Não exige estado em execução, gates, `commit_base`, diff, REV nem validação manual próprios: a evidência está nas fatias, que passaram pelo próprio `finalizar`. A lista de fatias não é gravada na coordenadora, porque se deriva de `fatia_de`. Desfecho, achados, composição e a conclusão (mover, promover narrativa, vincular requisito) viraram funções compartilhadas pelos dois caminhos, sem mudança de comportamento no fechamento comum.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`; patch registrado pelo CLI.
+- **Teste:** `F12` em `docs-mentor/melhorias-do-pacote.test.ts`. Duas mutações conferidas: desligar o ramo da coordenadora derruba F12-2 a F12-4; aceitar pai sem `plano_do_epico` derruba F12-1.
+- **No pacote:** portar o ramo de coordenadora do `finalizar` e o teste F12; documentar em `processos/tarefa.md` (Cerimônia de Épico) que a coordenadora fecha pelo `finalizar` quando todas as fatias diretas estão encerradas.
+
 ### Pre-push respeita REV desativada no ref enviado (TASK-CHORE-036)
 
 - **Estado:** aplicada aqui em 29/09/26; falta levar ao pacote.

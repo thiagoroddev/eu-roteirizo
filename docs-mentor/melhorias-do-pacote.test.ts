@@ -2008,3 +2008,118 @@ describe("F09: preservacao integral do implementation_plan na narrativa e estudo
     expect(conteudoEstudo).toContain("## Desfecho e Validacao Real");
   }, 25_000);
 });
+
+describe("F12: finalizar coordenadora de épico pelas fatias diretas (TASK-CHORE-037)", () => {
+  let projeto = "";
+  const abertas = () => join(projeto, "docs-mentor", "tarefas", "abertas");
+  const concluidas = () => join(projeto, "docs-mentor", "tarefas", "concluidas");
+  const ler = (id: string) => JSON.parse(readFileSync(join(abertas(), `${id}.json`), "utf8"));
+  const gravar = (t: Record<string, unknown>) => writeFileSync(join(abertas(), `${t.id}.json`), JSON.stringify(t, null, 2) + "\n", "utf8");
+  const narrar = (id: string, desfecho: string | null) =>
+    writeFileSync(
+      join(abertas(), `${id}.md`),
+      `# ${id} · Coordenadora\n\n## Reconciliação\nFatias executadas separadamente.\n${desfecho === null ? "" : `\n## Desfecho e Validação Real\n${desfecho}\n`}`,
+      "utf8",
+    );
+  /** Conclusao simulada: a fatia ja' passou pelo proprio finalizar, que nao e' o objeto deste teste. */
+  const concluirFatia = (id: string) => {
+    const t = ler(id);
+    t.estado = "concluida";
+    t.concluida_em = "30/09/26 10:00";
+    writeFileSync(join(concluidas(), `2026-09-30--10h00--${id}.json`), JSON.stringify(t, null, 2) + "\n", "utf8");
+    rmSync(join(abertas(), `${id}.json`));
+  };
+
+  beforeAll(() => {
+    projeto = mkdtempSync(join(tmpdir(), "mentor-coordenadora-"));
+    mentor(projeto, "init");
+    git(projeto, "init", "-b", "main");
+    git(projeto, "config", "user.name", "Teste Mentor");
+    git(projeto, "config", "user.email", "teste@mentor.invalid");
+    git(projeto, "add", ".");
+    git(projeto, "commit", "-m", "docs: estado inicial");
+    const nova = (titulo: string) =>
+      mentor(projeto, "task", "nova", "--tipo", "CHORE", "--titulo", titulo, "--esforco", "P/XG", "--origem", "titulo-autossuficiente", "--cerimonia", "Standard");
+    nova("Coordenadora do teste");
+    mentor(projeto, "task", "fatiar", "TASK-CHORE-001", "--titulos", "Primeira fatia|Segunda fatia|Terceira fatia");
+    nova("Tarefa comum com plano de epico e sem fatias");
+    nova("Tarefa comum apontada como pai sem plano de epico");
+    nova("Fatia avulsa");
+    const avulsa = ler("TASK-CHORE-007");
+    avulsa.fatia_de = "TASK-CHORE-006";
+    gravar(avulsa);
+    const semFatias = ler("TASK-CHORE-005");
+    semFatias.plano_do_epico = ler("TASK-CHORE-001").plano_do_epico;
+    gravar(semFatias);
+  });
+
+  afterAll(() => {
+    try {
+      rmSync(projeto, { recursive: true, force: true });
+    } catch {
+      // noop
+    }
+  });
+
+  it("F12-1: sem plano_do_epico ou sem fatia direta, a tarefa segue o fechamento normal", () => {
+    for (const id of ["TASK-CHORE-005", "TASK-CHORE-006"]) {
+      narrar(id, "Nada executado.");
+      const r = mentorComStatus(projeto, "task", "finalizar", id);
+      expect(r.status).not.toBe(0);
+      expect(r.saida).toContain('nao "em-execucao"');
+      expect(r.saida).not.toContain("coordenadora");
+    }
+  }, 25_000);
+
+  it("F12-2: fatia viva bloqueia e a recusa nomeia a fatia", () => {
+    narrar("TASK-CHORE-001", "Fatias entregues.");
+    concluirFatia("TASK-CHORE-002");
+    const r = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001");
+    expect(r.status).not.toBe(0);
+    expect(r.saida).toContain('fatia TASK-CHORE-003 ainda esta "aberta"');
+    expect(r.saida).toContain('fatia TASK-CHORE-004 ainda esta "aberta"');
+    expect(r.saida).not.toContain("em-execucao");
+    expect(r.saida).not.toContain("gate");
+  }, 25_000);
+
+  it("F12-3: cancelada ou absorvida exige o ID no Desfecho; Desfecho e composição são obrigatórios", () => {
+    mentor(projeto, "task", "cancelar", "TASK-CHORE-003", "--motivo", "Escopo deixou de ser necessário no teste");
+    mentor(projeto, "task", "absorver", "TASK-CHORE-004", "--por", "TASK-CHORE-002");
+
+    narrar("TASK-CHORE-001", null);
+    let r = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001");
+    expect(r.status).not.toBe(0);
+    expect(r.saida).toContain("ainda nao contem a secao '## Desfecho'");
+
+    narrar("TASK-CHORE-001", "A TASK-CHORE-002 entregou o escopo.");
+    r = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001");
+    expect(r.status).not.toBe(0);
+    expect(r.saida).toContain("fatia TASK-CHORE-003 foi cancelada: cite TASK-CHORE-003 no Desfecho");
+    expect(r.saida).toContain("fatia TASK-CHORE-004 foi absorvida por TASK-CHORE-002");
+
+    const pai = ler("TASK-CHORE-001");
+    pai.fatia_de = "TASK-CHORE-099";
+    gravar(pai);
+    narrar("TASK-CHORE-001", "TASK-CHORE-002 entregou. TASK-CHORE-003 foi cancelada por perder o motivo. TASK-CHORE-004 foi absorvida pela TASK-CHORE-002.");
+    r = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001");
+    expect(r.status).not.toBe(0);
+    expect(r.saida).toContain('plano nao contem secao "composicao"');
+    pai.fatia_de = null;
+    gravar(pai);
+  }, 25_000);
+
+  it("F12-4: fecha sem estado em execução, gates, commit_base ou diff e promove a narrativa", () => {
+    const pai = ler("TASK-CHORE-001");
+    expect(pai.estado).toBe("aberta");
+    expect(pai.commit_base).toBeNull();
+    expect(pai.gates).toEqual({});
+
+    const r = mentorComStatus(projeto, "task", "finalizar", "TASK-CHORE-001");
+    expect(r.status).toBe(0);
+    expect(r.saida).toContain("TASK-CHORE-001 concluida como coordenadora de 3 fatia(s)");
+    expect(existsSync(join(abertas(), "TASK-CHORE-001.json"))).toBe(false);
+    const estudo = readdirSync(concluidas()).find((f) => f.includes("TASK-CHORE-001") && f.endsWith("--estudo-humano.md"));
+    expect(estudo).toBeDefined();
+    expect(readFileSync(join(concluidas(), estudo!), "utf8")).toContain("TASK-CHORE-003 foi cancelada");
+  }, 25_000);
+});

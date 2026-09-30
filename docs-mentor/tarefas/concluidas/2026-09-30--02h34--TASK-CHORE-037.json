@@ -1,0 +1,116 @@
+{
+  "id": "TASK-CHORE-037",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Permitir finalizar coordenadora de épico com fatias diretas encerradas",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 02:22",
+  "iniciada_em": "30/09/26 02:23",
+  "commit_base": "ac55f1959e91cd2011477bf5e0009ea4046d8ffc",
+  "concluida_em": "30/09/26 02:34",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-tarefa.ts - finalizar reconhece coordenadora (plano_do_epico + ao menos uma fatia direta) e aplica o caminho de encerramento de épico",
+      "docs-mentor/melhorias-do-pacote.test.ts - F12: regressão do fechamento de coordenadora e da recusa para tarefa comum",
+      "docs-mentor/melhorias-do-pacote.md - entrada em Corrigidas aqui",
+      "docs-mentor/patches-do-pacote.json - digest do patch local registrado pelo CLI"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Coordenadora (plano_do_epico e ao menos uma fatia direta) com todas as fatias concluídas fecha sem estar em execução e sem gates, commit_base ou diff próprios.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F12",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"F12\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 66 skipped (70)\n   Start at  02:33:17\n   Duration  6.04s (transform 329ms, setup 183ms, import 356ms, tests 4.75s, environment 561ms)",
+          "executado_em": "30/09/26 02:33"
+        }
+      },
+      {
+        "texto": "Fatia direta aberta, em execução ou pausada bloqueia o fechamento e a recusa nomeia a fatia.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F12",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"F12\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 66 skipped (70)\n   Start at  02:33:26\n   Duration  5.96s (transform 323ms, setup 188ms, import 350ms, tests 4.68s, environment 555ms)",
+          "executado_em": "30/09/26 02:33"
+        }
+      },
+      {
+        "texto": "Fatia cancelada ou absorvida só permite o fechamento se o Desfecho citar seu ID explicando como o escopo foi resolvido.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F12",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"F12\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 66 skipped (70)\n   Start at  02:33:34\n   Duration  6.53s (transform 321ms, setup 188ms, import 348ms, tests 5.26s, environment 551ms)",
+          "executado_em": "30/09/26 02:33"
+        }
+      },
+      {
+        "texto": "Coordenadora exige narrativa com ## Desfecho preenchido e, quando ela própria é fatia, plano.composicao completa.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F12",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"F12\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 66 skipped (70)\n   Start at  02:33:43\n   Duration  6.06s (transform 319ms, setup 185ms, import 348ms, tests 4.79s, environment 554ms)",
+          "executado_em": "30/09/26 02:33"
+        }
+      },
+      {
+        "texto": "Tarefa com plano_do_epico sem fatias diretas, ou com fatias mas sem plano_do_epico, segue o caminho normal (continua exigindo em-execucao).",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > F12",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t \"F12\"",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo\n\n\n Test Files  1 passed (1)\n      Tests  4 passed | 66 skipped (70)\n   Start at  02:33:51\n   Duration  5.92s (transform 323ms, setup 183ms, import 349ms, tests 4.66s, environment 543ms)",
+          "executado_em": "30/09/26 02:33"
+        }
+      }
+    ],
+    "impacto": "Somente o comando task finalizar do Mentor. Tarefas comuns seguem o fluxo atual; o novo caminho vale apenas para coordenadoras com fatias diretas. Não toca código do produto.",
+    "riscos": [
+      "Coordenadora fecha sem REV nem gates próprios: a evidência está nas fatias, que passaram pelo próprio finalizar.",
+      "instalar --forcar sobrescreve a correção antes de ela chegar ao pacote; coberta pela regra 5 de melhorias-do-pacote.md e pelo teste F12."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram fechar a BG-028; proponho um ramo no finalizar para coordenadoras e um teste. É do tamanho do pedido porque sem ele o fechamento só sairia com gates de fachada, e a mesma regra serve à RF-059. Sem comando novo nem campo novo: as fatias já apontam para a coordenadora por fatia_de.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "pedido_original": "Fechar formalmente a TASK-BG-028. Reconhecer coordenadora por plano_do_epico e filhas diretas, exigir ao menos uma filha; canceladas/absorvidas só com explicação no desfecho; filha aberta bloqueia. Exigir Desfecho e composição, mas não gates, commit_base ou diff próprios.",
+    "problema_canonico": "Fechamento de épico por conclusão dos itens filhos (rollup de issue pai, como em Jira/GitHub Projects)"
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-30--02h34--TASK-CHORE-037--estudo-humano.md"
+}

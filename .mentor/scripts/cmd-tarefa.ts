@@ -867,9 +867,134 @@ function marcadoresEm(valor: unknown, onde: string, achados: string[]): void {
   }
 }
 
+const DESFECHO = /(?:^|\n)#{1,3}\s*(?:\d+\.\s*)?Desfecho[^\n]*(?:\n([\s\S]*?))?(?=\n##?\s|$)/i
+
+function problemasDoDesfecho(conteudoNarrativa: string): string[] {
+  const matchDesfecho = DESFECHO.exec(conteudoNarrativa)
+  if (!matchDesfecho) {
+    return [
+      "A narrativa da tarefa ainda nao contem a secao '## Desfecho'. Conforme o processo de Fechamento, registre a secao antes de finalizar descrevendo: (1) resultado da validacao manual e comportamento real observado no app; (2) armadilhas tecnicas, peculiaridades de ambiente ou aprendizados da sessao (concorrencia, persistencia, cache, UX); (3) status final dos gates e conclusao.",
+    ]
+  }
+  if (!matchDesfecho[1]?.trim()) return ["A secao '## Desfecho' da narrativa esta vazia. Registre o comportamento observado, armadilhas tecnicas e conclusao."]
+  return []
+}
+
+function problemasDosAchados(tarefa: Tarefa): string[] {
+  const problemas: string[] = []
+  tarefa.achados.forEach((a, i) => {
+    if (!DESTINOS_DE_ACHADO.includes(a.destino)) {
+      problemas.push(`achado[${i}] com destino invalido "${a.destino}". Aceitos: ${DESTINOS_DE_ACHADO.join(' | ')}`)
+    }
+    if (!a.ref || !a.ref.trim()) {
+      problemas.push(`achado[${i}] sem "ref": o ID criado, ou o motivo do descarte`)
+    }
+  })
+  return problemas
+}
+
+function problemasDaComposicao(tarefa: Tarefa): string[] {
+  if (!tarefa.fatia_de) return []
+  const comp = tarefa.plano.composicao
+  if (!comp) return [`tarefa e' fatia do epico ${tarefa.fatia_de} mas plano nao contem secao "composicao"`]
+  const problemas: string[] = []
+  if (typeof comp.a_direcao_se_mantem !== 'boolean') {
+    problemas.push('plano.composicao.a_direcao_se_mantem deve ser booleano (true ou false)')
+  }
+  if (!comp.o_que_esta_fatia_entrega || !comp.o_que_esta_fatia_entrega.trim() || comp.o_que_esta_fatia_entrega.includes(MARCADOR)) {
+    problemas.push('plano.composicao.o_que_esta_fatia_entrega deve ser preenchido sem marcador')
+  }
+  if (!comp.porque || !comp.porque.trim() || comp.porque.includes(MARCADOR)) {
+    problemas.push('plano.composicao.porque deve ser preenchido sem marcador')
+  }
+  return problemas
+}
+
+/** Move para concluidas, promove a narrativa e grava o vinculo com requisitos. Comum a tarefa e coordenadora. */
+function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
+  const c = caminhos()
+  tarefa.estado = 'concluida'
+  tarefa.concluida_em = agora().log
+
+  const base = `${agora().nome}--${tarefa.id}`
+  tarefa.narrativa = `${base}--estudo-humano.md`
+  escreverJson(`${c.concluidas}/${base}.json`, tarefa)
+  renameSync(narrativa, `${c.concluidas}/${base}--estudo-humano.md`)
+  rmSync(caminho)
+
+  // O vinculo requisito <-> tarefa e gravado aqui, nunca pela IA.
+  if (tarefa.requisitos.length) {
+    const reqs = carregarRequisitos()
+    for (const r of reqs as Requisito[]) {
+      if (!tarefa.requisitos.includes(r.id)) continue
+      if (!r.tarefas.includes(tarefa.id)) r.tarefas.push(tarefa.id)
+      if (tarefa.tipo === 'RF' || tarefa.tipo === 'RN' || tarefa.tipo === 'RNF') {
+        r.status = 'implementado'
+        r.implementado_em = tarefa.concluida_em
+      }
+    }
+    escreverJson(c.requisitos, reqs)
+  }
+}
+
+/**
+ * Coordenadora e' o pai fatiado: tem plano_do_epico e ao menos uma fatia direta. Nao se executa,
+ * entao nao tem estado em execucao, gates, commit_base nem diff proprios: a evidencia vive nas fatias.
+ * Sem as duas condicoes, a tarefa segue o fechamento normal e nao ganha dispensa por engano.
+ */
+export function fatiasDiretas(tarefa: Tarefa, todas: Tarefa[]): Tarefa[] | null {
+  if (!tarefa.plano_do_epico) return null
+  const fatias = todas.filter((t) => t.fatia_de === tarefa.id)
+  return fatias.length ? fatias : null
+}
+
+function finalizarCoordenadora(id: string, caminho: string, tarefa: Tarefa, fatias: Tarefa[]): void {
+  const impedimentos: string[] = []
+  if (tarefa.estado === 'concluida' || tarefa.estado === 'cancelada') impedimentos.push(`estado e "${tarefa.estado}"`)
+
+  const vivas = fatias.filter((f) => f.estado !== 'concluida' && f.estado !== 'cancelada')
+  for (const f of vivas) impedimentos.push(`fatia ${f.id} ainda esta "${f.estado}": o epico so fecha com todas as fatias diretas encerradas`)
+
+  impedimentos.push(...problemasDaComposicao(tarefa))
+  impedimentos.push(...problemasDosAchados(tarefa))
+
+  const narrativa = narrativaDe(caminho)
+  if (!existe(narrativa)) {
+    impedimentos.push('narrativa ausente: a coordenadora registra no Desfecho como as fatias compuseram o epico')
+  } else {
+    const conteudo = lerTexto(narrativa)
+    const problemasDesfecho = problemasDoDesfecho(conteudo)
+    impedimentos.push(...problemasDesfecho)
+    if (!problemasDesfecho.length) {
+      const desfecho = DESFECHO.exec(conteudo)?.[1] ?? ''
+      for (const f of fatias.filter((x) => x.estado === 'cancelada')) {
+        if (!desfecho.includes(f.id)) {
+          const como = f.absorvida_por ? `absorvida por ${f.absorvida_por}` : 'cancelada'
+          impedimentos.push(`fatia ${f.id} foi ${como}: cite ${f.id} no Desfecho explicando como o escopo dela foi resolvido`)
+        }
+      }
+    }
+  }
+
+  if (impedimentos.length) {
+    registrarRecusa('task finalizar', id, impedimentos)
+    console.error(`Nao da para fechar a coordenadora ${id}:`)
+    for (const i of impedimentos) console.error(`  - ${i}`)
+    process.exitCode = 1
+    return
+  }
+
+  concluir(tarefa, caminho, narrativa)
+  regenerarTudo()
+  const resumo = fatias.map((f) => `${f.id} (${f.estado === 'cancelada' ? (f.absorvida_por ? 'absorvida' : 'cancelada') : 'concluida'})`).join(', ')
+  console.log(`${id} concluida como coordenadora de ${fatias.length} fatia(s): ${resumo}.`)
+}
+
 export function finalizar(id: string, flags: Flags = {}): void {
   const c = caminhos()
   const { caminho, tarefa } = localizar(id)
+  const fatias = fatiasDiretas(tarefa, carregarTarefas())
+  if (fatias) { finalizarCoordenadora(id, caminho, tarefa, fatias); return }
   const ctx = carregarContexto()
   const impedimentos: string[] = []
   let melhoriaDoMentor = false
@@ -980,22 +1105,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   }
 
   // Frente B: Composicao de fatia de epico
-  if (tarefa.fatia_de) {
-    const comp = tarefa.plano.composicao
-    if (!comp) {
-      impedimentos.push(`tarefa e' fatia do epico ${tarefa.fatia_de} mas plano nao contem secao "composicao"`)
-    } else {
-      if (typeof comp.a_direcao_se_mantem !== 'boolean') {
-        impedimentos.push('plano.composicao.a_direcao_se_mantem deve ser booleano (true ou false)')
-      }
-      if (!comp.o_que_esta_fatia_entrega || !comp.o_que_esta_fatia_entrega.trim() || comp.o_que_esta_fatia_entrega.includes(MARCADOR)) {
-        impedimentos.push('plano.composicao.o_que_esta_fatia_entrega deve ser preenchido sem marcador')
-      }
-      if (!comp.porque || !comp.porque.trim() || comp.porque.includes(MARCADOR)) {
-        impedimentos.push('plano.composicao.porque deve ser preenchido sem marcador')
-      }
-    }
-  }
+  impedimentos.push(...problemasDaComposicao(tarefa))
 
   // M3: Governanca de restricoes fundadoras
   const probsRestricoes = validarRestricoesNoFechamento(tarefa, carregarTarefas(), c)
@@ -1121,14 +1231,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   }
 
   // Achado nao sobrevive ao fechamento: ou tem destino, ou o fechamento para.
-  tarefa.achados.forEach((a, i) => {
-    if (!DESTINOS_DE_ACHADO.includes(a.destino)) {
-      impedimentos.push(`achado[${i}] com destino invalido "${a.destino}". Aceitos: ${DESTINOS_DE_ACHADO.join(' | ')}`)
-    }
-    if (!a.ref || !a.ref.trim()) {
-      impedimentos.push(`achado[${i}] sem "ref": o ID criado, ou o motivo do descarte`)
-    }
-  })
+  impedimentos.push(...problemasDosAchados(tarefa))
 
   const narrativa = narrativaDe(caminho)
   if (!existe(narrativa)) {
@@ -1144,14 +1247,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
     if (!tarefa.plano_ref && conteudoNarrativa.includes(MARCADOR)) {
       impedimentos.push(`marcador ${MARCADOR} nao preenchido na narrativa`)
     }
-    const matchDesfecho = /(?:^|\n)#{1,3}\s*(?:\d+\.\s*)?Desfecho[^\n]*(?:\n([\s\S]*?))?(?=\n##?\s|$)/i.exec(conteudoNarrativa)
-    if (!matchDesfecho) {
-      impedimentos.push(
-        "A narrativa da tarefa ainda nao contem a secao '## Desfecho'. Conforme o processo de Fechamento, registre a secao antes de finalizar descrevendo: (1) resultado da validacao manual e comportamento real observado no app; (2) armadilhas tecnicas, peculiaridades de ambiente ou aprendizados da sessao (concorrencia, persistencia, cache, UX); (3) status final dos gates e conclusao.",
-      )
-    } else if (!matchDesfecho[1]?.trim()) {
-      impedimentos.push("A secao '## Desfecho' da narrativa esta vazia. Registre o comportamento observado, armadilhas tecnicas e conclusao.")
-    }
+    impedimentos.push(...problemasDoDesfecho(conteudoNarrativa))
   }
 
   for (const [nome, decl] of melhoriaDoMentor ? [] : Object.entries(ctx.gates).filter(([nome]) => politica.gates_obrigatorios.includes(nome))) {
@@ -1359,28 +1455,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
   }
 
   if (registroArtefatosLocais) escreverTexto(narrativa, `${lerTexto(narrativa)}\n\nExclusao explicita de entradas locais no fechamento: ${registroArtefatosLocais}\n`)
-  tarefa.estado = 'concluida'
-  tarefa.concluida_em = agora().log
-
-  const base = `${agora().nome}--${tarefa.id}`
-  tarefa.narrativa = `${base}--estudo-humano.md`
-  escreverJson(`${c.concluidas}/${base}.json`, tarefa)
-  renameSync(narrativa, `${c.concluidas}/${base}--estudo-humano.md`)
-  rmSync(caminho)
-
-  // O vinculo requisito <-> tarefa e gravado aqui, nunca pela IA.
-  if (tarefa.requisitos.length) {
-    const reqs = carregarRequisitos()
-    for (const r of reqs as Requisito[]) {
-      if (!tarefa.requisitos.includes(r.id)) continue
-      if (!r.tarefas.includes(tarefa.id)) r.tarefas.push(tarefa.id)
-      if (tarefa.tipo === 'RF' || tarefa.tipo === 'RN' || tarefa.tipo === 'RNF') {
-        r.status = 'implementado'
-        r.implementado_em = tarefa.concluida_em
-      }
-    }
-    escreverJson(c.requisitos, reqs)
-  }
+  concluir(tarefa, caminho, narrativa)
 
   const ctxAtualizado = regenerarTudoEDevolverContexto()
   console.log(`${id} concluida.`)
