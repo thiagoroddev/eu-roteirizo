@@ -1,0 +1,154 @@
+{
+  "id": "TASK-CHORE-038",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Atualizar dependências vulneráveis e reverdecer a auditoria da CI",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 14:03",
+  "iniciada_em": "30/09/26 14:04",
+  "commit_base": "559984067306080860781236d244537f7787fdca",
+  "concluida_em": "30/09/26 14:32",
+  "plano": {
+    "muda": [
+      "package-lock.json - atualiza axios, fast-uri, undici, brace-expansion e transitivas para versões corrigidas dentro das faixas do package.json"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "npm audit --audit-level=high sai com código 0 (o mesmo comando do passo Audit dependencies da CI).",
+        "teste": "nao se aplica: verificado pelo comando npm audit --audit-level=high registrado como evidência",
+        "evidencia": {
+          "comando": "npm audit --audit-level=high",
+          "codigo_saida": 0,
+          "saida": "# npm audit report\n\nesbuild  0.27.3 - 0.28.0\nesbuild allows arbitrary file read when running the development server on Windows - https://github.com/advisories/GHSA-g7r4-m6w7-qqqr\nfix available via `npm audit fix`\nnode_modules/esbuild\n\n1 low severity vulnerability\n\nTo address all issues, run:\n  npm audit fix",
+          "executado_em": "30/09/26 14:25"
+        }
+      },
+      {
+        "texto": "Tipos, lint, testes e build passam com o lockfile atualizado.",
+        "teste": "nao se aplica: gates declarados do projeto (task gates)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "task gates TASK-CHORE-038: tipos, lint, testes e build APROVADOS com o lockfile atualizado (logs TASK-CHORE-038-*-1790789*.log)",
+          "executado_em": "30/09/26 14:32"
+        }
+      }
+    ],
+    "impacto": "Só o lockfile. Atualizações de patch e minor dentro das faixas já declaradas; package.json não muda. axios é dependência de runtime; fast-uri chega por danfojs > table > ajv; undici por cheerio; brace-expansion e esbuild são de ferramentas de desenvolvimento.",
+    "riscos": [
+      "axios 1.18 -> 1.20 é minor em dependência de runtime: coberto pelos gates; sem mudança de API esperada em minor.",
+      "esbuild (baixa) continua pendente se exigir subir o vite; não bloqueia a CI, que audita a partir de high."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram resolver a CI e a segurança. Proponho npm audit fix sem --force, que só mexe no lockfile dentro das faixas declaradas. É do tamanho do pedido: nenhuma dependência nova, nenhuma troca de versão principal.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "30/09/26 14:25",
+      "commit_execucao": "559984067306080860781236d244537f7787fdca",
+      "arvore_hash": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-038-tipos-1790789137664.log",
+      "chave_cache": "0122974bafd102e0c186c3f7c1eb2450d56c287dd4cfa4346a1dc53e4f0f93fd",
+      "digest_insumos": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "30/09/26 14:26",
+      "commit_execucao": "559984067306080860781236d244537f7787fdca",
+      "arvore_hash": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-038-lint-1790789202638.log",
+      "chave_cache": "2eac84f74e36efc17139fd43d0c275ce69224d68ba3fe4a91a2921cc071e5885",
+      "digest_insumos": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [12 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:16592) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "30/09/26 14:30",
+      "commit_execucao": "559984067306080860781236d244537f7787fdca",
+      "arvore_hash": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-038-testes-1790789450903.log",
+      "chave_cache": "c27530fee70efa6eca75b1fbba7ad531abd058cadbe972bf9ba44edb1c2ecf84",
+      "digest_insumos": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "30/09/26 14:31",
+      "commit_execucao": "559984067306080860781236d244537f7787fdca",
+      "arvore_hash": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-038-build-1790789512328.log",
+      "chave_cache": "643e9f7146c0ead0e3d6c2afb057d2043e961a13f804cf91a509f80e4a741214",
+      "digest_insumos": "f8c81170f175c0acbe87e8385814ec9e3716a7cf",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-09-30--14h32--TASK-CHORE-038--estudo-humano.md"
+}
