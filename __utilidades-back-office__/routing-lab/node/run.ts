@@ -13,13 +13,15 @@ import { cloneRecipe, type Recipe, type RecipeSnapshot } from "../core/recipe";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
 import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
+import { collectScenarioPoints } from "../core/scenario";
 import type { LabRunManifest } from "../core/manifest";
-import type { Scenario } from "../core/types";
+import type { OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
-import { LocalRoadProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { LocalRoadProvider, type RoadRoutingProvider } from "../providers/localRoadProvider";
+import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
+import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider } from "../providers/valhallaProvider";
 
 export interface LabCliOptions {
   readonly runId?: string;
@@ -34,6 +36,10 @@ export interface LabCliOptions {
   readonly maxOperations?: number;
   readonly outputDir?: string;
   readonly seed?: number;
+  readonly motor?: "local" | "valhalla";
+  readonly routingEngine?: "local" | "valhalla";
+  readonly assumptions?: Partial<OperationalAssumptions>;
+  readonly valhallaUrl?: string;
 }
 
 export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
@@ -122,9 +128,47 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   }
 
   // 5. Provedores viário e pedestre
-  const roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true }) : new SyntheticRoadProvider();
-  const walkingProvider = roadGraph ? new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true }) : new LocalWalkingProvider(null, { fallbackOnUnreachable: true });
-  const roadGraphFingerprint = computeRoadGraphFingerprint(roadGraph);
+  const engine: RoutingEngineId = options.motor ?? options.routingEngine ?? "local";
+  let roadProvider: RoadRoutingProvider;
+  let walkingProvider: WalkingRoutingProvider;
+  let roadGraphFingerprint: string;
+
+  if (engine === "valhalla") {
+    const valhallaClient = new ValhallaClient(options.valhallaUrl);
+    const walkingSpeedMps =
+      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0 ? options.assumptions.walkingSpeedMps : 1.0;
+    const vRoad = new ValhallaRoadProvider(valhallaClient);
+    const vWalk = new ValhallaWalkingProvider(valhallaClient, { walkingSpeedMps });
+    const points = collectScenarioPoints(scenario);
+    if (points.length > 0) {
+      await vRoad.preparar(points);
+      await vWalk.preparar(points);
+    }
+    roadProvider = vRoad;
+    walkingProvider = vWalk;
+    roadGraphFingerprint = "valhalla:local";
+  } else {
+    const vehicleSpeedKmH =
+      options.assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(options.assumptions.vehicleSpeedKmH) && options.assumptions.vehicleSpeedKmH > 0
+        ? options.assumptions.vehicleSpeedKmH
+        : undefined;
+    const walkingSpeedMps =
+      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0
+        ? options.assumptions.walkingSpeedMps
+        : undefined;
+
+    roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH });
+    walkingProvider = new LocalWalkingProvider(roadGraph ? roadGraph : null, {
+      fallbackOnUnreachable: true,
+      walkingSpeedMps,
+    });
+    roadGraphFingerprint = computeRoadGraphFingerprint(roadGraph);
+  }
+
+  const effectiveAssumptions: Partial<OperationalAssumptions> = {
+    ...options.assumptions,
+    routingEngine: engine,
+  };
 
   // 6. Execução
   const manifest = await executeLabRun({
@@ -135,6 +179,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     roadGraphFingerprint,
     recipes: resolvedRecipes,
     formula,
+    assumptions: effectiveAssumptions,
     budget: {
       maxOperations: options.maxOperations,
     },
@@ -156,6 +201,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     "",
     `- **Cenário:** ${manifest.scenarioName} (${manifest.deliveryCount} entregas, ${manifest.packageCount} pacotes)`,
     `- **Fórmula:** ${manifest.formula.name} (${manifest.formula.unit})`,
+    `- **Motor:** ${effectiveAssumptions.routingEngine ?? "local"}`,
     `- **Status:** ${manifest.status}`,
     `- **Duração Total:** ${manifest.totalDurationMs}ms (Preparação: ${manifest.commonPreparationMs}ms)`,
     "",
@@ -177,9 +223,36 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   return manifest;
 }
 
+export function parseCliArgs(args: readonly string[]): LabCliOptions {
+  const options: Record<string, unknown> = {};
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--motor" && args[i + 1]) {
+      const val = args[++i];
+      if (val === "local" || val === "valhalla") {
+        options.motor = val;
+      }
+    } else if (arg === "--scenario" && args[i + 1]) {
+      options.scenarioPath = args[++i];
+    } else if (arg === "--road-graph" && args[i + 1]) {
+      options.roadGraphPath = args[++i];
+    } else if (arg === "--run-id" && args[i + 1]) {
+      options.runId = args[++i];
+    } else if (arg === "--formula" && args[i + 1]) {
+      options.formulaId = args[++i];
+    } else if (arg === "--max-ops" && args[i + 1]) {
+      options.maxOperations = Number(args[++i]);
+    } else if (arg === "--out-dir" && args[i + 1]) {
+      options.outputDir = args[++i];
+    }
+  }
+  return options as LabCliOptions;
+}
+
 // Execução direta via CLI se chamado como script principal
 if (process.argv[1]?.endsWith("run.ts")) {
-  void runLabCli().then((m) => {
+  const parsed = parseCliArgs(process.argv.slice(2));
+  void runLabCli(parsed).then((m) => {
     console.log(`Rodada ${m.runId} concluída com status: ${m.status}`);
   });
 }

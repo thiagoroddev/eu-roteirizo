@@ -9,6 +9,7 @@
 import { useState, useMemo } from "react";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
+import type { RoutingEngineId } from "../../core/types";
 import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
@@ -24,6 +25,7 @@ export interface ComparisonTableProps {
   readonly onSelectAttempt: (attemptId: string) => void;
   readonly defaultBaselineRecipeId?: string;
   readonly scenarioDeliveryCount?: number;
+  readonly routingEngine?: RoutingEngineId;
 }
 
 function ReferenceCards({ reference, selected, onSelect }: { reference: ReferenceRunAttempt; selected: boolean; onSelect: () => void }) {
@@ -122,7 +124,15 @@ function fmtDur(seconds?: number | null): string {
   return `${Math.round(seconds)} s`;
 }
 
-export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelectAttempt, defaultBaselineRecipeId = "imported-order-individual", scenarioDeliveryCount }: ComparisonTableProps) => {
+export const ComparisonTable = ({
+  attempts,
+  formula,
+  selectedAttemptId,
+  onSelectAttempt,
+  defaultBaselineRecipeId = "imported-order-individual",
+  scenarioDeliveryCount,
+  routingEngine,
+}: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
   const [ruler, setRuler] = useState<"operational" | "experimental">("operational");
@@ -130,6 +140,8 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
 
   const reference = attempts.find(isReferenceAttempt);
   const withoutRoadGraph = attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph);
+  const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
+  const effectiveEngine: "valhalla" | "local" | "synthetic" = routingEngine === "valhalla" || hasValhallaEvidence ? "valhalla" : routingEngine === "local" || !withoutRoadGraph ? "local" : "synthetic";
 
   // Categorização das tentativas
   const categorized = useMemo(() => groupAttemptsByCategory(attempts), [attempts]);
@@ -241,6 +253,43 @@ export const ComparisonTable = ({ attempts, formula, selectedAttemptId, onSelect
     <div className="space-y-4">
       {reference && <ReferenceCards reference={reference} selected={selectedAttemptId === reference.attemptId} onSelect={() => onSelectAttempt(reference.attemptId)} />}
       {withoutRoadGraph && <p className="text-xs text-amber-600">Rodada sem malha viária · distâncias e tempos geodésicos estimados.</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-muted/40 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground font-medium">Motor de rotas:</span>
+          {effectiveEngine === "valhalla" ? (
+            <span
+              data-testid="engine-badge-valhalla"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              Valhalla (Local)
+            </span>
+          ) : effectiveEngine === "local" ? (
+            <span
+              data-testid="engine-badge-local"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/30"
+            >
+              <span className="h-2 w-2 rounded-full bg-blue-500" />
+              Local (A*)
+            </span>
+          ) : (
+            <span
+              data-testid="engine-badge-synthetic"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+            >
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              Geodésico (Sintético)
+            </span>
+          )}
+        </div>
+        <div className="text-[11px] text-muted-foreground">
+          {effectiveEngine === "valhalla"
+            ? "Matriz N×N e geometrias multi-stop via serviço local C++ (porta 8002)"
+            : effectiveEngine === "local"
+              ? "Grafo viário OSM e A* executados no navegador / Node.js"
+              : "Linhas geodésicas com estimativa de desvio urbano"}
+        </div>
+      </div>
       <div className="text-xs space-y-2">
         <p>Melhor desta rodada, sob este protocolo; sem promoção automática. A referência humana serve à comparação; não orienta a construção das receitas.</p>
         <p>Operacional: menor tempo total completo. Experimental: score sob a mesma fórmula de avaliação.</p>

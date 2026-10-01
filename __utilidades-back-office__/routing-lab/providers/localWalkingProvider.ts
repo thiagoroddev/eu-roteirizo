@@ -30,6 +30,13 @@ export interface WalkingCircuitResult {
   readonly evidence: PathEvidence;
 }
 
+export interface WalkingRoutingProvider {
+  readonly providerId?: string;
+  readonly profileId?: string;
+  findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate): WalkingRouteSegment;
+  findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]): WalkingCircuitResult;
+}
+
 export interface LocalWalkingProviderOptions {
   /** Velocidade estimada de caminhada a pé em m/s (padrão: 1.0 m/s = 3.6 km/h). */
   readonly walkingSpeedMps?: number;
@@ -37,7 +44,7 @@ export interface LocalWalkingProviderOptions {
   readonly fallbackOnUnreachable?: boolean;
 }
 
-export class LocalWalkingProvider {
+export class LocalWalkingProvider implements WalkingRoutingProvider {
   public readonly providerId: string = "local-walking";
   public readonly profileId: string;
   private readonly pedGraph: RoadGraph | null;

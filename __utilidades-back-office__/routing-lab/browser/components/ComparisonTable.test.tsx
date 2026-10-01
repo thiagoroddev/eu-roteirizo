@@ -465,4 +465,14 @@ describe("ComparisonTable component", () => {
     // Tempo a pé: 270s -> 4min 30s
     expect(within(row).getByText("4min 30s")).toBeDefined();
   });
+
+  it("exibe badge de motor ativo para Valhalla e Local", () => {
+    const { rerender } = render(<ComparisonTable attempts={[attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="valhalla" />);
+    expect(screen.getByTestId("engine-badge-valhalla")).toBeDefined();
+    expect(screen.getByText("Valhalla (Local)")).toBeDefined();
+
+    rerender(<ComparisonTable attempts={[attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local" />);
+    expect(screen.getByTestId("engine-badge-local")).toBeDefined();
+    expect(screen.getByText("Local (A*)")).toBeDefined();
+  });
 });

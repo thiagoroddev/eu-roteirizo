@@ -635,4 +635,40 @@ describe("core/runner.ts - referência humana avaliada (TASK-BG-032)", () => {
     expect(rescored.score).not.toBe(human.score);
     expect(rescored.eligibility?.isEligible).toBe(false);
   });
+
+  it("accepts generic walking provider interface", async () => {
+    let circuitCalled = false;
+    const customWalkingProvider = {
+      providerId: "custom-mock-walking",
+      profileId: "test",
+      findWalkingSegment(from: Coordinate, to: Coordinate) {
+        return {
+          distanceMeters: 10,
+          durationSeconds: 10,
+          path: [from, to],
+          streetNames: [],
+          isConnected: true,
+          evidence: { source: "network" as const, category: "network" as const, providerId: "custom", profileId: "test", isNetworkProven: true, isCoincident: false },
+        };
+      },
+      findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]) {
+        circuitCalled = true;
+        return {
+          distanceMeters: memberCoords.length * 20,
+          durationSeconds: memberCoords.length * 20,
+          path: [anchor, ...memberCoords, anchor],
+          segments: [],
+          isConnected: true,
+          evidence: { source: "network" as const, category: "network" as const, providerId: "custom", profileId: "test", isNetworkProven: true, isCoincident: false },
+        };
+      },
+    };
+
+    const res = await executeLabRun({
+      ...request,
+      walkingProvider: customWalkingProvider,
+    });
+    expect(res.status).toBe("completed");
+    expect(circuitCalled).toBe(true);
+  });
 });

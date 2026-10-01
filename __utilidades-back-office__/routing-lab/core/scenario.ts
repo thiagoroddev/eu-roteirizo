@@ -192,3 +192,37 @@ export function validateScenario(scenario: Scenario): string[] {
 
   return errors;
 }
+
+/**
+ * Coleta todas as coordenadas únicas envolvidas em um cenário, endpoints e rota de referência,
+ * para aquecimento antecipado de matriz de distâncias e cache viário/pedestre (ex: Valhalla).
+ */
+export function collectScenarioPoints(scenario: Scenario, endpoints?: ScenarioEndpoints, reference?: ExportedRouteReference): Coordinate[] {
+  const points: Coordinate[] = [];
+  const add = (c?: Coordinate) => {
+    if (!c || !Number.isFinite(c.lat) || !Number.isFinite(c.lng)) return;
+    if (!points.some((p) => p.lat === c.lat && p.lng === c.lng)) {
+      points.push(c);
+    }
+  };
+
+  for (const d of scenario.deliveries) {
+    add(d.coordinate);
+    add(d.roadProjection?.position);
+  }
+
+  if (endpoints?.start?.kind === "externalCoordinate") {
+    add(endpoints.start.externalCoordinate);
+  }
+  if (endpoints?.end?.kind === "externalCoordinate") {
+    add(endpoints.end.externalCoordinate);
+  }
+
+  if (reference?.stops) {
+    for (const stop of reference.stops) {
+      add(stop.anchor?.position);
+    }
+  }
+
+  return points;
+}

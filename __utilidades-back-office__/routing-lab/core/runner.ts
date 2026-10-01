@@ -17,7 +17,7 @@ import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "
 import type { FormulaDefinition } from "../formulas/definition";
 import type { GroupingConfig } from "./grouping";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
 import { evaluateRoute } from "./evaluate";
 import { evaluateFormula } from "../formulas/evaluate";
@@ -52,7 +52,7 @@ export interface LabRunRequest {
   readonly budget?: BudgetOptions;
   readonly seed?: number;
   readonly captureDecisionTrace?: boolean;
-  readonly walkingProvider?: LocalWalkingProvider;
+  readonly walkingProvider?: WalkingRoutingProvider;
   readonly stops?: readonly LabStop[];
   readonly assumptions?: Partial<OperationalAssumptions>;
   /** Roteiro humano a avaliar depois das receitas. Campo próprio: a barreira apaga `scenario.referenceRoute`. */
@@ -605,7 +605,7 @@ export interface ReferenceRunRequest {
   readonly scenario: Scenario;
   readonly reference: ExportedRouteReference;
   readonly roadProvider: RoadRoutingProvider;
-  readonly walkingProvider: LocalWalkingProvider;
+  readonly walkingProvider: WalkingRoutingProvider;
   readonly roadGraphFingerprint: string;
   readonly formula: FormulaDefinition;
   readonly endpoints?: ScenarioEndpoints;

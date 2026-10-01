@@ -7,7 +7,7 @@
  */
 
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
-import type { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import type { WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { evaluateGroupedSolution, type GroupedEvaluationOptions, type GroupedEvaluationResult } from "./evaluateGrouped";
 import type { LabStop, LabStopKind, NormalizedDelivery, PathEndpoint, Scenario } from "./types";
 
@@ -123,7 +123,7 @@ export function reconstructGroupedSolution(
   adapter: StopSequenceAdapter,
   scenario: Scenario,
   roadProvider: RoadRoutingProvider,
-  walkingProvider: LocalWalkingProvider,
+  walkingProvider: WalkingRoutingProvider,
   options?: GroupedEvaluationOptions
 ): GroupedEvaluationResult {
   const stopMap = new Map<string, LabStop>(adapter.stops.map((s) => [s.id, s]));

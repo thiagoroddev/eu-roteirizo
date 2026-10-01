@@ -8,13 +8,15 @@
 import { evaluateReferenceRun, executeLabRun, reEvaluateRunManifest } from "../core/runner";
 import { LabRegistry } from "../core/registry";
 import { cloneRecipe, type Recipe } from "../core/recipe";
+import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
+import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, enrichAttemptWithValhallaRoutes } from "../providers/valhallaProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
-import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
-import type { OperationalAssumptions } from "../core/types";
+import { createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
+import type { Coordinate, OperationalAssumptions, RoutingEngineId } from "../core/types";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 if (typeof self !== "undefined") {
@@ -47,8 +49,43 @@ function postToMain(response: LabWorkerResponse): void {
   }
 }
 
-/** Provedores viário e pedestre com as velocidades da bancada; malha real quando houver, geodésico sem ela. */
-function createProviders(roadGraph: RoadGraph | null | undefined, assumptions: Partial<OperationalAssumptions> | undefined) {
+import { collectScenarioPoints } from "../core/scenario";
+export { collectScenarioPoints };
+
+/** Provedores viário e pedestre com as velocidades da bancada; Valhalla, malha real ou geodésico. */
+async function createProviders(
+  roadGraph: RoadGraph | null | undefined,
+  assumptions: Partial<OperationalAssumptions> | undefined,
+  routingEngine?: RoutingEngineId,
+  pointsForValhalla?: readonly Coordinate[],
+  signal?: AbortSignal
+): Promise<{
+  hasGraph: boolean;
+  roadProvider: RoadRoutingProvider;
+  walkingProvider: WalkingRoutingProvider;
+  valhallaClient?: ValhallaClient;
+}> {
+  if (routingEngine === "valhalla") {
+    const valhallaClient = new ValhallaClient();
+    const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : 1.0;
+    const roadProvider = new ValhallaRoadProvider(valhallaClient);
+    const walkingProvider = new ValhallaWalkingProvider(valhallaClient, { walkingSpeedMps });
+    if (pointsForValhalla && pointsForValhalla.length > 0) {
+      console.info(`[routing-lab/worker] Preparando matrizes veicular e pedestre do Valhalla para ${pointsForValhalla.length} pontos...`);
+      const t0 = performance.now();
+      await roadProvider.preparar(pointsForValhalla, signal);
+      await walkingProvider.preparar(pointsForValhalla, signal);
+      const elapsedMs = Math.round(performance.now() - t0);
+      console.info(`[routing-lab/worker] Matrizes do Valhalla carregadas em ${elapsedMs}ms (${pointsForValhalla.length}x${pointsForValhalla.length} pares em cache O(1)).`);
+    }
+    return {
+      hasGraph: true,
+      roadProvider,
+      walkingProvider,
+      valhallaClient,
+    };
+  }
+
   const hasGraph = !!roadGraph && !!roadGraph.coords && roadGraph.coords.size > 0;
   const vehicleSpeedKmH = assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(assumptions.vehicleSpeedKmH) && assumptions.vehicleSpeedKmH > 0 ? assumptions.vehicleSpeedKmH : undefined;
   const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : undefined;
@@ -67,7 +104,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference } = request.payload;
+      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference, routingEngine } = request.payload;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -143,9 +180,12 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
-        const { hasGraph, roadProvider, walkingProvider } = createProviders(roadGraph, assumptions);
+        const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
+        const { hasGraph, roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints, currentAbortController.signal);
 
-        if (hasGraph && roadGraph) {
+        if (routingEngine === "valhalla") {
+          console.info(`[routing-lab/worker] Motor Valhalla ativo com ${universePoints?.length ?? 0} pontos preparados.`);
+        } else if (hasGraph && roadGraph) {
           console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);
         } else {
           console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.");
@@ -183,8 +223,30 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           console.warn(`[routing-lab/worker] Rodada "${runId}" foi cancelada.`);
           postToMain({ type: "RUN_CANCELLED", runId, manifest });
         } else {
-          console.info(`[routing-lab/worker] Rodada "${runId}" finalizada com sucesso. ${manifest.attempts.length} tentativas geradas.`);
-          postToMain({ type: "RUN_COMPLETED", manifest });
+          let finalManifest = manifest;
+          if (valhallaClient && manifest.attempts.length > 0) {
+            console.info(`[routing-lab/worker] Enriquecendo traçados viários via Valhalla /route para ${manifest.attempts.length} tentativa(s)...`);
+            const enrichedAttempts: LabRunAttempt[] = [];
+            for (const att of manifest.attempts) {
+              if (att.status === "completed") {
+                const t0 = performance.now();
+                const enr = await enrichAttemptWithValhallaRoutes(att, valhallaClient, currentAbortController?.signal);
+                const totalVertices = enr.legs?.reduce((sum, l) => sum + (l.vehiclePathCoordinates?.length ?? 0), 0) ?? 0;
+                const elapsedMs = Math.round(performance.now() - t0);
+                console.info(`[routing-lab/worker] Traçados da receita "${att.recipeName}" enriquecidos: ${totalVertices} vértices viários em ${enr.legs?.length ?? 0} pernas (${elapsedMs}ms).`);
+                postToMain({ type: "ATTEMPT_COMPLETED", attempt: enr, runId });
+                enrichedAttempts.push(enr);
+              } else {
+                enrichedAttempts.push(att);
+              }
+            }
+            finalManifest = {
+              ...manifest,
+              attempts: enrichedAttempts,
+            };
+          }
+          console.info(`[routing-lab/worker] Rodada "${runId}" finalizada com sucesso. ${finalManifest.attempts.length} tentativas geradas.`);
+          postToMain({ type: "RUN_COMPLETED", manifest: finalManifest });
         }
       } catch (err) {
         if (err instanceof ExecutionCancelledError || currentAbortController?.signal.aborted) {
@@ -235,10 +297,17 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
 
     case "EVALUATE_REFERENCE": {
       // Independente da rodada: não toca em currentRunId nem no cancelamento dela.
-      const { requestId, scenario, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig } = request.payload;
+      const { requestId, scenario, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig, routingEngine } = request.payload;
       try {
-        const { roadProvider, walkingProvider } = createProviders(roadGraph, assumptions);
-        const attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
+        const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
+        const { roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints);
+        let attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
+        if (valhallaClient && attempt.status === "completed") {
+          console.info(`[routing-lab/worker] Enriquecendo traçados viários da referência humana "${attempt.recipeName}" via Valhalla /route...`);
+          attempt = (await enrichAttemptWithValhallaRoutes(attempt, valhallaClient)) as typeof attempt;
+          const totalVertices = attempt.legs?.reduce((sum, l) => sum + (l.vehiclePathCoordinates?.length ?? 0), 0) ?? 0;
+          console.info(`[routing-lab/worker] Traçados da referência humana enriquecidos: ${totalVertices} vértices viários em ${attempt.legs?.length ?? 0} pernas.`);
+        }
         postToMain({ type: "REFERENCE_EVALUATED", requestId, attempt });
       } catch (err) {
         postToMain({ type: "REFERENCE_FAILED", requestId, error: err instanceof Error ? err.message : String(err) });

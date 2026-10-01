@@ -95,6 +95,10 @@ export const LaboratoryPage = () => {
   const [roadGraphStatus, setRoadGraphStatus] = useState<"idle" | "loading" | "ready" | "fallback">("idle");
   const [roadGraphInfo, setRoadGraphInfo] = useState<string | null>(null);
 
+  // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
+  const [routingEngine, setRoutingEngine] = useState<"local" | "valhalla">("local");
+  const [valhallaStatus, setValhallaStatus] = useState<"checking" | "online" | "offline">("checking");
+
   // 2. Estado de Fórmulas e Registro de Receitas
   const [formula, setFormula] = useState<FormulaDefinition>(() => initialSession?.formula ?? PRESET_VEHICLE_DISTANCE);
   const [customRecipes, setCustomRecipes] = useState<readonly Recipe[]>([]);
@@ -338,6 +342,42 @@ export const LaboratoryPage = () => {
   useEffect(() => {
     referenceFormulaRef.current = formula;
   }, [formula]);
+
+  useEffect(() => {
+    let active = true;
+    let lastLoggedStatus: string | null = null;
+    const checkValhalla = async () => {
+      try {
+        const res = await fetch("http://127.0.0.1:8002/status", { method: "GET" }).catch(() => null);
+        if (!active) return;
+        const isOnline = Boolean(res && res.ok);
+        const newStatus = isOnline ? "online" : "offline";
+        setValhallaStatus(newStatus);
+        if (lastLoggedStatus !== newStatus) {
+          lastLoggedStatus = newStatus;
+          if (isOnline) {
+            console.info("[routing-lab] Conexão com Valhalla local (http://127.0.0.1:8002): ONLINE e pronto para uso.");
+          } else {
+            console.info("[routing-lab] Conexão com Valhalla local (http://127.0.0.1:8002): OFFLINE (serviço não detectado).");
+          }
+        }
+      } catch {
+        if (!active) return;
+        setValhallaStatus("offline");
+        if (lastLoggedStatus !== "offline") {
+          lastLoggedStatus = "offline";
+          console.info("[routing-lab] Conexão com Valhalla local (http://127.0.0.1:8002): OFFLINE (erro de requisição).");
+        }
+      }
+    };
+    void checkValhalla();
+    const interval = setInterval(() => void checkValhalla(), 10000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
+
   const { evaluateReference, clearReference } = labRunner;
   useEffect(() => {
     if (labRunner.manifest || labRunner.status === "running") return;
@@ -349,13 +389,14 @@ export const LaboratoryPage = () => {
       scenario: projectExecutableScenario(scenario),
       reference: scenario.referenceRoute,
       roadGraph,
-      roadGraphFingerprint: roadGraph ? computeRoadGraphFingerprint(roadGraph) : "synthetic_geodesic_v1",
+      roadGraphFingerprint: routingEngine === "valhalla" ? "valhalla:local" : roadGraph ? computeRoadGraphFingerprint(roadGraph) : "synthetic_geodesic_v1",
       formula: referenceFormulaRef.current,
       assumptions,
       endpoints,
       groupingConfig,
+      routingEngine,
     });
-  }, [scenario, roadGraph, assumptions, endpoints, groupingConfig, evaluateReference, clearReference, labRunner.manifest, labRunner.status]);
+  }, [scenario, roadGraph, assumptions, endpoints, groupingConfig, routingEngine, evaluateReference, clearReference, labRunner.manifest, labRunner.status]);
 
   const handleSelectScenario = useCallback(
     (newScen: Scenario) => {
@@ -422,7 +463,7 @@ export const LaboratoryPage = () => {
     }
 
     const runId = `run_${new Date().toISOString().replace(/[:.]/g, "-")}`;
-    console.info(`[routing-lab] Preparando rodada "${runId}" para o cenário "${scenario.title}"...`);
+    console.info(`[routing-lab] Preparando rodada "${runId}" para o cenário "${scenario.title}" (motor="${routingEngine}", ${executableRecipeIds.length} receitas)...`);
 
     const runScenario = scenario;
     const currentGraph = await loadGraphForScenario(runScenario);
@@ -441,7 +482,7 @@ export const LaboratoryPage = () => {
       runId,
       scenario: projectExecutableScenario(scenario),
       reference: baseScenario.referenceRoute,
-      roadGraphFingerprint: fingerprint,
+      roadGraphFingerprint: routingEngine === "valhalla" ? "valhalla:local" : fingerprint,
       recipeIds: executableRecipeIds,
       customRecipes: customRecipes.map(createRecipeSnapshot),
       groupingConfig,
@@ -449,6 +490,7 @@ export const LaboratoryPage = () => {
       endpoints,
       roadGraph: currentGraph,
       assumptions,
+      routingEngine,
     });
   };
 
@@ -781,6 +823,7 @@ export const LaboratoryPage = () => {
       attempts: displayedAttempts,
       focusedAttemptId: activeAttemptId,
       activeTraces,
+      routingEngine,
       roadGraphInfo,
       roadGraphStatus,
     });
@@ -794,6 +837,7 @@ export const LaboratoryPage = () => {
     displayedAttempts,
     activeAttemptId,
     activeTraces,
+    routingEngine,
     roadGraphInfo,
     roadGraphStatus,
   ]);
@@ -915,6 +959,9 @@ export const LaboratoryPage = () => {
               formula={formula}
               roadGraphStatus={roadGraphStatus}
               roadGraphInfo={roadGraphInfo}
+              routingEngine={routingEngine}
+              onRoutingEngineChange={setRoutingEngine}
+              valhallaStatus={valhallaStatus}
               onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
@@ -1100,6 +1147,7 @@ export const LaboratoryPage = () => {
               setSelectedAttemptId(id);
             }}
             scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
+            routingEngine={routingEngine}
           />
         </div>
 

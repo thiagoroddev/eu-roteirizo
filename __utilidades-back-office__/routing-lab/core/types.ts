@@ -139,8 +139,11 @@ export interface CanonicalRouteMetrics {
 
 export type ServiceTimeModel = "app_profile" | "per_point_and_package" | "legacy_constant";
 
+export type RoutingEngineId = "local" | "valhalla";
+
 export interface OperationalAssumptions {
   readonly version: string;
+  readonly routingEngine?: RoutingEngineId;
   readonly walkingSpeedMps: number;
   readonly vehicleSpeedKmH?: number;
   readonly stopOverheadSeconds: number;
@@ -152,6 +155,7 @@ export interface OperationalAssumptions {
 
 export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
   version: "1.0.0",
+  routingEngine: "local",
   walkingSpeedMps: 1.0,
   stopOverheadSeconds: 30,
   serviceTimeModel: "app_profile",

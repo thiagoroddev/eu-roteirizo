@@ -12,7 +12,7 @@
  */
 
 import type { RoadRoutingProvider, RoadRouteSegment } from "../providers/localRoadProvider";
-import type { LocalWalkingProvider, WalkingCircuitResult } from "../providers/localWalkingProvider";
+import type { WalkingCircuitResult, WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { resolveRouteEndpoints } from "./endpoints";
 import type {
   CanonicalRouteMetrics,
@@ -91,7 +91,7 @@ export const evaluateGroupedSolution = (
   scenario: Scenario,
   stops: readonly LabStop[],
   roadProvider: RoadRoutingProvider,
-  walkingProvider: LocalWalkingProvider,
+  walkingProvider: WalkingRoutingProvider,
   options?: GroupedEvaluationOptions
 ): GroupedEvaluationResult => {
   const assumptions: OperationalAssumptions = {

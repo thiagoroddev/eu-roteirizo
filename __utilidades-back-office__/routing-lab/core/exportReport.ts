@@ -5,7 +5,7 @@
 
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions, type LabStop } from "./types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions, type LabStop, type RoutingEngineId } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
@@ -22,6 +22,7 @@ export interface LabReportParams {
   readonly attempts?: readonly LabRunAttempt[];
   readonly focusedAttemptId?: string | null;
   readonly activeTraces?: readonly StepDecisionTrace[];
+  readonly routingEngine?: RoutingEngineId;
   readonly roadGraphInfo?:
     | string
     | {
@@ -429,6 +430,11 @@ export function generateFullLabReport(params: LabReportParams): string {
 
   const focusedAttempt = (focusedAttemptId ? attempts.find((a) => a.attemptId === focusedAttemptId) : undefined) ?? attempts.find((a) => a.status === "completed") ?? attempts[0];
 
+  const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
+  const effectiveEngine =
+    params.routingEngine ??
+    (manifest?.roadGraphFingerprint === "valhalla:local" || hasValhallaEvidence ? "valhalla" : manifest?.roadGraphFingerprint === "synthetic_geodesic_v1" ? "synthetic" : "local");
+
   const nowIso = new Date().toISOString();
   const runId = params.manifest?.runId ?? `manual_${nowIso.replace(/[:.]/g, "-")}`;
 
@@ -446,6 +452,13 @@ export function generateFullLabReport(params: LabReportParams): string {
   lines.push("");
   lines.push(`- **ID da Rodada**: \`${runId}\``);
   lines.push(`- **Data e Hora de Geração**: \`${nowIso}\``);
+  const engineLabel =
+    effectiveEngine === "valhalla"
+      ? "**Valhalla (Local)** (motor C++ local via http://127.0.0.1:8002)"
+      : effectiveEngine === "local"
+        ? "**Local (A*)** (motor interno TypeScript sobre malha viária OSM)"
+        : "**Geodésico (Sintético)** (distâncias em linha reta com fator urbano 1.35x)";
+  lines.push(`- **Motor de Roteamento**: ${engineLabel}`);
   lines.push(`- **Cenário / Romaneio**: **${scenario.title}** (ID: \`${scenario.id}\`)`);
   if (scenario.sourceFileName) {
     lines.push(`- **Arquivo Importado**: \`${scenario.sourceFileName}\``);
@@ -486,6 +499,7 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
     lines.push("", "### Parâmetros efetivos e origem", "");
     for (const parameter of provenance.parameterSources) lines.push(`- ${parameter.key}: ${parameter.value} (${parameter.source === "app" ? "JSON do app" : "laboratório"}).`);
+    lines.push(`- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : "Local (A*)"} (configuração da rodada).`);
     lines.push("", "### Perfil exportado pelo app · informativo", "");
     if (!provenance.appConfig) lines.push("Perfil original indisponível no arquivo legado.");
     const original = {
@@ -560,7 +574,15 @@ export function generateFullLabReport(params: LabReportParams): string {
 
   // 2.2 Malha Viária
   lines.push("### 2.2 Malha Viária e Topologia Urbana");
-  if (typeof roadGraphInfo === "string") {
+  if (effectiveEngine === "valhalla") {
+    lines.push(`- **Motor / Provedor**: **Valhalla (Local)**`);
+    lines.push(`- **Serviço de Roteamento**: Valhalla C++ HTTP Service (\`http://127.0.0.1:8002\`)`);
+    lines.push(`- **Modo de Operação**: Matriz N×N pré-calculada (\`/sources_to_targets\`) com cache em memória e traçados multi-stop enriquecidos (\`/route\`)`);
+    lines.push(`- **Perfis de Custo**: \`auto\` (veicular com velocidades de vias e conversões) e \`pedestrian\` (caminhada calibrada)`);
+    if (params.manifest?.roadGraphFingerprint) {
+      lines.push(`- **Fingerprint da Malha/Motor**: \`${params.manifest.roadGraphFingerprint}\``);
+    }
+  } else if (typeof roadGraphInfo === "string") {
     lines.push(`- **Provedor**: Malha Viária OSM (${roadGraphInfo})`);
     if (params.manifest?.roadGraphFingerprint) {
       lines.push(`- **Fingerprint SHA-256 do Grafo**: \`${params.manifest.roadGraphFingerprint}\``);

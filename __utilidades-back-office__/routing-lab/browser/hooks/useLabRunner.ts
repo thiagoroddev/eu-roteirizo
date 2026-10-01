@@ -145,7 +145,8 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
         case "ATTEMPT_COMPLETED": {
           const attempt = msg.attempt;
           setCompletedAttempts((prev) => {
-            const next = [...prev, attempt];
+            const existingIndex = prev.findIndex((a) => a.attemptId === attempt.attemptId);
+            const next = existingIndex >= 0 ? prev.map((a, i) => (i === existingIndex ? attempt : a)) : [...prev, attempt];
             completedAttemptsRef.current = next;
             return next;
           });
@@ -158,6 +159,7 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
             clearTimeout(hardCancelTimeoutRef.current);
             hardCancelTimeoutRef.current = null;
           }
+          console.info(`[useLabRunner] Rodada concluída com sucesso (runId="${msg.manifest.runId}"). ${msg.manifest.attempts.length} tentativas recebidas do Worker.`);
           setManifest(msg.manifest);
           setStatus("completed");
           setProgress(null);
@@ -246,7 +248,7 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
 
       try {
         console.info(
-          `[useLabRunner] Despachando START_RUN para Worker (runId="${payload.runId}", receitas=${(payload.recipeIds ?? payload.customRecipes ?? []).length}, entregas=${payload.scenario.deliveries.length}, grafo=${payload.roadGraph?.coords ? `${payload.roadGraph.coords.size} nós` : "nenhum"})...`
+          `[useLabRunner] Despachando START_RUN para Worker (motor="${payload.routingEngine ?? "local"}", runId="${payload.runId}", receitas=${(payload.recipeIds ?? payload.customRecipes ?? []).length}, entregas=${payload.scenario.deliveries.length}, grafo=${payload.roadGraph?.coords ? `${payload.roadGraph.coords.size} nós` : "nenhum"})...`
         );
         worker.postMessage(request);
       } catch (postErr) {

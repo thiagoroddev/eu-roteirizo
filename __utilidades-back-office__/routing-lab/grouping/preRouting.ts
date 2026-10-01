@@ -14,7 +14,7 @@ import { haversine } from "../../../src/utils/routing/geo";
 import { createDefaultGroupingConfig, createSingletonStops, type GroupingConfig, validateGroupingPartition } from "../core/grouping";
 import { sha256 } from "../core/manifest";
 import type { LabStop, NormalizedDelivery, Scenario } from "../core/types";
-import type { LocalWalkingProvider, WalkingCircuitResult } from "../providers/localWalkingProvider";
+import type { WalkingCircuitResult, WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { BudgetController, BudgetExhaustedError, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
 export interface PreRoutingGroupingOptions extends Partial<GroupingConfig> {
@@ -44,7 +44,7 @@ interface WorkingGroup {
 /**
  * Constrói deterministicamente paradas agrupadas a partir de um cenário e provedor de caminhada.
  */
-export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: LocalWalkingProvider, options?: PreRoutingGroupingOptions): PreRoutingGroupingResult {
+export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: WalkingRoutingProvider, options?: PreRoutingGroupingOptions): PreRoutingGroupingResult {
   const config = createDefaultGroupingConfig(options);
   let operationsCount = 0;
   const exclusionReasons: Record<string, string[]> = {};
@@ -284,7 +284,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Local
  * Constrói deterministicamente paradas agrupadas de forma assíncrona,
  * cedendo periodicamente ao event loop a cada chunkSize entregas candidatas.
  */
-export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProvider: LocalWalkingProvider, options?: PreRoutingGroupingOptions, chunkSize = 5): Promise<PreRoutingGroupingResult> {
+export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProvider: WalkingRoutingProvider, options?: PreRoutingGroupingOptions, chunkSize = 5): Promise<PreRoutingGroupingResult> {
   const config = createDefaultGroupingConfig(options);
   let operationsCount = 0;
   const exclusionReasons: Record<string, string[]> = {};

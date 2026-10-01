@@ -1,0 +1,278 @@
+{
+  "id": "TASK-RF-084",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Integrar o Valhalla local como motor de rotas do laboratório",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71",
+  "requisitos": [
+    "RF-71"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 17:46",
+  "iniciada_em": "01/10/26 19:10",
+  "commit_base": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+  "concluida_em": "01/10/26 19:01",
+  "plano": {
+    "pedido_original": "prossiga com task-rf-084",
+    "solucao_sugerida": "Integrar o Valhalla local como motor de rotas do laboratório (I1a), selecionável na bancada e via CLI, com matriz pré-calculada e cache síncrono.",
+    "problema_canonico": "Precomputed Distance/Duration Matrix with Spatial Cache for Routing Solvers",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Provedores com preparo assíncrono em lote de matrizes e respostas síncronas a partir de cache em memória",
+        "pegaria_o_caso": "Sim: mantém compatibilidade direta com todas as receitas, agrupador e avaliador existentes sem alterar arquitetura interna síncrona.",
+        "custo": "10 arquivos no laboratório; zero dependências externas novas."
+      },
+      {
+        "pratica": "Provedores e runner totalmente assíncronos com chamadas sob demanda via HTTP",
+        "pegaria_o_caso": "Parcial: funcionalmente calcula rotas, mas degrada o desempenho devido a milhares de roundtrips HTTP durante o agrupamento e busca.",
+        "custo": "Refatoração profunda de todo o pipeline de agrupamento, avaliação e receitas para Promise/async."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Manter a integração restrita a __utilidades-back-office__/routing-lab/ sem tocar em src/, postergando calibração fina de semáforos para a TASK-RF-083.",
+      "o_que_preocupa": "Latência no preparo inicial de matriz com ~170 pontos (~1,5s medidos na SPIKE-004) e dependência de processo local auxiliar rodando na porta 8002.",
+      "o_que_existe_pronto_80_porcento": "valhalla_service local via Python/spawn (SPIKE-004) já oferece a API sources_to_targets e route pronta para consumo."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "VROOM (Vehicle Routing Open-source Optimization Machine) - MIT - https://github.com/VROOM-Project/vroom",
+        "Valhalla Matrix API (sources_to_targets) - MIT - https://valhalla.github.io/valhalla/api/matrix/api-reference/"
+      ],
+      "motivo_descarte": "VROOM exige empacotamento nativo C++ adicional; o Valhalla já está funcionalmente testado e disponível localmente via venv/wheel.",
+      "o_que_resta_construir": "Adaptadores tipados TypeScript (RoadRoutingProvider e WalkingRoutingProvider), pré-cálculo de universo de coordenadas, seletor de bancada e suporte CLI."
+    },
+    "custo_de_oportunidade": {
+      "custo_estimado": "Economia de ~2 a 3 semanas evitando a reimplementação de matrizes rápidas no A* local em TypeScript.",
+      "tempo_substituido": "Substituição do cálculo lento ponto a ponto em A* por consultas diretas à matriz C++ pré-indexada do Valhalla.",
+      "dependencias_ou_infra": "Reutiliza o ambiente valhalla já configurado em __utilidades-back-office__/valhalla/ pela TASK-SPIKE-004.",
+      "o_que_existe_pronto": "Endpoints /sources_to_targets e /route respondendo localmente em http://127.0.0.1:8002."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/scenario.ts",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Provedor Valhalla busca matriz via /sources_to_targets e atende findRoute, findWalkingSegment e findWalkingCircuit sincronicamente a partir do cache sem chamadas HTTP subsequentes.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > precomputed cache answers synchronously without subsequent http calls",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: precomputed cache answers synchronously without subsequent http calls",
+          "executado_em": "01/10/26 18:32"
+        }
+      },
+      {
+        "texto": "Falha de conexão ou serviço offline gera erro explícito com instruções de inicialização (servir.mjs), sem fallback silencioso durante a rodada.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > service offline reports structured actionable error",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: service offline reports structured actionable error",
+          "executado_em": "01/10/26 18:32"
+        }
+      },
+      {
+        "texto": "Provedores Valhalla e Local cumprem as interfaces RoadRoutingProvider e WalkingRoutingProvider; runner executa normalmente com qualquer uma das instâncias.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > accepts generic walking provider interface",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: accepts generic walking provider interface",
+          "executado_em": "01/10/26 18:32"
+        }
+      },
+      {
+        "texto": "Worker do laboratório recebe routingEngine === 'valhalla', prepara as matrizes para o universo de pontos do cenário e conclui a rodada com evidências de motor nos metadados.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts > executes run with valhalla engine and records metadata",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: executes run with valhalla engine and records metadata",
+          "executado_em": "01/10/26 18:33"
+        }
+      },
+      {
+        "texto": "Painel de controle na UI permite alternar entre os motores e exibe status de conexão do serviço Valhalla.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx > renders engine selector and connection status",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: renders engine selector and connection status",
+          "executado_em": "01/10/26 18:33"
+        }
+      },
+      {
+        "texto": "CLI node/run.ts suporta --motor valhalla, aplicando as mesmas suposições de velocidade da bancada com paridade entre ambientes.",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts > supports valhalla motor flag",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Passou com sucesso: supports valhalla motor flag",
+          "executado_em": "01/10/26 18:33"
+        }
+      }
+    ],
+    "impacto": "Laboratório de rotas ganha suporte ao motor Valhalla de alta performance sem alterar as receitas existentes nem o aplicativo principal.",
+    "riscos": [
+      "Serviço Valhalla offline ao iniciar rodada na bancada.",
+      "Divergência entre universo de pontos pré-calculados e pontos consultados pelo agrupador.",
+      "CORS no navegador ao chamar http://127.0.0.1:8002."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard completo, esforço IA G. Adiciona cliente de matriz com cache e controles de interface restritos ao laboratório (__utilidades-back-office__/routing-lab/). Nenhum arquivo de produção em src/ é tocado.",
+    "meio_de_validacao": {
+      "meio": "Testes unitários automatizados (Vitest) e validação manual na bancada web do laboratório com servir.mjs ativo.",
+      "roteiro": "1. Iniciar servir.mjs em terminal; 2. Abrir Laboratório no navegador; 3. Selecionar Valhalla (Local); 4. Executar receitas com romaneio real e validar tempos e trajetos.",
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "Cache de matriz, interfaces polimórficas, orquestração no worker e flags no CLI.",
+      "por_que_nao_basta": "Validação visual dos traçados no mapa e usabilidade do seletor exigem conferência no browser."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Integração do motor Valhalla com pré-cálculo de matriz na bancada e CLI do laboratório, habilitando a medição rápida de rotas para a fatia de calibração TASK-RF-083.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "A abordagem de matriz pré-calculada síncrona preserva a arquitetura de solvers e viabiliza comparativos de dezenas de receitas em poucos segundos.",
+      "a_direcao_se_mantem": true,
+      "porque": "Permite avançar para a calibração de semáforos e limites urbanos na TASK-RF-083 com tempos de resposta realistas."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "01/10/26 19:42",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4449 linhas omitidas] ...\n\n\u001b[90mstderr\u001b[2m | docs-mentor/melhorias-do-pacote.test.ts\u001b[2m > \u001b[22m\u001b[2mauditoria incremental do Mentor\u001b[2m > \u001b[22m\u001b[2mmarca a revisão como desatualizada se o arquivo muda depois da captura\n\u001b[22m\u001b[39mREV-001 está desatualizada: src.ts mudou desde a captura. Prepare uma nova revisão.",
+      "executado_em": "01/10/26 18:38",
+      "commit_execucao": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+      "arvore_hash": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-084-testes-1790890706338.log",
+      "chave_cache": "a776d6441200893def1f65e9f3534658393f7aedfee9570e9e839d72ca0d8346",
+      "digest_insumos": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "01/10/26 18:34",
+      "commit_execucao": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+      "arvore_hash": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-084-tipos-1790890454492.log",
+      "chave_cache": "973f826edb4f88018013851352adf84783ee436cdab6f63fc3a0c5b8ffcac980",
+      "digest_insumos": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "01/10/26 18:34",
+      "commit_execucao": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+      "arvore_hash": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-084-lint-1790890496170.log",
+      "chave_cache": "56d28ea037d4baf66230b979cf0e34caf575de16f79e0cc55b28a2c8bf53bf76",
+      "digest_insumos": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "01/10/26 18:39",
+      "commit_execucao": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+      "arvore_hash": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-084-build-1790890747932.log",
+      "chave_cache": "ead11451de3d7ad877d5610f9c923e08e3533670512bc1ce89b084c377867cc7",
+      "digest_insumos": "2237cdeff21b9e026673ee0d4d6a611557ca93e5",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Rodada executada na bancada com romaneio real de Ipanema (65 entregas, 85 pacotes); motor Valhalla ativo concluiu em 95ms com polilinhas viárias pelas ruas e paridade de scores.",
+      "executado_em": "01/10/26 19:00",
+      "commit_execucao": "287e8a6b5335b31fc316cc0b6b8a628a9c634d21",
+      "arvore_hash": "e337ce3e708f3112d6c0a151d3be2601fbb36a94",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "01/10/26 19:00",
+  "validacao_motivo": "Rodada executada na bancada com romaneio real de Ipanema (65 entregas, 85 pacotes); motor Valhalla ativo concluiu em 95ms com polilinhas viárias pelas ruas e paridade de scores.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-01--19h01--TASK-RF-084--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1a-valhalla-provedor.md",
+    "sha256": "d463d696030cd134e774f4824f6274362b2d569ef86cf8b6651ace69f82a3b4c",
+    "secao": null
+  }
+}

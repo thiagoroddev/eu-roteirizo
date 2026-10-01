@@ -1,5 +1,5 @@
-import { describe, it, expect, afterAll } from "vitest";
-import { runLabCli } from "./run";
+import { describe, it, expect, afterAll, vi } from "vitest";
+import { parseCliArgs, runLabCli } from "./run";
 import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -140,5 +140,105 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
         roadGraphPath: missingGraphPath,
       })
     ).rejects.toThrow(`Arquivo de malha viária não encontrado: "${missingGraphPath}"`);
+  });
+
+  it("parseCliArgs interpreta flags corretamente", () => {
+    const args = [
+      "--motor",
+      "valhalla",
+      "--scenario",
+      "/path/to/scenario.json",
+      "--road-graph",
+      "/path/to/graph.json",
+      "--run-id",
+      "custom_run_123",
+      "--formula",
+      "preset-vehicle-distance",
+      "--max-ops",
+      "1000",
+      "--out-dir",
+      "/tmp/out",
+    ];
+    const parsed = parseCliArgs(args);
+    expect(parsed.motor).toBe("valhalla");
+    expect(parsed.scenarioPath).toBe("/path/to/scenario.json");
+    expect(parsed.roadGraphPath).toBe("/path/to/graph.json");
+    expect(parsed.runId).toBe("custom_run_123");
+    expect(parsed.formulaId).toBe("preset-vehicle-distance");
+    expect(parsed.maxOperations).toBe(1000);
+    expect(parsed.outputDir).toBe("/tmp/out");
+  });
+
+  // Critério C6: executor CLI suporta flag --motor valhalla
+  it("executa rodada CLI com motor valhalla gravando manifesto e markdown", async () => {
+    const scenario = createIndividualScenario({
+      id: "scen_valhalla_cli",
+      title: "Cenário de Teste Valhalla CLI",
+      deliveries: [
+        { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "k1" }] },
+        { pointId: "p2", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "k2" }] },
+      ],
+    });
+
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      if (url.includes("/sources_to_targets")) {
+        return {
+          ok: true,
+          json: async () => ({
+            sources_to_targets: [
+              [
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.3, time: 45 },
+              ],
+              [
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+              ],
+              [
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+              ],
+              [
+                { distance: 0.3, time: 45 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+              ],
+            ],
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({ error: "not found" }) };
+    });
+
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      const manifest = await runLabCli({
+        runId: "test_cli_valhalla",
+        outputDir: tempDir,
+        scenario,
+        recipeIds: ["nearest-neighbor-road-v1"],
+        motor: "valhalla",
+      });
+
+      expect(manifest.status).toBe("completed");
+      expect(manifest.roadGraphFingerprint).toBe("valhalla:local");
+      expect(manifest.assumptions?.routingEngine).toBe("valhalla");
+      expect(manifest.attempts[0]?.legs?.[0]?.evidence?.providerId).toBe("valhalla");
+
+      const mdPath = join(tempDir, "summary.md");
+      const mdContent = readFileSync(mdPath, "utf8");
+      expect(mdContent).toContain("- **Motor:** valhalla");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

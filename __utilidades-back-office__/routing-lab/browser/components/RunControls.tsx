@@ -15,13 +15,30 @@ export interface RunControlsProps {
   readonly formula: FormulaDefinition;
   readonly roadGraphStatus?: "idle" | "loading" | "ready" | "fallback";
   readonly roadGraphInfo?: string | null;
+  readonly routingEngine?: "local" | "valhalla";
+  readonly onRoutingEngineChange?: (engine: "local" | "valhalla") => void;
+  readonly valhallaStatus?: "checking" | "online" | "offline";
   readonly onDownloadRoadGraph?: () => void;
   readonly onRun: () => void;
   readonly onCancel: () => void;
   readonly onOpenFormulaEditor: () => void;
 }
 
-export const RunControls = ({ status, progress, selectedCount, formula, roadGraphStatus, roadGraphInfo, onDownloadRoadGraph, onRun, onCancel, onOpenFormulaEditor }: RunControlsProps) => {
+export const RunControls = ({
+  status,
+  progress,
+  selectedCount,
+  formula,
+  roadGraphStatus,
+  roadGraphInfo,
+  routingEngine,
+  onRoutingEngineChange,
+  valhallaStatus,
+  onDownloadRoadGraph,
+  onRun,
+  onCancel,
+  onOpenFormulaEditor,
+}: RunControlsProps) => {
   const isRunning = status === "running";
 
   return (
@@ -52,6 +69,58 @@ export const RunControls = ({ status, progress, selectedCount, formula, roadGrap
           )}
         </div>
       )}
+
+      {/* Seletor de Motor de Rotas e Status do Valhalla */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-md bg-muted/30 border border-border">
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground font-medium">Motor de Rotas:</span>
+          <div className="inline-flex rounded-md shadow-sm" role="group" aria-label="Motor de Rotas">
+            <button
+              type="button"
+              disabled={isRunning}
+              onClick={() => onRoutingEngineChange?.("local")}
+              className={`px-2.5 py-1 text-xs font-medium rounded-l-md border transition-colors ${
+                (routingEngine ?? "local") === "local" ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              Local (A*)
+            </button>
+            <button
+              type="button"
+              disabled={isRunning}
+              onClick={() => onRoutingEngineChange?.("valhalla")}
+              className={`px-2.5 py-1 text-xs font-medium rounded-r-md border-t border-r border-b transition-colors ${
+                routingEngine === "valhalla" ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              Valhalla (Local)
+            </button>
+          </div>
+        </div>
+
+        {routingEngine === "valhalla" && (
+          <div className="flex items-center gap-1.5 text-[11px]" aria-label="Status Valhalla">
+            {valhallaStatus === "checking" && (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                <span className="text-muted-foreground">Verificando Valhalla...</span>
+              </>
+            )}
+            {valhallaStatus === "online" && (
+              <>
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-emerald-700 dark:text-emerald-300 font-medium">Valhalla pronto (127.0.0.1:8002)</span>
+              </>
+            )}
+            {valhallaStatus === "offline" && (
+              <>
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                <span className="text-amber-700 dark:text-amber-300 font-medium">Valhalla offline (rode servir.mjs)</span>
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Informações da Fórmula Ativa */}

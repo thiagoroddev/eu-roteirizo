@@ -574,4 +574,19 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("Coordenadas: N/D");
     expect(report).not.toContain("`N/D`");
   });
+
+  it("generateFullLabReport documenta o motor Valhalla (Local) nos metadados e topologia", () => {
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      routingEngine: "valhalla",
+      attempts: [],
+    });
+
+    expect(report).toContain("- **Motor de Roteamento**: **Valhalla (Local)** (motor C++ local via http://127.0.0.1:8002)");
+    expect(report).toContain("### 2.2 Malha Viária e Topologia Urbana");
+    expect(report).toContain("- **Motor / Provedor**: **Valhalla (Local)**");
+    expect(report).toContain("- **Serviço de Roteamento**: Valhalla C++ HTTP Service (`http://127.0.0.1:8002`)");
+    expect(report).toContain("- **Modo de Operação**: Matriz N×N pré-calculada");
+  });
 });

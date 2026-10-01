@@ -29,3 +29,4 @@
 | `RF-65` | RF | Explicar receitas e pesos da avaliação do laboratório em português com ajuda acessível e bloqueio de pesos inválidos | importante | TASK-RF-060 |
 | `RF-66` | RF | Exibir circuitos pedestres sobre calçadas aproximadas com travessias explícitas entre lados e em interseções | importante | TASK-RF-079 |
 | `RF-67` | RF | Comparar tentativas do laboratório por tempo total completo e modalidade com referência visual independente | importante | TASK-RF-073 |
+| `RF-71` | RF | Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível | importante | TASK-RF-084 |

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { handleWorkerMessage, setPostMessageForTest } from "./lab.worker";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { createIndividualScenario } from "../core/scenario";
@@ -221,5 +221,73 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
     const fast = await vehicleSeconds(36);
     const slow = await vehicleSeconds(18);
     expect(slow / fast).toBeCloseTo(2, 1);
+  });
+
+  it("executes run with valhalla engine and records metadata", async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      if (url.includes("/sources_to_targets")) {
+        return {
+          ok: true,
+          json: async () => ({
+            sources_to_targets: [
+              [
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.3, time: 45 },
+              ],
+              [
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+              ],
+              [
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+              ],
+              [
+                { distance: 0.3, time: 45 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+              ],
+            ],
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({ error: "not found" }) };
+    });
+
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      responses.length = 0;
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: {
+          runId: "run_valhalla_test",
+          scenario,
+          roadGraphFingerprint: "valhalla_fingerprint",
+          recipeIds: ["nearest-neighbor-road-v1"],
+          formula: PRESET_MODELED_TIME,
+          routingEngine: "valhalla",
+        },
+      });
+
+      const completed = responses.find((r) => r.type === "RUN_COMPLETED");
+      expect(completed).toBeDefined();
+      if (completed?.type === "RUN_COMPLETED") {
+        expect(completed.manifest.status).toBe("completed");
+        expect(completed.manifest.attempts.length).toBeGreaterThan(0);
+        const attempt = completed.manifest.attempts[0];
+        expect(attempt.legs?.[0]?.evidence?.providerId).toBe("valhalla");
+      }
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

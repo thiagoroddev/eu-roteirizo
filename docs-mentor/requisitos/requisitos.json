@@ -1037,16 +1037,18 @@
     "enunciado": "Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Seletor de motor na bancada sem tela nova",
       "Matriz e circuitos a pé calculados pelo Valhalla antes das receitas",
       "Motor registrado na rodada e mesmo resultado no Worker e no CLI"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-084"
+    ],
     "adr": null,
     "criado_em": "30/09/26 17:46",
-    "implementado_em": null,
+    "implementado_em": "01/10/26 19:01",
     "pendente_de_validacao": false
   }
 ]

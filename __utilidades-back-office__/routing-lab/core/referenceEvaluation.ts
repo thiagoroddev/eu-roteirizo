@@ -13,7 +13,7 @@ import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
 import type { RoutingConfig } from "../../../src/types/routing";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
-import type { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import type { WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { computeStopsFingerprint, type ComparisonContext, type LabRunAttempt } from "./manifest";
 import { evaluateGroupedSolution } from "./evaluateGrouped";
 import { evaluateFormula } from "../formulas/evaluate";
@@ -195,7 +195,7 @@ export interface ReferenceEvaluationInput {
   readonly scenario: Scenario;
   readonly reference: ExportedRouteReference;
   readonly roadProvider: RoadRoutingProvider;
-  readonly walkingProvider: LocalWalkingProvider;
+  readonly walkingProvider: WalkingRoutingProvider;
   readonly assumptions?: Partial<OperationalAssumptions>;
   readonly endpoints?: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
