@@ -30,8 +30,7 @@
 | `TASK-RF-032` | Montar o roteiro automatico completo e tratar trechos inviaveis | 3/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-033` | Adicionar botao Auto-roteirizar e validar a experiencia no celular | 4/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
-| `TASK-RF-059` | Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais | epico, 1 fatias | RF | importante | G/XG | RF-64 |
-| `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | 25/28 de TASK-RF-059 | RF | importante | M/G | RF-64 |
+| `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | - | RF | importante | M/G | RF-64 |
 | `TASK-RF-081` | Identificar a troca de fórmula e desenhar o raio das paradas no mapa do laboratório | - | RF | importante | P/P | RF-68 |
 | `TASK-RF-082` | Criar romaneios de teste no laboratório exportados como romaneio bruto | - | RF | importante | M/G | RF-69 |
 | `TASK-TEST-002` | Testar zoom minimo do mapa para detalhe de rua a pe | - | TEST | importante | P/M | RNF-15 |

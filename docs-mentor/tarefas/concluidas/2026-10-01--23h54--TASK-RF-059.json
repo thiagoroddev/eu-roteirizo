@@ -3,7 +3,7 @@
   "tipo": "RF",
   "titulo": "Evoluir o laboratório para comparar receitas individuais e agrupadas sobre romaneios brutos e referências humanas completas ou parciais",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Strict",
   "perfil": null,
   "valor": "importante",
@@ -24,7 +24,7 @@
   "criada_em": "22/09/26 15:05",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "01/10/26 23:54",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -44,7 +44,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-01--23h54--TASK-RF-059--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Comparar receitas individuais e agrupadas sobre bruto e referências humanas opcionais; priorizar menor duração total modelada com todas as parcelas temporais obrigatórias e cobertura íntegra. Consolidar composições validadas como receitas próprias e candidatas ao app após resultados consistentes.",
     "problema_canonico": "Roteirização veículo/caminhada com agrupamento sob restrições e experimentos comparáveis.",
