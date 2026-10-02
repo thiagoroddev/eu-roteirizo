@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { agora, caminhos, diasDesde, existe, lerTexto, listar } from './arquivos.ts'
+import { agora, caminhos, diasDesde, existe, lerTexto, listar, relativo } from './arquivos.ts'
 import { tetos } from './cmd-verificar.ts'
 import { rascunhosParados } from './cmd-anotar.ts'
-import { PONTOS_DE_ENTRADA, pontosDeEntradaSemNucleo } from './entrada.ts'
+import { pontosDeEntrada } from './entrada.ts'
 import { analisadoresSemIgnorar } from './instalar.mjs'
 import {
   carregarContexto, carregarDividas, carregarInvariantes, carregarRequisitos, carregarRiscos, carregarTarefas,
@@ -13,7 +13,7 @@ import { CARACTERISTICAS } from './tipos.ts'
 import { chavesVencidas, laboratorioDe, saidasVersionadas } from './laboratorio.ts'
 import type { Caracteristica, Contexto, EstadoDaCaracteristica, Fase, MetaDeQualidade, Tarefa } from './tipos.ts'
 import { estadoDaCadencia, maioresArquivos } from './cmd-auditar.ts'
-import { coletarRestricoesReconfirmadas, chaveDaRestricao } from './restricoes.ts'
+import { adrCitaRestricao, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
 import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 
 /**
@@ -411,20 +411,10 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
 
   // A checagem mais barata do pacote, e a que sustenta todas as outras: se nenhuma ferramenta
   // carrega o nucleo, as 494 regras nao existem. `carregamento: sempre` no cabecalho do nucleo nao
-  // e' lido por nada: quem faz o carregamento acontecer sao estes arquivos.
-  const entrada = pontosDeEntradaSemNucleo()
-  if (entrada.ausentes.length === PONTOS_DE_ENTRADA.length) {
-    linhas.push({ estado: 'bloqueio', texto: 'nenhum ponto de entrada de IA no projeto: nada carrega o nucleo, e sem o nucleo o pacote nao existe. Rode: mentor instalar' })
-  } else {
-    if (entrada.ausentes.length) {
-      linhas.push({ estado: 'atencao', texto: `sem ponto de entrada para ${entrada.ausentes.join(', ')}: nessas ferramentas o nucleo nao carrega` })
-    }
-    if (entrada.mudos.length) {
-      linhas.push({ estado: 'bloqueio', texto: `${entrada.mudos.join(', ')} existe mas nao cita .mentor/nucleo.md: a ferramenta carrega o arquivo e nao chega nas leis` })
-    }
-    if (!entrada.ausentes.length && !entrada.mudos.length) {
-      linhas.push({ estado: 'ok', texto: 'pontos de entrada apontam para o nucleo' })
-    }
+  // e' lido por nada: quem faz o carregamento acontecer sao estes arquivos. Desde a 0.14.0 o nucleo
+  // vai dentro do AGENTS.md, e as skills, nas pastas que cada ferramenta le.
+  for (const item of pontosDeEntrada()) {
+    linhas.push({ estado: item.estado as 'ok' | 'atencao' | 'bloqueio', texto: item.texto })
   }
 
   // Auditoria: o doctor mede a cadencia (tarefas com diff auditavel) e conta os bloqueios que ela reportou.
@@ -482,26 +472,24 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   // Restrições fundadoras reavaliadas (M3 / Frente G)
   const c = caminhos()
   const restricoesReconf = coletarRestricoesReconfirmadas(tarefas)
-  const pastaAdrs = join(c.docs, 'adrs')
-  const adrsExistentes = existe(pastaAdrs) ? listar(pastaAdrs, '.md') : []
+  const pastaAdrs = relativo(c.adr)
   for (const r of restricoesReconf) {
     if (r.contagem === 2) {
       linhas.push({
         estado: 'atencao',
-        texto: `restricao "${r.restricao}" reconfirmada em 2 tarefas (${r.tarefas.join(', ')}): a proxima reconfirmacao exigira ADR documentada em docs-mentor/adrs/`,
+        texto: `restricao "${r.restricao}" reconfirmada em 2 tarefas (${r.tarefas.join(', ')}): a proxima reconfirmacao exigira ADR documentada em ${pastaAdrs}/`,
       })
     } else if (r.contagem >= 3) {
-      const idAdrMatch = r.restricao.match(/\b(ADR-\d+)\b/i)
-      const chaveNorm = chaveDaRestricao(r.restricao)
-      const adrValida = adrsExistentes.some((arq) => {
-        const conteudo = lerTexto(arq)
-        if (idAdrMatch && arq.toUpperCase().includes(idAdrMatch[1]!.toUpperCase())) return true
-        return chaveDaRestricao(conteudo).includes(chaveNorm) || conteudo.toLowerCase().includes(r.restricao.toLowerCase())
-      })
+      // A mesma regra do finalizar (restricoes.ts): ADR que existe no caminho oficial e cita a
+      // restricao, vinculada por uma das tarefas, ou a propria ADR que a restricao nomeia.
+      const idNaRestricao = r.restricao.match(/\b(ADR-\d+)\b/i)?.[1]
+      const vinculadas = tarefas.filter((t) => r.tarefas.includes(t.id)).flatMap((t) => t.adrs ?? [])
+      const adrValida = (idNaRestricao !== undefined && arquivoDaAdr(c, idNaRestricao) !== null) ||
+        vinculadas.some((adrId) => adrCitaRestricao(c, adrId, r.restricao))
       if (!adrValida) {
         linhas.push({
           estado: 'atencao',
-          texto: `restricao "${r.restricao}" reconfirmada em ${r.contagem} tarefas (${r.tarefas.join(', ')}) sem ADR vinculada encontrada em docs-mentor/adrs/: crie a ADR correspondente para consolidar a decisao arquitetural`,
+          texto: `restricao "${r.restricao}" reconfirmada em ${r.contagem} tarefas (${r.tarefas.join(', ')}) sem ADR vinculada encontrada em ${pastaAdrs}/: crie a ADR correspondente, citando a restricao, para consolidar a decisao arquitetural`,
         })
       } else {
         linhas.push({

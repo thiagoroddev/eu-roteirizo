@@ -1,3 +1,5 @@
+As instrucoes deste projeto, com o nucleo do mentor-agent, estao em `AGENTS.md`, que o Antigravity carrega junto com este arquivo.
+
 # Instrucoes do agente
 
 Este projeto usa o **mentor-agent**. As leis vivem em `.mentor/nucleo.md`.

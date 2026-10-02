@@ -489,8 +489,8 @@ export function atualizarContagens(): Contexto {
   }
   // Sem carimbo de hora: regravar a data a cada comando fazia dois ramos sem mudanca real em comum
   // conflitarem nessa linha. Nenhum codigo le o campo, e a data da ultima mudanca sai do `git log`.
-  // `null` tambem limpa a data congelada de quem vem de versao anterior. Correcao local da
-  // TASK-CHORE-026, registrada em `docs-mentor/melhorias-do-pacote.md`.
+  // `null` tambem limpa a data congelada de quem vem de versao anterior. Medido em campo, e corrigido
+  // primeiro como patch local no projeto que o encontrou.
   ctx._meta.atualizado_em = null
   escreverJson(c.contexto, ctx)
   return ctx

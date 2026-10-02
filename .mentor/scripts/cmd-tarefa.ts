@@ -24,6 +24,7 @@ import { resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
+import { origemNaoResolve } from './cmd-fila.ts'
 
 type Flags = Record<string, string | undefined>
 
@@ -168,6 +169,14 @@ export function nova(flags: Flags): void {
   const perfil = flags.perfil
     ? umDe<PerfilTarefa>(flags.perfil, ['compacto', 'completo'], 'perfil')
     : (flags.compacto ? 'compacto' : null)
+
+  // A mesma regra do `puxar`. Antes a origem em texto livre passava aqui e so' falhava la', com a
+  // tarefa ja' criada: medido em campo, seis tarefas num dia so' nasceram assim.
+  const origemQuebrada = origemNaoResolve(exigir(flags, 'origem'))
+  if (origemQuebrada) {
+    registrarRecusa('task nova', exigir(flags, 'titulo'), [origemQuebrada])
+    throw new Error(`Tarefa nao criada: ${origemQuebrada}. Use IDs que resolvem (RF-, DT-, RA-, INV-, ADR-, REV-, referencia) ou o token titulo-autossuficiente.`)
+  }
 
   const t: Tarefa = {
     id: proximoIdDeTarefa(tipo),

@@ -92,7 +92,12 @@ export function calcularFingerprintDosInsumos(): FingerprintResultado | null {
         const hashObjeto = git(['hash-object', '-w', tempCtx], env)
         if (hashObjeto.status === 0 && hashObjeto.stdout.trim()) {
           const sha = hashObjeto.stdout.trim()
-          git(['update-index', '--cacheinfo', '100644', sha, `${docsRel}/contexto.json`], env)
+          // ⚠️ `--cacheinfo` le o caminho a partir da raiz do repositorio, nao da pasta atual. Com o
+          // projeto numa subpasta (monorepo), o caminho sem prefixo falhava calado, o contexto entrava
+          // com as contagens, e toda contagem nova invalidava a evidencia do gate.
+          const prefixo = (git(['rev-parse', '--show-prefix']).stdout ?? '').trim()
+          const projecao = git(['update-index', '--cacheinfo', '100644', sha, `${prefixo}${docsRel}/contexto.json`], env)
+          if (projecao.status !== 0) return null
         }
       } finally {
         rmSync(tempCtx, { force: true })

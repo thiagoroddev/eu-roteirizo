@@ -26,9 +26,14 @@ function riscoAtual(ctx: Contexto, nome: string): boolean {
   return estados?.[nome] === 'atual'
 }
 
+/** Documento nao e' codigo: o nome dele fala do assunto, nao toca armazenamento nem autorizacao. */
+const DOCUMENTO = /(?:^|\/)(?:docs-mentor|docs)\/|\.(?:md|mdx|txt|rst|adoc)$/i
+
 function riscoDaMudanca(ctx: Contexto, tarefa: Tarefa, caminhos: string[]): boolean {
   const categorias = categoriasSensiveis(tarefa)
-  const nomes = caminhos.join(' ')
+  // Medido em campo: um plano chamado "h2b-estudos-persistidos.md" casou com /persist/ e exigiu
+  // validacao de persistencia numa tarefa que nao tocava armazenamento.
+  const nomes = caminhos.filter((c) => !DOCUMENTO.test(c.replace(/\\/g, '/'))).join(' ')
   const texto = `${tarefa.titulo} ${tarefa.plano.muda.join(' ')} ${nomes}`
   if (categorias.includes('seguranca') || categorias.includes('autorizacao') ||
       /auth|security|seguranca|permission|permissao|credencial|token/i.test(nomes)) return true

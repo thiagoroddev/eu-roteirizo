@@ -28,10 +28,17 @@ export interface ResultadoExecucaoGate {
   arvore_sem_documentos: boolean
 }
 
+/**
+ * O log bruto de cada execucao fica so' na maquina: a tarefa ja' grava comando, codigo de saida e o
+ * resumo. Sem o `.gitignore` proprio, a pasta entrava no git de quem nao ignorava `logs` por acaso, e
+ * cada gate virava arquivo no diff da auditoria.
+ */
 function pastaDeLogs(): string {
   const c = caminhos()
   const pasta = join(c.docs, '.evidencias', 'logs')
   mkdirSync(pasta, { recursive: true })
+  const ignorar = join(pasta, '.gitignore')
+  if (!existsSync(ignorar)) writeFileSync(ignorar, '*\n', 'utf8')
   return pasta
 }
 
@@ -152,6 +159,15 @@ export function executarComandoGate(options: {
   // Tratamento de sucesso vs falha
   let rotulo: Rotulo = codigoSaida === 0 ? 'APROVADO' : 'FALHOU'
 
+  // Silencio com saida 0 e' sucesso para quem e' silencioso por convencao (`tsc --noEmit`, eslint).
+  // Nao e' para o arquivo de evidencia vazio: sem codigo de saida, nada nele prova que algo rodou.
+  // Nem para o gate de testes: todo executor de testes diz quantos rodou, e o silencio e' o gate que
+  // existe e nao checa nada. Runner calado de proposito precisa imprimir a propria evidencia.
+  if (codigoSaida === 0 && !saidaBruta.trim() && (options.arquivoEvidencia || options.nome === 'testes')) {
+    rotulo = 'INVÁLIDO como gate'
+    motivo = 'Saída vazia: o comando não produziu evidência verificável'
+  }
+
   // Regra de teste sem asserções/testes coletados (G02-3)
   if (codigoSaida === 0 && options.nome === 'testes') {
     const semTestesPadroes = [
@@ -240,23 +256,30 @@ export function executarGateDaTarefa(id: string, gate: string, flags: Record<str
   }
 
   // Dispensa de vermelho justificada
-  if (flags['vermelho-dispensado'] && !flags.arquivo && Boolean(flags['executar']) !== true) {
+  let dispensaPedida: { dispensado_em: string; motivo: string } | null = null
+  if (flags['vermelho-dispensado']) {
     if (gate !== 'testes') throw new Error('Dispensa de vermelho so e valida para o gate "testes".')
     if (!flags.motivo || !flags.motivo.trim()) {
       throw new Error('--vermelho-dispensado exige --motivo com a evidencia de teste por mutacao.')
     }
+    dispensaPedida = { dispensado_em: agora().log, motivo: flags.motivo.trim() }
+  }
+  // Gate ja' executado: a dispensa so' anota. Sem execucao anterior, ela cai na execucao abaixo, que
+  // exige verde. Antes, anotar um gate inexistente nao gravava nada e ainda dizia que tinha gravado.
+  if (dispensaPedida && !flags.arquivo && Boolean(flags['executar']) !== true) {
+    let anotou = false
     atualizarTarefaAtomicamente(id, (t) => {
       const g = t.gates[gate]
       if (g) {
-        g.vermelho_dispensado = {
-          dispensado_em: agora().log,
-          motivo: flags.motivo!.trim(),
-        }
+        g.vermelho_dispensado = dispensaPedida
+        anotou = true
       }
     })
-    regenerarTudo()
-    console.log(`${id} · ${gate}: vermelho dispensado com justificativa de mutacao.`)
-    return 0
+    if (anotou) {
+      regenerarTudo()
+      console.log(`${id} · ${gate}: vermelho dispensado com justificativa de mutacao.`)
+      return 0
+    }
   }
 
   const comando = declaracao?.comando
@@ -276,7 +299,7 @@ export function executarGateDaTarefa(id: string, gate: string, flags: Record<str
   const fpAntes = calcularFingerprintDosInsumos()
 
   // Reutilização de resultado conservadora (Etapa 03)
-  if (!forcar && fpAntes !== null && comandoEfetivo) {
+  if (!forcar && !dispensaPedida && fpAntes !== null && comandoEfetivo) {
     const chaveEsperada = chaveDeCacheDoGate({
       gate,
       comando: comandoEfetivo,
@@ -348,17 +371,27 @@ export function executarGateDaTarefa(id: string, gate: string, flags: Record<str
       log_ref: resultado.log_ref,
       chave_cache: chaveCache,
       digest_insumos: fpDepois?.digest ?? null,
-      vermelho_dispensado: anterior?.vermelho_dispensado ?? null,
+      vermelho_dispensado: dispensaPedida && resultado.rotulo === 'APROVADO'
+        ? dispensaPedida
+        : (anterior?.vermelho_dispensado ?? null),
     }
   })
 
   regenerarTudo()
+  if (dispensaPedida && resultado.rotulo !== 'APROVADO') {
+    console.error(`Comando do gate saiu ${resultado.rotulo}. A dispensa de vermelho exige que o teste passe verde. Se o teste falhou, voce tem um vermelho real: use --esperando-vermelho.`)
+  }
 
   const durSegundos = (resultado.duracao_ms / 1000).toFixed(1)
   const icone = resultado.rotulo === 'APROVADO' ? '✓' : '✗'
   const logMsg = resultado.log_ref ? ` (log: ${resultado.log_ref})` : ''
   const motivoMsg = resultado.motivo ? ` [${resultado.motivo}]` : ''
-  console.log(`${icone} ${resultado.rotulo}: ${gate} (${durSegundos}s)${motivoMsg}${logMsg}`)
+  // O codigo de saida vai na linha: e' dele que o rotulo sai, e quem le precisa ver a prova.
+  const saidaMsg = resultado.codigo_saida !== null ? `saida ${resultado.codigo_saida}, ` : ''
+  console.log(`${icone} ${resultado.rotulo}: ${gate} (${saidaMsg}${durSegundos}s)${motivoMsg}${logMsg}`)
+  if (optionsVermelho(null, resultado)) {
+    console.log(`${id} · ${gate}: vermelho registrado. Agora implemente ate o verde.`)
+  }
 
   if (flags.detalhe && resultado.resumo) {
     console.log('\n--- Saida do gate ---')
@@ -423,10 +456,12 @@ export function executarGatesDoProjeto(flags: Record<string, string | undefined>
       falhas++
       if (!flags.continuar) {
         console.error(`\nInterrompido no primeiro gate reprovado: ${nome}`)
+        console.log(`\n${falhas} gate(s) reprovado(s).`)
         return 1
       }
     }
   }
 
+  console.log(falhas === 0 ? '\nTodos os gates verdes.' : `\n${falhas} gate(s) reprovado(s).`)
   return falhas === 0 ? 0 : 1
 }

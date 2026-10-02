@@ -1,0 +1,37 @@
+{
+  "_leia": "Gerado pelo mentor-agent. As pastas listadas aqui sao copias das skills do pacote (.mentor/skills) e do projeto (docs-mentor/skills), com o hash de cada uma. Pasta fora desta lista nao e do mentor e nunca e tocada. Edite a fonte, nao a copia, e rode `node mentor.mjs gerar`.",
+  "copias": {
+    "contratos-de-api": {
+      "fonte": ".mentor/skills/contratos-de-api",
+      "hash": "12a981bdf4d429b4bb394aa9fb59b076bb4dec4bbd9e1adfa2c58fce6bbfd8b4"
+    },
+    "data-modeling": {
+      "fonte": ".mentor/skills/data-modeling",
+      "hash": "ce92a701c46df1c75f6a6d3889500bd128f9265b6be0a0f6fe34df57612cfd5f"
+    },
+    "github-ci": {
+      "fonte": ".mentor/skills/github-ci",
+      "hash": "5b4e580aafbec69d84fdafee9b43345f724af93b5b64846ee30c6290288cef43"
+    },
+    "mermaid": {
+      "fonte": ".mentor/skills/mermaid",
+      "hash": "188ba8b1a04034f9bf851bc208188312ddefd7730aa40e4f5bff91028021aad4"
+    },
+    "revisao": {
+      "fonte": ".mentor/skills/revisao",
+      "hash": "ba4696b48c1bcd5a81381629a91c8bf2d259a97d6fc2869cf657f5cf1c9cdbec"
+    },
+    "spike-e-investigacao": {
+      "fonte": ".mentor/skills/spike-e-investigacao",
+      "hash": "291312132743388d56f3f6203c023c61c86da6974edf89cdd6f1725f88813227"
+    },
+    "test-design": {
+      "fonte": ".mentor/skills/test-design",
+      "hash": "0a799a75ea511bdc8677f94b52fa7f7478479dd98a85b7a17224e22f9fe00e6e"
+    },
+    "ui-design": {
+      "fonte": ".mentor/skills/ui-design",
+      "hash": "661691d9b4e960c08480d20c8c12694702e1dbc93450aa19f8036a7dffc83b0c"
+    }
+  }
+}

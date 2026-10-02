@@ -246,8 +246,8 @@ Gates locais do mentor devem ser rápidos para não desencorajar a execução co
 
 ## Fechamento
 
-A narrativa é o texto livre da tarefa, voltada para estudo e aprendizado humano, com teto expandido de 10.000
-caracteres (a IA consome o `.json` da tarefa concluída quando precisa apenas do resumo operacional).
+A narrativa é o texto livre da tarefa, voltada para estudo e aprendizado humano, com teto próprio em `.mentor/tetos.json`
+(o plano técnico integral não se trunca; a IA consome o `.json` da tarefa concluída quando precisa apenas do resumo operacional).
 Antes de solicitar o Portão 2, a IA **deve redigir ativamente a seção `## Desfecho e Validação Real`** na narrativa:
 decisões tomadas · o que **não** foi feito e por quê · armadilhas técnicas e aprendizados reais da execução,
 incluindo testes manuais quando aplicáveis (conflitos de porta/cache, concorrência, persistência, peculiaridades de ambiente,

@@ -41,7 +41,7 @@ function normalizarCaminho(caminhoInput: string): string {
 
 export function registrarPatch(arquivoInput: string, flags: { tarefa?: string; teste?: string }): number {
   if (!flags.tarefa?.trim()) {
-    console.error('Falta --tarefa <ID da tarefa ou justificativa>. Ex: mentor patch registrar scripts/cmd-merge.ts --tarefa TASK-CHORE-027')
+    console.error('Falta --tarefa <ID da tarefa ou justificativa>. Ex: mentor patch registrar scripts/cmd-merge.ts --tarefa TASK-CHORE-001')
     return 1
   }
 

@@ -38,7 +38,10 @@ import type {
 
 type Flags = Record<string, string | undefined>
 
-/** O teto do dossie. E' a janela de contexto do auditor, nao a medida de risco. */
+/**
+ * O teto do dossie montado: texto fixo, planos, fatos e diffs. E' a janela de contexto do auditor,
+ * nao a medida de risco. Tambem limita o diff de uma tarefa sozinha, que se corta por prioridade.
+ */
 const LIMITE_DIFF = 120_000
 const LIMITE_ARQUIVO_NOVO = 20_000
 
@@ -71,6 +74,11 @@ export type MotivoDeExclusao = 'registro' | 'vista gerada' | 'nota' | 'pacote' |
  * As vistas geradas ficam fora. Nao e' esconder: **o script as escreveu**, e o que elas dizem ja'
  * esta' no dossie em forma estruturada. Requisitos, ADRs, invariantes, dividas e riscos ficam no
  * diff de proposito: aquilo e' decisao, nao contabilidade.
+ *
+ * ⚠️ O `contexto.json` e' as duas coisas: contagens que todo comando reescreve e blocos escritos a
+ * mao (gates, laboratorio, versionamento). Tratado sempre como vista, escondia a decisao declarada no
+ * plano; tratado sempre como codigo, as contagens punham toda tarefa na cadencia, inclusive a so' de
+ * documentacao. Entra no diff quando a tarefa o declara no `plano.muda`.
  */
 const VISTAS_GERADAS = [
   'contexto.md', 'referencias.md', 'requisitos/implementados.md', 'requisitos/pendentes.md',
@@ -98,7 +106,9 @@ function marcadosComoGerados(arquivos: string[]): Set<string> {
  * **Uma regra so', para arquivo rastreado e nao rastreado.** Ate' a 0.7.0 eram duas: pathspec do git
  * para o rastreado e prefixo de texto para o novo, e um padrao `**` valia num e nao no outro.
  */
-export function motivosDeExclusao(arquivos: string[], ctx: Contexto = carregarContexto()): Map<string, MotivoDeExclusao | null> {
+export function motivosDeExclusao(
+  arquivos: string[], ctx: Contexto = carregarContexto(), declarados: string[] = [],
+): Map<string, MotivoDeExclusao | null> {
   const docs = relativo(caminhos().docs)
   const extras = (Array.isArray(ctx.auditoria?.ignorar_diff) ? ctx.auditoria.ignorar_diff : [])
     .filter((p): p is string => typeof p === 'string' && Boolean(p.trim()))
@@ -109,8 +119,9 @@ export function motivosDeExclusao(arquivos: string[], ctx: Contexto = carregarCo
   for (const bruto of unicos) {
     const a = bruto.replace(/\\/g, '/').replace(/^\.\//, '')
     let motivo: MotivoDeExclusao | null = null
-    if (a.startsWith(`${docs}/tarefas/`)) motivo = 'registro'
+    if (a.startsWith(`${docs}/tarefas/`) || a.startsWith(`${docs}/.evidencias/`)) motivo = 'registro'
     else if (a.startsWith(`${docs}/auditorias/`) || VISTAS_GERADAS.some((v) => a === `${docs}/${v}`)) motivo = 'vista gerada'
+    else if (a === `${docs}/contexto.json` && !caminhoCorrespondeDeclaracao(a, declarados)) motivo = 'vista gerada'
     else if (a.startsWith(`${docs}/rascunhos/`) || a === 'melhorias-do-pacote.md' || a.endsWith('/melhorias-do-pacote.md')) motivo = 'nota'
     else if (a.startsWith('.mentor/') && arquivoIntactoDoPacote(a)) motivo = 'pacote'
     else if (gerados.has(bruto)) motivo = 'gerado'
@@ -234,7 +245,7 @@ export function diffDaTarefa(t: Tarefa, ctx: Contexto = carregarContexto()): Dif
     }
   }
 
-  const motivos = motivosDeExclusao([...brutos.keys()], ctx)
+  const motivos = motivosDeExclusao([...brutos.keys()], ctx, extrairCaminhosDeclarados(t.plano.muda))
   const arquivos: ArquivoDoDiff[] = [...brutos.entries()]
     .map(([caminho, v]) => ({ caminho, linhas: v.linhas, motivo: motivos.get(caminho) ?? null, nao_commitado: v.nao_commitado }))
     .sort((a, b) => a.caminho.localeCompare(b.caminho))
@@ -359,23 +370,27 @@ function prepararLoteLegado(): number {
     return 0
   }
 
-  // Empacota em ordem de conclusao enquanto cabe no teto. A primeira entra sempre, mesmo sozinha
-  // acima do teto: esperar nunca a faria caber, e cortar na fronteira de arquivo e' melhor que nao auditar.
-  const pacote: Array<{ d: DiffDaTarefa; patch: Patch }> = []
-  let ocupado = 0
-  for (const t of lote) {
-    const d = diffDaTarefa(t, ctx)
-    const patch = patchDaTarefa(d)
-    if (pacote.length && ocupado + patch.total > LIMITE_DIFF) break
-    pacote.push({ d, patch })
-    ocupado += patch.texto.length
-  }
-  const resto = lote.slice(pacote.length)
-
   const id = `AUD-${String(auditorias.length + 1).padStart(3, '0')}`
-  const base = ctx.auditoria.ultimo_commit ?? pacote[0]?.d.tarefa.commit_base ?? null
+  const base = ctx.auditoria.ultimo_commit ?? lote[0]?.commit_base ?? null
   const cabeca = git(['rev-parse', 'HEAD'])
   const final = cabeca.ok ? cabeca.saida : null
+
+  // Empacota em ordem de conclusao enquanto o dossie MONTADO cabe no teto. A primeira entra sempre,
+  // mesmo sozinha acima do teto: esperar nunca a faria caber, e cortar na fronteira de arquivo e'
+  // melhor que nao auditar.
+  // ⚠️ Ate' a 0.12.0 a conta somava so' os diffs e deixava de fora regras, planos e fatos: medido em
+  // campo, o aviso anunciava 120 mil e o dossie saia com 157 mil.
+  const pacote: Array<{ d: DiffDaTarefa; patch: Patch }> = []
+  let tamanhoDoDossie = 0
+  for (const [i, t] of lote.entries()) {
+    const d = diffDaTarefa(t, ctx)
+    const candidato = [...pacote, { d, patch: patchDaTarefa(d) }]
+    const tamanho = dossie(id, candidato, lote.slice(i + 1), base, final, ctx).length
+    if (pacote.length && tamanho > LIMITE_DIFF) break
+    pacote.push(candidato.at(-1)!)
+    tamanhoDoDossie = tamanho
+  }
+  const resto = lote.slice(pacote.length)
 
   const auditoria: Auditoria = {
     id,
@@ -395,7 +410,7 @@ function prepararLoteLegado(): number {
 
   console.log(`${id} preparada: ${pacote.length} tarefa(s) no lote.`)
   if (resto.length) {
-    console.log(`Ficaram ${resto.length} tarefa(s) para a proxima: o dossie chegou ao teto de ${LIMITE_DIFF} caracteres.`)
+    console.log(`Ficaram ${resto.length} tarefa(s) para a proxima: o dossie montado tem ${tamanhoDoDossie} caracteres, e a proxima tarefa passaria do teto de ${LIMITE_DIFF}.`)
     console.log(`Registre ${id} e rode "auditar preparar" de novo.`)
   }
   console.log(`\nAbra uma sessao NOVA de IA — outra janela, contexto zerado — e diga a ela:`)
@@ -422,7 +437,7 @@ export function preparar(flags: Flags = {}): number {
     raiz: c.raiz, pastaAuditorias: c.auditorias, tarefa,
     tarefasConhecidas: carregarTarefas(),
     resolverArquivosGerados: (arquivos) => {
-      const motivos = motivosDeExclusao(arquivos)
+      const motivos = motivosDeExclusao(arquivos, carregarContexto(), extrairCaminhosDeclarados(tarefa.plano.muda))
       return new Map([...motivos.entries()].filter(([, motivo]) => motivo !== null).map(([arquivo, motivo]) => [arquivo, String(motivo)]))
     },
   })
@@ -452,7 +467,7 @@ function fatosMecanicos(pacote: Array<{ d: DiffDaTarefa; patch: Patch }>): strin
     if (d.classe === 'sem-diff') {
       // Nao pula o resto: tarefa que declara codigo e nao entrega diff e' exatamente o que a regra 1 pede para conferir.
       const declarados = extrairCaminhosDeclarados(t.plano.muda)
-      const motivos = motivosDeExclusao(declarados)
+      const motivos = motivosDeExclusao(declarados, carregarContexto(), declarados)
       const deCodigo = declarados.filter((a) => !motivos.get(a))
       fatos.push(deCodigo.length
         ? `⚠️ ${t.id}: declarou mudar ${deCodigo.slice(0, 5).join(', ')}, e nenhum arquivo auditavel aparece no diff da tarefa`
