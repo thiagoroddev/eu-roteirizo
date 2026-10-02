@@ -1,4 +1,14 @@
 {
   "versao_pacote": "0.14.0",
-  "patches": []
+  "patches": [
+    {
+      "arquivo": "scripts/cmd-hooks.ts",
+      "versao_base": "0.14.0",
+      "digest_base": "afbdb34b11613024",
+      "digest_local": "1165662a32ca5990",
+      "tarefa_ref": "TASK-CHORE-039",
+      "evidencia_teste": null,
+      "registrado_em": "01/10/26 21:17"
+    }
+  ]
 }

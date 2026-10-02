@@ -1,0 +1,90 @@
+{
+  "id": "TASK-CHORE-039",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Ajustar pre-push para tolerancia a imagens e stdin sem TTY",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "01/10/26 21:14",
+  "iniciada_em": "01/10/26 21:14",
+  "commit_base": "7c5923bf1bf2066ca9931f0f1e7392e4245dd3f5",
+  "concluida_em": "01/10/26 21:19",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-hooks.ts - tolerancia a imagens/binarios em arquivoEhCodigo e protecao contra bloqueio de stdin sem TTY em lerRefsEnviadas",
+      "docs-mentor/melhorias-do-pacote.md - registro da correcao local em Corrigidas aqui e resolucao da anotacao de 01/10/26",
+      "docs-mentor/melhorias-do-pacote.test.ts - testes de regressao para extensões não-codigo e leitura de stdin sem TTY",
+      "docs-mentor/patches-do-pacote.json - registro do patch local de cmd-hooks.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "arquivoEhCodigo classifica imagens (.png, .jpg, .svg, etc) e pdfs como nao-codigo",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > arquivoEhCodigo ignora imagens e midia"
+      },
+      {
+        "texto": "lerRefsEnviadas retorna null sem travar quando executado sem pipe ativo do Git",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > pre-push nao trava sem pipe ativo de stdin"
+      },
+      {
+        "texto": "node mentor.mjs verificar aprova com o patch local devidamente registrado",
+        "teste": "node mentor.mjs verificar"
+      }
+    ],
+    "impacto": "somente scripts do Mentor (.mentor/scripts/cmd-hooks.ts) e registros de melhoria",
+    "riscos": [
+      "baixo risco local restrito ao hook pre-push"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard compacto: correcao delimitada com causa e solucao conhecidas",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "01/10/26 21:19",
+      "commit_execucao": "7c5923bf1bf2066ca9931f0f1e7392e4245dd3f5",
+      "arvore_hash": "c1cbf28332b1e76e4596f70c6d3777c97c190cd3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Melhoria exclusiva do Mentor restrita a .mentor/ e docs-mentor/",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "01/10/26 21:19",
+  "validacao_motivo": "Melhoria exclusiva do Mentor restrita a .mentor/ e docs-mentor/",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-01--21h19--TASK-CHORE-039--estudo-humano.md"
+}
