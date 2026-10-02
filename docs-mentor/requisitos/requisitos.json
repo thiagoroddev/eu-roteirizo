@@ -1019,16 +1019,18 @@
     "enunciado": "Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Penalidade entra no custo do caminho mínimo e na matriz usada pelas receitas",
       "Mesma penalidade na avaliação da referência humana",
       "Parâmetros configuráveis com proveniência"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-083"
+    ],
     "adr": null,
     "criado_em": "30/09/26 11:40",
-    "implementado_em": null,
+    "implementado_em": "01/10/26 23:47",
     "pendente_de_validacao": false
   },
   {

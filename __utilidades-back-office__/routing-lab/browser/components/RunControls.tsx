@@ -6,7 +6,7 @@ import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { LAB_LABELS } from "../labels";
-import { Play, Square, Sliders, Loader2, Globe, AlertTriangle } from "lucide-react";
+import { Play, Square, Sliders, Loader2, Globe, AlertTriangle, Settings } from "lucide-react";
 
 export interface RunControlsProps {
   readonly status: LabRunnerStatus;
@@ -18,6 +18,8 @@ export interface RunControlsProps {
   readonly routingEngine?: "local" | "valhalla";
   readonly onRoutingEngineChange?: (engine: "local" | "valhalla") => void;
   readonly valhallaStatus?: "checking" | "online" | "offline";
+  readonly onOpenValhallaConfig?: () => void;
+  readonly isValhallaCustomized?: boolean;
   readonly onDownloadRoadGraph?: () => void;
   readonly onRun: () => void;
   readonly onCancel: () => void;
@@ -34,6 +36,8 @@ export const RunControls = ({
   routingEngine,
   onRoutingEngineChange,
   valhallaStatus,
+  onOpenValhallaConfig,
+  isValhallaCustomized,
   onDownloadRoadGraph,
   onRun,
   onCancel,
@@ -96,6 +100,20 @@ export const RunControls = ({
               Valhalla (Local)
             </button>
           </div>
+          {onOpenValhallaConfig && (
+            <button
+              type="button"
+              disabled={isRunning}
+              onClick={onOpenValhallaConfig}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+              title={routingEngine === "valhalla" ? "Ajustes do motor Valhalla e premissas operacionais" : "Ajustes de velocidade e premissas operacionais"}
+              aria-label="Ajustes do motor e premissas"
+            >
+              <Settings className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Ajustes</span>
+              {isValhallaCustomized && routingEngine === "valhalla" && <span className="h-1.5 w-1.5 rounded-full bg-primary" title="Opções customizadas ativas" />}
+            </button>
+          )}
         </div>
 
         {routingEngine === "valhalla" && (

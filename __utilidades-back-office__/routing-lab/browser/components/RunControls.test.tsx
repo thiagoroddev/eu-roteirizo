@@ -36,4 +36,21 @@ describe("browser/components/RunControls.tsx", () => {
     rerender(<RunControls {...baseProps} routingEngine="valhalla" onRoutingEngineChange={handleEngineChange} valhallaStatus="offline" />);
     expect(screen.getByText(/Valhalla offline/i)).toBeInTheDocument();
   });
+
+  it("renders settings button and calls onOpenValhallaConfig for both engines", () => {
+    const handleOpenConfig = vi.fn();
+    const { rerender } = render(<RunControls {...baseProps} routingEngine="valhalla" onOpenValhallaConfig={handleOpenConfig} isValhallaCustomized={true} />);
+
+    const configBtn = screen.getByRole("button", { name: "Ajustes do motor e premissas" });
+    expect(configBtn).toBeInTheDocument();
+    fireEvent.click(configBtn);
+    expect(handleOpenConfig).toHaveBeenCalledTimes(1);
+
+    // Também disponível no motor local
+    rerender(<RunControls {...baseProps} routingEngine="local" onOpenValhallaConfig={handleOpenConfig} />);
+    const localConfigBtn = screen.getByRole("button", { name: "Ajustes do motor e premissas" });
+    expect(localConfigBtn).toBeInTheDocument();
+    fireEvent.click(localConfigBtn);
+    expect(handleOpenConfig).toHaveBeenCalledTimes(2);
+  });
 });

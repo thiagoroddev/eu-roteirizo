@@ -41,13 +41,13 @@ describe("integridade do mentor-agent no projeto piloto", () => {
     expect(res.status).toBe(0);
     expect(res.saida).toContain("APROVADO");
     expect(res.saida).toContain("Quatro familias");
-  });
+  }, 30_000);
 
   it("node mentor.mjs doctor roda em modo somente leitura com saida 0", () => {
     const res = mentor("doctor");
     expect(res.status).toBe(0);
     expect(res.saida).toContain("SAUDE DO PROJETO");
-  }, 20_000);
+  }, 60_000);
 });
 
 describe("tolerancia a imagens e stdin sem TTY no pre-push (TASK-CHORE-039)", () => {

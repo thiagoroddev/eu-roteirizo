@@ -43,7 +43,7 @@ describe("FormulaEditorModal", () => {
     expect(screen.getByText(/não é a espera pelo cliente/)).toBeInTheDocument();
     expect(screen.getByText(/fixado em zero/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
-    expect(onSave).toHaveBeenCalledWith(PRESET_MODELED_TIME, expect.anything());
+    expect(onSave).toHaveBeenCalledWith(PRESET_MODELED_TIME);
   });
 
   it("oferece ajuda para os nove termos e separa metadado legado do peso", () => {
@@ -66,7 +66,7 @@ describe("FormulaEditorModal", () => {
     expect(screen.getByText("Segundos", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText(/O termo 'stopCount'/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aplicar pesos" }));
-    expect(onSave).toHaveBeenCalledWith(allTerms, expect.anything());
+    expect(onSave).toHaveBeenCalledWith(allTerms);
   });
 
   it("não aplica fórmula inválida", () => {

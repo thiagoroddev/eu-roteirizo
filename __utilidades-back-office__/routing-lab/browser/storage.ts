@@ -12,7 +12,7 @@ import { openDB, type IDBPDatabase } from "idb";
 import type { LabRunManifest } from "../core/manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { Scenario, ScenarioEndpoints, OperationalAssumptions } from "../core/types";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, DEFAULT_VALHALLA_ADVANCED_OPTIONS } from "../core/types";
 import type { GroupingConfig } from "../core/grouping";
 import type { RecipeSnapshot } from "../core/recipe";
 
@@ -299,6 +299,16 @@ export function loadLabAssumptions(): OperationalAssumptions {
         return {
           ...DEFAULT_OPERATIONAL_ASSUMPTIONS,
           ...parsed,
+          valhallaAdvanced: {
+            auto: {
+              ...DEFAULT_VALHALLA_ADVANCED_OPTIONS.auto,
+              ...(parsed.valhallaAdvanced?.auto ?? {}),
+            },
+            pedestrian: {
+              ...DEFAULT_VALHALLA_ADVANCED_OPTIONS.pedestrian,
+              ...(parsed.valhallaAdvanced?.pedestrian ?? {}),
+            },
+          },
         };
       }
     } catch {

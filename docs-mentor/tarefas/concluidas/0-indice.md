@@ -7,6 +7,7 @@
 | 01/09/26 21:31 | `TASK-RF-012` | RF | Auto-roteirizar por agrupamento de proximidade | - | absorvida por TASK-RF-029 | nao_requer |
 | 01/10/26 19:01 | [`TASK-RF-084`](./2026-10-01--19h01--TASK-RF-084--estudo-humano.md) | RF | Integrar o Valhalla local como motor de rotas do laboratório | 27/28 de TASK-RF-059 | concluida | aprovado |
 | 01/10/26 21:19 | [`TASK-CHORE-039`](./2026-10-01--21h19--TASK-CHORE-039--estudo-humano.md) | CHORE | Ajustar pre-push para tolerancia a imagens e stdin sem TTY | - | concluida | dispensado |
+| 01/10/26 23:47 | [`TASK-RF-083`](./2026-10-01--23h47--TASK-RF-083--estudo-humano.md) | RF | Penalizar semáforos e travessias no custo de trajeto veicular e pedestre dos algoritmos | 26/28 de TASK-RF-059 | concluida | aprovado |
 | 05/09/26 18:34 | [`TASK-SPIKE-001`](./2026-09-05--18h34--TASK-SPIKE-001.md) | SPIKE | Definir e medir conversao, e a busca que a minimiza | - | concluida | dispensado |
 | 07/09/26 02:44 | [`TASK-CHORE-013`](./2026-09-07--02h44--TASK-CHORE-013.md) | CHORE | Migrar projeto Cloudflare Pages de eu-roteirizo-prototipo para teste-prototipo | - | concluida | aprovado |
 | 07/09/26 03:44 | [`TASK-CHORE-014`](./2026-09-07--03h44--TASK-CHORE-014.md) | CHORE | Apontar proxy de tiles do mapa para 1-teste-prototipo | - | concluida | aprovado |

@@ -141,6 +141,59 @@ export type ServiceTimeModel = "app_profile" | "per_point_and_package" | "legacy
 
 export type RoutingEngineId = "local" | "valhalla";
 
+export interface ValhallaAutoOptions {
+  /** Velocidade máxima permitida para o veículo em km/h (corta vias de trânsito rápido). */
+  readonly top_speed?: number;
+  /** Penalidade em segundos adicionada a cruzamentos controlados por semáforo. */
+  readonly traffic_signal_penalty?: number;
+  /** Penalidade em segundos adicionada a conversões e manobras na via. */
+  readonly maneuver_penalty?: number;
+  /** Fator de preferência por rodovias/vias expressas (0.0 a 1.0). */
+  readonly use_highways?: number;
+  /** Fator de preferência por vias com pedágio (0.0 a 1.0). */
+  readonly use_tolls?: number;
+  /** Penalidade em segundos adicionada ao acessar vias de serviço residenciais ou comerciais. */
+  readonly service_penalty?: number;
+  /** Penalidade em segundos para travessia entre países/fronteiras. */
+  readonly country_crossing_penalty?: number;
+}
+
+export interface ValhallaPedestrianOptions {
+  /** Velocidade de caminhada do entregador a pé em km/h. */
+  readonly walking_speed?: number;
+  /** Penalidade em segundos para subir ou descer escadarias/degraus mapeados. */
+  readonly step_penalty?: number;
+  /** Penalidade em segundos para travessia de faixas de pedestre e cruzamentos viários a pé. */
+  readonly crossing_penalty?: number;
+  /** Fator de tolerância a subidas/declives acentuados (0.0 a 1.0). */
+  readonly use_hills?: number;
+  /** Penalidade em segundos para entrar em passagens de serviço a pé. */
+  readonly service_penalty?: number;
+}
+
+export interface ValhallaAdvancedOptions {
+  readonly auto?: ValhallaAutoOptions;
+  readonly pedestrian?: ValhallaPedestrianOptions;
+}
+
+export const DEFAULT_VALHALLA_ADVANCED_OPTIONS: ValhallaAdvancedOptions = {
+  auto: {
+    top_speed: 50,
+    traffic_signal_penalty: 15,
+    maneuver_penalty: 5,
+    use_highways: 0.5,
+    use_tolls: 0.0,
+    service_penalty: 15,
+  },
+  pedestrian: {
+    walking_speed: 3.6,
+    step_penalty: 10,
+    crossing_penalty: 15,
+    use_hills: 0.5,
+    service_penalty: 0,
+  },
+};
+
 export interface OperationalAssumptions {
   readonly version: string;
   readonly routingEngine?: RoutingEngineId;
@@ -151,6 +204,7 @@ export interface OperationalAssumptions {
   readonly baseDeliverySeconds: number;
   readonly additionalPackageSeconds: number;
   readonly accessPolicy: "round_trip" | "one_way";
+  readonly valhallaAdvanced?: ValhallaAdvancedOptions;
 }
 
 export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
@@ -162,6 +216,7 @@ export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {
   baseDeliverySeconds: 120,
   additionalPackageSeconds: 30,
   accessPolicy: "round_trip",
+  valhallaAdvanced: DEFAULT_VALHALLA_ADVANCED_OPTIONS,
 };
 
 /** Display approximation over a centerline, never evidence of a mapped sidewalk. */

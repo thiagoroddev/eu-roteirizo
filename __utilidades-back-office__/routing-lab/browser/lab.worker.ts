@@ -68,8 +68,15 @@ async function createProviders(
   if (routingEngine === "valhalla") {
     const valhallaClient = new ValhallaClient();
     const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : 1.0;
-    const roadProvider = new ValhallaRoadProvider(valhallaClient);
-    const walkingProvider = new ValhallaWalkingProvider(valhallaClient, { walkingSpeedMps });
+    const roadProvider = new ValhallaRoadProvider(valhallaClient, {
+      autoOptions: assumptions?.valhallaAdvanced?.auto,
+      valhallaAdvanced: assumptions?.valhallaAdvanced,
+    });
+    const walkingProvider = new ValhallaWalkingProvider(valhallaClient, {
+      walkingSpeedMps,
+      pedestrianOptions: assumptions?.valhallaAdvanced?.pedestrian,
+      valhallaAdvanced: assumptions?.valhallaAdvanced,
+    });
     if (pointsForValhalla && pointsForValhalla.length > 0) {
       console.info(`[routing-lab/worker] Preparando matrizes veicular e pedestre do Valhalla para ${pointsForValhalla.length} pontos...`);
       const t0 = performance.now();
@@ -230,7 +237,16 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             for (const att of manifest.attempts) {
               if (att.status === "completed") {
                 const t0 = performance.now();
-                const enr = await enrichAttemptWithValhallaRoutes(att, valhallaClient, currentAbortController?.signal);
+                const costingOptions = assumptions?.valhallaAdvanced
+                  ? {
+                      auto: assumptions.valhallaAdvanced.auto,
+                      pedestrian: assumptions.valhallaAdvanced.pedestrian,
+                    }
+                  : undefined;
+                const enr = await enrichAttemptWithValhallaRoutes(att, valhallaClient, {
+                  signal: currentAbortController?.signal,
+                  costingOptions,
+                });
                 const totalVertices = enr.legs?.reduce((sum, l) => sum + (l.vehiclePathCoordinates?.length ?? 0), 0) ?? 0;
                 const elapsedMs = Math.round(performance.now() - t0);
                 console.info(`[routing-lab/worker] Traçados da receita "${att.recipeName}" enriquecidos: ${totalVertices} vértices viários em ${enr.legs?.length ?? 0} pernas (${elapsedMs}ms).`);
@@ -304,7 +320,15 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
         let attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
         if (valhallaClient && attempt.status === "completed") {
           console.info(`[routing-lab/worker] Enriquecendo traçados viários da referência humana "${attempt.recipeName}" via Valhalla /route...`);
-          attempt = (await enrichAttemptWithValhallaRoutes(attempt, valhallaClient)) as typeof attempt;
+          const costingOptions = assumptions?.valhallaAdvanced
+            ? {
+                auto: assumptions.valhallaAdvanced.auto,
+                pedestrian: assumptions.valhallaAdvanced.pedestrian,
+              }
+            : undefined;
+          attempt = (await enrichAttemptWithValhallaRoutes(attempt, valhallaClient, {
+            costingOptions,
+          })) as typeof attempt;
           const totalVertices = attempt.legs?.reduce((sum, l) => sum + (l.vehiclePathCoordinates?.length ?? 0), 0) ?? 0;
           console.info(`[routing-lab/worker] Traçados da referência humana enriquecidos: ${totalVertices} vértices viários em ${attempt.legs?.length ?? 0} pernas.`);
         }

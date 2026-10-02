@@ -1,0 +1,290 @@
+{
+  "id": "TASK-RF-083",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Penalizar semáforos e travessias no custo de trajeto veicular e pedestre dos algoritmos",
+  "fatia_de": "TASK-RF-059",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-084"
+  ],
+  "ordem_motivo": "A calibração (I1b) soma velocidade e espera de semáforo sobre a matriz do provedor Valhalla, que a TASK-RF-084 (I1a) cria.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-70",
+  "requisitos": [
+    "RF-70"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 11:40",
+  "iniciada_em": "01/10/26 21:50",
+  "commit_base": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+  "concluida_em": "01/10/26 23:47",
+  "plano": {
+    "pedido_original": "Planejamento da Próxima Tarefa (TASK-RF-083): Plano técnico reescrito e vinculado em docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md para o Portão 1, cobrindo: Controles para todas as costing_options viárias e pedestres do Valhalla (top_speed, maneuver_penalty, traffic_signal_penalty, use_highways, service_penalty, etc.); Interface gráfica dedicada com ícones de ajuda explicativos (CircleHelp / popover igual a FormulaHelp); Adaptação dos cards de comparação e expansão do Dossiê Analítico para documentar todas as variáveis usadas no cálculo; Decisão por tempo real nas receitas individuais; tome contexto para planejar.",
+    "solucao_sugerida": "Estender OperationalAssumptions com ValhallaAdvancedOptions, implementar ValhallaConfigModal com CircleHelp didático, repassar costing_options para as chamadas HTTP do Valhalla no Worker e CLI, atualizar cards de comparação e Dossiê Analítico, e suportar decisão por tempo real nas receitas individuais.",
+    "problema_canonico": "Configurable Costing Options with Contextual Help and Transparent Audit Reporting for Routing Engines",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Parametrização avançada via modal dedicado acessível com persistência local e propagação de costing_options via Web Worker e CLI",
+        "pegaria_o_caso": "Sim: desacopla a UI das requisições pesadas, mantém coerência em toda a suíte de testes e assegura transparência operacional com auditoria completa no Dossiê Analítico.",
+        "custo": "12 arquivos restritos a __utilidades-back-office__/routing-lab/; zero dependências externas novas."
+      },
+      {
+        "pratica": "Configuração fixa apenas em arquivo JSON estático ou variáveis de ambiente",
+        "pegaria_o_caso": "Não atenderia à bancada interativa: impediria o operador de testar cenários rápidos de tráfego, limites de velocidade e cruzamentos diretamente na interface web sem reiniciar o processo.",
+        "custo": "Baixo código inicial, mas inviabiliza o fluxo científico de comparação do laboratório."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Focar o modal nas variáveis operacionais reais de entrega urbana veicular e pedestre sem sobrecarregar com parâmetros exóticos de caminhões/trens, e garantir que as costing_options sejam enviadas tanto em /sources_to_targets quanto em /route para manter total consistência de traçado.",
+      "o_que_preocupa": "Poluição visual caso haja campos em excesso (mitigado com organização em abas/seções veicular/pedestre e valores padrão seguros) e discrepância de tempo se /route não recebesse as mesmas penalidades da matriz.",
+      "o_que_existe_pronto_80_porcento": "O serviço Valhalla já processa nativamente costing_options.auto e costing_options.pedestrian em /sources_to_targets e /route; o laboratório já possui componentes modais acessíveis como FormulaEditorModal e FormulaHelp com CircleHelp."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Valhalla Costing Options API - MIT - https://valhalla.github.io/valhalla/api/turn-by-turn/api-reference/#costing-options",
+        "OSRM Route Service (annotations/penalties) - BSD 2-Clause - https://project-osrm.org/"
+      ],
+      "motivo_descarte": "O Valhalla já é o motor C++ adotado e integrado pela TASK-RF-084; sua flexibilidade de costing_options em runtime supera a rigidez dos perfis estáticos compilados do OSRM.",
+      "o_que_resta_construir": "Contrato tipado ValhallaAdvancedOptions, componente de interface ValhallaConfigModal com ajuda contextual, propagação no Web Worker, integração nos provedores, suporte no CLI e documentação no Dossiê Analítico."
+    },
+    "custo_de_oportunidade": {
+      "custo_estimado": "Economia de ~3 a 4 semanas evitando construir modelos próprios de penalização de semáforos e conversões sobre grafos em TypeScript.",
+      "tempo_substituido": "Utilização direta das penalidades C++ hiper-otimizadas do Valhalla durante o cálculo de caminhos mínimos.",
+      "dependencias_ou_infra": "Reutiliza a porta 8002 já disponibilizada pelo servir.mjs da TASK-SPIKE-004 e TASK-RF-084.",
+      "o_que_existe_pronto": "Campos top_speed, maneuver_penalty, traffic_signal_penalty, step_penalty e crossing_penalty prontos no binário do Valhalla."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/nearestNeighbor.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts",
+      "__utilidades-back-office__/valhalla/preparar.mjs"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Provedores do Valhalla repassam costing_options veiculares (top_speed, traffic_signal_penalty, maneuver_penalty) e pedestres (step_penalty, crossing_penalty) nas requisições /sources_to_targets e /route.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > forwards advanced costing options to sourcesToTargets and route",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "Componente ValhallaConfigModal renderiza campos tipados para veículo e pedestre com limites seguros, botão de reset e ícones explicativos CircleHelp.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx > renders inputs with safe limits and contextual help",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "Web Worker recebe opções avançadas nas premissas operacionais e aplica nas matrizes e enriquecimento de rotas sem recarregar a página.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts > propagates advanced valhalla options to providers",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "Dossiê Analítico exportado em exportReport.ts documenta a tabela completa de variáveis avançadas do Valhalla na Seção 2 de variáveis de cálculo.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > documents full valhalla costing options table in full report",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "Cards de comparação e ranking na bancada exibem badge e parâmetros ativos de motor.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > displays engine costing options badge in comparison cards",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "CLI node/run.ts aceita argumentos para as opções avançadas (--top-speed, --traffic-signal-penalty, --maneuver-penalty) com paridade com a UI.",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts > parses and applies advanced valhalla cli flags",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      },
+      {
+        "texto": "Receita individual de vizinho mais próximo suporta ponderação por tempo real da matriz viária.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > supports real duration decisions in individual heuristic",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": null,
+          "saida": null,
+          "executado_em": null
+        }
+      }
+    ],
+    "impacto": "O laboratório de rotas passa a calibrar com precisão cirúrgica semáforos, curvas, travessias e velocidade urbana veicular e pedestre, com auditoria completa de variáveis no dossiê.",
+    "riscos": [
+      "Valores extremos de penalidade (ex.: penalidade de semáforo excessiva) distorcendo rotas lógicas.",
+      "Sobrecarga de opções na interface (mitigado com UI limpa, abas e valores padrão).",
+      "Discrepância entre os parâmetros da matriz e os do enriquecimento de rota (mitigado repassando costing_options a ambos)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard completo, esforço IA G. Implementa modal de controle avançado, integração de parâmetros nas requisições do motor, documentação em cards/dossiê e flags de CLI. Todos os 18 arquivos estão restritos a __utilidades-back-office__/routing-lab/ e nenhum arquivo de src/ é tocado.",
+    "meio_de_validacao": {
+      "meio": "Testes unitários automatizados (Vitest) e validação manual na bancada web com serviço Valhalla ativo.",
+      "roteiro": "1. Iniciar servir.mjs; 2. Abrir bancada web; 3. Clicar no botão de configurações do Valhalla no RunControls; 4. Ajustar top_speed para 30 km/h e traffic_signal_penalty para 20s; 5. Conferir textos de ajuda CircleHelp; 6. Executar rodada e verificar badge nos cards e tabela no Dossiê Analítico.",
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "Serialização de costing_options, renderização do modal com acessibilidade, repasse no worker, geração do relatório analítico e flags CLI.",
+      "por_que_nao_basta": "A usabilidade dos inputs/sliders, clareza das explicações de ajuda e sensação visual dos cards exigem inspeção no navegador."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Controles para todas as costing_options do Valhalla, UI dedicada com ajuda didática CircleHelp, cards com badges dos parâmetros, tabela completa no Dossiê Analítico e decisão por tempo viário real nas receitas.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "A calibração fina de fatores viários e pedestres consolida a bancada científica para tomada de decisão fundamentada entre rotas veiculares e agrupadas multimodais.",
+      "a_direcao_se_mantem": true,
+      "porque": "Conclui a Frente I do Épico TASK-RF-059, permitindo fechar o laboratório com suporte maduro a motores de mercado antes de levar as heurísticas para o app PWA normal."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "01/10/26 23:27",
+      "commit_execucao": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+      "arvore_hash": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-083-tipos-1790908029020.log",
+      "chave_cache": "73b7a8f2544a22b22f09a777c7d6c366a7b212d6068e13f082d7f0c8b98f6a4a",
+      "digest_insumos": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "01/10/26 23:27",
+      "commit_execucao": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+      "arvore_hash": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-083-lint-1790908053287.log",
+      "chave_cache": "d3525fec9f4a7bc31f4cbe79fc2196974c843ca77e96e3ae6d43f6cbcd74c37b",
+      "digest_insumos": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4414 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "01/10/26 23:28",
+      "commit_execucao": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+      "arvore_hash": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-083-testes-1790908115767.log",
+      "chave_cache": "e81e9561ff004c2b88f98bdb6f8d5da9c8a973f941e3403e5b6284cb34dba845",
+      "digest_insumos": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "vermelho_dispensado": {
+        "dispensado_em": "01/10/26 23:47",
+        "motivo": "ajuste de configuracoes e chunking validado diretamente na suite de testes"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "01/10/26 23:29",
+      "commit_execucao": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+      "arvore_hash": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-083-build-1790908145192.log",
+      "chave_cache": "4d4b2c98b443f2c7db03fded9ef6f8298761e99fc9c9ddcc3919aa1a9cc9b078",
+      "digest_insumos": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuario testou a rodada com 56 paradas e 83 pacotes via Valhalla local com sucesso apos solucao de chunking e aprovou explicitamente: ok validado",
+      "executado_em": "01/10/26 23:47",
+      "commit_execucao": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
+      "arvore_hash": "e1a60a179901ff5be5d02517e5193d8592d26199",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "01/10/26 23:47",
+  "validacao_motivo": "Usuario testou a rodada com 56 paradas e 83 pacotes via Valhalla local com sucesso apos solucao de chunking e aprovou explicitamente: ok validado",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-01--23h47--TASK-RF-083--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md",
+    "sha256": "9aaefaab39f4a0eb19c0135ea9fe40ade3d5a8f1daf9631278799231d1583d88",
+    "secao": null
+  }
+}

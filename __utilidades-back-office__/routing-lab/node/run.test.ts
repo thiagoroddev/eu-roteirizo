@@ -158,6 +158,14 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
       "1000",
       "--out-dir",
       "/tmp/out",
+      "--top-speed",
+      "75",
+      "--traffic-signal-penalty",
+      "22",
+      "--maneuver-penalty",
+      "12",
+      "--crossing-penalty",
+      "18",
     ];
     const parsed = parseCliArgs(args);
     expect(parsed.motor).toBe("valhalla");
@@ -167,6 +175,10 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
     expect(parsed.formulaId).toBe("preset-vehicle-distance");
     expect(parsed.maxOperations).toBe(1000);
     expect(parsed.outputDir).toBe("/tmp/out");
+    expect(parsed.assumptions?.valhallaAdvanced?.auto?.top_speed).toBe(75);
+    expect(parsed.assumptions?.valhallaAdvanced?.auto?.traffic_signal_penalty).toBe(22);
+    expect(parsed.assumptions?.valhallaAdvanced?.auto?.maneuver_penalty).toBe(12);
+    expect(parsed.assumptions?.valhallaAdvanced?.pedestrian?.crossing_penalty).toBe(18);
   });
 
   // Critério C6: executor CLI suporta flag --motor valhalla

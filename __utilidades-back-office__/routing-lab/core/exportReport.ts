@@ -5,7 +5,16 @@
 
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Scenario, type RouteLeg, type ScenarioEndpoints, type OperationalAssumptions, type LabStop, type RoutingEngineId } from "./types";
+import {
+  DEFAULT_OPERATIONAL_ASSUMPTIONS,
+  DEFAULT_VALHALLA_ADVANCED_OPTIONS,
+  type Scenario,
+  type RouteLeg,
+  type ScenarioEndpoints,
+  type OperationalAssumptions,
+  type LabStop,
+  type RoutingEngineId,
+} from "./types";
 import type { StepDecisionTrace } from "./trace";
 import type { GroupingConfig } from "./grouping";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
@@ -422,6 +431,7 @@ export function generateFullLabReport(params: LabReportParams): string {
   const endpoints = manifest?.endpoints ?? params.endpoints ?? scenario.endpoints;
   const formula = manifest?.formula ?? params.formula;
   const attempts = manifest?.attempts ?? params.attempts ?? [];
+  const assumptions = manifest?.assumptions ?? params.assumptions;
   const { focusedAttemptId, activeTraces, roadGraphInfo, roadGraphStatus } = params;
 
   const activeEndpoints = endpoints ?? scenario.endpoints;
@@ -582,6 +592,28 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (params.manifest?.roadGraphFingerprint) {
       lines.push(`- **Fingerprint da Malha/Motor**: \`${params.manifest.roadGraphFingerprint}\``);
     }
+    const autoOpts = {
+      ...DEFAULT_VALHALLA_ADVANCED_OPTIONS.auto,
+      ...(assumptions?.valhallaAdvanced?.auto ?? {}),
+    };
+    const pedOpts = {
+      ...DEFAULT_VALHALLA_ADVANCED_OPTIONS.pedestrian,
+      ...(assumptions?.valhallaAdvanced?.pedestrian ?? {}),
+    };
+    lines.push("");
+    lines.push("#### Parâmetros de Custo de Roteamento (Valhalla costing_options)");
+    lines.push("");
+    lines.push("| Perfil | Parâmetro | Valor Configurado | Descrição Operacional / Impacto Urbano |");
+    lines.push("|---|---|---|---|");
+    lines.push(`| \`auto\` | \`top_speed\` | **${autoOpts.top_speed} km/h** | Velocidade máxima permitida em vias expressas/rápidas |`);
+    lines.push(`| \`auto\` | \`traffic_signal_penalty\` | **${autoOpts.traffic_signal_penalty} s** | Penalidade de tempo adicionada por semáforo no trajeto |`);
+    lines.push(`| \`auto\` | \`maneuver_penalty\` | **${autoOpts.maneuver_penalty} s** | Penalidade por conversões, retornos e manobras em cruzamentos |`);
+    lines.push(`| \`auto\` | \`use_highways\` | **${autoOpts.use_highways}** | Fator de atração/preferência por rodovias e vias expressas |`);
+    lines.push(`| \`auto\` | \`service_penalty\` | **${autoOpts.service_penalty} s** | Penalidade por uso de vielas, becos e acessos secundários |`);
+    lines.push(`| \`pedestrian\` | \`walking_speed\` | **${pedOpts.walking_speed} km/h** | Velocidade de caminhada para percursos a pé e clusters |`);
+    lines.push(`| \`pedestrian\` | \`step_penalty\` | **${pedOpts.step_penalty} s** | Penalidade por degraus e escadarias no percurso |`);
+    lines.push(`| \`pedestrian\` | \`crossing_penalty\` | **${pedOpts.crossing_penalty} s** | Penalidade por travessia de vias sem faixa de pedestres |`);
+    lines.push(`| \`pedestrian\` | \`use_hills\` | **${pedOpts.use_hills}** | Fator de tolerância a subidas e ladeiras íngremes |`);
   } else if (typeof roadGraphInfo === "string") {
     lines.push(`- **Provedor**: Malha Viária OSM (${roadGraphInfo})`);
     if (params.manifest?.roadGraphFingerprint) {
@@ -645,7 +677,6 @@ export function generateFullLabReport(params: LabReportParams): string {
   lines.push("");
 
   // 2.5 Premissas Operacionais da Vida Real (Calibração do Tempo)
-  const assumptions = manifest?.assumptions ?? params.assumptions;
   const vehSpeed = assumptions?.vehicleSpeedKmH ?? 25;
   const walkSpeedMps = assumptions?.walkingSpeedMps ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps;
   const walkSpeedKmH = ((walkSpeedMps * 3600) / 1000).toFixed(1);

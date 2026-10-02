@@ -137,8 +137,15 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     const valhallaClient = new ValhallaClient(options.valhallaUrl);
     const walkingSpeedMps =
       options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0 ? options.assumptions.walkingSpeedMps : 1.0;
-    const vRoad = new ValhallaRoadProvider(valhallaClient);
-    const vWalk = new ValhallaWalkingProvider(valhallaClient, { walkingSpeedMps });
+    const vRoad = new ValhallaRoadProvider(valhallaClient, {
+      autoOptions: options.assumptions?.valhallaAdvanced?.auto,
+      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
+    });
+    const vWalk = new ValhallaWalkingProvider(valhallaClient, {
+      walkingSpeedMps,
+      pedestrianOptions: options.assumptions?.valhallaAdvanced?.pedestrian,
+      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
+    });
     const points = collectScenarioPoints(scenario);
     if (points.length > 0) {
       await vRoad.preparar(points);
@@ -244,6 +251,34 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
       options.maxOperations = Number(args[++i]);
     } else if (arg === "--out-dir" && args[i + 1]) {
       options.outputDir = args[++i];
+    } else if (arg === "--top-speed" && args[i + 1]) {
+      const val = Number(args[++i]);
+      if (!options.assumptions) options.assumptions = {};
+      const ass = options.assumptions as { valhallaAdvanced?: { auto?: Record<string, number>; pedestrian?: Record<string, number> } };
+      if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pedestrian: {} };
+      if (!ass.valhallaAdvanced.auto) ass.valhallaAdvanced.auto = {};
+      ass.valhallaAdvanced.auto.top_speed = val;
+    } else if (arg === "--traffic-signal-penalty" && args[i + 1]) {
+      const val = Number(args[++i]);
+      if (!options.assumptions) options.assumptions = {};
+      const ass = options.assumptions as { valhallaAdvanced?: { auto?: Record<string, number>; pedestrian?: Record<string, number> } };
+      if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pedestrian: {} };
+      if (!ass.valhallaAdvanced.auto) ass.valhallaAdvanced.auto = {};
+      ass.valhallaAdvanced.auto.traffic_signal_penalty = val;
+    } else if (arg === "--maneuver-penalty" && args[i + 1]) {
+      const val = Number(args[++i]);
+      if (!options.assumptions) options.assumptions = {};
+      const ass = options.assumptions as { valhallaAdvanced?: { auto?: Record<string, number>; pedestrian?: Record<string, number> } };
+      if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pedestrian: {} };
+      if (!ass.valhallaAdvanced.auto) ass.valhallaAdvanced.auto = {};
+      ass.valhallaAdvanced.auto.maneuver_penalty = val;
+    } else if (arg === "--crossing-penalty" && args[i + 1]) {
+      const val = Number(args[++i]);
+      if (!options.assumptions) options.assumptions = {};
+      const ass = options.assumptions as { valhallaAdvanced?: { auto?: Record<string, number>; pedestrian?: Record<string, number> } };
+      if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pedestrian: {} };
+      if (!ass.valhallaAdvanced.pedestrian) ass.valhallaAdvanced.pedestrian = {};
+      ass.valhallaAdvanced.pedestrian.crossing_penalty = val;
     }
   }
   return options as LabCliOptions;

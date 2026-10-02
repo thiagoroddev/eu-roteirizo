@@ -7,7 +7,7 @@
  * - findRoute, findWalkingSegment e findWalkingCircuit respondem sincronicamente a partir da matriz em cache.
  */
 
-import type { Coordinate, RouteLeg, WalkingRouteSegment } from "../core/types";
+import type { Coordinate, RouteLeg, WalkingRouteSegment, ValhallaAdvancedOptions, ValhallaAutoOptions, ValhallaPedestrianOptions } from "../core/types";
 import type { LabRunAttempt } from "../core/manifest";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
 import type { WalkingCircuitResult, WalkingRoutingProvider } from "./localWalkingProvider";
@@ -113,14 +113,23 @@ export class ValhallaClient {
     }
   }
 
-  public async route(from: Coordinate, to: Coordinate, costing: "auto" | "pedestrian", signal?: AbortSignal): Promise<{ distanceMeters: number; durationSeconds: number; path: Coordinate[] }> {
-    const body = {
+  public async route(
+    from: Coordinate,
+    to: Coordinate,
+    costing: "auto" | "pedestrian",
+    costingOptions?: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<{ distanceMeters: number; durationSeconds: number; path: Coordinate[] }> {
+    const body: Record<string, unknown> = {
       locations: [
         { lat: from.lat, lon: from.lng },
         { lat: to.lat, lon: to.lng },
       ],
       costing,
     };
+    if (costingOptions) {
+      body.costing_options = costingOptions;
+    }
     try {
       const res = await this.fetchFn(`${this.baseUrl}/route`, {
         method: "POST",
@@ -152,15 +161,7 @@ export class ValhallaClient {
     }
   }
 
-  public async multiRoute(points: readonly Coordinate[], costing: "auto" | "pedestrian" = "auto", costingOptions?: Record<string, unknown>, signal?: AbortSignal): Promise<ValhallaMultiRouteResult> {
-    if (points.length < 2) {
-      return {
-        legs: [],
-        totalDistanceMeters: 0,
-        totalDurationSeconds: 0,
-      };
-    }
-
+  private async multiRouteChunk(points: readonly Coordinate[], costing: "auto" | "pedestrian", costingOptions?: Record<string, unknown>, signal?: AbortSignal): Promise<ValhallaMultiRouteResult> {
     const locations = points.map((p) => ({ lat: p.lat, lon: p.lng }));
     const body: Record<string, unknown> = {
       locations,
@@ -183,7 +184,8 @@ export class ValhallaClient {
       });
       clearTimeout(timeoutId);
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errorText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}${errorText ? `: ${errorText}` : ""}`);
       }
       const data = (await res.json()) as {
         trip: {
@@ -217,6 +219,44 @@ export class ValhallaClient {
       throw err;
     }
   }
+
+  public async multiRoute(points: readonly Coordinate[], costing: "auto" | "pedestrian" = "auto", costingOptions?: Record<string, unknown>, signal?: AbortSignal): Promise<ValhallaMultiRouteResult> {
+    if (points.length < 2) {
+      return {
+        legs: [],
+        totalDistanceMeters: 0,
+        totalDurationSeconds: 0,
+      };
+    }
+
+    // O Valhalla impõe limite padrão de 20 locations por chamada em /route (erro 150).
+    // Fatiamos em lotes de até 20 pontos sobrepondo o último ponto como início do próximo.
+    const MAX_CHUNK_LOCATIONS = 20;
+    if (points.length <= MAX_CHUNK_LOCATIONS) {
+      return this.multiRouteChunk(points, costing, costingOptions, signal);
+    }
+
+    const allLegs: ValhallaMultiRouteLeg[] = [];
+    let totalDist = 0;
+    let totalDur = 0;
+    let startIndex = 0;
+
+    while (startIndex < points.length - 1) {
+      const endIndex = Math.min(startIndex + MAX_CHUNK_LOCATIONS, points.length);
+      const chunk = points.slice(startIndex, endIndex);
+      const chunkResult = await this.multiRouteChunk(chunk, costing, costingOptions, signal);
+      allLegs.push(...chunkResult.legs);
+      totalDist += chunkResult.totalDistanceMeters;
+      totalDur += chunkResult.totalDurationSeconds;
+      startIndex = endIndex - 1;
+    }
+
+    return {
+      legs: allLegs,
+      totalDistanceMeters: totalDist,
+      totalDurationSeconds: totalDur,
+    };
+  }
 }
 
 export interface ValhallaMultiRouteLeg {
@@ -236,6 +276,8 @@ export interface ValhallaRoadProviderOptions {
   readonly client?: ValhallaClient;
   readonly baseUrl?: string;
   readonly fallbackProvider?: RoadRoutingProvider;
+  readonly valhallaAdvanced?: ValhallaAdvancedOptions;
+  readonly autoOptions?: ValhallaAutoOptions;
 }
 
 export class ValhallaRoadProvider implements RoadRoutingProvider {
@@ -245,6 +287,7 @@ export class ValhallaRoadProvider implements RoadRoutingProvider {
   private readonly cache = new Map<string, { distanceMeters: number; durationSeconds: number }>();
   private readonly pathCache = new Map<string, Coordinate[]>();
   private readonly fallbackProvider?: RoadRoutingProvider;
+  private readonly autoOptions?: ValhallaAutoOptions;
 
   constructor(clientOrBaseUrl?: ValhallaClient | string, options?: ValhallaRoadProviderOptions) {
     if (clientOrBaseUrl instanceof ValhallaClient) {
@@ -257,7 +300,9 @@ export class ValhallaRoadProvider implements RoadRoutingProvider {
       this.client = new ValhallaClient(options?.baseUrl ?? "http://127.0.0.1:8002");
     }
     this.fallbackProvider = options?.fallbackProvider;
-    this.profileId = "engine=valhalla:costing=auto";
+    this.autoOptions = options?.autoOptions ?? options?.valhallaAdvanced?.auto;
+    const speedProfile = this.autoOptions?.top_speed ? `:top_speed=${this.autoOptions.top_speed}` : "";
+    this.profileId = `engine=valhalla:costing=auto${speedProfile}`;
   }
 
   public async preparar(points: readonly Coordinate[], signal?: AbortSignal): Promise<void> {
@@ -273,7 +318,8 @@ export class ValhallaRoadProvider implements RoadRoutingProvider {
       }
     }
 
-    const res = await this.client.sourcesToTargets(uniquePoints, "auto", undefined, signal);
+    const costingOptions = this.autoOptions ? { auto: this.autoOptions } : undefined;
+    const res = await this.client.sourcesToTargets(uniquePoints, "auto", costingOptions, signal);
     const table = res.sources_to_targets;
 
     for (let i = 0; i < uniquePoints.length; i++) {
@@ -291,10 +337,11 @@ export class ValhallaRoadProvider implements RoadRoutingProvider {
   }
 
   public async prepararRotas(pairs: readonly [Coordinate, Coordinate][], signal?: AbortSignal): Promise<void> {
+    const costingOptions = this.autoOptions ? { auto: this.autoOptions } : undefined;
     for (const [from, to] of pairs) {
       const key = pairKey(from, to);
       if (this.pathCache.has(key)) continue;
-      const res = await this.client.route(from, to, "auto", signal);
+      const res = await this.client.route(from, to, "auto", costingOptions, signal);
       if (res.path.length > 0) {
         this.pathCache.set(key, res.path);
       }
@@ -372,6 +419,8 @@ export interface ValhallaWalkingProviderOptions {
   readonly baseUrl?: string;
   readonly walkingSpeedMps?: number;
   readonly fallbackProvider?: WalkingRoutingProvider;
+  readonly valhallaAdvanced?: ValhallaAdvancedOptions;
+  readonly pedestrianOptions?: ValhallaPedestrianOptions;
 }
 
 export class ValhallaWalkingProvider implements WalkingRoutingProvider {
@@ -382,6 +431,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
   private readonly cache = new Map<string, { distanceMeters: number; durationSeconds: number }>();
   private readonly pathCache = new Map<string, Coordinate[]>();
   private readonly fallbackProvider?: WalkingRoutingProvider;
+  private readonly pedestrianOptions?: ValhallaPedestrianOptions;
 
   constructor(clientOrBaseUrl?: ValhallaClient | string, options?: ValhallaWalkingProviderOptions) {
     if (clientOrBaseUrl instanceof ValhallaClient) {
@@ -395,6 +445,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     }
     this.walkingSpeedMps = options?.walkingSpeedMps ?? 1.0;
     this.fallbackProvider = options?.fallbackProvider;
+    this.pedestrianOptions = options?.pedestrianOptions ?? options?.valhallaAdvanced?.pedestrian;
     this.profileId = `engine=valhalla:costing=pedestrian:speed=${this.walkingSpeedMps}`;
   }
 
@@ -411,9 +462,11 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
       }
     }
 
+    const defaultSpeedKmh = Number((this.walkingSpeedMps * 3.6).toFixed(2));
     const costingOptions = {
       pedestrian: {
-        walking_speed: Number((this.walkingSpeedMps * 3.6).toFixed(2)),
+        walking_speed: defaultSpeedKmh,
+        ...(this.pedestrianOptions ? this.pedestrianOptions : {}),
       },
     };
 
@@ -559,14 +612,47 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
   }
 }
 
+export interface EnrichAttemptValhallaOptions {
+  readonly autoOptions?: ValhallaAutoOptions;
+  readonly costingOptions?: { readonly auto?: Partial<ValhallaAutoOptions>; readonly pedestrian?: Partial<ValhallaPedestrianOptions> };
+  readonly signal?: AbortSignal;
+}
+
 /**
  * Enriquece as pernas de uma tentativa executada com geometrias viárias curvas e nomes reais de vias
  * obtidos em uma única chamada multi-stop da API /route do Valhalla.
  * Em caso de falha de conexão ou incompatibilidade de pernas, preserva o resultado original com segurança.
  */
-export async function enrichAttemptWithValhallaRoutes(attempt: LabRunAttempt, client: ValhallaClient, signal?: AbortSignal): Promise<LabRunAttempt> {
+export async function enrichAttemptWithValhallaRoutes(
+  attempt: LabRunAttempt,
+  client: ValhallaClient,
+  optionsOrSignal?: (ValhallaAdvancedOptions | ValhallaAutoOptions | EnrichAttemptValhallaOptions) | AbortSignal,
+  maybeSignal?: AbortSignal
+): Promise<LabRunAttempt> {
   if (!attempt.legs || attempt.legs.length === 0) {
     return attempt;
+  }
+
+  let autoOptions: Partial<ValhallaAutoOptions> | undefined;
+  let signal: AbortSignal | undefined;
+
+  if (optionsOrSignal instanceof AbortSignal) {
+    signal = optionsOrSignal;
+  } else if (optionsOrSignal && typeof optionsOrSignal === "object") {
+    if ("costingOptions" in optionsOrSignal && optionsOrSignal.costingOptions?.auto) {
+      autoOptions = optionsOrSignal.costingOptions.auto;
+      signal = optionsOrSignal.signal ?? maybeSignal;
+    } else if ("auto" in optionsOrSignal) {
+      autoOptions = (optionsOrSignal as ValhallaAdvancedOptions).auto;
+      signal = (optionsOrSignal as EnrichAttemptValhallaOptions).signal ?? maybeSignal;
+    } else if ("top_speed" in optionsOrSignal || "traffic_signal_penalty" in optionsOrSignal) {
+      autoOptions = optionsOrSignal as ValhallaAutoOptions;
+      signal = maybeSignal;
+    } else {
+      signal = (optionsOrSignal as EnrichAttemptValhallaOptions).signal ?? maybeSignal;
+    }
+  } else {
+    signal = maybeSignal;
   }
 
   // Extrai a sequência de waypoints conectando o início de cada perna e o término da última
@@ -590,7 +676,8 @@ export async function enrichAttemptWithValhallaRoutes(attempt: LabRunAttempt, cl
   }
 
   try {
-    const result = await client.multiRoute(waypoints, "auto", undefined, signal);
+    const costingOptions = autoOptions ? { auto: autoOptions } : undefined;
+    const result = await client.multiRoute(waypoints, "auto", costingOptions, signal);
     if (!result.legs || result.legs.length !== attempt.legs.length) {
       return attempt;
     }

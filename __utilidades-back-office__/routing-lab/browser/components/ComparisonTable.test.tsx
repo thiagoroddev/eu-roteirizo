@@ -475,4 +475,25 @@ describe("ComparisonTable component", () => {
     expect(screen.getByTestId("engine-badge-local")).toBeDefined();
     expect(screen.getByText("Local (A*)")).toBeDefined();
   });
+
+  it("exibe badge de costing options do Valhalla com parâmetros ativos", () => {
+    render(
+      <ComparisonTable
+        attempts={[attemptNN]}
+        formula={mockFormula}
+        onSelectAttempt={() => {}}
+        routingEngine="valhalla"
+        assumptions={{
+          valhallaAdvanced: {
+            auto: { top_speed: 40, traffic_signal_penalty: 25, maneuver_penalty: 8 },
+          },
+        }}
+      />
+    );
+    const badge = screen.getByTestId("valhalla-costing-badge");
+    expect(badge).toBeDefined();
+    expect(badge.textContent).toContain("40 km/h");
+    expect(badge.textContent).toContain("25s");
+    expect(badge.textContent).toContain("8s");
+  });
 });

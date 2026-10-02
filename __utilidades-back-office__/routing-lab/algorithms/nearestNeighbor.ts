@@ -12,6 +12,8 @@ import { type CandidateEvaluation, type StepDecisionTrace, buildStepRationale, c
 export interface NearestNeighborOptions {
   /** Se verdadeiro, testa todos os inícios possíveis e escolhe o de menor distância total. */
   readonly multiStart?: boolean;
+  /** Métrica de escolha do vizinho: "distance" (metros) ou "duration" (segundos da matriz viária). */
+  readonly metric?: "distance" | "duration";
 }
 
 export const runNearestNeighbor = (context: RecipeExecutionContext, options?: NearestNeighborOptions): RecipeExecutionResult => {
@@ -20,6 +22,8 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
   if (deliveries.length === 0) {
     return { sequence: [], operationsCount: 0, budgetExhausted: false, diagnostics: [] };
   }
+
+  const useDuration = options?.metric === "duration";
 
   const deliveryMap = new Map(deliveries.map((d) => [d.id, d]));
   const maxOps = budget?.maxOperations ?? Infinity;
@@ -61,7 +65,7 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
         evaluated.push({ id: nextId, dist, dur });
       }
 
-      evaluated.sort((a, b) => a.dist - b.dist);
+      evaluated.sort((a, b) => (useDuration ? a.dur - b.dur : a.dist - b.dist));
       const chosen = evaluated[0];
 
       if (captureDecisionTrace && chosen) {
@@ -89,17 +93,21 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
             roadPathCoordinates: roadPath,
             metricUsed: isSyntheticCandidate ? ("straight_line" as const) : ("road" as const),
             durationSeconds: c.dur,
-            cost: c.dist,
+            cost: useDuration ? c.dur : c.dist,
             chosen: isChosen,
             rank: idx + 1,
             deltaMeters,
             reason: isChosen
               ? isSyntheticCandidate
                 ? "Menor distância geodésica estimada (sem malha OSM disponível)"
-                : "Menor distância viária a partir do ponto atual"
+                : useDuration
+                  ? "Menor tempo viário estimado a partir do ponto atual"
+                  : "Menor distância viária a partir do ponto atual"
               : isSyntheticCandidate
                 ? `+${Math.round(deltaMeters)}m em relação à menor estimativa geodésica`
-                : `+${Math.round(deltaMeters)}m em relação ao vizinho viário mais próximo`,
+                : useDuration
+                  ? `+${Math.round(c.dur - chosen.dur)}s em relação ao vizinho mais rápido`
+                  : `+${Math.round(deltaMeters)}m em relação ao vizinho viário mais próximo`,
           };
         });
         const fromTitle = fromDelivery ? `Parada ${fromDelivery.pointId ?? current}` : current;
@@ -159,7 +167,7 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
           roadPathCoordinates: roadPath,
           metricUsed: "road" as const,
           durationSeconds: dur,
-          cost: dist,
+          cost: useDuration ? dur : dist,
           chosen: true,
           rank: 1,
           deltaMeters: 0,
@@ -190,16 +198,16 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
   const calculateTourCost = (tour: string[]): number => {
     let cost = 0;
     if (isExternalStart && tour.length > 0) {
-      cost += matrix.getDistance("start-external", tour[0]);
+      cost += useDuration ? matrix.getDuration("start-external", tour[0]) : matrix.getDistance("start-external", tour[0]);
     }
     for (let i = 0; i < tour.length - 1; i++) {
-      cost += matrix.getDistance(tour[i], tour[i + 1]);
+      cost += useDuration ? matrix.getDuration(tour[i], tour[i + 1]) : matrix.getDistance(tour[i], tour[i + 1]);
     }
     const isCircular =
       endpoints.end.kind === "returnToOrigin" || (endpoints.end.kind === "fixedDelivery" && endpoints.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId);
     if (isCircular && tour.length > 0) {
       const returnTarget = isExternalStart ? "start-external" : (fixedStartId ?? tour[0]);
-      cost += matrix.getDistance(tour[tour.length - 1], returnTarget);
+      cost += useDuration ? matrix.getDuration(tour[tour.length - 1], returnTarget) : matrix.getDistance(tour[tour.length - 1], returnTarget);
     }
     return cost;
   };
@@ -233,7 +241,7 @@ export const runNearestNeighbor = (context: RecipeExecutionContext, options?: Ne
         evaluated.push({ id: nextId, dist, dur });
       }
 
-      evaluated.sort((a, b) => a.dist - b.dist);
+      evaluated.sort((a, b) => (useDuration ? a.dur - b.dur : a.dist - b.dist));
       const chosen = evaluated[0];
 
       if (chosen) {

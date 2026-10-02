@@ -9,7 +9,7 @@
 import { useState, useMemo } from "react";
 import type { LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
-import type { RoutingEngineId } from "../../core/types";
+import type { RoutingEngineId, OperationalAssumptions } from "../../core/types";
 import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
@@ -26,6 +26,7 @@ export interface ComparisonTableProps {
   readonly defaultBaselineRecipeId?: string;
   readonly scenarioDeliveryCount?: number;
   readonly routingEngine?: RoutingEngineId;
+  readonly assumptions?: Partial<OperationalAssumptions>;
 }
 
 function ReferenceCards({ reference, selected, onSelect }: { reference: ReferenceRunAttempt; selected: boolean; onSelect: () => void }) {
@@ -132,6 +133,7 @@ export const ComparisonTable = ({
   defaultBaselineRecipeId = "imported-order-individual",
   scenarioDeliveryCount,
   routingEngine,
+  assumptions,
 }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
@@ -503,7 +505,20 @@ export const ComparisonTable = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground self-end sm:self-auto">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground self-end sm:self-auto">
+            {effectiveEngine === "valhalla" && (
+              <span
+                data-testid="valhalla-costing-badge"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-primary/10 text-primary font-medium border border-primary/20"
+                title="Premissas operacionais do Valhalla aplicadas nas rotas"
+              >
+                <span>Valhalla:</span>
+                <span className="font-mono">
+                  {assumptions?.valhallaAdvanced?.auto?.top_speed ?? 50} km/h · semáforo {assumptions?.valhallaAdvanced?.auto?.traffic_signal_penalty ?? 15}s · manobra{" "}
+                  {assumptions?.valhallaAdvanced?.auto?.maneuver_penalty ?? 5}s
+                </span>
+              </span>
+            )}
             {selectedAttemptId && (
               <button type="button" onClick={() => onSelectAttempt("")} className="text-primary hover:underline font-medium cursor-pointer">
                 Selecionar primeira rota

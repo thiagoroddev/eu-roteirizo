@@ -185,4 +185,208 @@ describe("valhallaProvider.ts - Provedor Valhalla com Matriz Pré-Calculada e Ca
     expect(enriched.legs![1].streetNames).toEqual(["Rua B"]);
     expect(enriched.legs![0].vehiclePathCoordinates.length).toBeGreaterThan(0);
   });
+
+  interface TestValhallaPayload {
+    costing?: string;
+    costing_options?: {
+      auto?: {
+        top_speed?: number;
+        traffic_signal_penalty?: number;
+        maneuver_penalty?: number;
+      };
+      pedestrian?: {
+        walking_speed?: number;
+        step_penalty?: number;
+        crossing_penalty?: number;
+      };
+    };
+  }
+
+  it("sourcesToTargets e route enviam costing_options corretamente no corpo HTTP", async () => {
+    let capturedBody: TestValhallaPayload | null = null;
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      capturedBody = JSON.parse(init?.body as string) as TestValhallaPayload;
+      return {
+        ok: true,
+        json: async () => ({
+          sources_to_targets: [
+            [
+              { distance: 0, time: 0 },
+              { distance: 0.1, time: 10 },
+            ],
+            [
+              { distance: 0.1, time: 10 },
+              { distance: 0, time: 0 },
+            ],
+          ],
+        }),
+      };
+    });
+
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+
+    // Testa sourcesToTargets com costing_options auto
+    await client.sourcesToTargets([pA, pB], "auto", {
+      auto: {
+        top_speed: 60,
+        traffic_signal_penalty: 25,
+        maneuver_penalty: 10,
+      },
+    });
+
+    expect(capturedBody).toBeDefined();
+    const bodyA = capturedBody as unknown as TestValhallaPayload;
+    expect(bodyA.costing).toBe("auto");
+    expect(bodyA.costing_options?.auto?.top_speed).toBe(60);
+    expect(bodyA.costing_options?.auto?.traffic_signal_penalty).toBe(25);
+    expect(bodyA.costing_options?.auto?.maneuver_penalty).toBe(10);
+  });
+
+  it("ValhallaRoadProvider e ValhallaWalkingProvider repassam costing_options ao preparar", async () => {
+    const bodies: TestValhallaPayload[] = [];
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(init?.body as string) as TestValhallaPayload);
+      return {
+        ok: true,
+        json: async () => ({
+          sources_to_targets: [
+            [
+              { distance: 0, time: 0 },
+              { distance: 0.1, time: 10 },
+            ],
+            [
+              { distance: 0.1, time: 10 },
+              { distance: 0, time: 0 },
+            ],
+          ],
+        }),
+      };
+    });
+
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const roadProvider = new ValhallaRoadProvider(client, {
+      autoOptions: {
+        top_speed: 50,
+        traffic_signal_penalty: 30,
+      },
+    });
+    const walkingProvider = new ValhallaWalkingProvider(client, {
+      pedestrianOptions: {
+        walking_speed: 4.2,
+        step_penalty: 30,
+        crossing_penalty: 15,
+      },
+    });
+
+    await roadProvider.preparar([pA, pB]);
+    await walkingProvider.preparar([pA, pB]);
+
+    expect(bodies.length).toBe(2);
+    const autoReq = bodies.find((b) => b.costing === "auto");
+    expect(autoReq).toBeDefined();
+    expect(autoReq?.costing_options?.auto?.top_speed).toBe(50);
+    expect(autoReq?.costing_options?.auto?.traffic_signal_penalty).toBe(30);
+
+    const pedReq = bodies.find((b) => b.costing === "pedestrian");
+    expect(pedReq).toBeDefined();
+    expect(pedReq?.costing_options?.pedestrian?.walking_speed).toBe(4.2);
+    expect(pedReq?.costing_options?.pedestrian?.step_penalty).toBe(30);
+    expect(pedReq?.costing_options?.pedestrian?.crossing_penalty).toBe(15);
+  });
+
+  it("enrichAttemptWithValhallaRoutes repassa costingOptions no multiRoute", async () => {
+    let capturedBody: TestValhallaPayload | null = null;
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      capturedBody = JSON.parse(init?.body as string) as TestValhallaPayload;
+      return {
+        ok: true,
+        json: async () => ({
+          trip: {
+            summary: { time: 50, length: 0.5 },
+            legs: [
+              {
+                shape: "_ibE_seK",
+                summary: { time: 50, length: 0.5 },
+                maneuvers: [{ street_names: ["Avenida Central"] }],
+              },
+            ],
+          },
+        }),
+      };
+    });
+
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const mockAttempt = {
+      attemptId: "att_opt",
+      recipeId: "test-opt",
+      recipeName: "Receita Opções",
+      status: "completed",
+      score: 50,
+      legs: [
+        {
+          fromDeliveryId: "del_1",
+          toDeliveryId: "del_2",
+          vehiclePathCoordinates: [pA, pB],
+          vehicleDistanceMeters: 500,
+          vehicleDurationSeconds: 50,
+          status: "connected",
+        },
+      ],
+    } as unknown as LabRunAttempt;
+
+    await enrichAttemptWithValhallaRoutes(mockAttempt, client, {
+      costingOptions: {
+        auto: {
+          traffic_signal_penalty: 45,
+          top_speed: 80,
+        },
+      },
+    });
+
+    expect(capturedBody).toBeDefined();
+    const bodyB = capturedBody as unknown as TestValhallaPayload;
+    expect(bodyB.costing_options?.auto?.traffic_signal_penalty).toBe(45);
+    expect(bodyB.costing_options?.auto?.top_speed).toBe(80);
+  });
+
+  it("multiRoute fatia em lotes de até 20 pontos com sobreposição para superar o limite max_locations", async () => {
+    // 25 pontos geram 24 pernas (chunk 1: 0..19 com 19 pernas, chunk 2: 19..24 com 5 pernas)
+    const manyPoints: Coordinate[] = Array.from({ length: 25 }, (_, i) => ({
+      lat: -22.98 + i * 0.001,
+      lng: -43.2 + i * 0.001,
+    }));
+
+    const requestedChunks: { locationsCount: number }[] = [];
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      const parsed = JSON.parse(init?.body as string) as { locations: unknown[] };
+      requestedChunks.push({ locationsCount: parsed.locations.length });
+      const legsCount = parsed.locations.length - 1;
+      return {
+        ok: true,
+        json: async () => ({
+          trip: {
+            summary: { time: legsCount * 10, length: legsCount * 0.1 },
+            legs: Array.from({ length: legsCount }, (_, idx) => ({
+              shape: "_ibE_seK",
+              summary: { time: 10, length: 0.1 },
+              maneuvers: [{ street_names: [`Rua ${idx + 1}`] }],
+            })),
+          },
+        }),
+      };
+    });
+
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const result = await client.multiRoute(manyPoints, "auto");
+
+    // Deve ter feito exatamente 2 requisições em lotes
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestedChunks[0].locationsCount).toBe(20);
+    expect(requestedChunks[1].locationsCount).toBe(6); // 25 - 19 = 6 pontos (sobreposição no ponto 19)
+
+    // Total de pernas deve ser exatamente 24
+    expect(result.legs.length).toBe(24);
+    expect(result.totalDistanceMeters).toBe(2400);
+    expect(result.totalDurationSeconds).toBe(240);
+  });
 });

@@ -6,7 +6,16 @@
  */
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, ComparisonScopeMode, OperationalAssumptions, NormalizedDelivery } from "../core/types";
+import {
+  DEFAULT_OPERATIONAL_ASSUMPTIONS,
+  type Scenario,
+  type ScenarioEndpoints,
+  type RouteLeg,
+  type Coordinate,
+  type ComparisonScopeMode,
+  type OperationalAssumptions,
+  type NormalizedDelivery,
+} from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
@@ -39,6 +48,7 @@ import { EndpointControls } from "./components/EndpointControls";
 import { GroupingControls } from "./components/GroupingControls";
 import { RecipeCatalog } from "./components/RecipeCatalog";
 import { FormulaEditorModal } from "./components/FormulaEditorModal";
+import { ValhallaConfigModal } from "./components/ValhallaConfigModal";
 import { RunControls } from "./components/RunControls";
 import { LaboratoryMap } from "./components/LaboratoryMap";
 import { LegInspector, type StopInspectionInfo } from "./components/LegInspector";
@@ -141,6 +151,12 @@ export const LaboratoryPage = () => {
   // 3. Modais e Seleções Interativas
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isFormulaEditorOpen, setIsFormulaEditorOpen] = useState(false);
+  const [isValhallaConfigOpen, setIsValhallaConfigOpen] = useState(false);
+  const isValhallaCustomized = useMemo(() => {
+    const current = assumptions.valhallaAdvanced ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.valhallaAdvanced;
+    const def = DEFAULT_OPERATIONAL_ASSUMPTIONS.valhallaAdvanced;
+    return JSON.stringify(current) !== JSON.stringify(def);
+  }, [assumptions.valhallaAdvanced]);
   const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(() => initialSession?.selectedAttemptId ?? null);
   const [selectedLegIndex, setSelectedLegIndex] = useState<number | null>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(() => initialSession?.currentStepIndex ?? 1);
@@ -966,6 +982,8 @@ export const LaboratoryPage = () => {
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
               onOpenFormulaEditor={() => setIsFormulaEditorOpen(true)}
+              onOpenValhallaConfig={() => setIsValhallaConfigOpen(true)}
+              isValhallaCustomized={isValhallaCustomized}
             />
           </div>
         </div>
@@ -1148,6 +1166,7 @@ export const LaboratoryPage = () => {
             }}
             scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
             routingEngine={routingEngine}
+            assumptions={assumptions}
           />
         </div>
 
@@ -1239,15 +1258,21 @@ export const LaboratoryPage = () => {
       <FormulaEditorModal
         isOpen={isFormulaEditorOpen}
         formula={formula}
-        assumptions={assumptions}
         onClose={() => setIsFormulaEditorOpen(false)}
-        onSave={(newFormula, newAssumptions) => {
+        onSave={(newFormula) => {
           setFormula(newFormula);
-          if (newAssumptions && JSON.stringify(newAssumptions) !== JSON.stringify(assumptions)) {
-            setAssumptions(newAssumptions);
-            saveLabAssumptions(newAssumptions);
-          }
           labRunner.reevaluateRun(newFormula);
+        }}
+      />
+
+      <ValhallaConfigModal
+        isOpen={isValhallaConfigOpen}
+        routingEngine={routingEngine}
+        assumptions={assumptions}
+        onClose={() => setIsValhallaConfigOpen(false)}
+        onSave={(nextAssumptions) => {
+          setAssumptions(nextAssumptions);
+          saveLabAssumptions(nextAssumptions);
         }}
       />
 

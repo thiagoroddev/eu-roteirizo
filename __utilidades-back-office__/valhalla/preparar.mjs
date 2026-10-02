@@ -56,16 +56,22 @@ function rodar(comando, args, opcoes = {}) {
 
 /** Python >= 3.12: o pyvalhalla publica um único wheel abi3 a partir dessa versão. */
 function acharPython() {
-  const candidatos = WIN ? [["py", ["-3"]], ["python", []]] : [["python3", []], ["python", []]];
+  const candidatos = WIN
+    ? [
+        ["py", ["-3"]],
+        ["python", []],
+      ]
+    : [
+        ["python3", []],
+        ["python", []],
+      ];
   for (const [cmd, prefixo] of candidatos) {
     const r = spawnSync(cmd, [...prefixo, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], { encoding: "utf8" });
     if (r.status !== 0) continue;
     const [maior, menor] = r.stdout.trim().split(".").map(Number);
     if (maior > 3 || (maior === 3 && menor >= 12)) return [cmd, prefixo, r.stdout.trim()];
   }
-  throw new Error(
-    "Python 3.12 ou mais novo não encontrado. Windows: instale pelo python.org. Ubuntu 24.04: sudo apt install python3 python3-venv",
-  );
+  throw new Error("Python 3.12 ou mais novo não encontrado. Windows: instale pelo python.org. Ubuntu 24.04: sudo apt install python3 python3-venv");
 }
 
 async function baixar(url, destino) {
@@ -116,8 +122,11 @@ async function main() {
   config.mjolnir.traffic_extract = "";
   config.mjolnir.admin = join(LOCAL, "admins.sqlite");
   config.mjolnir.timezone = join(LOCAL, "fusos.sqlite");
-  // Matriz de um romaneio inteiro: 66 pontos já são 4.356 pares, acima do padrão de 2.500.
-  for (const perfil of ["auto", "pedestrian"]) config.service_limits[perfil].max_matrix_location_pairs = 40000;
+  // Matriz de um romaneio inteiro e enriquecimento multi-stop de pernas (sem limite restrito de 20 locais).
+  for (const perfil of ["auto", "pedestrian"]) {
+    config.service_limits[perfil].max_matrix_location_pairs = 40000;
+    config.service_limits[perfil].max_locations = 200;
+  }
   // Com a memória reservada entre requisições, o costmatrix do Windows passou a responder "bad allocation"
   // já a partir de 45 pontos depois da primeira falha (30/09/26). Liberando a cada requisição, 65 pontos estáveis.
   config.thor.clear_reserved_memory = true;

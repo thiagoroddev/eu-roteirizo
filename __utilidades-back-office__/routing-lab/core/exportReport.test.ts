@@ -588,5 +588,39 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("- **Motor / Provedor**: **Valhalla (Local)**");
     expect(report).toContain("- **Serviço de Roteamento**: Valhalla C++ HTTP Service (`http://127.0.0.1:8002`)");
     expect(report).toContain("- **Modo de Operação**: Matriz N×N pré-calculada");
+    expect(report).toContain("#### Parâmetros de Custo de Roteamento (Valhalla costing_options)");
+    expect(report).toContain("`traffic_signal_penalty`");
+    expect(report).toContain("`crossing_penalty`");
+  });
+
+  it("generateFullLabReport respeita valhallaAdvanced customizado nas costing_options", () => {
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      routingEngine: "valhalla",
+      assumptions: {
+        valhallaAdvanced: {
+          auto: {
+            top_speed: 70,
+            use_highways: 0.2,
+            traffic_signal_penalty: 35,
+            maneuver_penalty: 12,
+            service_penalty: 25,
+          },
+          pedestrian: {
+            walking_speed: 4.8,
+            step_penalty: 40,
+            crossing_penalty: 18,
+            use_hills: 0.1,
+          },
+        },
+      },
+      attempts: [],
+    });
+
+    expect(report).toContain("| `auto` | `top_speed` | **70 km/h** |");
+    expect(report).toContain("| `auto` | `traffic_signal_penalty` | **35 s** |");
+    expect(report).toContain("| `pedestrian` | `step_penalty` | **40 s** |");
+    expect(report).toContain("| `pedestrian` | `crossing_penalty` | **18 s** |");
   });
 });

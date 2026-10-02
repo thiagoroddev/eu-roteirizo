@@ -290,4 +290,93 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
       globalThis.fetch = originalFetch;
     }
   });
+
+  it("START_RUN com motor valhalla repassa costing_options das premissas ao serviço Valhalla", async () => {
+    const originalFetch = globalThis.fetch;
+    const interceptedBodies: Array<{
+      costing?: string;
+      costing_options?: { auto?: { traffic_signal_penalty?: number; top_speed?: number } };
+    }> = [];
+    const fetchMock = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes("/sources_to_targets")) {
+        if (init?.body) {
+          interceptedBodies.push(JSON.parse(init.body as string));
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            sources_to_targets: [
+              [
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.3, time: 45 },
+              ],
+              [
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+                { distance: 0.2, time: 30 },
+              ],
+              [
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+                { distance: 0.1, time: 15 },
+              ],
+              [
+                { distance: 0.3, time: 45 },
+                { distance: 0.2, time: 30 },
+                { distance: 0.1, time: 15 },
+                { distance: 0, time: 0 },
+              ],
+            ],
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({ error: "not found" }) };
+    });
+
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      responses.length = 0;
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: {
+          runId: "run_valhalla_costing_test",
+          scenario,
+          roadGraphFingerprint: "valhalla_fingerprint",
+          recipeIds: ["nearest-neighbor-road-v1"],
+          formula: PRESET_MODELED_TIME,
+          routingEngine: "valhalla",
+          assumptions: {
+            valhallaAdvanced: {
+              auto: {
+                top_speed: 65,
+                traffic_signal_penalty: 28,
+                maneuver_penalty: 14,
+                use_highways: 0.3,
+                service_penalty: 20,
+              },
+              pedestrian: {
+                walking_speed: 4.5,
+                step_penalty: 35,
+                crossing_penalty: 12,
+                use_hills: 0.1,
+              },
+            },
+          },
+        },
+      });
+
+      expect(interceptedBodies.length).toBeGreaterThan(0);
+      const autoReq = interceptedBodies.find((b) => b.costing === "auto");
+      expect(autoReq).toBeDefined();
+      expect(autoReq?.costing_options?.auto?.traffic_signal_penalty).toBe(28);
+      expect(autoReq?.costing_options?.auto?.top_speed).toBe(65);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
