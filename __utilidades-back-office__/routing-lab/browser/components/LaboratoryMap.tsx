@@ -111,6 +111,24 @@ const stopTypeKey = (stop: LabStop, deliveries: Map<string, NormalizedDelivery>)
   return ICON_KEYS.INDEFINITE;
 };
 
+/**
+ * Onde o veículo parou para cada entrega na modalidade individual (TASK-BG-035): o fim do trecho que
+ * chega a ela ou, para a primeira entrega sem trecho de chegada, o início do trecho que sai dela. É a
+ * ponta da linha do veículo desenhada no mapa, então o acesso a pé emenda exatamente nela.
+ */
+const vehicleStopsFromLegs = (legs: readonly RouteLeg[] | undefined): Map<string, Coordinate> => {
+  const stops = new Map<string, Coordinate>();
+  for (const leg of legs ?? []) {
+    const path = leg.vehiclePathCoordinates;
+    if (leg.toDeliveryId && path.length > 0) stops.set(leg.toDeliveryId, path[path.length - 1]);
+  }
+  for (const leg of legs ?? []) {
+    const path = leg.vehiclePathCoordinates;
+    if (leg.fromDeliveryId && path.length > 0 && !stops.has(leg.fromDeliveryId)) stops.set(leg.fromDeliveryId, path[0]);
+  }
+  return stops;
+};
+
 export const LaboratoryMap = ({
   scenario,
   graphStatusText,
@@ -470,6 +488,40 @@ export const LaboratoryMap = ({
 
     const hasGroupedStops = !!(activeAttempt?.stops && activeAttempt.stops.length > 0);
     const deliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+
+    // Toda entrega é parada, com 1 ou mais endereços (TASK-BG-035): o carro fica na âncora, na via, e
+    // o trecho até o pino é caminhada, tracejada como os circuitos a pé.
+    const drawVehicleAccess = (anchor: Coordinate, address: Coordinate, seqNumber: number, walkMeters?: number): void => {
+      const straightMeters = computeHaversineMeters(anchor, address);
+      if (straightMeters <= 1) return;
+      const anchorLatLng: [number, number] = [anchor.lat, anchor.lng];
+      bounds.extend(anchorLatLng);
+      const walkText =
+        walkMeters !== undefined && Number.isFinite(walkMeters) && walkMeters > 0
+          ? `🚶 Caminhada ida e volta até o endereço: <strong>${formatDist(walkMeters)}</strong>`
+          : `📏 Até o endereço (linha reta/aérea): <strong>${formatDist(straightMeters)}</strong>`;
+      const anchorMarker = L.marker(anchorLatLng, {
+        icon: L.divIcon({
+          className: "routing-lab-stop-anchor-pin routing-lab-access-anchor-pin",
+          html: `<div style="background-color: #334155; color: #ffffff; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; font-size: 10px;" title="Âncora do veículo da Parada #${escapeHtml(String(seqNumber))}">🚗</div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+        }),
+        zIndexOffset: 150,
+      });
+      anchorMarker.bindTooltip(`<strong>🚗 Âncora do veículo · Parada #${escapeHtml(String(seqNumber))}</strong><br/>Veículo estacionado na via<br/>${walkText}`, {
+        direction: "top",
+        offset: [0, -9],
+      });
+      layers.addLayer(anchorMarker);
+      if (showWalkCircuits) {
+        const accessLine = L.polyline([anchorLatLng, [address.lat, address.lng]], { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5" }).bindTooltip(
+          `<strong>Caminhada a pé · Âncora ➔ endereço (Parada #${escapeHtml(String(seqNumber))})</strong><br/>${walkText}`,
+          { direction: "top", sticky: true }
+        );
+        layers.addLayer(accessLine);
+      }
+    };
 
     // 0. Modo de Edição Interativa do Romaneio no Mapa
     if (isEditingScenario) {
@@ -914,7 +966,11 @@ export const LaboratoryMap = ({
           const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
           const singleServiceSeconds = singleDelivery ? computeDeliveryServiceSeconds(singleDelivery, effectiveAssumptions).serviceSeconds : 0;
           const singleOverheadSeconds = effectiveAssumptions.stopOverheadSeconds;
-          const singleTotalSeconds = singleServiceSeconds + singleOverheadSeconds;
+          const singleStopMetric = activeAttempt?.stopMetrics?.find((m) => m.stopId === stop.id);
+          const singleWalkSeconds = singleStopMetric && Number.isFinite(singleStopMetric.walkingSeconds) ? singleStopMetric.walkingSeconds : 0;
+          const singleTotalSeconds = singleServiceSeconds + singleOverheadSeconds + singleWalkSeconds;
+          const addressCoord: L.LatLngExpression = singleDelivery ? [singleDelivery.coordinate.lat, singleDelivery.coordinate.lng] : anchorCoord;
+          bounds.extend(addressCoord);
 
           const stopIcon = L.divIcon({
             className: `routing-lab-stop-pin ${isStepActive ? "routing-lab-step-active-pin" : ""}`,
@@ -923,7 +979,7 @@ export const LaboratoryMap = ({
             iconAnchor: [pinAnchor, pinAnchor],
           });
 
-          const marker = L.marker(anchorCoord, { icon: stopIcon, zIndexOffset });
+          const marker = L.marker(addressCoord, { icon: stopIcon, zIndexOffset });
           const tooltipContent =
             `<strong>Parada #${escapeHtml(String(seqNumber))}</strong> <span style="background: ${deliveryColor(singleDelivery).bottom}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${singleType}</span>${
               singleDelivery?.notes ? `<br/>${escapeHtml(String(singleDelivery.notes))}` : singleDelivery ? ` (${escapeHtml(String(singleDelivery.pointId))})` : ""
@@ -931,7 +987,8 @@ export const LaboratoryMap = ({
             `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${stop.packageCount}</strong><br/>` +
             `⏱️ Tempo de entrega: <strong>${formatDuration(singleServiceSeconds)}</strong><br/>` +
             `🛑 Tempo de parada (veículo): <strong>${formatDuration(singleOverheadSeconds)}</strong><br/>` +
-            `⏳ Tempo total na parada: <strong>${formatDuration(singleTotalSeconds)}</strong> (entrega + parada)`;
+            (singleWalkSeconds > 0 ? `🚶 Caminhada ida e volta (malha viária): <strong>${formatDist(singleStopMetric?.walkStreetMeters)}</strong> · ${formatDuration(singleWalkSeconds)}<br/>` : "") +
+            `⏳ Tempo total na parada: <strong>${formatDuration(singleTotalSeconds)}</strong> (${singleWalkSeconds > 0 ? "caminhada + " : ""}entrega + parada)`;
 
           marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
           if (typeof marker.bindPopup === "function") {
@@ -946,10 +1003,13 @@ export const LaboratoryMap = ({
           }
 
           layers.addLayer(marker);
+          if (singleDelivery) drawVehicleAccess(stop.anchor.position, singleDelivery.coordinate, seqNumber, singleStopMetric?.walkStreetMeters);
         }
       });
     } else {
       // 1.B. Modo Individual (renderização padrão de entregas individuais)
+      const vehicleStops = vehicleStopsFromLegs(activeAttempt?.legs);
+      const anchorWalkByDelivery = new Map((activeAttempt?.legs ?? []).flatMap((leg) => (leg.toDeliveryId ? [[leg.toDeliveryId, leg.walkDistanceMeters] as const] : [])));
       scenario.deliveries.forEach((delivery, index) => {
         const latlng: L.LatLngExpression = [delivery.coordinate.lat, delivery.coordinate.lng];
         bounds.extend(latlng);
@@ -1072,6 +1132,8 @@ export const LaboratoryMap = ({
         }
 
         layers.addLayer(marker);
+        const vehicleStop = vehicleStops.get(delivery.id);
+        if (vehicleStop) drawVehicleAccess(vehicleStop, delivery.coordinate, seqNumber, anchorWalkByDelivery.get(delivery.id));
       });
     }
 

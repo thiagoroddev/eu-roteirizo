@@ -16,7 +16,8 @@ import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, enrichAt
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
 import { createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
-import type { Coordinate, OperationalAssumptions, RoutingEngineId } from "../core/types";
+import type { Coordinate, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
+import { assignVehicleAnchors } from "../core/vehicleAnchor";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 if (typeof self !== "undefined") {
@@ -51,6 +52,16 @@ function postToMain(response: LabWorkerResponse): void {
 
 import { collectScenarioPoints } from "../core/scenario";
 export { collectScenarioPoints };
+
+/**
+ * Âncora do veículo na via em frente a cada pino, pela regra do app (TASK-BG-035). Sempre pela malha
+ * OSM local, nos dois motores: trocar de motor não muda onde o carro para.
+ */
+function anchorOnRoad(scenario: Scenario, roadGraph: RoadGraph | null | undefined): Scenario {
+  const { scenario: anchored, diagnostics } = assignVehicleAnchors(scenario, roadGraph);
+  diagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
+  return anchored;
+}
 
 /** Provedores viário e pedestre com as velocidades da bancada; Valhalla, malha real ou geodésico. */
 async function createProviders(
@@ -111,7 +122,8 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, scenario, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference, routingEngine } = request.payload;
+      const { runId, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference, routingEngine } = request.payload;
+      const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -313,8 +325,9 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
 
     case "EVALUATE_REFERENCE": {
       // Independente da rodada: não toca em currentRunId nem no cancelamento dela.
-      const { requestId, scenario, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig, routingEngine } = request.payload;
+      const { requestId, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig, routingEngine } = request.payload;
       try {
+        const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
         const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
         const { roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints);
         let attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });

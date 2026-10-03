@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate, NormalizedDelivery, Scenario } from "../core/types";
-import type { LocalWalkingProvider, WalkingCircuitResult, WalkingRouteSegment } from "../providers/localWalkingProvider";
+import { at, blockGraph } from "../core/__fixtures__/blockGraph";
+import { createIndividualScenario } from "../core/scenario";
+import { assignVehicleAnchors } from "../core/vehicleAnchor";
+import { LocalWalkingProvider, type WalkingCircuitResult, type WalkingRouteSegment } from "../providers/localWalkingProvider";
 import { buildPreRoutingGroups, buildPreRoutingGroupsAsync } from "./preRouting";
 
 const makeDelivery = (id: string, lat: number, lng: number, pkgCount = 1, accessMeters = 5, seq = 1): NormalizedDelivery => ({
@@ -413,5 +416,32 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
         chunkSize: 1,
       })
     ).rejects.toThrow("Cancelado durante agrupamento");
+  });
+
+  it("ancora da parada agrupada fica na malha fora dos enderecos", async () => {
+    // Dois pinos dentro dos lotes, a ~100 m um do outro: viram uma parada só, e o carro para na rua.
+    const graph = blockGraph();
+    const raw = createIndividualScenario({
+      id: "scen-anchor-on-road",
+      title: "Âncora na malha",
+      deliveries: [
+        { pointId: "A", coordinate: at(100, 30), packages: [{ id: "pkg_A" }], importedSequence: 1 },
+        { pointId: "B", coordinate: at(200, 25), packages: [{ id: "pkg_B" }], importedSequence: 2 },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const walkingProvider = new LocalWalkingProvider(graph, { fallbackOnUnreachable: true });
+
+    for (const result of [buildPreRoutingGroups(scenario, walkingProvider), await buildPreRoutingGroupsAsync(scenario, walkingProvider)]) {
+      expect(result.stops).toHaveLength(1);
+      const [stop] = result.stops;
+      expect(stop.kind).toBe("grouped");
+      expect([...stop.deliveryIds].sort()).toEqual(["del_A", "del_B"]);
+      // A âncora é a parada do veículo da semente, na rua nomeada (y=0), e nenhum endereço coincide com ela.
+      expect(haversine(stop.anchor.position, at(100, 0))).toBeLessThan(0.5);
+      for (const delivery of scenario.deliveries) {
+        expect(haversine(stop.anchor.position, delivery.coordinate)).toBeGreaterThan(20);
+      }
+    }
   });
 });

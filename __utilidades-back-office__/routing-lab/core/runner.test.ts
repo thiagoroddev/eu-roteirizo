@@ -4,10 +4,14 @@ import { createIndividualScenario } from "./scenario";
 import { LabRegistry } from "./registry";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { FormulaDefinition, MetricField } from "../formulas/definition";
-import type { RoadRoutingProvider, RoadRouteSegment } from "../providers/localRoadProvider";
+import { LocalRoadProvider, type RoadRoutingProvider, type RoadRouteSegment } from "../providers/localRoadProvider";
 import type { Coordinate } from "./types";
 import { cloneRecipe, type Recipe } from "./recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { at, blockGraph } from "./__fixtures__/blockGraph";
+import { assignVehicleAnchors } from "./vehicleAnchor";
+import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { haversine } from "../../../src/utils/routing/geo";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
 const createMockRoadProvider = (): RoadRoutingProvider => ({
@@ -670,5 +674,50 @@ describe("core/runner.ts - referência humana avaliada (TASK-BG-032)", () => {
     });
     expect(res.status).toBe("completed");
     expect(circuitCalled).toBe(true);
+  });
+});
+
+describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
+  it("entrega individual soma o circuito a pe igual a parada unitaria agrupada", async () => {
+    // Dois pinos dentro dos lotes, 500 m distantes: no agrupamento viram duas paradas unitárias.
+    const graph = blockGraph();
+    const raw = createIndividualScenario({
+      id: "scen_anchor_runner",
+      title: "Âncora na malha",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "pkg2" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const registry = new LabRegistry();
+    const manifest = await executeLabRun({
+      runId: "anchor_on_road",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: new LocalWalkingProvider(graph, { fallbackOnUnreachable: true }),
+      roadGraphFingerprint: "block",
+      recipes: [registry.getRecipe("imported-order-individual")!, registry.getRecipe("imported-order-grouped")!],
+      formula: PRESET_MODELED_TIME,
+    });
+
+    const [individual, grouped] = manifest.attempts;
+    expect(grouped.stops?.map((s) => s.deliveryIds.length)).toEqual([1, 1]);
+
+    // Toda entrega é parada: o carro para na via e a ida e volta a pé até o pino entra na caminhada.
+    expect(individual.metrics!.walkStreetMeters).toBeGreaterThan(100);
+    expect(individual.metrics!.walkStreetMeters).toBeCloseTo(grouped.metrics!.walkStreetMeters, 6);
+    expect(individual.metrics!.walkingSeconds).toBeCloseTo(grouped.metrics!.walkingSeconds, 0);
+
+    // O veículo termina cada trecho na âncora (na rua), e o trecho carrega a caminhada até o endereço.
+    const legsToDeliveries = individual.legs!.filter((leg) => leg.toDeliveryId);
+    expect(legsToDeliveries.length).toBeGreaterThan(0);
+    for (const leg of legsToDeliveries) {
+      const delivery = scenario.deliveries.find((d) => d.id === leg.toDeliveryId)!;
+      const vehicleEnd = leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1];
+      expect(haversine(vehicleEnd, delivery.roadProjection.position)).toBeLessThan(1);
+      expect(haversine(vehicleEnd, delivery.coordinate)).toBeGreaterThan(25);
+      expect(leg.walkDistanceMeters).toBeGreaterThan(50);
+    }
   });
 });

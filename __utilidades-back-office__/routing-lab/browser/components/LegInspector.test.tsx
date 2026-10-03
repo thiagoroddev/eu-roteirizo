@@ -202,3 +202,44 @@ describe("LegInspector component", () => {
     expect(screen.getByText("0.3 min (18s)")).toBeDefined();
   });
 });
+
+describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () => {
+  it("trecho mostra caminhada da ancora ao endereco", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "del_1",
+      toDeliveryId: "del_2",
+      vehiclePathCoordinates: [
+        { lat: -23.55, lng: -46.63 },
+        { lat: -23.56, lng: -46.64 },
+      ],
+      vehicleDistanceMeters: 1500,
+      vehicleDurationSeconds: 180,
+      walkDistanceMeters: 62,
+      status: "connected",
+      streetNames: ["Rua das Flores"],
+    };
+    render(<LegInspector leg={leg} legIndex={0} totalLegs={1} />);
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+
+    // O veículo para na via; o trecho a pé até o endereço aparece separado da distância de veículo.
+    expect(screen.getByText(/Caminhada da âncora ao endereço/i)).toBeDefined();
+    expect(screen.getByText("62 m (ida e volta)")).toBeDefined();
+    expect(screen.getByText(/1.50 km \(1500m\)/)).toBeDefined();
+  });
+
+  it("sem caminhada (veículo no próprio endereço) não exibe a linha", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "del_1",
+      toDeliveryId: "del_2",
+      vehiclePathCoordinates: [{ lat: -23.55, lng: -46.63 }],
+      vehicleDistanceMeters: 100,
+      vehicleDurationSeconds: 20,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: [],
+    };
+    render(<LegInspector leg={leg} legIndex={0} totalLegs={1} />);
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+    expect(screen.queryByText(/Caminhada da âncora ao endereço/i)).toBeNull();
+  });
+});

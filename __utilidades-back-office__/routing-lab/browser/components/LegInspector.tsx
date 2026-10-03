@@ -460,6 +460,12 @@ export const LegInspector = ({
         <div>
           <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
         </div>
+        {leg.toDeliveryId && leg.walkDistanceMeters > 0 && (
+          // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo (TASK-BG-035).
+          <div className="col-span-2">
+            <span>Caminhada da âncora ao endereço:</span> <strong className="text-foreground font-mono">{Math.round(leg.walkDistanceMeters)} m (ida e volta)</strong>
+          </div>
+        )}
         <div>
           <span>Pontos no traçado:</span> <strong className="text-foreground font-mono">{leg.vehiclePathCoordinates.length}</strong>
         </div>

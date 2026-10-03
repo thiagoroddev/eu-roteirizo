@@ -1,0 +1,227 @@
+{
+  "id": "TASK-BG-035",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: toda parada (individual ou agrupada) tem ancora do veiculo na malha viaria, independente do endereco, com o trecho ancora-endereco contado como caminhada",
+  "fatia_de": null,
+  "estado": "em-execucao",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RN-23,RF-64",
+  "requisitos": [
+    "RN-23",
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 18:01",
+  "iniciada_em": "03/10/26 18:03",
+  "commit_base": "527a0faab6073db311d513098ec8aca9a0803b33",
+  "concluida_em": null,
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/vehicleAnchor.ts - [NOVO] funcao pura assignVehicleAnchors(scenario, graph): projeta cada entrega na via em frente ao pino com defaultVehicleStop do app (RN-23), preserva projecao explicita e cai no endereco sem malha, com diagnostico",
+      "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts - [NOVO] testes da projecao, do fallback sem malha e da preservacao de projecao explicita",
+      "__utilidades-back-office__/routing-lab/core/__fixtures__/blockGraph.ts - [NOVO] quarteirao sintetico (rua nomeada + acessos de servico) compartilhado pelos testes de ancora",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - aplica assignVehicleAnchors com a malha OSM carregada antes de executeLabRun e de evaluateReferenceRun, nos dois motores (local e Valhalla)",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts - prova que a rodada do worker recebe entregas com ancora na malha",
+      "__utilidades-back-office__/routing-lab/node/run.ts - aplica a mesma atribuicao de ancoras na CLI (paridade worker x CLI, TASK-RF-069)",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts - prova que CLI e worker produzem as mesmas ancoras",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - modalidade individual soma o circuito a pe ancora->endereco->ancora de cada entrega (mesma regua da parada unitaria agrupada)",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - entrega individual e parada unitaria agrupada custam a mesma caminhada; veiculo termina na ancora",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts - ancora da parada agrupada fica na malha e nao coincide com endereco fora da via",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - parada unitaria (e entrega individual) desenha pino da ancora na via, marcador do endereco e acesso a pe tracejado, como a parada agrupada",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - teste do desenho da ancora separada do endereco",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - trecho mostra a caminhada ancora-endereco separada da distancia de veiculo",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - teste da exibicao da caminhada no trecho"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com malha carregada, toda entrega importada recebe roadProjection sobre a via nomeada em frente ao pino (o mesmo ponto de defaultVehicleStop do app), diferente da coordenada quando o endereco esta fora da via.",
+        "teste": "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts > projeta cada entrega na via em frente ao pino igual ao app"
+      },
+      {
+        "texto": "Sem malha (offline/falha), a ancora cai no proprio endereco sem quebrar a rodada e o diagnostico registra a origem fallback.",
+        "teste": "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts > sem malha usa o endereco como fallback e registra a origem"
+      },
+      {
+        "texto": "Projecao explicita ja diferente da coordenada (corpus, referencia configurada) e preservada.",
+        "teste": "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts > preserva projecao explicita"
+      },
+      {
+        "texto": "Na modalidade agrupada, a ancora de cada parada (unitaria ou com varios enderecos) e um ponto da malha, independente dos enderecos, e o circuito a pe parte dela.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > ancora da parada agrupada fica na malha fora dos enderecos"
+      },
+      {
+        "texto": "Na modalidade individual o veiculo para na ancora e a caminhada ancora->endereco->ancora entra em walkStreetMeters/walkingSeconds; uma entrega custa a mesma caminhada como individual e como parada unitaria agrupada.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > entrega individual soma o circuito a pe igual a parada unitaria agrupada"
+      },
+      {
+        "texto": "Worker e CLI atribuem as mesmas ancoras antes da rodada e da avaliacao da referencia.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts > worker atribui ancoras na malha antes da rodada; __utilidades-back-office__/routing-lab/node/run.test.ts > CLI atribui as mesmas ancoras do worker"
+      },
+      {
+        "texto": "No mapa, parada unitaria e entrega individual mostram o pino da ancora na via, o endereco no lugar real e o acesso a pe tracejado; a linha do veiculo termina na ancora.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > parada unitaria desenha ancora na via separada do endereco com acesso a pe"
+      },
+      {
+        "texto": "O inspetor de trecho separa distancia de veiculo (ate a ancora) da caminhada ancora-endereco.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > trecho mostra caminhada da ancora ao endereco"
+      }
+    ],
+    "pedido_original": "crie uma tarefa pra planejar e corrigir, porque no lab, em paradas agrupadas, nao esta sendo criado um ancora independente (onde o veiculo para, deve ficar sempre na malha viaria, como um ponto de endereco independente, com o trajeto do veiculo ate o endereco sendo contabilizado como caminhada). Eu nao lembro se sempre foi assim ou se foi regressao apos a implementacao do motor Valhalla. O app normal funciona como deve ser, sempre cria a ancora na malha mesmo com um unico ponto, tudo vira parada, seja com 1 ou mais entregas.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Map matching / snapping de ponto a malha viaria (routable point ou access point da geocodificacao), com o trecho final a pe do meio-fio ao endereco (last-50-feet)",
+    "discordancia": {
+      "o_que_faria_diferente": "Unificaria de vez a modalidade individual como paradas unitarias avaliadas por evaluateGroupedSolution (uma so regua para as duas modalidades). Nao proponho agora: muda legs, trace e LegInspector da modalidade individual e as referencias dela; aqui so somo o circuito unitario no ramo individual do runner, que da o mesmo numero.",
+      "o_que_preocupa": "A semente da ancora no agrupamento continua sendo a primeira entrega na ordem importada; o app usa a entrega mais proxima de onde o veiculo vem (defaultAnchorSeed), entao a ancora do lab pode ficar do lado oposto da parada. A malha local (ex.: 1024 nos) pode nao cobrir todos os enderecos e cair no fallback. A impressao digital do protocolo inclui roadProjection: rodadas salvas antes da correcao deixam de ser comparaveis com as novas (sinal correto, mas visivel).",
+      "o_que_existe_pronto_80_porcento": "defaultVehicleStop e nearestEdgeByTiers do proprio app (src/utils/routing/vehicleStop.ts e match.ts, RN-23 / TASK-BG-016 / TASK-BG-022) ja resolvem a projecao. Valhalla /locate, OSRM /nearest e GraphHopper snap fazem o mesmo, mas amarrariam a ancora ao motor."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "defaultVehicleStop do app (via nomeada em frente ao pino, desempate pela rua do endereco), MIT interno do repositorio",
+        "Valhalla /locate com search_filter (exclui vias de servico/min_road_class), MIT",
+        "OSRM /nearest, BSD-2",
+        "GraphHopper snap com snap_preventions, Apache-2.0"
+      ],
+      "motivo_descarte": "Valhalla/OSRM/GraphHopper deixariam a ancora dependente do motor selecionado (quebra a isonomia entre motores e o fallback local); o laboratorio existe para comparar contra as regras do app, entao reusar defaultVehicleStop garante a mesma ancora do app sem dependencia nova.",
+      "o_que_resta_construir": "Aplicar a projecao no worker e na CLI, contar a caminhada da ancora ao endereco na modalidade individual e desenhar a ancora separada do endereco no mapa."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "defaultVehicleStop/nearestEdgeByTiers/nearestWayName/streetNameOf em src/utils/routing",
+      "custo_estimado": "zero: codigo do proprio repositorio",
+      "dependencias_ou_infra": "nenhuma nova; usa a malha OSM ja carregada na bancada",
+      "tempo_substituido": "cerca de 1 semana (reimplementar map matching por classe de via com desempate de esquina)"
+    },
+    "impacto": "routing-lab: core (nova funcao + runner individual), browser (worker, LaboratoryMap, LegInspector), node (CLI). Metricas das rodadas mudam: menos distancia de veiculo e mais caminhada na modalidade individual; ancoras agrupadas saem dos enderecos. App normal (src/) nao muda.",
+    "riscos": [
+      "Impressao digital do protocolo muda (roadProjection entra nela): experimentos salvos antes nao comparam com os novos.",
+      "Motor Valhalla re-encaixa a ancora na propria malha (extrato OSM pode diferir do cache local) e pode desviar alguns metros.",
+      "Custo O(arestas) por entrega na projecao; malhas grandes com centenas de entregas podem pesar no worker (medir no teste com malha real).",
+      "Pertinencia ao raio no agrupamento muda porque a ancora sai do endereco: algumas paradas podem ganhar ou perder membros."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que o lab crie ancora independente na malha, como o app, e conte o trecho ancora-endereco como caminhada; proponho uma funcao pura nova que reusa a regra do app (RN-23), aplicada no worker e na CLI, mais o ajuste da caminhada na modalidade individual e do desenho no mapa. E do tamanho do pedido porque a causa esta numa unica entrada (roadProjection = endereco na importacao) e o resto e o minimo para numeros e mapa refletirem a ancora nova; nenhum motor ou algoritmo novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "FALHOU",
+      "vermelho_em": "03/10/26 18:44",
+      "comando": "npm run test",
+      "codigo_saida": 1,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu\n\nstdout | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK-BG-033) > permite criar romaneio do zero no mapa, valida nós navegáveis da malha viária OSM e substitui o cenário ativo (TASK-RF-082)\n... [1159 linhas omitidas] ...\n    1056|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
+      "executado_em": "03/10/26 18:51",
+      "commit_execucao": "527a0faab6073db311d513098ec8aca9a0803b33",
+      "arvore_hash": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-035-testes-1791064287514.log",
+      "chave_cache": null,
+      "digest_insumos": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "03/10/26 18:50",
+      "commit_execucao": "527a0faab6073db311d513098ec8aca9a0803b33",
+      "arvore_hash": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-035-tipos-1791064225440.log",
+      "chave_cache": "5bad2495efbeae034ea1630e07afd18674f76adaadb66d7454674a62e205d0db",
+      "digest_insumos": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "03/10/26 18:50",
+      "commit_execucao": "527a0faab6073db311d513098ec8aca9a0803b33",
+      "arvore_hash": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-035-lint-1791064247495.log",
+      "chave_cache": "bf23c3334b591c20880829a048c1c8e3bfcf6c9a320f214aae13929af3907c33",
+      "digest_insumos": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "03/10/26 18:51",
+      "commit_execucao": "527a0faab6073db311d513098ec8aca9a0803b33",
+      "arvore_hash": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-035-build-1791064319639.log",
+      "chave_cache": "af92ef70d9b9bc90de062a43785756d3b017a8570de99eba7e1b75f1311cbaca",
+      "digest_insumos": "61f9ddc1f0c10578c14672cea81cab98da4d37bd",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou Vizinho Mais Proximo sobre Paradas (v1) no romaneio de Ipanema nos motores A* e Valhalla (03/10): ancoras na via e no mesmo lugar nos dois motores (parada #3 na Visconde de Piraja, #4 na esquina Joana Angelica x Barao da Torre), nenhuma dentro da praca. Caminhada em linha reta no Valhalla e lacuna anterior, encaminhada a TASK-BG-036.",
+      "executado_em": "03/10/26 20:23",
+      "commit_execucao": "527a0faab6073db311d513098ec8aca9a0803b33",
+      "arvore_hash": "64dd05a4d10ac071199175cf126709e4a3453bb9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "03/10/26 20:23",
+  "validacao_motivo": "Mantenedor rodou Vizinho Mais Proximo sobre Paradas (v1) no romaneio de Ipanema nos motores A* e Valhalla (03/10): ancoras na via e no mesmo lugar nos dois motores (parada #3 na Visconde de Piraja, #4 na esquina Joana Angelica x Barao da Torre), nenhuma dentro da praca. Caminhada em linha reta no Valhalla e lacuna anterior, encaminhada a TASK-BG-036.",
+  "tarefas_geradas": [
+    "TASK-BG-036",
+    "TASK-TEST-007"
+  ],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

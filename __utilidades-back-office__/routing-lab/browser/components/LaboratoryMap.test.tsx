@@ -1417,3 +1417,106 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(pin2Html).not.toContain("background-color: #B4BAC4");
   });
 });
+
+describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TASK-BG-035)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const markerAt = (lat: number, lng: number) =>
+    vi
+      .mocked(L.marker)
+      .mock.calls.filter(([latlng]) => {
+        const [mLat, mLng] = latlng as [number, number];
+        return mLat === lat && mLng === lng;
+      })
+      .map(([, options]) => String((options?.icon as { className?: string } | undefined)?.className ?? ""));
+
+  const polylineBetween = (from: { lat: number; lng: number }, to: { lat: number; lng: number }) =>
+    vi.mocked(L.polyline).mock.calls.find(([coords]) => {
+      const pts = coords as [number, number][];
+      return pts.length === 2 && pts[0][0] === from.lat && pts[0][1] === from.lng && pts[1][0] === to.lat && pts[1][1] === to.lng;
+    });
+
+  it("parada unitaria desenha ancora na via separada do endereco com acesso a pe", () => {
+    const address = mockDeliveries[3].coordinate;
+    const anchor = { lat: -22.98325, lng: -43.203 }; // ~28 m ao sul do pino, na via
+    const groupedAttempt = {
+      attemptId: "att_singleton_anchor",
+      recipeId: "nearest-neighbor-grouped-v1",
+      recipeName: "Vizinho Mais Próximo sobre Paradas",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_pt-del_4"],
+      stops: [{ id: "stop_pt-del_4", anchor: { position: anchor }, deliveryIds: ["del_4"], packageCount: 1, kind: "singleton" as const, importedSequence: 4 }],
+      stopMetrics: [
+        {
+          stopId: "stop_pt-del_4",
+          walkStreetMeters: 56,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 56,
+          walkingSeconds: 56,
+          serviceSeconds: 120,
+          overheadSeconds: 30,
+          totalStopSeconds: 206,
+          deliveryCount: 1,
+          packageCount: 1,
+          deliveryUnitCount: 1,
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_singleton_anchor" showWalkCircuits />);
+
+    // O número da parada fica no endereço; o carro fica na via, num pino próprio.
+    expect(markerAt(address.lat, address.lng).some((c) => c.includes("routing-lab-stop-pin"))).toBe(true);
+    expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-anchor-pin"))).toBe(true);
+    expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-pin"))).toBe(false);
+    // A ida até o endereço é caminhada: tracejada, não linha de veículo.
+    const access = polylineBetween(anchor, address);
+    expect(access).toBeDefined();
+    expect(String((access?.[1] as { dashArray?: string } | undefined)?.dashArray)).toBe("2, 5");
+  });
+
+  it("entrega individual desenha a parada do veiculo no fim do trecho e o acesso a pe ate o pino", () => {
+    const [d1, d2] = mockDeliveries;
+    const anchor1 = { lat: -22.98025, lng: -43.2 };
+    const anchor2 = { lat: -22.98125, lng: -43.201 };
+    const individualAttempt = {
+      attemptId: "att_individual_anchor",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: [d1.id, d2.id],
+      legs: [
+        {
+          fromDeliveryId: d1.id,
+          toDeliveryId: d2.id,
+          vehiclePathCoordinates: [anchor1, { lat: -22.98075, lng: -43.2005 }, anchor2],
+          vehicleDistanceMeters: 150,
+          vehicleDurationSeconds: 30,
+          walkDistanceMeters: 56,
+          status: "connected" as const,
+          streetNames: ["Rua Teste"],
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={mockScenario} attempts={[individualAttempt]} selectedAttemptId="att_individual_anchor" showWalkCircuits />);
+
+    for (const [anchor, address] of [
+      [anchor1, d1.coordinate],
+      [anchor2, d2.coordinate],
+    ] as const) {
+      expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-anchor-pin"))).toBe(true);
+      expect(polylineBetween(anchor, address)).toBeDefined();
+    }
+  });
+});

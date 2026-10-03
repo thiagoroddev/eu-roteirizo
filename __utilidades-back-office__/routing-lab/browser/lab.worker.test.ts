@@ -5,6 +5,8 @@ import { createIndividualScenario } from "../core/scenario";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { RecipeSnapshot } from "../core/recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
+import { at, blockGraph } from "../core/__fixtures__/blockGraph";
+import { haversine } from "../../../src/utils/routing/geo";
 
 describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
   const responses: LabWorkerResponse[] = [];
@@ -378,5 +380,62 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+});
+
+describe("browser/lab.worker.ts - âncora do veículo na malha (TASK-BG-035)", () => {
+  const responses: LabWorkerResponse[] = [];
+  beforeEach(() => {
+    responses.length = 0;
+    setPostMessageForTest((res) => responses.push(res));
+  });
+  afterEach(() => {
+    setPostMessageForTest(null);
+  });
+
+  const graph = blockGraph();
+  const scenario = createIndividualScenario({
+    id: "scen_worker_anchor",
+    title: "Âncora na malha (worker)",
+    deliveries: [
+      { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "k1" }] },
+      { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "k2" }] },
+    ],
+  });
+  const [d1, d2] = scenario.importedOrder;
+  const reference = {
+    routeName: "Humano",
+    stops: [{ id: "h", anchor: { position: at(350, 0) }, deliveryIds: [d1, d2], packageCount: 2, kind: "grouped" as const }],
+    sequence: [d1, d2],
+    coverage: { plannedDeliveryIds: [d1, d2], unplannedDeliveryIds: [], isComplete: true, isPartial: false, isEmpty: false, universeDeliveryCount: 2, plannedDeliveryCount: 2, unknownUniverse: false },
+  };
+
+  it("worker atribui ancoras na malha antes da rodada", async () => {
+    await handleWorkerMessage({
+      type: "START_RUN",
+      payload: { runId: "anchor_run", scenario, roadGraph: graph, roadGraphFingerprint: "block", recipeIds: ["imported-order-individual"], formula: PRESET_MODELED_TIME },
+    });
+    const done = responses.find((r) => r.type === "RUN_COMPLETED");
+    expect(done?.type).toBe("RUN_COMPLETED");
+    if (done?.type !== "RUN_COMPLETED") return;
+
+    // As âncoras ficam na rua nomeada (y=0), em frente a cada pino, e não no próprio pino.
+    const anchors = done.manifest.scenario!.deliveries.map((d) => d.roadProjection.position);
+    expect(haversine(anchors[0], at(100, 0))).toBeLessThan(0.5);
+    expect(haversine(anchors[1], at(600, 0))).toBeLessThan(0.5);
+
+    // A referência avaliada sobre a mesma malha usa o mesmo protocolo da rodada (mesmas âncoras).
+    await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "anchor_ref", scenario, reference, roadGraph: graph, roadGraphFingerprint: "block", formula: PRESET_MODELED_TIME } });
+    const evaluated = responses.find((r) => r.type === "REFERENCE_EVALUATED");
+    expect(evaluated?.type).toBe("REFERENCE_EVALUATED");
+    if (evaluated?.type !== "REFERENCE_EVALUATED") return;
+    expect(evaluated.attempt.comparisonContext?.protocolFingerprint).toBe(done.manifest.attempts[0].comparisonContext?.protocolFingerprint);
+
+    // Sem malha, a referência continua no endereço: o protocolo é outro.
+    responses.length = 0;
+    await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "anchor_ref_no_graph", scenario, reference, roadGraphFingerprint: "block", formula: PRESET_MODELED_TIME } });
+    const withoutGraph = responses.find((r) => r.type === "REFERENCE_EVALUATED");
+    if (withoutGraph?.type !== "REFERENCE_EVALUATED") throw new Error("referência sem malha não avaliada");
+    expect(withoutGraph.attempt.comparisonContext?.protocolFingerprint).not.toBe(evaluated.attempt.comparisonContext?.protocolFingerprint);
   });
 });

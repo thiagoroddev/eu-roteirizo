@@ -7,6 +7,8 @@ import { createIndividualScenario } from "../core/scenario";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { handleWorkerMessage, setPostMessageForTest } from "../browser/lab.worker";
 import type { LabWorkerResponse } from "../browser/workerProtocol";
+import { at, blockGraph } from "../core/__fixtures__/blockGraph";
+import { assignVehicleAnchors } from "../core/vehicleAnchor";
 
 describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
   const tempDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-test-"));
@@ -252,5 +254,50 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+});
+
+describe("node/run.ts - âncora do veículo na malha (TASK-BG-035)", () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-anchor-"));
+
+  afterAll(() => {
+    rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it("CLI atribui as mesmas ancoras do worker", async () => {
+    const graph = blockGraph();
+    const scenario = createIndividualScenario({
+      id: "scen_cli_anchor",
+      title: "Âncora na malha (CLI)",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "pkg2" }] },
+      ],
+    });
+    const recipeIds = ["imported-order-individual"];
+
+    const cliManifest = await runLabCli({ runId: "anchor_cli", outputDir: tempDir, scenario, roadGraph: graph, recipeIds, formula: PRESET_VEHICLE_DISTANCE });
+
+    const workerResponses: LabWorkerResponse[] = [];
+    setPostMessageForTest((res) => workerResponses.push(res));
+    try {
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: { runId: "anchor_worker", scenario, roadGraph: graph, roadGraphFingerprint: cliManifest.roadGraphFingerprint, recipeIds, formula: PRESET_VEHICLE_DISTANCE },
+      });
+    } finally {
+      setPostMessageForTest(null);
+    }
+    const workerCompleted = workerResponses.find((r) => r.type === "RUN_COMPLETED");
+    expect(workerCompleted?.type).toBe("RUN_COMPLETED");
+    if (workerCompleted?.type !== "RUN_COMPLETED") return;
+
+    const expected = assignVehicleAnchors(scenario, graph).scenario.deliveries.map((d) => d.roadProjection);
+    const anchorsOf = (deliveries: typeof scenario.deliveries) => deliveries.map((d) => d.roadProjection);
+    expect(anchorsOf(cliManifest.scenario!.deliveries)).toEqual(expected);
+    expect(anchorsOf(workerCompleted.manifest.scenario!.deliveries)).toEqual(expected);
+    // Nenhuma âncora ficou no pino do endereço.
+    cliManifest.scenario!.deliveries.forEach((d, i) => expect(d.roadProjection.position).not.toEqual(scenario.deliveries[i].coordinate));
+    expect(cliManifest.attempts[0].metrics).toEqual(workerCompleted.manifest.attempts[0].metrics);
   });
 });

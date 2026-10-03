@@ -14,6 +14,7 @@ import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/preset
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
 import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
 import { collectScenarioPoints } from "../core/scenario";
+import { assignVehicleAnchors } from "../core/vehicleAnchor";
 import type { LabRunManifest } from "../core/manifest";
 import type { OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
@@ -69,6 +70,11 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     }
     roadGraph = loadRoadGraphFromJson(options.roadGraphPath);
   }
+
+  // 2.1 Âncora do veículo na via em frente a cada pino, pela regra do app e igual ao worker (TASK-BG-035)
+  const anchored = assignVehicleAnchors(scenario, roadGraph);
+  scenario = anchored.scenario;
+  anchored.diagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
 
   // 3. Receitas
   const resolvedRecipes: Recipe[] = [];
