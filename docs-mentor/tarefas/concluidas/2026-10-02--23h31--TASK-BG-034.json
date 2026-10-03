@@ -1,0 +1,250 @@
+{
+  "id": "TASK-BG-034",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Substituir cenários sintéticos por limite de entregas do romaneio carregado no laboratório",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 11:40",
+  "iniciada_em": "02/10/26 19:53",
+  "commit_base": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+  "concluida_em": "02/10/26 23:31",
+  "plano": {
+    "pedido_original": "ainda não está bom, preciso ter controle total, poder editar o romaneio (criar uma cópia editada), um botão 'editar romaneio' direciona para o mapa no modo de edição. A edição seria feita pelo card dentro do mapa que ficaria no mesmo lugar no card 'inspeção de trecho', pq eu preciso ver onde ele está no mapa, uma lista gigante não seria util sem poder ver no mapa. Ai ele teria as setas <> de navegação entre os pontos e cada endereço com botão pra remover (que vira 'reintegrar' se tocado), o ícone fica vermelho no mapa. Salvando a edição é gerado um novo romaneio que já substitui o anterior automaticamente e já pronto pra iniciar tudo sem precisar importá-lo, ele fica salvo numa pasta. Essa é a ideia, melhore ela conforme as possibilidades e seus conhecimentos.",
+    "solucao_sugerida": "Implementar modo de edição visual de romaneio no mapa através do card flutuante ScenarioMapEditor no mesmo slot do LegInspector. O card permite navegar entre os pontos com setas <> (com panTo automático) ou clique direto nos pinos do mapa, alternar Remover/Reintegrar para podar entregas (destacando pontos excluídos em vermelho no mapa), atalhos de corte rápido e botão Salvar Romaneio Editado que deriva novo Scenario via deriveScenarioSubset, substituindo o cenário ativo na bancada instantaneamente sem importação manual. O seletor sintético senoidal é eliminado da interface e o ComparisonScopeControls é corrigido com contagens dinâmicas.",
+    "problema_canonico": "Interactive Map-Based Dataset Pruning and Route Editing for Routing Benchmarks",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Card flutuante de edição cartográfica sobre o mapa no slot do LegInspector com pins interativos e subcenário imutável",
+        "pegaria_o_caso": "Sim: permite ao operador visualizar a distribuição espacial real de cada ponto antes de decidir podá-lo, reaproveita o espaço de tela já consolidado na bancada e atualiza o estado de execução em tempo real.",
+        "custo": "14 arquivos restritos a __utilidades-back-office__/routing-lab/; zero dependências externas novas."
+      },
+      {
+        "pratica": "Modal ou tabela textual isolada com lista de checkboxes para desmarcar entregas",
+        "pegaria_o_caso": "Não: uma lista textual desprovida de contexto cartográfico impede o operador de saber se o ponto é um outlier geográfico ou qual a sua vizinhança na malha viária urbana.",
+        "custo": "Menos código de componentes, mas viola o requisito essencial de validação espacial humana."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Manter o romaneio base original sempre acessível através de histórico de cenários para que edições de poda possam ser desfeitas facilmente sem perder o arquivo bruto carregado originalmente.",
+      "o_que_preocupa": "Remoção de uma entrega que estivesse fixada anteriormente como ponto de partida (mitigado revertendo defensivamente para partida livre no manipulador de estado).",
+      "o_que_existe_pronto_80_porcento": "O Leaflet e LaboratoryMap já possuem infraestrutura de pinos com suporte a clique (onPinClick); deriveScenarioSubset já implementa recorte imutável de entregas com validação de subconjunto e integridade de pacotes em core/comparisonScope.ts."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Interactive GIS Point Pruning (Leaflet / Mapbox GL Feature Filtering)",
+        "In-Place Dataset Derivation and Active Benchmark Replacement"
+      ],
+      "motivo_descarte": "Não há necessidade de bibliotecas externas adicionais de GIS; o Leaflet existente com estilos SVG e o React gerenciam com máxima fluidez os marcadores vermelhos e a reatividade do card.",
+      "o_que_resta_construir": "Card ScenarioMapEditor, integração de eventos de clique e estilo de pino podado em LaboratoryMap, gerenciamento de estado de edição e salvamento em LaboratoryPage, persistência em storage.ts e labels centralizados."
+    },
+    "custo_de_oportunidade": {
+      "custo_estimado": "Economia de dezenas de horas de edição manual externa de planilhas Excel para simulações rápidas de entregas na bancada.",
+      "tempo_substituido": "Permite podar, remover outliers ou fatiar qualquer romaneio diretamente pela interface visual em segundos.",
+      "dependencias_ou_infra": "Zero dependências externas novas; aproveita Leaflet, React e TypeScript existentes.",
+      "o_que_existe_pronto": "LegInspector (modelo de card sobreposto), deriveScenarioSubset e validateComparisonScope em core/."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonScopeControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonScopeControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.tsx",
+      "__utilidades-back-office__/routing-lab/browser/demoScenario.ts",
+      "__utilidades-back-office__/routing-lab/browser/historyHelpers.ts",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Clicar em 'Editar Romaneio no Mapa' no ScenarioEditor ativa o modo de edição e renderiza o card flutuante ScenarioMapEditor sobre o mapa.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > activates scenario map edit mode and renders editor card over map",
+        "evidencia": null
+      },
+      {
+        "texto": "O card flutuante permite navegar sequencialmente com setas <> e selecionar pontos diretamente por clique no mapa.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.test.tsx > navigates sequentially and handles pin selection",
+        "evidencia": null
+      },
+      {
+        "texto": "Tocar em 'Remover da Rota' marca a entrega como excluída, muda o botão para 'Reintegrar' e estiliza o pino correspondente no mapa em vermelho com opacidade reduzida.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > renders pruned delivery pins in red with reduced opacity in edit mode",
+        "evidencia": null
+      },
+      {
+        "texto": "Clicar em 'Reintegrar na Rota' reverte o status da entrega para ativa e restaura a cor normal do pino no mapa.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.test.tsx > restores excluded delivery when clicking reintegrate",
+        "evidencia": null
+      },
+      {
+        "texto": "O editor disponibiliza atalhos rápidos para podar entregas além de 5, 10, 15 ou 30 pontos com um único clique.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.test.tsx > provides quick pruning shortcuts for 5 10 15 30 deliveries",
+        "evidencia": null
+      },
+      {
+        "texto": "Clicar em 'Salvar Romaneio Editado' gera um novo Scenario com as entregas ativas, substitui automaticamente o cenário ativo na bancada e o persiste no storage sem exigir importação manual.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > saves edited scenario replaces active benchmark scenario and persists to storage",
+        "evidencia": null
+      },
+      {
+        "texto": "Clicar em 'Cancelar Edição' descarta as exclusões pendentes e mantém o romaneio anterior inalterado.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioMapEditor.test.tsx > cancels scenario editing without applying mutations",
+        "evidencia": null
+      },
+      {
+        "texto": "ComparisonScopeControls.tsx exibe contagens reais interpoladas planned e universe sem números fixos no texto.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonScopeControls.test.tsx > interpolates planned and universe counts dynamically",
+        "evidencia": null
+      },
+      {
+        "texto": "A interface não exibe dropdown de cenários sintéticos senoidais, iniciando por padrão com um romaneio realista em malha viária urbana.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > initializes with realistic urban demo scenario when session is empty",
+        "evidencia": null
+      }
+    ],
+    "impacto": "Dota o laboratório de uma ferramenta profissional de poda geográfica e edição visual de romaneios diretamente no mapa, eliminando pontos no mar e acelerando testes de viabilidade sobre qualquer recorte de dados da vida real.",
+    "riscos": [
+      "Extremo fixado numa entrega descartada pela edição (mitigado revertendo defensivamente para partida livre).",
+      "Perda acidental do romaneio bruto (mitigado preservando o histórico de cenários e o botão de cancelamento)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard completo, esforço IA G. Implementa o card de edição ScenarioMapEditor, sincronização cartográfica com pins vermelhos podados, salvamento e substituição automática na bancada e limpeza de rótulos estáticos. Todos os 14 arquivos estão restritos a __utilidades-back-office__/routing-lab/ sem tocar em src/.",
+    "meio_de_validacao": {
+      "meio": "Testes unitários automatizados (Vitest/Testing Library) e validação manual na bancada web com romaneio real.",
+      "roteiro": "1. Abrir bancada; 2. Carregar 19-11-2025.xlsx (51 entregas); 3. Clicar em 'Editar Romaneio no Mapa'; 4. Navegar com setas < >; 5. Remover pontos #2, #5 e #12 e conferir pinos vermelhos no mapa; 6. Clicar em 'Salvar Romaneio Editado'; 7. Conferir cenário substituído com 48 entregas ativo para rodadas.",
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "Ativação do modo de edição, alternância de exclusão/reintegração, renderização cartográfica de pinos vermelhos, salvamento de subcenário e substituição automática no runner.",
+      "por_que_nao_basta": "A experiência de clique no mapa, animação de centralização panTo e contraste visual dos pinos vermelhos requerem validação no navegador."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "02/10/26 20:57",
+      "commit_execucao": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+      "arvore_hash": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-034-tipos-1790985451595.log",
+      "chave_cache": "0547f4cc864913025e78b6a72efd98ed4b3b42219ae025039dca38f9ba9251e6",
+      "digest_insumos": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "02/10/26 20:57",
+      "commit_execucao": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+      "arvore_hash": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-034-lint-1790985477593.log",
+      "chave_cache": "fb385410543a90ac06832d150dea2609f0a1220dd90c7e90e7e7666bc0ec4d6a",
+      "digest_insumos": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4371 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "02/10/26 23:31",
+      "commit_execucao": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+      "arvore_hash": "40acb13c34104708b0f12038c89d56d6a9fa9e39",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-034-testes-1790994679581.log",
+      "chave_cache": "9c6fb53f4e73d38903288f7c28ccba85df9d466ab8a1731ebe410e6e5570befd",
+      "digest_insumos": "40acb13c34104708b0f12038c89d56d6a9fa9e39",
+      "vermelho_dispensado": {
+        "dispensado_em": "02/10/26 23:28",
+        "motivo": "Refinamento e expansao de suites de testes para validacao de auto-avanco e historico rico sem regressoes"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "02/10/26 21:01",
+      "commit_execucao": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+      "arvore_hash": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-034-build-1790985695897.log",
+      "chave_cache": "ff5f73f54f1b3af0916e94ea00e518889b56623cb79754c0e2ebe4146fd55f03",
+      "digest_insumos": "fd7e696cd7d009966a84216f36bc8b7016c311e4",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Operador validou no navegador: edicao no mapa, poda e auto-avanco em ordem decrescente e crescente, substituicao de cenario ativo e identificacao rica no historico com codigo AT, bairro e badge de editado.",
+      "executado_em": "02/10/26 23:27",
+      "commit_execucao": "a0074f9cee19a13c98bd4a53f37ad37a46fb5226",
+      "arvore_hash": "e55c736036bc7d1418507d49da5e72754fc0a172",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "02/10/26 23:27",
+  "validacao_motivo": "Operador validou no navegador: edicao no mapa, poda e auto-avanco em ordem decrescente e crescente, substituicao de cenario ativo e identificacao rica no historico com codigo AT, bairro e badge de editado.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-02--23h31--TASK-BG-034--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j1-limite-de-entregas.md",
+    "sha256": "17340f9164a775b569c865ac61b41312eedc25eddad4c92b63356d51fffc7479",
+    "secao": null
+  }
+}

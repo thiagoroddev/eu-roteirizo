@@ -315,4 +315,22 @@ export const LAB_LABELS = {
     DIR_GRAPH_INFO: "Matriz viária dirigida compartilhada entre todas as receitas da rodada.",
     UNEXECUTED_CHANGES: "Configurações locais alteradas (ainda não executadas na rodada atual).",
   },
+
+  SCENARIO_MAP_EDITOR: {
+    TITLE: "Edição do Romaneio no Mapa",
+    EDIT_BUTTON: "Editar Romaneio no Mapa",
+    EXIT_EDIT: "Sair da Edição",
+    PREV_DELIVERY: "Entrega anterior",
+    NEXT_DELIVERY: "Próxima entrega",
+    REMOVE_DELIVERY: "Remover da Rota",
+    REINTEGRATE_DELIVERY: "Reintegrar na Rota",
+    STATUS_ACTIVE: "Ativa na Rota",
+    STATUS_REMOVED: "Removida da Rota",
+    PRUNE_SHORTCUTS: "Podar além de:",
+    CANCEL: "Cancelar Edição",
+    SAVE_EDITED: "Salvar Romaneio Editado",
+    AUTO_ADVANCE_LABEL: "Auto-avanço:",
+    ADVANCE_ASCENDING: "Subindo",
+    ADVANCE_DESCENDING: "Descendo",
+  },
 } as const;

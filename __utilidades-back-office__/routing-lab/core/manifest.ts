@@ -76,6 +76,7 @@ export interface LabRunManifest {
   readonly deliveryCount: number;
   readonly packageCount: number;
   readonly scenario?: Scenario;
+  readonly atCodes?: readonly string[];
   readonly roadGraphFingerprint: string;
   readonly endpoints: ScenarioEndpoints;
   readonly formula: FormulaDefinition;
@@ -298,6 +299,7 @@ export function createLabRunManifest(params: {
     deliveryCount: params.scenario.deliveries.length,
     packageCount: totalPackages,
     scenario: params.scenario,
+    atCodes: params.scenario.atCodes ? [...params.scenario.atCodes] : undefined,
     roadGraphFingerprint: params.roadGraphFingerprint,
     endpoints: params.endpoints,
     formula: params.formula,

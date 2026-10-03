@@ -43,7 +43,8 @@ import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/re
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
 import { ScenarioEditor } from "./components/ScenarioEditor";
-import { generateSyntheticScenario } from "./syntheticScenarios";
+import { DEFAULT_DEMO_SCENARIO } from "./demoScenario";
+import { ScenarioMapEditor } from "./components/ScenarioMapEditor";
 import { EndpointControls } from "./components/EndpointControls";
 import { GroupingControls } from "./components/GroupingControls";
 import { RecipeCatalog } from "./components/RecipeCatalog";
@@ -57,7 +58,7 @@ import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
 
-import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions } from "./storage";
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions, saveScenario } from "./storage";
 
 const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-road-v1", "two-opt-directed-v1"]);
 const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
@@ -66,10 +67,16 @@ export const LaboratoryPage = () => {
   const initialSession = useMemo(() => loadActiveLabSession(), []);
 
   // 1. Estado do Cenário e Extremos (persistidos contra navegação entre abas)
-  const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
+  const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? DEFAULT_DEMO_SCENARIO);
   const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
   const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => loadLabAssumptions());
   const [parameterOriginNotice, setParameterOriginNotice] = useState<string | null>(null);
+
+  // 1.0 Estado do Editor Interativo de Romaneio no Mapa
+  const [isEditingScenario, setIsEditingScenario] = useState(false);
+  const [excludedDeliveryIds, setExcludedDeliveryIds] = useState<Set<string>>(new Set());
+  const [editingDeliveryIndex, setEditingDeliveryIndex] = useState(0);
+  const [advanceDirection, setAdvanceDirection] = useState<"forward" | "backward">("forward");
   const graphLoadRef = useRef<{ scenario: Scenario; promise: Promise<RoadGraph | null> } | null>(null);
   const scenarioIdentityRef = useRef(baseScenario);
   const graphRequestRef = useRef(0);
@@ -271,10 +278,13 @@ export const LaboratoryPage = () => {
     clearActiveLabSession();
     labRunner.resetRun();
     labRunner.clearReference();
-    const defaultScenario = generateSyntheticScenario(15, "Cenário Médio (15 entregas)");
+    const defaultScenario = DEFAULT_DEMO_SCENARIO;
     scenarioLoadRef.current++;
     graphRequestRef.current++;
     setBaseScenario(defaultScenario);
+    setIsEditingScenario(false);
+    setExcludedDeliveryIds(new Set());
+    setEditingDeliveryIndex(0);
 
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
@@ -440,9 +450,120 @@ export const LaboratoryPage = () => {
           : (newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } })
       );
       setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+      setIsEditingScenario(false);
+      setExcludedDeliveryIds(new Set());
+      setEditingDeliveryIndex(0);
     },
     [labRunner, assumptions]
   );
+
+  const handleToggleEditingScenario = useCallback(() => {
+    setIsEditingScenario((prev) => {
+      const next = !prev;
+      if (next) {
+        setExcludedDeliveryIds(new Set());
+        setEditingDeliveryIndex(0);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleExcludeDelivery = useCallback((deliveryId: string) => {
+    setExcludedDeliveryIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(deliveryId)) {
+        next.delete(deliveryId);
+      } else {
+        next.add(deliveryId);
+      }
+      return next;
+    });
+  }, []);
+
+  const handlePruneToLimit = useCallback(
+    (limit: number) => {
+      setExcludedDeliveryIds((prev) => {
+        const next = new Set(prev);
+        baseScenario.deliveries.forEach((d, idx) => {
+          if (idx >= limit) {
+            next.add(d.id);
+          }
+        });
+        return next;
+      });
+    },
+    [baseScenario.deliveries]
+  );
+
+  const handleCancelEditingScenario = useCallback(() => {
+    setIsEditingScenario(false);
+    setExcludedDeliveryIds(new Set());
+    setEditingDeliveryIndex(0);
+  }, []);
+
+  const handleSaveEditedScenario = useCallback(async () => {
+    const activeDeliveryIds = baseScenario.deliveries.filter((d) => !excludedDeliveryIds.has(d.id)).map((d) => d.id);
+
+    if (activeDeliveryIds.length < 2) {
+      alert("O romaneio deve conter pelo menos 2 entregas ativas para ser roteirizado.");
+      return;
+    }
+
+    // Se algum extremo fixado foi excluído, reverte para 'free'
+    let currentEndpoints = endpoints;
+    if (endpoints.start.kind === "fixedDelivery" && endpoints.start.deliveryId && excludedDeliveryIds.has(endpoints.start.deliveryId)) {
+      currentEndpoints = {
+        ...endpoints,
+        start: { kind: "free" },
+      };
+      setEndpoints(currentEndpoints);
+    }
+    if (endpoints.end.kind === "fixedDelivery" && endpoints.end.deliveryId && excludedDeliveryIds.has(endpoints.end.deliveryId)) {
+      currentEndpoints = {
+        ...currentEndpoints,
+        end: { kind: "free" },
+      };
+      setEndpoints(currentEndpoints);
+    }
+
+    const cleanTitle = baseScenario.title
+      .replace(/\s*\(\d+\s*paradas?[^)]*\)/gi, "")
+      .replace(/\s*\(\d+\s*pacotes?[^)]*\)/gi, "")
+      .replace(/\s*\(Editado[^)]*\)/gi, "")
+      .replace(/\s*\[Recorte[^\]]*\]/gi, "")
+      .trim();
+    const newScenarioId = `scen_edited_${Date.now()}`;
+    const newScenarioTitle = `${cleanTitle} (Editado - ${activeDeliveryIds.length} paradas)`;
+
+    const sanitizedSourceScenario: Scenario = {
+      ...baseScenario,
+      endpoints: currentEndpoints,
+    };
+
+    const newScenario = deriveScenarioSubset(sanitizedSourceScenario, activeDeliveryIds, {
+      id: newScenarioId,
+      title: newScenarioTitle,
+      scopeLabel: `Romaneio Editado (${activeDeliveryIds.length} paradas)`,
+    });
+
+    try {
+      await saveScenario(newScenario);
+    } catch (err) {
+      console.warn("[routing-lab] Aviso ao persistir cenário editado no IndexedDB:", err);
+    }
+
+    setBaseScenario(newScenario);
+    scenarioIdentityRef.current = newScenario;
+    setIsEditingScenario(false);
+    setExcludedDeliveryIds(new Set());
+    setEditingDeliveryIndex(0);
+
+    labRunner.resetRun();
+    setSelectedAttemptId(null);
+    setSelectedLegIndex(null);
+    setCurrentStepIndex(1);
+    console.info(`[routing-lab] Romaneio editado ativado com sucesso: "${newScenarioTitle}" (${activeDeliveryIds.length} entregas ativas).`);
+  }, [baseScenario, excludedDeliveryIds, endpoints, labRunner]);
 
   const handleSetStartEndpoint = useCallback((deliveryId: string) => {
     setEndpoints((prev) => ({
@@ -939,6 +1060,8 @@ export const LaboratoryPage = () => {
               onChangeEndpoints={setEndpoints}
               onSetStartEndpoint={handleSetStartEndpoint}
               disabled={labRunner.status === "running"}
+              onStartEditingScenario={handleToggleEditingScenario}
+              isEditingScenario={isEditingScenario}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <EndpointControls
@@ -1050,10 +1173,32 @@ export const LaboratoryPage = () => {
                 setFocusedAddressIndex(addrIdx ?? 0);
                 setIsInspectorDismissed(false);
               }}
+              isEditingScenario={isEditingScenario}
+              excludedDeliveryIds={excludedDeliveryIds}
+              editingDeliveryIndex={editingDeliveryIndex}
+              onSelectEditingDeliveryIndex={setEditingDeliveryIndex}
             />
 
-            {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (nasce contraído com navegação < >) */}
-            {((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
+            {/* Editor de Romaneio Flutuante Sobre o Mapa (mesmo slot do LegInspector) */}
+            {isEditingScenario && (
+              <div className="absolute bottom-4 left-4 z-[400] max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <ScenarioMapEditor
+                  scenario={baseScenario}
+                  excludedDeliveryIds={excludedDeliveryIds}
+                  advanceDirection={advanceDirection}
+                  onAdvanceDirectionChange={setAdvanceDirection}
+                  onToggleExclude={handleToggleExcludeDelivery}
+                  selectedIndex={editingDeliveryIndex}
+                  onSelectIndex={setEditingDeliveryIndex}
+                  onPruneToLimit={handlePruneToLimit}
+                  onCancel={handleCancelEditingScenario}
+                  onSave={handleSaveEditedScenario}
+                />
+              </div>
+            )}
+
+            {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (quando não estiver editando romaneio) */}
+            {!isEditingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
               <div className="absolute bottom-4 left-4 z-[400] max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <LegInspector
                   leg={activeLeg}
@@ -1078,7 +1223,7 @@ export const LaboratoryPage = () => {
                 />
               </div>
             )}
-            {((activeLeg && activeLegIndex !== null) || focusedStopInfo) && isInspectorDismissed && (
+            {!isEditingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && isInspectorDismissed && (
               <button
                 type="button"
                 onClick={() => setIsInspectorDismissed(false)}

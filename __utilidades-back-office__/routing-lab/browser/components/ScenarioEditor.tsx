@@ -5,10 +5,9 @@
 import { useState } from "react";
 import type { ComparisonScopeMode, Scenario, ScenarioEndpoints } from "../../core/types";
 import { LAB_LABELS } from "../labels";
-import { generateSyntheticScenario } from "../syntheticScenarios";
 import { parseScenarioFile } from "../scenarioImport";
 import { ComparisonScopeControls } from "./ComparisonScopeControls";
-import { MapPin, FileUp, Sparkles, Repeat, ArrowRight, Flag, XCircle } from "lucide-react";
+import { MapPin, FileUp, Repeat, ArrowRight, Flag, XCircle, Pencil } from "lucide-react";
 
 export interface ScenarioEditorProps {
   readonly currentScenario: Scenario;
@@ -20,6 +19,9 @@ export interface ScenarioEditorProps {
   readonly onChangeEndpoints?: (endpoints: ScenarioEndpoints) => void;
   readonly onSetStartEndpoint?: (deliveryId: string) => void;
   readonly disabled?: boolean;
+  /** Dispara o modo de edição visual do romaneio no mapa */
+  readonly onStartEditingScenario?: () => void;
+  readonly isEditingScenario?: boolean;
 }
 
 export const ScenarioEditor = ({
@@ -32,11 +34,10 @@ export const ScenarioEditor = ({
   onChangeEndpoints,
   onSetStartEndpoint,
   disabled = false,
+  onStartEditingScenario,
+  isEditingScenario = false,
 }: ScenarioEditorProps) => {
   const [isImporting, setIsImporting] = useState(false);
-
-  const currentPresetValue =
-    currentScenario.id === "scenario-synthetic-tiny" ? "tiny" : currentScenario.id === "scenario-synthetic-medium" ? "medium" : currentScenario.id === "scenario-synthetic-large" ? "large" : "custom";
 
   const totalPackages = currentScenario.deliveries.reduce((acc, d) => acc + d.packages.length, 0);
 
@@ -45,16 +46,6 @@ export const ScenarioEditor = ({
   const startDeliveryId = endpoints?.start.kind === "fixedDelivery" ? endpoints.start.deliveryId : undefined;
   const startDeliveryIndex = startDeliveryId ? currentScenario.deliveries.findIndex((d) => d.id === startDeliveryId) : -1;
   const startDelivery = startDeliveryIndex >= 0 ? currentScenario.deliveries[startDeliveryIndex] : null;
-
-  const handlePresetChange = (preset: string) => {
-    if (preset === "tiny") {
-      onSelectScenario(generateSyntheticScenario(5, "Cenário Pequeno (5 entregas)"));
-    } else if (preset === "medium") {
-      onSelectScenario(generateSyntheticScenario(15, "Cenário Médio (15 entregas)"));
-    } else if (preset === "large") {
-      onSelectScenario(generateSyntheticScenario(30, "Cenário Grande (30 entregas)"));
-    }
-  };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -122,30 +113,25 @@ export const ScenarioEditor = ({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Presets Sintéticos */}
-        <div>
-          <label htmlFor="scenario-preset-select" className="block text-xs font-medium text-foreground mb-1">
+        {/* Controle de Edição Interativa no Mapa */}
+        <div className="flex flex-col justify-end">
+          <label className="block text-xs font-medium text-foreground mb-1">
             <span className="inline-flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-              Cenários Sintéticos Rápidos
+              <Pencil className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
+              Controle Interativo de Entregas
             </span>
           </label>
-          <select
-            id="scenario-preset-select"
+          <button
+            type="button"
             disabled={disabled || isImporting}
-            value={currentPresetValue}
-            onChange={(e) => handlePresetChange(e.target.value)}
-            className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            onClick={onStartEditingScenario}
+            className={`w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
+              isEditingScenario ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25" : "bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
+            }`}
           >
-            <option value="tiny">{LAB_LABELS.SCENARIO_PRESETS.TINY}</option>
-            <option value="medium">{LAB_LABELS.SCENARIO_PRESETS.MEDIUM}</option>
-            <option value="large">{LAB_LABELS.SCENARIO_PRESETS.LARGE}</option>
-            {currentPresetValue === "custom" && (
-              <option value="custom">
-                {currentScenario.title} ({currentScenario.deliveries.length} entregas)
-              </option>
-            )}
-          </select>
+            <Pencil className="h-4 w-4" />
+            <span>{isEditingScenario ? "Editando Romaneio no Mapa..." : LAB_LABELS.SCENARIO_MAP_EDITOR.EDIT_BUTTON}</span>
+          </button>
         </div>
 
         {/* Upload de Planilha Bruta ou JSON */}
@@ -336,7 +322,9 @@ export const ScenarioEditor = ({
             </span>
           )}
         </div>
-        <div className="text-[11px] font-mono text-muted-foreground flex-shrink-0">{currentPresetValue === "custom" ? "Importado do Usuário" : "Sintético Gerado"}</div>
+        <div className="text-[11px] font-mono text-muted-foreground flex-shrink-0">
+          {currentScenario.parentScenarioId ? "Romaneio Editado" : currentScenario.sourceFileName ? "Romaneio Importado" : "Romaneio Padrão"}
+        </div>
       </div>
     </div>
   );

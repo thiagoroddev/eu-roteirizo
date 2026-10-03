@@ -18,6 +18,7 @@ import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
   fitBounds: vi.fn().mockReturnThis(),
+  panTo: vi.fn().mockReturnThis(),
   remove: vi.fn(),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
@@ -212,7 +213,7 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     expect(screen.queryByText(/Início Fixado:/i)).toBeNull();
   });
 
-  it("limpa tentativas, traçados e reseta extremos ao selecionar outro cenário", () => {
+  it("limpa tentativas, traçados e reseta extremos ao reiniciar a sessão com Nova Rodada", () => {
     render(<LaboratoryPage />);
 
     // Fixa um ponto inicial no cenário atual
@@ -220,9 +221,9 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     fireEvent.change(startSelect, { target: { value: startSelect.options[1].value } });
     expect(screen.getByText(/Início Fixado:/i)).toBeDefined();
 
-    // Seleciona um preset diferente (Cenário Pequeno)
-    const presetSelect = screen.getByLabelText(/Cenários Sintéticos Rápidos/i);
-    fireEvent.change(presetSelect, { target: { value: "tiny" } });
+    // Clica em Nova Rodada
+    const resetBtn = screen.getByRole("button", { name: /Nova Rodada/i });
+    fireEvent.click(resetBtn);
 
     // O início fixado anterior foi limpo e os extremos voltam a ser livres
     expect(screen.queryByText(/Início Fixado:/i)).toBeNull();
@@ -881,7 +882,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     await waitFor(() => expect(evaluateReference.mock.calls.at(-1)![0].endpoints.start).toMatchObject({ kind: "externalCoordinate", externalCoordinate: fixtureHumanStart }));
   });
 
-  it("importação inválida preserva o cenário; trocar para cenário sem referência limpa a avaliação", async () => {
+  it("importação inválida preserva o cenário; clicar em Nova Rodada limpa a avaliação", async () => {
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
     const clearReference = vi.fn();
@@ -894,9 +895,40 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     await waitFor(() => expect(alertSpy).toHaveBeenCalled());
     expect(clearReference).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.change(screen.getByLabelText(/Cenários Sintéticos Rápidos/i), { target: { value: "tiny" } });
+      fireEvent.click(screen.getByRole("button", { name: /Nova Rodada/i }));
     });
     expect(clearReference).toHaveBeenCalled();
     alertSpy.mockRestore();
+  });
+
+  it("permite abrir o editor no mapa, podar entregas, salvar e substituir automaticamente o cenário ativo (TASK-BG-034)", async () => {
+    render(<LaboratoryPage />);
+
+    // 1. Clica no botão de edição de romaneio no mapa
+    const editBtn = screen.getByRole("button", { name: /Editar Romaneio no Mapa/i });
+    expect(editBtn).toBeDefined();
+    fireEvent.click(editBtn);
+
+    // 2. O card flutuante do editor surge sobre o mapa
+    expect(screen.getByText("Edição do Romaneio no Mapa")).toBeDefined();
+    expect(screen.getByText(/#1\/15/)).toBeDefined();
+    expect(screen.getByText(/Ativa na Rota/i)).toBeDefined();
+
+    // 3. Remove a primeira entrega: auto-avança automaticamente para a próxima ativa (#2/15)
+    const removeBtn = screen.getByRole("button", { name: /Remover da Rota/i });
+    fireEvent.click(removeBtn);
+    expect(screen.getByText(/#2\/15/)).toBeDefined();
+    expect(screen.getByText(/14 de 15/)).toBeDefined();
+
+    // 4. Salva o romaneio editado
+    const saveBtn = screen.getByRole("button", { name: /Salvar Romaneio Editado/i });
+    await act(async () => {
+      fireEvent.click(saveBtn);
+    });
+
+    // 5. O modo de edição fecha e o novo cenário é aplicado na bancada com 14 entregas
+    expect(screen.queryByText("Edição do Romaneio no Mapa")).toBeNull();
+    expect(screen.getAllByText(/14 entregas/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Romaneio Editado/i)).toBeDefined();
   });
 });

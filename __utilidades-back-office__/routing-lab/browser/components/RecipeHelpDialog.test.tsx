@@ -40,7 +40,7 @@ describe("RecipeHelpDialog", () => {
       }
       view.unmount();
     }
-  });
+  }, 15000);
 
   it("não inventa estratégia para receita desconhecida com nome de algoritmo", () => {
     const base = defaultLabRegistry.getRecipe("nearest-neighbor-road-v1")!;

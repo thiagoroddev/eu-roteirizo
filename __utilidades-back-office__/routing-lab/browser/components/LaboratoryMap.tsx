@@ -61,6 +61,14 @@ export interface LaboratoryMapProps {
   readonly onCancelPickStartCoordinate?: () => void;
   /** Callback para liberar/limpar o ponto inicial ativo */
   readonly onClearStartEndpoint?: () => void;
+  /** Modo de edição interativa de romaneio no mapa */
+  readonly isEditingScenario?: boolean;
+  /** IDs das entregas marcadas como excluídas/podadas na edição */
+  readonly excludedDeliveryIds?: ReadonlySet<string>;
+  /** Índice da entrega atualmente focada no editor */
+  readonly editingDeliveryIndex?: number;
+  /** Callback acionado ao clicar em um pino durante o modo de edição */
+  readonly onSelectEditingDeliveryIndex?: (index: number) => void;
   readonly className?: string;
 }
 
@@ -120,6 +128,10 @@ export const LaboratoryMap = ({
   isPickingStartCoordinate = false,
   onCancelPickStartCoordinate,
   onClearStartEndpoint,
+  isEditingScenario = false,
+  excludedDeliveryIds,
+  editingDeliveryIndex,
+  onSelectEditingDeliveryIndex,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -369,6 +381,106 @@ export const LaboratoryMap = ({
 
     const hasGroupedStops = !!(activeAttempt?.stops && activeAttempt.stops.length > 0);
     const deliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+
+    // 0. Modo de Edição Interativa do Romaneio no Mapa
+    if (isEditingScenario) {
+      scenario.deliveries.forEach((delivery, index) => {
+        const coordinate: L.LatLngExpression = [delivery.coordinate.lat, delivery.coordinate.lng];
+        bounds.extend(coordinate);
+
+        const isExcluded = excludedDeliveryIds?.has(delivery.id);
+        const isSelected = editingDeliveryIndex === index;
+        const seqNumber = index + 1;
+
+        const pinSize = isSelected ? 28 : isExcluded ? 20 : 22;
+        const pinAnchor = Math.round(pinSize / 2);
+        const fillColor = isExcluded ? "#ef4444" : deliveryColor(delivery).bottom;
+        const borderColor = isSelected ? "#3b82f6" : "#ffffff";
+        const borderWidth = isSelected ? "3.5px" : "2px";
+        const boxShadow = isSelected
+          ? isExcluded
+            ? "0 0 0 4px rgba(239, 68, 68, 0.65), 0 4px 12px rgba(239, 68, 68, 0.5)"
+            : "0 0 0 4px rgba(59, 130, 246, 0.65), 0 4px 12px rgba(59, 130, 246, 0.5)"
+          : isExcluded
+            ? "0 0 0 2px #ef4444, 0 2px 4px rgba(0,0,0,0.35)"
+            : "0 1px 4px rgba(0,0,0,0.4)";
+        const zIndexOffset = isSelected ? 800 : isExcluded ? 50 : 200;
+        const opacityStyle = isExcluded ? "opacity: 0.65;" : "";
+        const textDecoration = isExcluded ? "text-decoration: line-through;" : "";
+
+        const iconHtml = `<div style="background-color: ${fillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 28 ? "12px" : seqNumber >= 100 ? "9px" : "11px"}; font-weight: 800; font-family: system-ui, sans-serif; cursor: pointer; ${opacityStyle} ${textDecoration}" title="Entrega #${escapeHtml(String(seqNumber))} (${isExcluded ? "Removida da Rota" : "Ativa"})">${isExcluded ? "✕" : escapeHtml(String(seqNumber))}</div>`;
+
+        const pinIcon = L.divIcon({
+          className: `routing-lab-stop-pin ${isExcluded ? "routing-lab-excluded-pin" : ""}`,
+          html: iconHtml,
+          iconSize: [pinSize, pinSize],
+          iconAnchor: [pinAnchor, pinAnchor],
+        });
+
+        const marker = L.marker(coordinate, { icon: pinIcon, zIndexOffset });
+
+        const statusBadge = isExcluded
+          ? `<span style="background: #ef4444; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">REMOVIDA DA ROTA</span>`
+          : `<span style="background: #10b981; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">ATIVA NA ROTA</span>`;
+
+        const actionHint = isExcluded
+          ? `<br/><span style="color: #10b981; font-size: 10px; font-weight: 600;">👆 Toque para reintegrar ao romaneio</span>`
+          : `<br/><span style="color: #ef4444; font-size: 10px; font-weight: 600;">👆 Toque para inspecionar / remover da rota</span>`;
+
+        const tooltipContent =
+          `<strong>Entrega #${escapeHtml(String(seqNumber))}</strong> ${statusBadge}<br/>` +
+          `Identificador: <code>${escapeHtml(String(delivery.pointId || delivery.id))}</code><br/>` +
+          `${delivery.notes ? `Endereço/Notas: <strong>${escapeHtml(String(delivery.notes))}</strong><br/>` : ""}` +
+          `📦 Pacotes: <strong>${delivery.packages.length}</strong>` +
+          actionHint;
+
+        marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
+        if (typeof marker.bindPopup === "function") {
+          marker.bindPopup(tooltipContent);
+        }
+
+        if (typeof marker.on === "function") {
+          marker.on("click", (e: L.LeafletMouseEvent) => {
+            if (L.DomEvent) {
+              L.DomEvent.stopPropagation(e);
+            }
+            onSelectEditingDeliveryIndex?.(index);
+          });
+        }
+
+        layers.addLayer(marker);
+      });
+
+      if (endpoints?.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+        const startCoord = endpoints.start.externalCoordinate;
+        bounds.extend([startCoord.lat, startCoord.lng]);
+        const vehicleMarker = L.marker([startCoord.lat, startCoord.lng], {
+          icon: L.divIcon({
+            className: "routing-lab-vehicle-start-pin",
+            html: `<div style="background-color: #10b981; color: #ffffff; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 0 0 3px #10b981, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;">🚗</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          }),
+          zIndexOffset: 900,
+        });
+        vehicleMarker.bindTooltip("🚗 Ponto de Partida Inicial", { direction: "top", offset: [0, -13] });
+        layers.addLayer(vehicleMarker);
+      }
+
+      const fitTimeout = setTimeout(() => {
+        try {
+          if (bounds.isValid() && mapRef.current) {
+            mapRef.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
+          }
+        } catch {
+          // ignore
+        }
+      }, 60);
+
+      return () => {
+        clearTimeout(fitTimeout);
+      };
+    }
 
     // 1.A. Renderização quando a rota ativa for Multimodal / Agrupada
     const rawView = !activeAttempt && !effectiveSequence && (scenario.importOrigin === "raw-manifest" || scenario.importOrigin === "configured-route");
@@ -1275,11 +1387,26 @@ export const LaboratoryMap = ({
     showStraightDiscarded,
     groupingConfig?.maxWalkingRadiusMeters,
     groupingConfig?.searchRadiusMeters,
-    assumptions,
     focusedAddressIndex,
     focusedStopId,
     onFocusStop,
+    assumptions,
+    isEditingScenario,
+    excludedDeliveryIds,
+    editingDeliveryIndex,
+    onSelectEditingDeliveryIndex,
   ]);
+
+  // Centraliza o mapa suavemente na entrega focada durante o modo de edição
+  useEffect(() => {
+    if (!isEditingScenario || editingDeliveryIndex === undefined || editingDeliveryIndex === null) return;
+    const map = mapRef.current;
+    if (!map || typeof map.panTo !== "function") return;
+    const targetDelivery = scenario.deliveries[editingDeliveryIndex];
+    if (targetDelivery) {
+      map.panTo([targetDelivery.coordinate.lat, targetDelivery.coordinate.lng], { animate: true });
+    }
+  }, [isEditingScenario, editingDeliveryIndex, scenario.deliveries]);
 
   return (
     <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "580px", minHeight: "580px" }}>

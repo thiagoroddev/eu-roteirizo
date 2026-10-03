@@ -78,8 +78,8 @@ export const ComparisonScopeControls = ({ scenario, baseScenario, scopeMode, onT
               <span className="text-xs font-medium text-foreground block">Escopo da Bateria de Algoritmos:</span>
               <p className="text-[11px] text-muted-foreground">
                 {scopeMode === "reference_subset"
-                  ? "✓ Comparação justa: Todas as receitas calculam trajetos apenas sobre as 29 entregas da referência."
-                  : "⚠️ Comparação ampla: Heurísticas calculam sobre todo o romaneio (43 entregas)."}
+                  ? `✓ Comparação justa: Todas as receitas calculam trajetos apenas sobre as ${plannedDeliveryCount} entregas da referência.`
+                  : `⚠️ Comparação ampla: Heurísticas calculam sobre todo o romaneio (${universeDeliveryCount} entregas).`}
               </p>
             </div>
 

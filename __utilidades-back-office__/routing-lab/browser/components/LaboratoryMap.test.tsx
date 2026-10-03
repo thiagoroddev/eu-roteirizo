@@ -1310,4 +1310,18 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(legend.querySelector("[data-category=residential]")?.getAttribute("data-color")).toBe("#00C86E");
     expect(legend.querySelector("[data-category=indefinite]")?.getAttribute("data-color")).toBe("#B4BAC4");
   });
+
+  it("renderiza pinos podados em vermelho com classe routing-lab-excluded-pin no modo de edição", () => {
+    const onSelectEditingIndex = vi.fn();
+    const excludedIds = new Set([fixtureScenario.deliveries[1].id]);
+
+    render(<LaboratoryMap scenario={fixtureScenario} isEditingScenario={true} excludedDeliveryIds={excludedIds} editingDeliveryIndex={0} onSelectEditingDeliveryIndex={onSelectEditingIndex} />);
+
+    const divIconCalls = vi.mocked(L.divIcon).mock.calls;
+    const excludedIcon = divIconCalls.find(([opts]) => (opts as { className?: string })?.className?.includes("routing-lab-excluded-pin"));
+    expect(excludedIcon).toBeDefined();
+    const html = String((excludedIcon?.[0] as { html?: string })?.html ?? "");
+    expect(html).toContain("background-color: #ef4444");
+    expect(html).toContain("✕");
+  });
 });

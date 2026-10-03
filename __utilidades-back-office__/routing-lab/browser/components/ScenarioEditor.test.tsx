@@ -122,4 +122,31 @@ describe("ScenarioEditor component", () => {
       })
     );
   });
+
+  it("renderiza botão de editar romaneio no mapa e dispara callback", () => {
+    const onStartEditing = vi.fn();
+    render(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} onStartEditingScenario={onStartEditing} />);
+
+    const editBtn = screen.getByRole("button", { name: /Editar Romaneio no Mapa/i });
+    expect(editBtn).toBeDefined();
+
+    fireEvent.click(editBtn);
+    expect(onStartEditing).toHaveBeenCalledTimes(1);
+  });
+
+  it("indica quando o modo de edição no mapa já está ativo e quando é um romaneio editado", () => {
+    const editedScenario: Scenario = {
+      ...mockScenario,
+      parentScenarioId: "scen-parent-123",
+      title: "Cenário Editado",
+    };
+
+    const { rerender } = render(<ScenarioEditor currentScenario={editedScenario} onSelectScenario={vi.fn()} isEditingScenario={true} />);
+
+    expect(screen.getByText(/Editando Romaneio no Mapa.../i)).toBeDefined();
+    expect(screen.getByText(/Romaneio Editado/i)).toBeDefined();
+
+    rerender(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} isEditingScenario={false} />);
+    expect(screen.getByText(/Romaneio Padrão/i)).toBeDefined();
+  });
 });

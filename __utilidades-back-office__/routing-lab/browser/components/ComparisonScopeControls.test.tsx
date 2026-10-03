@@ -53,7 +53,9 @@ describe("ComparisonScopeControls component", () => {
     expect(badge.textContent).toContain("40%");
     expect(badge.textContent).toContain("3 não planejados");
 
-    // 2. Renderiza botões de alternância
+    // 2. Renderiza botões de alternância e textos com contagens reais interpoladas (2 de 5)
+    expect(screen.getByText(/todo o romaneio \(5 entregas\)/i)).toBeDefined();
+
     const universeBtn = screen.getByRole("button", { name: /Universo Completo \(5\)/i });
     const subsetBtn = screen.getByRole("button", { name: /Recorte do Roteiro \(2\)/i });
 
@@ -64,6 +66,12 @@ describe("ComparisonScopeControls component", () => {
     fireEvent.click(subsetBtn);
     expect(handleToggle).toHaveBeenCalledTimes(1);
     expect(handleToggle).toHaveBeenCalledWith("reference_subset");
+  });
+
+  it("interpola dinamicamente plannedDeliveryCount e universeDeliveryCount no modo reference_subset", () => {
+    render(<ComparisonScopeControls scenario={mockScenario} baseScenario={mockScenario} scopeMode="reference_subset" onToggleScope={vi.fn()} />);
+
+    expect(screen.getByText(/apenas sobre as 2 entregas da referência/i)).toBeDefined();
   });
 
   it("não renderiza controles quando o cenário não possui referência exportada", () => {
