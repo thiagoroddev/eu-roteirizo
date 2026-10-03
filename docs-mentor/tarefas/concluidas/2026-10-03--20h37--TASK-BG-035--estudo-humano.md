@@ -238,7 +238,12 @@ tarefa, diagnosticada acima e encaminhada a TASK-BG-036.
 `core.hooksPath`; git sem `user.name`/`user.email` e sem credencial do GitHub; outra sessao mexendo no
 Valhalla no mesmo diretorio durante a tarefa.
 
-**Gates (no `.json` da tarefa):** tipos, lint e build APROVADO. Testes FALHOU: 1532 passam e 3
-falham, todas em `browser/LaboratoryPage.test.tsx`, anteriores a esta tarefa e independentes dela
-(falham isoladas, sem mudanca no codigo da pagina); encaminhadas a TASK-TEST-007. O hook de pre-push
-barra o envio enquanto elas falharem. Mantenedor autorizou fechar e commitar nessas condicoes.
+**Gates (no `.json` da tarefa):** a primeira bateria deu tipos, lint e build APROVADO e testes FALHOU
+so pelas 3 falhas antigas de `browser/LaboratoryPage.test.tsx` (corrida entre o salvamento no IndexedDB
+e a asercao; falhavam com a maquina carregada pela outra sessao montando o Valhalla). O fechamento foi
+recusado por isso (registrado em `recusas.jsonl`). A tarefa foi pausada (commit `a2f0cac`), a
+TASK-TEST-007 corrigiu os testes em ramo proprio a partir daqui e voltou por fast-forward, junto com a
+remocao Light do `__utilidades-back-office__/AGENTS.md` pedida pelo mantenedor; ambos ficam fora do
+escopo medido desta tarefa (janela da pausa). Retomada, a bateria completa passou: tipos, lint, testes
+(suite inteira) e build APROVADO. A mudanca de outra sessao em `valhalla/preparar.mjs` foi descartada
+com a concordancia do mantenedor.

@@ -12,6 +12,7 @@
 | 02/10/26 23:31 | [`TASK-BG-034`](./2026-10-02--23h31--TASK-BG-034--estudo-humano.md) | BG | Substituir cenários sintéticos por limite de entregas do romaneio carregado no laboratório | - | concluida | aprovado |
 | 03/10/26 14:20 | [`TASK-RF-082`](./2026-10-03--14h20--TASK-RF-082--estudo-humano.md) | RF | Criar romaneios de teste no laboratório exportados como romaneio bruto | - | concluida | nao_requer |
 | 03/10/26 20:35 | [`TASK-TEST-007`](./2026-10-03--20h35--TASK-TEST-007--estudo-humano.md) | TEST | Testes da LaboratoryPage aguardam o salvamento assincrono do romaneio editado ou criado antes de conferir a tela (falham no Ubuntu com Node 26) | - | concluida | dispensado |
+| 03/10/26 20:37 | [`TASK-BG-035`](./2026-10-03--20h37--TASK-BG-035--estudo-humano.md) | BG | Laboratorio: toda parada (individual ou agrupada) tem ancora do veiculo na malha viaria, independente do endereco, com o trecho ancora-endereco contado como caminhada | - | concluida | aprovado |
 | 05/09/26 18:34 | [`TASK-SPIKE-001`](./2026-09-05--18h34--TASK-SPIKE-001.md) | SPIKE | Definir e medir conversao, e a busca que a minimiza | - | concluida | dispensado |
 | 07/09/26 02:44 | [`TASK-CHORE-013`](./2026-09-07--02h44--TASK-CHORE-013.md) | CHORE | Migrar projeto Cloudflare Pages de eu-roteirizo-prototipo para teste-prototipo | - | concluida | aprovado |
 | 07/09/26 03:44 | [`TASK-CHORE-014`](./2026-09-07--03h44--TASK-CHORE-014.md) | CHORE | Apontar proxy de tiles do mapa para 1-teste-prototipo | - | concluida | aprovado |

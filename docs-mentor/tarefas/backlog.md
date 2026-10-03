@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-BG-035` | Laboratorio: toda parada (individual ou agrupada) tem ancora do veiculo na malha viaria, independente do endereco, com o trecho ancora-endereco contado como caminhada ⏸️ [PAUSADA] | - | importante | normal | M/G | TASK-TEST-007 | RN-23,RF-64 |
+| | | Nenhuma tarefa na fila | | | | | | |

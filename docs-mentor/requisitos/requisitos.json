@@ -771,7 +771,8 @@
     ],
     "tarefas": [
       "TASK-BG-016",
-      "TASK-BG-022"
+      "TASK-BG-022",
+      "TASK-BG-035"
     ],
     "adr": null,
     "criado_em": "13/09/26 23:26",
@@ -909,7 +910,8 @@
       "TASK-BG-032",
       "TASK-BG-033",
       "TASK-BG-028",
-      "TASK-RF-059"
+      "TASK-RF-059",
+      "TASK-BG-035"
     ],
     "adr": null,
     "criado_em": "22/09/26 15:05",
