@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratorio: toda parada (individual ou agrupada) tem ancora do veiculo na malha viaria, independente do endereco, com o trecho ancora-endereco contado como caminhada",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "pausada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -223,5 +223,22 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "pausas": [
+    {
+      "pausada_em": "03/10/26 20:30",
+      "retomada_em": null,
+      "motivo": "suite de testes vermelha por 3 falhas antigas da LaboratoryPage, corrigidas em TASK-TEST-007",
+      "bloqueada_por": [
+        "TASK-TEST-007"
+      ],
+      "commit_pausa": "a2f0cac47185fda77c171ebf933c71e48da51ffa",
+      "commit_retomada": null
+    }
+  ],
+  "pausada_em": "03/10/26 20:30",
+  "pausa_motivo": "suite de testes vermelha por 3 falhas antigas da LaboratoryPage, corrigidas em TASK-TEST-007",
+  "bloqueada_por": [
+    "TASK-TEST-007"
+  ]
 }
