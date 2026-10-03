@@ -25,6 +25,27 @@ export function downloadFile(filename: string, content: string, mimeType = "text
 }
 
 /**
+ * Dispara o download de um arquivo binário (ex: XLSX) no navegador do usuário.
+ */
+export function downloadBinaryFile(filename: string, data: Uint8Array | ArrayBuffer, mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"): void {
+  try {
+    const blob = new Blob([data as BlobPart], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 150);
+  } catch (err) {
+    console.error("[routing-lab] Erro ao disparar download de arquivo binário:", err);
+  }
+}
+
+/**
  * Copia texto para a área de transferência usando a Clipboard API com fallback resiliente.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {

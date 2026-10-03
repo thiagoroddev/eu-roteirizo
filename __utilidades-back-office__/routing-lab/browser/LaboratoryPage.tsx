@@ -31,20 +31,22 @@ import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache"
 import { computeRoadGraphFingerprint } from "../core/manifest";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
-import { downloadFile, copyToClipboard } from "./exportUtils";
-import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { downloadFile, downloadBinaryFile, copyToClipboard } from "./exportUtils";
+import { nearestNode, type RoadGraph } from "../../../src/utils/routing/graph";
 import { deriveScenarioSubset } from "../core/comparisonScope";
 import type { GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
-import { projectExecutableScenario } from "../core/scenario";
+import { projectExecutableScenario, createIndividualScenario } from "../core/scenario";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
+import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
 import { ScenarioEditor } from "./components/ScenarioEditor";
-import { DEFAULT_DEMO_SCENARIO } from "./demoScenario";
+import { EMPTY_LAB_SCENARIO } from "./demoScenario";
 import { ScenarioMapEditor } from "./components/ScenarioMapEditor";
+import { ScenarioCreatorCard, type DraftDeliveryPoint } from "./components/ScenarioCreatorCard";
 import { EndpointControls } from "./components/EndpointControls";
 import { GroupingControls } from "./components/GroupingControls";
 import { RecipeCatalog } from "./components/RecipeCatalog";
@@ -67,7 +69,7 @@ export const LaboratoryPage = () => {
   const initialSession = useMemo(() => loadActiveLabSession(), []);
 
   // 1. Estado do Cenário e Extremos (persistidos contra navegação entre abas)
-  const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? DEFAULT_DEMO_SCENARIO);
+  const [baseScenario, setBaseScenario] = useState<Scenario>(() => initialSession?.scenario ?? EMPTY_LAB_SCENARIO);
   const [scopeMode, setScopeMode] = useState<ComparisonScopeMode>("universe");
   const [assumptions, setAssumptions] = useState<OperationalAssumptions>(() => loadLabAssumptions());
   const [parameterOriginNotice, setParameterOriginNotice] = useState<string | null>(null);
@@ -77,6 +79,14 @@ export const LaboratoryPage = () => {
   const [excludedDeliveryIds, setExcludedDeliveryIds] = useState<Set<string>>(new Set());
   const [editingDeliveryIndex, setEditingDeliveryIndex] = useState(0);
   const [advanceDirection, setAdvanceDirection] = useState<"forward" | "backward">("forward");
+
+  // 1.0.1 Estado da Criação Interativa de Romaneio no Mapa (TASK-RF-082)
+  const [isCreatingScenario, setIsCreatingScenario] = useState(false);
+  const [creationPoints, setCreationPoints] = useState<DraftDeliveryPoint[]>([]);
+  const [selectedCreationIndex, setSelectedCreationIndex] = useState(0);
+  const [creationScenarioTitle, setCreationScenarioTitle] = useState("Romaneio Criado no Mapa");
+  const [isValidatingRoadNetwork, setIsValidatingRoadNetwork] = useState(false);
+  const [networkValidationWarning, setNetworkValidationWarning] = useState<string | null>(null);
   const graphLoadRef = useRef<{ scenario: Scenario; promise: Promise<RoadGraph | null> } | null>(null);
   const scenarioIdentityRef = useRef(baseScenario);
   const graphRequestRef = useRef(0);
@@ -278,10 +288,14 @@ export const LaboratoryPage = () => {
     clearActiveLabSession();
     labRunner.resetRun();
     labRunner.clearReference();
-    const defaultScenario = DEFAULT_DEMO_SCENARIO;
+    const defaultScenario = EMPTY_LAB_SCENARIO;
     scenarioLoadRef.current++;
     graphRequestRef.current++;
     setBaseScenario(defaultScenario);
+    scenarioIdentityRef.current = defaultScenario;
+    setRoadGraph(null);
+    setRoadGraphStatus("idle");
+    setRoadGraphInfo(null);
     setIsEditingScenario(false);
     setExcludedDeliveryIds(new Set());
     setEditingDeliveryIndex(0);
@@ -453,6 +467,11 @@ export const LaboratoryPage = () => {
       setIsEditingScenario(false);
       setExcludedDeliveryIds(new Set());
       setEditingDeliveryIndex(0);
+      setIsCreatingScenario(false);
+      setCreationPoints([]);
+      setSelectedCreationIndex(0);
+      setNetworkValidationWarning(null);
+      setIsValidatingRoadNetwork(false);
     },
     [labRunner, assumptions]
   );
@@ -461,6 +480,11 @@ export const LaboratoryPage = () => {
     setIsEditingScenario((prev) => {
       const next = !prev;
       if (next) {
+        setIsCreatingScenario(false);
+        setCreationPoints([]);
+        setSelectedCreationIndex(0);
+        setNetworkValidationWarning(null);
+        setIsValidatingRoadNetwork(false);
         setExcludedDeliveryIds(new Set());
         setEditingDeliveryIndex(0);
       }
@@ -565,6 +589,213 @@ export const LaboratoryPage = () => {
     console.info(`[routing-lab] Romaneio editado ativado com sucesso: "${newScenarioTitle}" (${activeDeliveryIds.length} entregas ativas).`);
   }, [baseScenario, excludedDeliveryIds, endpoints, labRunner]);
 
+  // Handlers para Criação de Romaneio do Zero (TASK-RF-082)
+  const handleStartCreatingScenario = useCallback(() => {
+    // Ao clicar em Criar Romaneio, descarta imediatamente qualquer romaneio ou JSON em uso (invariante de romaneio único)
+    clearActiveLabSession();
+    labRunner.resetRun();
+    labRunner.clearReference();
+    const defaultScenario = EMPTY_LAB_SCENARIO;
+    scenarioLoadRef.current++;
+    graphRequestRef.current++;
+    setBaseScenario(defaultScenario);
+    scenarioIdentityRef.current = defaultScenario;
+    setRoadGraph(null);
+    setRoadGraphStatus("idle");
+    setRoadGraphInfo(null);
+    setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+    setScopeMode("universe");
+    setExcludedDeliveryIds(new Set());
+    setEditingDeliveryIndex(0);
+    setIsEditingScenario(false);
+    setSelectedAttemptId(null);
+    setSelectedLegIndex(null);
+    setCurrentStepIndex(1);
+
+    setIsCreatingScenario(true);
+    setCreationPoints([]);
+    setSelectedCreationIndex(0);
+    setCreationScenarioTitle("Romaneio Criado no Mapa");
+    setNetworkValidationWarning(null);
+    setIsValidatingRoadNetwork(false);
+  }, [labRunner]);
+
+  const handleCancelCreationScenario = useCallback(() => {
+    setIsCreatingScenario(false);
+    setCreationPoints([]);
+    setSelectedCreationIndex(0);
+    setNetworkValidationWarning(null);
+    setIsValidatingRoadNetwork(false);
+  }, []);
+
+  const handleAddCreationPoint = useCallback((coord: Coordinate) => {
+    setCreationPoints((prev) => {
+      const nextIndex = prev.length + 1;
+      const defaultAddress = `Rua Residencial ${nextIndex}, ${nextIndex}, Apto ${nextIndex * 10}`;
+      const newPoint: DraftDeliveryPoint = {
+        id: `draft_pt_${Date.now()}_${nextIndex}`,
+        lat: coord.lat,
+        lng: coord.lng,
+        locationType: "RESIDENTIAL",
+        address: defaultAddress,
+      };
+      const next = [...prev, newPoint];
+      setSelectedCreationIndex(next.length - 1);
+      return next;
+    });
+    setNetworkValidationWarning(null);
+  }, []);
+
+  const handleToggleCreationPointType = useCallback((index: number) => {
+    setCreationPoints((prev) => {
+      if (index < 0 || index >= prev.length) return prev;
+      const point = prev[index];
+      const nextType = point.locationType === "RESIDENTIAL" ? "COMMERCIAL" : "RESIDENTIAL";
+      const isCommercial = nextType === "COMMERCIAL";
+      const autoAddress = isCommercial ? `Rua Comercial ${index + 1}, ${index + 1}, Loja ${index + 1}` : `Rua Residencial ${index + 1}, ${index + 1}, Apto ${(index + 1) * 10}`;
+      const address = point.address.startsWith("Rua Residencial") || point.address.startsWith("Rua Comercial") || point.address.startsWith("Ponto Marcado") ? autoAddress : point.address;
+      const updated = [...prev];
+      updated[index] = { ...point, locationType: nextType, address };
+      return updated;
+    });
+  }, []);
+
+  const handleRemoveCreationPoint = useCallback((index: number) => {
+    setCreationPoints((prev) => {
+      if (index < 0 || index >= prev.length) return prev;
+      const next = prev.filter((_, i) => i !== index);
+      setSelectedCreationIndex((curr) => Math.max(0, Math.min(curr, next.length - 1)));
+      return next;
+    });
+    setNetworkValidationWarning(null);
+  }, []);
+
+  const handleClearAllCreationPoints = useCallback(() => {
+    setCreationPoints([]);
+    setSelectedCreationIndex(0);
+    setNetworkValidationWarning(null);
+  }, []);
+
+  const handleSaveCreatedScenario = useCallback(async () => {
+    if (creationPoints.length < 2) {
+      alert("O romaneio deve conter pelo menos 2 pontos para ser salvo e roteirizado.");
+      return;
+    }
+
+    setIsValidatingRoadNetwork(true);
+    setNetworkValidationWarning(null);
+
+    const coords = creationPoints.map((p) => ({ lat: p.lat, lng: p.lng }));
+    const bbox = bboxFromPoints(coords, 600);
+    if (!bbox) {
+      setNetworkValidationWarning("Não foi possível calcular a área de cobertura dos pontos.");
+      setIsValidatingRoadNetwork(false);
+      return;
+    }
+
+    let graph: RoadGraph | null = null;
+    try {
+      const cached = await getCachedGraph(bbox);
+      if (cached && cached.coords.size > 0) {
+        graph = cached;
+      } else {
+        const result = await loadRoadGraph(bbox);
+        graph = result.graph ?? null;
+      }
+    } catch (err) {
+      console.warn("[routing-lab] Erro ao consultar malha viária OSM para validação:", err);
+    }
+
+    if (!graph || graph.coords.size === 0) {
+      setNetworkValidationWarning("Não foi possível carregar a malha viária OSM da região. Verifique sua conexão com a internet.");
+      setIsValidatingRoadNetwork(false);
+      return;
+    }
+
+    const unreachablePoints: number[] = [];
+    creationPoints.forEach((pt, idx) => {
+      const nearest = nearestNode(graph!, { lat: pt.lat, lng: pt.lng });
+      if (!nearest.node || nearest.dist > 250) {
+        unreachablePoints.push(idx + 1);
+      }
+    });
+
+    if (unreachablePoints.length > 0) {
+      setNetworkValidationWarning(
+        `Atenção: Os pontos #${unreachablePoints.join(", #")} estão a mais de 250m de qualquer via navegável mapeada no OpenStreetMap. Reposicione ou remova os pontos isolados para continuar.`
+      );
+      setIsValidatingRoadNetwork(false);
+      return;
+    }
+
+    const cleanTitle = creationScenarioTitle.trim() || `Romaneio Criado (${creationPoints.length} paradas)`;
+    const rawDeliveries = creationPoints.map((pt, idx) => {
+      const isCommercial = pt.locationType === "COMMERCIAL";
+      const complement = isCommercial ? `Loja ${idx + 1}` : `Apto ${(idx + 1) * 10}`;
+      const fallbackAddress = isCommercial ? `Rua Comercial ${idx + 1}, ${idx + 1}, Loja ${idx + 1}` : `Rua Residencial ${idx + 1}, ${idx + 1}, Apto ${(idx + 1) * 10}`;
+      const fullAddress = pt.address && pt.address.includes(",") ? pt.address : fallbackAddress;
+
+      return {
+        pointId: String(idx + 1),
+        coordinate: { lat: pt.lat, lng: pt.lng },
+        packages: [
+          {
+            id: `pkg_created_${idx + 1}`,
+            trackingNumber: `BRCR${String(idx + 1).padStart(7, "0")}`,
+            sequence: idx + 1,
+            addressRaw: fullAddress,
+            locationType: isCommercial ? "OFFICE" : "HOME",
+            originalIndex: idx + 1,
+          },
+        ],
+        notes: complement,
+        importedSequence: idx + 1,
+      };
+    });
+
+    const newScenarioId = `custom_scen_${Date.now()}`;
+    const newScenario = createIndividualScenario({
+      id: newScenarioId,
+      title: cleanTitle,
+      importOrigin: "synthetic",
+      deliveries: rawDeliveries,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+    });
+
+    try {
+      await saveScenario(newScenario);
+    } catch (err) {
+      console.warn("[routing-lab] Aviso ao persistir cenário criado no IndexedDB:", err);
+    }
+
+    clearActiveLabSession();
+    scenarioLoadRef.current++;
+    setBaseScenario(newScenario);
+    scenarioIdentityRef.current = newScenario;
+    setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
+    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+    setScopeMode("universe");
+    labRunner.resetRun();
+    labRunner.clearReference();
+    setSelectedAttemptId(null);
+    setSelectedLegIndex(null);
+    setCurrentStepIndex(1);
+
+    setIsCreatingScenario(false);
+    setCreationPoints([]);
+    setSelectedCreationIndex(0);
+    setNetworkValidationWarning(null);
+    setIsValidatingRoadNetwork(false);
+  }, [creationPoints, creationScenarioTitle, labRunner]);
+
+  const handleExportSpreadsheet = useCallback(() => {
+    if (!isScenarioExportable(scenario)) return;
+    const bytes = exportScenarioToRawSpreadsheet(scenario);
+    const fileName = getExportSpreadsheetFileName(scenario);
+    downloadBinaryFile(fileName, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }, [scenario]);
+
   const handleSetStartEndpoint = useCallback((deliveryId: string) => {
     setEndpoints((prev) => ({
       ...prev,
@@ -594,6 +825,11 @@ export const LaboratoryPage = () => {
   }, []);
 
   const handleStartRun = async () => {
+    if (scenario.deliveries.length === 0) {
+      alert("Nenhum romaneio carregado. Importe uma planilha ou crie entregas no mapa antes de executar.");
+      return;
+    }
+
     if (executableRecipeIds.length === 0) {
       console.warn("[routing-lab] Tentativa de execução bloqueada: nenhuma receita compatível selecionada.");
       return;
@@ -1062,6 +1298,10 @@ export const LaboratoryPage = () => {
               disabled={labRunner.status === "running"}
               onStartEditingScenario={handleToggleEditingScenario}
               isEditingScenario={isEditingScenario}
+              onStartCreatingScenario={handleStartCreatingScenario}
+              isCreatingScenario={isCreatingScenario}
+              isExportable={isScenarioExportable(scenario)}
+              onExportSpreadsheet={handleExportSpreadsheet}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <EndpointControls
@@ -1094,7 +1334,7 @@ export const LaboratoryPage = () => {
             <RunControls
               status={labRunner.status}
               progress={labRunner.progress}
-              selectedCount={executableRecipeIds.length}
+              selectedCount={scenario.deliveries.length === 0 ? 0 : executableRecipeIds.length}
               formula={formula}
               roadGraphStatus={roadGraphStatus}
               roadGraphInfo={roadGraphInfo}
@@ -1177,7 +1417,32 @@ export const LaboratoryPage = () => {
               excludedDeliveryIds={excludedDeliveryIds}
               editingDeliveryIndex={editingDeliveryIndex}
               onSelectEditingDeliveryIndex={setEditingDeliveryIndex}
+              isCreatingScenario={isCreatingScenario}
+              creationPoints={creationPoints}
+              selectedCreationIndex={selectedCreationIndex}
+              onAddCreationPoint={handleAddCreationPoint}
+              onSelectCreationIndex={setSelectedCreationIndex}
             />
+
+            {/* Criador de Romaneio Flutuante Sobre o Mapa (TASK-RF-082) */}
+            {isCreatingScenario && (
+              <div className="absolute bottom-4 left-4 z-[400] max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <ScenarioCreatorCard
+                  points={creationPoints}
+                  selectedIndex={selectedCreationIndex}
+                  scenarioTitle={creationScenarioTitle}
+                  onTitleChange={setCreationScenarioTitle}
+                  onSelectIndex={setSelectedCreationIndex}
+                  onToggleType={handleToggleCreationPointType}
+                  onRemovePoint={handleRemoveCreationPoint}
+                  onClearAll={handleClearAllCreationPoints}
+                  onCancel={handleCancelCreationScenario}
+                  onSave={handleSaveCreatedScenario}
+                  isValidatingNetwork={isValidatingRoadNetwork}
+                  networkValidationWarning={networkValidationWarning}
+                />
+              </div>
+            )}
 
             {/* Editor de Romaneio Flutuante Sobre o Mapa (mesmo slot do LegInspector) */}
             {isEditingScenario && (
@@ -1197,8 +1462,8 @@ export const LaboratoryPage = () => {
               </div>
             )}
 
-            {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (quando não estiver editando romaneio) */}
-            {!isEditingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
+            {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (quando não estiver editando ou criando romaneio) */}
+            {!isEditingScenario && !isCreatingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
               <div className="absolute bottom-4 left-4 z-[400] max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <LegInspector
                   leg={activeLeg}
@@ -1223,7 +1488,7 @@ export const LaboratoryPage = () => {
                 />
               </div>
             )}
-            {!isEditingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && isInspectorDismissed && (
+            {!isEditingScenario && !isCreatingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && isInspectorDismissed && (
               <button
                 type="button"
                 onClick={() => setIsInspectorDismissed(false)}

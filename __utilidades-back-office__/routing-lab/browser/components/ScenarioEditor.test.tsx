@@ -149,4 +149,31 @@ describe("ScenarioEditor component", () => {
     rerender(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} isEditingScenario={false} />);
     expect(screen.getByText(/Romaneio Padrão/i)).toBeDefined();
   });
+
+  it("displays export spreadsheet button only when scenario is created or edited", () => {
+    const onExport = vi.fn();
+
+    // Cenário não exportável: botão NÃO deve estar no documento
+    const { rerender } = render(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} isExportable={false} onExportSpreadsheet={onExport} />);
+    expect(screen.queryByTestId("export-spreadsheet-btn")).toBeNull();
+
+    // Cenário exportável: botão deve ser renderizado e clicável
+    rerender(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} isExportable={true} onExportSpreadsheet={onExport} />);
+    const exportBtn = screen.getByTestId("export-spreadsheet-btn");
+    expect(exportBtn).toBeDefined();
+
+    fireEvent.click(exportBtn);
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("renderiza botão de criar romaneio e dispara onStartCreatingScenario", () => {
+    const onStartCreating = vi.fn();
+    render(<ScenarioEditor currentScenario={mockScenario} onSelectScenario={vi.fn()} onStartCreatingScenario={onStartCreating} />);
+
+    const createBtn = screen.getByTestId("create-scenario-btn");
+    expect(createBtn).toBeDefined();
+
+    fireEvent.click(createBtn);
+    expect(onStartCreating).toHaveBeenCalledTimes(1);
+  });
 });

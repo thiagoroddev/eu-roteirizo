@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from "@testing-library/react";
 import { LaboratoryMap } from "./LaboratoryMap";
 import type { Scenario, NormalizedDelivery, WalkingDisplayGeometry } from "../../core/types";
 import type { StepDecisionTrace } from "../../core/trace";
+import { createIndividualScenario } from "../../core/scenario";
 import L from "leaflet";
 import { fixtureReferenceAttempt, fixtureScenario } from "../__fixtures__/referenceAttempt";
 
@@ -1323,5 +1324,96 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const html = String((excludedIcon?.[0] as { html?: string })?.html ?? "");
     expect(html).toContain("background-color: #ef4444");
     expect(html).toContain("✕");
+  });
+
+  it("captura cliques no mapa e emite novas coordenadas de entrega no modo de criação", () => {
+    const onAddCreationPoint = vi.fn();
+    render(<LaboratoryMap scenario={fixtureScenario} isCreatingScenario={true} creationPoints={[]} onAddCreationPoint={onAddCreationPoint} />);
+
+    const clickHandler = mapMethods.on.mock.calls.find(([event]) => event === "click")?.[1];
+    expect(clickHandler).toBeDefined();
+
+    clickHandler({ latlng: { lat: -22.971234, lng: -43.185678 } });
+    expect(onAddCreationPoint).toHaveBeenCalledWith({
+      lat: -22.971234,
+      lng: -43.185678,
+    });
+  });
+
+  it("renderiza pinos de criação com classe routing-lab-creation-pin e destaca ponto selecionado", () => {
+    const onSelectCreationIndex = vi.fn();
+    const creationPoints = [
+      { id: "P1", lat: -22.971, lng: -43.185, locationType: "RESIDENTIAL" as const, address: "Rua 1, 1, Apto 101" },
+      { id: "P2", lat: -22.972, lng: -43.186, locationType: "COMMERCIAL" as const, address: "Rua 2, 2, Loja 1" },
+    ];
+
+    render(<LaboratoryMap scenario={fixtureScenario} isCreatingScenario={true} creationPoints={creationPoints} selectedCreationIndex={1} onSelectCreationIndex={onSelectCreationIndex} />);
+
+    const divIconCalls = vi.mocked(L.divIcon).mock.calls;
+    const creationPins = divIconCalls.filter(([opts]) => (opts as { className?: string })?.className?.includes("routing-lab-creation-pin"));
+    expect(creationPins.length).toBe(2);
+
+    const p1Html = String((creationPins[0]?.[0] as { html?: string })?.html ?? "");
+    expect(p1Html).toContain("background-color: #10b981");
+
+    const p2Html = String((creationPins[1]?.[0] as { html?: string })?.html ?? "");
+    expect(p2Html).toContain("background-color: #2563eb");
+  });
+
+  it("renderiza pinos do cenário criado com cores canônicas (verde para residencial, azul para comercial) e não cinza indefinido", () => {
+    const createdScenario: Scenario = createIndividualScenario({
+      id: "custom_scen_123",
+      title: "Romaneio Criado",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      deliveries: [
+        {
+          ...createMockDelivery("del_1", -22.971, -43.185, 1),
+          pointId: "1",
+          packages: [
+            {
+              id: "pkg_1",
+              trackingNumber: "BRCR0000001",
+              sequence: 1,
+              addressRaw: "Rua Residencial 1, 1, Apto 10",
+              locationType: "HOME",
+              originalIndex: 1,
+            },
+          ],
+          notes: "Apto 10",
+        },
+        {
+          ...createMockDelivery("del_2", -22.972, -43.186, 2),
+          pointId: "2",
+          packages: [
+            {
+              id: "pkg_2",
+              trackingNumber: "BRCR0000002",
+              sequence: 2,
+              addressRaw: "Rua Comercial 2, 2, Loja 2",
+              locationType: "OFFICE",
+              originalIndex: 2,
+            },
+          ],
+          notes: "Loja 2",
+        },
+      ],
+    });
+
+    render(<LaboratoryMap scenario={createdScenario} />);
+
+    const divIconCalls = vi.mocked(L.divIcon).mock.calls;
+    const stopPins = divIconCalls.filter(([opts]) => (opts as { className?: string })?.className?.includes("routing-lab-stop-pin"));
+    expect(stopPins.length).toBe(2);
+
+    const pin1Html = String((stopPins[0]?.[0] as { html?: string })?.html ?? "");
+    const pin2Html = String((stopPins[1]?.[0] as { html?: string })?.html ?? "");
+
+    // P1 é residencial -> Verde (#00C86E)
+    expect(pin1Html).toContain("background-color: #00C86E");
+    expect(pin1Html).not.toContain("background-color: #B4BAC4");
+
+    // P2 é comercial -> Azul (#00A8E8)
+    expect(pin2Html).toContain("background-color: #00A8E8");
+    expect(pin2Html).not.toContain("background-color: #B4BAC4");
   });
 });

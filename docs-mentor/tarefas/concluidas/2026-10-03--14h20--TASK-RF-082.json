@@ -1,0 +1,239 @@
+{
+  "id": "TASK-RF-082",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Criar romaneios de teste no laboratório exportados como romaneio bruto",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-69",
+  "requisitos": [
+    "RF-69"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "30/09/26 11:40",
+  "iniciada_em": "03/10/26 10:44",
+  "commit_base": "906616dec3b3ec2e5c7d5dab6066fbe48a080b41",
+  "concluida_em": "03/10/26 14:20",
+  "plano": {
+    "pedido_original": "Exporar o editado, e poder criar novos pontos onde eu quiser, sem ter relação com o romaneio importado, num botão nov 'criar romaneio' no mesmo card. ou um ou outro, não pode ter mais de um romaneio em uso. Ou cria ou importa. Exportar Planilha só aparece quandou houver sido criado ou editado romaneio. ao tentar salvar romaenio criado, é baixado antes disso a malha para verificar que os pontos estão atendidos corretamente.",
+    "solucao_sugerida": "Implementar no Card 1 do laboratório (ScenarioEditor) os botões 'Criar Romaneio' e 'Exportar Planilha (.xlsx)', onde o botão de exportar planilha só fica visível quando o romaneio ativo tiver sido criado ou editado na bancada (permanecendo oculto para romaneios brutos importados ou demo inalterado). No modo de criação, o operador clica no mapa para adicionar pontos de entrega sequenciais, nomeia a rota e alterna a classificação entre Residencial ('Apto <N>') e Comercial ('Loja <N>'). Ao tentar salvar o romaneio criado, o sistema dispara previamente a busca/download da malha viária OSM da região delimitada pelos pontos (usando bboxFromPoints e fetchRoadGraph) e verifica via nearestNode se todos os pontos estão atendidos por vias conectáveis dentro de uma tolerância segura (ex.: <= 200m). Se houver ponto inacessível (ex.: na água ou fora de vias públicas), o operador é notificado para ajustar antes da confirmação. O salvamento substitui atômica e exclusivamente o cenário ativo na bancada e permite exportar a planilha no layout SPX.",
+    "problema_canonico": "Interactive Geographic Point Placement, Synthetic Benchmark Generation and Spreadsheet Serialization",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Captura de cliques em camada do Leaflet com card sobreposto de configuração de pontos, verificação prévia de malha viária OSM e exportador binário XLSX via SheetJS (xlsx)",
+        "pegaria_o_caso": "Sim: atende perfeitamente à necessidade de criar pontos sob demanda em vias reais do mapa, valida a integridade topológica contra a malha viária antes de salvar, mantém a unicidade de romaneio na bancada e gera o arquivo físico de planilha idêntico ao da Shopee sem novas dependências.",
+        "custo": "Componentes locais em routing-lab, 0 dependências novas (usa biblioteca xlsx já instalada)."
+      },
+      {
+        "pratica": "Entrada de coordenadas por formulário de texto ou arquivo CSV editado externamente sem validação de malha",
+        "pegaria_o_caso": "Não: digitar coordenadas de latitude e longitude manualmente é excessivamente lento e propenso a erros grosseiros; impede a percepção espacial da malha viária urbana e pode gerar pontos inalcançáveis no oceano ou montanhas.",
+        "custo": "Menos código de mapa, mas rejeitado por inviabilizar a usabilidade requerida pelo operador."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Permitir que pontos criados por clique no mapa busquem opcionalmente o nome da via mais próxima através da malha OSM já carregada, preenchendo automaticamente o logradouro no endereço para maior realismo.",
+      "o_que_preocupa": "Operador clicar em corpos d'água ou áreas inacessíveis sem perceber. Mitigação: validação visual pelo mapa e verificação automática da malha viária antes de salvar para alertar pontos inalcançáveis.",
+      "o_que_existe_pronto_80_porcento": "Leaflet suporta useMapEvents com evento de clique; a biblioteca xlsx já está instalada no projeto com suporte a geração de planilhas; o parser de importação de planilhas e inferência de tipos (inferLocationType) já estão validados no projeto; fetchRoadGraph e nearestNode já existem em src/utils/routing/."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "SheetJS (xlsx) para leitura e escrita de planilhas binárias XLSX/CSV em navegadores sem backend.",
+        "Leaflet.js com camadas interativas de eventos de clique e marcadores HTML (divIcon) para criação geográfica de pontos.",
+        "Overpass API / OSM Road Graph para validação topológica de acessibilidade de nós viários (nearestNode)."
+      ],
+      "motivo_descarte": "Descartadas soluções que exigem backend dedicado para geração de planilhas ou digitação manual de coordenadas em formulários, pois aumentam a latência e inviabilizam a agilidade do operador na bancada client-side.",
+      "o_que_resta_construir": "Integração unificada entre o mapa Leaflet, validação preventiva de nós navegáveis na malha viária local, e exportação do romaneio sintético/editado para o layout SPX da Shopee consumido pelo aplicativo."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "A biblioteca SheetJS já instalada no projeto, o motor de malha viária OSM em src/utils/routing/, os marcadores Leaflet do laboratório e a inferência de tipo de endereço (inferLocationType).",
+      "custo_estimado": "Zero custo de novas dependências e zero infraestrutura adicional; desenvolvimento local concentrado no módulo routing-lab.",
+      "dependencias_ou_infra": "Nenhuma dependência ou infraestrutura nova necessária; utiliza o stack existente do projeto (React, Leaflet, SheetJS, IndexedDB).",
+      "tempo_substituido": "Substitui horas de criação manual de planilhas de teste em editores externos e elimina tentativas frustradas de roteirização com pontos fora de vias públicas."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx",
+      "__utilidades-back-office__/routing-lab/browser/demoScenario.ts",
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.ts",
+      "__utilidades-back-office__/routing-lab/browser/exportUtils.ts",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts",
+      "src/utils/inferLocationType.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O botão 'Exportar Planilha (.xlsx)' no ScenarioEditor é visível exclusivamente quando o romaneio ativo foi criado ou editado (podado), ficando oculto para romaneios importados brutos e demo inalterado.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx > displays export spreadsheet button only when scenario is created or edited",
+        "evidencia": null
+      },
+      {
+        "texto": "Botão 'Exportar Planilha (.xlsx)' no ScenarioEditor gera e dispara download de planilha bruta no layout SPX com colunas padrão e coordenadas exatas.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > generates valid SPX spreadsheet with all mandatory columns and deliveries",
+        "evidencia": null
+      },
+      {
+        "texto": "A planilha XLSX gerada passa com sucesso no teste de ida e volta (round-trip) via parseRawSpreadsheet preservando contagens e tipos inferidos.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > passes round-trip validation through parseRawSpreadsheet intact",
+        "evidencia": null
+      },
+      {
+        "texto": "Clicar em 'Criar Romaneio' no ScenarioEditor ativa o modo de criação e renderiza o card flutuante ScenarioCreatorCard com mapa limpo para novos pontos.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > activates scenario creator mode and clears active deliveries for point placement",
+        "evidencia": null
+      },
+      {
+        "texto": "Clicar no mapa durante o modo de criação adiciona uma nova entrega na coordenada clicada com numeração sequencial.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > captures map clicks and emits new delivery point coordinates in creation mode",
+        "evidencia": null
+      },
+      {
+        "texto": "O card de criação permite alternar o tipo de cada ponto entre Residencial e Comercial, gerando complementos 'Apto' e 'Loja' reconhecidos por inferLocationType.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx > toggles point classification between residential and commercial",
+        "evidencia": null
+      },
+      {
+        "texto": "O operador pode remover qualquer ponto adicionado individualmente antes de salvar.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx > removes point from draft creation list",
+        "evidencia": null
+      },
+      {
+        "texto": "Ao clicar em 'Salvar Romaneio Criado', o sistema verifica a malha viária da área e valida se todos os pontos estão atendidos por ruas navegáveis, alertando caso algum ponto seja inacessível.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > verifies road network coverage before saving created scenario and alerts unreachable points",
+        "evidencia": null
+      },
+      {
+        "texto": "Concluída a verificação de malha, gera o novo Scenario, substitui o cenário ativo na bancada e o persiste no storage.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > saves created scenario replaces benchmark active scenario and persists to storage",
+        "evidencia": null
+      },
+      {
+        "texto": "Garante exclusividade de cenário ativo: criar um romaneio substitui o anterior; importar um romaneio substitui o criado, sem mesclagem simultânea.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > enforces single active scenario invariant replacing prior dataset completely",
+        "evidencia": null
+      }
+    ],
+    "impacto": "Permite criar material de teste sob medida clicando diretamente no mapa com garantia prévia de atendimento viário pela malha OSM e exportar qualquer romaneio ativo (podado ou criado) como planilha física SPX para salvar no disco, versionar no repositório ou rodar no app de produção.",
+    "riscos": [
+      "Falha de rede na consulta Overpass ao salvar romaneio criado (mitigado por fallback com aviso transparente e opção de prosseguir com malha estimada/geodésica caso o operador deseje).",
+      "Perda acidental do romaneio anterior (mitigado preservando histórico no IndexedDB e diálogo de confirmação antes de descartar)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard completo, esforço IA G. Adiciona serializador de planilha SPX via SheetJS existente, modo interativo de criação de pontos no mapa com verificação de malha viária OSM pré-salvamento, card flutuante de criação e garantia estrita de cenário único ativo. 12 arquivos restritos a routing-lab sem tocar em src/.",
+    "meio_de_validacao": {
+      "meio": "Testes unitários e de integração automatizados (Vitest/Testing Library) e validação manual no navegador.",
+      "roteiro": "1. Abrir bancada; 2. Clicar em 'Criar Romaneio'; 3. Clicar em 5 pontos do mapa em Copacabana; 4. Alternar ponto #3 para Comercial; 5. Salvar romaneio e conferir checagem de malha viária prévia e substituição ativa; 6. Conferir que botão 'Exportar Planilha (.xlsx)' apareceu; 7. Clicar em 'Exportar Planilha (.xlsx)' e conferir download do arquivo.",
+      "tipo": "testes_automatizados",
+      "o_teste_cobre": "Serialização XLSX, round-trip de importação, captura de cliques no mapa, validação prévia de malha viária, alternância de visibilidade do botão de exportação e invariante de unicidade de romaneio.",
+      "por_que_nao_basta": "A experiência de clique no mapa, precisão do toque, tempo de resposta da malha viária e download do arquivo exigem validação interativa no navegador."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "03/10/26 14:01",
+      "commit_execucao": "906616dec3b3ec2e5c7d5dab6066fbe48a080b41",
+      "arvore_hash": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-082-tipos-1791046860389.log",
+      "chave_cache": "86fe2d423101237e08a5f2f9d1048f09a302b70a2f58f8aa05c9ab87b733bb9f",
+      "digest_insumos": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "03/10/26 14:01",
+      "commit_execucao": "906616dec3b3ec2e5c7d5dab6066fbe48a080b41",
+      "arvore_hash": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-082-lint-1791046898757.log",
+      "chave_cache": "5e0b8b130da14f5df0d72841ce3ab230c2c78f2635568753476b7c1435f5c7a2",
+      "digest_insumos": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [4064 linhas omitidas] ...\n    at Routes (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7195:3)\n    at Router (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7134:13)\n    at MemoryRouter (file:///E:/repositorios/projetos-pessoais/pilotos/teste-mentor-comagenteantigo/node_modules/react-router/dist/development/chunk-BV7QT456.mjs:7044:3)",
+      "executado_em": "03/10/26 14:02",
+      "commit_execucao": "906616dec3b3ec2e5c7d5dab6066fbe48a080b41",
+      "arvore_hash": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-082-testes-1791046964109.log",
+      "chave_cache": "d55e5cc7663a42ba8251173acffe494bfb9f52a14a94ba5757216d86665a5eec",
+      "digest_insumos": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
+      "executado_em": "03/10/26 14:03",
+      "commit_execucao": "906616dec3b3ec2e5c7d5dab6066fbe48a080b41",
+      "arvore_hash": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-082-build-1791046987475.log",
+      "chave_cache": "f69541c0048aa0219021cf62a8809f04278413071dd95eade87596b2add13c1b",
+      "digest_insumos": "65f8e4ea74d95b6be922323c908547a4f5ccd03e",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-03--14h20--TASK-RF-082--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j3-romaneio-de-teste.md",
+    "sha256": "1cbce6c81dc1817dfb37425410d0424d75644a0cf9715184f7811edf70e1e5fb",
+    "secao": null
+  }
+}

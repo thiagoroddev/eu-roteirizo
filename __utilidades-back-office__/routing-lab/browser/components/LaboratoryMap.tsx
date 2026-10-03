@@ -23,6 +23,7 @@ import { isReferenceAttempt } from "../../core/referenceEvaluation";
 import { locationTypeLabel } from "../../../../src/utils/markers/markerModels";
 import { escapeHtml } from "../../../../src/utils/escapeHtml";
 import { rawPresentationModels, deliveryPointForPresentation } from "../referencePresentation";
+import type { DraftDeliveryPoint } from "./ScenarioCreatorCard";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
@@ -69,6 +70,16 @@ export interface LaboratoryMapProps {
   readonly editingDeliveryIndex?: number;
   /** Callback acionado ao clicar em um pino durante o modo de edição */
   readonly onSelectEditingDeliveryIndex?: (index: number) => void;
+  /** Modo de criação interativa de romaneio no mapa */
+  readonly isCreatingScenario?: boolean;
+  /** Pontos criados até o momento no modo de criação */
+  readonly creationPoints?: readonly DraftDeliveryPoint[];
+  /** Índice do ponto selecionado na criação */
+  readonly selectedCreationIndex?: number;
+  /** Callback acionado ao clicar no mapa no modo de criação para adicionar entrega */
+  readonly onAddCreationPoint?: (coord: Coordinate) => void;
+  /** Callback acionado ao clicar em um pino de criação */
+  readonly onSelectCreationIndex?: (index: number) => void;
   readonly className?: string;
 }
 
@@ -132,6 +143,11 @@ export const LaboratoryMap = ({
   excludedDeliveryIds,
   editingDeliveryIndex,
   onSelectEditingDeliveryIndex,
+  isCreatingScenario = false,
+  creationPoints = [],
+  selectedCreationIndex,
+  onAddCreationPoint,
+  onSelectCreationIndex,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -378,6 +394,79 @@ export const LaboratoryMap = ({
     // Detecção de circuito fechado (rota circular ou extremos idênticos)
     const isCircularRoute =
       endpoints?.end.kind === "returnToOrigin" || (endpoints?.end.kind === "fixedDelivery" && endpoints?.start.kind === "fixedDelivery" && endpoints.start.deliveryId === endpoints.end.deliveryId);
+
+    // 0. Modo de Criação Interativa de Romaneio do Zero no Mapa
+    if (isCreatingScenario) {
+      let clickHandler: ((e: L.LeafletMouseEvent) => void) | null = null;
+      if (onAddCreationPoint) {
+        clickHandler = (e: L.LeafletMouseEvent) => {
+          onAddCreationPoint({
+            lat: Number(e.latlng.lat.toFixed(6)),
+            lng: Number(e.latlng.lng.toFixed(6)),
+          });
+        };
+        map.on("click", clickHandler);
+      }
+
+      creationPoints.forEach((point, index) => {
+        const coordinate: L.LatLngExpression = [point.lat, point.lng];
+        bounds.extend(coordinate);
+
+        const isSelected = selectedCreationIndex === index;
+        const seqNumber = index + 1;
+        const isCommercial = point.locationType === "COMMERCIAL";
+
+        const pinSize = isSelected ? 28 : 22;
+        const pinAnchor = Math.round(pinSize / 2);
+        const fillColor = isCommercial ? "#2563eb" : "#10b981";
+        const borderColor = isSelected ? (isCommercial ? "#93c5fd" : "#a7f3d0") : "#ffffff";
+        const borderWidth = isSelected ? "3.5px" : "2px";
+        const boxShadow = isSelected
+          ? isCommercial
+            ? "0 0 0 4px rgba(37, 99, 235, 0.65), 0 4px 12px rgba(37, 99, 235, 0.5)"
+            : "0 0 0 4px rgba(16, 185, 129, 0.65), 0 4px 12px rgba(16, 185, 129, 0.5)"
+          : "0 1px 4px rgba(0,0,0,0.4)";
+        const zIndexOffset = isSelected ? 800 : 200;
+
+        const iconHtml = `<div style="background-color: ${fillColor}; color: #ffffff; width: ${pinSize}px; height: ${pinSize}px; border-radius: 50%; border: ${borderWidth} solid ${borderColor}; box-shadow: ${boxShadow}; display: flex; align-items: center; justify-content: center; font-size: ${pinSize >= 28 ? "12px" : seqNumber >= 100 ? "9px" : "11px"}; font-weight: 800; font-family: system-ui, sans-serif; cursor: pointer;" title="Ponto #${escapeHtml(String(seqNumber))} (${isCommercial ? "Comercial" : "Residencial"})">${escapeHtml(String(seqNumber))}</div>`;
+
+        const pinIcon = L.divIcon({
+          className: "routing-lab-stop-pin routing-lab-creation-pin",
+          html: iconHtml,
+          iconSize: [pinSize, pinSize],
+          iconAnchor: [pinAnchor, pinAnchor],
+        });
+
+        const marker = L.marker(coordinate, { icon: pinIcon, zIndexOffset });
+        if (typeof marker.on === "function") {
+          marker.on("click", (e: L.LeafletMouseEvent) => {
+            if (L.DomEvent) {
+              L.DomEvent.stopPropagation(e);
+            }
+            onSelectCreationIndex?.(index);
+          });
+        }
+        marker.bindTooltip(`Ponto #${seqNumber} (${isCommercial ? "Comercial" : "Residencial"})`, { direction: "top", offset: [0, -pinAnchor] });
+        layers.addLayer(marker);
+      });
+
+      const fitTimeout = setTimeout(() => {
+        try {
+          if (bounds.isValid() && mapRef.current) {
+            mapRef.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
+          }
+        } catch {
+          // ignore
+        }
+      }, 60);
+
+      return () => {
+        clearTimeout(fitTimeout);
+        if (clickHandler) {
+          map.off("click", clickHandler);
+        }
+      };
+    }
 
     const hasGroupedStops = !!(activeAttempt?.stops && activeAttempt.stops.length > 0);
     const deliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
@@ -1395,6 +1484,11 @@ export const LaboratoryMap = ({
     excludedDeliveryIds,
     editingDeliveryIndex,
     onSelectEditingDeliveryIndex,
+    isCreatingScenario,
+    creationPoints,
+    selectedCreationIndex,
+    onAddCreationPoint,
+    onSelectCreationIndex,
   ]);
 
   // Centraliza o mapa suavemente na entrega focada durante o modo de edição
@@ -1407,6 +1501,17 @@ export const LaboratoryMap = ({
       map.panTo([targetDelivery.coordinate.lat, targetDelivery.coordinate.lng], { animate: true });
     }
   }, [isEditingScenario, editingDeliveryIndex, scenario.deliveries]);
+
+  // Centraliza o mapa suavemente no ponto focado durante o modo de criação
+  useEffect(() => {
+    if (!isCreatingScenario || selectedCreationIndex === undefined || selectedCreationIndex === null || !creationPoints.length) return;
+    const map = mapRef.current;
+    if (!map || typeof map.panTo !== "function") return;
+    const targetPoint = creationPoints[selectedCreationIndex];
+    if (targetPoint) {
+      map.panTo([targetPoint.lat, targetPoint.lng], { animate: true });
+    }
+  }, [isCreatingScenario, selectedCreationIndex, creationPoints]);
 
   return (
     <div className="relative w-full rounded-lg border border-border overflow-hidden bg-muted/20" style={{ height: "580px", minHeight: "580px" }}>
@@ -1433,21 +1538,30 @@ export const LaboratoryMap = ({
       {/* Chip informativo flutuante da receita ativa no topo do mapa */}
       <div className="absolute top-3 left-12 z-[400] max-w-[calc(100%-140px)] sm:max-w-md pointer-events-none select-none">
         <div className="bg-background/90 hover:bg-background backdrop-blur border border-border px-3 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground flex items-center gap-2 pointer-events-auto truncate">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 flex-shrink-0" />
+          <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${isCreatingScenario ? "bg-emerald-600 animate-pulse" : "bg-blue-600"}`} />
           <div className="truncate">
             <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
             <strong className="text-foreground font-semibold">
-              {isReferenceAttempt(activeAttempt)
-                ? `${activeAttempt.referenceProvenance.routeName} · referência humana`
-                : activeAttempt
-                  ? `${activeAttempt.recipeName} (v${activeAttempt.recipeVersion})`
-                  : "Endereços livres · sem roteiro"}
+              {isCreatingScenario
+                ? "Criação de Romaneio · Marcando pontos no mapa"
+                : isReferenceAttempt(activeAttempt)
+                  ? `${activeAttempt.referenceProvenance.routeName} · referência humana`
+                  : activeAttempt
+                    ? `${activeAttempt.recipeName} (v${activeAttempt.recipeVersion})`
+                    : scenario.deliveries.length > 0
+                      ? "Endereços livres · sem roteiro"
+                      : "Nenhum endereço · bancada vazia"}
             </strong>
-            {activeAttempt && (
+            {activeAttempt && !isCreatingScenario && (
               <span className="ml-1.5 text-[10px] text-muted-foreground font-mono">
                 · {activeAttempt.stops && activeAttempt.stops.length > 0 ? `${activeAttempt.stops.length} paradas agrupadas` : `${scenario.deliveries.length} paradas`}
                 {isReferenceAttempt(activeAttempt) && ` · avaliação ${activeAttempt.referenceProvenance.evaluationSource === "network" ? "viária" : "geodésica"}`}
                 {activeAttempt.metrics?.totalModeledTimeSeconds ? ` · ${Math.round(activeAttempt.metrics.totalModeledTimeSeconds / 60)}min` : ""}
+              </span>
+            )}
+            {isCreatingScenario && (
+              <span className="ml-1.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+                · {creationPoints.length} {creationPoints.length === 1 ? "ponto marcado" : "pontos marcados"}
               </span>
             )}
           </div>

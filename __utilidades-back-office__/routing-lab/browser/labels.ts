@@ -333,4 +333,25 @@ export const LAB_LABELS = {
     ADVANCE_ASCENDING: "Subindo",
     ADVANCE_DESCENDING: "Descendo",
   },
+
+  SCENARIO_CREATOR: {
+    CREATE_BUTTON: "Criar Romaneio",
+    TITLE: "Criação de Romaneio no Mapa",
+    CLICK_HINT: "Clique no mapa para adicionar pontos de entrega",
+    POINTS_COUNT: (count: number) => `${count} entrega${count === 1 ? "" : "s"} criada${count === 1 ? "" : "s"}`,
+    SCENARIO_NAME_PLACEHOLDER: "Nome do romaneio",
+    RESIDENTIAL: "Residencial",
+    COMMERCIAL: "Comercial",
+    REMOVE_POINT: "Remover ponto",
+    CANCEL: "Cancelar Criação",
+    SAVE: "Salvar Romaneio Criado",
+    VALIDATING_NETWORK: "Verificando atendimento na malha viária OSM...",
+    NETWORK_APPROVED: "Todos os pontos atendidos pela malha viária!",
+    NETWORK_WARNING: (unreachableList: string) => `Atenção: os pontos ${unreachableList} estão distantes de vias públicas transitáveis.`,
+  },
+
+  EXPORT_SPREADSHEET: {
+    BUTTON: "Exportar Planilha (.xlsx)",
+    TOOLTIP: "Baixar planilha bruta no layout SPX compatível com importadores",
+  },
 } as const;

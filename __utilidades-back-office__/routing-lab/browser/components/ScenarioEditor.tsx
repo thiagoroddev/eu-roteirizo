@@ -7,7 +7,8 @@ import type { ComparisonScopeMode, Scenario, ScenarioEndpoints } from "../../cor
 import { LAB_LABELS } from "../labels";
 import { parseScenarioFile } from "../scenarioImport";
 import { ComparisonScopeControls } from "./ComparisonScopeControls";
-import { MapPin, FileUp, Repeat, ArrowRight, Flag, XCircle, Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MapPin, FileUp, Repeat, ArrowRight, Flag, XCircle, Pencil, PlusCircle, Download } from "lucide-react";
 
 export interface ScenarioEditorProps {
   readonly currentScenario: Scenario;
@@ -22,6 +23,13 @@ export interface ScenarioEditorProps {
   /** Dispara o modo de edição visual do romaneio no mapa */
   readonly onStartEditingScenario?: () => void;
   readonly isEditingScenario?: boolean;
+  /** Dispara o modo de criação de romaneio do zero no mapa */
+  readonly onStartCreatingScenario?: () => void;
+  readonly isCreatingScenario?: boolean;
+  /** Indica se o cenário ativo é exportável como planilha SPX (criado ou editado) */
+  readonly isExportable?: boolean;
+  /** Callback para disparar o download da planilha (.xlsx) */
+  readonly onExportSpreadsheet?: () => void;
 }
 
 export const ScenarioEditor = ({
@@ -36,6 +44,10 @@ export const ScenarioEditor = ({
   disabled = false,
   onStartEditingScenario,
   isEditingScenario = false,
+  onStartCreatingScenario,
+  isCreatingScenario = false,
+  isExportable = false,
+  onExportSpreadsheet,
 }: ScenarioEditorProps) => {
   const [isImporting, setIsImporting] = useState(false);
 
@@ -108,30 +120,63 @@ export const ScenarioEditor = ({
           <h3 className="text-sm font-semibold text-foreground">{LAB_LABELS.SECTIONS.SCENARIO}</h3>
         </div>
         <span className="text-xs text-muted-foreground font-medium">
-          {currentScenario.deliveries.length} entregas · {totalPackages} pacotes
+          {currentScenario.deliveries.length === 0 ? "Nenhum romaneio ativo" : `${currentScenario.deliveries.length} entregas · ${totalPackages} pacotes`}
         </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Controle de Edição Interativa no Mapa */}
-        <div className="flex flex-col justify-end">
+        {/* Controles de Ação de Romaneio */}
+        <div className="flex flex-col justify-end space-y-1">
           <label className="block text-xs font-medium text-foreground mb-1">
             <span className="inline-flex items-center gap-1">
               <Pencil className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
-              Controle Interativo de Entregas
+              Ações do Romaneio
             </span>
           </label>
-          <button
-            type="button"
-            disabled={disabled || isImporting}
-            onClick={onStartEditingScenario}
-            className={`w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
-              isEditingScenario ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25" : "bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
-            }`}
-          >
-            <Pencil className="h-4 w-4" />
-            <span>{isEditingScenario ? "Editando Romaneio no Mapa..." : LAB_LABELS.SCENARIO_MAP_EDITOR.EDIT_BUTTON}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant={isEditingScenario ? "secondary" : "outline"}
+              size="sm"
+              disabled={disabled || isImporting || isCreatingScenario || currentScenario.deliveries.length === 0}
+              onClick={onStartEditingScenario}
+              className={`flex-1 min-w-[130px] h-9 text-xs font-semibold ${isEditingScenario ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25" : ""}`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>{isEditingScenario ? "Editando Romaneio no Mapa..." : LAB_LABELS.SCENARIO_MAP_EDITOR.EDIT_BUTTON}</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant={isCreatingScenario ? "secondary" : "outline"}
+              size="sm"
+              data-testid="create-scenario-btn"
+              disabled={disabled || isImporting || isEditingScenario}
+              onClick={onStartCreatingScenario}
+              className={`flex-1 min-w-[120px] h-9 text-xs font-semibold ${
+                isCreatingScenario ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25" : ""
+              }`}
+            >
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span>{isCreatingScenario ? "Criando..." : LAB_LABELS.SCENARIO_CREATOR.CREATE_BUTTON}</span>
+            </Button>
+
+            {isExportable && onExportSpreadsheet && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="export-spreadsheet-btn"
+                disabled={disabled || isImporting}
+                onClick={onExportSpreadsheet}
+                title={LAB_LABELS.EXPORT_SPREADSHEET.TOOLTIP}
+                className="flex-1 min-w-[150px] h-9 text-xs font-semibold border-purple-500/40 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>{LAB_LABELS.EXPORT_SPREADSHEET.BUTTON}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Upload de Planilha Bruta ou JSON */}
@@ -146,7 +191,7 @@ export const ScenarioEditor = ({
             id="scenario-file-upload"
             type="file"
             accept=".xlsx,.xls,.csv,.json"
-            disabled={disabled || isImporting}
+            disabled={disabled || isImporting || isEditingScenario || isCreatingScenario}
             onChange={handleFileUpload}
             className="w-full text-xs text-muted-foreground file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-muted file:text-foreground hover:file:bg-muted/80 cursor-pointer"
           />

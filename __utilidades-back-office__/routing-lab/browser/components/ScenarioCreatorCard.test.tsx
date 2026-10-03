@@ -1,0 +1,203 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { ScenarioCreatorCard, type DraftDeliveryPoint } from "./ScenarioCreatorCard";
+
+describe("ScenarioCreatorCard", () => {
+  const dummyPoints: DraftDeliveryPoint[] = [
+    {
+      id: "P1",
+      lat: -22.971,
+      lng: -43.185,
+      locationType: "RESIDENTIAL",
+      address: "Rua Ponto 1, 1, Apto 101",
+    },
+    {
+      id: "P2",
+      lat: -22.972,
+      lng: -43.186,
+      locationType: "COMMERCIAL",
+      address: "Rua Ponto 2, 2, Loja 1",
+    },
+  ];
+
+  it("renders empty state with click hint when points list is empty", () => {
+    render(
+      <ScenarioCreatorCard
+        points={[]}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Clique no mapa para adicionar pontos de entrega/i)).toBeDefined();
+    expect(screen.getByText(/0 entregas criadas/i)).toBeDefined();
+
+    const saveBtn = screen.getByTestId("save-created-scenario-btn");
+    expect(saveBtn.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("renders point details and navigates between points", () => {
+    const onSelect = vi.fn();
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={onSelect}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Ponto #1 de 2/i)).toBeDefined();
+    expect(screen.getByText(/Rua Ponto 1, 1, Apto 101/i)).toBeDefined();
+
+    const nextBtn = screen.getByLabelText(/Próximo ponto/i);
+    fireEvent.click(nextBtn);
+    expect(onSelect).toHaveBeenCalledWith(1);
+  });
+
+  it("toggles point classification between residential and commercial", () => {
+    const onToggle = vi.fn();
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={onToggle}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />
+    );
+
+    // P1 é RESIDENTIAL. Clicar no botão Comercial deve disparar onToggleType
+    const commercialBtn = screen.getByRole("button", { name: /Comercial/i });
+    fireEvent.click(commercialBtn);
+    expect(onToggle).toHaveBeenCalledWith(0);
+  });
+
+  it("removes point from draft creation list", () => {
+    const onRemove = vi.fn();
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={1}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={onRemove}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />
+    );
+
+    const removeBtn = screen.getByRole("button", { name: /Remover este ponto da criação/i });
+    fireEvent.click(removeBtn);
+    expect(onRemove).toHaveBeenCalledWith(1);
+  });
+
+  it("displays loading spinner during road network validation", () => {
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isValidatingNetwork={true}
+      />
+    );
+
+    expect(screen.getByText(/Verificando atendimento na malha viária OSM.../i)).toBeDefined();
+    const saveBtn = screen.getByTestId("save-created-scenario-btn");
+    expect(saveBtn.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("displays warning banner when road network validation finds unreachable points", () => {
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        networkValidationWarning="Ponto #2 está a 350m de qualquer via pública."
+      />
+    );
+
+    expect(screen.getByText(/Ponto #2 está a 350m de qualquer via pública./i)).toBeDefined();
+  });
+
+  it("calls onSave when save button is clicked with points", () => {
+    const onSave = vi.fn();
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={onSave}
+      />
+    );
+
+    const saveBtn = screen.getByTestId("save-created-scenario-btn");
+    expect(saveBtn.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(saveBtn);
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("exibe o botão Limpar todos quando há mais de 1 ponto e dispara onClearAll", () => {
+    const onClearAll = vi.fn();
+    render(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={onClearAll}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+      />
+    );
+
+    const clearAllBtn = screen.getByRole("button", { name: /Limpar todos/i });
+    expect(clearAllBtn).toBeDefined();
+    fireEvent.click(clearAllBtn);
+    expect(onClearAll).toHaveBeenCalledTimes(1);
+  });
+});

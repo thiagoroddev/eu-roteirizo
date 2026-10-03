@@ -7,18 +7,39 @@ import { locationTypeLabel, type MarkerModel } from "../../../src/utils/markers/
 import { escapeHtml } from "../../../src/utils/escapeHtml";
 
 export function deliveryPointForPresentation(delivery: NormalizedDelivery): DeliveryPoint {
-  const address = delivery.notes ?? delivery.packages[0]?.addressRaw ?? "";
+  const primaryPkg = delivery.packages[0];
+  const address = primaryPkg?.addressRaw || delivery.notes || "";
+  const rawLocType = (primaryPkg?.locationType || "").toUpperCase();
+  const canonicalLocType =
+    rawLocType === "COMMERCIAL" || rawLocType === "OFFICE"
+      ? "OFFICE"
+      : rawLocType === "RESIDENTIAL" || rawLocType === "HOME"
+        ? "HOME"
+        : delivery.notes?.toLowerCase().includes("loja")
+          ? "OFFICE"
+          : delivery.notes?.toLowerCase().includes("apto")
+            ? "HOME"
+            : rawLocType;
+
   return {
     id: delivery.id,
     ...delivery.coordinate,
     address,
     packageCount: delivery.packages.length,
     // Linha equivalente à da planilha: resolveLocationType (app normal) infere pelo endereço e cai na coluna original.
-    packages: delivery.packages.map((pkg) => ({
-      id: pkg.id,
-      tracking: pkg.trackingNumber,
-      rawData: { [COLUMN_NAMES.DESTINATION_ADDRESS]: pkg.addressRaw ?? address, [COLUMN_NAMES.LOCATION_TYPE]: pkg.locationType ?? "" },
-    })),
+    packages: delivery.packages.map((pkg) => {
+      const pkgType = (pkg.locationType || "").toUpperCase();
+      const mappedType = pkgType === "COMMERCIAL" || pkgType === "OFFICE" ? "OFFICE" : pkgType === "RESIDENTIAL" || pkgType === "HOME" ? "HOME" : canonicalLocType || "";
+
+      return {
+        id: pkg.id,
+        tracking: pkg.trackingNumber,
+        rawData: {
+          [COLUMN_NAMES.DESTINATION_ADDRESS]: pkg.addressRaw || address,
+          [COLUMN_NAMES.LOCATION_TYPE]: mappedType,
+        },
+      };
+    }),
   };
 }
 

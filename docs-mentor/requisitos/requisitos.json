@@ -1002,16 +1002,18 @@
     "enunciado": "Criar no laboratório romaneios de teste nomeados, exportados como romaneio bruto importável no laboratório e no app normal",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Pontos marcados no mapa com nome do romaneio",
       "Tipo nasce residencial e é editável para comercial",
       "Arquivo no formato xlsx SPX importa no laboratório e no app com o tipo preservado pelo complemento"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-082"
+    ],
     "adr": null,
     "criado_em": "30/09/26 11:40",
-    "implementado_em": null,
+    "implementado_em": "03/10/26 14:20",
     "pendente_de_validacao": false
   },
   {

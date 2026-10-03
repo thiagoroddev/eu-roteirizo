@@ -137,9 +137,9 @@ export function resolveLocationType(row: RowData) {
   if (inferred === ICON_KEYS.OFFICE_CORRECTED) return ICON_KEYS.OFFICE_CORRECTED;
   if (inferred === ICON_KEYS.HOME_CORRECTED) return ICON_KEYS.HOME_CORRECTED;
 
-  /** Inferência indefinida → cai na coluna, se houver (Office/Home); senão, indefinido. */
-  if (originalClassification === ICON_KEYS.OFFICE) return ICON_KEYS.OFFICE;
-  if (originalClassification === ICON_KEYS.HOME) return ICON_KEYS.HOME;
+  /** Inferência indefinida → cai na coluna, se houver (Office/Home/Commercial/Residential); senão, indefinido. */
+  if (originalClassification === ICON_KEYS.OFFICE || originalClassification === "COMMERCIAL") return ICON_KEYS.OFFICE;
+  if (originalClassification === ICON_KEYS.HOME || originalClassification === "RESIDENTIAL") return ICON_KEYS.HOME;
   return ICON_KEYS.INDEFINITE;
 }
 

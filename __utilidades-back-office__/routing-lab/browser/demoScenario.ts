@@ -7,6 +7,13 @@
 import type { Scenario } from "../core/types";
 import { createIndividualScenario } from "../core/scenario";
 
+export const EMPTY_LAB_SCENARIO: Scenario = createIndividualScenario({
+  id: "scenario-empty",
+  title: "Nenhum Romaneio Carregado",
+  endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+  deliveries: [],
+});
+
 export const DEFAULT_DEMO_SCENARIO: Scenario = createIndividualScenario({
   id: "scenario-demo-copacabana-15",
   title: "Romaneio Exemplo: Copacabana e Ipanema (15 entregas)",

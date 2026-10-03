@@ -5,10 +5,11 @@ import { LaboratoryPage } from "./LaboratoryPage";
 import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions } from "./storage";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { generateSyntheticScenario } from "./syntheticScenarios";
+import { DEFAULT_DEMO_SCENARIO } from "./demoScenario";
 import { parseScenarioJson } from "./scenarioImport";
 import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
-import type { RoadGraph } from "../../../src/utils/routing/graph";
-import { getCachedGraph } from "../../../src/services/graphCache";
+import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
+import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { fixtureCandidate, fixtureHumanStart, fixtureHumanStops, fixtureReference, fixtureReferenceAttempt, fixtureScenario } from "./__fixtures__/referenceAttempt";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
@@ -70,8 +71,10 @@ vi.mock("../../../src/services/graphCache", () => ({
 }));
 
 const downloadFileMock = vi.fn();
+const downloadBinaryFileMock = vi.fn();
 vi.mock("./exportUtils", () => ({
   downloadFile: (...args: unknown[]) => downloadFileMock(...args),
+  downloadBinaryFile: (...args: unknown[]) => downloadBinaryFileMock(...args),
   copyToClipboard: vi.fn().mockResolvedValue(true),
 }));
 
@@ -193,6 +196,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   });
 
   it("permite selecionar e liberar o ponto inicial interativamente", () => {
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
     render(<LaboratoryPage />);
 
     const startSelect = screen.getByLabelText(/Seletor de ponto inicial/i) as HTMLSelectElement;
@@ -214,6 +223,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   });
 
   it("limpa tentativas, traçados e reseta extremos ao reiniciar a sessão com Nova Rodada", () => {
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
     render(<LaboratoryPage />);
 
     // Fixa um ponto inicial no cenário atual
@@ -230,6 +245,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
   });
 
   it("exibe informações do status da malha viária nos controles de execução", () => {
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
     render(<LaboratoryPage />);
 
     expect(screen.getAllByText(/Verificando malha viária|Malha local ativa|Malha viária indisponível/i).length).toBeGreaterThan(0);
@@ -285,6 +306,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
       setManifest: vi.fn(),
     };
 
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
     render(<LaboratoryPage />);
 
     // Verifica que o botão de baixar dossiê está disponível
@@ -501,6 +528,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
       setManifest: vi.fn(),
     };
 
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: ["nearest-neighbor-road-v1"],
+    });
     render(<LaboratoryPage />);
 
     // 1. Testa reavaliação (host-only) ao ajustar pesos no modal de fórmula
@@ -586,6 +619,12 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
       setManifest: vi.fn(),
     };
 
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: ["nearest-neighbor-road-v1"],
+    });
     render(<LaboratoryPage />);
 
     // Desmarca todas as receitas
@@ -902,6 +941,12 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
   });
 
   it("permite abrir o editor no mapa, podar entregas, salvar e substituir automaticamente o cenário ativo (TASK-BG-034)", async () => {
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
     render(<LaboratoryPage />);
 
     // 1. Clica no botão de edição de romaneio no mapa
@@ -930,5 +975,149 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(screen.queryByText("Edição do Romaneio no Mapa")).toBeNull();
     expect(screen.getAllByText(/14 entregas/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Romaneio Editado/i)).toBeDefined();
+  });
+
+  it("não exibe botão de exportar planilha para cenário demo inalterado, mas exibe após podar o cenário (TASK-RF-082)", async () => {
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
+    render(<LaboratoryPage />);
+
+    // 1. Cenário demo inalterado: botão de exportar planilha não deve estar presente
+    expect(screen.queryByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i })).toBeNull();
+
+    // 2. Abre o editor no mapa e poda uma entrega
+    const editBtn = screen.getByRole("button", { name: /Editar Romaneio no Mapa/i });
+    fireEvent.click(editBtn);
+
+    const removeBtn = screen.getByRole("button", { name: /Remover da Rota/i });
+    fireEvent.click(removeBtn);
+
+    const saveBtn = screen.getByRole("button", { name: /Salvar Romaneio Editado/i });
+    await act(async () => {
+      fireEvent.click(saveBtn);
+    });
+
+    // 3. Após a edição ser salva, o botão de exportar planilha torna-se visível
+    const exportBtn = screen.getByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
+    expect(exportBtn).toBeDefined();
+
+    // 4. Clicar no botão aciona downloadBinaryFile
+    fireEvent.click(exportBtn);
+    expect(downloadBinaryFileMock).toHaveBeenCalledWith(expect.stringMatching(/\.xlsx$/), expect.any(Uint8Array), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  it("permite criar romaneio do zero no mapa, valida nós navegáveis da malha viária OSM e substitui o cenário ativo (TASK-RF-082)", async () => {
+    // Grafo mockado com nós viários próximos para validação
+    const mockRoadGraph: RoadGraph = {
+      coords: new Map<NodeId, { lat: number; lng: number }>([
+        [1 as NodeId, { lat: -22.97, lng: -43.19 }],
+        [2 as NodeId, { lat: -22.98, lng: -43.2 }],
+      ]),
+      adj: new Map(),
+    };
+
+    vi.mocked(loadRoadGraph).mockResolvedValue({ graph: mockRoadGraph });
+
+    render(<LaboratoryPage />);
+
+    // 1. Clica no botão "Criar Romaneio"
+    const createBtn = screen.getByRole("button", { name: /Criar Romaneio/i });
+    expect(createBtn).toBeDefined();
+    fireEvent.click(createBtn);
+
+    // 2. O card de criação do zero surge sobre o mapa
+    expect(screen.getByText("Criação de Romaneio no Mapa")).toBeDefined();
+    expect(screen.getByText(/Clique no mapa para adicionar pontos de entrega/i)).toBeDefined();
+
+    // 3. Simula cliques no mapa para adicionar pontos
+    const clicks = mapMethods.on.mock.calls.filter(([event]) => event === "click");
+    const onMapClick = clicks.at(-1)?.[1] as (e: { latlng: { lat: number; lng: number } }) => void;
+    expect(onMapClick).toBeDefined();
+
+    act(() => onMapClick({ latlng: { lat: -22.9701, lng: -43.1901 } })); // Ponto 1 perto do nó 1
+    act(() => onMapClick({ latlng: { lat: -22.9801, lng: -43.2001 } })); // Ponto 2 perto do nó 2
+
+    // 4. Dois pontos adicionados
+    expect(screen.getByText(/Ponto #2 de 2/i)).toBeDefined();
+
+    // 5. Salva o romaneio criado
+    const saveCreatedBtn = screen.getByRole("button", { name: /Salvar Romaneio Criado/i });
+    await act(async () => {
+      fireEvent.click(saveCreatedBtn);
+    });
+
+    // 6. O criador fecha e o novo cenário é aplicado na bancada
+    expect(screen.queryByText("Criação de Romaneio no Mapa")).toBeNull();
+    expect(screen.getAllByText(/Romaneio Criado no Mapa/i).length).toBeGreaterThan(0);
+
+    // 7. O botão de exportar planilha passa a estar disponível
+    const exportBtn = screen.getByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
+    expect(exportBtn).toBeDefined();
+
+    fireEvent.click(exportBtn);
+    expect(downloadBinaryFileMock).toHaveBeenCalledWith(expect.stringMatching(/\.xlsx$/), expect.any(Uint8Array), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  });
+
+  it("o laboratório inicia sem nenhum romaneio ou json embutido por padrão (TASK-RF-082)", () => {
+    render(<LaboratoryPage />);
+
+    // 1. Título e contadores indicam estado limpo
+    expect(screen.getAllByText("Nenhum Romaneio Carregado").length).toBeGreaterThan(0);
+    expect(screen.getByText(/0 entregas, 0 pacotes/i)).toBeDefined();
+    expect(screen.getByText(/Nenhum romaneio ativo/i)).toBeDefined();
+
+    // 2. O botão de editar romaneio fica desabilitado
+    const editBtn = screen.getByRole("button", { name: /Editar Romaneio no Mapa/i });
+    expect(editBtn).toBeDisabled();
+
+    // 3. O botão de executar receitas fica desabilitado
+    const runBtn = screen.getByRole("button", { name: /Executar Receitas Selecionadas/i });
+    expect(runBtn).toBeDisabled();
+
+    // 4. O botão de criar romaneio e o input de importação estão totalmente disponíveis
+    const createBtn = screen.getByRole("button", { name: /Criar Romaneio/i });
+    expect(createBtn).not.toBeDisabled();
+    expect(screen.getByLabelText(/Importar Romaneio Bruto/i)).not.toBeDisabled();
+  });
+
+  it("ao clicar em 'Criar Romaneio', descarta imediatamente qualquer romaneio ou json ativo em uso (TASK-RF-082)", () => {
+    // 1. Inicia com um romaneio existente carregado em sessão
+    saveActiveLabSession({
+      scenario: DEFAULT_DEMO_SCENARIO,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+    });
+
+    render(<LaboratoryPage />);
+
+    // 2. Confirma que o romaneio anterior está ativo
+    expect(screen.getAllByText("Romaneio Exemplo: Copacabana e Ipanema (15 entregas)").length).toBeGreaterThan(0);
+    expect(screen.getByText(/15 entregas · 15 pacotes/i)).toBeDefined();
+
+    // 3. Clica no botão "Criar Romaneio"
+    const createBtn = screen.getByRole("button", { name: /Criar Romaneio/i });
+    fireEvent.click(createBtn);
+
+    // 4. O modal/card de criação é aberto
+    expect(screen.getByText("Criação de Romaneio no Mapa")).toBeDefined();
+
+    // 5. O romaneio anterior foi IMEDIATAMENTE removido: bancada limpa e sem dados anteriores
+    expect(screen.queryByText("Romaneio Exemplo: Copacabana e Ipanema (15 entregas)")).toBeNull();
+    expect(screen.getByText("Nenhum romaneio ativo")).toBeDefined();
+    expect(screen.getByText("Criação de Romaneio · Marcando pontos no mapa")).toBeDefined();
+
+    // 6. Se o usuário cancelar a criação, a bancada permanece no estado limpo (sem restaurar o anterior descartado)
+    const cancelBtn = screen.getByRole("button", { name: /Cancelar/i });
+    fireEvent.click(cancelBtn);
+
+    expect(screen.queryByText("Criação de Romaneio no Mapa")).toBeNull();
+    expect(screen.getAllByText("Nenhum Romaneio Carregado").length).toBeGreaterThan(0);
+    expect(screen.getByText(/0 entregas, 0 pacotes/i)).toBeDefined();
+    expect(screen.getByText("Nenhum romaneio ativo")).toBeDefined();
   });
 });
