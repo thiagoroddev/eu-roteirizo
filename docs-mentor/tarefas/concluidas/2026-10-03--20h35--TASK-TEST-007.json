@@ -1,0 +1,169 @@
+{
+  "id": "TASK-TEST-007",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Testes da LaboratoryPage aguardam o salvamento assincrono do romaneio editado ou criado antes de conferir a tela (falham no Ubuntu com Node 26)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-69",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 20:22",
+  "iniciada_em": "03/10/26 20:30",
+  "commit_base": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+  "concluida_em": "03/10/26 20:35",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - os 3 testes de salvar romaneio editado/criado aguardam o fim do salvamento assincrono (waitFor/findByRole) antes de conferir a tela"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Salvar o romaneio editado fecha o editor e aplica o cenario de 14 entregas, conferido depois de o salvamento terminar.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > permite abrir o editor no mapa, podar entregas, salvar e substituir automaticamente o cenário ativo (TASK-BG-034)"
+      },
+      {
+        "texto": "Depois de salvar a poda, o botao Exportar Planilha aparece e exporta .xlsx.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > não exibe botão de exportar planilha para cenário demo inalterado, mas exibe após podar o cenário (TASK-RF-082)"
+      },
+      {
+        "texto": "Salvar o romaneio criado no mapa fecha o criador, aplica o cenario e libera a exportacao.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > permite criar romaneio do zero no mapa, valida nós navegáveis da malha viária OSM e substitui o cenário ativo (TASK-RF-082)"
+      }
+    ],
+    "pedido_original": "tarefa separada (para as 3 falhas antigas da LaboratoryPage); TEST-007 antes",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Teste com corrida assincrona (flaky test): asercao sincrona logo apos um efeito que termina numa tarefa posterior do event loop",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Os handlers de salvar continuam sem estado de carregamento; se o IndexedDB demorar no aparelho, a tela so muda no fim. Fora do escopo (comportamento do produto, nao do teste).",
+      "o_que_existe_pronto_80_porcento": "waitFor e findBy* da Testing Library, ja usados no mesmo arquivo"
+    },
+    "impacto": "Somente o arquivo de teste da LaboratoryPage; nenhum codigo de produto.",
+    "riscos": [
+      "nenhum identificado: as asercoes continuam as mesmas, so passam a esperar o estado final"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma tarefa separada para destravar a suite; proponho trocar 4 asercoes imediatas por espera do estado final no proprio arquivo de teste, sem tocar no produto. E do tamanho do pedido porque a causa e so a ordem entre o salvamento assincrono e a asercao.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "03/10/26 20:31",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40415) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "03/10/26 20:34",
+      "commit_execucao": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+      "arvore_hash": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-007-testes-1791070489380.log",
+      "chave_cache": "82113fa12639d7c06cba15a5f9b48778f0a26454b47940c361c989b22182e186",
+      "digest_insumos": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "03/10/26 20:33",
+      "commit_execucao": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+      "arvore_hash": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Mudanca restrita a arquivo de teste (LaboratoryPage.test.tsx); nenhuma tela, regra ou dado do produto muda.",
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "03/10/26 20:33",
+      "commit_execucao": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+      "arvore_hash": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-007-tipos-1791070429208.log",
+      "chave_cache": "2571af0674870a81e82f97578f5cafccd38fe116432141551d91e626f9cbeebd",
+      "digest_insumos": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "03/10/26 20:34",
+      "commit_execucao": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+      "arvore_hash": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-007-lint-1791070450837.log",
+      "chave_cache": "5a140d85ca504edc56049e10244b6f7ae7ecc2fd09dea8375da0648965c5d689",
+      "digest_insumos": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "03/10/26 20:35",
+      "commit_execucao": "6c1094e4107548855b18ac98e3da7b556b2539dc",
+      "arvore_hash": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-007-build-1791070505433.log",
+      "chave_cache": "d8fb02cfabd83a2cf9bec8d0dcbf64ae49aaee9749dfd8ec624ab4010a851646",
+      "digest_insumos": "1776ea8ac7080be06d6d3cec4297cceb10e2353d",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "03/10/26 20:33",
+  "validacao_motivo": "Mudanca restrita a arquivo de teste (LaboratoryPage.test.tsx); nenhuma tela, regra ou dado do produto muda.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-03--20h35--TASK-TEST-007--estudo-humano.md"
+}

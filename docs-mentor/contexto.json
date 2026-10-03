@@ -628,10 +628,10 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 101,
-    "tarefas_abertas": 31,
+    "tarefas_concluidas": 102,
+    "tarefas_abertas": 30,
     "tarefas_no_ciclo": 1,
-    "tarefas_na_reserva": 30,
+    "tarefas_na_reserva": 29,
     "validacoes_pendentes": 0,
     "requisitos_total": 45,
     "requisitos_implementados": 28,

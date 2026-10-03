@@ -972,7 +972,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     });
 
     // 5. O modo de edição fecha e o novo cenário é aplicado na bancada com 14 entregas
-    expect(screen.queryByText("Edição do Romaneio no Mapa")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("Edição do Romaneio no Mapa")).toBeNull());
     expect(screen.getAllByText(/14 entregas/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Romaneio Editado/i)).toBeDefined();
   });
@@ -1002,7 +1002,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     });
 
     // 3. Após a edição ser salva, o botão de exportar planilha torna-se visível
-    const exportBtn = screen.getByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
+    const exportBtn = await screen.findByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
     expect(exportBtn).toBeDefined();
 
     // 4. Clicar no botão aciona downloadBinaryFile
@@ -1051,11 +1051,11 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     });
 
     // 6. O criador fecha e o novo cenário é aplicado na bancada
-    expect(screen.queryByText("Criação de Romaneio no Mapa")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("Criação de Romaneio no Mapa")).toBeNull());
     expect(screen.getAllByText(/Romaneio Criado no Mapa/i).length).toBeGreaterThan(0);
 
     // 7. O botão de exportar planilha passa a estar disponível
-    const exportBtn = screen.getByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
+    const exportBtn = await screen.findByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
     expect(exportBtn).toBeDefined();
 
     fireEvent.click(exportBtn);
