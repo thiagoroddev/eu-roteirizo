@@ -14,8 +14,8 @@ export interface GroupingConfig {
   readonly maxWalkFromStopMeters?: number;
   readonly maxLoopStreetMeters?: number;
   readonly maxTotalWalkMeters?: number;
+  /** Capacidade da parada em pacotes, a sacola ou o carrinho: só barra quem entra ao juntar endereços (TASK-BG-045). */
   readonly maxPackagesPerStop?: number;
-  readonly maxDeliveriesPerStop?: number;
   readonly strategy?: "density" | "distance" | "manual" | "pre-routing";
   readonly walkingSpeedMetersPerSecond?: number;
 }
@@ -42,21 +42,32 @@ export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
   searchRadiusMeters: 150,
   maxWalkFromStopMeters: 60,
   maxLoopStreetMeters: 120,
+  maxPackagesPerStop: 15,
   strategy: "density",
 };
+
+/** Limite que vale: número finito acima de zero. Zero ou negativo lido como "sem limite" num lugar e "máximo 0" no outro deixava toda receita inelegível (TASK-BG-045). */
+const positive = (value: number | undefined): number | undefined => (value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined);
 
 /**
  * Cria uma configuração de agrupamento combinando defaults com overrides opcionais.
  */
 export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>): GroupingConfig {
-  const searchRadius = overrides?.searchRadiusMeters ?? overrides?.maxWalkingRadiusMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkingRadiusMeters;
+  // O máximo de entregas por parada saiu (TASK-BG-045): sessão, rodada salva ou pacote antigo que ainda o traga não o aplica.
+  const current: Partial<GroupingConfig> & { maxDeliveriesPerStop?: unknown } = { ...overrides };
+  delete current.maxDeliveriesPerStop;
+  const { maxTotalWalkMeters, ...rest } = current;
+  const totalWalk = positive(maxTotalWalkMeters);
+  const searchRadius = positive(rest.searchRadiusMeters) ?? positive(rest.maxWalkingRadiusMeters) ?? DEFAULT_GROUPING_CONFIG.maxWalkingRadiusMeters;
   return {
     ...DEFAULT_GROUPING_CONFIG,
-    ...overrides,
-    maxWalkingRadiusMeters: overrides?.maxWalkingRadiusMeters ?? searchRadius,
-    searchRadiusMeters: overrides?.searchRadiusMeters ?? searchRadius,
-    maxWalkFromStopMeters: overrides?.maxWalkFromStopMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters,
-    maxLoopStreetMeters: overrides?.maxLoopStreetMeters ?? DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters,
+    ...rest,
+    maxWalkingRadiusMeters: positive(rest.maxWalkingRadiusMeters) ?? searchRadius,
+    searchRadiusMeters: searchRadius,
+    maxWalkFromStopMeters: positive(rest.maxWalkFromStopMeters) ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters,
+    maxLoopStreetMeters: positive(rest.maxLoopStreetMeters) ?? DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters,
+    maxPackagesPerStop: positive(rest.maxPackagesPerStop) ?? DEFAULT_GROUPING_CONFIG.maxPackagesPerStop,
+    ...(totalWalk !== undefined ? { maxTotalWalkMeters: totalWalk } : {}),
   };
 }
 

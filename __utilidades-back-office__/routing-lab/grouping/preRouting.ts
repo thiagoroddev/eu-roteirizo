@@ -159,13 +159,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
         continue;
       }
 
-      // 2.2 Limite de entregas por parada
-      if (config.maxDeliveriesPerStop && group.members.length + 1 > config.maxDeliveriesPerStop) {
-        recordExclusion(del.id, `exceeded_max_deliveries_${group.id}`);
-        continue;
-      }
-
-      // 2.3 Limite de pacotes por parada
+      // 2.2-2.3 Capacidade da parada em pacotes (sacola ou carrinho): o candidato só entra se a soma couber (TASK-BG-045)
       const currentPackages = group.members.reduce((sum, m) => sum + m.packages.length, 0);
       if (config.maxPackagesPerStop && currentPackages + del.packages.length > config.maxPackagesPerStop) {
         recordExclusion(del.id, `exceeded_max_packages_${group.id}`);
@@ -399,11 +393,6 @@ export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProv
       const distToAnchor = haversine(group.anchor.position, del.coordinate);
       if (distToAnchor > searchRadius) {
         recordExclusion(del.id, `exceeded_search_radius_${group.id}_(${Math.round(distToAnchor)}m > ${searchRadius}m)`);
-        continue;
-      }
-
-      if (config.maxDeliveriesPerStop && group.members.length + 1 > config.maxDeliveriesPerStop) {
-        recordExclusion(del.id, `exceeded_max_deliveries_${group.id}`);
         continue;
       }
 

@@ -136,16 +136,12 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
       expected.some((delivery) => delivery.accessWalkMeters === undefined || !Number.isFinite(delivery.accessWalkMeters) || delivery.accessWalkMeters > limits.maxTotalWalkMeters!)
     )
       reasons.push("Limite de caminhada individual violado ou não comprovado.");
-    const counts =
-      attempt.executionMode === "grouped"
-        ? visitedStops.map((stop) => ({ deliveries: stop?.deliveryIds.length ?? 0, packages: stop?.packageCount ?? 0 }))
-        : expected.map((delivery) => ({ deliveries: 1, packages: delivery.packageIds.length }));
+    // Capacidade da sacola: limita quem entra ao juntar endereços, não o endereço sozinho, que não tem como
+    // dividir; na individual toda entrega está sozinha (TASK-BG-045).
+    const groupedPackages = attempt.executionMode === "grouped" ? visitedStops.filter((stop) => (stop?.deliveryIds.length ?? 0) > 1).map((stop) => stop?.packageCount ?? 0) : [];
     if (
       limits &&
-      (counts.some(
-        (count) =>
-          (limits.maxPackagesPerStop !== undefined && count.packages > limits.maxPackagesPerStop) || (limits.maxDeliveriesPerStop !== undefined && count.deliveries > limits.maxDeliveriesPerStop)
-      ) ||
+      ((limits.maxPackagesPerStop !== undefined && groupedPackages.some((packages) => packages > limits.maxPackagesPerStop!)) ||
         attempt.stopMetrics?.some(
           (stop) =>
             (limits.maxTotalWalkMeters !== undefined && stop.totalWalkMeters > limits.maxTotalWalkMeters) ||

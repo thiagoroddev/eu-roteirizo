@@ -116,7 +116,6 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
       maxWalkFromStopMeters: 85,
       maxLoopStreetMeters: 220,
       maxTotalWalkMeters: 285,
-      maxDeliveriesPerStop: 7,
       maxPackagesPerStop: 14,
       strategy: "pre-routing",
       walkingSpeedMetersPerSecond: 1.25,
@@ -127,10 +126,29 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
     expect(customConfig.maxWalkFromStopMeters).toBe(85);
     expect(customConfig.maxLoopStreetMeters).toBe(220);
     expect(customConfig.maxTotalWalkMeters).toBe(285);
-    expect(customConfig.maxDeliveriesPerStop).toBe(7);
     expect(customConfig.maxPackagesPerStop).toBe(14);
     expect(customConfig.strategy).toBe("pre-routing");
     expect(customConfig.walkingSpeedMetersPerSecond).toBe(1.25);
+  });
+
+  it("limite de pacotes padrao 15 e o de entregas antigo sai", () => {
+    // Capacidade da parada em pacotes, a sacola ou o carrinho (TASK-BG-045).
+    expect(createDefaultGroupingConfig().maxPackagesPerStop).toBe(15);
+    expect(createDefaultGroupingConfig({ maxPackagesPerStop: 10 }).maxPackagesPerStop).toBe(10);
+    // Zero, negativo ou nao finito nao vira "sem limite" num leitor e "maximo 0" no outro: vale o padrao.
+    for (const invalid of [0, -3, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(createDefaultGroupingConfig({ maxPackagesPerStop: invalid }).maxPackagesPerStop).toBe(15);
+    }
+    // O mesmo vale para os limites obrigatorios vindos de sessao ou pacote antigo.
+    const zeroed = createDefaultGroupingConfig({ searchRadiusMeters: 0, maxWalkingRadiusMeters: 0, maxWalkFromStopMeters: 0, maxLoopStreetMeters: -5 });
+    expect(zeroed).toMatchObject({ searchRadiusMeters: 150, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 120 });
+    // Limite opcional de caminhada total: zero ou negativo e ausencia de limite em todos os leitores.
+    expect(createDefaultGroupingConfig({ maxTotalWalkMeters: 0 })).not.toHaveProperty("maxTotalWalkMeters");
+    expect(createDefaultGroupingConfig({ maxTotalWalkMeters: -1 })).not.toHaveProperty("maxTotalWalkMeters");
+    expect(createDefaultGroupingConfig({ maxTotalWalkMeters: 300 }).maxTotalWalkMeters).toBe(300);
+    // Sessao, rodada salva ou pacote antigo com maximo de entregas: o limite saiu da rodada.
+    const legacy = { enabled: true, maxWalkingRadiusMeters: 150, maxDeliveriesPerStop: 0 };
+    expect(createDefaultGroupingConfig(legacy)).not.toHaveProperty("maxDeliveriesPerStop");
   });
 });
 

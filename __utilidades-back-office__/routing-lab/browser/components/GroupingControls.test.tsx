@@ -41,13 +41,7 @@ describe("browser/components/GroupingControls.tsx", () => {
 
     rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
 
-    // 4. Define limites opcionais arbitrários (8 entregas e 12 pacotes)
-    const maxDeliveriesInput = screen.getByLabelText(/Máximo de Entregas por Parada/i);
-    fireEvent.change(maxDeliveriesInput, { target: { value: "8" } });
-    expect(currentConfig.maxDeliveriesPerStop).toBe(8);
-
-    rerender(<GroupingControls config={currentConfig} onChange={handleChange} />);
-
+    // 4. Define um limite de pacotes arbitrário (12 pacotes)
     const maxPackagesInput = screen.getByLabelText(/Máximo de Pacotes por Parada/i);
     fireEvent.change(maxPackagesInput, { target: { value: "12" } });
     expect(currentConfig.maxPackagesPerStop).toBe(12);
@@ -56,7 +50,6 @@ describe("browser/components/GroupingControls.tsx", () => {
     expect(currentConfig.searchRadiusMeters).toBe(73);
     expect(currentConfig.maxWalkFromStopMeters).toBe(45);
     expect(currentConfig.maxLoopStreetMeters).toBe(145);
-    expect(currentConfig.maxDeliveriesPerStop).toBe(8);
     expect(currentConfig.maxPackagesPerStop).toBe(12);
   });
 
@@ -73,5 +66,24 @@ describe("browser/components/GroupingControls.tsx", () => {
     fireEvent.change(maxLoopInput, { target: { value: "" } });
     fireEvent.change(maxWalkInput, { target: { value: "0" } });
     expect(handleChange).not.toHaveBeenCalled();
+  });
+
+  it("card so tem limite de pacotes com padrao 15", () => {
+    // Capacidade da parada em pacotes, a sacola ou o carrinho (TASK-BG-045): o limite de entregas saiu.
+    const handleChange = vi.fn();
+    render(<GroupingControls config={{ enabled: true, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 }} onChange={handleChange} />);
+    expect(screen.queryByLabelText(/Máximo de Entregas/i)).toBeNull();
+    const maxPackagesInput = screen.getByLabelText(/Máximo de Pacotes por Parada/i) as HTMLInputElement;
+    expect(maxPackagesInput.value).toBe("15");
+
+    // Vazio ou zero nao vira "sem limite": fica so no campo e volta ao valor ao sair dele.
+    fireEvent.change(maxPackagesInput, { target: { value: "0" } });
+    fireEvent.change(maxPackagesInput, { target: { value: "" } });
+    expect(handleChange).not.toHaveBeenCalled();
+    fireEvent.blur(maxPackagesInput);
+    expect(maxPackagesInput.value).toBe("15");
+
+    fireEvent.change(maxPackagesInput, { target: { value: "20" } });
+    expect(handleChange).toHaveBeenLastCalledWith(expect.objectContaining({ maxPackagesPerStop: 20 }));
   });
 });

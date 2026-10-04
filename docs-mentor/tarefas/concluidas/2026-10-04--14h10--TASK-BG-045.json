@@ -1,0 +1,213 @@
+{
+  "id": "TASK-BG-045",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: bugs que afetam o epico da caminhada (limite opcional 0 vira ilimitado em todo lugar; capacidade da parada so em pacotes, a sacola ou carrinho, sem maximo de entregas; endereco sozinho acima da sacola nao reprova a rodada)",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "04/10/26 13:07",
+  "iniciada_em": "04/10/26 13:47",
+  "commit_base": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+  "concluida_em": "04/10/26 14:10",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/grouping.ts - GroupingConfig sem maxDeliveriesPerStop; maxPackagesPerStop vira limite padrao de 15 pacotes (capacidade da sacola/carrinho, decisao do mantenedor); createDefaultGroupingConfig e o unico lugar que limpa os limites: pacotes ausente, zero, negativo ou nao finito vira 15; maxTotalWalkMeters zero, negativo ou nao finito vira ausente; maxDeliveriesPerStop de configuracao antiga (sessao, rodada salva, pacote importado) e descartado",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts - sai a checagem de entregas por parada nas versoes sync e async; o limite de pacotes continua barrando o endereco que estouraria a parada",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts - sai o limite de entregas; o limite de pacotes so vale para parada com mais de um endereco, como os limites a pe da TASK-BG-038",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - impressao digital do protocolo sem maxDeliveriesPerStop",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie sem a linha de maximo de entregas",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx - sai o campo de entregas; o campo de pacotes vira obrigatorio como os outros tres (padrao 15; vazio, zero ou negativo nao se aplica e volta ao valor ao sair do campo)",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - sai o rotulo de entregas",
+      "__utilidades-back-office__/routing-lab/core/grouping.test.ts - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx - criterios da BG-045; testes antigos do limite de entregas passam ao limite de pacotes"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Limite de pacotes padrao 15; ausente, zero, negativo ou nao finito vira 15 na configuracao unica; o limite de entregas de configuracao antiga e descartado.",
+        "teste": "__utilidades-back-office__/routing-lab/core/grouping.test.ts > limite de pacotes padrao 15 e o de entregas antigo sai"
+      },
+      {
+        "texto": "Rodada com limite de pacotes 0 (sessao antiga ou pacote importado) tem receitas elegiveis: agrupamento, elegibilidade e dossie leem o mesmo limite de 15.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > limite de pacotes zero nao torna as receitas inelegiveis"
+      },
+      {
+        "texto": "Ao juntar enderecos numa parada, o endereco candidato so entra se os pacotes da parada mais os dele nao passarem do limite; parada que ja chegou ao limite nao recebe mais ninguem.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > limite de pacotes fecha a parada antes de estourar a sacola"
+      },
+      {
+        "texto": "O limite de pacotes nao se aplica a um endereco sozinho: parada de um endereco (ou entrega individual) com mais pacotes que o limite nao viola; parada agrupada acima do limite viola.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > limite de pacotes vale para parada agrupada e nao para endereco sozinho"
+      },
+      {
+        "texto": "O card tem so o limite de pacotes por parada, com 15 por padrao; vazio ou zero nao se aplica; o dossie nao imprime mais limite de entregas.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx > card so tem limite de pacotes com padrao 15"
+      }
+    ],
+    "pedido_original": "fatia unica pra todo bug que afeta o epico pra fazer em seguida. [...] melhor contar pacotes, maximo de pacotes por parada, se bater no limite nao entre mais enderecos na parada. Pq ha limite fisico de quantos pacotes o entregador pode levar numa sacola/carrinho. ai nao e so UI, mas pode entrar na mesma tarefa. nao faz sentido separar e dificultar a resolucao || Portao 1 (04/10/26): coloque como padrao o limite de 15 pacotes. [...] ele so se aplica quando for agrupar mais de um endereco numa parada (nao se aplica a um unico endereco), antes de agrupar ele verifica se ja passou do limite, ve qual e o novo endereco que vai entrar, se somando os pacotes vai passar.",
+    "solucao_sugerida": "Trocar o maximo de entregas pelo maximo de pacotes por parada (capacidade da sacola/carrinho) e corrigir o limite opcional zero.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Normalizar os limites opcionais na configuracao unica (createDefaultGroupingConfig), que o card, o agrupamento, a elegibilidade, o manifesto e o dossie ja leem desde a TASK-BG-038",
+        "pegaria_o_caso": "Sim: 0 vindo do card, de sessao ou de pacote importado vira ilimitado em todos os leitores de uma vez.",
+        "custo": "Poucas linhas e testes; nenhuma regra nova."
+      },
+      {
+        "pratica": "Validar so no card (recusar 0)",
+        "pegaria_o_caso": "Em parte: sessao salva e pacote importado com 0 continuam quebrando a rodada.",
+        "custo": "Menor, mas deixa duas leituras do mesmo valor."
+      },
+      {
+        "pratica": "Capacidade em pacotes como no problema de roteamento capacitado (CVRP), com a carga do endereco indivisivel",
+        "pegaria_o_caso": "Sim: e o modelo pedido pelo mantenedor; o agrupamento ja barra o endereco que estoura a carga.",
+        "custo": "So remover o limite de entregas e ajustar a elegibilidade."
+      }
+    ],
+    "problema_canonico": "Agrupamento capacitado (capacitated clustering, CVRP): capacidade por parada em unidades de carga, com demanda do endereco indivisivel",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: capacidade em unidades de carga e o padrao do roteamento capacitado, e o limite de entregas ficou ambiguo depois da TASK-BG-042 (um endereco misto e um endereco e duas entregas).",
+      "o_que_preocupa": "Endereco sozinho com mais pacotes que a sacola exige mais de uma viagem a pe; esta fatia so deixa de reprovar a rodada por isso, sem modelar a viagem extra.",
+      "o_que_existe_pronto_80_porcento": "A checagem de pacotes do agrupamento (preRouting) e a configuracao unica da TASK-BG-038."
+    },
+    "impacto": "Card de agrupamento, agrupamento, elegibilidade, impressao digital do protocolo e dossie do laboratorio. App normal: nada.",
+    "riscos": [
+      "Rodadas novas passam a limitar a 15 pacotes por parada por padrao: paradas que antes juntavam mais pacotes se dividem.",
+      "Sessao, rodada salva ou pacote com maximo de entregas perde esse limite em silencio.",
+      "A impressao digital do protocolo muda; ela so compara tentativas da mesma rodada.",
+      "Endereco acima da sacola exige mais de uma viagem a pe; esta fatia so deixa de reprovar a rodada por isso, sem modelar a viagem extra."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma fatia para os bugs que afetam o epico e trocar o limite de entregas pelo de pacotes (padrao 15); proponho limpar os limites no lugar unico que todos ja leem, remover o limite de entregas e aplicar o de pacotes so ao juntar enderecos, como a BG-038 fez com os limites a pe. Nenhum artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Limites do card limpos num lugar so (zero, negativo ou nao finito vale o padrao); capacidade da parada so em pacotes, 15 por padrao, aplicada ao juntar enderecos; endereco sozinho nunca reprova a rodada.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O dossie de 04/10 sem nenhuma receita elegivel nao vinha da caminhada: era um limite lido de dois jeitos. Sem ele, as rodadas voltam a comparar receitas e a caminhada da TASK-BG-043 pode ser medida.",
+      "a_direcao_se_mantem": true,
+      "porque": "A fatia tira um bloqueio da comparacao sem mudar o contrato entre fatias: GroupingConfig continua sendo a configuracao aplicada como o card mostra."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "04/10/26 13:58",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:746636) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 14:03",
+      "commit_execucao": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+      "arvore_hash": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-045-testes-1791133431877.log",
+      "chave_cache": "6db8bbc7419f1472b162a445972099742383aff7a946443d8c9364fd585c5149",
+      "digest_insumos": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 14:01",
+      "commit_execucao": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+      "arvore_hash": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-045-tipos-1791133284960.log",
+      "chave_cache": "7bbc7e20e2d72dc102012e8fa259fe35b17104f011b42f0d08294dc7faf189fe",
+      "digest_insumos": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 14:01",
+      "commit_execucao": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+      "arvore_hash": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-045-lint-1791133306457.log",
+      "chave_cache": "f79ae97b4d1b226d442aa72c7e1555f57531ac7e3818240889b7e2a7780bb7e8",
+      "digest_insumos": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 14:04",
+      "commit_execucao": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+      "arvore_hash": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-045-build-1791133447379.log",
+      "chave_cache": "60240876c3a76598831eb90198298c6f437534b9b6eb2c6b4fac20310133cc86",
+      "digest_insumos": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor confirmou 'validado' em 04/10/26 depois do roteiro sugerido (card so com limite de pacotes em 15; campo vazio ou 0 sem efeito; 06-07-2026.xlsx agrupado com receitas elegiveis; dossie sem limite de entregas). Numeros observados nao informados.",
+      "executado_em": "04/10/26 14:09",
+      "commit_execucao": "144fe662ededd549d41257dc8f9b1d81bf6c2669",
+      "arvore_hash": "88f798862ba1019b1c52a8b1b1e118a4a6577507",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 14:09",
+  "validacao_motivo": "Mantenedor confirmou 'validado' em 04/10/26 depois do roteiro sugerido (card so com limite de pacotes em 15; campo vazio ou 0 sem efeito; 06-07-2026.xlsx agrupado com receitas elegiveis; dossie sem limite de entregas). Numeros observados nao informados.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--14h10--TASK-BG-045--estudo-humano.md"
+}

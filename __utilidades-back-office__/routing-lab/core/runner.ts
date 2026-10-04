@@ -109,7 +109,6 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
               maxLoopStreetMeters: limits.maxLoopStreetMeters,
               maxTotalWalkMeters: limits.maxTotalWalkMeters,
               maxPackagesPerStop: limits.maxPackagesPerStop,
-              maxDeliveriesPerStop: limits.maxDeliveriesPerStop,
             }
           : null,
       })

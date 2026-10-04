@@ -512,6 +512,42 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(totalCoveredDeliveries).toBe(4);
   });
 
+  it("limite de pacotes zero nao torna as receitas inelegiveis", async () => {
+    const rawScenario = createIndividualScenario({
+      id: "scen_zero_limit",
+      title: "Limite zero",
+      deliveries: [
+        { pointId: "raw_1", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "k1" }], estimatedAccessMeters: 5 },
+        { pointId: "raw_2", coordinate: { lat: -22.952, lng: -43.192 }, packages: [{ id: "k2" }], estimatedAccessMeters: 10 },
+        { pointId: "raw_3", coordinate: { lat: -22.965, lng: -43.205 }, packages: [{ id: "k3" }], estimatedAccessMeters: 8 },
+      ],
+    });
+    const groupedRecipe = registry.getRecipe("nearest-neighbor-grouped-v1")!;
+
+    // Limite de pacotes zero (sessao ou pacote antigo) e o antigo maximo de entregas zero: antes o
+    // agrupamento lia "sem limite" e a elegibilidade "maximo 0", e nenhuma receita ficava elegivel (TASK-BG-045).
+    // O limite de entregas nao existe mais no tipo: a configuracao antiga chega como dado salvo, nao como literal.
+    const savedWithDeliveries = { enabled: true, maxWalkingRadiusMeters: 150, maxDeliveriesPerStop: 0 };
+    const savedWithZeroPackages = { enabled: true, maxWalkingRadiusMeters: 150, maxPackagesPerStop: 0 };
+    for (const [runId, legacy] of [
+      ["run_zero_packages", savedWithZeroPackages],
+      ["run_zero_deliveries", savedWithDeliveries],
+    ] as const) {
+      const zeroLimit = await executeLabRun({
+        runId,
+        scenario: rawScenario,
+        roadProvider,
+        roadGraphFingerprint: "graph_123",
+        recipes: [groupedRecipe],
+        formula: PRESET_MODELED_TIME,
+        groupingConfig: legacy,
+      });
+      expect(zeroLimit.attempts[0].eligibility?.isEligible).toBe(true);
+      expect(zeroLimit.groupingConfig?.maxPackagesPerStop).toBe(15);
+      expect(zeroLimit.groupingConfig).not.toHaveProperty("maxDeliveriesPerStop");
+    }
+  });
+
   // Fatia E2b: orçamento na preparação não cria vencedor parcial
   it("orçamento na preparação não cria vencedor parcial", async () => {
     const recipes = [registry.getRecipe("imported-order-individual")!, registry.getRecipe("nearest-neighbor-road-v1")!];
@@ -545,7 +581,6 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       maxWalkingRadiusMeters: 80,
       maxWalkFromStopMeters: 100,
       maxLoopStreetMeters: 200,
-      maxDeliveriesPerStop: 4,
       maxPackagesPerStop: 8,
     };
 

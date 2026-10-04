@@ -99,7 +99,8 @@ describe("RF-073 operational comparison", () => {
     expect(rankLabAttempts([a, { ...b, comparisonContext: { ...context, formulaFingerprint: "other" } } as LabRunAttempt], { ruler: "experimental" }).winner).toBeNull();
     expect(getWinningAttemptId([{ ...a, routeSequence: ["d1", "d2", "d3", "d4", "unknown"] }])).toBeNull();
     expect(getWinningAttemptId([{ ...a, routeSequence: ["d1", "d2", "d3", "d4", "d4"] }])).toBeNull();
-    expect(getWinningAttemptId([{ ...a, comparisonContext: { ...context, limits: { enabled: true, maxWalkingRadiusMeters: 150, maxPackagesPerStop: 0 } } } as LabRunAttempt])).toBeNull();
+    // Limite operacional que vale na individual: caminhada total sem comprovacao. (O de pacotes so vale ao juntar enderecos, TASK-BG-045.)
+    expect(getWinningAttemptId([{ ...a, comparisonContext: { ...context, limits: { enabled: true, maxWalkingRadiusMeters: 150, maxTotalWalkMeters: 10 } } } as LabRunAttempt])).toBeNull();
     expect(getWinningAttemptId([{ ...a, metrics: { ...a.metrics!, totalModeledTimeSeconds: 1 } }])).toBeNull();
     expect(getWinningAttemptId([{ ...a, comparisonContext: undefined }])).toBeNull();
   });
@@ -282,5 +283,49 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
   it("parada agrupada acima do limite continua reprovando", () => {
     expect(evaluateAttemptEligibility(groupedAttempt(200, 50), { profile: "strict" }).reasons.join(" | ")).toMatch(/limites operacionais/);
     expect(evaluateAttemptEligibility(groupedAttempt(100, 80), { profile: "strict" }).reasons.join(" | ")).toMatch(/desde a âncora/);
+  });
+
+  it("limite de pacotes vale para parada agrupada e nao para endereco sozinho", () => {
+    // Capacidade da sacola (TASK-BG-045): limita quem entra no grupo, nao o endereco que nao tem como dividir.
+    const packagesOf = (id: string, count: number) => ({ id, packageIds: Array.from({ length: count }, (_, i) => `${id}_pkg${i}`) });
+    const withPackages = (alone: number, grouped: readonly [number, number]) => {
+      const deliveries = [packagesOf("d1", alone), packagesOf("d2", grouped[0]), packagesOf("d3", grouped[1])];
+      const total = alone + grouped[0] + grouped[1];
+      return createMockAttempt({
+        executionMode: "grouped",
+        comparisonContext: { version: 1, runId: "run", protocolFingerprint: "same", formulaFingerprint: "formula", deliveries, limits: { ...limits, maxPackagesPerStop: 15 } },
+        routeSequence: ["s1", "s2"],
+        stops: [
+          { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: alone, kind: "singleton" },
+          { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2", "d3"], packageCount: grouped[0] + grouped[1], kind: "grouped" },
+        ],
+        metrics: { ...mockMetrics, deliveryCount: 3, packageCount: total, stopCount: 2 },
+        stopMetrics: [stopMetric("s1", 40, 1), stopMetric("s2", 100, 2)],
+        constraintEvidence: [
+          { stopId: "s1", maxWalkFromAnchorMeters: 20, networkProven: true },
+          { stopId: "s2", maxWalkFromAnchorMeters: 50, networkProven: true },
+        ],
+      }) as LabRunAttempt;
+    };
+    const reasonsOf = (attempt: LabRunAttempt) => evaluateAttemptEligibility(attempt, { profile: "strict" }).reasons.join(" | ");
+
+    // Predio com 20 pacotes sozinho e parada agrupada com 8 + 7 = 15, no limite: nada viola.
+    expect(reasonsOf(withPackages(20, [8, 7]))).not.toMatch(/limites operacionais/);
+    // Parada agrupada com 8 + 8 = 16 passou da sacola.
+    expect(reasonsOf(withPackages(1, [8, 8]))).toMatch(/limites operacionais/);
+
+    // Modalidade individual: toda entrega e um endereco sozinho.
+    const individual = createMockAttempt({
+      comparisonContext: {
+        version: 1,
+        runId: "run",
+        protocolFingerprint: "same",
+        formulaFingerprint: "formula",
+        deliveries: [packagesOf("d1", 20), ...["d2", "d3", "d4", "d5"].map((id) => packagesOf(id, 1))],
+        limits: { ...limits, maxPackagesPerStop: 15 },
+      },
+      metrics: { ...mockMetrics, packageCount: 24 },
+    });
+    expect(reasonsOf(individual)).not.toMatch(/limites operacionais/);
   });
 });

@@ -267,7 +267,7 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     const result = buildPreRoutingGroups(scenario, walkingProvider, {
       enabled: true,
       searchRadiusMeters: 100,
-      maxDeliveriesPerStop: 5,
+      maxPackagesPerStop: 15,
     });
 
     // Deve agrupar em 2 grupos: [1, 2, 3] e [4, 5]
@@ -502,6 +502,41 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
       expect(partition).toContainEqual(["del_P3"]);
       expect(result.config.maxLoopStreetMeters).toBe(120);
       expect(result.config.maxWalkFromStopMeters).toBe(60);
+    });
+
+    it("limite de pacotes fecha a parada antes de estourar a sacola", async () => {
+      // Capacidade da sacola, 15 pacotes por padrao (TASK-BG-045): so vale ao juntar enderecos. O candidato
+      // entra se os pacotes da parada mais os dele nao passarem do limite; o endereco sozinho nunca e barrado.
+      const folgado = { enabled: true, searchRadiusMeters: 500, maxWalkingRadiusMeters: 500, maxWalkFromStopMeters: 1000, maxLoopStreetMeters: 10_000 };
+      const a = { lat: -22.984, lng: -43.205 };
+      const partitionOf = async (packages: readonly number[]) => {
+        const scenario = createIndividualScenario({
+          id: "scen-sacola",
+          title: "Sacola",
+          deliveries: packages.map((count, i) => ({
+            pointId: `P${i + 1}`,
+            coordinate: north(a, i * 10),
+            packages: Array.from({ length: count }, (_, k) => ({ id: `pkg${i + 1}_${k + 1}` })),
+            importedSequence: i + 1,
+          })),
+        });
+        const results = [buildPreRoutingGroups(scenario, walking(), folgado), await buildPreRoutingGroupsAsync(scenario, walking(), folgado)];
+        for (const result of results) expect(result.config.maxPackagesPerStop).toBe(15);
+        return results.map((result) => result.stops.map((stop) => stop.packageCount).sort((x, y) => x - y));
+      };
+
+      // 8 + 7 = 15: cabe exatamente na sacola.
+      expect(await partitionOf([8, 7])).toEqual([[15], [15]]);
+      // 8 + 8 = 16: o segundo endereco nao entra.
+      expect(await partitionOf([8, 8])).toEqual([
+        [8, 8],
+        [8, 8],
+      ]);
+      // Parada que ja passou do limite com um endereco so nao recebe mais ninguem, e o endereco segue no roteiro.
+      expect(await partitionOf([20, 1])).toEqual([
+        [1, 20],
+        [1, 20],
+      ]);
     });
 
     it("distancia a pe pela rede barra membro que a linha reta deixaria passar", async () => {

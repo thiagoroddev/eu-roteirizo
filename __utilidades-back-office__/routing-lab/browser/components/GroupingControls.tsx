@@ -21,7 +21,6 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
   const searchRadiusId = useId();
   const maxWalkId = useId();
   const maxLoopId = useId();
-  const maxDeliveriesId = useId();
   const maxPackagesId = useId();
 
   const labels = LAB_LABELS.GROUPING_CONTROLS;
@@ -30,7 +29,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
   // Texto em edição dos campos obrigatórios: vazio ou <= 0 fica só no campo, nunca vira "sem limite".
   const [drafts, setDrafts] = useState<Partial<Record<keyof GroupingConfig, string>>>({});
 
-  type RequiredField = "searchRadiusMeters" | "maxWalkFromStopMeters" | "maxLoopStreetMeters";
+  type RequiredField = "searchRadiusMeters" | "maxWalkFromStopMeters" | "maxLoopStreetMeters" | "maxPackagesPerStop";
   const requiredValue = (key: RequiredField): string | number => drafts[key] ?? effective[key] ?? "";
   const clearDraft = (key: RequiredField) =>
     setDrafts((current) => {
@@ -47,32 +46,19 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
     });
   };
 
-  const handleNumberChange = (key: keyof GroupingConfig, valueStr: string, isOptional = false) => {
-    if (valueStr.trim() === "") {
-      if (isOptional) {
-        const next = { ...config };
-        delete (next as Record<string, unknown>)[key];
-        onChange(next);
-      } else {
-        setDrafts((current) => ({ ...current, [key]: valueStr }));
-      }
-      return;
-    }
-
+  // Todos os limites do card são obrigatórios desde que a sacola ganhou padrão de 15 pacotes (TASK-BG-045).
+  const handleNumberChange = (key: RequiredField, valueStr: string) => {
     const num = Number(valueStr);
-    if (!isOptional && (Number.isNaN(num) || num <= 0)) {
+    if (valueStr.trim() === "" || Number.isNaN(num) || num <= 0) {
       setDrafts((current) => ({ ...current, [key]: valueStr }));
       return;
     }
-    if (!isOptional) clearDraft(key as RequiredField);
-    if (!Number.isNaN(num)) {
-      onChange({
-        ...config,
-        [key]: num,
-        ...(key === "searchRadiusMeters" ? { maxWalkingRadiusMeters: num } : {}),
-        ...(key === "maxWalkingRadiusMeters" ? { searchRadiusMeters: num } : {}),
-      });
-    }
+    clearDraft(key);
+    onChange({
+      ...config,
+      [key]: num,
+      ...(key === "searchRadiusMeters" ? { maxWalkingRadiusMeters: num } : {}),
+    });
   };
 
   return (
@@ -160,7 +146,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Limite de Circuito a Pé na Rede */}
           <div>
             <div className="flex items-center justify-between gap-1 mb-1">
@@ -184,25 +170,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
             />
           </div>
 
-          {/* Máximo de Entregas por Parada (Opcional) */}
-          <div>
-            <label htmlFor={maxDeliveriesId} className="block text-xs font-medium text-foreground mb-1 truncate">
-              {labels.MAX_DELIVERIES}
-            </label>
-            <input
-              id={maxDeliveriesId}
-              type="number"
-              min={1}
-              step={1}
-              placeholder={labels.UNLIMITED}
-              disabled={disabled || !config.enabled}
-              value={config.maxDeliveriesPerStop ?? ""}
-              onChange={(e) => handleNumberChange("maxDeliveriesPerStop", e.target.value, true)}
-              className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground font-mono focus:ring-1 focus:ring-primary disabled:opacity-60"
-            />
-          </div>
-
-          {/* Máximo de Pacotes por Parada (Opcional) */}
+          {/* Capacidade da parada em pacotes, a sacola ou o carrinho (TASK-BG-045) */}
           <div>
             <label htmlFor={maxPackagesId} className="block text-xs font-medium text-foreground mb-1 truncate">
               {labels.MAX_PACKAGES}
@@ -212,10 +180,10 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
               type="number"
               min={1}
               step={1}
-              placeholder={labels.UNLIMITED}
               disabled={disabled || !config.enabled}
-              value={config.maxPackagesPerStop ?? ""}
-              onChange={(e) => handleNumberChange("maxPackagesPerStop", e.target.value, true)}
+              value={requiredValue("maxPackagesPerStop")}
+              onChange={(e) => handleNumberChange("maxPackagesPerStop", e.target.value)}
+              onBlur={() => clearDraft("maxPackagesPerStop")}
               className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground font-mono focus:ring-1 focus:ring-primary disabled:opacity-60"
             />
           </div>

@@ -671,7 +671,6 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Raio de Busca Espacial**: **${grouping.searchRadiusMeters ?? grouping.maxWalkingRadiusMeters ?? 150} m**`);
     lines.push(`- **Distância Máxima a Pé da Parada**: **${grouping.maxWalkFromStopMeters !== undefined ? `${grouping.maxWalkFromStopMeters} m` : "60 m"}**`);
     lines.push(`- **Limite de Circuito a Pé na Rede**: **${grouping.maxLoopStreetMeters !== undefined ? `${grouping.maxLoopStreetMeters} m` : "120 m"}**`);
-    lines.push(`- **Máximo de Entregas por Parada**: ${grouping.maxDeliveriesPerStop !== undefined ? `**${grouping.maxDeliveriesPerStop} entregas**` : "_Ilimitado_"}`);
     lines.push(`- **Máximo de Pacotes por Parada**: ${grouping.maxPackagesPerStop !== undefined ? `**${grouping.maxPackagesPerStop} pacotes**` : "_Ilimitado_"}`);
   }
   lines.push("");

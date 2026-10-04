@@ -361,7 +361,6 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
         maxWalkingRadiusMeters: 60,
         maxWalkFromStopMeters: 120,
         maxLoopStreetMeters: 240,
-        maxDeliveriesPerStop: 5,
         maxPackagesPerStop: 10,
       },
       status: "completed",
@@ -383,7 +382,8 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("**60 m**");
     expect(fullReport).toContain("**120 m**");
     expect(fullReport).toContain("**240 m**");
-    expect(fullReport).toContain("**5 entregas**");
+    // O limite de entregas saiu: a capacidade da parada e em pacotes (TASK-BG-045).
+    expect(fullReport).not.toContain("Máximo de Entregas por Parada");
     expect(fullReport).toContain("**10 pacotes**");
   });
 
