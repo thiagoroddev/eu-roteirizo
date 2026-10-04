@@ -10,7 +10,7 @@ import { cloneRecipe, type Recipe } from "./recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
 import { at, blockGraph } from "./__fixtures__/blockGraph";
 import { assignVehicleAnchors } from "./vehicleAnchor";
-import { LocalWalkingProvider } from "../providers/localWalkingProvider";
+import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { haversine } from "../../../src/utils/routing/geo";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
@@ -739,12 +739,14 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     const [individual, grouped] = manifest.attempts;
     expect(grouped.stops?.map((s) => s.deliveryIds.length)).toEqual([1, 1]);
 
-    // Toda entrega é parada: o carro para na via e a ida e volta a pé até o pino entra na caminhada.
-    expect(individual.metrics!.walkStreetMeters).toBeGreaterThan(100);
-    expect(individual.metrics!.walkStreetMeters).toBeCloseTo(grouped.metrics!.walkStreetMeters, 6);
+    // Toda entrega é parada: o carro para na via e a ida e volta a pé até o pino entra na caminhada. Desde a
+    // TASK-BG-043 o carro já para em frente ao endereço (rede 0) e a caminhada é o trecho final, como acesso.
+    const totalWalk = (attempt: typeof individual) => attempt.metrics!.walkStreetMeters + attempt.metrics!.estimatedAccessMeters;
+    expect(totalWalk(individual)).toBeGreaterThan(100);
+    expect(totalWalk(individual)).toBeCloseTo(totalWalk(grouped), 6);
     expect(individual.metrics!.walkingSeconds).toBeCloseTo(grouped.metrics!.walkingSeconds, 0);
 
-    // O veículo termina cada trecho na âncora (na rua), e o trecho carrega a caminhada até o endereço.
+    // O veículo termina cada trecho na âncora (na rua), em frente ao endereço.
     const legsToDeliveries = individual.legs!.filter((leg) => leg.toDeliveryId);
     expect(legsToDeliveries.length).toBeGreaterThan(0);
     for (const leg of legsToDeliveries) {
@@ -752,8 +754,69 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
       const vehicleEnd = leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1];
       expect(haversine(vehicleEnd, delivery.roadProjection.position)).toBeLessThan(1);
       expect(haversine(vehicleEnd, delivery.coordinate)).toBeGreaterThan(25);
-      expect(leg.walkDistanceMeters).toBeGreaterThan(50);
     }
+  });
+
+  it("endereco encaixado na ancora ainda caminha o trecho final ate o pino", async () => {
+    // Como o Valhalla: o motor encaixa cada ponto na rua (y = 0) e mede dali, então o pino a 30 m dentro do
+    // lote cai em cima da âncora e a caminhada pela rede dá 0 m (TASK-BG-043).
+    const graph = blockGraph();
+    const street = at(0, 0).lat;
+    const snapped = (c: Coordinate): Coordinate => ({ lat: street, lng: c.lng });
+    const segment = (from: Coordinate, to: Coordinate) => {
+      const meters = Math.round(haversine(snapped(from), snapped(to)));
+      return {
+        distanceMeters: meters,
+        durationSeconds: meters,
+        path: [from, to],
+        streetNames: [],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "snap", isNetworkProven: true, isCoincident: meters === 0 },
+      };
+    };
+    const snappingWalker: WalkingRoutingProvider = {
+      findWalkingSegment: segment,
+      findWalkingCircuit: (anchor, members) => {
+        const hops = [anchor, ...members, anchor];
+        const segments = hops.slice(1).map((to, i) => segment(hops[i], to));
+        const meters = segments.reduce((sum, s) => sum + s.distanceMeters, 0);
+        return { distanceMeters: meters, durationSeconds: meters, path: hops, segments, isConnected: true, evidence: segments[0].evidence };
+      },
+    };
+    const raw = createIndividualScenario({
+      id: "scen_snap_anchor",
+      title: "Pino encaixado na âncora",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "pkg2" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const registry = new LabRegistry();
+    const manifest = await executeLabRun({
+      runId: "snap_on_anchor",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: snappingWalker,
+      roadGraphFingerprint: "block",
+      recipes: [registry.getRecipe("imported-order-individual")!, registry.getRecipe("imported-order-grouped")!],
+      formula: PRESET_MODELED_TIME,
+    });
+
+    // Dois endereços, 30 m do ponto da rede ao pino, ida e volta: 120 m a pé nas duas modalidades, nunca 0.
+    for (const attempt of manifest.attempts) {
+      expect(attempt.metrics!.walkStreetMeters + attempt.metrics!.estimatedAccessMeters).toBeCloseTo(120, -1);
+      expect(attempt.metrics!.walkingSeconds).toBeGreaterThan(100);
+    }
+    // Na individual, cada trecho até um endereço grava o trecho final ida e volta do endereço de chegada
+    // (o primeiro endereço é a partida e não tem trecho de chegada).
+    const individualLegs = manifest.attempts[0].legs!.filter((leg) => leg.toDeliveryId);
+    expect(individualLegs.length).toBeGreaterThan(0);
+    for (const leg of individualLegs) expect(leg.accessWalkMeters).toBeCloseTo(60, -1);
+    // A distância desde a âncora, que o limite do card confere, também inclui o trecho final.
+    const grouped = manifest.attempts[1];
+    expect(grouped.constraintEvidence).toHaveLength(2);
+    for (const evidence of grouped.constraintEvidence ?? []) expect(evidence.maxWalkFromAnchorMeters).toBeGreaterThanOrEqual(29);
   });
 });
 
@@ -782,7 +845,7 @@ describe("core/runner.ts - limites do card aplicados (TASK-BG-038)", () => {
     });
 
     expect(manifest.groupingConfig?.maxLoopStreetMeters).toBe(120);
-    expect(manifest.groupingConfig?.maxWalkFromStopMeters).toBe(60);
+    expect(manifest.groupingConfig?.maxWalkFromStopMeters).toBe(200);
     const [attempt] = manifest.attempts;
     expect(attempt.comparisonContext?.limits?.maxLoopStreetMeters).toBe(120);
     // A evidencia "a pe desde a ancora" mede ate o endereco (~30 m da via), nao ate a ancora de rua do membro (0 m).

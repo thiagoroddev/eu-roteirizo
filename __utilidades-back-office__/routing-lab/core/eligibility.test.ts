@@ -285,6 +285,16 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
     expect(evaluateAttemptEligibility(groupedAttempt(100, 80), { profile: "strict" }).reasons.join(" | ")).toMatch(/desde a âncora/);
   });
 
+  it("limite de circuito confere a caminhada total com o trecho final", () => {
+    // Rede 100 m cabe no limite de 120 m, mas com 60 m de trecho final a parada anda 160 m (TASK-BG-043).
+    const attempt = groupedAttempt(100, 50);
+    const withFinalLeg = {
+      ...attempt,
+      stopMetrics: attempt.stopMetrics!.map((m) => (m.stopId === "s2" ? { ...m, estimatedAccessMeters: 60, totalWalkMeters: 160, walkingSeconds: 160 } : m)),
+    } as LabRunAttempt;
+    expect(evaluateAttemptEligibility(withFinalLeg, { profile: "strict" }).reasons.join(" | ")).toMatch(/limites operacionais/);
+  });
+
   it("limite de pacotes vale para parada agrupada e nao para endereco sozinho", () => {
     // Capacidade da sacola (TASK-BG-045): limita quem entra no grupo, nao o endereco que nao tem como dividir.
     const packagesOf = (id: string, count: number) => ({ id, packageIds: Array.from({ length: count }, (_, i) => `${id}_pkg${i}`) });

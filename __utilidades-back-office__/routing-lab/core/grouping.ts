@@ -40,7 +40,8 @@ export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
   enabled: true,
   maxWalkingRadiusMeters: 150,
   searchRadiusMeters: 150,
-  maxWalkFromStopMeters: 60,
+  // Alto de propósito: o mantenedor não pediu este limite, e ele conta até o pino, com o trecho final (TASK-BG-043).
+  maxWalkFromStopMeters: 200,
   maxLoopStreetMeters: 120,
   maxPackagesPerStop: 15,
   strategy: "density",

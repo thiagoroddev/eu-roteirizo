@@ -6,7 +6,8 @@
  */
 
 import { useState } from "react";
-import type { RouteLeg, LabStop, NormalizedDelivery } from "../../core/types";
+import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown } from "../../core/types";
+import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, ArrowRight, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin } from "lucide-react";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
@@ -35,6 +36,10 @@ export interface StopInspectionInfo {
   readonly searchRadiusMeters?: number;
   readonly maxDistToAnchorMeters?: number;
   readonly streetNames?: readonly string[];
+  /** Trecho focado como a conta usou: rede + trecho final de saída e de chegada (TASK-BG-043). */
+  readonly walkLeg?: WalkLegBreakdown;
+  /** Caminhada da parada como a conta usou: rede + trecho final e tempo a pé. */
+  readonly stopWalk?: WalkTotals;
 }
 
 export interface LegInspectorProps {
@@ -122,6 +127,8 @@ export const LegInspector = ({
       searchRadiusMeters,
       maxDistToAnchorMeters,
       streetNames,
+      walkLeg,
+      stopWalk,
     } = focusedStop;
 
     const activeAddrIdx = activeAddressIndex ?? 0;
@@ -199,14 +206,43 @@ export const LegInspector = ({
           </div>
         )}
 
-        {/* Métricas do Trecho a Pé do Endereço Focal */}
+        {/* Métricas do Trecho a Pé do Endereço Focal: como a conta usou, rede + trecho final (TASK-BG-043) */}
         <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
-          <div>
-            <span>Distância de caminhada ({isWalkingStreet ? "malha viária" : "linha reta/aérea"}):</span> <strong className="text-foreground font-mono">{formatDist(walkingDistanceMeters)}</strong>
-          </div>
-          <div>
-            <span>Tempo de caminhada:</span> <strong className="text-foreground font-mono">{formatDuration(walkingDurationSeconds)}</strong>
-          </div>
+          {walkLeg ? (
+            <>
+              <div>
+                <span>Distância do trecho (rede + trecho final):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.totalMeters)}</strong>
+              </div>
+              <div>
+                <span>Tempo do trecho:</span> <strong className="text-foreground font-mono">{formatDuration(walkLeg.totalSeconds)}</strong>
+              </div>
+              <div className="col-span-2 text-[10px]">
+                <span>Pela rede{isWalkingStreet ? "" : " (estimada, linha reta/aérea)"}:</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.networkMeters)}</strong>
+                {walkLeg.finalLegFromMeters > 0 && (
+                  <>
+                    {" · "}
+                    <span>Trecho final de saída (pino → rua):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegFromMeters)}</strong>
+                  </>
+                )}
+                {walkLeg.finalLegToMeters > 0 && (
+                  <>
+                    {" · "}
+                    <span>Trecho final de chegada (rua → pino):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegToMeters)}</strong>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <span>Distância de caminhada ({isWalkingStreet ? "malha viária" : "linha reta/aérea"}):</span>{" "}
+                <strong className="text-foreground font-mono">{formatDist(walkingDistanceMeters)}</strong>
+              </div>
+              <div>
+                <span>Tempo de caminhada:</span> <strong className="text-foreground font-mono">{formatDuration(walkingDurationSeconds)}</strong>
+              </div>
+            </>
+          )}
           {deliveryPackageCount !== undefined && (
             <div>
               <span>Pacotes no endereço:</span> <strong className="text-foreground font-mono">📦 {deliveryPackageCount}</strong>
@@ -246,12 +282,31 @@ export const LegInspector = ({
             Totais da Parada #{stopIndex + 1} ({stop.deliveryIds.length} endereços · 📦 {stop.packageCount} pacotes)
           </div>
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
-            <div>
-              <span>Caminhada circular (malha viária):</span> <strong className="text-foreground">{formatDist(finalStopWalkMeters)}</strong>
-            </div>
-            <div>
-              <span>Tempo a pé:</span> <strong className="text-foreground">{formatDuration(finalStopWalkSeconds)}</strong>
-            </div>
+            {stopWalk ? (
+              <>
+                <div>
+                  <span>Caminhada total (rede + trecho final):</span> <strong className="text-foreground">{formatDist(stopWalk.totalMeters)}</strong>
+                </div>
+                <div>
+                  <span>Tempo a pé:</span> <strong className="text-foreground">{formatDuration(stopWalk.walkingSeconds)}</strong>
+                </div>
+                <div>
+                  <span>Pela rede:</span> <strong className="text-foreground">{formatDist(stopWalk.networkMeters)}</strong>
+                </div>
+                <div>
+                  <span>Trecho final (pino ↔ rua):</span> <strong className="text-foreground">{formatDist(stopWalk.finalLegMeters)}</strong>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <span>Caminhada estimada (linha reta/aérea):</span> <strong className="text-foreground">{formatDist(finalStopWalkMeters)}</strong>
+                </div>
+                <div>
+                  <span>Tempo a pé:</span> <strong className="text-foreground">{formatDuration(finalStopWalkSeconds)}</strong>
+                </div>
+              </>
+            )}
             <div>
               <span>Tempo de entrega:</span> <strong className="text-foreground">{formatDuration(stopServiceSeconds)}</strong>
             </div>
@@ -460,10 +515,17 @@ export const LegInspector = ({
         <div>
           <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
         </div>
-        {leg.toDeliveryId && leg.walkDistanceMeters > 0 && (
-          // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo (TASK-BG-035).
+        {leg.toDeliveryId && leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0) > 0 && (
+          // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo: rede até o ponto em
+          // frente ao endereço + trecho final até o pino (TASK-BG-035, TASK-BG-043).
           <div className="col-span-2">
-            <span>Caminhada da âncora ao endereço:</span> <strong className="text-foreground font-mono">{Math.round(leg.walkDistanceMeters)} m (ida e volta)</strong>
+            <span>Caminhada da âncora ao endereço:</span> <strong className="text-foreground font-mono">{Math.round(leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0))} m (ida e volta)</strong>
+            {leg.accessWalkMeters !== undefined && (
+              <span className="text-[10px]">
+                {" "}
+                (rede {Math.round(leg.walkDistanceMeters)} m · trecho final {Math.round(leg.accessWalkMeters)} m)
+              </span>
+            )}
           </div>
         )}
         <div>

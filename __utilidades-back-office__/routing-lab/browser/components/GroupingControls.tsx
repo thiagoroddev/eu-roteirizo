@@ -147,7 +147,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Limite de Circuito a Pé na Rede */}
+          {/* Limite de Circuito a Pé: rede + trecho final (TASK-BG-043) */}
           <div>
             <div className="flex items-center justify-between gap-1 mb-1">
               <label htmlFor={maxLoopId} className="block text-xs font-medium text-foreground truncate">

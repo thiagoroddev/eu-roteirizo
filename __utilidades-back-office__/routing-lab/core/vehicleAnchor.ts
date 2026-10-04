@@ -6,16 +6,19 @@
  * padrão do veículo do app normal (RN-23): a via nomeada em frente ao pino, por projeção
  * (`defaultVehicleStop`). A regra NÃO é reimplementada: este módulo só traduz o formato do
  * laboratório e é chamado igual pelo worker e pela CLI, para que os dois parem o carro no mesmo
- * lugar. O trecho âncora → endereço passa a ser caminhada, medida pela rede pedestre.
+ * lugar. A caminhada vai pela rede até esse ponto em frente ao endereço, e o trecho final até o pino,
+ * em linha reta, vira o acesso a pé que o modelo já soma ida e volta (TASK-BG-043): o motor que encaixa
+ * o pino na via (Valhalla) não consegue mais zerá-lo.
  *
  * Pura: sem fetch, DOM ou IndexedDB.
  */
 
 import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { haversine } from "../../../src/utils/routing/geo";
 import { nearestWayName } from "../../../src/utils/routing/match";
 import { streetNameOf } from "../../../src/utils/routing/streets";
 import { defaultVehicleStop } from "../../../src/utils/routing/vehicleStop";
-import type { NormalizedDelivery, Scenario } from "./types";
+import type { Coordinate, NormalizedDelivery, Scenario } from "./types";
 
 export interface VehicleAnchorAssignment {
   /** Cenário com a âncora na malha em `roadProjection`; o original não é alterado. */
@@ -31,6 +34,16 @@ export interface VehicleAnchorAssignment {
 const isUnprojected = (delivery: NormalizedDelivery): boolean => {
   const anchor = delivery.roadProjection?.position;
   return !anchor || (anchor.lat === delivery.coordinate.lat && anchor.lng === delivery.coordinate.lng);
+};
+
+/** Ponto da rede em frente ao endereço: onde a caminhada pela rede termina e começa o trecho final até o pino. */
+export const walkTarget = (delivery: NormalizedDelivery): Coordinate => delivery.roadProjection?.position ?? delivery.coordinate;
+
+/** Trecho final, do ponto da rede ao pino, como acesso; o acesso informado no cenário é mantido. */
+const withFinalLeg = (delivery: NormalizedDelivery): NormalizedDelivery => {
+  if ((delivery.estimatedAccessMeters ?? 0) > 0) return delivery;
+  const meters = Math.round(haversine(walkTarget(delivery), delivery.coordinate));
+  return meters > 0 ? { ...delivery, estimatedAccessMeters: meters } : delivery;
 };
 
 /** Logradouro do endereço, para o desempate de esquina do app. */
@@ -49,7 +62,7 @@ export function assignVehicleAnchors(scenario: Scenario, graph: RoadGraph | null
   const fallbackDeliveryIds: string[] = [];
 
   const deliveries = scenario.deliveries.map((delivery) => {
-    if (!isUnprojected(delivery)) return delivery;
+    if (!isUnprojected(delivery)) return withFinalLeg(delivery);
     if (!roadGraph) {
       fallbackDeliveryIds.push(delivery.id);
       return delivery;
@@ -57,14 +70,15 @@ export function assignVehicleAnchors(scenario: Scenario, graph: RoadGraph | null
     const position = defaultVehicleStop(roadGraph, delivery.coordinate, streetNameOf(addressOf(delivery)));
     const streetName = nearestWayName(roadGraph, position);
     projectedDeliveryIds.push(delivery.id);
-    return { ...delivery, roadProjection: streetName ? { position, streetName } : { position } };
+    return withFinalLeg({ ...delivery, roadProjection: streetName ? { position, streetName } : { position } });
   });
+  const changed = deliveries.some((delivery, index) => delivery !== scenario.deliveries[index]);
 
   const diagnostics =
     fallbackDeliveryIds.length > 0 ? [`Âncora do veículo sem malha viária para ${fallbackDeliveryIds.length} entrega(s): o carro para no próprio endereço até a malha carregar.`] : [];
 
   return {
-    scenario: projectedDeliveryIds.length > 0 ? { ...scenario, deliveries } : scenario,
+    scenario: changed ? { ...scenario, deliveries } : scenario,
     projectedDeliveryIds,
     fallbackDeliveryIds,
     diagnostics,

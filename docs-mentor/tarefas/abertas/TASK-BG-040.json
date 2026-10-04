@@ -73,7 +73,8 @@
     "riscos": [
       "Score e vencedor podem mudar depois do enriquecimento (registrado no diagnostico).",
       "Uma chamada /route por parada: romaneio grande com Valhalla lento alonga a rodada (limite de 20 pontos por chamada ja tratado pelo cliente).",
-      "Rodadas salvas antes desta tarefa ficam com a distancia da matriz."
+      "Rodadas salvas antes desta tarefa ficam com a distancia da matriz.",
+      "Desde a TASK-BG-043 a caminhada da parada e rede + trecho final: ao recalcular pelos segmentos, somar StopMetrics.walkLegs (core/walkBreakdown.ts) com a nova rede, nao so distanceMeters do segmento, ou o trecho final some de novo."
     ],
     "dependencias_novas": [],
     "proporcionalidade": "Fatia 3 do epico TASK-BG-036: nucleo de calculo da caminhada no Valhalla (tracado + distancia coerente + metricas, score e vencedores, worker e CLI). Desenho do acesso individual/unitario fica na TASK-BG-041 e logs/dossie por parada na TASK-BG-039.",

@@ -1005,8 +1005,11 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(groupedStopTooltip).toBeDefined();
     expect(groupedStopTooltip).toContain("AGRUPADA (2 endereços, 📦 4)");
     expect(groupedStopTooltip).toContain("Endereços: <strong>2</strong>");
-    expect(groupedStopTooltip).toContain("Distância de caminhada circular (malha viária): <strong>140 m</strong>");
-    expect(groupedStopTooltip).toContain("Tempo de caminhada total (malha viária): <strong>3 min</strong>");
+    // A caminhada mostrada é a da conta: rede 140 m + trecho final 10 m (TASK-BG-043).
+    expect(groupedStopTooltip).toContain("Caminhada total (rede + trecho final): <strong>150 m</strong>");
+    expect(groupedStopTooltip).toContain("Pela rede: <strong>140 m</strong>");
+    expect(groupedStopTooltip).toContain("Trecho final (pino ↔ rua): <strong>10 m</strong>");
+    expect(groupedStopTooltip).toContain("Tempo a pé: <strong>3 min</strong>");
     expect(groupedStopTooltip).toContain("Tempo de entrega (todos os endereços):");
     expect(groupedStopTooltip).toContain("Tempo de parada (veículo):");
     expect(groupedStopTooltip).toContain("Tempo total na parada:");
@@ -1217,6 +1220,231 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const segTooltip = tooltipTexts.find((t) => t.includes("Rua Garcia d&#39;Ávila ➔ Rua Visconde de Pirajá"));
     expect(segTooltip).toBeDefined();
     expect(segTooltip).toContain("Distância de caminhada (malha viária): <strong>120 m</strong>");
+  });
+
+  it("desenha o trecho final do meio-fio ao pino em cada endereco da parada", () => {
+    // A rede vai até o ponto em frente ao endereço; dali ao pino é o trecho final, somado como acesso (TASK-BG-043).
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const polylineTooltip = vi.fn().mockReturnThis();
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+    vi.mocked(L.polyline).mockImplementation(() => ({ addTo: vi.fn(), on: vi.fn().mockReturnThis(), bindTooltip: polylineTooltip, bindPopup: vi.fn().mockReturnThis() }) as unknown as L.Polyline);
+
+    const curbOf = (d: NormalizedDelivery) => ({ lat: d.coordinate.lat - 0.00027, lng: d.coordinate.lng });
+    const deliveries = mockDeliveries.slice(0, 2).map((d) => ({ ...d, roadProjection: { position: curbOf(d) }, estimatedAccessMeters: 30 }));
+    const attempt = {
+      attemptId: "att_final_leg",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_1"],
+      stops: [{ id: "stop_1", anchor: { position: curbOf(deliveries[0]) }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const, importedSequence: 1 }],
+    };
+
+    render(<LaboratoryMap scenario={{ ...mockScenario, deliveries, importedOrder: ["del_1", "del_2"] }} attempts={[attempt]} selectedAttemptId="att_final_leg" showWalkCircuits={true} />);
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+
+    const lines = vi.mocked(L.polyline).mock.calls.map(([coords]) => JSON.stringify(coords));
+    for (const delivery of deliveries) {
+      const curb = curbOf(delivery);
+      expect(lines).toContain(
+        JSON.stringify([
+          [curb.lat, curb.lng],
+          [delivery.coordinate.lat, delivery.coordinate.lng],
+        ])
+      );
+    }
+    const finalLegTips = polylineTooltip.mock.calls.map(([html]) => String(html)).filter((html) => html.includes("Trecho final a pé"));
+    expect(finalLegTips).toHaveLength(2);
+    expect(finalLegTips[0]).toContain("<strong>30 m</strong>");
+    expect(finalLegTips[0]).toContain("ida e volta: <strong>60 m</strong>");
+  });
+
+  it("trecho final usa o cenario executado, nao o importado", () => {
+    // O cenário da página vem da importação com o ponto em frente = pino; o da rodada tem o ponto na rua e o
+    // trecho final. O mapa desenha o que a conta usou (TASK-BG-043).
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const lineTips: string[] = [];
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+    vi.mocked(L.polyline).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          on: vi.fn().mockReturnThis(),
+          bindTooltip: vi.fn(function (this: unknown, html: unknown) {
+            lineTips.push(String(html));
+            return this;
+          }),
+          bindPopup: vi.fn().mockReturnThis(),
+        }) as unknown as L.Polyline
+    );
+    const imported = mockDeliveries.slice(0, 2).map((d) => ({ ...d, roadProjection: { position: { ...d.coordinate } }, estimatedAccessMeters: 0 }));
+    const curbOf = (d: NormalizedDelivery) => ({ lat: d.coordinate.lat - 0.0002, lng: d.coordinate.lng });
+    const executed = imported.map((d) => ({ ...d, roadProjection: { position: curbOf(d) }, estimatedAccessMeters: 22 }));
+    const attempt = {
+      attemptId: "att_exec",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_1"],
+      stops: [{ id: "stop_1", anchor: { position: curbOf(imported[0]) }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const, importedSequence: 1 }],
+    };
+    const page = { ...mockScenario, deliveries: imported, importedOrder: ["del_1", "del_2"] };
+
+    render(<LaboratoryMap scenario={page} executedScenario={{ ...page, deliveries: executed }} attempts={[attempt]} selectedAttemptId="att_exec" showWalkCircuits={true} />);
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+
+    const lines = vi.mocked(L.polyline).mock.calls.map(([coords]) => JSON.stringify(coords));
+    for (const delivery of executed) {
+      expect(lines).toContain(
+        JSON.stringify([
+          [delivery.roadProjection.position.lat, delivery.roadProjection.position.lng],
+          [delivery.coordinate.lat, delivery.coordinate.lng],
+        ])
+      );
+    }
+    expect(lineTips.filter((html) => html.includes("Trecho final a pé") && html.includes("<strong>22 m</strong>"))).toHaveLength(2);
+  });
+
+  it("trecho a pe e ancora mostram rede, trecho final, total e tempo", () => {
+    // Mapa lê walkLegs e os totais gravados pela avaliação: os trechos somam a caminhada da parada (TASK-BG-043).
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    const markerTips: string[] = [];
+    const lineTips: string[] = [];
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn(function (this: unknown, html: unknown) {
+            markerTips.push(String(html));
+            return this;
+          }),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+    vi.mocked(L.polyline).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          on: vi.fn().mockReturnThis(),
+          bindTooltip: vi.fn(function (this: unknown, html: unknown) {
+            lineTips.push(String(html));
+            return this;
+          }),
+          bindPopup: vi.fn().mockReturnThis(),
+        }) as unknown as L.Polyline
+    );
+
+    const curbOf = (d: NormalizedDelivery) => ({ lat: d.coordinate.lat - 0.0002, lng: d.coordinate.lng });
+    const deliveries = [
+      { ...mockDeliveries[0], roadProjection: { position: curbOf(mockDeliveries[0]) }, estimatedAccessMeters: 10 },
+      { ...mockDeliveries[1], roadProjection: { position: curbOf(mockDeliveries[1]) }, estimatedAccessMeters: 26 },
+    ];
+    const anchor = curbOf(deliveries[0]);
+    const segment = (distanceMeters: number) => ({
+      distanceMeters,
+      durationSeconds: distanceMeters,
+      path: [anchor, curbOf(deliveries[1])],
+      streetNames: [],
+      isConnected: true,
+      evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+    });
+    const attempt = {
+      attemptId: "att_walk_legs",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_1"],
+      stops: [{ id: "stop_1", anchor: { position: anchor }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const, importedSequence: 1 }],
+      stopMetrics: [
+        {
+          stopId: "stop_1",
+          walkStreetMeters: 99,
+          estimatedAccessMeters: 72,
+          totalWalkMeters: 171,
+          walkingSeconds: 171,
+          serviceSeconds: 240,
+          overheadSeconds: 30,
+          totalStopSeconds: 441,
+          deliveryCount: 2,
+          packageCount: 2,
+          deliveryUnitCount: 2,
+          walkSegments: [segment(40), segment(9), segment(50)],
+          walkLegs: [
+            { networkMeters: 40, finalLegFromMeters: 0, finalLegToMeters: 10, totalMeters: 50, totalSeconds: 50 },
+            { networkMeters: 9, finalLegFromMeters: 10, finalLegToMeters: 26, totalMeters: 45, totalSeconds: 45 },
+            { networkMeters: 50, finalLegFromMeters: 26, finalLegToMeters: 0, totalMeters: 76, totalSeconds: 76 },
+          ],
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={{ ...mockScenario, deliveries, importedOrder: ["del_1", "del_2"] }} attempts={[attempt]} selectedAttemptId="att_walk_legs" showWalkCircuits={true} />);
+    const expectStopTotals = (html: string | undefined) => {
+      expect(html).toContain("Caminhada total (rede + trecho final): <strong>171 m</strong>");
+      expect(html).toContain("Pela rede: <strong>99 m</strong>");
+      expect(html).toContain("Trecho final (pino ↔ rua): <strong>72 m</strong>");
+      expect(html).toContain("Tempo a pé: <strong>3 min</strong>");
+      expect(html).not.toContain("circular (malha viária)");
+    };
+    // Parada recolhida: o badge já mostra a caminhada total.
+    expectStopTotals(markerTips.find((html) => html.includes("Parada Agrupada #")));
+
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+    expectStopTotals(markerTips.find((html) => html.includes("Âncora Viária #")));
+
+    const legTip = lineTips.find((html) => html.includes("Trecho 2/3"));
+    expect(legTip).toContain("Distância do trecho (rede + trecho final): <strong>45 m</strong>");
+    expect(legTip).toContain("Tempo do trecho: <strong>45s</strong>");
+    expect(legTip).toContain("Pela rede: <strong>9 m</strong>");
+    expect(legTip).toContain("Trecho final de saída (pino → rua): <strong>10 m</strong>");
+    expect(legTip).toContain("Trecho final de chegada (rua → pino): <strong>26 m</strong>");
+    const firstTip = lineTips.find((html) => html.includes("Trecho 1/3"));
+    expect(firstTip).toContain("Distância do trecho (rede + trecho final): <strong>50 m</strong>");
+    expect(firstTip).not.toContain("Trecho final de saída");
   });
 
   it("exibe como texto IDs, notas e vias hostis de paradas agrupadas, sem escape duplo", () => {

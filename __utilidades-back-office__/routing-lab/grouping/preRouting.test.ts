@@ -268,6 +268,8 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
       enabled: true,
       searchRadiusMeters: 100,
       maxPackagesPerStop: 15,
+      // Folgado: o teste confere a conservação. Com o trecho final o circuito de [1, 2, 3] anda 150 m (TASK-BG-043).
+      maxLoopStreetMeters: 200,
     });
 
     // Deve agrupar em 2 grupos: [1, 2, 3] e [4, 5]
@@ -501,7 +503,7 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
       expect(partition).toContainEqual(["del_P1", "del_P2"]);
       expect(partition).toContainEqual(["del_P3"]);
       expect(result.config.maxLoopStreetMeters).toBe(120);
-      expect(result.config.maxWalkFromStopMeters).toBe(60);
+      expect(result.config.maxWalkFromStopMeters).toBe(200);
     });
 
     it("limite de pacotes fecha a parada antes de estourar a sacola", async () => {
@@ -537,6 +539,69 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
         [1, 20],
         [1, 20],
       ]);
+    });
+
+    it("distancia desde a parada soma o trecho final ate o pino", async () => {
+      // TASK-BG-043: a rede vai até o ponto em frente ao endereço e o trecho final até o pino conta como caminhada.
+      const east = (base: Coordinate, meters: number): Coordinate => ({ lat: base.lat, lng: base.lng + meters / (METERS_PER_DEG * Math.cos((base.lat * Math.PI) / 180)) });
+      const curbA = { lat: -22.984, lng: -43.205 };
+      const curbB = east(curbA, 40);
+      // Pinos 30 m para dentro do lote: em linha reta B fica a 50 m da âncora de A; a pé são 40 m de rua + 30 m.
+      const scenario = createIndividualScenario({
+        id: "scen-fundo",
+        title: "Fundo do lote",
+        deliveries: [curbA, curbB].map((curb, i) => ({
+          pointId: `F${i + 1}`,
+          coordinate: north(curb, 30),
+          roadProjection: { position: curb },
+          estimatedAccessMeters: 30,
+          packages: [{ id: `pkgF${i + 1}` }],
+          importedSequence: i + 1,
+        })),
+      });
+
+      const strict = { enabled: true, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 1000 };
+      for (const result of [buildPreRoutingGroups(scenario, walking(), strict), await buildPreRoutingGroupsAsync(scenario, walking(), strict)]) {
+        expect(result.stops.map((s) => s.deliveryIds.length)).toEqual([1, 1]);
+      }
+
+      // O mantenedor não pediu esse limite: padrão alto de 200 m, que junta os dois.
+      const byDefault = { enabled: true, maxLoopStreetMeters: 1000 };
+      for (const result of [buildPreRoutingGroups(scenario, walking(), byDefault), await buildPreRoutingGroupsAsync(scenario, walking(), byDefault)]) {
+        expect(result.config.maxWalkFromStopMeters).toBe(200);
+        expect(result.stops.map((s) => s.deliveryIds.length)).toEqual([2]);
+      }
+    });
+
+    it("limite de circuito conta o trecho final ate o pino", async () => {
+      // TASK-BG-043: rede âncora -> A -> B -> âncora = 80 m, mais 30 m de trecho final em cada endereço, ida e
+      // volta (120 m): o circuito anda 200 m. O limite confere esse total, não só a rede.
+      const east = (base: Coordinate, meters: number): Coordinate => ({ lat: base.lat, lng: base.lng + meters / (METERS_PER_DEG * Math.cos((base.lat * Math.PI) / 180)) });
+      const curbA = { lat: -22.984, lng: -43.205 };
+      const scenario = createIndividualScenario({
+        id: "scen-circuito",
+        title: "Circuito com trecho final",
+        deliveries: [curbA, east(curbA, 40)].map((curb, i) => ({
+          pointId: `C${i + 1}`,
+          coordinate: north(curb, 30),
+          roadProjection: { position: curb },
+          estimatedAccessMeters: 30,
+          packages: [{ id: `pkgC${i + 1}` }],
+          importedSequence: i + 1,
+        })),
+      });
+      const sizesOf = async (options: Record<string, unknown>) =>
+        [buildPreRoutingGroups(scenario, walking(), options), await buildPreRoutingGroupsAsync(scenario, walking(), options)].map((result) => result.stops.map((s) => s.deliveryIds.length));
+
+      const base = { enabled: true, maxWalkFromStopMeters: 1000 };
+      // Rede 80 m < 150 m, mas o total de 200 m passa: não agrupa.
+      expect(await sizesOf({ ...base, maxLoopStreetMeters: 150 })).toEqual([
+        [1, 1],
+        [1, 1],
+      ]);
+      expect(await sizesOf({ ...base, maxLoopStreetMeters: 200 })).toEqual([[2], [2]]);
+      // Só ida: 80 m + 60 m = 140 m, cabe em 150 m.
+      expect(await sizesOf({ ...base, maxLoopStreetMeters: 150, accessPolicy: "one_way" })).toEqual([[2], [2]]);
     });
 
     it("distancia a pe pela rede barra membro que a linha reta deixaria passar", async () => {

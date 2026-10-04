@@ -16,6 +16,7 @@ import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
 import type { GroupingConfig } from "../../core/grouping";
 import { computeHaversineMeters } from "../../core/trace";
+import { countedFinalLegMeters, stopWalkTotals, type WalkTotals } from "../../core/walkBreakdown";
 import { pointDominantType } from "../../../../src/utils/markers/roteiroModels";
 import { roteiroColorForLocationType, ROTEIRO_TYPE_COLORS } from "../../../../src/utils/markers/markerColors";
 import { ICON_KEYS } from "../../../../src/constants";
@@ -27,6 +28,8 @@ import type { DraftDeliveryPoint } from "./ScenarioCreatorCard";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
+  /** Cenário da rodada (manifesto), com o ponto em frente a cada endereço e o trecho final que a conta usou (TASK-BG-043). */
+  readonly executedScenario?: Scenario;
   readonly graphStatusText?: string;
   readonly endpoints?: ScenarioEndpoints;
   readonly attempts?: readonly LabRunAttempt[];
@@ -101,6 +104,12 @@ const bindLineDetails = (line: L.Polyline, content: string, options: L.TooltipOp
   return line;
 };
 
+// Caminhada como a conta usa: total, rede e trecho final, mais o tempo a pé (TASK-BG-043).
+const walkTotalsHtml = (walk: WalkTotals): string =>
+  `🚶 Caminhada total (rede + trecho final): <strong>${formatDist(walk.totalMeters)}</strong><br/>` +
+  `&nbsp;&nbsp;&nbsp;Pela rede: <strong>${formatDist(walk.networkMeters)}</strong> · Trecho final (pino ↔ rua): <strong>${formatDist(walk.finalLegMeters)}</strong><br/>` +
+  `⏱️ Tempo a pé: <strong>${formatDuration(walk.walkingSeconds)}</strong><br/>`;
+
 const deliveryTypeKey = (delivery?: NormalizedDelivery): string => (delivery ? pointDominantType(deliveryPointForPresentation(delivery)) : ICON_KEYS.INDEFINITE);
 const deliveryTypeLabel = (delivery?: NormalizedDelivery): string => locationTypeLabel(deliveryTypeKey(delivery));
 const deliveryColor = (delivery?: NormalizedDelivery) => roteiroColorForLocationType(deliveryTypeKey(delivery));
@@ -131,6 +140,7 @@ const vehicleStopsFromLegs = (legs: readonly RouteLeg[] | undefined): Map<string
 
 export const LaboratoryMap = ({
   scenario,
+  executedScenario,
   graphStatusText,
   endpoints,
   attempts = [],
@@ -488,18 +498,17 @@ export const LaboratoryMap = ({
 
     const hasGroupedStops = !!(activeAttempt?.stops && activeAttempt.stops.length > 0);
     const deliveriesMap = new Map(scenario.deliveries.map((d) => [d.id, d]));
+    // A caminhada desenhada é a da rodada: o cenário da página vem da importação, com o ponto em frente = pino
+    const executedDeliveries = new Map((executedScenario ?? scenario).deliveries.map((d) => [d.id, d]));
 
     // Toda entrega é parada, com 1 ou mais endereços (TASK-BG-035): o carro fica na âncora, na via, e
     // o trecho até o pino é caminhada, tracejada como os circuitos a pé.
-    const drawVehicleAccess = (anchor: Coordinate, address: Coordinate, seqNumber: number, walkMeters?: number): void => {
+    const drawVehicleAccess = (anchor: Coordinate, address: Coordinate, seqNumber: number, walk?: WalkTotals): void => {
       const straightMeters = computeHaversineMeters(anchor, address);
       if (straightMeters <= 1) return;
       const anchorLatLng: [number, number] = [anchor.lat, anchor.lng];
       bounds.extend(anchorLatLng);
-      const walkText =
-        walkMeters !== undefined && Number.isFinite(walkMeters) && walkMeters > 0
-          ? `🚶 Caminhada ida e volta até o endereço: <strong>${formatDist(walkMeters)}</strong>`
-          : `📏 Até o endereço (linha reta/aérea): <strong>${formatDist(straightMeters)}</strong>`;
+      const walkText = (walk && Number.isFinite(walk.totalMeters) ? walkTotalsHtml(walk) : "") + `📏 Âncora → endereço em linha reta: <strong>${formatDist(straightMeters)}</strong>`;
       const anchorMarker = L.marker(anchorLatLng, {
         icon: L.divIcon({
           className: "routing-lab-stop-anchor-pin routing-lab-access-anchor-pin",
@@ -711,13 +720,13 @@ export const LaboratoryMap = ({
           const stopMetric = activeAttempt?.stopMetrics?.find((m) => m.stopId === stop.id);
           const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
 
-          // Distância e tempo de caminhada circular
-          let walkDistanceMeters = stopMetric?.walkStreetMeters;
-          let walkDurationSeconds = stopMetric?.walkingSeconds;
+          // Caminhada da parada como a conta usou (rede + trecho final); sem rodada, estimativa em linha reta
+          const stopWalk = stopMetric ? stopWalkTotals(stopMetric) : undefined;
+          let walkDistanceMeters = stopWalk?.totalMeters;
+          let walkDurationSeconds = stopWalk?.walkingSeconds;
 
-          const hasSeparatedMembers = memberDeliveries.some((d) => computeHaversineMeters(stop.anchor.position, d.coordinate) > 1);
-          if (walkDistanceMeters === undefined || !Number.isFinite(walkDistanceMeters) || (walkDistanceMeters === 0 && hasSeparatedMembers)) {
-            // Fallback: cálculo do circuito pedestre [âncora, ...membros, âncora]
+          if (!stopWalk) {
+            // Sem métricas da rodada: circuito [âncora, ...membros, âncora] em linha reta
             let circuitMeters = 0;
             let currentPt = stop.anchor.position;
             for (const mem of memberDeliveries) {
@@ -745,6 +754,9 @@ export const LaboratoryMap = ({
           const overheadTimeStr = formatDuration(stopOverheadSeconds);
           const totalStopTimeStr = formatDuration(totalStopSeconds);
           const maxDistAnchorStr = formatDist(maxDistToAnchor);
+          const stopWalkHtml = stopWalk
+            ? walkTotalsHtml(stopWalk)
+            : `🚶 Caminhada estimada (linha reta/aérea, sem rodada): <strong>${distWalkStr}</strong><br/>⏱️ Tempo a pé: <strong>${timeWalkStr}</strong><br/>`;
 
           if (!isExpanded) {
             // Badge Retangular da Parada Agrupada (elimina sobreposição: número da parada + bloco de pacotes)
@@ -761,8 +773,7 @@ export const LaboratoryMap = ({
             const tooltipContent =
               `<strong>Parada Agrupada #${escapeHtml(String(seqNumber))}</strong> <span style="background: ${roteiroColorForLocationType(stopTypeKey(stop, deliveriesMap)).bottom}; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">${stopType.toUpperCase()}</span> <span style="background: #ea580c; color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold;">AGRUPADA (${stop.deliveryIds.length} endereços, 📦 ${stop.packageCount})</span><br/>` +
               `Endereços: <strong>${stop.deliveryIds.length}</strong> · Pacotes: <strong>${stop.packageCount}</strong><br/>` +
-              `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
-              `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
+              stopWalkHtml +
               `📦 Tempo de entrega (todos os endereços): <strong>${serviceTimeStr}</strong><br/>` +
               `🛑 Tempo de parada (veículo): <strong>${overheadTimeStr}</strong><br/>` +
               `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
@@ -803,8 +814,7 @@ export const LaboratoryMap = ({
             const anchorTooltip =
               `<strong>Âncora Viária #${escapeHtml(String(seqNumber))}</strong><br/>` +
               `Veículo estacionado · <strong>${stop.deliveryIds.length} endereços a pé</strong> (📦 ${stop.packageCount} pacotes)<br/>` +
-              `🚶 Distância de caminhada circular (malha viária): <strong>${distWalkStr}</strong><br/>` +
-              `⏱️ Tempo de caminhada total (malha viária): <strong>${timeWalkStr}</strong><br/>` +
+              stopWalkHtml +
               `📦 Tempo de entrega (todos os endereços): <strong>${serviceTimeStr}</strong><br/>` +
               `🛑 Tempo de parada (veículo): <strong>${overheadTimeStr}</strong><br/>` +
               `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
@@ -883,6 +893,30 @@ export const LaboratoryMap = ({
                 });
               }
               layers.addLayer(memMarker);
+
+              // Trecho final: a rede vai até o ponto em frente ao endereço; dali ao pino entra na conta como acesso (TASK-BG-043)
+              const walkDelivery = executedDeliveries.get(del.id) ?? del;
+              const curb = walkDelivery.roadProjection?.position;
+              if (showWalkCircuits && curb) {
+                const finalLegMeters = walkDelivery.estimatedAccessMeters ?? computeHaversineMeters(curb, del.coordinate);
+                const roundTrip = effectiveAssumptions.accessPolicy !== "one_way";
+                const finalLegText =
+                  `<strong>Trecho final a pé (meio-fio → endereço)</strong><br/>` +
+                  `${escapeHtml(delLabel)} · Parada #${escapeHtml(String(seqNumber))}<br/>` +
+                  `Distância (linha reta): <strong>${formatDist(finalLegMeters)}</strong><br/>` +
+                  `Na conta, ${roundTrip ? "ida e volta" : "só ida"}: <strong>${formatDist(finalLegMeters * (roundTrip ? 2 : 1))}</strong> · ${formatDuration((finalLegMeters * (roundTrip ? 2 : 1)) / (effectiveAssumptions.walkingSpeedMps || 1))}<br/>` +
+                  `Somado nos trechos a pé da parada (saída e chegada deste endereço)`;
+                const finalLegLine = L.polyline(
+                  [
+                    [curb.lat, curb.lng],
+                    [del.coordinate.lat, del.coordinate.lng],
+                  ],
+                  { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5" }
+                );
+                bindLineDetails(finalLegLine, finalLegText, { direction: "top", sticky: true });
+                bounds.extend([curb.lat, curb.lng]);
+                layers.addLayer(finalLegLine);
+              }
             });
 
             // Fecha o circuito a pé retornando à âncora
@@ -919,12 +953,20 @@ export const LaboratoryMap = ({
                 // Estende bounds com os vértices da caminhada para garantir enquadramento fiel
                 displayParts.forEach((part) => part.coords.forEach((pt) => bounds.extend(pt)));
 
+                // Trecho como a conta usou: rede + trecho final de saída e de chegada (TASK-BG-043)
+                const walkLeg = stopMetric?.walkLegs?.[segIdx];
+                const legText = walkLeg
+                  ? `Distância do trecho (rede + trecho final): <strong>${formatDist(walkLeg.totalMeters)}</strong><br/>` +
+                    `Tempo do trecho: <strong>${formatDuration(walkLeg.totalSeconds)}</strong><br/>` +
+                    `Pela rede${isNetwork ? "" : " (estimada, linha reta/aérea)"}: <strong>${formatDist(walkLeg.networkMeters)}</strong><br/>` +
+                    (walkLeg.finalLegFromMeters > 0 ? `Trecho final de saída (pino → rua): <strong>${formatDist(walkLeg.finalLegFromMeters)}</strong><br/>` : "") +
+                    (walkLeg.finalLegToMeters > 0 ? `Trecho final de chegada (rua → pino): <strong>${formatDist(walkLeg.finalLegToMeters)}</strong><br/>` : "")
+                  : `Distância de caminhada (${isNetwork ? "malha viária" : "linha reta/aérea"}): <strong>${segDistStr}</strong><br/>` + `Tempo de caminhada: <strong>${segTimeStr}</strong><br/>`;
                 const segText =
                   `<strong>Caminhada a Pé · Trecho ${segIdx + 1}/${totalSegs}</strong><br/>` +
                   `De: ${escapeHtml(String(fromNode.label))}<br/>` +
                   `Para: ${escapeHtml(String(toNode.label))}<br/>` +
-                  `Distância de caminhada (${isNetwork ? "malha viária" : "linha reta/aérea"}): <strong>${segDistStr}</strong><br/>` +
-                  `Tempo de caminhada: <strong>${segTimeStr}</strong><br/>` +
+                  legText +
                   (streetsList ? `🛣️ Vias a pé: <strong>${escapeHtml(String(streetsList))}</strong><br/>` : "") +
                   `<span style="color: #ea580c; font-size: 10px;">Parada #${escapeHtml(String(seqNumber))} · Total circular: ${distWalkStr} (${timeWalkStr})</span>`;
 
@@ -987,7 +1029,7 @@ export const LaboratoryMap = ({
             `Endereços: <strong>1</strong> · ${singleDelivery ? addressPackagesHtml(singleDelivery) : `📦 Pacotes: <strong>${stop.packageCount}</strong>`}<br/>` +
             `⏱️ Tempo de entrega: <strong>${formatDuration(singleServiceSeconds)}</strong><br/>` +
             `🛑 Tempo de parada (veículo): <strong>${formatDuration(singleOverheadSeconds)}</strong><br/>` +
-            (singleWalkSeconds > 0 ? `🚶 Caminhada ida e volta (malha viária): <strong>${formatDist(singleStopMetric?.walkStreetMeters)}</strong> · ${formatDuration(singleWalkSeconds)}<br/>` : "") +
+            (singleStopMetric ? walkTotalsHtml(stopWalkTotals(singleStopMetric)) : "") +
             `⏳ Tempo total na parada: <strong>${formatDuration(singleTotalSeconds)}</strong> (${singleWalkSeconds > 0 ? "caminhada + " : ""}entrega + parada)`;
 
           marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
@@ -1003,7 +1045,7 @@ export const LaboratoryMap = ({
           }
 
           layers.addLayer(marker);
-          if (singleDelivery) drawVehicleAccess(stop.anchor.position, singleDelivery.coordinate, seqNumber, singleStopMetric?.walkStreetMeters);
+          if (singleDelivery) drawVehicleAccess(stop.anchor.position, singleDelivery.coordinate, seqNumber, singleStopMetric ? stopWalkTotals(singleStopMetric) : undefined);
         }
       });
     } else {
@@ -1133,7 +1175,13 @@ export const LaboratoryMap = ({
 
         layers.addLayer(marker);
         const vehicleStop = vehicleStops.get(delivery.id);
-        if (vehicleStop) drawVehicleAccess(vehicleStop, delivery.coordinate, seqNumber, anchorWalkByDelivery.get(delivery.id));
+        if (vehicleStop) {
+          // Individual: rede da âncora ao ponto em frente (em geral 0) + trecho final que a conta usa (TASK-BG-043)
+          const networkMeters = anchorWalkByDelivery.get(delivery.id) ?? 0;
+          const finalLegMeters = countedFinalLegMeters(executedDeliveries.get(delivery.id) ?? delivery, effectiveAssumptions);
+          const totalMeters = networkMeters + finalLegMeters;
+          drawVehicleAccess(vehicleStop, delivery.coordinate, seqNumber, { networkMeters, finalLegMeters, totalMeters, walkingSeconds: totalMeters / (effectiveAssumptions.walkingSpeedMps || 1) });
+        }
       });
     }
 
@@ -1515,6 +1563,7 @@ export const LaboratoryMap = ({
     };
   }, [
     scenario,
+    executedScenario,
     graphStatusText,
     endpoints,
     attempts,

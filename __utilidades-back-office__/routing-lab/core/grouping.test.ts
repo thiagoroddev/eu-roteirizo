@@ -141,7 +141,7 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
     }
     // O mesmo vale para os limites obrigatorios vindos de sessao ou pacote antigo.
     const zeroed = createDefaultGroupingConfig({ searchRadiusMeters: 0, maxWalkingRadiusMeters: 0, maxWalkFromStopMeters: 0, maxLoopStreetMeters: -5 });
-    expect(zeroed).toMatchObject({ searchRadiusMeters: 150, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 120 });
+    expect(zeroed).toMatchObject({ searchRadiusMeters: 150, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 200, maxLoopStreetMeters: 120 });
     // Limite opcional de caminhada total: zero ou negativo e ausencia de limite em todos os leitores.
     expect(createDefaultGroupingConfig({ maxTotalWalkMeters: 0 })).not.toHaveProperty("maxTotalWalkMeters");
     expect(createDefaultGroupingConfig({ maxTotalWalkMeters: -1 })).not.toHaveProperty("maxTotalWalkMeters");
@@ -155,7 +155,8 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
 describe("core/grouping.ts - limites do card aplicados (TASK-BG-038)", () => {
   it("preenche os limites que o card mostra quando nao foram editados", () => {
     const config = createDefaultGroupingConfig({ enabled: true });
-    expect(config.maxWalkFromStopMeters).toBe(60);
+    // Padrão alto: o mantenedor não pediu o limite desde a parada (TASK-BG-043).
+    expect(config.maxWalkFromStopMeters).toBe(200);
     expect(config.maxLoopStreetMeters).toBe(120);
   });
 

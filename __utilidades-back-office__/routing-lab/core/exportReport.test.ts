@@ -208,6 +208,49 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("1min 40s");
   });
 
+  it("dossie mostra a distancia a pe com o trecho final", () => {
+    // A conta soma rede + trecho final; o dossiê mostra o mesmo total, com as duas parcelas (TASK-BG-043).
+    const attempt: LabRunAttempt = {
+      attemptId: "att_final_leg",
+      recipeId: "test-final-leg",
+      recipeName: "Teste Trecho Final",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 100,
+      scoreBreakdown: {
+        score: 500,
+        unit: "meters",
+        status: "available",
+        terms: [{ metric: "vehicleDistanceMeters", rawValue: 500, weight: 1.0, enabled: true, contribution: 500, status: "available" }],
+        constantContribution: 0,
+      },
+      durationMs: 10,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      metrics: {
+        vehicleDistanceMeters: 500,
+        vehicleTravelSeconds: 100,
+        walkStreetMeters: 300,
+        estimatedAccessMeters: 120,
+        walkingSeconds: 420,
+        serviceSeconds: 300,
+        stopOverheadSeconds: 60,
+        waitSeconds: 0,
+        stopCount: 1,
+        deliveryCount: 1,
+        packageCount: 1,
+        totalModeledTimeSeconds: 880,
+      },
+      routeSequence: ["del_1"],
+    };
+
+    const report = generateComparisonReport([attempt], mockFormula);
+    expect(report).toContain("| Distância a Pé (rede + trecho final) |");
+    expect(report).toContain("| 420 m |");
+    expect(report).toContain("Distância de Caminhada (rede + trecho final): **420 m** (pela rede 300 m + trecho final 120 m; tempo a pé: 7 min)");
+    expect(report).not.toContain("Distância a Pé (malha viária)");
+  });
+
   it("generateSequenceReport numera paradas e inclui partida e retorno em circuito fechado", () => {
     const circularEndpoints: ScenarioEndpoints = {
       start: { kind: "externalCoordinate", externalCoordinate: { lat: -22.98, lng: -43.2 } },

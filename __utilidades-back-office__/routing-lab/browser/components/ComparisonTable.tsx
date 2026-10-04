@@ -14,6 +14,7 @@ import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
+import { routeWalkMeters } from "../../core/walkBreakdown";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, comparisonCohort, computeCohortWinners, canCompareMetrics, evaluateAttemptEligibility } from "../../core/eligibility";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps, type ReferenceRunAttempt } from "../../core/referenceEvaluation";
@@ -54,7 +55,7 @@ function ReferenceCards({ reference, selected, onSelect }: { reference: Referenc
           ["Paradas do roteiro", metrics?.stopCount ?? reference.stops?.length],
           ["Endereços planejados", `${provenance.coverage.plannedDeliveryCount} / ${provenance.coverage.universeDeliveryCount}`],
           ["Distância de veículo", fmtDist(metrics?.vehicleDistanceMeters)],
-          ["Distância a pé", fmtDist(metrics ? metrics.walkStreetMeters + metrics.estimatedAccessMeters : undefined)],
+          ["Distância a pé", fmtDist(routeWalkMeters(metrics))],
           ["Tempo de entrega", fmtDur(metrics?.serviceSeconds)],
           ["Tempo total do roteiro", fmtDur(metrics?.totalModeledTimeSeconds)],
           ["Score experimental", Number.isFinite(reference.score) ? reference.score?.toFixed(1) : "N/D"],
@@ -380,7 +381,7 @@ export const ComparisonTable = ({
                   {scenarioDeliveryCount ? ` (de ${scenarioDeliveryCount} entregas)` : ""}
                 </div>
                 <div>
-                  🚗 Veic: {fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)} · 🚶 A pé: {fmtDist(tradeOff.bestGrouped.metrics?.walkStreetMeters)}
+                  🚗 Veic: {fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)} · 🚶 A pé: {fmtDist(routeWalkMeters(tradeOff.bestGrouped.metrics))}
                 </div>
                 <div>⏱️ Tempo Total: {fmtDur(tradeOff.bestGrouped.metrics?.totalModeledTimeSeconds)}</div>
               </div>
@@ -575,8 +576,8 @@ export const ComparisonTable = ({
                 <th scope="col" className="py-2.5 px-2.5 text-right" title="Distância viária percorrida pelo veículo (malha viária)">
                   Dist. Veículo (malha viária)
                 </th>
-                <th scope="col" className="py-2.5 px-2.5 text-right" title="Distância total de caminhada a pé nos circuitos (malha viária)">
-                  Dist. Caminhada (malha viária)
+                <th scope="col" className="py-2.5 px-2.5 text-right" title="Caminhada a pé como a conta usa: rede de ruas até o ponto em frente a cada endereço + trecho final até o pino">
+                  Dist. Caminhada (rede + trecho final)
                 </th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">
                   Tempo Total
@@ -707,7 +708,7 @@ export const ComparisonTable = ({
                       <td className="py-2.5 px-2.5 text-right font-mono text-muted-foreground">{fmtDist(metrics?.vehicleDistanceMeters)}</td>
 
                       {/* Distância a Pé */}
-                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDist(metrics?.walkStreetMeters)}</td>
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDist(routeWalkMeters(metrics))}</td>
 
                       {/* Tempo Total Modelado */}
                       <td

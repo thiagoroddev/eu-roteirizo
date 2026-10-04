@@ -288,6 +288,77 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
     expect(res.metrics.walkingSeconds).toBe(16);
   });
 
+  it("circuito vai pela rede ate o meio-fio e soma o trecho final", () => {
+    // Dois endereços no fundo do lote: o ponto da rede em frente a cada um fica 30 m do pino (TASK-BG-043).
+    const curbA = { lat: -22.95, lng: -43.19 };
+    const curbB = { lat: -22.95, lng: -43.1896 };
+    const withCurb = (id: string, curb: { lat: number; lng: number }): NormalizedDelivery => ({
+      ...createMockDelivery(id, curb.lat + 0.00027, curb.lng, 30),
+      roadProjection: { position: curb },
+    });
+    const scenario = createMockScenario([withCurb("A", curbA), withCurb("B", curbB)]);
+    const stop: LabStop = { id: "stop_fundo", anchor: { position: curbA }, deliveryIds: ["A", "B"], packageCount: 2, kind: "grouped" };
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn((anchor: { lat: number; lng: number }, members: readonly { lat: number; lng: number }[]) => ({
+        distanceMeters: 80,
+        durationSeconds: 80,
+        path: [anchor, ...members, anchor],
+        segments: [],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const res = evaluateGroupedSolution(scenario, [stop], dummyRoadProvider, walkingProvider, { assumptions: { walkingSpeedMps: 1.0, accessPolicy: "round_trip" } });
+
+    // A rede vai até o ponto em frente a cada endereço, não até o pino.
+    expect(walkingProvider.findWalkingCircuit).toHaveBeenCalledWith(curbA, [curbA, curbB]);
+    // Rede 80 m + trecho final 30 m ida e volta em cada endereço (120 m) = 200 m a pé, 200 s a 1 m/s.
+    expect(res.stopMetrics[0]).toMatchObject({ walkStreetMeters: 80, estimatedAccessMeters: 120, totalWalkMeters: 200, walkingSeconds: 200 });
+  });
+
+  it("grava os trechos a pe com rede e trecho final e a soma bate com a parada", () => {
+    // Mapa, card e dossiê leem estes trechos; a soma tem de ser a caminhada da conta (TASK-BG-043).
+    const curbA = { lat: -22.95, lng: -43.19 };
+    const curbB = { lat: -22.95, lng: -43.1896 };
+    const withCurb = (id: string, curb: { lat: number; lng: number }, access: number): NormalizedDelivery => ({
+      ...createMockDelivery(id, curb.lat + 0.0002, curb.lng, access),
+      roadProjection: { position: curb },
+    });
+    const scenario = createMockScenario([withCurb("A", curbA, 10), withCurb("B", curbB, 26)]);
+    const stop: LabStop = { id: "stop_trechos", anchor: { position: curbA }, deliveryIds: ["A", "B"], packageCount: 2, kind: "grouped" };
+    const segment = (distanceMeters: number) => ({
+      distanceMeters,
+      durationSeconds: distanceMeters,
+      path: [curbA, curbB],
+      streetNames: [],
+      isConnected: true,
+      evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+    });
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn(() => ({
+        distanceMeters: 99,
+        durationSeconds: 99,
+        path: [curbA, curbB, curbA],
+        segments: [segment(40), segment(9), segment(50)],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      })),
+    } as unknown as LocalWalkingProvider;
+
+    const res = evaluateGroupedSolution(scenario, [stop], dummyRoadProvider, walkingProvider, { assumptions: { walkingSpeedMps: 1.0, accessPolicy: "round_trip" } });
+    const metric = res.stopMetrics[0];
+
+    expect(metric.walkLegs).toEqual([
+      { networkMeters: 40, finalLegFromMeters: 0, finalLegToMeters: 10, totalMeters: 50, totalSeconds: 50 },
+      { networkMeters: 9, finalLegFromMeters: 10, finalLegToMeters: 26, totalMeters: 45, totalSeconds: 45 },
+      { networkMeters: 50, finalLegFromMeters: 26, finalLegToMeters: 0, totalMeters: 76, totalSeconds: 76 },
+    ]);
+    const legsTotal = metric.walkLegs!.reduce((sum, leg) => sum + leg.totalMeters, 0);
+    expect(legsTotal).toBe(metric.totalWalkMeters);
+    expect(Math.round(metric.walkLegs!.reduce((sum, leg) => sum + leg.totalSeconds, 0))).toBe(metric.walkingSeconds);
+  });
+
   it("preserva walkCircuitPath e walkSegments em StopMetrics para traçado da caminhada", () => {
     const dA = createMockDelivery("dA", -22.95, -43.19, 2);
     const dB = createMockDelivery("dB", -22.951, -43.191, 2);

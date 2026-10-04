@@ -13,12 +13,16 @@
 import { haversine } from "../../../src/utils/routing/geo";
 import { createDefaultGroupingConfig, createSingletonStops, type GroupingConfig, validateGroupingPartition } from "../core/grouping";
 import { sha256 } from "../core/manifest";
-import type { LabStop, NormalizedDelivery, Scenario } from "../core/types";
+import type { LabStop, NormalizedDelivery, OperationalAssumptions, Scenario } from "../core/types";
 import type { WalkingCircuitResult, WalkingRoutingProvider } from "../providers/localWalkingProvider";
+import { walkTarget } from "../core/vehicleAnchor";
+import { countedFinalLegMeters } from "../core/walkBreakdown";
 import { BudgetController, BudgetExhaustedError, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
 export interface PreRoutingGroupingOptions extends Partial<GroupingConfig> {
   readonly chunkSize?: number;
+  /** Política de acesso da rodada: o trecho final entra ida e volta ou só ida no limite de circuito (TASK-BG-043). */
+  readonly accessPolicy?: OperationalAssumptions["accessPolicy"];
   readonly budget?: {
     readonly maxOperations?: number;
     readonly signal?: AbortSignal;
@@ -42,18 +46,22 @@ interface WorkingGroup {
 }
 
 /**
- * Maior distância a pé pela rede, da âncora do grupo até cada endereço (membros atuais e candidato).
- * O card diz "Distância Máxima a Pé desde a Parada": é caminhada, não linha reta (TASK-BG-038). Conta o
+ * Maior distância a pé da âncora do grupo até cada endereço (membros atuais e candidato): pela rede até o
+ * ponto em frente ao endereço, mais o trecho final até o pino (TASK-BG-038, TASK-BG-043). Conta o
  * primeiro membro também: se ele já passa do limite, a parada não pode crescer sem violá-lo.
  */
+/** Caminhada do circuito como a conta usa: rede + trecho final de cada endereço pela política de acesso (TASK-BG-043). */
+const circuitWalkMeters = (networkMeters: number, members: readonly NormalizedDelivery[], options?: PreRoutingGroupingOptions): number =>
+  networkMeters + members.reduce((sum, member) => sum + countedFinalLegMeters(member, { accessPolicy: options?.accessPolicy ?? "round_trip" }), 0);
+
 function createWalkFromAnchor(walkingProvider: WalkingRoutingProvider): (group: WorkingGroup, candidate: NormalizedDelivery) => number {
   const cache = new Map<string, number>();
   const walk = (group: WorkingGroup, delivery: NormalizedDelivery): number => {
     const key = `${group.id}|${delivery.id}`;
     let meters = cache.get(key);
     if (meters === undefined) {
-      const segment = walkingProvider.findWalkingSegment(group.anchor.position, delivery.coordinate);
-      meters = segment.isConnected && Number.isFinite(segment.distanceMeters) ? segment.distanceMeters : Infinity;
+      const segment = walkingProvider.findWalkingSegment(group.anchor.position, walkTarget(delivery));
+      meters = segment.isConnected && Number.isFinite(segment.distanceMeters) ? segment.distanceMeters + (delivery.estimatedAccessMeters ?? 0) : Infinity;
       cache.set(key, meters);
     }
     return meters;
@@ -174,7 +182,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
       for (let insIdx = 0; insIdx <= group.members.length; insIdx++) {
         checkBudget();
         const candidateMemberList = [...group.members.slice(0, insIdx), del, ...group.members.slice(insIdx)];
-        const candidateCoords = candidateMemberList.map((m) => m.coordinate);
+        const candidateCoords = candidateMemberList.map(walkTarget);
 
         const testCircuit = walkingProvider.findWalkingCircuit(group.anchor.position, candidateCoords);
 
@@ -192,14 +200,15 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
         continue;
       }
 
-      // 2.5 Limite de distância de circuito na malha (maxLoopStreetMeters)
-      if (config.maxLoopStreetMeters && localBestCircuit.distanceMeters > config.maxLoopStreetMeters) {
-        recordExclusion(del.id, `exceeded_max_loop_street_${group.id}_(${localBestCircuit.distanceMeters}m > ${config.maxLoopStreetMeters}m)`);
+      // 2.5 Limite de circuito a pé (maxLoopStreetMeters): rede + trecho final, a caminhada que a parada vai ter
+      const candidateMemberList = [...group.members.slice(0, localBestInsertionIdx), del, ...group.members.slice(localBestInsertionIdx)];
+      const loopWalk = circuitWalkMeters(localBestCircuit.distanceMeters, candidateMemberList, options);
+      if (config.maxLoopStreetMeters && loopWalk > config.maxLoopStreetMeters) {
+        recordExclusion(del.id, `exceeded_max_loop_street_${group.id}_(${Math.round(loopWalk)}m > ${config.maxLoopStreetMeters}m)`);
         continue;
       }
 
       // 2.6 Limite de caminhada total (circuito de rua + acessos pedestres)
-      const candidateMemberList = [...group.members.slice(0, localBestInsertionIdx), del, ...group.members.slice(localBestInsertionIdx)];
       const totalAccess = candidateMemberList.reduce((sum, m) => sum + (m.estimatedAccessMeters || 0) * 2, 0);
       const totalWalk = localBestCircuit.distanceMeters + totalAccess;
 
@@ -232,8 +241,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
       targetGroup.members.splice(bestInsertionIndex, 0, del);
       targetGroup.bestCircuit = bestCircuitForCandidate;
     } else {
-      const initialCoord = del.coordinate;
-      const initialCircuit = walkingProvider.findWalkingCircuit(del.roadProjection.position, [initialCoord]);
+      const initialCircuit = walkingProvider.findWalkingCircuit(del.roadProjection.position, [walkTarget(del)]);
       workingGroups.push({
         id: `stop_g${groupCounter++}`,
         anchor: del.roadProjection,
@@ -410,10 +418,10 @@ export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProv
         }
       }
 
-      const memberCoords = group.members.map((m) => m.coordinate);
+      const memberCoords = group.members.map(walkTarget);
       for (let insIdx = 0; insIdx <= memberCoords.length; insIdx++) {
         checkBudget();
-        const candidateWaypoints = [...memberCoords.slice(0, insIdx), del.coordinate, ...memberCoords.slice(insIdx)];
+        const candidateWaypoints = [...memberCoords.slice(0, insIdx), walkTarget(del), ...memberCoords.slice(insIdx)];
         const circuitResult = walkingProvider.findWalkingCircuit(group.anchor.position, candidateWaypoints);
 
         if (!circuitResult.isConnected) {
@@ -421,8 +429,9 @@ export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProv
           continue;
         }
 
-        if (config.maxLoopStreetMeters && circuitResult.distanceMeters > config.maxLoopStreetMeters) {
-          recordExclusion(del.id, `exceeded_max_loop_street_${group.id}_(${circuitResult.distanceMeters}m > ${config.maxLoopStreetMeters}m)`);
+        const loopWalk = circuitWalkMeters(circuitResult.distanceMeters, [...group.members, del], options);
+        if (config.maxLoopStreetMeters && loopWalk > config.maxLoopStreetMeters) {
+          recordExclusion(del.id, `exceeded_max_loop_street_${group.id}_(${Math.round(loopWalk)}m > ${config.maxLoopStreetMeters}m)`);
           continue;
         }
 
@@ -442,7 +451,7 @@ export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProv
       targetGroup.bestCircuit = bestCircuitForCandidate;
     } else {
       const anchorPos = del.roadProjection?.position ?? del.coordinate;
-      const initialCircuit = walkingProvider.findWalkingCircuit(anchorPos, [del.coordinate]);
+      const initialCircuit = walkingProvider.findWalkingCircuit(anchorPos, [walkTarget(del)]);
       workingGroups.push({
         id: `stop_g${groupCounter++}`,
         anchor: {

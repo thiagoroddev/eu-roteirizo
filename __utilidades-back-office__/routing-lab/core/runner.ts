@@ -28,6 +28,8 @@ import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCa
 import { type ComparisonContext, type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest, canonicalJsonStringify, sha256, computeFormulaFingerprint } from "./manifest";
 import { validateEndpoints } from "./endpoints";
 import { projectExecutableScenario } from "./scenario";
+import { walkTarget } from "./vehicleAnchor";
+import { countedFinalLegMeters } from "./walkBreakdown";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
 import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, type ReferenceRunAttempt } from "./referenceEvaluation";
 
@@ -118,34 +120,6 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
     limits,
     fixedPartitionFingerprint: input.fixedStops ? sha256(canonicalJsonStringify(input.fixedStops)) : undefined,
   });
-}
-
-/**
- * Caminhada da âncora ao endereço na modalidade individual (TASK-BG-035). Toda entrega é parada:
- * o carro para na via (`roadProjection`) e a ida e volta a pé até o pino é o mesmo circuito da
- * parada unitária agrupada, então uma entrega custa a mesma caminhada nas duas modalidades.
- * Âncora no próprio pino (sem malha) não caminha.
- */
-function measureAnchorWalks(
-  scenario: Scenario,
-  sequence: readonly string[],
-  walkingProvider: WalkingRoutingProvider
-): { readonly walkByDelivery: ReadonlyMap<string, number>; readonly disconnected: readonly string[] } {
-  const deliveries = new Map(scenario.deliveries.map((d) => [d.id, d]));
-  const walkByDelivery = new Map<string, number>();
-  const disconnected: string[] = [];
-  for (const id of sequence) {
-    const delivery = deliveries.get(id);
-    const anchor = delivery?.roadProjection?.position;
-    if (!delivery || !anchor || (anchor.lat === delivery.coordinate.lat && anchor.lng === delivery.coordinate.lng)) continue;
-    const circuit = walkingProvider.findWalkingCircuit(anchor, [delivery.coordinate]);
-    if (circuit.isConnected && Number.isFinite(circuit.distanceMeters)) {
-      walkByDelivery.set(id, circuit.distanceMeters);
-    } else {
-      disconnected.push(id);
-    }
-  }
-  return { walkByDelivery, disconnected };
 }
 
 export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
@@ -250,6 +224,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         // Agrupa romaneios brutos sem referência humana prévia
         const groupingResult = await buildPreRoutingGroupsAsync(request.scenario, walkingProvider, {
           ...request.groupingConfig,
+          accessPolicy: assumptions.accessPolicy,
           budget: { controller: budgetController, signal: request.budget?.abortSignal },
         });
         stops = groupingResult.stops;
@@ -429,9 +404,9 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
                 networkProven = false;
                 continue;
               }
-              // Até o endereço: depois da TASK-BG-035 a roadProjection é a âncora de rua do membro, não o pino.
-              const segment = walkingProvider.findWalkingSegment(stop.anchor.position, delivery.coordinate);
-              maxWalkFromAnchorMeters = Math.max(maxWalkFromAnchorMeters, segment.distanceMeters);
+              // Até o endereço: pela rede até o ponto em frente a ele, mais o trecho final até o pino (TASK-BG-043).
+              const segment = walkingProvider.findWalkingSegment(stop.anchor.position, walkTarget(delivery));
+              maxWalkFromAnchorMeters = Math.max(maxWalkFromAnchorMeters, segment.distanceMeters + (delivery.estimatedAccessMeters ?? 0));
               networkProven = networkProven && segment.isConnected && segment.evidence.isNetworkProven;
             }
             return { stopId: stop.id, maxWalkFromAnchorMeters, networkProven };
@@ -442,30 +417,26 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           endpoints: activeEndpoints,
           assumptions,
         });
-        const anchorWalks = measureAnchorWalks(request.scenario, execResult.sequence, walkingProvider);
-        const anchorWalkMeters = anchorWalks.disconnected.length > 0 ? Infinity : [...anchorWalks.walkByDelivery.values()].reduce((sum, meters) => sum + meters, 0);
         metrics = evalResult.metrics;
         // The legacy individual evaluator measures one-way access. Apply the executed
-        // common profile here so both modalities include the same physical costs.
+        // common profile here so both modalities include the same physical costs. O carro para em frente
+        // ao endereço (roadProjection), então a caminhada é o trecho final até o pino, ida e volta (TASK-BG-043).
         const accessMeters = metrics.estimatedAccessMeters * (assumptions.accessPolicy === "one_way" ? 1 : 2);
-        const walkStreetMeters = metrics.walkStreetMeters + anchorWalkMeters;
-        const walkingSeconds = assumptions.walkingSpeedMps > 0 ? (walkStreetMeters + accessMeters) / assumptions.walkingSpeedMps : NaN;
+        const walkingSeconds = assumptions.walkingSpeedMps > 0 ? (metrics.walkStreetMeters + accessMeters) / assumptions.walkingSpeedMps : NaN;
         metrics = {
           ...metrics,
-          walkStreetMeters,
           estimatedAccessMeters: accessMeters,
           walkingSeconds,
           totalModeledTimeSeconds: metrics.vehicleTravelSeconds + walkingSeconds + metrics.serviceSeconds + metrics.stopOverheadSeconds + metrics.waitSeconds,
         };
+        // Cada trecho até um endereço leva o trecho final dele, para o card e o dossiê mostrarem o que a conta usou.
+        const deliveriesById = new Map(request.scenario.deliveries.map((d) => [d.id, d]));
         legs = evalResult.legs.map((leg) => {
-          const anchorWalk = leg.toDeliveryId ? anchorWalks.walkByDelivery.get(leg.toDeliveryId) : undefined;
-          return anchorWalk ? { ...leg, walkDistanceMeters: leg.walkDistanceMeters + anchorWalk } : leg;
+          const delivery = leg.toDeliveryId ? deliveriesById.get(leg.toDeliveryId) : undefined;
+          return delivery ? { ...leg, accessWalkMeters: countedFinalLegMeters(delivery, assumptions) } : leg;
         });
-        validity = anchorWalks.disconnected.length > 0 ? "invalid" : evalResult.integrity.validity;
-        validityErrors =
-          anchorWalks.disconnected.length > 0
-            ? [...(evalResult.integrity.errors ?? []), ...anchorWalks.disconnected.map((id) => `Entrega "${id}" sem caminhada conectada entre a âncora do veículo e o endereço.`)]
-            : evalResult.integrity.errors;
+        validity = evalResult.integrity.validity;
+        validityErrors = evalResult.integrity.errors;
       }
 
       // Avaliação independente e neutra sob a régua comum de comparação da rodada

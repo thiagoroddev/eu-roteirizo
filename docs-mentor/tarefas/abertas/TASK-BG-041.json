@@ -33,7 +33,9 @@
     "muda": [],
     "criterios_aceite": [],
     "impacto": null,
-    "riscos": [],
+    "riscos": [
+      "Calcada do A* regrediu na TASK-BG-043: o lado era inferido pelo pino (buildSidewalkGeometry usa from/to), e a rede agora termina no ponto em frente ao endereco, no eixo da rua; passar o pino como referencia de lado. Objetivo: mesma calcada no Valhalla."
+    ],
     "dependencias_novas": [],
     "proporcionalidade": null
   },

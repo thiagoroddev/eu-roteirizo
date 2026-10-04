@@ -146,7 +146,8 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
           (stop) =>
             (limits.maxTotalWalkMeters !== undefined && stop.totalWalkMeters > limits.maxTotalWalkMeters) ||
             // Parada de um endereço só não tem como ser dividida: o limite de circuito é de agrupamento (TASK-BG-038).
-            (limits.maxLoopStreetMeters !== undefined && stop.deliveryCount > 1 && stop.walkStreetMeters > limits.maxLoopStreetMeters)
+            // Confere a caminhada da parada, rede + trecho final, a mesma que a conta usa (TASK-BG-043).
+            (limits.maxLoopStreetMeters !== undefined && stop.deliveryCount > 1 && stop.totalWalkMeters > limits.maxLoopStreetMeters)
         ))
     )
       reasons.push("A solução viola os limites operacionais comuns da rodada.");

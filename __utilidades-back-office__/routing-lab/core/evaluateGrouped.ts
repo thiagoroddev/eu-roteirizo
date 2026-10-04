@@ -28,6 +28,8 @@ import type {
   TechnicalValidity,
 } from "./types";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
+import { walkTarget } from "./vehicleAnchor";
+import { buildStopWalkLegs } from "./walkBreakdown";
 
 export interface GroupedEvaluationOptions {
   /** Pressupostos operacionais de velocidade, tempos de atendimento e overhead. */
@@ -129,9 +131,10 @@ export const evaluateGroupedSolution = (
 
     totalDeliveryCount += memberDeliveries.length;
 
-    // Circuito pedestre fechado: âncora -> membro 1 -> membro 2 -> ... -> âncora
+    // Circuito pedestre fechado pela rede: âncora -> em frente ao membro 1 -> ... -> âncora. O trecho final
+    // até cada pino entra abaixo, como acesso ida e volta (TASK-BG-043).
     const anchorCoord = stop.anchor.position;
-    const memberCoords = memberDeliveries.map((d) => d.coordinate);
+    const memberCoords = memberDeliveries.map(walkTarget);
     const circuit: WalkingCircuitResult = walkingProvider.findWalkingCircuit(anchorCoord, memberCoords);
 
     let stopWalkStreetMeters = circuit.distanceMeters;
@@ -184,6 +187,13 @@ export const evaluateGroupedSolution = (
       deliveryUnitCount: stopUnitsCount,
       walkCircuitPath: circuit.path,
       walkSegments: circuit.segments,
+      walkLegs: circuit.isConnected
+        ? buildStopWalkLegs(
+            circuit.segments.map((segment) => segment.distanceMeters),
+            memberDeliveries,
+            assumptions
+          )
+        : [],
     });
   }
 

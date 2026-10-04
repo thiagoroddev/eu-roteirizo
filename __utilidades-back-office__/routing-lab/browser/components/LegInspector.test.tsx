@@ -227,6 +227,59 @@ describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () =>
     expect(screen.getByText(/1.50 km \(1500m\)/)).toBeDefined();
   });
 
+  it("card de inspecao mostra o trecho e o total da parada com o trecho final", () => {
+    // Mesmos números do mapa: lidos de walkLegs e dos totais da parada (TASK-BG-043).
+    const { container } = render(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        totalLegs={5}
+        focusedStop={{
+          stop: { id: "stop_1", anchor: { position: { lat: -23.55, lng: -46.63 } }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const },
+          stopIndex: 0,
+          totalStops: 3,
+          activeAddressIndex: 1,
+          totalAddresses: 2,
+          legFrom: "Endereço 1",
+          legTo: "Endereço 2",
+          walkLeg: { networkMeters: 9, finalLegFromMeters: 10, finalLegToMeters: 26, totalMeters: 45, totalSeconds: 45 },
+          stopWalk: { networkMeters: 99, finalLegMeters: 72, totalMeters: 171, walkingSeconds: 171 },
+        }}
+      />
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("Distância do trecho (rede + trecho final): 45 m");
+    expect(text).toContain("Tempo do trecho: 45s");
+    expect(text).toContain("Pela rede: 9 m");
+    expect(text).toContain("Trecho final de saída (pino → rua): 10 m");
+    expect(text).toContain("Trecho final de chegada (rua → pino): 26 m");
+    expect(text).toContain("Caminhada total (rede + trecho final): 171 m");
+    expect(text).toContain("Pela rede: 99 m");
+    expect(text).toContain("Trecho final (pino ↔ rua): 72 m");
+    expect(text).toContain("Tempo a pé: 3 min");
+    expect(text).not.toContain("malha viária):");
+  });
+
+  it("trecho individual mostra rede e trecho final ate o endereco", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "del_1",
+      toDeliveryId: "del_2",
+      vehiclePathCoordinates: [{ lat: -23.55, lng: -46.63 }],
+      vehicleDistanceMeters: 1500,
+      vehicleDurationSeconds: 180,
+      walkDistanceMeters: 0,
+      accessWalkMeters: 60,
+      status: "connected",
+      streetNames: [],
+    };
+    render(<LegInspector leg={leg} legIndex={0} totalLegs={1} />);
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+    // O carro para em frente ao endereço: rede 0 e trecho final ida e volta (TASK-BG-043).
+    expect(screen.getByText(/Caminhada da âncora ao endereço/i)).toBeDefined();
+    expect(screen.getByText("60 m (ida e volta)")).toBeDefined();
+    expect(screen.getByText(/rede 0 m · trecho final 60 m/)).toBeDefined();
+  });
+
   it("sem caminhada (veículo no próprio endereço) não exibe a linha", () => {
     const leg: RouteLeg = {
       fromDeliveryId: "del_1",

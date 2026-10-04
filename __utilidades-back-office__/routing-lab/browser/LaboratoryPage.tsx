@@ -19,6 +19,7 @@ import {
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
+import { stopWalkTotals } from "../core/walkBreakdown";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { StepDecisionTrace, CandidateEvaluation } from "../core/trace";
 import { computeHaversineMeters } from "../core/trace";
@@ -1017,9 +1018,12 @@ export const LaboratoryPage = () => {
     const distancesToAnchor = memberDeliveries.map((del) => computeHaversineMeters(stop.anchor.position, del.coordinate));
     const maxDistToAnchor = distancesToAnchor.length > 0 ? Math.max(...distancesToAnchor) : 0;
 
-    let walkMeters = stopMetric?.walkStreetMeters;
-    let walkSeconds = stopMetric?.walkingSeconds;
-    if (walkMeters === undefined || !Number.isFinite(walkMeters) || walkMeters === 0) {
+    // Caminhada da parada e do trecho como a conta usou: rede + trecho final (TASK-BG-043); sem rodada, linha reta
+    const stopWalk = stopMetric ? stopWalkTotals(stopMetric) : undefined;
+    const walkLeg = stopMetric?.walkLegs?.[addrIdx];
+    let walkMeters = stopWalk?.totalMeters;
+    let walkSeconds = stopWalk?.walkingSeconds;
+    if (!stopWalk) {
       let circMeters = 0;
       let curr = stop.anchor.position;
       for (const m of memberDeliveries) {
@@ -1060,6 +1064,8 @@ export const LaboratoryPage = () => {
       stopTotalSeconds,
       searchRadiusMeters: groupingConfig?.searchRadiusMeters ?? groupingConfig?.maxWalkingRadiusMeters ?? 150,
       maxDistToAnchorMeters: maxDistToAnchor,
+      walkLeg,
+      stopWalk,
     };
   }, [focusedStopId, focusedAddressIndex, focusedAttempt, scenario, assumptions, groupingConfig]);
 
@@ -1372,6 +1378,7 @@ export const LaboratoryPage = () => {
           <div className="relative w-full rounded-lg border border-border overflow-hidden">
             <LaboratoryMap
               scenario={scenario}
+              executedScenario={labRunner.manifest?.scenario}
               graphStatusText={roadGraphInfo ?? undefined}
               endpoints={isPickingStartCoordinate || !labRunner.manifest ? endpoints : activeExecutedEndpoints}
               attempts={displayedAttempts}

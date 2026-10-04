@@ -16,10 +16,11 @@ import {
   type RoutingEngineId,
 } from "./types";
 import type { StepDecisionTrace } from "./trace";
-import type { GroupingConfig } from "./grouping";
+import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "./grouping";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
+import { routeWalkMeters } from "./walkBreakdown";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
@@ -107,7 +108,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
       `- **Melhor Receita Individual**: **${tradeOff.bestIndividual.recipeName}** (Score: \`${tradeOff.bestIndividual.score?.toFixed(2)} ${formula.unit}\`, Dist. Veicular: ${fmtDist(tradeOff.bestIndividual.metrics?.vehicleDistanceMeters)})`
     );
     lines.push(
-      `- **Melhor Receita Agrupada**: **${tradeOff.bestGrouped.recipeName}** (Score: \`${tradeOff.bestGrouped.score?.toFixed(2)} ${formula.unit}\`, Paradas: ${tradeOff.bestGrouped.metrics?.stopCount ?? tradeOff.bestGrouped.stops?.length ?? "-"}, Dist. Veicular: ${fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)}, Dist. a Pé: ${fmtDist(tradeOff.bestGrouped.metrics?.walkStreetMeters)})`
+      `- **Melhor Receita Agrupada**: **${tradeOff.bestGrouped.recipeName}** (Score: \`${tradeOff.bestGrouped.score?.toFixed(2)} ${formula.unit}\`, Paradas: ${tradeOff.bestGrouped.metrics?.stopCount ?? tradeOff.bestGrouped.stops?.length ?? "-"}, Dist. Veicular: ${fmtDist(tradeOff.bestGrouped.metrics?.vehicleDistanceMeters)}, Dist. a Pé (rede + trecho final): ${fmtDist(routeWalkMeters(tradeOff.bestGrouped.metrics))})`
     );
 
     const deltaKmStr =
@@ -125,7 +126,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
   }
 
-  lines.push("| # | Receita | Modalidade | Status | Score experimental | Paradas | Distância Veículo (malha viária) | Distância a Pé (malha viária) | Duração Total | Tempo CPU | Operações |");
+  lines.push("| # | Receita | Modalidade | Status | Score experimental | Paradas | Distância Veículo (malha viária) | Distância a Pé (rede + trecho final) | Duração Total | Tempo CPU | Operações |");
   lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
 
   // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
@@ -160,7 +161,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
 
     const scoreText = att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D";
     const distVeic = fmtDist(att.metrics?.vehicleDistanceMeters);
-    const distPe = fmtDist(att.metrics?.walkStreetMeters);
+    const distPe = fmtDist(routeWalkMeters(att.metrics));
     const totalTimeSeconds =
       att.metrics?.totalModeledTimeSeconds ??
       (att.metrics
@@ -218,7 +219,9 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         lines.push(`  - **Grandezas Físicas Computadas no Percurso**:`);
         lines.push(`    - Distância de Veículo (malha viária): **${fmtDist(att.metrics.vehicleDistanceMeters)}** (${att.metrics.vehicleDistanceMeters?.toFixed(1) ?? "0"} m)`);
         lines.push(`    - Tempo de Trânsito do Veículo: **${fmtDur(att.metrics.vehicleTravelSeconds)}** (${att.metrics.vehicleTravelSeconds?.toFixed(1) ?? "0"} s)`);
-        lines.push(`    - Distância de Caminhada (malha viária): **${fmtDist(att.metrics.walkStreetMeters)}** (Tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`);
+        lines.push(
+          `    - Distância de Caminhada (rede + trecho final): **${fmtDist(routeWalkMeters(att.metrics))}** (pela rede ${fmtDist(att.metrics.walkStreetMeters)} + trecho final ${fmtDist(att.metrics.estimatedAccessMeters)}; tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`
+        );
         lines.push(`    - Tempo de Atendimento: **${fmtDur(att.metrics.serviceSeconds)}**`);
         lines.push(`    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} paradas)`);
       }
@@ -504,7 +507,7 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- ${provenance.evaluationSource === "network" ? "Avaliação viária" : "Avaliação geodésica"} pelo motor do laboratório.`);
     lines.push(`- Cobertura: ${provenance.coverage.plannedDeliveryCount}/${provenance.coverage.universeDeliveryCount} endereços.`);
     lines.push(
-      `- Veículo: ${fmtDist(reference.metrics?.vehicleDistanceMeters)}; a pé: ${fmtDist(reference.metrics?.walkStreetMeters)}; tempo total: ${fmtDur(reference.metrics?.totalModeledTimeSeconds)}.`
+      `- Veículo: ${fmtDist(reference.metrics?.vehicleDistanceMeters)}; a pé (rede + trecho final): ${fmtDist(routeWalkMeters(reference.metrics))}; tempo total: ${fmtDur(reference.metrics?.totalModeledTimeSeconds)}.`
     );
     if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
     lines.push("", "### Parâmetros efetivos e origem", "");
@@ -669,8 +672,8 @@ export function generateFullLabReport(params: LabReportParams): string {
             : (grouping.strategy ?? "Agrupamento Prévio (Cluster-First)");
     lines.push(`- **Modo de Agrupamento**: **${strategyLabel}**`);
     lines.push(`- **Raio de Busca Espacial**: **${grouping.searchRadiusMeters ?? grouping.maxWalkingRadiusMeters ?? 150} m**`);
-    lines.push(`- **Distância Máxima a Pé da Parada**: **${grouping.maxWalkFromStopMeters !== undefined ? `${grouping.maxWalkFromStopMeters} m` : "60 m"}**`);
-    lines.push(`- **Limite de Circuito a Pé na Rede**: **${grouping.maxLoopStreetMeters !== undefined ? `${grouping.maxLoopStreetMeters} m` : "120 m"}**`);
+    lines.push(`- **Distância Máxima a Pé da Parada**: **${grouping.maxWalkFromStopMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters} m**`);
+    lines.push(`- **Limite de Circuito a Pé (rede + trecho final)**: **${grouping.maxLoopStreetMeters ?? DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters} m**`);
     lines.push(`- **Máximo de Pacotes por Parada**: ${grouping.maxPackagesPerStop !== undefined ? `**${grouping.maxPackagesPerStop} pacotes**` : "_Ilimitado_"}`);
   }
   lines.push("");

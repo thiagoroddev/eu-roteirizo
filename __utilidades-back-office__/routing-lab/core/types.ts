@@ -117,6 +117,8 @@ export interface RouteLeg {
   readonly vehicleDistanceMeters: number;
   readonly vehicleDurationSeconds: number;
   readonly walkDistanceMeters: number;
+  /** Trecho final até o pino do endereço de chegada, como a conta usa (ida e volta pela política); fora de walkDistanceMeters (TASK-BG-043). */
+  readonly accessWalkMeters?: number;
   readonly status: "connected" | "missing" | "estimatedAccess";
   readonly streetNames: readonly string[];
   readonly evidence?: PathEvidence;
@@ -259,6 +261,17 @@ export interface StopMetrics {
   readonly deliveryUnitCount: number;
   readonly walkCircuitPath?: readonly Coordinate[];
   readonly walkSegments?: readonly WalkingRouteSegment[];
+  /** Caminhada de cada trecho de walkSegments com o trecho final; os trechos somam totalWalkMeters (TASK-BG-043). */
+  readonly walkLegs?: readonly WalkLegBreakdown[];
+}
+
+/** Um trecho a pé da parada: rede + trecho final de saída (pino -> rua) + de chegada (rua -> pino). */
+export interface WalkLegBreakdown {
+  readonly networkMeters: number;
+  readonly finalLegFromMeters: number;
+  readonly finalLegToMeters: number;
+  readonly totalMeters: number;
+  readonly totalSeconds: number;
 }
 
 export interface GroupedSolution {

@@ -1,0 +1,279 @@
+{
+  "id": "TASK-BG-043",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: caminhada ate o meio-fio em frente ao endereco e trecho final do meio-fio ao pino contado como caminhada, nos motores A* e Valhalla (sem trecho a pe de 0 m quando a rede encaixa o endereco na ancora)",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-042"
+  ],
+  "ordem_motivo": "O trecho final parte do pino representativo do endereco, que a TASK-BG-042 passa a definir ao juntar os pacotes do mesmo predio",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 23:23",
+  "iniciada_em": "04/10/26 14:27",
+  "commit_base": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+  "concluida_em": "04/10/26 17:57",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/vehicleAnchor.ts - assignVehicleAnchors grava em estimatedAccessMeters o trecho final, em linha reta, do ponto da rede em frente ao endereco (roadProjection, na rua do endereco) ate o pino, quando o acesso nao foi informado; exporta walkTarget(delivery), o ponto da rede em frente ao endereco",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts - padrao da 'Distancia maxima a pe desde a parada' sobe de 60 m para 200 m (decisao do mantenedor no Portao 1: o limite nao foi pedido por ele, fica com valor alto)",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts - circuitos (sync e async) e semente vao pela rede ate o ponto em frente a cada endereco; a distancia a pe desde a parada soma o trecho final (ida)",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - circuito da parada pela rede ate o ponto em frente a cada endereco; o trecho final ja entra pelo acesso (ida e volta, conforme a politica de acesso)",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - evidencia da distancia desde a ancora = rede ate o ponto em frente ao endereco + trecho final; sai measureAnchorWalks, porque na individual a ancora ja e o ponto em frente ao endereco e a caminhada inteira e o acesso",
+      "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts - trecho final gravado como acesso",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts - distancia desde a parada com trecho final",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts - circuito pela rede ate o meio-fio mais trecho final",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - endereco encaixado na ancora ainda caminha o trecho final; teste da TASK-BG-035 (individual igual a parada unitaria) passa a comparar a caminhada total",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie le os padroes de core/grouping.ts em vez de \"60 m\" e \"120 m\" escritos",
+      "__utilidades-back-office__/routing-lab/core/grouping.test.ts - padrao desde a parada 200 m",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - parada expandida desenha o trecho final de cada endereco (ponto da rede em frente -> pino, tracejado) com a medida que a conta usa; pedido do mantenedor na validacao, porque sem ele a linha a pe parava na rua",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - trecho final desenhado",
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.ts - fonte unica da caminhada por trecho da parada: rede + trecho final de saida + trecho final de chegada, total e tempo; os trechos somam a caminhada da parada",
+      "__utilidades-back-office__/routing-lab/core/types.ts - StopMetrics.walkLegs com o detalhamento gravado pela avaliacao",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - grava walkLegs e tira o total da parada da soma dos trechos",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - linhas de trecho, popups da ancora (recolhida e expandida), parada de um endereco e individual leem walkLegs/totalWalkMeters; sem recalculo em linha reta quando a rede da 0",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx e browser/components/LegInspector.tsx - card de inspecao mostra o trecho (rede, trechos finais, total, tempo) e o total da parada com rede + trecho final",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx e core/exportReport.ts - distancia a pe = rede + trecho final, com as duas parcelas no dossie",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx e browser/components/LaboratoryMap.tsx - mapa recebe o cenario executado (manifesto) e desenha trecho final, acesso individual e medidas dele; o cenario da pagina vem da importacao com o ponto em frente = pino",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts, core/runner.ts e core/eligibility.ts - limite de circuito a pe confere rede + trecho final (politica de acesso), igual a caminhada da parada",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts e browser/components/GroupingControls.tsx - rotulo do limite: circuito a pe (rede + trecho final)",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx - testes do card procuram o rotulo novo do limite de circuito",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - card de inspecao: trecho e totais com trecho final; trecho individual",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - rotulo e ajuda do limite de circuito a pe (rede + trecho final)",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts - limite de circuito confere a caminhada total",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - dossie com distancia a pe rede + trecho final",
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.test.ts - trechos somam a caminhada da parada",
+      "__utilidades-back-office__/romaneios/Romaneios-criados-lab/romaneio-teste-9-paradas.xlsx - romaneio de teste criado pelo mantenedor no laboratorio, usado na validacao 4 (comparacao do agrupamento antes e depois)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Quem projeta a ancora grava o trecho final (ponto da rede em frente ao endereco ate o pino, linha reta) como acesso a pe; acesso informado e mantido; sem malha, acesso zero.",
+        "teste": "__utilidades-back-office__/routing-lab/core/vehicleAnchor.test.ts > trecho do meio-fio ao pino vira acesso a pe"
+      },
+      {
+        "texto": "A distancia a pe desde a parada e a rede ate o ponto em frente ao endereco mais o trecho final; com limite de 60 m, endereco fundo no lote passa do limite mesmo perto em linha reta; o padrao do limite e 200 m.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > distancia desde a parada soma o trecho final ate o pino"
+      },
+      {
+        "texto": "O circuito da parada vai pela rede ate o ponto em frente a cada endereco (walkStreetMeters) e o trecho final entra como acesso de ida e volta (estimatedAccessMeters), no total e no tempo a pe.",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts > circuito vai pela rede ate o meio-fio e soma o trecho final"
+      },
+      {
+        "texto": "Com um motor que encaixa o pino no mesmo ponto da ancora (caso do Valhalla), a caminhada nao zera: a entrega caminha o trecho final ida e volta, e a evidencia do limite desde a ancora inclui esse trecho.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > endereco encaixado na ancora ainda caminha o trecho final ate o pino"
+      },
+      {
+        "texto": "Na parada expandida, cada endereco ganha a linha do trecho final, do ponto da rede em frente ate o pino, com a distancia que entra na conta (ida e ida e volta).",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > desenha o trecho final do meio-fio ao pino em cada endereco da parada"
+      },
+      {
+        "texto": "Cada trecho a pe da parada tem rede, trecho final de saida e de chegada, total e tempo; os trechos somam a caminhada e o tempo a pe da parada, nas politicas ida e volta e so ida.",
+        "teste": "__utilidades-back-office__/routing-lab/core/walkBreakdown.test.ts > os trechos somam a caminhada da parada com o trecho final"
+      },
+      {
+        "texto": "A avaliacao agrupada grava esse detalhamento por trecho e o total da parada e a soma dele.",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts > grava os trechos a pe com rede e trecho final e a soma bate com a parada"
+      },
+      {
+        "texto": "No mapa, a linha de cada trecho mostra total, tempo, rede e trechos finais; o popup da ancora mostra a caminhada total (rede + trecho final) e o tempo a pe coerentes.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > trecho a pe e ancora mostram rede, trecho final, total e tempo"
+      },
+      {
+        "texto": "No card de inspecao, o trecho e os totais da parada mostram rede, trecho final, total e tempo iguais aos do mapa.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > card de inspecao mostra o trecho e o total da parada com o trecho final"
+      },
+      {
+        "texto": "Na comparacao e no dossie, a distancia a pe e rede + trecho final, com as parcelas no dossie.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossie mostra a distancia a pe com o trecho final"
+      },
+      {
+        "texto": "O mapa desenha o trecho final de cada endereco a partir do cenario da rodada (ponto em frente e medida que a conta usou), nao do cenario importado.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > trecho final usa o cenario executado, nao o importado"
+      },
+      {
+        "texto": "O limite de circuito a pe barra o candidato pela caminhada total (rede + trecho final), nas politicas ida e volta e so ida.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > limite de circuito conta o trecho final ate o pino"
+      },
+      {
+        "texto": "A elegibilidade confere o limite de circuito pela caminhada total da parada.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > limite de circuito confere a caminhada total com o trecho final"
+      }
+    ],
+    "pedido_original": "Fatia do epico TASK-BG-036 criada na validacao da TASK-BG-038: o Valhalla /locate mostrou o endereco 3 encaixado a 25 m do pino, no mesmo ponto da ancora, e a caminhada deu 0 m. Titulo: caminhada ate o meio-fio em frente ao endereco e trecho final do meio-fio ao pino contado como caminhada, nos motores A* e Valhalla. || Portao 1 (04/10/26): 1-ok; 2-esse limite eu nao pedi pra existir, a IA criou. Deixa com valor padrao alto 200m. || Validacao (04/10/26): a linha da ancora ate o primeiro endereco aparece, pelas ruas tb, mas da rua ate os pinos nao. [...] incluir agora. || Validacao 2 (04/10/26): toda linha de trecho deve mostrar distancia e tempo assim como no card 'Inspecao de parada' corretamente, o ancora mostra o tempo e distancia total no popup [...] talvez seja melhor colocar log em mais cards [...] esta corrigindo uma coisa e regredindo em outra, precisando de adaptacao pra atender o mapa, log e calculos. || Validacao 3 (04/10/26): no motor A* fica tendo endereco aleatorio sem tracado de caminhada no mapa; o limite circular parece ser ultrapassado (mostra 480 total circular quando configurei maximo 400) [...] investigue o bug. so vai fechar depois de resolver.",
+    "solucao_sugerida": "Caminhada pela rede ate o meio-fio em frente ao endereco e trecho final ate o pino contado como caminhada.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Usar o acesso fora da rede que o modelo ja tem (estimatedAccessMeters, ida e volta pela politica de acesso) com o trecho final medido do ponto da rede em frente ao endereco ate o pino, e mandar a rede ate esse ponto",
+        "pegaria_o_caso": "Sim, nos dois motores: o trecho final vem da geometria, nao do encaixe do motor; a rede vai a rua do endereco, nao a rua mais proxima do pino.",
+        "custo": "Trocar o destino da caminhada em quatro chamadas e preencher um campo que hoje fica 0."
+      },
+      {
+        "pratica": "Embrulhar o provedor de caminhada e somar o trecho final dentro da distancia de cada trecho",
+        "pegaria_o_caso": "Sim, mas mistura rede e acesso: o limite de circuito 'na rede' passaria a medir o acesso e a politica de acesso deixaria de valer.",
+        "custo": "Provedor novo e uma segunda definicao de acesso."
+      },
+      {
+        "pratica": "Perguntar ao Valhalla (/locate) onde ele encaixou o pino e somar a distancia do encaixe",
+        "pegaria_o_caso": "Em parte: so o Valhalla, uma chamada a mais por endereco, e o encaixe continua podendo cair na rua de tras.",
+        "custo": "Rede e latencia, e regra diferente no A*."
+      }
+    ],
+    "problema_canonico": "Acesso fora da rede no roteamento pedestre (snapping offset / last-meter access): distancia do ponto encaixado na via ate a porta",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao pedido; o caminho e reaproveitar o campo de acesso que o modelo ja tem, em vez de somar o trecho final na distancia da rede.",
+      "o_que_preocupa": "O ponto da rede fica no eixo da rua, entao o trecho final inclui meia largura da via; e os desenhos e popups so mostram o trecho final quando a TASK-BG-039 e a TASK-BG-041 chegarem.",
+      "o_que_existe_pronto_80_porcento": "estimatedAccessMeters com politica de ida e volta (evaluateGrouped, evaluate, runner) e a ancora na rua do endereco (defaultVehicleStop, TASK-BG-035)."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Valhalla e OSRM encaixam a coordenada na via mais proxima e devolvem a distancia a partir do encaixe, sem o trecho ate a porta",
+        "Modelos de entrega urbana separam caminhada na rede e acesso ao predio (door-to-curb)",
+        "O proprio laboratorio: estimatedAccessMeters com politica de acesso"
+      ],
+      "motivo_descarte": "Nenhuma biblioteca resolve o trecho ate a porta: e regra do modelo, e o modelo ja tem o campo.",
+      "o_que_resta_construir": "Medir o trecho final ao projetar a ancora e mandar a rede ate o ponto em frente ao endereco."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "estimatedAccessMeters, politica de acesso e defaultVehicleStop",
+      "custo_estimado": "zero",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "cerca de 1 semana (modelo de acesso proprio)"
+    },
+    "impacto": "Caminhada de todas as receitas nos dois motores: limites de agrupamento, circuito, tempo a pe, evidencia de elegibilidade e referencia humana. App normal: nada.",
+    "riscos": [
+      "Rodadas mudam: a caminhada pela rede (walkStreetMeters) cai e o acesso (estimatedAccessMeters) aparece; no Valhalla o total sobe, porque o trecho final deixa de sumir.",
+      "O limite desde a parada passa a contar o trecho final, mas com padrao de 200 m quase nunca barra; quem baixar o valor no card ve o efeito.",
+      "Cenario antigo com acesso informado e ancora propria continua com os valores dele.",
+      "Ate a TASK-BG-039, a parada de um endereco e o painel de inspecao mostram so a parte pela rede ou o trecho final como 'linha reta'.",
+      "A TASK-BG-040 vai recalcular a caminhada da parada pelos segmentos; precisa somar walkLegs (rede + trecho final), nao so a distancia de rede do segmento."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que o trecho do meio-fio ao pino conte como caminhada nos dois motores; proponho preencher o campo de acesso que o modelo ja usa e mandar a rede ate o ponto em frente ao endereco, em quatro chamadas. Nenhum modulo novo; sai uma funcao que vira codigo morto (measureAnchorWalks).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Caminhada = rede ate o ponto em frente ao endereco + trecho final ate o pino como acesso ida e volta, igual no A* e no Valhalla; limite desde a parada conta o trecho final, com padrao de 200 m.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O modelo ja separava rede e acesso, mas o acesso ficava 0: o trecho final nao precisava de motor, so de geometria. A TASK-BG-039 passa a mostrar as duas parcelas por endereco, e a TASK-BG-041 desenha o trecho final.",
+      "a_direcao_se_mantem": true,
+      "porque": "A caminhada fica correta nos dois motores sem mudar o contrato entre fatias: StopMetrics continua com walkStreetMeters e estimatedAccessMeters, agora preenchido."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "04/10/26 16:43",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1074282) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 17:57",
+      "commit_execucao": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+      "arvore_hash": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-043-testes-1791147426516.log",
+      "chave_cache": "8a7f65bb4dda3c707e486f45dc115381a6a09e5c3b9e4b7377420652dccb5e60",
+      "digest_insumos": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 17:56",
+      "commit_execucao": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+      "arvore_hash": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-043-tipos-1791147364560.log",
+      "chave_cache": "3124d89302b94f234bd5f162e0ce8806b32149ee457d060cd5823afcb323092f",
+      "digest_insumos": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 17:56",
+      "commit_execucao": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+      "arvore_hash": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-043-lint-1791147386596.log",
+      "chave_cache": "72dd8219a8d617a6e00245d91349c0a673ea6ae522988b5e5cb774b6dd170759",
+      "digest_insumos": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 17:57",
+      "commit_execucao": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+      "arvore_hash": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-043-build-1791147443973.log",
+      "chave_cache": "e82d38f4d10bf7486234e1503223e7594f8606c8e006af0034caec3369a52a03",
+      "digest_insumos": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou 06-07-2026.xlsx e romaneio-teste-9-paradas no A* e no Valhalla (limites 400/200 e 200/100): todo endereco com linha ate o pino; trechos do card somam o total do popup da ancora; nenhuma parada agrupada acima do limite de circuito; dossie com rede + trecho final igual ao tempo a pe. Aprovado com 'sim' em 04/10/26.",
+      "executado_em": "04/10/26 17:55",
+      "commit_execucao": "17ba40ccce627d0d0cb8f497b3c86bb0a3d75881",
+      "arvore_hash": "41153fb905f67b355e0937de3b9b2e8510403863",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 17:55",
+  "validacao_motivo": "Mantenedor rodou 06-07-2026.xlsx e romaneio-teste-9-paradas no A* e no Valhalla (limites 400/200 e 200/100): todo endereco com linha ate o pino; trechos do card somam o total do popup da ancora; nenhuma parada agrupada acima do limite de circuito; dossie com rede + trecho final igual ao tempo a pe. Aprovado com 'sim' em 04/10/26.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--17h57--TASK-BG-043--estudo-humano.md"
+}
