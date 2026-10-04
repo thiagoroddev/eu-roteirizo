@@ -15,7 +15,7 @@ import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
 import type { ExportedRouteReference, LabStop, Scenario, ScenarioEndpoints, OperationalAssumptions } from "./types";
 import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
-import type { GroupingConfig } from "./grouping";
+import { createDefaultGroupingConfig, type GroupingConfig } from "./grouping";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
@@ -150,7 +150,14 @@ function measureAnchorWalks(
 }
 
 export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
-  request = { ...request, scenario: projectExecutableScenario(request.scenario) };
+  // Os limites do card valem como o card mostra: agrupamento, elegibilidade, contexto e manifesto leem a
+  // mesma configuração normalizada (TASK-BG-038).
+  const usesGrouping = request.recipes.some((r) => r.capabilities.grouping !== "none" || r.groupingMode === "adapted" || r.groupingMode === "native");
+  request = {
+    ...request,
+    scenario: projectExecutableScenario(request.scenario),
+    groupingConfig: request.groupingConfig || usesGrouping ? createDefaultGroupingConfig(request.groupingConfig) : undefined,
+  };
   const startTime = Date.now();
   const activeEndpoints = request.endpoints ?? request.scenario.endpoints;
 
@@ -423,7 +430,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
                 networkProven = false;
                 continue;
               }
-              const segment = walkingProvider.findWalkingSegment(stop.anchor.position, delivery.roadProjection.position);
+              // Até o endereço: depois da TASK-BG-035 a roadProjection é a âncora de rua do membro, não o pino.
+              const segment = walkingProvider.findWalkingSegment(stop.anchor.position, delivery.coordinate);
               maxWalkFromAnchorMeters = Math.max(maxWalkFromAnchorMeters, segment.distanceMeters);
               networkProven = networkProven && segment.isConnected && segment.evidence.isNetworkProven;
             }
@@ -675,7 +683,7 @@ export function evaluateReferenceRun(request: ReferenceRunRequest): ReferenceRun
       assumptions,
       roadGraphFingerprint: request.roadGraphFingerprint,
       formula: request.formula,
-      groupingConfig: request.groupingConfig,
+      groupingConfig: request.groupingConfig ? createDefaultGroupingConfig(request.groupingConfig) : undefined,
     }),
   });
 }

@@ -1,0 +1,228 @@
+{
+  "id": "TASK-BG-038",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: limites do card de agrupamento (distancia maxima a pe, circuito a pe, maximo de entregas e de pacotes por parada) aplicados de verdade, com o valor que o card mostra",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": "A fatia 4 desenha o acesso a pe do Valhalla com o caminho por segmento que a fatia 3 passa a buscar no /route pedestre",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [
+    "RF-71",
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 22:23",
+  "iniciada_em": "03/10/26 22:24",
+  "commit_base": "75475964fe77a9ddb8478c5345be728bb3d80392",
+  "concluida_em": "03/10/26 23:24",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/grouping.ts - DEFAULT_GROUPING_CONFIG passa a ter os valores que o card mostra (60 m a pe desde a parada, 120 m de circuito); fonte unica dos padroes",
+      "__utilidades-back-office__/routing-lab/core/grouping.test.ts - padroes preenchidos quando faltam e valores do usuario preservados",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - estado inicial, sessao salva e os quatro resets usam createDefaultGroupingConfig, nao objetos literais sem os limites",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx - mostra o valor da configuracao (sem ?? 60/120 de enfeite); campo obrigatorio vazio ou <= 0 nao vira 0 silencioso",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx - card mostra e altera o valor aplicado; entrada vazia nao zera o limite",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - normaliza a configuracao uma vez (agrupamento, limites de elegibilidade, contexto de comparacao e manifesto); evidencia a pe da ancora ao endereco, nao a ancora de rua dele",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - manifesto e elegibilidade usam os limites aplicados; evidencia medida ate o endereco",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts - distancia maxima a pe desde a parada medida pela rede pedestre (como diz o card e como ja faz a versao sincrona), nao em linha reta",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts - padrao do card aplicado sem edicao; distancia a pe pela rede barra membro que a linha reta deixaria passar",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts - parada de um endereco so fica isenta dos limites de circuito e de distancia desde a ancora (nao ha como dividir); paradas agrupadas continuam checadas",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts - isencao da parada unitaria e reprovacao da agrupada acima do limite"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Sem editar o card, a rodada aplica os limites que ele mostra (60 m a pe desde a parada, 120 m de circuito): nenhuma parada com mais de um endereco passa deles.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > aplica os limites padrao do card sem edicao"
+      },
+      {
+        "texto": "Um valor editado no card e o valor aplicado no agrupamento, na elegibilidade e no manifesto.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > manifesto e elegibilidade usam os limites aplicados do card"
+      },
+      {
+        "texto": "A distancia maxima a pe desde a parada e medida pela rede pedestre ate o endereco.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/preRouting.test.ts > distancia a pe pela rede barra membro que a linha reta deixaria passar"
+      },
+      {
+        "texto": "Parada de um endereco so acima do limite nao torna a tentativa inelegivel; parada agrupada acima do limite torna.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > parada unitaria fica isenta dos limites de agrupamento"
+      },
+      {
+        "texto": "O card mostra exatamente o valor aplicado e nao transforma campo vazio em 0 (sem limite silencioso).",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx > card mostra o valor aplicado e ignora entrada vazia"
+      }
+    ],
+    "pedido_original": "nao e pra aplicar valor fixo, e pra fazer as configs desse card funcionar, eu ja tinha percebido que nao funcionava, esta pendente como um dos bugs pra arrumar depois. Mas pelo jeito vc precisa dessa resolucao pra ter clareza na task da caminhada, ok",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Agrupamento capacitado com restricoes de distancia (capacitated clustering com limite de circuito e raio de caminhada); defeito de configuracao exibida diferente da aplicada",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar na direcao. Ressalva: os padroes 60/120 continuam sendo os que o card ja mostra; se quiser outro padrao, e so trocar a constante unica.",
+      "o_que_preocupa": "Com os limites valendo, o romaneio de Ipanema vai virar mais paradas, menores, e as rodadas antigas deixam de ser comparaveis. Medir a pe pela rede tambem custa uma consulta a mais por candidato no agrupamento (A* local; no Valhalla vem da matriz).",
+      "o_que_existe_pronto_80_porcento": "createDefaultGroupingConfig e a checagem pela rede da versao sincrona do agrupamento ja existem; e unificar."
+    },
+    "impacto": "Agrupamento do laboratorio (paradas formadas, caminhada, elegibilidade e comparabilidade das rodadas), card de limites e sessao salva. App normal nao muda. O dossie passa a imprimir os valores aplicados na TASK-BG-039.",
+    "riscos": [
+      "Resultados das rodadas mudam (mais paradas, menos caminhada por parada).",
+      "Agrupamento um pouco mais lento com A* por medir a pe pela rede.",
+      "Sessoes salvas antes desta tarefa ganham os padroes ao abrir (e o que o card ja mostrava)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que os campos do card funcionem; proponho uma fonte unica de padroes usada pelo card, pela rodada e pela elegibilidade, medir a distancia a pe pela rede como o card diz, e isentar a parada de um endereco so (que nao tem como ser dividida). E do tamanho do pedido: os mesmos campos, sem campo novo. O dossie imprimir os valores aplicados fica na TASK-BG-039 (logs e dossie).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Os limites do card valem como mostrados: configuracao normalizada (60 m a pe desde a parada, 120 m de circuito por padrao) no agrupamento, na elegibilidade, no contexto e no manifesto; distancia a pe medida pela rede; parada de um endereco isenta.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "A caminhada alta dos dossies vinha de limites nunca aplicados. Com eles valendo, apareceram dois erros de modelo anteriores: o lab usa coordenada como endereco (o app usa o predio) e a caminhada ignora o trecho fora da rede ate o pino. Viraram as fatias TASK-BG-042 e TASK-BG-043, antes dos logs (TASK-BG-039).",
+      "a_direcao_se_mantem": true,
+      "porque": "A direcao (caminhada correta e auditavel) se mantem; o epico ganha duas fatias de modelo antes dos logs, sem mudar o contrato entre fatias."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Fonte unica de configuracao com padroes explicitos (createDefaultGroupingConfig/DEFAULT_GROUPING_CONFIG ja existentes no laboratorio)",
+        "Checagem a pe pela rede da versao sincrona do agrupamento (findWalkingSegment)"
+      ],
+      "motivo_descarte": "Nao ha biblioteca externa a adotar: e defeito de configuracao exibida diferente da aplicada dentro do proprio laboratorio; as duas pecas acima foram reaproveitadas, nao descartadas.",
+      "o_que_resta_construir": "Normalizar a configuracao na pagina e no runner, medir a pe pela rede tambem na versao assincrona, isentar a parada de um endereco so na elegibilidade e tirar os numeros de enfeite do card."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "createDefaultGroupingConfig, DEFAULT_GROUPING_CONFIG e WalkingRoutingProvider.findWalkingSegment",
+      "custo_estimado": "zero: codigo do proprio repositorio",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "nao se aplica: correcao interna, sem alternativa pronta de mercado"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "03/10/26 22:32",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:316262) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "03/10/26 22:37",
+      "commit_execucao": "75475964fe77a9ddb8478c5345be728bb3d80392",
+      "arvore_hash": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-038-testes-1791077856122.log",
+      "chave_cache": "77d349e8a0a4de97a837dbdcd95a078d948d63a9f39ddda447c792096581076c",
+      "digest_insumos": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "03/10/26 22:36",
+      "commit_execucao": "75475964fe77a9ddb8478c5345be728bb3d80392",
+      "arvore_hash": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-038-tipos-1791077800599.log",
+      "chave_cache": "4c6ffeb6a67169675c5b2264a58ba57163368d902c05c5c6a071f627026cd430",
+      "digest_insumos": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "03/10/26 22:37",
+      "commit_execucao": "75475964fe77a9ddb8478c5345be728bb3d80392",
+      "arvore_hash": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-038-lint-1791077820297.log",
+      "chave_cache": "7b5007bafd8a4e66b4fc300500c5117dbfbacdd14c4044f0a70fab9b6fcce24d",
+      "digest_insumos": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "03/10/26 22:37",
+      "commit_execucao": "75475964fe77a9ddb8478c5345be728bb3d80392",
+      "arvore_hash": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-038-build-1791077871299.log",
+      "chave_cache": "84029e666ca84882ae4b24f0ec8a5f4aeb4283e7b328f12e5400f64317069ece",
+      "digest_insumos": "852beeea6858196daa33728c8ac62a9011de3e54",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou o romaneio 06-07-2026.xlsx no Valhalla sem editar o card (04/10): 36 paradas (eram 14), caminhada total 1,78 km (era 4,45 km); Parada #4 com circuito de 16 m e endereco mais distante a 15 m da ancora. Limites do card aplicados como exibidos.",
+      "executado_em": "03/10/26 23:23",
+      "commit_execucao": "75475964fe77a9ddb8478c5345be728bb3d80392",
+      "arvore_hash": "3bc29aa94b8d1edf718b66186072a848088615c4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Caminhada ignora o trecho fora da rede entre o pino e o ponto onde a rede encaixa o endereco (Valhalla /locate: endereco 3 a 25 m do encaixe, que coincide com a ancora -> trecho a pe de 0 m); A* faz o mesmo ao projetar o pino.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-043"
+    },
+    {
+      "classe": 4,
+      "descricao": "Laboratorio trata coordenada como endereco: tres pacotes do mesmo predio (Visconde de Piraja 414) viraram tres entregas em paradas separadas, com atendimento contado tres vezes; o app agrupa por predio (rua + numero) com regras de unidade por tipo.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-042"
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "03/10/26 23:23",
+  "validacao_motivo": "Mantenedor rodou o romaneio 06-07-2026.xlsx no Valhalla sem editar o card (04/10): 36 paradas (eram 14), caminhada total 1,78 km (era 4,45 km); Parada #4 com circuito de 16 m e endereco mais distante a 15 m da ancora. Limites do card aplicados como exibidos.",
+  "tarefas_geradas": [
+    "TASK-BG-042",
+    "TASK-BG-043"
+  ],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-03--23h24--TASK-BG-038--estudo-humano.md",
+  "plano_do_epico": null
+}

@@ -233,3 +233,54 @@ describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
     expect(getWinningAttemptId([incomplete1, incomplete2])).toBeNull();
   });
 });
+
+describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)", () => {
+  const limits = { enabled: true, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 120 };
+  const stopMetric = (stopId: string, walkStreetMeters: number, deliveryCount: number) => ({
+    stopId,
+    walkStreetMeters,
+    estimatedAccessMeters: 0,
+    totalWalkMeters: walkStreetMeters,
+    walkingSeconds: walkStreetMeters,
+    serviceSeconds: 0,
+    overheadSeconds: 0,
+    totalStopSeconds: walkStreetMeters,
+    deliveryCount,
+    packageCount: deliveryCount,
+    deliveryUnitCount: deliveryCount,
+  });
+  const groupedAttempt = (groupedWalk: number, groupedFromAnchor: number) =>
+    createMockAttempt({
+      executionMode: "grouped",
+      comparisonContext: {
+        version: 1,
+        runId: "run",
+        protocolFingerprint: "same",
+        formulaFingerprint: "formula",
+        deliveries: ["d1", "d2", "d3"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+        limits,
+      },
+      routeSequence: ["s1", "s2"],
+      stops: [
+        { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: 1, kind: "singleton" },
+        { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2", "d3"], packageCount: 2, kind: "grouped" },
+      ],
+      metrics: { ...mockMetrics, deliveryCount: 3, packageCount: 3, stopCount: 2 },
+      // A parada de um endereco so anda 300 m (acesso longo, inevitavel) e esta a 150 m da ancora.
+      stopMetrics: [stopMetric("s1", 300, 1), stopMetric("s2", groupedWalk, 2)],
+      constraintEvidence: [
+        { stopId: "s1", maxWalkFromAnchorMeters: 150, networkProven: true },
+        { stopId: "s2", maxWalkFromAnchorMeters: groupedFromAnchor, networkProven: true },
+      ],
+    }) as LabRunAttempt;
+
+  it("parada unitaria fica isenta dos limites de agrupamento", () => {
+    const reasons = evaluateAttemptEligibility(groupedAttempt(100, 50), { profile: "strict" }).reasons.join(" | ");
+    expect(reasons).not.toMatch(/limites operacionais|desde a âncora/);
+  });
+
+  it("parada agrupada acima do limite continua reprovando", () => {
+    expect(evaluateAttemptEligibility(groupedAttempt(200, 50), { profile: "strict" }).reasons.join(" | ")).toMatch(/limites operacionais/);
+    expect(evaluateAttemptEligibility(groupedAttempt(100, 80), { profile: "strict" }).reasons.join(" | ")).toMatch(/desde a âncora/);
+  });
+});

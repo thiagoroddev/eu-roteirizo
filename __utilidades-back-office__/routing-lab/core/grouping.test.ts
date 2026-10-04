@@ -133,3 +133,17 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
     expect(customConfig.walkingSpeedMetersPerSecond).toBe(1.25);
   });
 });
+
+describe("core/grouping.ts - limites do card aplicados (TASK-BG-038)", () => {
+  it("preenche os limites que o card mostra quando nao foram editados", () => {
+    const config = createDefaultGroupingConfig({ enabled: true });
+    expect(config.maxWalkFromStopMeters).toBe(60);
+    expect(config.maxLoopStreetMeters).toBe(120);
+  });
+
+  it("preserva o valor editado no card", () => {
+    const config = createDefaultGroupingConfig({ enabled: true, maxWalkFromStopMeters: 45, maxLoopStreetMeters: 300 });
+    expect(config.maxWalkFromStopMeters).toBe(45);
+    expect(config.maxLoopStreetMeters).toBe(300);
+  });
+});

@@ -42,10 +42,31 @@ interface WorkingGroup {
 }
 
 /**
+ * Maior distância a pé pela rede, da âncora do grupo até cada endereço (membros atuais e candidato).
+ * O card diz "Distância Máxima a Pé desde a Parada": é caminhada, não linha reta (TASK-BG-038). Conta o
+ * primeiro membro também: se ele já passa do limite, a parada não pode crescer sem violá-lo.
+ */
+function createWalkFromAnchor(walkingProvider: WalkingRoutingProvider): (group: WorkingGroup, candidate: NormalizedDelivery) => number {
+  const cache = new Map<string, number>();
+  const walk = (group: WorkingGroup, delivery: NormalizedDelivery): number => {
+    const key = `${group.id}|${delivery.id}`;
+    let meters = cache.get(key);
+    if (meters === undefined) {
+      const segment = walkingProvider.findWalkingSegment(group.anchor.position, delivery.coordinate);
+      meters = segment.isConnected && Number.isFinite(segment.distanceMeters) ? segment.distanceMeters : Infinity;
+      cache.set(key, meters);
+    }
+    return meters;
+  };
+  return (group, candidate) => Math.max(...[...group.members, candidate].map((delivery) => walk(group, delivery)));
+}
+
+/**
  * Constrói deterministicamente paradas agrupadas a partir de um cenário e provedor de caminhada.
  */
 export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: WalkingRoutingProvider, options?: PreRoutingGroupingOptions): PreRoutingGroupingResult {
   const config = createDefaultGroupingConfig(options);
+  const walkFromAnchor = createWalkFromAnchor(walkingProvider);
   let operationsCount = 0;
   const exclusionReasons: Record<string, string[]> = {};
 
@@ -193,11 +214,11 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
         continue;
       }
 
-      // 2.7 Limite de distância individual a partir da âncora (maxWalkFromStopMeters)
+      // 2.7 Limite de distância a pé a partir da âncora (maxWalkFromStopMeters), pela rede
       if (config.maxWalkFromStopMeters) {
-        const directToDel = walkingProvider.findWalkingSegment(group.anchor.position, del.coordinate);
-        if (directToDel.distanceMeters > config.maxWalkFromStopMeters) {
-          recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}`);
+        const maxWalk = walkFromAnchor(group, del);
+        if (maxWalk > config.maxWalkFromStopMeters) {
+          recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}_(${Math.round(maxWalk)}m > ${config.maxWalkFromStopMeters}m)`);
           continue;
         }
       }
@@ -286,6 +307,7 @@ export function buildPreRoutingGroups(scenario: Scenario, walkingProvider: Walki
  */
 export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProvider: WalkingRoutingProvider, options?: PreRoutingGroupingOptions, chunkSize = 5): Promise<PreRoutingGroupingResult> {
   const config = createDefaultGroupingConfig(options);
+  const walkFromAnchor = createWalkFromAnchor(walkingProvider);
   let operationsCount = 0;
   const exclusionReasons: Record<string, string[]> = {};
 
@@ -391,11 +413,12 @@ export async function buildPreRoutingGroupsAsync(scenario: Scenario, walkingProv
         continue;
       }
 
-      const currentDistances = group.members.map((m) => haversine(group.anchor.position, m.coordinate));
-      const maxDistWithDel = Math.max(...currentDistances, distToAnchor);
-      if (config.maxWalkFromStopMeters && maxDistWithDel > config.maxWalkFromStopMeters) {
-        recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}_(${Math.round(maxDistWithDel)}m > ${config.maxWalkFromStopMeters}m)`);
-        continue;
+      if (config.maxWalkFromStopMeters) {
+        const maxWalk = walkFromAnchor(group, del);
+        if (maxWalk > config.maxWalkFromStopMeters) {
+          recordExclusion(del.id, `exceeded_max_walk_from_stop_${group.id}_(${Math.round(maxWalk)}m > ${config.maxWalkFromStopMeters}m)`);
+          continue;
+        }
       }
 
       const memberCoords = group.members.map((m) => m.coordinate);

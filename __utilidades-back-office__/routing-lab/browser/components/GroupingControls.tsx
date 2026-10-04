@@ -5,8 +5,8 @@
  * ajustando deterministicamente limites espaciais, distâncias a pé na rede e capacidades por parada.
  */
 
-import { useId } from "react";
-import type { GroupingConfig } from "../../core/grouping";
+import { useId, useState } from "react";
+import { createDefaultGroupingConfig, type GroupingConfig } from "../../core/grouping";
 import { LAB_LABELS } from "../labels";
 import { Layers, HelpCircle } from "lucide-react";
 
@@ -25,6 +25,19 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
   const maxPackagesId = useId();
 
   const labels = LAB_LABELS.GROUPING_CONTROLS;
+  // O que o card mostra e o que a rodada aplica: os mesmos padrões de core/grouping.ts (TASK-BG-038).
+  const effective = createDefaultGroupingConfig(config);
+  // Texto em edição dos campos obrigatórios: vazio ou <= 0 fica só no campo, nunca vira "sem limite".
+  const [drafts, setDrafts] = useState<Partial<Record<keyof GroupingConfig, string>>>({});
+
+  type RequiredField = "searchRadiusMeters" | "maxWalkFromStopMeters" | "maxLoopStreetMeters";
+  const requiredValue = (key: RequiredField): string | number => drafts[key] ?? effective[key] ?? "";
+  const clearDraft = (key: RequiredField) =>
+    setDrafts((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
 
   const handleModeChange = (enabled: boolean) => {
     onChange({
@@ -40,11 +53,18 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
         const next = { ...config };
         delete (next as Record<string, unknown>)[key];
         onChange(next);
-        return;
+      } else {
+        setDrafts((current) => ({ ...current, [key]: valueStr }));
       }
+      return;
     }
 
     const num = Number(valueStr);
+    if (!isOptional && (Number.isNaN(num) || num <= 0)) {
+      setDrafts((current) => ({ ...current, [key]: valueStr }));
+      return;
+    }
+    if (!isOptional) clearDraft(key as RequiredField);
     if (!Number.isNaN(num)) {
       onChange({
         ...config,
@@ -109,8 +129,9 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
               min={1}
               step={1}
               disabled={disabled || !config.enabled}
-              value={config.searchRadiusMeters ?? config.maxWalkingRadiusMeters ?? 150}
+              value={requiredValue("searchRadiusMeters")}
               onChange={(e) => handleNumberChange("searchRadiusMeters", e.target.value)}
+              onBlur={() => clearDraft("searchRadiusMeters")}
               className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground font-mono focus:ring-1 focus:ring-primary disabled:opacity-60"
             />
           </div>
@@ -131,8 +152,9 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
               min={1}
               step={1}
               disabled={disabled || !config.enabled}
-              value={config.maxWalkFromStopMeters ?? 60}
+              value={requiredValue("maxWalkFromStopMeters")}
               onChange={(e) => handleNumberChange("maxWalkFromStopMeters", e.target.value)}
+              onBlur={() => clearDraft("maxWalkFromStopMeters")}
               className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground font-mono focus:ring-1 focus:ring-primary disabled:opacity-60"
             />
           </div>
@@ -155,8 +177,9 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
               min={1}
               step={1}
               disabled={disabled || !config.enabled}
-              value={config.maxLoopStreetMeters ?? 120}
+              value={requiredValue("maxLoopStreetMeters")}
               onChange={(e) => handleNumberChange("maxLoopStreetMeters", e.target.value)}
+              onBlur={() => clearDraft("maxLoopStreetMeters")}
               className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground font-mono focus:ring-1 focus:ring-primary disabled:opacity-60"
             />
           </div>

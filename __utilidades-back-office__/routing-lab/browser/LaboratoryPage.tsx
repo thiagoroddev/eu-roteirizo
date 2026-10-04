@@ -34,7 +34,7 @@ import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, downloadBinaryFile, copyToClipboard } from "./exportUtils";
 import { nearestNode, type RoadGraph } from "../../../src/utils/routing/graph";
 import { deriveScenarioSubset } from "../core/comparisonScope";
-import type { GroupingConfig } from "../core/grouping";
+import { createDefaultGroupingConfig, type GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
 import { projectExecutableScenario, createIndividualScenario } from "../core/scenario";
@@ -115,7 +115,7 @@ export const LaboratoryPage = () => {
 
   const [endpoints, setEndpoints] = useState<ScenarioEndpoints>(() => initialSession?.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } });
   const [isPickingStartCoordinate, setIsPickingStartCoordinate] = useState(false);
-  const [groupingConfig, setGroupingConfig] = useState<GroupingConfig>(() => initialSession?.groupingConfig ?? { enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+  const [groupingConfig, setGroupingConfig] = useState<GroupingConfig>(() => createDefaultGroupingConfig(initialSession?.groupingConfig ?? { enabled: false }));
 
   // 1.1 Estado da Malha Viária OSM da Região
   const [roadGraph, setRoadGraph] = useState<RoadGraph | null>(null);
@@ -302,7 +302,7 @@ export const LaboratoryPage = () => {
 
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
-    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+    setGroupingConfig(createDefaultGroupingConfig({ enabled: false }));
     setFormula(PRESET_VEHICLE_DISTANCE);
     setSelectedRecipeIdsByMode({
       individual: DEFAULT_INDIVIDUAL_SELECTED,
@@ -463,7 +463,7 @@ export const LaboratoryPage = () => {
           ? { start: newScen.referenceRoute?.startEndpoint ?? { kind: "free" }, end: { kind: "free" } }
           : (newScen.endpoints ?? { start: { kind: "free" }, end: { kind: "free" } })
       );
-      setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+      setGroupingConfig(createDefaultGroupingConfig({ enabled: false }));
       setIsEditingScenario(false);
       setExcludedDeliveryIds(new Set());
       setEditingDeliveryIndex(0);
@@ -604,7 +604,7 @@ export const LaboratoryPage = () => {
     setRoadGraphStatus("idle");
     setRoadGraphInfo(null);
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
-    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+    setGroupingConfig(createDefaultGroupingConfig({ enabled: false }));
     setScopeMode("universe");
     setExcludedDeliveryIds(new Set());
     setEditingDeliveryIndex(0);
@@ -774,7 +774,7 @@ export const LaboratoryPage = () => {
     setBaseScenario(newScenario);
     scenarioIdentityRef.current = newScenario;
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
-    setGroupingConfig({ enabled: false, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 });
+    setGroupingConfig(createDefaultGroupingConfig({ enabled: false }));
     setScopeMode("universe");
     labRunner.resetRun();
     labRunner.clearReference();
@@ -917,7 +917,7 @@ export const LaboratoryPage = () => {
         setEndpoints(pkg.manifest.endpoints);
       }
       if (pkg.manifest.groupingConfig) {
-        setGroupingConfig(pkg.manifest.groupingConfig);
+        setGroupingConfig(createDefaultGroupingConfig(pkg.manifest.groupingConfig));
       }
       setSelectedAttemptId(null);
       setSelectedLegIndex(null);

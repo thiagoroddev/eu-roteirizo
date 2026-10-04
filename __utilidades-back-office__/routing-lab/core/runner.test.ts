@@ -721,3 +721,37 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     }
   });
 });
+
+describe("core/runner.ts - limites do card aplicados (TASK-BG-038)", () => {
+  it("manifesto e elegibilidade usam os limites aplicados do card", async () => {
+    const graph = blockGraph();
+    const raw = createIndividualScenario({
+      id: "scen_limites_runner",
+      title: "Limites do card",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "pkg2" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const manifest = await executeLabRun({
+      runId: "limites_card",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: new LocalWalkingProvider(graph, { fallbackOnUnreachable: true }),
+      roadGraphFingerprint: "block",
+      recipes: [new LabRegistry().getRecipe("imported-order-grouped")!],
+      formula: PRESET_MODELED_TIME,
+      // Como a pagina mandava: so o raio, sem os dois limites que o card mostra.
+      groupingConfig: { enabled: true, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 },
+    });
+
+    expect(manifest.groupingConfig?.maxLoopStreetMeters).toBe(120);
+    expect(manifest.groupingConfig?.maxWalkFromStopMeters).toBe(60);
+    const [attempt] = manifest.attempts;
+    expect(attempt.comparisonContext?.limits?.maxLoopStreetMeters).toBe(120);
+    // A evidencia "a pe desde a ancora" mede ate o endereco (~30 m da via), nao ate a ancora de rua do membro (0 m).
+    expect(attempt.constraintEvidence).toHaveLength(2);
+    for (const evidence of attempt.constraintEvidence ?? []) expect(evidence.maxWalkFromAnchorMeters).toBeGreaterThan(25);
+  });
+});

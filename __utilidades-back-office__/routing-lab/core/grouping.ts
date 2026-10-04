@@ -31,10 +31,17 @@ export interface GroupingPartitionValidationResult {
   readonly totalPackagesInStops: number;
 }
 
+/**
+ * Padrões do card "Modo e Limites de Agrupamento", fonte única para o card, a rodada e a elegibilidade
+ * (TASK-BG-038). Antes os dois limites a pé só existiam como número exibido no card e no dossiê: sem
+ * editar o campo, o agrupamento não aplicava limite nenhum além do raio.
+ */
 export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
   enabled: true,
   maxWalkingRadiusMeters: 150,
   searchRadiusMeters: 150,
+  maxWalkFromStopMeters: 60,
+  maxLoopStreetMeters: 120,
   strategy: "density",
 };
 
@@ -48,6 +55,8 @@ export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>)
     ...overrides,
     maxWalkingRadiusMeters: overrides?.maxWalkingRadiusMeters ?? searchRadius,
     searchRadiusMeters: overrides?.searchRadiusMeters ?? searchRadius,
+    maxWalkFromStopMeters: overrides?.maxWalkFromStopMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters,
+    maxLoopStreetMeters: overrides?.maxLoopStreetMeters ?? DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters,
   };
 }
 

@@ -149,7 +149,8 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
         attempt.stopMetrics?.some(
           (stop) =>
             (limits.maxTotalWalkMeters !== undefined && stop.totalWalkMeters > limits.maxTotalWalkMeters) ||
-            (limits.maxLoopStreetMeters !== undefined && stop.walkStreetMeters > limits.maxLoopStreetMeters)
+            // Parada de um endereço só não tem como ser dividida: o limite de circuito é de agrupamento (TASK-BG-038).
+            (limits.maxLoopStreetMeters !== undefined && stop.deliveryCount > 1 && stop.walkStreetMeters > limits.maxLoopStreetMeters)
         ))
     )
       reasons.push("A solução viola os limites operacionais comuns da rodada.");
@@ -157,6 +158,8 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
       attempt.executionMode === "grouped" &&
       limits?.maxWalkFromStopMeters !== undefined &&
       visitedStops.some((stop) => {
+        // Idem: a distância desde a âncora limita quem entra no grupo, não a entrega que ficou sozinha.
+        if (stop && stop.deliveryIds.length <= 1) return false;
         const evidence = attempt.constraintEvidence?.find((item) => item.stopId === stop?.id);
         return !evidence || !Number.isFinite(evidence.maxWalkFromAnchorMeters) || evidence.maxWalkFromAnchorMeters > limits.maxWalkFromStopMeters! || (profile === "strict" && !evidence.networkProven);
       })

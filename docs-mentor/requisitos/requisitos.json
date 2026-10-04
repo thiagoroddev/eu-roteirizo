@@ -911,7 +911,8 @@
       "TASK-BG-033",
       "TASK-BG-028",
       "TASK-RF-059",
-      "TASK-BG-035"
+      "TASK-BG-035",
+      "TASK-BG-038"
     ],
     "adr": null,
     "criado_em": "22/09/26 15:05",
@@ -1051,7 +1052,8 @@
       "Motor registrado na rodada e mesmo resultado no Worker e no CLI"
     ],
     "tarefas": [
-      "TASK-RF-084"
+      "TASK-RF-084",
+      "TASK-BG-038"
     ],
     "adr": null,
     "criado_em": "30/09/26 17:46",

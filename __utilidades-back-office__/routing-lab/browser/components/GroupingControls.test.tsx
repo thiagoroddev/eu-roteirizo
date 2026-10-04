@@ -59,4 +59,19 @@ describe("browser/components/GroupingControls.tsx", () => {
     expect(currentConfig.maxDeliveriesPerStop).toBe(8);
     expect(currentConfig.maxPackagesPerStop).toBe(12);
   });
+
+  it("card mostra o valor aplicado e ignora entrada vazia", () => {
+    const handleChange = vi.fn();
+    // Configuracao sem os dois limites (como a sessao antiga): o card mostra o padrao que a rodada aplica.
+    render(<GroupingControls config={{ enabled: true, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 }} onChange={handleChange} />);
+    const maxLoopInput = screen.getByLabelText(/Limite de Circuito a Pé na Rede/i) as HTMLInputElement;
+    const maxWalkInput = screen.getByLabelText(/Distância Máxima a Pé desde a Parada/i) as HTMLInputElement;
+    expect(maxLoopInput.value).toBe(String(DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters));
+    expect(maxWalkInput.value).toBe(String(DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters));
+
+    // Apagar o campo nao pode virar 0 (que o agrupamento le como "sem limite").
+    fireEvent.change(maxLoopInput, { target: { value: "" } });
+    fireEvent.change(maxWalkInput, { target: { value: "0" } });
+    expect(handleChange).not.toHaveBeenCalled();
+  });
 });

@@ -102,6 +102,9 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     const result = buildPreRoutingGroups(scenario, walkingProvider, {
       enabled: true,
       searchRadiusMeters: 100,
+      // Isola a regra do raio: os limites a pe do card (padrao 60/120, TASK-BG-038) ficam folgados aqui.
+      maxWalkFromStopMeters: 1000,
+      maxLoopStreetMeters: 1000,
     });
 
     // Deve produzir 2 paradas: stop_g1 (com A e B) e stop_C (singleton com C)
@@ -432,7 +435,9 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     const { scenario } = assignVehicleAnchors(raw, graph);
     const walkingProvider = new LocalWalkingProvider(graph, { fallbackOnUnreachable: true });
 
-    for (const result of [buildPreRoutingGroups(scenario, walkingProvider), await buildPreRoutingGroupsAsync(scenario, walkingProvider)]) {
+    // Isola a regra da ancora na malha: B esta a ~100 m a pe, acima do padrao de 60 m do card (TASK-BG-038).
+    const folgado = { maxWalkFromStopMeters: 1000, maxLoopStreetMeters: 1000 };
+    for (const result of [buildPreRoutingGroups(scenario, walkingProvider, folgado), await buildPreRoutingGroupsAsync(scenario, walkingProvider, folgado)]) {
       expect(result.stops).toHaveLength(1);
       const [stop] = result.stops;
       expect(stop.kind).toBe("grouped");
@@ -443,5 +448,72 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
         expect(haversine(stop.anchor.position, delivery.coordinate)).toBeGreaterThan(20);
       }
     }
+  });
+
+  describe("limites do card aplicados (TASK-BG-038)", () => {
+    const METERS_PER_DEG = 111_195;
+    const north = (base: Coordinate, meters: number): Coordinate => ({ lat: base.lat + meters / METERS_PER_DEG, lng: base.lng });
+    const scenarioOf = (points: readonly Coordinate[]): Scenario =>
+      createIndividualScenario({
+        id: "scen-limites",
+        title: "Limites do card",
+        deliveries: points.map((coordinate, i) => ({ pointId: `P${i + 1}`, coordinate, packages: [{ id: `pkg${i + 1}` }], importedSequence: i + 1 })),
+      });
+    /** Caminhada pela rede = linha reta x fatorSegmento (o circuito usa a linha reta). */
+    const walking = (fatorSegmento = 1) =>
+      ({
+        findWalkingSegment: (from: Coordinate, to: Coordinate) => {
+          const d = Math.round(haversine(from, to) * fatorSegmento);
+          return {
+            distanceMeters: d,
+            durationSeconds: d,
+            path: [from, to],
+            streetNames: [],
+            isConnected: true,
+            evidence: { source: "network", category: "network", providerId: "t", isNetworkProven: true, isCoincident: false },
+          };
+        },
+        findWalkingCircuit: (anchor: Coordinate, waypoints: readonly Coordinate[]) => {
+          let total = 0;
+          let prev = anchor;
+          for (const wp of waypoints) {
+            total += haversine(prev, wp);
+            prev = wp;
+          }
+          total += haversine(prev, anchor);
+          return {
+            distanceMeters: Math.round(total),
+            durationSeconds: Math.round(total),
+            path: [anchor, ...waypoints, anchor],
+            segments: [],
+            isConnected: true,
+            evidence: { source: "network", category: "network", providerId: "t", isNetworkProven: true, isCoincident: false },
+          };
+        },
+      }) as unknown as LocalWalkingProvider;
+
+    it("aplica os limites padrao do card sem edicao", async () => {
+      // B a 55 m de A cabe no circuito de 120 m (A-B-A = 110 m); C a 58 m do outro lado nao cabe (> 220 m).
+      const a = { lat: -22.984, lng: -43.205 };
+      const scenario = scenarioOf([a, north(a, 55), north(a, -58)]);
+      const result = await buildPreRoutingGroupsAsync(scenario, walking(), { enabled: true });
+      const partition = result.stops.map((s) => [...s.deliveryIds].sort());
+      expect(partition).toContainEqual(["del_P1", "del_P2"]);
+      expect(partition).toContainEqual(["del_P3"]);
+      expect(result.config.maxLoopStreetMeters).toBe(120);
+      expect(result.config.maxWalkFromStopMeters).toBe(60);
+    });
+
+    it("distancia a pe pela rede barra membro que a linha reta deixaria passar", async () => {
+      // B esta a 40 m em linha reta, mas a 160 m a pe pela rede: passa do limite de 60 m desde a parada.
+      const a = { lat: -22.984, lng: -43.205 };
+      const scenario = scenarioOf([a, north(a, 40)]);
+      for (const result of [
+        await buildPreRoutingGroupsAsync(scenario, walking(4), { enabled: true, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 1000 }),
+        buildPreRoutingGroups(scenario, walking(4), { enabled: true, maxWalkFromStopMeters: 60, maxLoopStreetMeters: 1000 }),
+      ]) {
+        expect(result.stops.map((s) => s.deliveryIds.length)).toEqual([1, 1]);
+      }
+    });
   });
 });
