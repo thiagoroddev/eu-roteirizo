@@ -19,11 +19,13 @@ import { importExperimentPackage, LAB_EXPERIMENT_PACKAGE_FORMAT, LAB_EXPERIMENT_
 import { processExcelFile } from "../../../src/utils/excelProcessor";
 import { buildDeliveryPoints } from "../../../src/utils/routing/points";
 import { deliveryUnitKey } from "../../../src/utils/routing/estimates";
+import { addressKeyFor } from "../../../src/utils/markers/stopGrouping";
 import { normalizeColumnKeys } from "../../../src/utils/normalizeColumns";
 import { parseAndValidateRouteJson } from "../../../src/services/routeExport";
 import { normalizeRoutingConfig } from "../../../src/types/routing";
 import { COLUMN_NAMES } from "../../../src/constants";
 import type { RowData } from "../../../src/types";
+import type { DeliveryPackage, DeliveryPoint } from "../../../src/types/routing";
 
 export interface ScenarioImportResult {
   readonly scenario: Scenario;
@@ -105,6 +107,7 @@ function extractRowFields(
         cleanKey === "address" ||
         cleanKey === "endereco" ||
         cleanKey === "deliveryaddress" ||
+        cleanKey === "destinationaddress" ||
         cleanKey === "logradouro" ||
         cleanKey === "rua" ||
         cleanKey === "destinatario" ||
@@ -196,7 +199,78 @@ function packageSourceFields(rawData: unknown, pointAddress: string | undefined)
 }
 
 /**
- * Converte DeliveryPoint[] gerados pelos utilitários nativos em um Scenario para o laboratório.
+ * Endereço do laboratório = prédio, como no app (TASK-BG-042). As linhas do mesmo prédio (rua + número,
+ * a mesma `addressKeyFor` do mapa do app) viram um endereço só, mesmo com complementos e pinos diferentes;
+ * sem rua e número, decide a coordenada. Dois prédios geocodificados no mesmo ponto continuam separados.
+ * A coordenada do endereço é a da primeira linha, como no app. O atendimento por tipo e complemento
+ * sai da unidade de cada pacote (`deliveryUnitKey`), então nada muda no cálculo além do agrupamento.
+ */
+export interface BuildingAddress {
+  readonly id: string;
+  readonly coordinate: { readonly lat: number; readonly lng: number };
+  readonly address: string;
+  /** Cada pacote com o endereço do ponto de onde veio, para o pacote sem a linha original. */
+  readonly packages: readonly { readonly pkg: DeliveryPackage; readonly sourceAddress: string }[];
+  /** Pontos de origem (um por coordenada) que entraram no endereço: ligam a referência humana. */
+  readonly sourcePointIds: readonly string[];
+}
+
+export function groupPointsByBuilding(points: readonly DeliveryPoint[]): BuildingAddress[] {
+  const byKey = new Map<string, { id: string; coordinate: { lat: number; lng: number }; address: string; packages: BuildingAddress["packages"][number][]; sourcePointIds: string[] }>();
+  const usedIds = new Set<string>();
+  const uniqueId = (id: string): string => {
+    let candidate = id;
+    for (let n = 2; usedIds.has(candidate); n++) candidate = `${id}_${n}`;
+    usedIds.add(candidate);
+    return candidate;
+  };
+
+  for (const point of points) {
+    const packages: (DeliveryPackage | undefined)[] = point.packages?.length ? point.packages : [undefined];
+    for (const pkg of packages) {
+      const row = (pkg?.rawData ?? {}) as RowData;
+      const address = String(row[COLUMN_NAMES.DESTINATION_ADDRESS] ?? "").trim() || point.address || "";
+      const key = addressKeyFor({ ...row, [COLUMN_NAMES.DESTINATION_ADDRESS]: address }, point.lat, point.lng);
+      let group = byKey.get(key);
+      if (!group) {
+        group = { id: uniqueId(point.id), coordinate: { lat: point.lat, lng: point.lng }, address, packages: [], sourcePointIds: [] };
+        byKey.set(key, group);
+      }
+      if (!group.sourcePointIds.includes(point.id)) group.sourcePointIds.push(point.id);
+      if (pkg) group.packages.push({ pkg, sourceAddress: point.address || address });
+      if (!group.address) group.address = address;
+    }
+  }
+  return [...byKey.values()];
+}
+
+/** Entradas do cenário, uma por endereço, nos três caminhos de importação. */
+function addressDeliveryInputs(addresses: readonly BuildingAddress[]): RawDeliveryInput[] {
+  return addresses.map((address, idx) => {
+    const customPointId = (address.packages[0]?.pkg.rawData as Record<string, unknown> | undefined)?._pointId as string | undefined;
+    const packageCount = address.packages.length;
+    return {
+      pointId: customPointId || address.id,
+      coordinate: { ...address.coordinate },
+      roadProjection: { position: { ...address.coordinate } },
+      estimatedAccessMeters: 0,
+      packages: packageCount
+        ? address.packages.map(({ pkg, sourceAddress }, pIdx) => ({
+            id: pkg.id || `pkg_${idx + 1}_${pIdx + 1}`,
+            trackingNumber: pkg.tracking,
+            ...packageSourceFields(pkg.rawData, sourceAddress),
+            originalIndex: idx + 1,
+          }))
+        : undefined,
+      importedSequence: idx + 1,
+      notes: address.address || (packageCount > 1 ? `${packageCount} pacotes` : undefined),
+    };
+  });
+}
+
+/**
+ * Converte DeliveryPoint[] gerados pelos utilitários nativos em um Scenario para o laboratório,
+ * com um endereço por prédio.
  */
 export function convertDeliveryPointsToScenario(
   points: ReturnType<typeof buildDeliveryPoints>,
@@ -212,25 +286,7 @@ export function convertDeliveryPointsToScenario(
     throw new Error(`O romaneio "${title}" não contém pontos com coordenadas geográficas válidas dentro dos limites operacionais.`);
   }
 
-  const rawDeliveries: RawDeliveryInput[] = points.map((point, idx) => {
-    const customPointId = (point.packages[0]?.rawData as Record<string, unknown> | undefined)?._pointId as string | undefined;
-    const finalPointId = customPointId || point.id;
-
-    return {
-      pointId: finalPointId,
-      coordinate: { lat: point.lat, lng: point.lng },
-      roadProjection: { position: { lat: point.lat, lng: point.lng } },
-      estimatedAccessMeters: 0,
-      packages: point.packages.map((pkg, pIdx) => ({
-        id: pkg.id || `pkg_${idx + 1}_${pIdx + 1}`,
-        trackingNumber: pkg.tracking,
-        ...packageSourceFields(pkg.rawData, point.address),
-        originalIndex: idx + 1,
-      })),
-      importedSequence: idx + 1,
-      notes: point.address || (point.packageCount > 1 ? `${point.packageCount} pacotes` : undefined),
-    };
-  });
+  const rawDeliveries = addressDeliveryInputs(groupPointsByBuilding(points));
 
   const totalPackages = points.reduce((acc, p) => acc + p.packageCount, 0);
 
@@ -239,7 +295,7 @@ export function convertDeliveryPointsToScenario(
 
   const scenario = createIndividualScenario({
     id: `romaneio_${Date.now()}_${title.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
-    title: `Romaneio: ${title} (${points.length} paradas, ${totalPackages} pacotes)`,
+    title: `Romaneio: ${title} (${rawDeliveries.length} paradas, ${totalPackages} pacotes)`,
     deliveries: rawDeliveries,
     endpoints: {
       start: { kind: "free" },
@@ -259,7 +315,7 @@ export function convertDeliveryPointsToScenario(
   return {
     scenario,
     formatDetected: "romaneio-bruto",
-    description: `Romaneio bruto "${title}" importado com sucesso via utilitários do sistema: ${points.length} paradas e ${totalPackages} pacotes${routeDetail}. Extremos neutros (livres para simulação).`,
+    description: `Romaneio bruto "${title}" importado com sucesso via utilitários do sistema: ${rawDeliveries.length} endereços e ${totalPackages} pacotes${routeDetail}. Extremos neutros (livres para simulação).`,
   };
 }
 
@@ -397,28 +453,37 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
     const diagnostics: string[] = [];
     const finiteCoordinate = (point: { lat: number; lng: number }) => Number.isFinite(point.lat) && Number.isFinite(point.lng);
     if (sourcePoints.some((point) => !finiteCoordinate(point))) throw new Error("Roteiro contém coordenadas de entrega inválidas.");
+    const addresses = groupPointsByBuilding(sourcePoints);
+    const addressInputs = addressDeliveryInputs(addresses);
     const base = rowPoints.length
       ? convertDeliveryPointsToScenario(rowPoints, routeName, { sourceFileName: payload.meta?.manifestFileName || fileName }).scenario
-      : createIndividualScenario({
-          id: "route_points",
-          title: routeName,
-          deliveries: points.map((pt, index) => ({
-            pointId: pt.id,
-            coordinate: { lat: pt.lat, lng: pt.lng },
-            notes: pt.address,
-            importedSequence: index + 1,
-            packages: pt.packages?.length
-              ? pt.packages.map((pkg) => ({ id: pkg.id, trackingNumber: pkg.tracking, ...packageSourceFields(pkg.rawData, pt.address), originalIndex: index + 1 }))
-              : [{ id: "pkg_" + pt.id }],
-          })),
-        });
+      : createIndividualScenario({ id: "route_points", title: routeName, deliveries: addressInputs });
     if (base.deliveries.length === 0) throw new Error("Roteiro exportado não contém pontos de entrega válidos.");
     const locationKey = (point: { lat: number; lng: number }) => point.lat.toFixed(5) + "," + point.lng.toFixed(5);
-    const deliveryByLocation = new Map(base.deliveries.map((d) => [locationKey(d.coordinate), d.id]));
     const deliveryByPointId = new Map(base.deliveries.map((d) => [d.pointId, d.id]));
-    const importedIdMap = new Map(points.map((pt) => [pt.id, deliveryByPointId.get(pt.id) ?? deliveryByLocation.get(locationKey(pt))]));
+    // Ponto do app (um por coordenada) -> endereços do lab (um por prédio); um ponto com dois prédios aponta para os dois.
+    const deliveriesBySourcePoint = new Map<string, string[]>();
+    addresses.forEach((address, index) => {
+      const deliveryId = deliveryByPointId.get(addressInputs[index].pointId);
+      if (!deliveryId) return;
+      for (const sourcePointId of address.sourcePointIds) {
+        const linked = deliveriesBySourcePoint.get(sourcePointId) ?? [];
+        if (!linked.includes(deliveryId)) linked.push(deliveryId);
+        deliveriesBySourcePoint.set(sourcePointId, linked);
+      }
+    });
+    const sourcePointByLocation = new Map(sourcePoints.map((pt) => [locationKey(pt), pt.id]));
+    const appPointById = new Map(points.map((pt) => [pt.id, pt]));
+    const resolvePoint = (pid: string): readonly string[] => {
+      const appPoint = appPointById.get(pid);
+      const linked = deliveriesBySourcePoint.get(pid) ?? (appPoint ? deliveriesBySourcePoint.get(sourcePointByLocation.get(locationKey(appPoint)) ?? "") : undefined);
+      if (linked) return linked;
+      const byPointId = deliveryByPointId.get(pid);
+      return byPointId ? [byPointId] : [];
+    };
     const deliveryMap = new Map(base.deliveries.map((d) => [d.id, d]));
     const seenMembers = new Set<string>();
+    const seenPointIds = new Set<string>();
     const seenStops = new Set<string>();
     const labStops: LabStop[] = stops.map((stop, index) => {
       if (!stop.vehicleStop || !finiteCoordinate(stop.vehicleStop)) throw new Error("Parada da referência contém âncora inválida.");
@@ -426,16 +491,28 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
       const id = stop.id || "stop_" + (index + 1);
       if (seenStops.has(id)) throw new Error("ID de parada duplicado na referência.");
       seenStops.add(id);
-      const deliveryIds = stop.pointIds.map((pid) => {
-        const deliveryId = importedIdMap.get(pid) ?? deliveryByPointId.get(pid);
-        if (!deliveryId) {
+      const deliveryIds: string[] = [];
+      for (const pid of stop.pointIds) {
+        const resolved = resolvePoint(pid);
+        if (resolved.length === 0) {
           diagnostics.push("Ponto da referência ausente do universo: " + pid);
-          return "unresolved_" + pid;
+          deliveryIds.push("unresolved_" + pid);
+          continue;
         }
-        if (seenMembers.has(deliveryId)) diagnostics.push("Entrega repetida na referência: " + pid);
-        seenMembers.add(deliveryId);
-        return deliveryId;
-      });
+        if (seenPointIds.has(pid)) {
+          diagnostics.push("Entrega repetida na referência: " + pid);
+          deliveryIds.push(...resolved);
+          continue;
+        }
+        seenPointIds.add(pid);
+        for (const deliveryId of resolved) {
+          // Outro ponto do mesmo prédio na mesma parada: o endereço já está nela.
+          if (deliveryIds.includes(deliveryId)) continue;
+          if (seenMembers.has(deliveryId)) diagnostics.push("Mesmo prédio em mais de uma parada da referência: " + pid);
+          seenMembers.add(deliveryId);
+          deliveryIds.push(deliveryId);
+        }
+      }
       return {
         id,
         anchor: { position: { ...stop.vehicleStop } },

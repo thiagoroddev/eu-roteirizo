@@ -22,7 +22,7 @@ import { ICON_KEYS } from "../../../../src/constants";
 import { isReferenceAttempt } from "../../core/referenceEvaluation";
 import { locationTypeLabel } from "../../../../src/utils/markers/markerModels";
 import { escapeHtml } from "../../../../src/utils/escapeHtml";
-import { rawPresentationModels, deliveryPointForPresentation } from "../referencePresentation";
+import { rawPresentationModels, deliveryPointForPresentation, addressPackagesHtml } from "../referencePresentation";
 import type { DraftDeliveryPoint } from "./ScenarioCreatorCard";
 
 export interface LaboratoryMapProps {
@@ -572,7 +572,7 @@ export const LaboratoryMap = ({
           `<strong>Entrega #${escapeHtml(String(seqNumber))}</strong> ${statusBadge}<br/>` +
           `Identificador: <code>${escapeHtml(String(delivery.pointId || delivery.id))}</code><br/>` +
           `${delivery.notes ? `Endereço/Notas: <strong>${escapeHtml(String(delivery.notes))}</strong><br/>` : ""}` +
-          `📦 Pacotes: <strong>${delivery.packages.length}</strong>` +
+          addressPackagesHtml(delivery) +
           actionHint;
 
         marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
@@ -862,7 +862,7 @@ export const LaboratoryMap = ({
               const memTooltip =
                 `<strong>Endereço #${escapeHtml(String(del.pointId ?? del.importedSequence))}</strong> <span style="background: ${deliveryColor(del).bottom}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 9px;">${deliveryType}</span><br/>` +
                 `Endereço ${memIdx + 1}/${stop.deliveryIds.length} da Parada #${escapeHtml(String(seqNumber))}<br/>` +
-                `📦 Pacotes: <strong>${del.packages.length}</strong><br/>` +
+                `${addressPackagesHtml(del)}<br/>` +
                 `⏱️ Tempo de entrega: <strong>${formatDuration(memServiceSeconds)}</strong><br/>` +
                 `📏 Distância de caminhada até a âncora (linha reta/aérea): <strong>${formatDist(distToAnchor)}</strong>` +
                 `${del.notes ? `<br/>${escapeHtml(String(del.notes))}` : ""}<br/>` +
@@ -984,7 +984,7 @@ export const LaboratoryMap = ({
             `<strong>Parada #${escapeHtml(String(seqNumber))}</strong> <span style="background: ${deliveryColor(singleDelivery).bottom}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px;">${singleType}</span>${
               singleDelivery?.notes ? `<br/>${escapeHtml(String(singleDelivery.notes))}` : singleDelivery ? ` (${escapeHtml(String(singleDelivery.pointId))})` : ""
             }<br/>` +
-            `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${stop.packageCount}</strong><br/>` +
+            `Endereços: <strong>1</strong> · ${singleDelivery ? addressPackagesHtml(singleDelivery) : `📦 Pacotes: <strong>${stop.packageCount}</strong>`}<br/>` +
             `⏱️ Tempo de entrega: <strong>${formatDuration(singleServiceSeconds)}</strong><br/>` +
             `🛑 Tempo de parada (veículo): <strong>${formatDuration(singleOverheadSeconds)}</strong><br/>` +
             (singleWalkSeconds > 0 ? `🚶 Caminhada ida e volta (malha viária): <strong>${formatDist(singleStopMetric?.walkStreetMeters)}</strong> · ${formatDuration(singleWalkSeconds)}<br/>` : "") +
@@ -1111,7 +1111,7 @@ export const LaboratoryMap = ({
           }${
             isRouteMode && routeOrder !== originalOrder ? ` <span style="font-size: 10px; color: #94a3b8;">(Original: #${escapeHtml(String(originalOrder))})</span>` : ""
           }${delivery.notes ? `<br/>${escapeHtml(String(delivery.notes))}` : ` (${escapeHtml(String(delivery.pointId))})`}<br/>` +
-          `Endereços: <strong>1</strong> · 📦 Pacotes: <strong>${delivery.packages.length}</strong><br/>` +
+          `Endereços: <strong>1</strong> · ${addressPackagesHtml(delivery)}<br/>` +
           `⏱️ Tempo de entrega: <strong>${formatDuration(delServiceSeconds)}</strong><br/>` +
           `🛑 Tempo de parada (veículo): <strong>${formatDuration(delOverheadSeconds)}</strong><br/>` +
           `⏳ Tempo total na parada: <strong>${formatDuration(delTotalSeconds)}</strong> (entrega + parada)` +

@@ -74,8 +74,9 @@ const normalizeAddress = (value: string): string =>
  * Address key within a stop = the BUILDING (street + number) so packages at the same
  * building (different complement/floor, possibly slightly different coordinates) merge
  * into one address. Falls back to the rounded coordinate when there is no street+number.
+ * Exported for the routing lab, which uses the same address identity (TASK-BG-042).
  */
-const addressKeyFor = (row: RowData, lat: number, lng: number): string => {
+export const addressKeyFor = (row: RowData, lat: number, lng: number): string => {
   const parts = String(row[COLUMN_NAMES.DESTINATION_ADDRESS] ?? "")
     .split(",")
     .map((part) => part.trim())

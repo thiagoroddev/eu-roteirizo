@@ -47,7 +47,7 @@ function referenceScenarioFixture() {
 describe("independent human reference presentation", () => {
   it("só sobrevivem as funções do bruto; a referência passa a ser tentativa avaliada", async () => {
     const module = await import("./referencePresentation");
-    expect(Object.keys(module).sort()).toEqual(["deliveryPointForPresentation", "rawPresentationModels"]);
+    expect(Object.keys(module).sort()).toEqual(["addressPackagesHtml", "deliveryPointForPresentation", "rawPresentationModels"]);
   });
   it("creates free raw markers with all three types and safely escaped addresses", () => {
     const scenario = referenceScenarioFixture();

@@ -1,0 +1,234 @@
+{
+  "id": "TASK-BG-042",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: endereco como unidade igual ao app (pacotes do mesmo predio, rua e numero, viram um endereco com um icone; tipos e complementos comerciais diferentes contam como entregas separadas so no atendimento; icone azul se houver comercial; popup com pacotes por tipo e complementos)",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 23:23",
+  "iniciada_em": "03/10/26 23:24",
+  "commit_base": "467c3c4715731558896ff38e6f03fb77457c5e7d",
+  "concluida_em": "04/10/26 13:10",
+  "plano": {
+    "muda": [
+      "src/utils/markers/stopGrouping.ts - so exporta addressKeyFor (chave do predio: rua + numero normalizados, coordenada como reserva), sem mudar o app",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts - agrupa as linhas do romaneio por predio (addressKeyFor) em vez de por coordenada, nos tres caminhos de importacao; referencia humana liga cada ponto do app ao endereco do seu predio",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts - mesmo predio vira um endereco com todos os pacotes; unidades de atendimento por tipo; referencia com o mesmo predio em uma parada e em duas",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - popups do endereco com pacotes por tipo (residencial, comercial, indefinido) e complementos; icone segue \"comercial vence\"",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - popup com contagem por tipo e complementos",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts - addressPackagesHtml: pacotes por tipo e complementos para os popups, ao lado de deliveryPointForPresentation que ja classifica cada pacote como o app (decidido na execucao)",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts - guarda de exportacoes do modulo aceita o helper do popup"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Linhas do mesmo predio (rua + numero), com complementos ou coordenadas diferentes, viram um endereco so com todos os pacotes; sem rua + numero, a coordenada decide, como no app.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > mesmo predio vira um endereco com todos os pacotes"
+      },
+      {
+        "texto": "No atendimento, tipos e complementos comerciais diferentes contam como entregas separadas e pacote extra so soma quando e da mesma unidade (regra deliveryUnitKey do app): 1 residencial + 1 comercial = 2 entregas.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > endereco misto conta uma entrega por unidade no atendimento"
+      },
+      {
+        "texto": "A referencia humana liga pontos do mesmo predio ao mesmo endereco; na mesma parada junta sem aviso, em paradas diferentes avisa no diagnostico.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > referencia liga pontos do mesmo predio ao mesmo endereco"
+      },
+      {
+        "texto": "O popup do endereco mostra quantos pacotes de cada tipo e os complementos; o icone fica azul se houver comercial.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > popup do endereco mostra pacotes por tipo e complementos"
+      }
+    ],
+    "pedido_original": "o app normal ja resolve [...] Uma parada tem enderecos, enderecos tem pacotes. Assim enderecos iguais (mesma rua e numero, independente da coordenada ou complemento) ganham apenas um icone de endereco. O lab parece nao considerar enderecos, apenas coordenadas [...] pode ter o mesmo endereco mas com complemento de tipo diferente (um comercial e outro residencial), ai calcula como endereco diferente, nao pacote extra, so conta extra se for mesmo tipo. Mas no mapa mostra apenas endereco e a quantidade de pacotes de cada tipo. [...] nos popups mostrar esses detalhes, nao precisa ser no icone igual no app normal, se um endereco tem 1 pacote residencial e outra comercial, conta 2 entregas nos calculos (afeta o tempo de entrega so) e o icone fica azul",
+    "solucao_sugerida": "Tratar endereco como o app: predio (rua + numero) como unidade, regras de tipo no atendimento, detalhes no popup.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Reusar a chave de endereco do app (addressKeyFor, stopGrouping) e a regra de unidade de atendimento (deliveryUnitKey, RF-007.2) que o lab ja usa",
+        "pegaria_o_caso": "Sim: Visconde de Piraja 414 (tres pinos) vira um endereco; mesma regra do app, sem divergencia.",
+        "custo": "Exportar uma funcao do app e trocar a chave de agrupamento na importacao do lab."
+      },
+      {
+        "pratica": "Deduplicacao por proximidade geografica (pinos a menos de N metros viram um endereco)",
+        "pegaria_o_caso": "Em parte: juntaria predios vizinhos diferentes e nao separa enderecos distintos na mesma coordenada (geocodificacao no centro da rua).",
+        "custo": "Novo parametro de distancia e divergencia do app."
+      }
+    ],
+    "problema_canonico": "Normalizacao e deduplicacao de enderecos (address matching / entity resolution) por chave canonica",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: seguir a regra ja aprovada do app evita duas definicoes de endereco no projeto.",
+      "o_que_preocupa": "Os IDs e a contagem de entregas do lab mudam (menos enderecos que pinos); rodadas e pacotes salvos antes continuam com o cenario deles, mas nao comparam com os novos. Endereco sem numero cai na coordenada, como no app.",
+      "o_que_existe_pronto_80_porcento": "addressKeyFor (app) e deliveryUnitKey/computeDeliveryServiceSeconds (ja no lab)."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Chave canonica de endereco do app (addressKeyFor: rua + numero normalizados)",
+        "Unidade de atendimento do app (deliveryUnitKey, RF-007.2)",
+        "Bibliotecas de address matching (libpostal, deduplicacao fuzzy)"
+      ],
+      "motivo_descarte": "libpostal e fuzzy matching resolveriam variacoes de grafia, mas trariam dependencia pesada e uma regra diferente da do app; o projeto ja tem a regra aprovada.",
+      "o_que_resta_construir": "Agrupar por predio na importacao do lab, ligar a referencia humana e mostrar os detalhes no popup."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "addressKeyFor e deliveryUnitKey do app",
+      "custo_estimado": "zero",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "cerca de 1 semana (regra propria de enderecos e unidades)"
+    },
+    "impacto": "Importacao do laboratorio (romaneio bruto, planilha e roteiro configurado), contagem de entregas e de atendimento, agrupamento e mapa. App normal: so a exportacao de uma funcao, sem mudanca de comportamento.",
+    "riscos": [
+      "Rodadas mudam (menos enderecos, atendimento e caminhada diferentes).",
+      "Roteiro humano que visita o mesmo predio em duas paradas nao tem como ser representado; fica no diagnostico.",
+      "Testes de importacao com contagem de entregas fixa precisam refletir a nova unidade."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que o lab trate endereco como o app; proponho reusar as duas regras do app (chave do predio e unidade de atendimento) na importacao do lab e mostrar os detalhes no popup. E do tamanho do pedido: nenhuma regra nova, so a troca da chave de agrupamento e a apresentacao.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Endereco = predio (rua + numero, addressKeyFor do app) na importacao do lab, nos tres caminhos, com a coordenada da primeira linha; a unidade de atendimento do app (deliveryUnitKey) passa a valer por endereco; referencia humana ligada por predio; popups com pacotes por tipo e complementos.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "No romaneio 06-07 a troca e pequena (56 pinos -> 52 enderecos), mas tira as paradas duplicadas a 2 m e o atendimento triplicado. A ancora de cada endereco segue a projecao da primeira linha, entao o trecho fora da rede ate o pino continua sendo a TASK-BG-043.",
+      "a_direcao_se_mantem": true,
+      "porque": "A unidade de endereco era pre-requisito da caminhada auditavel: a BG-043 mede o trecho final por endereco e os logs (BG-039) passam a falar a mesma lingua do app."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "03/10/26 23:49",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:689334) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 13:09",
+      "commit_execucao": "3ac85b5c4a7dfd37c781d20202b9ac01c2cddd65",
+      "arvore_hash": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-042-testes-1791130195868.log",
+      "chave_cache": "22e59c791fe4249c8ef5d8680c17111361f9b8ab1e91d7cb0187884603beb7b7",
+      "digest_insumos": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 13:08",
+      "commit_execucao": "3ac85b5c4a7dfd37c781d20202b9ac01c2cddd65",
+      "arvore_hash": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-042-tipos-1791130137592.log",
+      "chave_cache": "1476f5c9e655028733be247acfb44b0daeff7fc51b668d1ce495029c6b1d2183",
+      "digest_insumos": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 13:09",
+      "commit_execucao": "3ac85b5c4a7dfd37c781d20202b9ac01c2cddd65",
+      "arvore_hash": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-042-lint-1791130157705.log",
+      "chave_cache": "38d0d9737808d09df1352e2dc5db6536045a91dd99c403d3132bd8bacbf4d6a7",
+      "digest_insumos": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 13:10",
+      "commit_execucao": "3ac85b5c4a7dfd37c781d20202b9ac01c2cddd65",
+      "arvore_hash": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-042-build-1791130211665.log",
+      "chave_cache": "a634a17c2c72718d0100edf401c091335e203323b1d332040085924b66afca80",
+      "digest_insumos": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor importou 06-07-2026.xlsx e rodou as receitas agrupadas no A* (04/10/26): 52 enderecos (eram 56 pinos) e 83 pacotes; atendimento 7980 s = 61 entregas x 120 s + 22 extras x 30 s; popups com pacotes por tipo e complementos (Sala 305, Portaria 474) e icone azul no endereco comercial.",
+      "executado_em": "04/10/26 13:08",
+      "commit_execucao": "3ac85b5c4a7dfd37c781d20202b9ac01c2cddd65",
+      "arvore_hash": "5efdca8bf60506ed6ae2366970fe3cdd16b4816e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "Romaneio bruto em JSON gravava a coluna 'Destination Address' vazia (nao reconhecida por extractRowFields e sobrescrita), perdendo o endereco do pacote; sem ele o predio caia na coordenada.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-042"
+    },
+    {
+      "classe": 4,
+      "descricao": "Card de agrupamento aceita 0 (e negativo) nos limites opcionais; o agrupamento le 0 como sem limite (preRouting.ts) e a elegibilidade como maximo 0 (eligibility.ts), entao toda parada viola e nenhuma receita fica elegivel. Visto no dossie de 04/10/26 com 'Maximo de entregas por parada: 0'.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-045"
+    },
+    {
+      "classe": 4,
+      "descricao": "Construtores de rota sobre paradas ignoram a partida independente do veiculo e comecam por stops[0] (algorithms/stopConstructors.ts); no romaneio 06-07-2026 o vizinho mais proximo foi a 1,01 km com outra parada a 133 m.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-044"
+    }
+  ],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 13:08",
+  "validacao_motivo": "Mantenedor importou 06-07-2026.xlsx e rodou as receitas agrupadas no A* (04/10/26): 52 enderecos (eram 56 pinos) e 83 pacotes; atendimento 7980 s = 61 entregas x 120 s + 22 extras x 30 s; popups com pacotes por tipo e complementos (Sala 305, Portaria 474) e icone azul no endereco comercial.",
+  "tarefas_geradas": [
+    "TASK-BG-045",
+    "TASK-BG-044"
+  ],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--13h10--TASK-BG-042--estudo-humano.md"
+}

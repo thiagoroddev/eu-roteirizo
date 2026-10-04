@@ -126,6 +126,40 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     });
     expect(L.polyline).not.toHaveBeenCalled();
   });
+
+  it("popup do endereco mostra pacotes por tipo e complementos", () => {
+    // Um prédio com dois apartamentos e uma sala comercial (TASK-BG-042).
+    const building = {
+      ...mockDeliveries[0],
+      notes: "Rua Visconde de Pirajá, 414, apto 101",
+      packages: [
+        { id: "r1", addressRaw: "Rua Visconde de Pirajá, 414, apto 101", locationType: "HOME" },
+        { id: "r2", addressRaw: "Rua Visconde de Pirajá, 414, apto 102", locationType: "HOME" },
+        { id: "c1", addressRaw: "Rua Visconde de Pirajá, 414, sala 3", locationType: "OFFICE" },
+      ],
+    };
+    const expectBreakdown = (html: string) => {
+      expect(html).toContain("2 residenciais");
+      expect(html).toContain("1 comercial");
+      expect(html).toContain("apto 102");
+      expect(html).toContain("sala 3");
+    };
+
+    render(<LaboratoryMap scenario={{ ...mockScenario, importOrigin: "raw-manifest", deliveries: [building], importedOrder: [building.id] }} />);
+    // Comercial vence: o ícone do endereço fica azul.
+    expect(String(vi.mocked(L.divIcon).mock.calls[0][0]!.html)).toContain("background-color: #00A8E8");
+    expectBreakdown(vi.mocked(L.marker).mock.results[0].value.bindPopup.mock.calls[0][0]);
+
+    vi.clearAllMocks();
+    render(<LaboratoryMap scenario={{ ...mockScenario, deliveries: [building], importedOrder: [building.id] }} />);
+    const stopPopup = vi
+      .mocked(L.marker)
+      .mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => html))
+      .find((html: string) => html.includes("Parada #1"));
+    expect(stopPopup).toContain("Pacotes: <strong>3</strong>");
+    expectBreakdown(stopPopup);
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

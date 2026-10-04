@@ -1,10 +1,12 @@
 /** Pure presentation of imported routes. It never creates an executable attempt. */
 import type { Scenario, NormalizedDelivery } from "../core/types";
 import type { DeliveryPoint } from "../../../src/types/routing";
-import { COLUMN_NAMES } from "../../../src/constants";
+import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
 import { computeRoteiroMarkerModels, pointDominantType } from "../../../src/utils/markers/roteiroModels";
 import { locationTypeLabel, type MarkerModel } from "../../../src/utils/markers/markerModels";
 import { escapeHtml } from "../../../src/utils/escapeHtml";
+import { dominantType } from "../../../src/utils/markers/stopGrouping";
+import { normalizeComplement, rowComplement } from "../../../src/utils/complement";
 
 export function deliveryPointForPresentation(delivery: NormalizedDelivery): DeliveryPoint {
   const primaryPkg = delivery.packages[0];
@@ -43,11 +45,54 @@ export function deliveryPointForPresentation(delivery: NormalizedDelivery): Deli
   };
 }
 
+const PACKAGE_TYPE_LABELS = [
+  [ICON_KEYS.HOME_CORRECTED, "residencial", "residenciais"],
+  [ICON_KEYS.OFFICE_CORRECTED, "comercial", "comerciais"],
+  [ICON_KEYS.INDEFINITE, "indefinido", "indefinidos"],
+] as const;
+
+/**
+ * Detalhe do endereço para os popups (TASK-BG-042): quantos pacotes de cada tipo, pela mesma classificação
+ * por linha do app, e os complementos distintos. O ícone continua com um tipo só ("comercial vence").
+ */
+function addressPackageDetails(delivery: NormalizedDelivery): { readonly typesText: string; readonly complementsHtml: string } {
+  const rows = deliveryPointForPresentation(delivery).packages.map((pkg) => pkg.rawData);
+  const counts = new Map<string, number>();
+  const complements: string[] = [];
+  for (const row of rows) {
+    const type = dominantType([row]);
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+    const complement = rowComplement(row);
+    if (complement && !complements.some((seen) => normalizeComplement(seen) === normalizeComplement(complement))) complements.push(complement);
+  }
+  const typesText = PACKAGE_TYPE_LABELS.filter(([type]) => counts.has(type))
+    .map(([type, singular, plural]) => {
+      const count = counts.get(type) ?? 0;
+      return `${count} ${count === 1 ? singular : plural}`;
+    })
+    .join(", ");
+  return { typesText, complementsHtml: complements.length ? `Complementos: ${escapeHtml(complements.join(" · "))}` : "" };
+}
+
+/** Linha de pacotes dos popups de endereço: total, tipos e complementos. */
+export function addressPackagesHtml(delivery: NormalizedDelivery): string {
+  const { typesText, complementsHtml } = addressPackageDetails(delivery);
+  return `📦 Pacotes: <strong>${delivery.packages.length}</strong>${typesText ? ` (${typesText})` : ""}${complementsHtml ? `<br/>${complementsHtml}` : ""}`;
+}
+
 export function rawPresentationModels(scenario: Scenario): MarkerModel[] {
   const points = scenario.deliveries.map(deliveryPointForPresentation);
   const byId = new Map(points.map((point) => [point.id, point]));
-  return computeRoteiroMarkerModels(points, []).map((model) => ({
-    ...model,
-    tooltipHtml: `${model.tooltipHtml ?? ""}<span>${escapeHtml(locationTypeLabel(pointDominantType(byId.get(model.key)!)))}</span>`,
-  }));
+  const deliveryById = new Map(scenario.deliveries.map((delivery) => [delivery.id, delivery]));
+  return computeRoteiroMarkerModels(points, []).map((model) => {
+    const delivery = deliveryById.get(model.key);
+    const details = delivery ? addressPackageDetails(delivery) : undefined;
+    return {
+      ...model,
+      tooltipHtml:
+        `${model.tooltipHtml ?? ""}<span>${escapeHtml(locationTypeLabel(pointDominantType(byId.get(model.key)!)))}</span>` +
+        (details?.typesText ? `<br/><span>${escapeHtml(details.typesText)}</span>` : "") +
+        (details?.complementsHtml ? `<br/><span>${details.complementsHtml}</span>` : ""),
+    };
+  });
 }
