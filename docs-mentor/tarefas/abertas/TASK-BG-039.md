@@ -21,3 +21,16 @@ e da TASK-BG-043.
 4. Do mesmo dossie: "Distancia Total Percorrida (veiculo + caminhada)" mostra so o veiculo (7,86 km; com a
    caminhada seriam 11,32 km); trechos identificados por `del_pt_...` em vez da parada; o dossie nao diz
    qual limite cada receita violou nem em qual parada.
+5. Mesma parada com numeros diferentes em cada lugar (rodada `run_2026-10-04T21-31-54-352Z`, romaneio de
+   teste, Valhalla): o card "Sequencia Completa de Paradas" numera pela posicao na rota (Parada #1, #4); a
+   sequencia do dossie numera pelo passo contando a partida do veiculo (Parada #2, #5); a explicabilidade
+   (card e dossie) usa o id interno ("Parada #g5", "stop_g5", "Parada #stop_g1"). "Parada #5" e o grupo de
+   3 enderecos no dossie e o "Apto 50" (stop_5) no card de explicabilidade. Usar uma numeracao so.
+6. Delta negativo impresso como "+-269 m" no passo 1 da explicabilidade, com o motivo "em relacao a 1a
+   entrega selecionada" para candidatos mais proximos que o escolhido (`core/trace.ts`, mensagens do passo
+   inicial).
+7. Tempo formatado de jeitos diferentes para o mesmo numero: card de explicabilidade "Tempo: 3 min" e
+   dossie "2min 44s" (164 s); e o formatador do dossie (`fmtDur` em `core/exportReport.ts`) arredonda os
+   segundos separado dos minutos e imprime "2min 60s" (179,6 s).
+8. Parada de um endereco no card de sequencia: "1 enderecos atendidos a pe nesta parada" (plural errado).
+
