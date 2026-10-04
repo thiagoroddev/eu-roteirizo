@@ -5,7 +5,8 @@
  * mantendo o mapa interativo e os controles fluidos mesmo em instâncias complexas.
  */
 
-import { evaluateReferenceRun, executeLabRun, reEvaluateRunManifest } from "../core/runner";
+import { evaluateReferenceRun, executeLabRun, prepareWalkingCircuits, reEvaluateRunManifest } from "../core/runner";
+import { resolveReferenceStops } from "../core/referenceEvaluation";
 import { LabRegistry } from "../core/registry";
 import { cloneRecipe, type Recipe } from "../core/recipe";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
@@ -330,6 +331,8 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
         const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
         const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
         const { roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints);
+        // A referência avulsa também anda pelo traçado do motor (TASK-BG-040)
+        await prepareWalkingCircuits(walkingProvider, resolveReferenceStops(scenario, reference).stops, scenario);
         let attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
         if (valhallaClient && attempt.status === "completed") {
           console.info(`[routing-lab/worker] Enriquecendo traçados viários da referência humana "${attempt.recipeName}" via Valhalla /route...`);

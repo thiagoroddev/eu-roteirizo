@@ -30,11 +30,32 @@ export interface WalkingCircuitResult {
   readonly evidence: PathEvidence;
 }
 
+/** Circuito a pé de uma parada: âncora -> pontos em frente aos endereços, na ordem -> âncora. */
+export interface WalkingCircuitRequest {
+  readonly anchor: Coordinate;
+  readonly points: readonly Coordinate[];
+}
+
+/** Resultado do traçado dos circuitos pelo motor (TASK-BG-040). */
+export interface WalkingCircuitsPreparation {
+  /** Circuitos que ganharam o traçado do motor. */
+  readonly routed: number;
+  /** Circuitos em que o traçado falhou e ficou a distância da matriz. */
+  readonly failed: number;
+  /** Maior diferença, em metros, entre a matriz e o traçado numa perna. */
+  readonly maxDivergenceMeters: number;
+}
+
 export interface WalkingRoutingProvider {
   readonly providerId?: string;
   readonly profileId?: string;
   findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate): WalkingRouteSegment;
   findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]): WalkingCircuitResult;
+  /**
+   * Opcional: troca, antes da avaliação, a distância das pernas destes circuitos pela do traçado do motor
+   * (com o traçado e as vias), para a conta e o desenho usarem o mesmo caminho (TASK-BG-040).
+   */
+  prepararCircuitos?(circuits: readonly WalkingCircuitRequest[], signal?: AbortSignal): Promise<WalkingCircuitsPreparation>;
 }
 
 export interface LocalWalkingProviderOptions {

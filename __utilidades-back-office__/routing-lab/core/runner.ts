@@ -31,7 +31,7 @@ import { projectExecutableScenario } from "./scenario";
 import { walkTarget } from "./vehicleAnchor";
 import { countedFinalLegMeters } from "./walkBreakdown";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
-import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, type ReferenceRunAttempt } from "./referenceEvaluation";
+import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, resolveReferenceStops, type ReferenceRunAttempt } from "./referenceEvaluation";
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -122,6 +122,22 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
   });
 }
 
+/**
+ * Traça pelo motor os circuitos a pé das paradas antes de avaliar (TASK-BG-040): no Valhalla, a avaliação
+ * passa a usar a distância, o traçado e as vias do /route pedestre. Motor sem traçado próprio (A*) não
+ * faz nada. Devolve a linha de diagnóstico, ou undefined.
+ */
+export async function prepareWalkingCircuits(walkingProvider: WalkingRoutingProvider, stops: readonly LabStop[], scenario: Scenario, signal?: AbortSignal): Promise<string | undefined> {
+  if (!walkingProvider.prepararCircuitos) return undefined;
+  const deliveries = new Map(scenario.deliveries.map((d) => [d.id, d]));
+  const circuits = stops
+    .map((stop) => ({ anchor: stop.anchor.position, points: stop.deliveryIds.flatMap((id) => (deliveries.has(id) ? [walkTarget(deliveries.get(id)!)] : [])) }))
+    .filter((circuit) => circuit.points.length > 0);
+  const result = await walkingProvider.prepararCircuitos(circuits, signal);
+  if (result.routed === 0 && result.failed === 0) return undefined;
+  return `Caminhada pelo traçado do motor: ${result.routed} parada(s) traçada(s), ${result.failed} com a distância da matriz (falha do traçado); maior diferença matriz x traçado numa perna: ${Math.round(result.maxDivergenceMeters)} m.`;
+}
+
 export async function executeLabRun(request: LabRunRequest): Promise<LabRunManifest> {
   // Os limites do card valem como o card mostra: agrupamento, elegibilidade, contexto e manifesto leem a
   // mesma configuração normalizada (TASK-BG-038).
@@ -180,6 +196,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
 
   let deliveryMatrix: DirectedDistanceMatrix | null = null;
   let stopAdapter: ReturnType<typeof prepareStopSequenceAdapter> | null = null;
+  let walkingTraceDiagnostic: string | undefined;
   let stopMatrix: DirectedDistanceMatrix | null = null;
   let commonPreparationMs = 0;
 
@@ -231,6 +248,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       }
 
       stopAdapter = prepareStopSequenceAdapter(stops, request.scenario);
+      // Antes de avaliar: a caminhada de todas as receitas agrupadas usa o traçado do motor (TASK-BG-040)
+      walkingTraceDiagnostic = await prepareWalkingCircuits(walkingProvider, stopAdapter.stops, request.scenario, request.budget?.abortSignal);
 
       const stopPoints: MatrixPoint[] = stopAdapter.stops.map((s) => ({
         id: s.id,
@@ -461,7 +480,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         operationsUsed: execResult.operationsCount,
         stepsUsed: execResult.decisionTrace?.length ?? 0,
         durationMs: Date.now() - attemptStart,
-        diagnostics: execResult.diagnostics,
+        diagnostics: isGrouped && walkingTraceDiagnostic ? [...(execResult.diagnostics ?? []), walkingTraceDiagnostic] : execResult.diagnostics,
         stops: isGrouped ? stopAdapter?.stops : undefined,
         stopMetrics: isGrouped ? stopMetrics : undefined,
         constraintEvidence,
@@ -548,6 +567,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   // 5. Roteiro humano avaliado pelo mesmo motor e protocolo, depois das receitas e fora do orçamento delas.
   // Nunca vence: a elegibilidade exclui o papel "reference".
   if (request.reference && runStatus !== "cancelled") {
+    await prepareWalkingCircuits(walkingProvider, resolveReferenceStops(request.scenario, request.reference).stops, request.scenario, request.budget?.abortSignal);
     const referenceAttempt = evaluateReferenceAttempt({
       attemptId: `${request.runId}_${HUMAN_REFERENCE_RECIPE_ID}`,
       scenario: request.scenario,

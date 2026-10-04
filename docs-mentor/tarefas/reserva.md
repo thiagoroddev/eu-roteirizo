@@ -9,9 +9,8 @@
 |---|---|---|---|---|---|---|
 | `TASK-BG-019` | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | BG | importante | M/G | titulo-autossuficiente |
 | `TASK-BG-020` | Sumario carregar a malha viaria com o ponto inicial, igual ao mapa | - | BG | importante | P/P | titulo-autossuficiente |
-| `TASK-BG-036` | Laboratorio no motor Valhalla: caminhada tracada pelas ruas e distancia a pe coerente com o tracado nos calculos, cards, log e dossie | epico, 4 fatias | BG | importante | M/M | RF-71,RF-64 |
+| `TASK-BG-036` | Laboratorio no motor Valhalla: caminhada tracada pelas ruas e distancia a pe coerente com o tracado nos calculos, cards, log e dossie | epico, 3 fatias | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-BG-039` | Laboratorio: logs dos cards e dossie com a caminhada de cada parada (endereco por endereco, distancia, tempo e vias), totais de veiculo e de caminhada corretos e trechos identificados pela parada | 2/8 de TASK-BG-036 | BG | importante | M/M | RF-71,RF-64 |
-| `TASK-BG-040` | Laboratorio no motor Valhalla: tracado e vias do /route pedestre na caminhada e distancia exibida igual a do tracado, com metricas, score e vencedores recalculados no worker e na CLI | 3/8 de TASK-BG-036 | BG | importante | M/G | RF-71,RF-64 |
 | `TASK-BG-041` | Laboratorio: acesso a pe da parada unitaria e da entrega individual desenhado pela rede nos motores A* e Valhalla, nao em linha reta | 4/8 de TASK-BG-036 | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-BG-046` | Laboratorio: agrupamento do card guloso pela ordem da planilha deixa endereco em grupo com ancora mais distante que a de outro grupo; realocar enderecos entre grupos apos a primeira passada, ancora no centro do grupo e semente por densidade de verdade (o rotulo 'Densidade Urbana' hoje nao e usado pelo codigo) | 8/8 de TASK-BG-036 | BG | importante | P/M | RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |

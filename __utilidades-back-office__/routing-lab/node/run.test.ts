@@ -9,6 +9,8 @@ import { handleWorkerMessage, setPostMessageForTest } from "../browser/lab.worke
 import type { LabWorkerResponse } from "../browser/workerProtocol";
 import { at, blockGraph } from "../core/__fixtures__/blockGraph";
 import { assignVehicleAnchors } from "../core/vehicleAnchor";
+import { fakeValhallaFetch } from "../providers/__fixtures__/fakeValhalla";
+import { haversine } from "../../../src/utils/routing/geo";
 
 describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
   const tempDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-test-"));
@@ -251,6 +253,41 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
       const mdPath = join(tempDir, "summary.md");
       const mdContent = readFileSync(mdPath, "utf8");
       expect(mdContent).toContain("- **Motor:** valhalla");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+});
+
+describe("node/run.ts - caminhada pelo tracado do Valhalla (TASK-BG-040)", () => {
+  const tempDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-tracado-"));
+
+  it("CLI com valhalla usa o tracado na caminhada", async () => {
+    // Dois endereços a ~40 m: a parada agrupada anda pelo /route pedestre, que vira a esquina (1,5x a reta).
+    const scenario = createIndividualScenario({
+      id: "scen_cli_tracado",
+      title: "Tracado na CLI",
+      deliveries: [
+        { pointId: "q1", coordinate: { lat: -22.984, lng: -43.21 }, packages: [{ id: "q1k" }] },
+        { pointId: "q2", coordinate: { lat: -22.984, lng: -43.2096 }, packages: [{ id: "q2k" }] },
+      ],
+    });
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fakeValhallaFetch({ detour: 1.5 }) as unknown as typeof fetch;
+    try {
+      const manifest = await runLabCli({ runId: "cli_tracado", outputDir: tempDir, scenario, recipeIds: ["imported-order-grouped"], motor: "valhalla" });
+      const attempt = manifest.attempts[0];
+      expect(attempt.stops?.some((stop) => stop.deliveryIds.length === 2)).toBe(true);
+      const metric = attempt.stopMetrics!.find((m) => m.deliveryCount === 2)!;
+      const moving = metric.walkSegments!.filter((s) => s.distanceMeters > 0);
+      expect(moving.length).toBeGreaterThan(0);
+      for (const segment of moving) {
+        expect(segment.path.length).toBe(3);
+        expect(segment.streetNames).toEqual(["Rua do Traçado"]);
+        expect(segment.evidence.reason).toBe("valhalla-route");
+        expect(segment.distanceMeters).toBe(Math.round(haversine(segment.path[0], segment.path[2]) * 1.5));
+      }
+      expect(metric.walkStreetMeters).toBe(moving.reduce((sum, s) => sum + s.distanceMeters, 0));
     } finally {
       globalThis.fetch = originalFetch;
     }

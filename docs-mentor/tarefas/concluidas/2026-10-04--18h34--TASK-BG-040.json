@@ -1,0 +1,217 @@
+{
+  "id": "TASK-BG-040",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio no motor Valhalla: tracado e vias do /route pedestre na caminhada e distancia exibida igual a do tracado, com metricas, score e vencedores recalculados no worker e na CLI",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": "A fatia 4 desenha o acesso a pe do Valhalla com o caminho por segmento que a fatia 3 passa a buscar no /route pedestre",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [
+    "RF-71",
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 22:23",
+  "iniciada_em": "04/10/26 18:20",
+  "commit_base": "4d230ee564c8df119750c76e831de249da043af6",
+  "concluida_em": "04/10/26 18:34",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts - WalkingRoutingProvider ganha o gancho opcional prepararCircuitos(circuitos, signal): o motor pode trocar a distancia da matriz pela do tracado antes da avaliacao",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts - ValhallaWalkingProvider.prepararCircuitos: um /route pedestre por circuito de parada (ancora -> pontos em frente aos enderecos -> ancora), mesmas opcoes de custo da matriz; grava distancia, tempo, tracado e vias de cada perna no cache que findWalkingSegment ja le; falha mantem a matriz; mede a divergencia matriz x tracado",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts - prepararCircuitos com fetch simulado: tracado, vias e distancia por perna; falha preserva a matriz",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - depois do agrupamento e antes de avaliar (receitas e referencia na rodada), chama prepararCircuitos com as paradas; resultado vai para o diagnostico das tentativas agrupadas",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - provedor com prepararCircuitos: caminhada, walkLegs, tempo, score e limites da tentativa saem da distancia do tracado",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - avaliacao avulsa da referencia (EVALUATE_REFERENCE) prepara os circuitos das paradas humanas antes de avaliar",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts - referencia avulsa com Valhalla simulado usa o tracado",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts - CLI com Valhalla simulado da a mesma caminhada que o runner do worker",
+      "__utilidades-back-office__/routing-lab/providers/__fixtures__/fakeValhalla.ts - [NOVO] Valhalla simulado pela geometria (matriz em linha reta, /route pedestre que vira a esquina) para os testes da CLI e do worker"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "No motor Valhalla, cada trecho a pe de cada parada agrupada recebe o tracado do /route pedestre (mais de 2 pontos quando o caminho vira) e os nomes das vias.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > circuito da parada recebe tracado, vias e distancia do /route pedestre"
+      },
+      {
+        "texto": "A distancia de cada trecho a pe e a do tracado desenhado; a avaliacao usa essa distancia, e a caminhada da parada (rede + trecho final), walkLegs, tempo a pe, tempo total, score, limites e vencedores saem dela.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > caminhada agrupada avaliada com a distancia do tracado do motor"
+      },
+      {
+        "texto": "Worker e CLI com Valhalla produzem a mesma caminhada, tentativa por tentativa, e a referencia humana (na rodada e avulsa) tambem usa o tracado.",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts > CLI com valhalla usa o tracado na caminhada; __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts > referencia avulsa com valhalla usa o tracado"
+      },
+      {
+        "texto": "Se o /route falhar numa parada, a rodada continua com a distancia da matriz e o tracado reto naquela parada, com aviso no diagnostico; a maior divergencia matriz x tracado tambem vai para o diagnostico.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > falha do /route preserva a matriz e avisa"
+      },
+      {
+        "texto": "Modalidade individual e parada de um endereco nao mudam: o carro para em frente ao endereco (rede 0) e o trecho final e linha reta, como validado na TASK-BG-043.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > endereco encaixado na ancora ainda caminha o trecho final ate o pino"
+      }
+    ],
+    "pedido_original": "ok, mas tem que ter calculos funcionais, nao e so visual no mapa. Cada card tem log e tem dossie geral, tem que mostrar a distancia de caminhada correta. (sobre: com o motor valhalla, os tracos de caminhada nao estao mais seguindo as ruas, no motor A* seguiu)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      "A) Plano anterior: enriquecer a caminhada depois da rodada, recalcular metricas num modulo novo e reavaliar score e vencedores. Descartada: duplica a avaliacao e a conta fica feita com um numero e exibida com outro ate a reavaliacao.",
+      "B) Escolhida: buscar o tracado depois do agrupamento e antes da avaliacao, gravando no cache do provedor a pe. A avaliacao existente ja usa a distancia do tracado; worker e CLI ficam iguais porque os dois usam o runner. Custo: um /route por parada agrupada, compartilhado por todas as receitas (o agrupamento e o mesmo).",
+      "C) Tracado so para desenho, distancia da matriz: mais barato, mas fere o pedido (distancia exibida igual a do tracado)."
+    ],
+    "problema_canonico": "Map matching / roteamento pedestre ponto a ponto (pedestrian routing) com reconciliacao entre matriz de custos e rota detalhada",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada alem da troca de A por B: o agrupamento continua decidindo com a matriz (um /route por par candidato seria caro); a avaliacao passa a usar o tracado.",
+      "o_que_preocupa": "O limite do card e conferido no agrupamento com a matriz e na elegibilidade com o tracado; se divergirem, uma parada pode ficar acima do limite depois. A divergencia vai para o diagnostico; matriz e rota sao do mesmo Valhalla pedestre, devem ficar proximas.",
+      "o_que_existe_pronto_80_porcento": "ValhallaClient.multiRoute (ja usado no veiculo, com vias e chunks de 20 pontos) e o cache do provedor a pe, que findWalkingSegment ja le e hoje nunca recebe tracado."
+    },
+    "impacto": "routing-lab no motor Valhalla: tracado, vias e distancia da caminhada das paradas agrupadas e da referencia, e com isso caminhada, tempo, score, limites e vencedores das tentativas agrupadas. Motor A*, modalidade individual e app normal nao mudam.",
+    "riscos": [
+      "Score e vencedor podem mudar em relacao as rodadas anteriores (a caminhada passa a ser a do tracado).",
+      "Limite conferido com a matriz no agrupamento e com o tracado na elegibilidade: divergencia registrada no diagnostico.",
+      "Um /route por parada agrupada alonga a rodada (Valhalla local: dezenas de chamadas para ~50 enderecos).",
+      "Rodadas salvas antes desta tarefa ficam com a distancia da matriz.",
+      "TASK-BG-041 diz 'acesso a pe desenhado pela rede, nao em linha reta'; na TASK-BG-043 o mantenedor validou o trecho final como linha reta. Reavaliar o escopo da BG-041 quando for puxada."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram: no Valhalla a caminhada seguir as ruas, com a distancia do tracado nos calculos, cards, log e dossie. Proponho um gancho no provedor a pe e uma chamada no runner, reaproveitando a avaliacao, o multiRoute e o cache existentes; menor que o plano anterior (sem modulo novo de recalculo nem reavaliacao).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "No Valhalla, a caminhada das paradas agrupadas e da referencia segue o tracado do /route pedestre (vira esquinas, com vias), e a avaliacao usa a distancia desse tracado: caminhada, walkLegs, tempo, score, limites e vencedores. Worker e CLI iguais.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Buscar o tracado antes da avaliacao, num gancho do provedor a pe, dispensa recalculo e reavaliacao: a avaliacao ja lia os segmentos. Matriz e /route pedestre do mesmo Valhalla divergem no maximo 1 m por perna. Falta a calcada no Valhalla (TASK-BG-041, que precisa rever o escopo: o trecho final em linha reta foi validado) e os logs/dossie por endereco (TASK-BG-039).",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato entre fatias nao muda: os segmentos continuam em StopMetrics.walkSegments, agora com tracado e vias, e walkLegs continuam somando a caminhada da parada."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Valhalla /route costing pedestrian (MIT), ja em uso no laboratorio",
+        "OSRM perfil foot (BSD-2)",
+        "GraphHopper perfil foot (Apache-2.0)"
+      ],
+      "motivo_descarte": "O motor do laboratorio ja e o Valhalla (RF-71); trocar de motor so para a caminhada quebraria a isonomia com a matriz pedestre que ele mesmo calcula.",
+      "o_que_resta_construir": "Gancho de preparo dos circuitos no provedor a pe, chamada no runner e na referencia avulsa, diagnostico de falha e divergencia."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "ValhallaClient.multiRoute e o cache do ValhallaWalkingProvider",
+      "custo_estimado": "zero: servico local ja instalado",
+      "dependencias_ou_infra": "Valhalla local no ar (servir.mjs) para validacao manual",
+      "tempo_substituido": "cerca de 1 semana (roteamento pedestre proprio)"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "04/10/26 18:24",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1095173) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 18:29",
+      "commit_execucao": "4d230ee564c8df119750c76e831de249da043af6",
+      "arvore_hash": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-040-testes-1791149371970.log",
+      "chave_cache": "c776b401b3bf9bb29f028ea5fb76a15c04d8276311c7d5dfd32cdb2782bed1cb",
+      "digest_insumos": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 18:28",
+      "commit_execucao": "4d230ee564c8df119750c76e831de249da043af6",
+      "arvore_hash": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-040-tipos-1791149310854.log",
+      "chave_cache": "59fa4c6e1b67ea59dbe35fa27bada4e2a66bcc119f4cd46c40c119d6d0321f3f",
+      "digest_insumos": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 18:28",
+      "commit_execucao": "4d230ee564c8df119750c76e831de249da043af6",
+      "arvore_hash": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-040-lint-1791149331834.log",
+      "chave_cache": "ee781c4e7ed8d18a10a604d656da0c6ddb272c037a727bbad7856723cdd4fecd",
+      "digest_insumos": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 18:29",
+      "commit_execucao": "4d230ee564c8df119750c76e831de249da043af6",
+      "arvore_hash": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-040-build-1791149388707.log",
+      "chave_cache": "f5755a41ea9a47be00891a54cbca1ca0b3e51c9c163a15346b6a4a94cbc3a2ef",
+      "digest_insumos": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou romaneio de teste (9 enderecos) no Valhalla e no A*: no Valhalla a caminhada vira a esquina Barao da Torre / Garcia d'Avila pelas ruas, card com Vias a pe; parada 1 com 217 m (Valhalla) e 220 m (A*); dossie com 570 m = 268 rede + 302 trecho final = 570 s de tempo a pe. Aprovado com 'pode fechar' em 04/10/26.",
+      "executado_em": "04/10/26 18:33",
+      "commit_execucao": "4d230ee564c8df119750c76e831de249da043af6",
+      "arvore_hash": "57c48cff93f3d2466a8bf283177afac9058a43f2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 18:33",
+  "validacao_motivo": "Mantenedor rodou romaneio de teste (9 enderecos) no Valhalla e no A*: no Valhalla a caminhada vira a esquina Barao da Torre / Garcia d'Avila pelas ruas, card com Vias a pe; parada 1 com 217 m (Valhalla) e 220 m (A*); dossie com 570 m = 268 rede + 302 trecho final = 570 s de tempo a pe. Aprovado com 'pode fechar' em 04/10/26.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--18h34--TASK-BG-040--estudo-humano.md",
+  "plano_do_epico": null
+}

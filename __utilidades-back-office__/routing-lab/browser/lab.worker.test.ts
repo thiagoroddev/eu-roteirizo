@@ -6,6 +6,7 @@ import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/preset
 import type { RecipeSnapshot } from "../core/recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
 import { at, blockGraph } from "../core/__fixtures__/blockGraph";
+import { fakeValhallaFetch } from "../providers/__fixtures__/fakeValhalla";
 import { haversine } from "../../../src/utils/routing/geo";
 
 describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
@@ -192,6 +193,31 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
     sequence: [d1, d2],
     coverage: { plannedDeliveryIds: [d1, d2], unplannedDeliveryIds: [], isComplete: true, isPartial: false, isEmpty: false, universeDeliveryCount: 2, plannedDeliveryCount: 2, unknownUniverse: false },
   };
+
+  it("referencia avulsa com valhalla usa o tracado", async () => {
+    // TASK-BG-040: a avaliação avulsa da referência traça os circuitos das paradas humanas antes de avaliar.
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fakeValhallaFetch({ detour: 1.5 }) as unknown as typeof fetch;
+    try {
+      await handleWorkerMessage({
+        type: "EVALUATE_REFERENCE",
+        payload: { requestId: "ref_tracado", scenario, reference, roadGraphFingerprint: "valhalla:local", formula: PRESET_MODELED_TIME, routingEngine: "valhalla" },
+      });
+      const response = responses.find((r) => r.type === "REFERENCE_EVALUATED" && r.requestId === "ref_tracado");
+      expect(response?.type).toBe("REFERENCE_EVALUATED");
+      if (response?.type === "REFERENCE_EVALUATED") {
+        const segments = response.attempt.stopMetrics![0].walkSegments!.filter((s) => s.distanceMeters > 0);
+        expect(segments.length).toBeGreaterThan(0);
+        for (const segment of segments) {
+          expect(segment.path.length).toBe(3);
+          expect(segment.streetNames).toEqual(["Rua do Traçado"]);
+          expect(segment.evidence.reason).toBe("valhalla-route");
+        }
+      }
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 
   it("EVALUATE_REFERENCE responde com o requestId e marca a avaliação geodésica sem malha", async () => {
     await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "ref_7", scenario, reference, roadGraphFingerprint: "synthetic_geodesic_v1", formula: PRESET_MODELED_TIME } });

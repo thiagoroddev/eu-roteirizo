@@ -10,7 +10,7 @@
 import type { Coordinate, RouteLeg, WalkingRouteSegment, ValhallaAdvancedOptions, ValhallaAutoOptions, ValhallaPedestrianOptions } from "../core/types";
 import type { LabRunAttempt } from "../core/manifest";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
-import type { WalkingCircuitResult, WalkingRoutingProvider } from "./localWalkingProvider";
+import type { WalkingCircuitRequest, WalkingCircuitResult, WalkingCircuitsPreparation, WalkingRoutingProvider } from "./localWalkingProvider";
 
 export function coordKey(c: Coordinate): string {
   return `${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
@@ -430,6 +430,8 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
   private readonly walkingSpeedMps: number;
   private readonly cache = new Map<string, { distanceMeters: number; durationSeconds: number }>();
   private readonly pathCache = new Map<string, Coordinate[]>();
+  private readonly streetCache = new Map<string, string[]>();
+  private readonly routedCircuits = new Set<string>();
   private readonly fallbackProvider?: WalkingRoutingProvider;
   private readonly pedestrianOptions?: ValhallaPedestrianOptions;
 
@@ -449,6 +451,52 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     this.profileId = `engine=valhalla:costing=pedestrian:speed=${this.walkingSpeedMps}`;
   }
 
+  /** Opções de custo pedestre da bancada, iguais na matriz e no traçado. */
+  private costingOptions(): Record<string, unknown> {
+    return {
+      pedestrian: {
+        walking_speed: Number((this.walkingSpeedMps * 3.6).toFixed(2)),
+        ...(this.pedestrianOptions ? this.pedestrianOptions : {}),
+      },
+    };
+  }
+
+  /**
+   * Traça cada circuito pelo /route pedestre e grava, por perna, distância, tempo, traçado e vias no cache
+   * que findWalkingSegment lê: a avaliação passa a usar o caminho desenhado (TASK-BG-040). Falha mantém a
+   * matriz naquele circuito; circuito já traçado não chama de novo.
+   */
+  public async prepararCircuitos(circuits: readonly WalkingCircuitRequest[], signal?: AbortSignal): Promise<WalkingCircuitsPreparation> {
+    let routed = 0;
+    let failed = 0;
+    let maxDivergenceMeters = 0;
+    for (const circuit of circuits) {
+      const hops = [circuit.anchor, ...circuit.points, circuit.anchor].filter((p, i, all) => i === 0 || p.lat !== all[i - 1].lat || p.lng !== all[i - 1].lng);
+      if (hops.length < 2) continue;
+      const circuitKey = hops.map(coordKey).join(">");
+      if (this.routedCircuits.has(circuitKey)) continue;
+      try {
+        const result = await this.client.multiRoute(hops, "pedestrian", this.costingOptions(), signal);
+        if (result.legs.length !== hops.length - 1) throw new Error(`${result.legs.length} pernas para ${hops.length - 1} trechos`);
+        result.legs.forEach((leg, i) => {
+          const key = pairKey(hops[i], hops[i + 1]);
+          const matrix = this.cache.get(key);
+          if (matrix) maxDivergenceMeters = Math.max(maxDivergenceMeters, Math.abs(leg.distanceMeters - matrix.distanceMeters));
+          this.cache.set(key, { distanceMeters: leg.distanceMeters, durationSeconds: leg.durationSeconds });
+          if (leg.path.length > 0) this.pathCache.set(key, [...leg.path]);
+          this.streetCache.set(key, [...leg.streetNames]);
+        });
+        this.routedCircuits.add(circuitKey);
+        routed++;
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        failed++;
+        console.warn(`[routing-lab] Traçado a pé do Valhalla falhou num circuito; fica a distância da matriz: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+    return { routed, failed, maxDivergenceMeters };
+  }
+
   public async preparar(points: readonly Coordinate[], signal?: AbortSignal): Promise<void> {
     if (points.length <= 1) return;
 
@@ -462,15 +510,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
       }
     }
 
-    const defaultSpeedKmh = Number((this.walkingSpeedMps * 3.6).toFixed(2));
-    const costingOptions = {
-      pedestrian: {
-        walking_speed: defaultSpeedKmh,
-        ...(this.pedestrianOptions ? this.pedestrianOptions : {}),
-      },
-    };
-
-    const res = await this.client.sourcesToTargets(uniquePoints, "pedestrian", costingOptions, signal);
+    const res = await this.client.sourcesToTargets(uniquePoints, "pedestrian", this.costingOptions(), signal);
     const table = res.sources_to_targets;
 
     for (let i = 0; i < uniquePoints.length; i++) {
@@ -516,14 +556,14 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
         distanceMeters: cached.distanceMeters,
         durationSeconds: cached.durationSeconds,
         path: cachedPath ?? [from, to],
-        streetNames: [],
+        streetNames: this.streetCache.get(key) ?? [],
         isConnected: true,
         evidence: {
           source: "network",
           category: "network",
           providerId: this.providerId,
           profileId: this.profileId,
-          reason: "valhalla-matrix",
+          reason: this.streetCache.has(key) ? "valhalla-route" : "valhalla-matrix",
           isNetworkProven: true,
           isCoincident: false,
         },

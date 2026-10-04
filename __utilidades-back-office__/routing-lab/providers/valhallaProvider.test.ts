@@ -390,3 +390,111 @@ describe("valhallaProvider.ts - Provedor Valhalla com Matriz Pré-Calculada e Ca
     expect(result.totalDurationSeconds).toBe(240);
   });
 });
+
+describe("valhallaProvider.ts - caminhada pelo tracado do /route pedestre (TASK-BG-040)", () => {
+  const anchor: Coordinate = { lat: -22.984, lng: -43.21 };
+  const curb1: Coordinate = { lat: -22.984, lng: -43.209 };
+  const curb2: Coordinate = { lat: -22.985, lng: -43.209 };
+  // Polilinha do Valhalla (precisão 6): o caminho vira a esquina, então tem mais de 2 pontos.
+  const encode = (points: readonly Coordinate[]): string => {
+    let out = "";
+    let prevLat = 0;
+    let prevLng = 0;
+    const put = (value: number) => {
+      let v = value < 0 ? ~(value << 1) : value << 1;
+      while (v >= 0x20) {
+        out += String.fromCharCode((0x20 | (v & 0x1f)) + 63);
+        v >>= 5;
+      }
+      out += String.fromCharCode(v + 63);
+    };
+    for (const p of points) {
+      const lat = Math.round(p.lat * 1e6);
+      const lng = Math.round(p.lng * 1e6);
+      put(lat - prevLat);
+      put(lng - prevLng);
+      prevLat = lat;
+      prevLng = lng;
+    }
+    return out;
+  };
+  const corner = { lat: -22.984, lng: -43.209 };
+  const matrix = {
+    sources_to_targets: [
+      [
+        { distance: 0, time: 0 },
+        { distance: 0.1, time: 100 },
+        { distance: 0.2, time: 200 },
+      ],
+      [
+        { distance: 0.1, time: 100 },
+        { distance: 0, time: 0 },
+        { distance: 0.11, time: 110 },
+      ],
+      [
+        { distance: 0.2, time: 200 },
+        { distance: 0.11, time: 110 },
+        { distance: 0, time: 0 },
+      ],
+    ],
+  };
+  const trip = {
+    trip: {
+      summary: { time: 450, length: 0.45 },
+      legs: [
+        { shape: encode([anchor, curb1]), summary: { time: 100, length: 0.1 }, maneuvers: [{ street_names: ["Rua Visconde de Pirajá"] }] },
+        { shape: encode([curb1, corner, curb2]), summary: { time: 130, length: 0.13 }, maneuvers: [{ street_names: ["Rua Garcia d'Ávila"] }] },
+        { shape: encode([curb2, corner, anchor]), summary: { time: 220, length: 0.22 }, maneuvers: [{ street_names: ["Rua Garcia d'Ávila", "Rua Visconde de Pirajá"] }] },
+      ],
+    },
+  };
+
+  it("circuito da parada recebe tracado, vias e distancia do /route pedestre", async () => {
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (url: string, init?: { body?: string }) => {
+      calls.push(url);
+      if (url.includes("/sources_to_targets")) return { ok: true, json: async () => matrix };
+      expect(JSON.parse(init!.body!).costing).toBe("pedestrian");
+      return { ok: true, json: async () => trip };
+    });
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const walking = new ValhallaWalkingProvider(client, { walkingSpeedMps: 1 });
+    await walking.preparar([anchor, curb1, curb2]);
+
+    const result = await walking.prepararCircuitos([{ anchor, points: [curb1, curb2] }]);
+    expect(result).toMatchObject({ routed: 1, failed: 0 });
+    // Matriz dizia 110 m entre os pontos em frente; o tracado que vira a esquina mede 130 m.
+    expect(result.maxDivergenceMeters).toBe(20);
+
+    const leg = walking.findWalkingSegment(curb1, curb2);
+    expect(leg.distanceMeters).toBe(130);
+    expect(leg.durationSeconds).toBe(130);
+    expect(leg.path.length).toBeGreaterThan(2);
+    expect(leg.streetNames).toEqual(["Rua Garcia d'Ávila"]);
+    expect(leg.evidence.reason).toBe("valhalla-route");
+    const circuit = walking.findWalkingCircuit(anchor, [curb1, curb2]);
+    expect(circuit.distanceMeters).toBe(450);
+    expect(circuit.segments.map((s) => s.distanceMeters)).toEqual([100, 130, 220]);
+
+    // O mesmo circuito (outra receita) não chama o /route de novo.
+    await walking.prepararCircuitos([{ anchor, points: [curb1, curb2] }]);
+    expect(calls.filter((url) => url.endsWith("/route"))).toHaveLength(1);
+  });
+
+  it("falha do /route preserva a matriz e avisa", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("/sources_to_targets")) return { ok: true, json: async () => matrix };
+      return { ok: false, status: 500, text: async () => "erro", json: async () => ({}) };
+    });
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const walking = new ValhallaWalkingProvider(client, { walkingSpeedMps: 1 });
+    await walking.preparar([anchor, curb1, curb2]);
+
+    const result = await walking.prepararCircuitos([{ anchor, points: [curb1, curb2] }]);
+    expect(result).toMatchObject({ routed: 0, failed: 1 });
+    const leg = walking.findWalkingSegment(curb1, curb2);
+    expect(leg.distanceMeters).toBe(110);
+    expect(leg.path).toEqual([curb1, curb2]);
+    expect(leg.evidence.reason).toBe("valhalla-matrix");
+  });
+});

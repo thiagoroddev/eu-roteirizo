@@ -757,6 +757,74 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     }
   });
 
+  it("caminhada agrupada avaliada com a distancia do tracado do motor", async () => {
+    // TASK-BG-040: depois do agrupamento o motor traça os circuitos (Valhalla /route) e a avaliação usa
+    // essa distância. Aqui o "traçado" dá a volta no quarteirão: o dobro da matriz em cada perna.
+    const graph = blockGraph();
+    let routed = false;
+    const prepared: { anchor: Coordinate; points: readonly Coordinate[] }[] = [];
+    const segment = (from: Coordinate, to: Coordinate) => {
+      const meters = Math.round(haversine(from, to)) * (routed ? 2 : 1);
+      return {
+        distanceMeters: meters,
+        durationSeconds: meters,
+        path: routed ? [from, { lat: from.lat, lng: to.lng }, to] : [from, to],
+        streetNames: routed ? ["Rua do Tracado"] : [],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "fake", isNetworkProven: true, isCoincident: meters === 0 },
+      };
+    };
+    const tracingWalker: WalkingRoutingProvider = {
+      findWalkingSegment: segment,
+      findWalkingCircuit: (anchor, members) => {
+        const hops = [anchor, ...members, anchor];
+        const segments = hops.slice(1).map((to, i) => segment(hops[i], to));
+        const meters = segments.reduce((sum, s) => sum + s.distanceMeters, 0);
+        return { distanceMeters: meters, durationSeconds: meters, path: hops, segments, isConnected: true, evidence: segments[0].evidence };
+      },
+      prepararCircuitos: async (circuits) => {
+        prepared.push(...circuits);
+        routed = true;
+        return { routed: circuits.length, failed: 0, maxDivergenceMeters: 40 };
+      },
+    };
+    const raw = createIndividualScenario({
+      id: "scen_tracado",
+      title: "Tracado do motor",
+      deliveries: [
+        { pointId: "t1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "t2", coordinate: at(140, 30), packages: [{ id: "pkg2" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const registry = new LabRegistry();
+    const manifest = await executeLabRun({
+      runId: "tracado_motor",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: tracingWalker,
+      roadGraphFingerprint: "block",
+      recipes: [registry.getRecipe("imported-order-grouped")!],
+      formula: PRESET_MODELED_TIME,
+      groupingConfig: { enabled: true, maxWalkingRadiusMeters: 500, searchRadiusMeters: 500, maxWalkFromStopMeters: 10_000, maxLoopStreetMeters: 10_000 },
+    });
+
+    const attempt = manifest.attempts[0];
+    expect(attempt.stops).toHaveLength(1);
+    // O motor recebeu o circuito da parada: âncora e pontos em frente aos endereços.
+    const stop = attempt.stops![0];
+    const curbs = stop.deliveryIds.map((id) => scenario.deliveries.find((d) => d.id === id)!.roadProjection.position);
+    expect(prepared).toContainEqual({ anchor: stop.anchor.position, points: curbs });
+    // A conta usa o traçado: cada perna pela rede vale o dobro da matriz, e os trechos levam as vias.
+    const metric = attempt.stopMetrics![0];
+    const matrixLoop = [stop.anchor.position, ...curbs, stop.anchor.position].slice(1).reduce((sum, to, i, arr) => sum + Math.round(haversine(i === 0 ? stop.anchor.position : arr[i - 1], to)), 0);
+    expect(metric.walkStreetMeters).toBe(matrixLoop * 2);
+    expect(metric.walkSegments!.every((s) => s.streetNames.includes("Rua do Tracado"))).toBe(true);
+    expect(metric.walkLegs!.reduce((sum, leg) => sum + leg.networkMeters, 0)).toBe(matrixLoop * 2);
+    expect(attempt.metrics!.walkStreetMeters).toBe(matrixLoop * 2);
+    expect(attempt.diagnostics?.join(" ")).toContain("Caminhada pelo traçado do motor: 1 parada(s)");
+  });
+
   it("endereco encaixado na ancora ainda caminha o trecho final ate o pino", async () => {
     // Como o Valhalla: o motor encaixa cada ponto na rua (y = 0) e mede dali, então o pino a 30 m dentro do
     // lote cai em cima da âncora e a caminhada pela rede dá 0 m (TASK-BG-043).
