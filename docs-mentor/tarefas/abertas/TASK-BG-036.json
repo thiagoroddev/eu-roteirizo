@@ -46,5 +46,20 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "plano_do_epico": {
+    "objetivo": "Caminhada correta e auditavel no laboratorio: os limites do card de agrupamento valem de verdade; cada card, log e o dossie mostram a caminhada de cada parada; no Valhalla a caminhada segue as ruas e a distancia exibida e a do tracado; o acesso a pe e desenhado pela rede. Integracao unica no fim: ramo epico-bg-036-caminhada em worktree proprio, um commit por fatia depois do 'pode fechar' dela, e merge na main mais push uma vez so ao final do epico (decisao do mantenedor, 04/10/26).",
+    "problema_canonico": "Agrupamento capacitado com limite de circuito a pe (capacitated clustering) e roteamento pedestre com reconciliacao entre matriz de custos e rota detalhada",
+    "estado_da_arte": "Valhalla /route e /sources_to_targets com costing pedestrian (ja em uso, RF-71) e A* local sobre OSM; nenhuma biblioteca nova.",
+    "hipotese": "Com os limites aplicados e a caminhada exibida por parada, some a diferenca entre o que a bancada promete e o que ela mede, e a caminhada do Valhalla fica auditavel parada a parada.",
+    "sinal_de_desvio": "Parada com circuito acima do limite configurado sem alerta; total de caminhada do dossie diferente da soma das paradas; caminhada exibida diferente do tracado desenhado; worker e CLI discordantes com os mesmos insumos.",
+    "contrato_entre_fatias": {
+      "forma": "GroupingConfig aplicado exatamente como o card mostra; StopMetrics.walkSegments por endereco (distancia, tempo, path, streetNames, evidencia); metrics.walkStreetMeters da tentativa = soma das paradas (ou dos trechos, na individual).",
+      "tipo": "codigo",
+      "onde_vive": "__utilidades-back-office__/routing-lab/core/grouping.ts (GroupingConfig) e core/types.ts (StopMetrics, RouteLeg); segmentos de providers/localWalkingProvider.ts (WalkingRouteSegment)",
+      "fatia_que_cria": "TASK-BG-038 cria a configuracao aplicada; TASK-BG-040 cria os segmentos com rota do Valhalla que a TASK-BG-041 desenha"
+    },
+    "restricoes_reavaliadas": [],
+    "revisoes": []
+  }
 }
