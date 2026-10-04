@@ -155,14 +155,14 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `laboratorio.chaves`: 2 item(s)
 - `laboratorio.artefatos_importaveis`: 2 item(s)
 - `versionamento.ramo_principal`: main
-- `versionamento.estrategia_de_ramos`: Trabalho direto no ramo principal (main); pre-push aplica a politica proporcional do contexto; ramos pontuais quando necessario.
-- `versionamento.revisao_antes_do_merge`: Dispensado: desenvolvimento solo; pre-push confere riscos concretos conforme o perfil de processo.
-- `versionamento.quem_aprova`: Thiago Silva / humano dono do projeto.
+- `versionamento.estrategia_de_ramos`: Uma tarefa por ramo, cada uma em worktree propria (pasta separada, ex.: ../eu-roteirizo-wt/<ramo>), para varias IAs trabalharem ao mesmo tempo sem mexer nos arquivos umas das outras. A tarefa nasce na main e e commitada antes do trabalho (o ID nao colide). Ao fechar: merge da main no ramo, gates de novo, merge local na main e push, sem PR; push recusado = integrar de novo. Depois apaga worktree e ramo. Conflito em arquivos gerados: node mentor.mjs resolver-gerados. Passo a passo no AGENTS.md (TASK-CHORE-040).
+- `versionamento.revisao_antes_do_merge`: Dispensado: sem PR. Integracao por merge local na main e push; o pre-push local e a esteira do GitHub conferem (a esteira avisa, nao barra).
+- `versionamento.quem_aprova`: Thiago Silva / humano dono do projeto. O 'pode fechar' do Portao 2 autoriza, na mesma resposta, fechar, commitar, fazer merge local na main e push daquela tarefa (Portao 3 incluido), e nada alem dela. Autorizacao escrita do mantenedor em 03/10/26 (TASK-CHORE-040).
 - `versionamento.protecao_do_ramo_principal`: Sem exigencia de PR; pre-push local aplica bloqueios proporcionais ao risco da mudanca.
 - `versionamento.esquema_de_versao`: package.json 0.1.0; sem release publico estavel.
 - `versionamento.release_automatizado`: false
 - `versionamento.esteira_barra`: 5 item(s)
-- `versionamento.uma_tarefa_por_ramo`: false
+- `versionamento.uma_tarefa_por_ramo`: true
 - `versionamento.apaga_ramo_no_merge`: true
 - `configuracoes_de_plataforma.protecao_do_ramo_principal`: GitHub ruleset 'protect-main' (id 22049629), ativo em refs/heads/main desde 01/09/26. Conferido por gh api em 02/09/26.
 - `configuracoes_de_plataforma.apagar_ramo_apos_merge`: Ligado em 02/09/26 (delete_branch_on_merge=true): o ramo de origem de um PR e apagado quando o PR e mergeado. Nao toca em main, ramo sem PR, PR fechado sem merge nem fork. Os commits seguem alcancaveis por refs/pull/<n>/head.

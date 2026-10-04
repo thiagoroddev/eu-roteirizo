@@ -82,7 +82,10 @@ __utilidades-back-office__/auto-roteirizacao/.cache/
 **/details.json
 
 # Config local do Claude Code (preview de navegador etc.), nao pertence ao codigo do app.
-.claude/
+# Excecao: .claude/skills/ sao as copias das skills que o mentor gera e o `verificar` exige; sem
+# versionar, clone novo, worktree e a esteira reprovam o verificar (TASK-CHORE-040).
+.claude/*
+!.claude/skills/
 
 # Valhalla local do laboratório (TASK-SPIKE-004): ambiente Python, recorte OSM e ladrilhos, nunca no git
 __utilidades-back-office__/valhalla/.local/
