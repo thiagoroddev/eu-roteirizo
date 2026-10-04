@@ -10,6 +10,7 @@
 | `TASK-BG-019` | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | BG | importante | M/G | titulo-autossuficiente |
 | `TASK-BG-020` | Sumario carregar a malha viaria com o ponto inicial, igual ao mapa | - | BG | importante | P/P | titulo-autossuficiente |
 | `TASK-BG-036` | Laboratorio no motor Valhalla: caminhada tracada pelas ruas e distancia a pe coerente com o tracado nos calculos, cards, log e dossie | - | BG | importante | M/M | RF-71,RF-64 |
+| `TASK-BG-044` | Laboratorio: construtores de rota sobre paradas ignoram a partida independente do veiculo e comecam pela primeira parada da lista (stopConstructors.ts usa stops[0]); no romaneio 06-07-2026 o vizinho mais proximo foi a 1,01 km com outra parada a 133 m da partida, e o 2-opt herdou o inicio | - | BG | importante | P/P | titulo-autossuficiente |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-023` | Atualizar esbuild para corrigir GHSA-g7r4-m6w7-qqqr (leitura de arquivo pelo servidor de desenvolvimento no Windows) | - | CHORE | importante | P/P | titulo-autossuficiente |
