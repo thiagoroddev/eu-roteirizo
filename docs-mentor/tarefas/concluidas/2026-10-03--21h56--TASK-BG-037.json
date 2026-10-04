@@ -1,0 +1,170 @@
+{
+  "id": "TASK-BG-037",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Esteira do GitHub: npm ci falha no npm 11.12.1 por allow-git=root no .npmrc (regressao da TASK-CHORE-040)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "critico",
+  "urgencia": "imediata",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 21:50",
+  "iniciada_em": "03/10/26 21:50",
+  "commit_base": "4615a515670076843c5788652e4bb5beade466e7",
+  "concluida_em": "03/10/26 21:56",
+  "plano": {
+    "muda": [
+      ".npmrc - allow-git=root vira allow-git=all; allow-remote=root fica (npm 12 usa, npm 11 ignora com aviso)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "npm ci instala as dependencias com o npm 11.12.1 da esteira (Node 25.9.0).",
+        "teste": "nao se aplica: configuracao do npm; evidencia pelo comando npx -y npm@11.12.1 ci, falhando antes (EALLOWGIT) e passando depois",
+        "evidencia": {
+          "comando": "npx -y npm@11.12.1 ci",
+          "codigo_saida": 0,
+          "saida": "added 844 packages, and audited 845 packages in 7s\n\n226 packages are looking for funding\n  run `npm fund` for details\n\n6 vulnerabilities (1 low, 5 high)\n\nTo address issues that do not require attention, run:\n  npm audit fix\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'npm' ci\nnpm warn Unknown env config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown env config \"global-ignore-file\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn deprecated source-map@0.8.0-beta.0: The work that was done in this beta branch won't be included in future versions",
+          "executado_em": "03/10/26 21:51"
+        }
+      },
+      {
+        "texto": "npm ci continua instalando com o npm 12 local.",
+        "teste": "nao se aplica: configuracao do npm; evidencia pelo comando npm ci",
+        "evidencia": {
+          "comando": "npm ci",
+          "codigo_saida": 0,
+          "saida": "added 844 packages, and audited 845 packages in 9s\n\n226 packages are looking for funding\n  run `npm fund` for details\n\n6 vulnerabilities (1 low, 5 high)\n\nTo address issues that do not require attention, run:\n  npm audit fix\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\nnpm warn deprecated source-map@0.8.0-beta.0: The work that was done in this beta branch won't be included in future versions\nnpm warn install-scripts 3 packages had install scripts blocked because they are not covered by allowScripts:\nnpm warn install-scripts   core-js@3.47.0 (postinstall: node -e \"try{require('./postinstall')}catch(e){}\")\nnpm warn install-scripts   esbuild@0.27.7 (postinstall: node install.js)\nnpm warn install-scripts   puppeteer@25.9.0 (postinstall: node install.mjs)\nnpm warn install-scripts\nnpm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.",
+          "executado_em": "03/10/26 21:51"
+        }
+      }
+    ],
+    "impacto": "Instalacao de dependencias na esteira do GitHub e em todo worktree; nenhum codigo de produto.",
+    "riscos": [
+      "allow-git=all aceita qualquer dependencia por git, o mesmo comportamento padrao do npm ate a 11; o lockfile trava o mentor-agent num commit."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard compacto: correcao delimitada com causa e solucao conhecidas (uma linha do .npmrc, reproduzida com a versao exata da esteira).",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "03/10/26 21:51",
+      "commit_execucao": "4615a515670076843c5788652e4bb5beade466e7",
+      "arvore_hash": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Configuracao do npm (.npmrc); nenhuma tela, regra ou dado do produto muda.",
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "03/10/26 21:51",
+      "commit_execucao": "4615a515670076843c5788652e4bb5beade466e7",
+      "arvore_hash": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-037-tipos-1791075101986.log",
+      "chave_cache": "0c8aac038b6d48cd587750f213fa0248b78e05feeffaccb153091f73c23172ec",
+      "digest_insumos": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "03/10/26 21:52",
+      "commit_execucao": "4615a515670076843c5788652e4bb5beade466e7",
+      "arvore_hash": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-037-lint-1791075121871.log",
+      "chave_cache": "3b4e53263bb86e68461bb9b0eb1720c2333ec9736779faa49e82438c04a8aed2",
+      "digest_insumos": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/bg-037-npm-ci-esteira\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:255886) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "03/10/26 21:52",
+      "commit_execucao": "4615a515670076843c5788652e4bb5beade466e7",
+      "arvore_hash": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-037-testes-1791075157267.log",
+      "chave_cache": "0741cd1d6df88b09d871e1ed498812ad107c24820c86f29a1a88378525821511",
+      "digest_insumos": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "vermelho_dispensado": {
+        "dispensado_em": "03/10/26 21:52",
+        "motivo": "Configuracao sem teste novo: a suite nao exercita o .npmrc. Mutacao equivalente observada no worktree: com allow-git=root o npm 11.12.1 da esteira falha (EALLOWGIT no mentor-agent); com allow-git=all instala (criterio 0)."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "03/10/26 21:52",
+      "commit_execucao": "4615a515670076843c5788652e4bb5beade466e7",
+      "arvore_hash": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-037-build-1791075172454.log",
+      "chave_cache": "8b2ca2be5834cefe796af683899ff752898f9cb195eddc81c164fbd31d310643",
+      "digest_insumos": "bdb95fe52769f8d8a237b4f97fdb6069fca44a0c",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "03/10/26 21:51",
+  "validacao_motivo": "Configuracao do npm (.npmrc); nenhuma tela, regra ou dado do produto muda.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-03--21h56--TASK-BG-037--estudo-humano.md"
+}
