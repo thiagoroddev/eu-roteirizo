@@ -1,0 +1,51 @@
+{
+  "id": "TASK-BG-046",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: agrupamento do card guloso pela ordem da planilha deixa endereco em grupo com ancora mais distante que a de outro grupo; realocar enderecos entre grupos apos a primeira passada, ancora no centro do grupo e semente por densidade de verdade (o rotulo 'Densidade Urbana' hoje nao e usado pelo codigo)",
+  "fatia_de": "TASK-BG-036",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "04/10/26 17:58",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [
+      "Evidencia (04/10/26, script com a malha OSM e o Valhalla local): o problema existe antes e depois da TASK-BG-043. Romaneio de teste (Romaneios-criados-lab/romaneio-teste-9-paradas.xlsx): BRCR0000002 fica a 40 m da ancora do seu grupo e a 33 m de outra. 06-07-2026.xlsx com 200/400 m: 7 enderecos (A*) e 12 (Valhalla) em grupo com ancora mais perto em outro grupo.",
+      "Causa em grouping/preRouting.ts: percorre as entregas pela ordem da planilha (importedSequence), cada uma entra no grupo existente de menor custo ou abre grupo com ancora em frente a ela, sem realocacao; strategy 'density' de core/grouping.ts e so rotulo.",
+      "Mudar o agrupamento muda o resultado de todas as rodadas agrupadas (o agrupamento do card e o mesmo em todas as receitas): comparar antes e depois com o mesmo script."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
