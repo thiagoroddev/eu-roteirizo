@@ -1,0 +1,148 @@
+{
+  "id": "TASK-CHORE-023",
+  "tipo": "CHORE",
+  "titulo": "Atualizar esbuild para corrigir GHSA-g7r4-m6w7-qqqr (leitura de arquivo pelo servidor de desenvolvimento no Windows)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "14/09/26 02:42",
+  "iniciada_em": "05/10/26 17:33",
+  "commit_base": "b506a74e57ae72b7e85a860a2458d52f4fa80690",
+  "concluida_em": "05/10/26 17:40",
+  "plano": {
+    "muda": [
+      "package-lock.json - vite 7.3.5 para 7.3.6 e esbuild 0.27.7 para 0.28.2, dentro das faixas ja declaradas (npm update vite esbuild)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "npm audit nao lista mais esbuild (GHSA-g7r4-m6w7-qqqr)",
+        "teste": "nao se aplica: conferido pela saida de npm audit, registrada no Desfecho"
+      },
+      {
+        "texto": "Tipos, lint, testes e build verdes com o esbuild 0.28",
+        "teste": "gates tipos, lint, testes e build via node mentor.mjs task gates TASK-CHORE-023"
+      }
+    ],
+    "pedido_original": "vamos resolver essas pendencias de vulnerabilidades / vamos entao Migrar para Tailwind 4 / aprovado, siga o processo do mentor",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Atualizacao de dependencia transitiva vulneravel dentro da faixa semver",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "esbuild 0.28 e versao nova; o vite 7.3.6 declara suporte (^0.27.0 || ^0.28.0)",
+      "o_que_existe_pronto_80_porcento": "npm update"
+    },
+    "impacto": "Ferramental de build e servidor de desenvolvimento (vite/esbuild); nenhum codigo de src/",
+    "riscos": [
+      "Mudanca de comportamento do esbuild 0.28 no build ou na transformacao dos testes"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram resolver a vulnerabilidade baixa do esbuild; proponho so atualizar o lockfile dentro das faixas declaradas, sem tocar package.json. Nenhum artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 17:34",
+      "commit_execucao": "b506a74e57ae72b7e85a860a2458d52f4fa80690",
+      "arvore_hash": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-023-tipos-1791232463600.log",
+      "chave_cache": "e4978f09194090c3e200c1382a94ff8ba23db15b43bbdd5b039648c1467a4939",
+      "digest_insumos": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 17:34",
+      "commit_execucao": "b506a74e57ae72b7e85a860a2458d52f4fa80690",
+      "arvore_hash": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-023-lint-1791232491221.log",
+      "chave_cache": "91c071a6bb15fcb87f6156e881490dc7e5879eee9e9a9de1f63d03f74744d48e",
+      "digest_insumos": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/chore-023-esbuild\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:94385) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 17:36",
+      "commit_execucao": "b506a74e57ae72b7e85a860a2458d52f4fa80690",
+      "arvore_hash": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-023-testes-1791232609658.log",
+      "chave_cache": "53a2e582b107dbdf4d925ecc5f793021cd2f3186d080debdb098239ff7b303b4",
+      "digest_insumos": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 17:37",
+      "commit_execucao": "b506a74e57ae72b7e85a860a2458d52f4fa80690",
+      "arvore_hash": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-023-build-1791232632145.log",
+      "chave_cache": "c15c27ed4010b19a3697b5869558c91be6ace663daee2587183b319265b1ae47",
+      "digest_insumos": "efc0c8e46c50dde1c9ef086b3f19d1856021c5fd",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--17h40--TASK-CHORE-023--estudo-humano.md"
+}
