@@ -17,7 +17,7 @@
     "classificacao": {
       "finalidade": "pessoal",
       "maturidade": "prototipo",
-      "visibilidade_codigo": "publico",
+      "visibilidade_codigo": "privado",
       "uso_atual": "somente_autor"
     }
   },

@@ -16,7 +16,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `projeto.licenca`: Proprietaria: todos os direitos reservados; publico so para avaliacao/portfolio. OSM sob ODbL.
 - `projeto.classificacao.finalidade`: pessoal
 - `projeto.classificacao.maturidade`: prototipo
-- `projeto.classificacao.visibilidade_codigo`: publico
+- `projeto.classificacao.visibilidade_codigo`: privado
 - `projeto.classificacao.uso_atual`: somente_autor
 - `estado.fase`: construcao
 - `rigor.nivel`: N2
