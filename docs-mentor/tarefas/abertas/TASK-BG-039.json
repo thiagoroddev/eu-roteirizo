@@ -3,7 +3,7 @@
   "revisao_incremental_requerida": false,
   "tipo": "BG",
   "titulo": "Laboratorio: logs dos cards e dossie com a caminhada de cada parada (endereco por endereco, distancia, tempo e vias), totais de veiculo e de caminhada corretos e trechos identificados pela parada",
-  "fatia_de": "TASK-BG-036",
+  "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",
   "perfil": null,
@@ -14,7 +14,7 @@
     "ia": "M"
   },
   "depende_de": [],
-  "ordem_motivo": "A fatia 4 desenha o acesso a pe do Valhalla com o caminho por segmento que a fatia 3 passa a buscar no /route pedestre",
+  "ordem_motivo": null,
   "fila": "reserva",
   "ordem": null,
   "origem": "RF-71,RF-64",

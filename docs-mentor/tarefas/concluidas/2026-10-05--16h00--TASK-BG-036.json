@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratorio no motor Valhalla: caminhada tracada pelas ruas e distancia a pe coerente com o tracado nos calculos, cards, log e dossie",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -26,7 +26,7 @@
   "criada_em": "03/10/26 20:22",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "05/10/26 16:00",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -46,7 +46,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-05--16h00--TASK-BG-036--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Caminhada correta e auditavel no laboratorio: os limites do card de agrupamento valem de verdade; cada card, log e o dossie mostram a caminhada de cada parada; no Valhalla a caminhada segue as ruas e a distancia exibida e a do tracado; o acesso a pe e desenhado pela rede. Integracao unica no fim: ramo epico-bg-036-caminhada em worktree proprio, um commit por fatia depois do 'pode fechar' dela, e merge na main mais push uma vez so ao final do epico (decisao do mantenedor, 04/10/26).",
     "problema_canonico": "Agrupamento capacitado com limite de circuito a pe (capacitated clustering) e roteamento pedestre com reconciliacao entre matriz de custos e rota detalhada",
