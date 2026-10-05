@@ -34,3 +34,21 @@ e da TASK-BG-043.
    segundos separado dos minutos e imprime "2min 60s" (179,6 s).
 8. Parada de um endereco no card de sequencia: "1 enderecos atendidos a pe nesta parada" (plural errado).
 
+9. Pedido do mantenedor (05/10/26): nada que entra no calculo pode ficar fora do log, nem do card. Cada
+   tempo e distancia aparece separado: veiculo (distancia e tempo), caminhada (rede e trecho final),
+   entrega normal (base por entrega no atendimento), entrega adicional (pacotes extras), tempo de parada
+   (sobretaxa por parada) e as penalidades que de fato entram na conta. O laboratorio esta certo em cobrar
+   o tempo de parada; o app nao cobra.
+10. Card "Resultados da Rodada": sair as colunas Score e Status (falha ou fora do ranking vira marca ao
+    lado do nome; o Delta % passa a comparar a duracao total); entrar tempo de entrega e tempo de parada; e
+    um segundo cabecalho "iguais em todas as receitas exibidas" com o que nao muda entre as receitas da
+    aba (paradas, caminhada, entrega, parada), no lugar de colunas que repetem o mesmo valor. A tabela
+    comparativa do dossie e o "Copiar Log" seguem o card.
+11. Penalidades do Valhalla (medido no Valhalla local em 05/10/26): `traffic_signal_penalty` e
+    `crossing_penalty` nao mudam tempo nem custo (o Valhalla ignora as opcoes); `maneuver_penalty` muda so o
+    custo (a escolha do caminho), nao o tempo. A janela de ajustes, o selo do card e o dossie dizem que
+    somam tempo. Mostrar so o que entra na conta: conversoes contadas pelas manobras do `/route` com o
+    custo de manobra rotulado como "escolha do caminho, fora do tempo", e tirar (ou marcar "sem efeito")
+    semaforo e travessia. Travessias a pe contadas pelo desenho da calcada (TASK-BG-041).
+12. Na explicabilidade do vizinho mais proximo, passo 1, dois candidatos com a posicao 1 (o escolhido e o
+    mais proximo), rodada `run_2026-10-05T03-38-18-578Z`.
