@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { VitePWA, type ManifestOptions } from "vite-plugin-pwa";
 
@@ -8,6 +9,7 @@ import manifest from "./public/manifest.json";
 const config = {
   plugins: [
     react(),
+    tailwindcss(),
     // Add additional plugins here
     VitePWA({
       registerType: "autoUpdate",

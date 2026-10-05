@@ -1268,7 +1268,7 @@ export const LaboratoryPage = () => {
 
       {/* Alerta de Falha de Execução da Rodada */}
       {labRunner.status === "failed" && labRunner.error && (
-        <div className="bg-red-50 text-red-900 px-4 py-3 text-sm border-b border-red-200 flex items-start gap-2.5 shadow-sm animate-in fade-in duration-200">
+        <div className="bg-red-50 text-red-900 px-4 py-3 text-sm border-b border-red-200 flex items-start gap-2.5 shadow-xs animate-in fade-in duration-200">
           <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
           <div className="flex-1">
             <span className="font-semibold">Falha na execução:</span> {labRunner.error}
@@ -1433,7 +1433,7 @@ export const LaboratoryPage = () => {
 
             {/* Criador de Romaneio Flutuante Sobre o Mapa (TASK-RF-082) */}
             {isCreatingScenario && (
-              <div className="absolute bottom-4 left-4 z-[400] max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-4 left-4 z-400 max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <ScenarioCreatorCard
                   points={creationPoints}
                   selectedIndex={selectedCreationIndex}
@@ -1453,7 +1453,7 @@ export const LaboratoryPage = () => {
 
             {/* Editor de Romaneio Flutuante Sobre o Mapa (mesmo slot do LegInspector) */}
             {isEditingScenario && (
-              <div className="absolute bottom-4 left-4 z-[400] max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-4 left-4 z-400 max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <ScenarioMapEditor
                   scenario={baseScenario}
                   excludedDeliveryIds={excludedDeliveryIds}
@@ -1471,7 +1471,7 @@ export const LaboratoryPage = () => {
 
             {/* Inspeção do Trecho ou Parada Flutuante Sobre o Mapa (quando não estiver editando ou criando romaneio) */}
             {!isEditingScenario && !isCreatingScenario && ((activeLeg && activeLegIndex !== null) || focusedStopInfo) && !isInspectorDismissed && (
-              <div className="absolute bottom-4 left-4 z-[400] max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-4 left-4 z-400 max-w-lg shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <LegInspector
                   leg={activeLeg}
                   legIndex={activeLegIndex}
@@ -1499,7 +1499,7 @@ export const LaboratoryPage = () => {
               <button
                 type="button"
                 onClick={() => setIsInspectorDismissed(false)}
-                className="absolute bottom-4 left-4 z-[400] px-2.5 py-1.5 rounded-lg border border-border bg-card/90 backdrop-blur shadow-md hover:bg-card text-xs font-medium text-foreground cursor-pointer flex items-center gap-1.5 select-none"
+                className="absolute bottom-4 left-4 z-400 px-2.5 py-1.5 rounded-lg border border-border bg-card/90 backdrop-blur-sm shadow-md hover:bg-card text-xs font-medium text-foreground cursor-pointer flex items-center gap-1.5 select-none"
                 title="Reabrir painel de inspeção"
               >
                 <span>
@@ -1589,7 +1589,7 @@ export const LaboratoryPage = () => {
 
         {/* 2. Barra de Ações Analíticas e Dossiê para IA */}
         {(reference || displayedAttempts.some((a) => a.status === "completed")) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card shadow-xs">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-md bg-primary/10 text-primary">
                 <FileText className="h-4 w-4" aria-hidden="true" />
@@ -1605,7 +1605,7 @@ export const LaboratoryPage = () => {
               <button
                 type="button"
                 onClick={handleDownloadFullReport}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer shadow-xs"
                 title="Baixar dossiê analítico completo em Markdown (.md) para o computador"
               >
                 <Download className="h-3.5 w-3.5 text-primary" />
@@ -1614,7 +1614,7 @@ export const LaboratoryPage = () => {
               <button
                 type="button"
                 onClick={handleCopyFullReport}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer shadow-xs"
                 title="Copiar dossiê completo para a área de transferência para colar no chat da IA"
               >
                 {isFullReportCopied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}

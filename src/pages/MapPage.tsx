@@ -1459,7 +1459,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
 
       {/* Toggle floats OVER the map (fluxo §15.4: dominant map, compact overlays —
           no dedicated bar). z-index above Leaflet's panes/controls (~1000). */}
-      <div className="absolute left-1/2 top-3 z-[1100] -translate-x-1/2">
+      <div className="absolute left-1/2 top-3 z-1100 -translate-x-1/2">
         <MapModeToggle mode={mode} onModeChange={handleModeChange} roteiroEnabled={roteiroAvailable} originalEnabled={rows.length > 0} />
       </div>
 

@@ -62,7 +62,7 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
       <div className="w-full max-w-3xl rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
         {/* 1. Cabeçalho do Modal */}
-        <div className="flex items-center justify-between border-b border-border pb-3 flex-shrink-0">
+        <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2 className="text-base font-bold text-foreground">Histórico de Experimentos</h2>
@@ -76,7 +76,7 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
         </div>
 
         {/* 2. Barra de Ações: Importar Pacote + Filtro de Busca */}
-        <div className="flex flex-col gap-2 p-3 rounded-lg bg-muted/30 border border-border flex-shrink-0 text-xs">
+        <div className="flex flex-col gap-2 p-3 rounded-lg bg-muted/30 border border-border shrink-0 text-xs">
           <div className="flex items-center justify-between gap-3">
             <div>
               <span className="font-semibold text-foreground block">Intercâmbio de Experimentos Offline</span>
@@ -99,7 +99,7 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filtrar por nome, AT, bairro ou fórmula..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-md border border-input bg-background text-foreground text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="w-full pl-8 pr-3 py-1.5 rounded-md border border-input bg-background text-foreground text-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
             />
           </div>
         </div>
@@ -199,7 +199,7 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
                   </div>
 
                   {/* Ações na Direita */}
-                  <div className="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
+                  <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                     <button
                       type="button"
                       onClick={() => {
@@ -240,7 +240,7 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
         </div>
 
         {/* 4. Rodapé do Modal */}
-        <div className="flex justify-end pt-3 border-t border-border flex-shrink-0">
+        <div className="flex justify-end pt-3 border-t border-border shrink-0">
           <button
             type="button"
             onClick={onClose}

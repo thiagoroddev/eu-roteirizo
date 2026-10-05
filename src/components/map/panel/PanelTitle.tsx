@@ -74,7 +74,7 @@ export const PanelMetricsRow = ({ metrics }: Pick<Props, "metrics">) => (
         );
       }
       return (
-        <Badge key={metric.label} style={getMetricBadgeStyle(kind)} className="px-1.5 py-0 text-[10px] font-medium shadow-sm">
+        <Badge key={metric.label} style={getMetricBadgeStyle(kind)} className="px-1.5 py-0 text-[10px] font-medium shadow-xs">
           {metric.label}
         </Badge>
       );

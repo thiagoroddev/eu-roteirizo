@@ -73,7 +73,7 @@ export const MapModeToggle = ({
   );
 
   return (
-    <div role="group" aria-label={ariaLabel} className="flex w-fit min-w-64 rounded-full border border-input bg-background/95 p-1 shadow-md backdrop-blur-sm">
+    <div role="group" aria-label={ariaLabel} className="flex w-fit min-w-64 rounded-full border border-input bg-background/95 p-1 shadow-md backdrop-blur-xs">
       {segment("original", originalLabel, !originalEnabled, originalEnabled ? undefined : originalDisabledHint)}
       {segment("roteiro", roteiroLabel, !roteiroEnabled, roteiroEnabled ? undefined : disabledHint)}
     </div>

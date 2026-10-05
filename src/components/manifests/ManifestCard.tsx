@@ -88,7 +88,7 @@ export const ManifestCard = ({ manifest, selected = false, filter = "", roteiroR
   const FileIcon = fileKind.icon;
 
   return (
-    <div className={cn("rounded-2xl border bg-card p-4 sm:p-5 text-left shadow-sm transition-all", selected && "border-primary ring-2 ring-primary/40")}>
+    <div className={cn("rounded-2xl border bg-card p-4 sm:p-5 text-left shadow-xs transition-all", selected && "border-primary ring-2 ring-primary/40")}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", fileKind.iconBg)}>

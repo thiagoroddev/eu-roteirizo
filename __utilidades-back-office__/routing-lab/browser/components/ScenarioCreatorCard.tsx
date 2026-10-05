@@ -55,7 +55,7 @@ export const ScenarioCreatorCard = ({
     <div
       role="region"
       aria-label="Criação de Romaneio no Mapa"
-      className="absolute bottom-4 left-4 z-[1000] w-[360px] sm:w-[400px] max-w-[calc(100vw-2rem)] rounded-xl border border-emerald-500/30 bg-background/95 backdrop-blur-md p-4 shadow-2xl flex flex-col gap-3 text-foreground"
+      className="absolute bottom-4 left-4 z-1000 w-[360px] sm:w-[400px] max-w-[calc(100vw-2rem)] rounded-xl border border-emerald-500/30 bg-background/95 backdrop-blur-md p-4 shadow-2xl flex flex-col gap-3 text-foreground"
     >
       {/* Cabeçalho */}
       <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
@@ -207,14 +207,14 @@ export const ScenarioCreatorCard = ({
       {/* Alerta de Validação de Malha Viária */}
       {isValidatingNetwork && (
         <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
-          <Loader2 className="h-4 w-4 animate-spin flex-shrink-0" />
+          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
           <span>{LAB_LABELS.SCENARIO_CREATOR.VALIDATING_NETWORK}</span>
         </div>
       )}
 
       {networkValidationWarning && !isValidatingNetwork && (
         <div className="flex items-start gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
-          <AlertTriangle className="h-4 w-4 flex-shrink-0 text-amber-500 mt-0.5" />
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
           <span className="leading-snug">{networkValidationWarning}</span>
         </div>
       )}

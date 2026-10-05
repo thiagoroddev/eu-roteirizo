@@ -78,7 +78,7 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
             disabled={disabled}
             value={endpoints.start.kind}
             onChange={(e) => handleStartKindChange(e.target.value as EndpointPolicyKind)}
-            className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
           >
             <option value="free">{LAB_LABELS.ENDPOINTS.FREE}</option>
             <option value="fixedDelivery">{LAB_LABELS.ENDPOINTS.FIXED_DELIVERY}</option>
@@ -191,7 +191,7 @@ export const EndpointControls = ({ scenario, endpoints, onChange, disabled = fal
             disabled={disabled}
             value={endpoints.end.kind}
             onChange={(e) => handleEndKindChange(e.target.value as EndpointPolicyKind)}
-            className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
           >
             <option value="free">{LAB_LABELS.ENDPOINTS.FREE}</option>
             <option value="returnToOrigin" disabled={endpoints.start.kind !== "externalCoordinate"}>

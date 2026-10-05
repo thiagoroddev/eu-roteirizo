@@ -164,12 +164,12 @@ const PackageRow = ({ label, complement, spxTn, type, typeLabel }: StopItemData[
  * the default view's selected-address card, so both drill-downs match.
  */
 export const StopItemDetail = ({ item, actions }: { item: StopItemData; actions?: ReactNode }) => (
-  <div className="relative space-y-2 px-4 pb-4 pl-[3.25rem]">
+  <div className="relative space-y-2 px-4 pb-4 pl-13">
     {/* The walking leg to the NEXT address (RF-006.10), in the LEFT gutter (the
         ~52px reserved by pl-[3.25rem]), vertically centered so it adapts to 1 or
         many packages (smoke 19/07) — it belongs to the relation with the next
         address, not to the packages beside it. The last/single address has none. */}
-    {item.leg && <LegConnector icon="walk" label={legLabel(item.leg)} ariaLabel={UI_LABELS.MAP_PANEL.LEG_ARIA} className="absolute inset-y-0 left-0 w-[3.25rem]" />}
+    {item.leg && <LegConnector icon="walk" label={legLabel(item.leg)} ariaLabel={UI_LABELS.MAP_PANEL.LEG_ARIA} className="absolute inset-y-0 left-0 w-13" />}
     <div>
       <div className="flex items-center justify-between gap-2">
         <div className="text-sm font-semibold">{SHEET.PACKAGES_HEADER(item.packageCount)}</div>

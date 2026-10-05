@@ -1648,7 +1648,7 @@ export const LaboratoryMap = ({
 
       {/* Banner flutuante no topo quando em modo ativo de posicionamento no mapa */}
       {isPickingStartCoordinate && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] bg-amber-600 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-3 animate-pulse pointer-events-auto">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-500 bg-amber-600 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-3 animate-pulse pointer-events-auto">
           <span>📍 Modo de Posicionamento: Clique no mapa no ponto inicial do veículo</span>
           {onCancelPickStartCoordinate && (
             <button type="button" onClick={onCancelPickStartCoordinate} className="bg-black/30 hover:bg-black/50 px-2 py-0.5 rounded text-[11px] font-bold underline transition-colors cursor-pointer">
@@ -1659,9 +1659,9 @@ export const LaboratoryMap = ({
       )}
 
       {/* Chip informativo flutuante da receita ativa no topo do mapa */}
-      <div className="absolute top-3 left-12 z-[400] max-w-[calc(100%-140px)] sm:max-w-md pointer-events-none select-none">
-        <div className="bg-background/90 hover:bg-background backdrop-blur border border-border px-3 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground flex items-center gap-2 pointer-events-auto truncate">
-          <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${isCreatingScenario ? "bg-emerald-600 animate-pulse" : "bg-blue-600"}`} />
+      <div className="absolute top-3 left-12 z-400 max-w-[calc(100%-140px)] sm:max-w-md pointer-events-none select-none">
+        <div className="bg-background/90 hover:bg-background backdrop-blur-sm border border-border px-3 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground flex items-center gap-2 pointer-events-auto truncate">
+          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isCreatingScenario ? "bg-emerald-600 animate-pulse" : "bg-blue-600"}`} />
           <div className="truncate">
             <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
             <strong className="text-foreground font-semibold">
@@ -1691,10 +1691,10 @@ export const LaboratoryMap = ({
         </div>
       </div>
 
-      {graphStatusText && <p className="absolute top-14 left-12 z-[400] bg-background/90 px-2 py-1 rounded text-xs">{graphStatusText}</p>}
+      {graphStatusText && <p className="absolute top-14 left-12 z-400 bg-background/90 px-2 py-1 rounded text-xs">{graphStatusText}</p>}
 
       {/* Dica discreta de interação */}
-      <div aria-label="Tipos de endereço" className="absolute bottom-2 left-2 z-[300] bg-background/90 text-[10px] px-2 py-1 rounded border border-border flex gap-2">
+      <div aria-label="Tipos de endereço" className="absolute bottom-2 left-2 z-300 bg-background/90 text-[10px] px-2 py-1 rounded border border-border flex gap-2">
         {Object.entries(ROTEIRO_TYPE_COLORS).map(([category, color]) => (
           <span key={category} data-category={category} data-color={color.bottom} className="inline-flex items-center gap-1">
             <i className="h-2 w-2 rounded-full" style={{ backgroundColor: color.bottom }} />
@@ -1702,16 +1702,16 @@ export const LaboratoryMap = ({
           </span>
         ))}
       </div>
-      <div className="absolute bottom-2 right-2 z-[300] bg-background/80 backdrop-blur text-[10px] text-muted-foreground px-2 py-0.5 rounded border border-border pointer-events-none select-none">
+      <div className="absolute bottom-2 right-2 z-300 bg-background/80 backdrop-blur-sm text-[10px] text-muted-foreground px-2 py-0.5 rounded border border-border pointer-events-none select-none">
         Clique no mapa define ponto de partida · Duplo-clique em parada desagrupa circuito a pé · Duplo-clique no mapa enquadra tudo
       </div>
 
       {attempts.length > 0 && (
-        <div className="absolute top-3 right-3 z-[400] flex flex-col items-end">
+        <div className="absolute top-3 right-3 z-400 flex flex-col items-end">
           <button
             type="button"
             onClick={() => setIsLegendOpen(!isLegendOpen)}
-            className="flex items-center gap-1.5 bg-background/95 hover:bg-background backdrop-blur border border-border px-2.5 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground transition-all cursor-pointer"
+            className="flex items-center gap-1.5 bg-background/95 hover:bg-background backdrop-blur-sm border border-border px-2.5 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground transition-all cursor-pointer"
             title="Alternar exibição da legenda de rotas"
             aria-expanded={isLegendOpen}
           >
@@ -1721,7 +1721,7 @@ export const LaboratoryMap = ({
           </button>
 
           {isLegendOpen && (
-            <div className="mt-1.5 bg-background/95 backdrop-blur border border-border p-2.5 rounded-md shadow-lg text-[11px] space-y-2 w-72 animate-in fade-in">
+            <div className="mt-1.5 bg-background/95 backdrop-blur-sm border border-border p-2.5 rounded-md shadow-lg text-[11px] space-y-2 w-72 animate-in fade-in">
               <div className="flex items-center justify-between border-b border-border pb-1">
                 <span className="font-semibold text-foreground">Legenda do Laboratório:</span>
                 <div className="flex items-center gap-2">
@@ -1749,7 +1749,7 @@ export const LaboratoryMap = ({
                       className={`flex items-center justify-between gap-1.5 cursor-pointer rounded px-1.5 py-1 transition-colors ${isSelected ? "bg-primary/20 font-bold text-foreground" : "hover:bg-muted text-muted-foreground"}`}
                     >
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className={`w-3 h-1.5 rounded flex-shrink-0 ${isWinningOrPrimary ? "bg-blue-600" : "bg-slate-400"}`} />
+                        <span className={`w-3 h-1.5 rounded shrink-0 ${isWinningOrPrimary ? "bg-blue-600" : "bg-slate-400"}`} />
                         <span className="truncate">{att.recipeName}</span>
                       </div>
                       {isSelected && <span className="text-[9px] text-primary font-bold">ATIVA</span>}
@@ -1792,27 +1792,27 @@ export const LaboratoryMap = ({
               <div className="border-t border-border pt-2 space-y-1.5">
                 <span className="font-semibold text-foreground block text-[10px]">Cores Funcionais no Mapa:</span>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-blue-600 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-blue-600 rounded shrink-0" />
                   <span>Trajeto Veicular Principal (Azul)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-emerald-500 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-emerald-500 rounded shrink-0" />
                   <span>Perna Ativa do Passo (Verde)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-orange-500 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-orange-500 rounded shrink-0" />
                   <span>Circuito a Pé da Parada (Laranja)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-sky-500 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-sky-500 rounded shrink-0" />
                   <span>Linha Reta Aérea (Referência)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-purple-600 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-purple-600 rounded shrink-0" />
                   <span>Descartado na Malha Viária</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-1 bg-amber-500 rounded flex-shrink-0" />
+                  <span className="w-4 h-1 bg-amber-500 rounded shrink-0" />
                   <span>Descartado em Linha Reta</span>
                 </div>
               </div>
@@ -1821,23 +1821,23 @@ export const LaboratoryMap = ({
               <div className="border-t border-border pt-2 space-y-1.5">
                 <span className="font-semibold text-foreground block text-[10px]">Marcadores no Mapa:</span>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-4 rounded-full bg-blue-600 border border-white flex items-center justify-center text-[8px] text-white font-bold flex-shrink-0">📦</span>
+                  <span className="w-4 h-4 rounded-full bg-blue-600 border border-white flex items-center justify-center text-[8px] text-white font-bold shrink-0">📦</span>
                   <span>Parada Agrupada (duplo-clique expande)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-4 rounded-full bg-orange-500 border border-white flex items-center justify-center text-[8px] text-white font-bold flex-shrink-0">1</span>
+                  <span className="w-4 h-4 rounded-full bg-orange-500 border border-white flex items-center justify-center text-[8px] text-white font-bold shrink-0">1</span>
                   <span>Entrega membro a pé da parada</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[10px] text-white flex-shrink-0">🚗</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[10px] text-white shrink-0">🚗</span>
                   <span>Ponto de Partida Livre (Veículo)</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">1</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500 border border-white flex items-center justify-center text-[9px] text-white font-bold shrink-0">1</span>
                   <span>{effectivePinMode === "route" ? "1ª parada da rota ativa" : "Ponto inicial original"}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="w-4 h-4 rounded-full bg-red-500 border border-white flex items-center justify-center text-[9px] text-white font-bold flex-shrink-0">F</span>
+                  <span className="w-4 h-4 rounded-full bg-red-500 border border-white flex items-center justify-center text-[9px] text-white font-bold shrink-0">F</span>
                   <span>{effectivePinMode === "route" ? "Última parada da rota ativa" : "Ponto final original"}</span>
                 </div>
               </div>

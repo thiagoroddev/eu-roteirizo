@@ -126,7 +126,7 @@ export const ScenarioEditor = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Controles de Ação de Romaneio */}
-        <div className="flex flex-col justify-end space-y-1">
+        <div className="flex flex-col justify-end gap-1">
           <label className="block text-xs font-medium text-foreground mb-1">
             <span className="inline-flex items-center gap-1">
               <Pencil className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
@@ -279,7 +279,7 @@ export const ScenarioEditor = ({
                 <button
                   type="button"
                   onClick={handleClearStartDelivery}
-                  className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-0.5 rounded flex-shrink-0 cursor-pointer"
+                  className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2 py-0.5 rounded shrink-0 cursor-pointer"
                   title="Liberar coordenada de partida do veículo"
                 >
                   Liberar
@@ -292,7 +292,7 @@ export const ScenarioEditor = ({
                   <strong>#{startDeliveryIndex + 1}</strong> · {startDelivery.pointId || startDelivery.id}
                   {startDelivery.notes && <span className="text-muted-foreground ml-1 font-normal truncate">({startDelivery.notes})</span>}
                 </div>
-                <span className="text-[10px] bg-emerald-500 text-white font-bold px-1.5 py-0.5 rounded flex-shrink-0">PIN VERDE #1</span>
+                <span className="text-[10px] bg-emerald-500 text-white font-bold px-1.5 py-0.5 rounded shrink-0">PIN VERDE #1</span>
               </div>
             ) : (
               <>
@@ -302,7 +302,7 @@ export const ScenarioEditor = ({
                     aria-label="Seletor de ponto inicial"
                     value=""
                     onChange={(e) => e.target.value && handleSelectStartDelivery(e.target.value)}
-                    className="w-full text-xs rounded-md border border-input bg-background px-2.5 py-1.5 text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs rounded-md border border-input bg-background px-2.5 py-1.5 text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
                   >
                     <option value="">Automático pelo algoritmo (ou clique no mapa para partida livre)...</option>
                     {currentScenario.deliveries.map((d, idx) => (
@@ -367,7 +367,7 @@ export const ScenarioEditor = ({
             </span>
           )}
         </div>
-        <div className="text-[11px] font-mono text-muted-foreground flex-shrink-0">
+        <div className="text-[11px] font-mono text-muted-foreground shrink-0">
           {currentScenario.parentScenarioId ? "Romaneio Editado" : currentScenario.sourceFileName ? "Romaneio Importado" : "Romaneio Padrão"}
         </div>
       </div>

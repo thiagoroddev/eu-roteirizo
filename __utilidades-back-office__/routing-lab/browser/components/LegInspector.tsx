@@ -199,7 +199,7 @@ export const LegInspector = ({
             <span className="truncate max-w-[130px]" title={legFrom}>
               {legFrom}
             </span>
-            <ArrowRight className="h-3 w-3 text-orange-500 flex-shrink-0" />
+            <ArrowRight className="h-3 w-3 text-orange-500 shrink-0" />
             <span className="truncate max-w-[130px]" title={legTo}>
               {legTo}
             </span>
@@ -375,7 +375,7 @@ export const LegInspector = ({
           <span className="truncate max-w-[85px] text-foreground font-medium" title={leg.fromDeliveryId ?? "Ponto de Partida"}>
             {fromLabel}
           </span>
-          <ArrowRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+          <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
           <span className="truncate max-w-[85px] text-foreground font-medium" title={leg.toDeliveryId ?? "Retorno à Base"}>
             {toLabel}
           </span>
@@ -488,7 +488,7 @@ export const LegInspector = ({
       {/* Trajeto De ➔ Para */}
       <div className="flex items-center justify-between gap-2 font-mono text-[11px] bg-muted/40 p-2 rounded">
         <span className="truncate">{leg.fromDeliveryId ?? "Ponto de Partida 🚗"}</span>
-        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <span className="truncate">{leg.toDeliveryId ?? "Retorno à Base 🏁"}</span>
       </div>
 
@@ -550,14 +550,14 @@ export const LegInspector = ({
       {/* Avisos Técnicos de Traçado */}
       {leg.streetNames?.includes("Conexão Geodésica Estimada") && (
         <div className="p-2 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-start gap-1.5 font-medium">
-          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-500 flex-shrink-0" />
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-500 shrink-0" />
           <span>Malha viária OSM não carregada para esta região: este trecho é uma linha reta aproximada.</span>
         </div>
       )}
 
       {leg.vehiclePathCoordinates.length <= 1 && (
         <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-[11px] flex items-start gap-1.5">
-          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 flex-shrink-0" />
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 shrink-0" />
           <span>Trecho sem geometria detalhada na malha (conexão direta entre os pontos de entrega).</span>
         </div>
       )}

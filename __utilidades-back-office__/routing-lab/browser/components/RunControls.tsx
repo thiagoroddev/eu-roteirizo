@@ -51,9 +51,9 @@ export const RunControls = ({
       {roadGraphInfo && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-md bg-muted/40 border border-border">
           <div className="flex items-center gap-2">
-            {roadGraphStatus === "loading" && <Loader2 className="h-4 w-4 animate-spin text-primary flex-shrink-0" />}
-            {roadGraphStatus === "ready" && <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />}
-            {roadGraphStatus === "fallback" && <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0" />}
+            {roadGraphStatus === "loading" && <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />}
+            {roadGraphStatus === "ready" && <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+            {roadGraphStatus === "fallback" && <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />}
             <span
               className={
                 roadGraphStatus === "ready"
@@ -78,7 +78,7 @@ export const RunControls = ({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-md bg-muted/30 border border-border">
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground font-medium">Motor de Rotas:</span>
-          <div className="inline-flex rounded-md shadow-sm" role="group" aria-label="Motor de Rotas">
+          <div className="inline-flex rounded-md shadow-xs" role="group" aria-label="Motor de Rotas">
             <button
               type="button"
               disabled={isRunning}
@@ -160,7 +160,7 @@ export const RunControls = ({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-xs"
             >
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               {LAB_LABELS.ACTIONS.CANCEL}
@@ -170,7 +170,7 @@ export const RunControls = ({
               type="button"
               disabled={selectedCount === 0}
               onClick={onRun}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               {LAB_LABELS.ACTIONS.RUN_ALL} ({selectedCount})

@@ -29,7 +29,7 @@ function OptionHelp({ label, children }: { readonly label: string; readonly chil
         aria-expanded={expanded}
         aria-controls={contentId}
         onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
       >
         <CircleHelp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Entenda o impacto</span>
@@ -568,7 +568,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs"
             >
               <Check className="h-3.5 w-3.5" />
               Salvar Configurações

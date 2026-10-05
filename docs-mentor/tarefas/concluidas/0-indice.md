@@ -27,6 +27,7 @@
 | 05/10/26 16:00 | [`TASK-BG-036`](./2026-10-05--16h00--TASK-BG-036--estudo-humano.md) | BG | Laboratorio no motor Valhalla: caminhada tracada pelas ruas e distancia a pe coerente com o tracado nos calculos, cards, log e dossie | - | concluida | nao_requer |
 | 05/10/26 17:07 | [`TASK-CHORE-042`](./2026-10-05--17h07--TASK-CHORE-042--estudo-humano.md) | CHORE | Atualizar mentor-agent para v0.16.0 | - | concluida | nao_requer |
 | 05/10/26 17:40 | [`TASK-CHORE-023`](./2026-10-05--17h40--TASK-CHORE-023--estudo-humano.md) | CHORE | Atualizar esbuild para corrigir GHSA-g7r4-m6w7-qqqr (leitura de arquivo pelo servidor de desenvolvimento no Windows) | - | concluida | nao_requer |
+| 05/10/26 18:15 | [`TASK-CHORE-041`](./2026-10-05--18h15--TASK-CHORE-041--estudo-humano.md) | CHORE | Seguranca: npm audit acusa 5 vulnerabilidades altas (braces, micromatch, fast-glob e chokidar via tailwindcss 3) e 1 baixa (esbuild) e deixa a esteira vermelha; corrigir sem quebrar o visual | - | concluida | aprovado |
 | 07/09/26 02:44 | [`TASK-CHORE-013`](./2026-09-07--02h44--TASK-CHORE-013.md) | CHORE | Migrar projeto Cloudflare Pages de eu-roteirizo-prototipo para teste-prototipo | - | concluida | aprovado |
 | 07/09/26 03:44 | [`TASK-CHORE-014`](./2026-09-07--03h44--TASK-CHORE-014.md) | CHORE | Apontar proxy de tiles do mapa para 1-teste-prototipo | - | concluida | aprovado |
 | 07/09/26 14:23 | [`TASK-BG-011`](./2026-09-07--14h23--TASK-BG-011.md) | BG | Restabelecer o carregamento da malha viaria e diagnosticar falhas de rede, HTTP e timeout | - | concluida | aprovado |

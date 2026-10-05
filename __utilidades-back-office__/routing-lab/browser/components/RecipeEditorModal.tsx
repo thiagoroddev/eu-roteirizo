@@ -588,7 +588,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
             type="button"
             disabled={!isValid}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             {labels.SAVE}

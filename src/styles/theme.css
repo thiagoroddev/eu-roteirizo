@@ -1,6 +1,6 @@
 /**
  * Design tokens — shadcn/ui convention (ADR-004 + ADR-006 rev. 05/07/26).
- * HSL triplets consumed via hsl(var(--token)) in tailwind.config.js.
+ * HSL triplets consumed via hsl(var(--token)) in the @theme of global.css.
  *
  * Identidade "Neon Flux" (prototipos/telas-media-fidelidade/neonflux.md):
  * DARK É O PADRÃO (decisão do humano 05/07/26 — supersede "claro é padrão").

@@ -39,7 +39,7 @@ export const RouteRow = ({ route, hasRoteiro = false, summary, onOpen }: RouteRo
       aria-label={UI_LABELS.ROUTES_PAGE.CHIP_ARIA(route.name)}
       className={cn(
         "group flex w-full flex-col gap-2 rounded-xl border border-border/70 bg-card p-3 text-left transition-colors",
-        "hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        "hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
       <div className="flex items-center justify-between gap-2">

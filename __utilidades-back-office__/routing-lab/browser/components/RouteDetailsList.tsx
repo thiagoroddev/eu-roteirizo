@@ -177,7 +177,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
   }
 
   return (
-    <div className={`flex flex-col rounded-lg border border-border bg-card p-4 space-y-3 shadow-sm ${className}`}>
+    <div className={`flex flex-col rounded-lg border border-border bg-card p-4 space-y-3 shadow-xs ${className}`}>
       <div className="flex items-center justify-between border-b border-border pb-2.5">
         <div className="flex items-center gap-2">
           <ListOrdered className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -231,7 +231,7 @@ export const RouteDetailsList: React.FC<RouteDetailsListProps> = ({ scenario, ro
 
                 <td className="py-2 px-2.5">
                   <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                    <MapPin className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                    <MapPin className="h-3 w-3 text-muted-foreground shrink-0" />
                     <span>{row.title}</span>
                   </div>
                   {row.subtitle && <span className="block text-[11px] text-muted-foreground truncate max-w-[200px] sm:max-w-xs">{row.subtitle}</span>}

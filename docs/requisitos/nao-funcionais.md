@@ -16,7 +16,7 @@
 | RNF-06 | HTML dinâmico é escapado (anti-XSS) | Segurança | tooltip do mapa sanitizado | ✅ | `utils/escapeHtml.ts` | TASK-BG-003 |
 | RNF-07 | Dependência `xlsx` fixada na 0.20.3 (CDN); `overrides` propaga ao danfojs | Segurança | `npm audit` sem vuln de xlsx | ✅ | `package.json` | TASK-CHORE-001 |
 | RNF-08 | UI acessível via primitivos Radix (foco, teclado, Escape) | Acessibilidade | modais com focus-trap | ✅ | `components/ui/`, ADR-004 | TASK-REF-006 |
-| RNF-09 | Design system shadcn/ui + tokens Tailwind; componentizar e DRY | Manutenibilidade | sem classe hardcoded fora dos tokens | ✅ | `components/ui/`, `tailwind.config.js`, ADR-004 | TASK-REF-006 |
+| RNF-09 | Design system shadcn/ui + tokens Tailwind; componentizar e DRY | Manutenibilidade | sem classe hardcoded fora dos tokens | ✅ | `components/ui/`, `@theme` em `src/styles/global.css`, ADR-004 | TASK-REF-006 |
 | RNF-10 | Upload limitado a 10 MB; cache do SW até 5 MB por arquivo | Robustez | `FILE_CONFIG.MAX_FILE_SIZE`; `maximumFileSizeToCacheInBytes` | ✅ | `constants/index.ts`, `vite.config.ts` | - |
 | RNF-11 | Build com code splitting (chunk `vendor`) para conter o tamanho | Desempenho | `chunkSizeWarningLimit` 500 kB | ✅ | `vite.config.ts` | - |
 | RNF-12 | Os tiles do mapa vêm de um proxy **Cloudflare Worker** com cache e economia de zoom | Desempenho/Custo | cache 7 dias (Cache API `tile-cache-v1` + edge CF `cacheTtl`); **zoom < 14 bloqueado** (403); CORS | ✅ | `infra/cloudflare-tile-worker/worker.js`; consumido por `components/RouteMap.tsx` | - |

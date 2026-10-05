@@ -64,7 +64,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
   };
 
   return (
-    <div className="p-4 rounded-lg border border-border bg-card shadow-sm space-y-4">
+    <div className="p-4 rounded-lg border border-border bg-card shadow-xs space-y-4">
       {/* Cabeçalho do Card */}
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
         <div className="flex items-center gap-2">

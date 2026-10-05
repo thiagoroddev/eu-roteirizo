@@ -21,7 +21,7 @@ function FormulaHelp({ label, buttonText = "Entenda o cálculo", children }: { r
         aria-expanded={expanded}
         aria-controls={contentId}
         onClick={() => setExpanded(!expanded)}
-        className="inline-flex min-h-9 items-center gap-2 rounded-md px-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-9 items-center gap-2 rounded-md px-1 text-xs font-medium text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <CircleHelp className="h-4 w-4 shrink-0" aria-hidden="true" />
         {buttonText}
@@ -234,7 +234,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
           )}
           {validation.warnings.length > 0 && (
             <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
               <ul className="list-disc list-inside space-y-0.5">
                 {validation.warnings.map((w) => (
                   <li key={w}>{localizeFormulaMessage(w)}</li>
@@ -257,7 +257,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               onSave(currentFormula);
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             {labels.APPLY}

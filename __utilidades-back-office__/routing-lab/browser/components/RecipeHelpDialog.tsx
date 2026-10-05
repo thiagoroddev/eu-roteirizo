@@ -30,15 +30,15 @@ export function RecipeHelpDialog({ recipe, catalog }: RecipeHelpDialogProps) {
           type="button"
           aria-label={title}
           title={title}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CircleHelp className="h-4 w-4" aria-hidden="true" />
         </button>
       </DialogTrigger>
       {open && (
         <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl text-sm">
-          <DialogTitle className="pr-6 break-words">{title}</DialogTitle>
-          <DialogDescription className="break-words">{recipe.description}</DialogDescription>
+          <DialogTitle className="pr-6 wrap-break-word">{title}</DialogTitle>
+          <DialogDescription className="wrap-break-word">{recipe.description}</DialogDescription>
           <p className="text-xs text-muted-foreground">
             Versão {recipe.revision} · {recipe.capabilities.deterministic ? text.DETERMINISTIC : text.NON_DETERMINISTIC}
           </p>

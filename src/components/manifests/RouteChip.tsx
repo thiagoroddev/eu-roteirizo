@@ -28,7 +28,7 @@ export const RouteChip = ({ route, hasRoteiro = false, onOpen }: Props) => {
       aria-label={UI_LABELS.ROUTES_PAGE.CHIP_ARIA(route.name)}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border border-input bg-background px-3 py-1.5 text-xs font-semibold",
-        "hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        "hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
       <StateIcon className={cn("h-3.5 w-3.5", hasRoteiro ? "text-primary" : "text-muted-foreground")} aria-hidden />

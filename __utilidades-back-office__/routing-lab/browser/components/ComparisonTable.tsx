@@ -313,7 +313,7 @@ export const ComparisonTable = ({
       {/* 1. Painel Superior: Dossiê Reconciliado e Cards de Destaque */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Card 1: Melhor Individual */}
-        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
               <Car className="h-3.5 w-3.5" /> Melhor Individual
@@ -354,7 +354,7 @@ export const ComparisonTable = ({
         </div>
 
         {/* Card 2: Melhor Agrupada */}
-        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <Footprints className="h-3.5 w-3.5" /> Melhor Agrupada
@@ -399,7 +399,7 @@ export const ComparisonTable = ({
         </div>
 
         {/* Card 3: Balanço e Trade-off Reconciliado */}
-        <div className="rounded-lg border border-border bg-card p-3.5 shadow-sm space-y-2 relative overflow-hidden">
+        <div className="rounded-lg border border-border bg-card p-3.5 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-600 dark:text-purple-400">
               <Scale className="h-3.5 w-3.5" /> Balanço Multimodal (Trade-off)

@@ -105,7 +105,7 @@ function RoutesPage() {
               id="route-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring cursor-pointer"
+              className="rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-xs focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-ring cursor-pointer"
             >
               <option value="recent_use">{UI_LABELS.ROUTES_PAGE.SORT_RECENT_USE}</option>
               <option value="import_date">{UI_LABELS.ROUTES_PAGE.SORT_IMPORT_DATE}</option>

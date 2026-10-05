@@ -16,10 +16,10 @@ export const ExampleTable: React.FC = () => {
   // que a área útil do pai e empurra a página inteira na horizontal (TASK-BG-010).
   // A rolagem da tabela é do quadro interno (overflow-auto), nunca do body.
   return (
-    <div className="mt-8 w-full max-w-6xl">
+    <div className="w-full max-w-6xl">
       <h6 className="text-base font-semibold mb-1">{UI_LABELS.EXAMPLE_TABLE.TITLE}</h6>
 
-      <div className="overflow-auto rounded-xl shadow-sm border border-border bg-primary/5 m-4">
+      <div className="overflow-auto rounded-xl shadow-xs border border-border bg-primary/5 m-4">
         <table className="min-w-full border-collapse text-sm">
           <thead className="bg-primary/90 text-primary-foreground">
             <tr className="text-center align-middle">

@@ -1,6 +1,6 @@
 # Tema & Identidade Visual (Tailwind / shadcn)
 
-> Fonte da verdade dos **design tokens**. Consumidos por [`src/styles/theme.css`](../../src/styles/theme.css) + [`tailwind.config.js`](../../tailwind.config.js). Implementação via shadcn/ui ([ADR-004](./ADR/ADR-004.md) + [ADR-006](./ADR/ADR-006.md)).
+> Fonte da verdade dos **design tokens**. Consumidos por [`src/styles/theme.css`](../../src/styles/theme.css) + o `@theme` de [`src/styles/global.css`](../../src/styles/global.css) (Tailwind 4, TASK-CHORE-041). Implementação via shadcn/ui ([ADR-004](./ADR/ADR-004.md) + [ADR-006](./ADR/ADR-006.md)).
 >
 > **Status:** ✅ **Revisada (05/07/26, TASK-REF-012)**: identidade **"Neon Flux"** (`prototipos/telas-media-fidelidade/neonflux.md`): **DARK é o PADRÃO** (decisão do humano; claro segue no toggle p/ uso ao sol), marca **verde `#00FF9D` → azul `#00D1FF`** (gradiente `bg-brand-gradient`), destructive coral `#FF2E63` no escuro. **Cores provisórias por design: personalizar a paleta = editar apenas `src/styles/theme.css`** (todo o chrome via tokens; `accent2` incluído). As tabelas §2 abaixo descrevem a identidade Cyanide anterior, mas **os valores vigentes são os do `theme.css`** (fonte da verdade executável); atualizar as tabelas quando a paleta estabilizar. Paleta funcional do mapa (§3/ADR-008) **intocada**.
 >
@@ -12,7 +12,7 @@
 
 A [ADR-004](./ADR/ADR-004.md) fixou shadcn/ui + `--primary` laranja (provisório). Esta identidade troca a **cor/identidade** para **ciano "Cyanide Precision"**, registrada na **[ADR-006](./ADR/ADR-006.md)** (supersede parcial: só cor/identidade; shadcn/ui permanece).
 
-**Cascata implementada:** `theme.css` (tokens claro+escuro), `tailwind.config.js` (Hanken Grotesk + `accent2` + `--radius` via CSS), `button.tsx` (pill), `index.html` (anti-flash + fonte), `themeService`/`useTheme`/`ThemeToggle` (troca), `setupTests` (mock matchMedia), `prompt-prototipacao-ui.md` §2.
+**Cascata implementada:** `theme.css` (tokens claro+escuro), `@theme` em `global.css` (Hanken Grotesk + `accent2` + `--radius` via CSS; era `tailwind.config.js` até o Tailwind 3), `button.tsx` (pill), `index.html` (anti-flash + fonte), `themeService`/`useTheme`/`ThemeToggle` (troca), `setupTests` (mock matchMedia), `prompt-prototipacao-ui.md` §2.
 
 ---
 

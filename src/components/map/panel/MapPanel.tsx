@@ -240,7 +240,7 @@ export const MapPanel = ({ header, children, footer, snap, onSnapChange, sizing 
             outside the shell tree, so no ancestor can constrain it. On a wide
             screen it spanned the whole monitor as a near-empty band. The class
             only limits WIDTH; the snaps below are vertical and untouched. */}
-        <Drawer.Content aria-describedby={undefined} className="app-frame fixed inset-x-0 bottom-0 z-[1200] flex h-full flex-col rounded-t-2xl border-t border-input bg-background outline-none">
+        <Drawer.Content aria-describedby={undefined} className="app-frame fixed inset-x-0 bottom-0 z-1200 flex h-full flex-col rounded-t-2xl border-t border-input bg-background outline-hidden">
           <Drawer.Title className="sr-only">{UI_LABELS.MAP_PANEL.ARIA}</Drawer.Title>
           {/* Grabber + header = the collapsed-snap content, measured to fit it exactly. */}
           <div ref={headerRef}>

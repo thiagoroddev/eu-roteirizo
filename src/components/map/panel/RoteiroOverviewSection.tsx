@@ -58,7 +58,7 @@ const DriveLeg = ({ leg }: { leg: StopLeg }) => <LegConnector icon="drive" label
 const TimelineNode = ({ color, emphasized = false, children }: { color: MarkerColor; emphasized?: boolean; children: ReactNode }) => (
   <span
     aria-hidden
-    className={cn("flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold shadow-sm ring-4", emphasized ? "ring-primary/30" : "ring-background")}
+    className={cn("flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold shadow-xs ring-4", emphasized ? "ring-primary/30" : "ring-background")}
     style={{ background: `linear-gradient(to bottom, ${color.top}, ${color.bottom})`, color: color.numberInk ?? "#FFFFFF" }}
   >
     {children}
@@ -194,7 +194,7 @@ export const RoteiroOverviewSection = ({
                 }
                 connector={start.outgoingLeg && stops.length > 0 ? <DriveLeg leg={start.outgoingLeg} /> : undefined}
               >
-                <Card className="rounded-2xl shadow-sm">
+                <Card className="rounded-2xl shadow-xs">
                   <StartRow start={start} onDelete={onDeleteStart} onReposition={onRepositionStart} showMarker={false} />
                 </Card>
               </RouteTimelineItem>
@@ -213,7 +213,7 @@ export const RoteiroOverviewSection = ({
                   }
                   connector={stop.outgoingLeg && index < stops.length - 1 ? <DriveLeg leg={stop.outgoingLeg} /> : undefined}
                 >
-                  <Card className={cn("overflow-hidden rounded-2xl shadow-sm", open && "border-primary/40")}>
+                  <Card className={cn("overflow-hidden rounded-2xl shadow-xs", open && "border-primary/40")}>
                     <div className="flex items-center">
                       <button
                         type="button"

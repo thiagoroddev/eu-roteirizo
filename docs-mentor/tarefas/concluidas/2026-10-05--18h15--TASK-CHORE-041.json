@@ -1,0 +1,316 @@
+{
+  "id": "TASK-CHORE-041",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Seguranca: npm audit acusa 5 vulnerabilidades altas (braces, micromatch, fast-glob e chokidar via tailwindcss 3) e 1 baixa (esbuild) e deixa a esteira vermelha; corrigir sem quebrar o visual",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 22:02",
+  "iniciada_em": "05/10/26 17:41",
+  "commit_base": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+  "concluida_em": "05/10/26 18:15",
+  "plano": {
+    "muda": [
+      "package.json - sai tailwindcss@3, tailwindcss-animate e autoprefixer; entra tailwindcss@4, @tailwindcss/vite e tw-animate-css",
+      "package-lock.json - arvore sem chokidar/micromatch/fast-glob/braces da cadeia do tailwindcss 3",
+      "tailwind.config.js - removido; tema migra para @theme no CSS",
+      "postcss.config.js - removido; o plugin @tailwindcss/vite substitui o PostCSS do Tailwind e o autoprefixer",
+      "vite.config.ts - entra o plugin @tailwindcss/vite",
+      "src/styles/global.css - @import tailwindcss com source(none) e @source para src/, index.html e __utilidades-back-office__/; tw-animate-css; @theme com cores, brand-gradient, raios, fonte e animacoes accordion; compatibilidade de borda e de cursor dos botoes",
+      "src/styles/components.css - app-frame como @utility do v4; comentario sobre o :root fora da camada corrigido",
+      "src/styles/theme.css - so o comentario que apontava o tailwind.config.js",
+      "components.json - tailwind.config vazio, como o shadcn espera no Tailwind 4",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/EndpointControls.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeHelpDialog.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/RouteDetailsList.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx - classes renomeadas pelo codemod e space-y-1 vira gap-1 no flex-col com rotulo mb-1 (preserva os 8px do v3)",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ExampleTable.tsx - classes renomeadas pelo codemod e sai o mt-8, que o space-y-5 do pai anulava no v3 (preserva o espacamento)",
+      "src/components/manifests/ManifestCard.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/manifests/RouteChip.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/manifests/RouteRow.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/MapModeToggle.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/MapToast.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/panel/MapPanel.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/panel/PanelTitle.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/panel/RoteiroOverviewSection.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/map/panel/StopItem.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ui/badge.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ui/button.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ui/card.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ui/dialog.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/components/ui/input.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/pages/MapPage.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "src/pages/RoutesPage.tsx - classes renomeadas pelo codemod oficial (shadow, outline, shrink, z, blur, break-words)",
+      "docs/arquitetura/tema-tailwind.md - aponta o @theme de global.css no lugar do tailwind.config.js",
+      "docs/requisitos/nao-funcionais.md - evidencia da RNF-09 aponta o @theme de global.css",
+      "docs-mentor/contexto.json - versao da stack para Tailwind 4 e padrao de stack apontando para o arquivo novo",
+      "docs-mentor/padroes-de-stack/tailwind.md - novo: onde fica o tema, como declarar classe propria, nomes que mudaram do 3 para o 4"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "npm audit --audit-level=high sem nenhuma vulnerabilidade alta (braces fora da arvore)",
+        "teste": "nao se aplica: conferido pela saida de npm audit --audit-level=high (codigo 0), registrada no Desfecho"
+      },
+      {
+        "texto": "Tipos, lint, testes e build verdes com o Tailwind 4",
+        "teste": "gates tipos, lint, testes e build via node mentor.mjs task gates TASK-CHORE-041"
+      },
+      {
+        "texto": "Telas principais sem regressao visual em largura de celular",
+        "teste": "nao se aplica: comparacao de capturas antes/depois no navegador embutido, registrada no Desfecho, mais validacao manual no aparelho"
+      },
+      {
+        "texto": "CSS gerado contem as classes usadas no laboratorio (__utilidades-back-office__)",
+        "teste": "nao se aplica: conferido no build e nas capturas do laboratorio"
+      }
+    ],
+    "pedido_original": "vamos resolver essas pendencias de vulnerabilidades / vamos entao Migrar para Tailwind 4 / aprovado, siga o processo do mentor",
+    "solucao_sugerida": "Migrar para Tailwind 4, que nao depende de braces (opcao A apresentada pelo mentor).",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Aceitar o risco com prazo (riscos-aceitos.json) e filtrar o audit do CI pelo registro",
+        "pegaria_o_caso": "Sim para o CI; nao remove o pacote, so adia",
+        "custo": "P; proposta recomendada antes, recusada pelo mantenedor em favor da migracao"
+      },
+      {
+        "pratica": "Ignorar o alerta e conviver com o CI vermelho",
+        "pegaria_o_caso": "Nao: o CI vermelho permanente esconde regressao real",
+        "custo": "Zero agora, ruido permanente"
+      }
+    ],
+    "problema_canonico": "Vulnerabilidade transitiva sem correcao a montante; atualizacao de versao maior de framework CSS via codemod",
+    "discordancia": {
+      "o_que_faria_diferente": "Preferia a aceitacao de risco com prazo (vulnerabilidade nao alcancavel); a migracao e a correcao definitiva e foi escolhida informada",
+      "o_que_preocupa": "Regressao visual silenciosa: CSS sem camada passa a vencer utilitarios, space-x/y muda de margem, padroes novos de cursor/placeholder/ring",
+      "o_que_existe_pronto_80_porcento": "npx @tailwindcss/upgrade (codemod oficial) e o guia Tailwind v4 do shadcn"
+    },
+    "impacto": "Toda a UI (classes), pipeline de CSS (vite/postcss), mapa Leaflet (ordem de cascata), laboratorio",
+    "riscos": [
+      "CSS sem camada (leaflet.css, markerIcon.css) vencendo utilitarios nos marcadores e popups",
+      "space-x/y-* (114 usos) com margem invertida deslocando listas com filhos inline",
+      "Botoes sem cursor pointer, placeholder com outra cor, ring com largura padrao diferente",
+      "Deteccao automatica de fontes varrendo .mentor-saidas e romaneios se o source(none) faltar",
+      "Codemod nao converter algum padrao e o build passar com classe sem efeito"
+    ],
+    "dependencias_novas": [
+      "@tailwindcss/vite",
+      "tw-animate-css"
+    ],
+    "proporcionalidade": "Pediram migrar para Tailwind 4; proponho o codemod oficial mais tres ajustes que ele nao faz (camadas do CSS externo, source explicito, compatibilidade de cursor) e um padrao de stack de uma pagina. Do tamanho do pedido: o padrao evita que a proxima tarefa reintroduza idioma do Tailwind 3.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Regressao visual nao e pega pelos testes (jsdom nao aplica CSS)",
+      "roteiro": "Capturas antes/depois das telas principais em 375px no navegador embutido; validacao manual no Samsung M35. Telas: importacao, roteiro, parada, mapa, sumario, laboratorio",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-004",
+        "aplicacao": "Mesma pilha shadcn/Radix/Tailwind/cva; so a versao maior do Tailwind muda; tokens CSS e componentes em src/components/ui mantidos",
+        "excecoes": "O trecho Afeta: tailwind.config.js da ADR fica historico"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "tokens HSL de src/styles/theme.css",
+        "componentes shadcn em src/components/ui",
+        "tailwind-merge@3 (ja feito para Tailwind 4)",
+        "cn() em src/lib/utils.ts"
+      ],
+      "novos": [
+        {
+          "artefato": "docs-mentor/padroes-de-stack/tailwind.md",
+          "local": "docs-mentor/padroes-de-stack/",
+          "motivo": "idioma do Tailwind 4 difere do 3 que as IAs escrevem de memoria"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatoria no planejamento (nucleo v0.16)",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "preservar comportamento e acessibilidade na refatoracao de classes",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "caracterizacao visual antes de tocar no CSS",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "mudancas do Tailwind 4 conhecidas e documentadas",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "regressao visual nao e pega por teste; acoplamento amplo mas mecanico",
+        "perfil_modelo": "geral",
+        "effort": "medio-alto"
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 17:57",
+      "commit_execucao": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+      "arvore_hash": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-041-tipos-1791233838198.log",
+      "chave_cache": "7b18da30cff2ec4880208745c2e35d7c75ca5c391591baff82cb1305fe79e819",
+      "digest_insumos": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 17:57",
+      "commit_execucao": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+      "arvore_hash": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-041-lint-1791233864947.log",
+      "chave_cache": "c9638dc086a0f343821e1358187f31679225d82b4b9a0811cee294b360bda991",
+      "digest_insumos": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/chore-041-tailwind4\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:106310) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 17:58",
+      "commit_execucao": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+      "arvore_hash": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-041-testes-1791233906772.log",
+      "chave_cache": "21aa106222529a6727b47236d67bf37e8ef61e0f7cb51860b463e432a28482be",
+      "digest_insumos": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "vermelho_dispensado": {
+        "dispensado_em": "05/10/26 18:15",
+        "motivo": "Sem teste novo: migracao de CSS/config de build; a suite jsdom nao aplica estilo, entao nao ha assercao que ficaria vermelha. A rede de seguranca foi a comparacao de capturas antes/depois (12 de 17 identicas) e a validacao manual."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 17:58",
+      "commit_execucao": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+      "arvore_hash": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-041-build-1791233929521.log",
+      "chave_cache": "3ae425a8ce6ec3a9fb8e09291e1549c4f2ba6806ba16fb622cac1f59bda99f82",
+      "digest_insumos": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor executou o roteiro de validacao manual da narrativa (inicio e instrucoes, rotas e sumario, dialogo de configuracoes, mapa com marcadores/popups/painel, criar roteiro, troca de tema, toque sem hover preso, laboratorio) em 05/10/26 e respondeu: tudo ok. Capturas antes/depois em 375px: 12 de 17 telas identicas a 0,00%.",
+      "executado_em": "05/10/26 18:14",
+      "commit_execucao": "de16b69e6d37e53dcdc3d2f3da9b54468314b68f",
+      "arvore_hash": "dc6529084275b5896c44a21dc51cc89f1f2476ad",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "05/10/26 18:14",
+  "validacao_motivo": "Mantenedor executou o roteiro de validacao manual da narrativa (inicio e instrucoes, rotas e sumario, dialogo de configuracoes, mapa com marcadores/popups/painel, criar roteiro, troca de tema, toque sem hover preso, laboratorio) em 05/10/26 e respondeu: tudo ok. Capturas antes/depois em 375px: 12 de 17 telas identicas a 0,00%.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--18h15--TASK-CHORE-041--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Tailwind 3 -> 4 pelo codemod oficial mais ajustes manuais; braces e a cadeia chokidar/micromatch/fast-glob sairam da arvore e o npm audit --audit-level=high zerou. 12 de 17 capturas identicas a 0,00%, o resto so subpixel; validado no celular pelo mantenedor.",
+    "aprendizados": [
+      "O @tailwindcss/upgrade reescreve qualquer string parecida com classe: nome de variante cva (outline -> outline-solid), comentarios, nomes de teste e classes de Bootstrap. Revisar com git diff --word-diff=porcelain.",
+      "space-y/x no v4 poe margem embaixo do filho; filho com margem propria no mesmo eixo muda o layout. So a varredura em tempo de execucao pega componente filho com margem na raiz.",
+      "CSS sem camada (leaflet.css) vence utilitarios no v4; deixar sem camada reproduz o v3, em que o chunk do Leaflet carregava depois.",
+      "Captura com Puppeteer + diferenca por limiar em PIL separa regressao real de ruido de subpixel em minutos."
+    ],
+    "limites_conhecidos": [
+      "Textos com tamanho arbitrario (text-[11px]) dentro de text-xs/sm ficam 1 a 2px mais baixos: a altura de linha herdada passou a ser proporcao.",
+      "A varredura de space-y cobriu as telas visitadas e o JSX estatico; componentes nao visitados dependem da validacao manual.",
+      "Tokens seguem em HSL; a migracao para oklch/@theme inline do guia shadcn v4 ficou de fora."
+    ]
+  }
+}

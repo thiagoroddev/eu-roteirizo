@@ -83,7 +83,7 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
   const isReconstructed = currentTrace?.kind === "reconstructed_sequence";
 
   return (
-    <div className={`rounded-lg border border-border bg-card p-4 space-y-4 shadow-sm ${className}`}>
+    <div className={`rounded-lg border border-border bg-card p-4 space-y-4 shadow-xs ${className}`}>
       {/* Cabeçalho e Controles de Navegação */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2">
@@ -221,7 +221,7 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
       <div className="space-y-2">
         {currentTrace.candidatesEvaluated.some((c) => c.metricUsed === "straight_line" || c.reason?.includes("sem malha") || c.reason?.includes("geodésica")) && (
           <div className="flex items-start gap-2 p-2.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium">
-            <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
             <span>
               <strong>Atenção:</strong> Esta rodada foi calculada sem malha viária OSM carregada. As distâncias abaixo são estimativas geodésicas (Haversine 1.25x) e os traçados no mapa seguem linhas
               retas diretas entre as paradas.
