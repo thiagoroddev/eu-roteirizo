@@ -18,6 +18,7 @@
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-023` | Atualizar esbuild para corrigir GHSA-g7r4-m6w7-qqqr (leitura de arquivo pelo servidor de desenvolvimento no Windows) | - | CHORE | importante | P/P | titulo-autossuficiente |
 | `TASK-CHORE-041` | Seguranca: npm audit acusa 5 vulnerabilidades altas (braces, micromatch, fast-glob e chokidar via tailwindcss 3) e 1 baixa (esbuild) e deixa a esteira vermelha; corrigir sem quebrar o visual | - | CHORE | importante | M/M | titulo-autossuficiente |
+| `TASK-CHORE-042` | Atualizar mentor-agent para v0.16.0 | - | CHORE | importante | P/P | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
 | `TASK-DOC-008` | Resolver divergencia entre UI_LABELS.SUMMARY.VIEW_MAP e texto renderizado | - | DOC | desejavel | P/P | titulo-autossuficiente |
