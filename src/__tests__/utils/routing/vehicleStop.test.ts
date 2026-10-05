@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { suggestVehicleStop, defaultVehicleStop, defaultAnchorSeed } from "../../../utils/routing/vehicleStop";
+import { suggestVehicleStop, defaultVehicleStop, defaultAnchorSeed, addressFront } from "../../../utils/routing/vehicleStop";
+import { cornerGraph, ADDRESS_LAT } from "./__fixtures__/cornerGraph";
 import { buildGraph, type RoadGraph, type OsmElement } from "../../../utils/routing/graph";
 import type { DeliveryPoint } from "../../../types/routing";
 import { squareGraph } from "./__fixtures__/syntheticGraph";
@@ -156,5 +157,18 @@ describe("defaultAnchorSeed (TASK-RF-006.6)", () => {
 
   it("sem pontos não há semente", () => {
     expect(defaultAnchorSeed([], { lat: -22.98, lng: -43.2 })).toBeNull();
+  });
+});
+
+describe("addressFront (TASK-BG-050 — frente do endereço, a mesma no app e no laboratório)", () => {
+  it("frente na rua do endereço pelo logradouro do ponto", () => {
+    const point: DeliveryPoint = { id: "p", lat: -22.9804, lng: -43.2, address: "Rua Visconde de Pirajá, 100, Loja 1", packageCount: 1, packages: [] };
+    const front = addressFront(cornerGraph, point);
+    expect(front).toEqual(defaultVehicleStop(cornerGraph, point, "Rua Visconde de Pirajá"));
+    expect(front.lat).toBeCloseTo(ADDRESS_LAT, 6); // a rua do endereço, não a transversal mais próxima
+  });
+
+  it("sem grafo devolve o próprio pino", () => {
+    expect(addressFront(null, { lat: -22.9804, lng: -43.2, address: "Rua X, 1" })).toEqual({ lat: -22.9804, lng: -43.2 });
   });
 });

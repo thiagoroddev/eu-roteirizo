@@ -938,8 +938,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   /** The draft's ANCHOR row (RF-006.6) — the circuit's start AND end. */
   const draftAnchorItem = draft && chosenPoints[0] ? buildAnchorItem(chosenPoints[0], draft.vehicleStop) : null;
   const draftPackages = chosenPoints.reduce((sum, p) => sum + p.packageCount, 0);
-  /** "~min · m a pé" of the draft's walking circuit (coarse — RF-007 refines). */
-  const draftEstimate = draft && chosenPoints.length > 0 ? stopWalkEstimate(draft.vehicleStop, chosenPoints, estimateConfig) : null;
+  /** "~min · m a pé" of the draft's walking circuit: by the streets once the graph loads, the same as the totals (TASK-BG-050). */
+  const draftEstimate = draft && chosenPoints.length > 0 ? stopWalkEstimate(draft.vehicleStop, chosenPoints, estimateConfig, pedGraph) : null;
   const draftMetrics: PanelMetric[] = [
     { label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(chosenPoints.length) },
     { label: UI_LABELS.MAP_PANEL.METRIC_PACKAGES(draftPackages) },
@@ -999,7 +999,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         ? { bounds: stopPoints.map((p) => ({ lat: p.lat, lng: p.lng })), maxZoom: expandedRoteiroStopId === selectedStop.id ? MAP_CONFIG.ZOOM.MAX : FOCUS_MAX_ZOOM }
         : null;
 
-  const stopEstimate = selectedStop && stopPoints.length > 0 ? stopWalkEstimate(selectedStop.vehicleStop, stopPoints, estimateConfig) : null;
+  const stopEstimate = selectedStop && stopPoints.length > 0 ? stopWalkEstimate(selectedStop.vehicleStop, stopPoints, estimateConfig, pedGraph) : null;
   const stopPlace = stopPlaceSummaryFromPoints(stopPoints);
   const selectedStopAddress = selectedStop ? formatVehicleStopAddress(selectedStop, pointsById, graph) : null;
   const stopTitle = selectedStopAddress ? renderVehicleStreetNode(selectedStopAddress) : undefined;
@@ -1047,7 +1047,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
       .map((id) => byId.get(id))
       .filter((p): p is DeliveryPoint => p !== undefined);
   }, [suggestedAnchor, previewMembers, selectedPoint]);
-  const suggestedEstimate = suggestedAnchor && suggestedPoints.length > 0 ? stopWalkEstimate(suggestedAnchor, suggestedPoints, estimateConfig) : null;
+  const suggestedEstimate = suggestedAnchor && suggestedPoints.length > 0 ? stopWalkEstimate(suggestedAnchor, suggestedPoints, estimateConfig, pedGraph) : null;
   const suggestedPlace = stopPlaceSummaryFromPoints(suggestedPoints);
   const suggestedMetrics: PanelMetric[] = selectedPoint
     ? [
@@ -1074,7 +1074,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
     () =>
       builderState.stops.map((stop, stopIndex) => {
         const stopPts = orderedStopPoints(stop, pointsById);
-        const estimate = stopPts.length > 0 ? stopWalkEstimate(stop.vehicleStop, stopPts, estimateConfig) : null;
+        const estimate = stopPts.length > 0 ? stopWalkEstimate(stop.vehicleStop, stopPts, estimateConfig, pedGraph) : null;
         const legs = stopLegs(stopPts, pedGraph);
         const place = stopPlaceSummaryFromPoints(stopPts);
         const vehicleAddr = formatVehicleStopAddress(stop, pointsById, graph);
@@ -1122,7 +1122,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         metrics: [
           { label: UI_LABELS.MAP_PANEL.METRIC_ADDRESSES(overviewSuggestion.points.length) },
           ...typedPackageChips(packagesByTypeFromPoints(overviewSuggestion.points)),
-          { label: walkEstimateLabel(stopWalkEstimate(overviewSuggestion.anchor, overviewSuggestion.points, estimateConfig)) },
+          { label: walkEstimateLabel(stopWalkEstimate(overviewSuggestion.anchor, overviewSuggestion.points, estimateConfig, pedGraph)) },
         ],
         vehicleDistanceLabel: overviewVehicleLeg
           ? `${UI_LABELS.MAP_PANEL.ROTEIRO_POINT.DISTANCE_TO_HERE(formatMeters(overviewVehicleLeg.distanceMeters))}${overviewVehicleLeg.viaStreets ? "" : ` ${UI_LABELS.MAP_PANEL.ROTEIRO_START.SUGGESTION_STRAIGHT}`}`

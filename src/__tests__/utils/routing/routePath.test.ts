@@ -4,6 +4,8 @@ import { pedestrianGraph } from "../../../utils/routing/pedestrian";
 import { haversine } from "../../../utils/routing/geo";
 import { squareGraph, COORDS, A, B, C, D } from "./__fixtures__/syntheticGraph";
 import type { LatLng } from "../../../types/routing";
+import { cornerGraph, ADDRESS_LAT } from "./__fixtures__/cornerGraph";
+import { addressFront } from "../../../utils/routing/vehicleStop";
 
 /** A point a hair off a node, so matching lands it on the street. */
 const near = (p: LatLng): LatLng => ({ lat: p.lat + 0.00002, lng: p.lng + 0.00002 });
@@ -102,5 +104,39 @@ describe("footCircuitPath", () => {
     expect(result.path[result.path.length - 1]).toEqual(anchor);
     expect(result.path.length).toBeGreaterThan(3); // street nodes inserted
     expect(result.distanceMeters).toBeGreaterThan(0);
+  });
+
+  // TASK-BG-050: o pino entra na rede pela frente do endereço (a mesma do laboratório), não pela rua mais próxima.
+  describe("pela frente do endereço (TASK-BG-050)", () => {
+    const walk = pedestrianGraph(cornerGraph);
+    /** Pino a ~10 m da transversal e a ~17 m da rua do endereço. */
+    const pin = { lat: -22.9804, lng: -43.2, address: "Rua Visconde de Pirajá, 100, Loja 1" };
+    const front = addressFront(walk, pin);
+
+    it("entra pela frente na rua do endereço, não pela rua mais próxima", () => {
+      const anchor = { lat: ADDRESS_LAT, lng: -43.1995 }; // na rua do endereço, a leste do pino
+      const result = footCircuitPath(walk, anchor, [pin]);
+      expect(front.lat).toBeCloseTo(ADDRESS_LAT, 6);
+      expect(result.distanceMeters).toBeCloseTo(2 * (haversine(anchor, front) + haversine(front, pin)), 1);
+      expect(result.path).toContainEqual(front);
+      expect(result.path).toContainEqual({ lat: pin.lat, lng: pin.lng });
+      expect(result.path[0]).toEqual(anchor);
+      expect(result.path[result.path.length - 1]).toEqual(anchor);
+    });
+
+    it("pino em frente à âncora vale só o trecho reto ida e volta", () => {
+      const result = footCircuitPath(walk, front, [pin]);
+      expect(result.distanceMeters).toBeCloseTo(2 * haversine(front, pin), 1);
+    });
+
+    it("dois endereços: rede entre as frentes mais os trechos retos ida e volta", () => {
+      const pin2 = { lat: -22.9804, lng: -43.1996, address: "Rua Visconde de Pirajá, 120" };
+      const front2 = addressFront(walk, pin2);
+      const anchor = { lat: ADDRESS_LAT, lng: -43.2008 }; // a oeste da esquina, na mesma rua
+      const result = footCircuitPath(walk, anchor, [pin, pin2]);
+      const network = haversine(anchor, front) + haversine(front, front2) + haversine(front2, anchor);
+      const finals = 2 * haversine(front, pin) + 2 * haversine(front2, pin2);
+      expect(result.distanceMeters).toBeCloseTo(network + finals, 1);
+    });
   });
 });

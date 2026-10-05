@@ -4,7 +4,8 @@
  * O laboratório recebe o romaneio com `roadProjection` igual ao pino do endereço, e sem esta etapa
  * o carro "parava" dentro do lote, da praça ou do quarteirão. Aqui cada entrega ganha a parada
  * padrão do veículo do app normal (RN-23): a via nomeada em frente ao pino, por projeção
- * (`defaultVehicleStop`). A regra NÃO é reimplementada: este módulo só traduz o formato do
+ * (`addressFront`, a mesma frente do endereço por onde a caminhada do app entra, TASK-BG-050). A
+ * regra NÃO é reimplementada: este módulo só traduz o formato do
  * laboratório e é chamado igual pelo worker e pela CLI, para que os dois parem o carro no mesmo
  * lugar. A caminhada vai pela rede até esse ponto em frente ao endereço, e o trecho final até o pino,
  * em linha reta, vira o acesso a pé que o modelo já soma ida e volta (TASK-BG-043): o motor que encaixa
@@ -16,8 +17,7 @@
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { haversine } from "../../../src/utils/routing/geo";
 import { nearestWayName } from "../../../src/utils/routing/match";
-import { streetNameOf } from "../../../src/utils/routing/streets";
-import { defaultVehicleStop } from "../../../src/utils/routing/vehicleStop";
+import { addressFront } from "../../../src/utils/routing/vehicleStop";
 import type { Coordinate, NormalizedDelivery, Scenario } from "./types";
 
 export interface VehicleAnchorAssignment {
@@ -67,7 +67,7 @@ export function assignVehicleAnchors(scenario: Scenario, graph: RoadGraph | null
       fallbackDeliveryIds.push(delivery.id);
       return delivery;
     }
-    const position = defaultVehicleStop(roadGraph, delivery.coordinate, streetNameOf(addressOf(delivery)));
+    const position = addressFront(roadGraph, { ...delivery.coordinate, address: addressOf(delivery) });
     const streetName = nearestWayName(roadGraph, position);
     projectedDeliveryIds.push(delivery.id);
     return withFinalLeg({ ...delivery, roadProjection: streetName ? { position, streetName } : { position } });

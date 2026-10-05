@@ -15,6 +15,7 @@ import type { RoadGraph } from "./graph";
 import { haversine } from "./geo";
 import { vehicleRoutePath, footCircuitPath } from "./routePath";
 import { suggestionPath } from "./suggestion";
+import { addressFront } from "./vehicleStop";
 import { resolveLocationType } from "../inferLocationType";
 import { normalizeComplement, rowComplement } from "../complement";
 import { ICON_KEYS } from "../../constants";
@@ -97,7 +98,9 @@ export const stopWalkEstimate = (vehicleStop: LatLng, orderedPoints: DeliveryPoi
  * the next, shown in point[i]'s left gutter (not tied to its packages). Aligned
  * 1:1 with `orderedPoints`; the LAST address has no outgoing leg (`null`), and a
  * single-address stop yields `[null]`. Street distance over the pedestrian graph
- * when given, else the straight-line fallback. Pure.
+ * when given (out through the address front, along the streets, in through the
+ * next front — the same entry as `footCircuitPath`, TASK-BG-050), else the
+ * straight-line fallback. Pure.
  *
  * @param orderedPoints - The stop's points, in walking-visit order.
  * @param pedGraph - The pedestrian graph, or null for straight-line legs.
@@ -107,8 +110,15 @@ export const stopLegs = (orderedPoints: DeliveryPoint[], pedGraph: RoadGraph | n
   orderedPoints.map((point, index) => {
     const next = orderedPoints[index + 1];
     if (!next) return null;
-    const path = suggestionPath(pedGraph, point, next);
-    return { meters: path.distanceMeters, viaStreets: path.viaStreets };
+    if (!pedGraph || pedGraph.coords.size === 0) {
+      const path = suggestionPath(pedGraph, point, next);
+      return { meters: path.distanceMeters, viaStreets: path.viaStreets };
+    }
+    // TASK-BG-050: sai pela frente do endereço, anda pela rede até a frente do próximo e chega ao pino.
+    const from = addressFront(pedGraph, point);
+    const to = addressFront(pedGraph, next);
+    const path = suggestionPath(pedGraph, from, to);
+    return { meters: haversine(point, from) + path.distanceMeters + haversine(to, next), viaStreets: path.viaStreets };
   });
 
 /** Totals of a saved roteiro, for the Sumário's "Info Meu Roteiro" (RF-008). */

@@ -1,0 +1,205 @@
+{
+  "id": "TASK-BG-050",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: caminhada do app e do lab medida de formas diferentes. Mesmo roteiro (Minha rota, 06-07-2026) na mesma malha A*: app 3,54 km (circuito pela rede pedestre ate cada pino) contra lab 3,28 km (rede ate a frente do endereco + trecho final reto ida e volta); no plano do experimento do lab a diferenca vira +24% (4,21 contra 3,40 km). Explicar a diferenca trecho a trecho e decidir a medida unica",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [
+    "RF-71",
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 00:53",
+  "iniciada_em": "05/10/26 02:01",
+  "commit_base": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+  "concluida_em": "05/10/26 13:59",
+  "plano": {
+    "muda": [
+      "src/utils/routing/vehicleStop.ts - addressFront(graph, ponto): a frente do endereco na rua do proprio endereco (defaultVehicleStop com o logradouro do endereco), funcao unica do app e do laboratorio",
+      "src/utils/routing/routePath.ts - footCircuitPath: com malha, ancora -> frente do endereco 1 -> ... -> frente do endereco N -> ancora pela rede pedestre, mais o trecho reto frente <-> pino de cada endereco ida e volta; o desenho passa pela frente e vai ao pino e volta; sem malha, igual a hoje",
+      "src/utils/routing/estimates.ts - stopWalkEstimate e plannedRouteTotals usam o circuito novo; stopLegs = trecho reto de saida + rede entre as frentes + trecho reto de chegada",
+      "src/pages/MapPage.tsx - resumos de parada (rascunho, parada selecionada, sugestao, visao geral) recebem a malha pedestre, para o numero da parada bater com o total do Info Meu Roteiro; sem malha seguem em linha reta",
+      "__utilidades-back-office__/routing-lab/core/vehicleAnchor.ts - usa addressFront; a conta do lab nao muda",
+      "src/__tests__/utils/routing/__fixtures__/cornerGraph.ts - esquina sintetica (rua do endereco e transversal mais proxima do pino) para os testes da frente do endereco",
+      "src/__tests__/utils/routing/vehicleStop.test.ts - testes de addressFront",
+      "src/__tests__/utils/routing/routePath.test.ts - testes do circuito pela frente do endereco",
+      "src/__tests__/utils/routing/estimates.test.ts - teste de stopLegs pela frente dos enderecos"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pino mais perto da rua de tras: o circuito do app entra e sai pela frente na rua do endereco, nao pela rua de tras.",
+        "teste": "src/__tests__/utils/routing/routePath.test.ts > footCircuitPath > entra pela frente na rua do endereco, nao pela rua mais proxima"
+      },
+      {
+        "texto": "Pino em frente a ancora: o circuito vale so o trecho reto ida e volta.",
+        "teste": "src/__tests__/utils/routing/routePath.test.ts > footCircuitPath > pino em frente a ancora vale so o trecho reto ida e volta"
+      },
+      {
+        "texto": "Dois enderecos na mesma rua: rede entre as frentes + trechos retos, a mesma conta do laboratorio.",
+        "teste": "src/__tests__/utils/routing/routePath.test.ts > footCircuitPath > dois enderecos: rede entre as frentes mais os trechos retos ida e volta"
+      },
+      {
+        "texto": "Distancia ate o proximo endereco na lista: trecho reto de saida + rede entre as frentes + trecho reto de chegada.",
+        "teste": "src/__tests__/utils/routing/estimates.test.ts > stopLegs > com malha, a perna sai e chega pela frente dos enderecos"
+      },
+      {
+        "texto": "Sem malha, o app continua em linha reta, igual a hoje.",
+        "teste": "src/__tests__/utils/routing/routePath.test.ts > footCircuitPath > closes the loop back to the vehicle stop, junctions de-duplicated (no graph)"
+      },
+      {
+        "texto": "A frente do endereco e a mesma funcao no app e no laboratorio.",
+        "teste": "src/__tests__/utils/routing/vehicleStop.test.ts > addressFront > frente na rua do endereco pelo logradouro do ponto"
+      },
+      {
+        "texto": "No roteiro 'Minha rota' (06-07-2026, malha A*), a caminhada do app e igual a do laboratorio parada por parada (ate 1 m por endereco, o lab arredonda o trecho final), exceto as paradas 2, 11 e 12 (juncao de pinos, TASK-BG-049); Info Meu Roteiro cai de ~3,54 km para ~3,3 km.",
+        "teste": "script de validacao com o JSON e a malha real (Desfecho)"
+      }
+    ],
+    "pedido_original": "aqui nesse epico que e pra isso, faca agora nessa tarefa antes de mexer logs (05/10/26), sobre a caminhada do app e do lab medida de formas diferentes; plano consolidado aprovado em 05/10/26.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      "A) Escolhida: entrada do pino pela frente do endereco na rua do proprio endereco (regra RN-23 da parada do veiculo), igual ao lab.",
+      "B) Lab passar a encaixar o pino na rua mais proxima, como o app: mais simples, mas leva o pino para a rua de tras ou a outra pista (Epitacio Pessoa 854: 85 m contra 34 m).",
+      "C) Pedestre pelo Valhalla tambem no app: o app nao usa Valhalla; desproporcional."
+    ],
+    "problema_canonico": "Ponto de acesso roteavel do endereco (routable point / entrance point na geocodificacao): o trecho de rede termina no ponto da via do logradouro em frente ao lote, nao no segmento mais proximo.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Pinos do mesmo predio geocodificados em ruas diferentes ganham frentes diferentes e o circuito anda entre as duas ruas; so a regra unica de endereco (TASK-BG-049) junta os pinos num endereco com uma frente so.",
+      "o_que_existe_pronto_80_porcento": "defaultVehicleStop (TASK-BG-016/022), ja usado pela parada do veiculo no app e pela ancora do laboratorio."
+    },
+    "impacto": "Telas do app: Info Meu Roteiro, painel do mapa, resumos de parada, distancias da lista e o desenho do circuito a pe mudam de valor e de traco. Roteiros salvos nao mudam (distancias recalculadas). Laboratorio: so passa a chamar a funcao compartilhada.",
+    "riscos": [
+      "Endereco sem rua com nome por perto: a frente cai na rua mais proxima, como hoje.",
+      "Desempenho do rascunho: o resumo da parada em montagem passa a rodar A* a cada toque; medir no maior rascunho do roteiro (6 enderecos). Se ficar lento, o rascunho mantem a linha reta e so a parada firmada usa a malha, com aviso ao mantenedor."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram: explicar e unificar a medida da caminhada do app e do lab. Proponho trocar o ponto de entrada do pino no circuito do app para a frente do endereco, com a funcao que o lab ja usa; o item dos resumos de parada com malha e acrescimo declarado, porque sem ele o numero da parada continua diferente do total. Sem tela, dependencia ou dado novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "A caminhada do app passa a entrar e sair de cada endereco pela frente na rua do proprio endereco, com a mesma funcao do laboratorio (addressFront); os resumos de parada do app usam a malha e batem com o total.",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato entre fatias nao muda: o laboratorio continua medindo rede ate a frente do endereco mais trecho final ida e volta; o app so passa a medir igual. A TASK-BG-039 detalha os tempos sobre uma medida unica."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 02:08",
+      "commit_execucao": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+      "arvore_hash": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-050-tipos-1791176928828.log",
+      "chave_cache": "b3b11cfb5e8793455507a38b5b280d31adf52d326966536f818c3c415fbc8da8",
+      "digest_insumos": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 02:09",
+      "commit_execucao": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+      "arvore_hash": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-050-lint-1791176948735.log",
+      "chave_cache": "c7ae6b3c4b53fcb3302e25618418aaf29917b48705d3f80179ecf7414c78c9ea",
+      "digest_insumos": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:128044) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 02:10",
+      "commit_execucao": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+      "arvore_hash": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-050-testes-1791177042624.log",
+      "chave_cache": "fff361e12e37d9b5bf370c1c651334d529f5a113c9608f05ae1ee164a3f81d65",
+      "digest_insumos": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 02:10",
+      "commit_execucao": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+      "arvore_hash": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-050-build-1791177058684.log",
+      "chave_cache": "d9d360bcd501e5f4e92873757258927ac8db7946a8f05313d7988e3c2ce58ca8",
+      "digest_insumos": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor abriu a Minha rota no app (Info Meu Roteiro: distancia a pe 3,5 km, duracao ~3h04) e no laboratorio (A*: 3,28 km a pe); a diferenca que sobra e das paradas com predio juntado (TASK-BG-049). Respondeu 'ok pode fechar e commitar' em 05/10/26.",
+      "executado_em": "05/10/26 13:59",
+      "commit_execucao": "24c7619e0c70b7ef40b945a22655fe414f543ec2",
+      "arvore_hash": "d3030737df2b6b03594a0aa4b1e679de4003a469",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "05/10/26 13:59",
+  "validacao_motivo": "Mantenedor abriu a Minha rota no app (Info Meu Roteiro: distancia a pe 3,5 km, duracao ~3h04) e no laboratorio (A*: 3,28 km a pe); a diferenca que sobra e das paradas com predio juntado (TASK-BG-049). Respondeu 'ok pode fechar e commitar' em 05/10/26.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--13h59--TASK-BG-050--estudo-humano.md"
+}

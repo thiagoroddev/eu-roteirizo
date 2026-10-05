@@ -16,6 +16,8 @@
 import type { LatLng } from "../../types/routing";
 import type { RoadGraph } from "./graph";
 import { suggestionPath } from "./suggestion";
+import { addressFront } from "./vehicleStop";
+import { haversine } from "./geo";
 
 export interface RoutePathResult {
   /** Drawable polyline across all legs (junctions de-duplicated). */
@@ -31,6 +33,9 @@ export interface VehicleRouteLeg extends RoutePathResult {
   /** False for the straight-line fallback — the overview labels it "(linha reta)" (TASK-RF-045). */
   viaStreets: boolean;
 }
+
+/** Endereço da caminhada: o pino, com o endereço completo quando houver (a frente sai do logradouro). */
+export type WalkPoint = LatLng & { readonly address?: string };
 
 /** One `suggestionPath` per consecutive pair of waypoints (each leg carries both endpoints). */
 const legsBetween = (graph: RoadGraph | null, waypoints: LatLng[]): (RoutePathResult & { viaStreets: boolean })[] =>
@@ -84,6 +89,9 @@ export const vehicleRoutePath = (graph: RoadGraph | null, startPoint: LatLng | n
 /**
  * The foot circuit of a stop over the PEDESTRIAN graph (ignores one-way): the
  * courier parks, walks the addresses in visit order, returns to the vehicle.
+ * Each address joins the streets at its FRONT (`addressFront`, the address's own
+ * street, as the routing lab does — TASK-BG-050) and adds the straight leg to the
+ * pin and back; the path makes that out-and-back spur.
  * `null` graph ⇒ straight legs; no points ⇒ empty.
  *
  * @param pedGraph - The pedestrian graph, or null while unavailable.
@@ -91,5 +99,22 @@ export const vehicleRoutePath = (graph: RoadGraph | null, startPoint: LatLng | n
  * @param orderedPoints - The stop's addresses, in walking-visit order.
  * @returns The stitched closed loop + total walking distance.
  */
-export const footCircuitPath = (pedGraph: RoadGraph | null, vehicleStop: LatLng, orderedPoints: LatLng[]): RoutePathResult =>
-  orderedPoints.length === 0 ? { path: [], distanceMeters: 0 } : chain(pedGraph, [vehicleStop, ...orderedPoints, vehicleStop]);
+export const footCircuitPath = (pedGraph: RoadGraph | null, vehicleStop: LatLng, orderedPoints: readonly WalkPoint[]): RoutePathResult => {
+  if (orderedPoints.length === 0) return { path: [], distanceMeters: 0 };
+  if (!pedGraph || pedGraph.coords.size === 0) return chain(pedGraph, [vehicleStop, ...orderedPoints, vehicleStop]);
+  // TASK-BG-050: a rede liga as frentes dos endereços; de cada frente, o trecho reto até o pino e de volta.
+  const fronts = orderedPoints.map((point) => addressFront(pedGraph, point));
+  const path: LatLng[] = [];
+  let distanceMeters = 0;
+  legsBetween(pedGraph, [vehicleStop, ...fronts, vehicleStop]).forEach((leg, i) => {
+    path.push(...(i === 0 ? leg.path : leg.path.slice(1)));
+    distanceMeters += leg.distanceMeters;
+    const point = orderedPoints[i];
+    if (!point) return; // a última perna volta à âncora
+    const finalLeg = haversine(fronts[i], point);
+    if (finalLeg === 0) return;
+    distanceMeters += 2 * finalLeg;
+    path.push({ lat: point.lat, lng: point.lng }, fronts[i]);
+  });
+  return { path, distanceMeters };
+};

@@ -12,7 +12,7 @@
 import type { DeliveryPoint, LatLng } from "../../types/routing";
 import type { RoadGraph } from "./graph";
 import { nearestEdge, nearestEdgeByTiers, hasRealStreetName, type EdgeTier } from "./match";
-import { isSameStreetName, normalizeStreetName } from "./streets";
+import { isSameStreetName, normalizeStreetName, streetNameOf } from "./streets";
 import { haversine } from "./geo";
 
 /**
@@ -77,6 +77,17 @@ export const defaultVehicleStop = (graph: RoadGraph | null, point: LatLng, addre
   const match = (tieWon ? addressStreetMatch : namedStreet) ?? anyEdge;
   return match ? match.point : { lat: point.lat, lng: point.lng };
 };
+
+/**
+ * A frente do endereço (TASK-BG-050): o ponto da rua do próprio endereço em frente ao pino, pela mesma
+ * regra da parada padrão do veículo. É por aí que a caminhada entra e sai de cada endereço, no app e no
+ * laboratório; encaixar o pino na rua mais próxima levava a caminhada para a rua de trás ou a outra pista.
+ *
+ * @param graph - O grafo de ruas, ou `null` enquanto indisponível.
+ * @param point - O pino do endereço, com o endereço completo quando houver.
+ * @returns A frente do endereço, ou o próprio pino sem grafo.
+ */
+export const addressFront = (graph: RoadGraph | null, point: LatLng & { readonly address?: string }): LatLng => defaultVehicleStop(graph, point, streetNameOf(point.address ?? ""));
 
 /**
  * The stop's DEFAULT anchor seed (TASK-RF-006.6, decision 17/07): the address

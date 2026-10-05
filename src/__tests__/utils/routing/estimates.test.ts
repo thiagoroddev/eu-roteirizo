@@ -7,6 +7,8 @@ import { squareGraph, COORDS, A, B, C, D } from "./__fixtures__/syntheticGraph";
 import { DEFAULT_ROUTING_CONFIG } from "../../../types/routing";
 import { COLUMN_NAMES } from "../../../constants";
 import type { DeliveryPoint, LatLng, PlannedRoute } from "../../../types/routing";
+import { cornerGraph } from "./__fixtures__/cornerGraph";
+import { addressFront } from "../../../utils/routing/vehicleStop";
 
 const ADDR = COLUMN_NAMES.DESTINATION_ADDRESS;
 /** A residential package at the given full address (drives type/complement). */
@@ -118,6 +120,17 @@ describe("stopLegs (RF-006.10 — perna a pé entre endereços consecutivos)", (
   it("0 ou 1 ponto → sem perna de saída", () => {
     expect(stopLegs([])).toEqual([]);
     expect(stopLegs([p1])).toEqual([null]);
+  });
+
+  it("com malha, a perna sai e chega pela frente dos endereços (TASK-BG-050)", () => {
+    const walk = pedestrianGraph(cornerGraph);
+    const q1: DeliveryPoint = { ...pt("q1", -22.9804, -43.2), address: "Rua Visconde de Pirajá, 100" };
+    const q2: DeliveryPoint = { ...pt("q2", -22.9804, -43.1996), address: "Rua Visconde de Pirajá, 120" };
+    const f1 = addressFront(walk, q1);
+    const f2 = addressFront(walk, q2);
+    const legs = stopLegs([q1, q2], walk);
+    expect(legs[0]?.viaStreets).toBe(true);
+    expect(legs[0]?.meters).toBeCloseTo(haversine(q1, f1) + haversine(f1, f2) + haversine(f2, q2), 1);
   });
 
   it("com o grafo pedestre, a perna vira distância de RUA (viaStreets)", () => {
