@@ -12,6 +12,7 @@ import { at, blockGraph } from "./__fixtures__/blockGraph";
 import { assignVehicleAnchors } from "./vehicleAnchor";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { haversine } from "../../../src/utils/routing/geo";
+import { HIERARCHICAL_GROUPING_ID, SEQUENTIAL_GROUPING_ID } from "../grouping/strategies";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
 const createMockRoadProvider = (): RoadRoutingProvider => ({
@@ -576,7 +577,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
 
     const customGrouping = {
       enabled: true,
-      strategy: "pre-routing" as const,
+      strategy: SEQUENTIAL_GROUPING_ID,
       searchRadiusMeters: 80,
       maxWalkingRadiusMeters: 80,
       maxWalkFromStopMeters: 100,
@@ -755,6 +756,63 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
       expect(haversine(vehicleEnd, delivery.roadProjection.position)).toBeLessThan(1);
       expect(haversine(vehicleEnd, delivery.coordinate)).toBeGreaterThan(25);
     }
+  });
+
+  it("agrupa pela receita escolhida no card e registra no protocolo", async () => {
+    // TASK-BG-046: A, B e C a 0, 40 e 80 m, no máximo 50 m a pé desde a parada. O legado começa em A e deixa C
+    // de fora; o hierárquico põe a âncora em frente a B e atende os três numa parada.
+    const base = { lat: -22.984, lng: -43.205 };
+    const east = (m: number): Coordinate => ({ lat: base.lat, lng: base.lng + m / (111_195 * Math.cos((base.lat * Math.PI) / 180)) });
+    const straight = (from: Coordinate, to: Coordinate) => {
+      const d = Math.round(haversine(from, to));
+      return {
+        distanceMeters: d,
+        durationSeconds: d,
+        path: [from, to],
+        streetNames: [],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "t", isNetworkProven: true, isCoincident: d === 0 },
+      };
+    };
+    const straightWalker: WalkingRoutingProvider = {
+      findWalkingSegment: straight,
+      findWalkingCircuit: (anchor, members) => {
+        const hops = [anchor, ...members, anchor];
+        const segments = hops.slice(1).map((to, i) => straight(hops[i], to));
+        const meters = segments.reduce((sum, s) => sum + s.distanceMeters, 0);
+        return { distanceMeters: meters, durationSeconds: meters, path: hops, segments, isConnected: true, evidence: segments[0].evidence };
+      },
+    };
+    const scenario = createIndividualScenario({
+      id: "scen_receita_agrupamento",
+      title: "Receita de agrupamento",
+      deliveries: [0, 40, 80].map((m, i) => ({ pointId: `r${i + 1}`, coordinate: east(m), packages: [{ id: `r${i + 1}k` }] })),
+    });
+    const registry = new LabRegistry();
+    const run = (strategy: string) =>
+      executeLabRun({
+        runId: `receita_${strategy}`,
+        scenario,
+        roadProvider: createMockRoadProvider(),
+        walkingProvider: straightWalker,
+        roadGraphFingerprint: "simple",
+        recipes: [registry.getRecipe("imported-order-grouped")!],
+        formula: PRESET_MODELED_TIME,
+        groupingConfig: { enabled: true, strategy, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150, maxWalkFromStopMeters: 50, maxLoopStreetMeters: 1000 },
+      });
+    const hierarchical = await run(HIERARCHICAL_GROUPING_ID);
+    const legacy = await run(SEQUENTIAL_GROUPING_ID);
+    const old = await run("density");
+
+    expect(hierarchical.attempts[0].stops).toHaveLength(1);
+    expect(legacy.attempts[0].stops).toHaveLength(2);
+    expect(hierarchical.groupingConfig?.strategy).toBe(HIERARCHICAL_GROUPING_ID);
+    expect(legacy.groupingConfig?.strategy).toBe(SEQUENTIAL_GROUPING_ID);
+    // Valor antigo do card ("density") usa a receita padrão.
+    expect(old.groupingConfig?.strategy).toBe(HIERARCHICAL_GROUPING_ID);
+    // Agrupamentos diferentes não são o mesmo protocolo de comparação.
+    expect(hierarchical.attempts[0].comparisonContext?.protocolFingerprint).not.toBe(legacy.attempts[0].comparisonContext?.protocolFingerprint);
+    expect(hierarchical.attempts[0].comparisonContext?.protocolFingerprint).toBe(old.attempts[0].comparisonContext?.protocolFingerprint);
   });
 
   it("caminhada agrupada avaliada com a distancia do tracado do motor", async () => {

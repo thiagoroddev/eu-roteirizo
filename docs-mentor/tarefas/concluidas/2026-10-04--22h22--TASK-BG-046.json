@@ -1,0 +1,216 @@
+{
+  "id": "TASK-BG-046",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: receitas de agrupamento inicial selecionaveis no card, independentes das receitas de ordem; primeira receita nova: hierarquico por proximidade, que nao depende da ordem do romaneio (o guloso atual prende endereco a ancora mais distante e muda com a ordem da planilha)",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "04/10/26 17:58",
+  "iniciada_em": "04/10/26 21:33",
+  "commit_base": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+  "concluida_em": "04/10/26 22:22",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/grouping/strategies.ts - [NOVO] contrato GroupingStrategy (id, nome, descricao, executar) e catalogo das receitas de agrupamento inicial; o runner e o card so conhecem o catalogo, entao uma receita nova entra registrando-se nele",
+      "__utilidades-back-office__/routing-lab/grouping/constraints.ts - [NOVO] o que toda receita de agrupamento reusa: limites do card (raio, pacotes, distancia desde a parada e circuito com trecho final), circuito por insercao mais barata, motivos de exclusao, assinatura e validacao da particao",
+      "__utilidades-back-office__/routing-lab/grouping/hierarchical.ts - [NOVO] receita 'Hierarquico por proximidade' (padrao): cada endereco comeca sozinho; junta primeiro o par de grupos que menos aumenta a caminhada (rede + trecho final) enquanto os limites deixam; ancora no ponto em frente a um dos membros que minimiza o circuito; desempate pela coordenada, nunca pela ordem do romaneio",
+      "__utilidades-back-office__/routing-lab/grouping/preRouting.ts - porta de entrada: buildPreRoutingGroups/Async despacham pela receita escolhida e devolvem a configuracao com o id resolvido",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts - GroupingConfig.strategy passa a ser o id da receita de agrupamento; valor antigo ou desconhecido ('density', 'distance', ...) normaliza para o padrao",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - protocolo da rodada (comparisonContext) inclui a receita de agrupamento: rodadas com agrupamentos diferentes nao sao comparadas como mesmo protocolo",
+      "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx e browser/labels.ts - seletor 'Receita de agrupamento inicial' no card, com nome e descricao de cada receita do catalogo",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - modo de agrupamento no dossie pelo nome da receita do catalogo",
+      "__utilidades-back-office__/routing-lab/testes: grouping/strategies.test.ts, grouping/hierarchical.test.ts, grouping/preRouting.test.ts, core/grouping.test.ts, browser/components/GroupingControls.test.tsx, core/runner.test.ts, core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/grouping/sequential.ts - [NOVO, movido de preRouting.ts] receita 'Sequencial pela ordem do romaneio (legado)', o guloso de antes, sem mudanca de regra"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O card tem o seletor 'Receita de agrupamento inicial' com as receitas do catalogo; a escolha vai para a rodada, o manifesto e o dossie, e uma receita nova aparece so por estar registrada no catalogo.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.test.tsx > seletor lista as receitas de agrupamento do catalogo e grava a escolhida"
+      },
+      {
+        "texto": "O runner agrupa pela receita escolhida; valor antigo ou desconhecido usa a receita padrao; o protocolo da rodada inclui a receita de agrupamento.",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > agrupa pela receita escolhida no card e registra no protocolo"
+      },
+      {
+        "texto": "Receita hierarquica: mesma particao, ancoras e membros com o romaneio em qualquer ordem.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/hierarchical.test.ts > mesma particao com o romaneio em qualquer ordem"
+      },
+      {
+        "texto": "Receita hierarquica: junta primeiro o que menos aumenta a caminhada (rede + trecho final), enquanto os limites do card deixam; ancora no ponto em frente que minimiza o circuito.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/hierarchical.test.ts > junta primeiro o par que menos aumenta a caminhada e ancora no melhor ponto"
+      },
+      {
+        "texto": "Em toda receita de agrupamento valem os limites do card, os extremos fixados e a conservacao de pacotes; a receita legado mantem o resultado de hoje.",
+        "teste": "__utilidades-back-office__/routing-lab/grouping/strategies.test.ts > toda receita do catalogo respeita limites, extremos e conservacao"
+      },
+      {
+        "texto": "O dossie mostra o nome da receita de agrupamento usada.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossie mostra a receita de agrupamento inicial"
+      }
+    ],
+    "impacto": "Agrupamento inicial do laboratorio (card, runner, manifesto, protocolo de comparacao, dossie), nos dois motores; com a receita padrao nova, paradas, caminhada, score e vencedores das rodadas agrupadas mudam. Receitas de ordem, individuais e referencia humana nao mudam.",
+    "riscos": [
+      "Evidencia (04/10/26, script com a malha OSM e o Valhalla local): o problema existe antes e depois da TASK-BG-043. Romaneio de teste (Romaneios-criados-lab/romaneio-teste-9-paradas.xlsx): BRCR0000002 fica a 40 m da ancora do seu grupo e a 33 m de outra. 06-07-2026.xlsx com 200/400 m: 7 enderecos (A*) e 12 (Valhalla) em grupo com ancora mais perto em outro grupo.",
+      "Causa em grouping/preRouting.ts: percorre as entregas pela ordem da planilha (importedSequence), cada uma entra no grupo existente de menor custo ou abre grupo com ancora em frente a ela, sem realocacao; strategy 'density' de core/grouping.ts e so rotulo.",
+      "Toda rodada agrupada muda; comparar antes e depois com o mesmo script nos dois romaneios.",
+      "Tempo de agrupamento em romaneio grande: medir com 150+ enderecos.",
+      "Sessoes e rodadas salvas com strategy 'density' (que era o guloso) passam a abrir com a receita padrao nova; a legado continua selecionavel.",
+      "Decisao a confirmar no Portao 1: entrega fixada como inicio/fim da rota hoje fica sozinha numa parada (influencia do ponto de partida no agrupamento). Proposta: manter nesta tarefa.",
+      "Decisao a confirmar no Portao 1: manter o guloso atual como receita 'legado' para comparacao (proposta) ou remover."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram: agrupamento sem influencia da ordem do romaneio e um card que escolha a receita de agrupamento inicial, pronto para receber outras formas de agrupar sem relacao com as receitas de ordem. Proponho catalogo + contrato + restricoes compartilhadas (para a proxima receita so implementar a construcao dos grupos), a receita hierarquica e o guloso atual como legado; sem dependencia nova.",
+    "alternativas_profissionais": [
+      "A) Atual: guloso pela ordem da planilha. Medido no 06-07 (A*, limite 400 m): 9 particoes diferentes em 9 ordens, 3,84 a 4,65 km a pe; 16 particoes em 16 ordens noutra medicao.",
+      "B) Semente por densidade (mais vizinhos primeiro) + ancora no melhor ponto + realocacao entre grupos: independe da ordem; 06-07 3,97 km (400 m) e 2,69 km (220 m).",
+      "C) Escolhida: hierarquico aglomerativo com restricoes (clustering aglomerativo por menor acrescimo de custo, com capacidade e limites de caminhada) + ancora medoide: independe da ordem; 06-07 3,43 km com 20 paradas (400 m) e 2,53 km com 27 paradas (220 m); romaneio de teste 747 m, o melhor de todas as ordens. Realocacao depois dele nao melhorou nada nas medicoes, entao fica fora."
+    ],
+    "problema_canonico": "Agrupamento de entregas em pontos de parada (cluster-first, route-second) com capacidade e limite de caminhada: capacitated clustering / p-mediana com restricoes; heuristica classica independente de ordem: agrupamento hierarquico aglomerativo com restricoes.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada alem de C. Um otimizador exato (p-mediana por programacao inteira) e desproporcional para o laboratorio e cresce mal com 100+ enderecos.",
+      "o_que_preocupa": "Custo: o hierarquico avalia pares de grupos proximos e reavalia so os pares do grupo novo a cada juncao; com 52 enderecos e rapido, mas romaneio de 150+ enderecos precisa de medicao de tempo. Pode sair uma parada a mais que o guloso em alguns casos (06-07, 400 m: 20 contra 19), em troca de caminhar bem menos.",
+      "o_que_existe_pronto_80_porcento": "Os limites, o circuito com trecho final (circuitWalkMeters), walkTarget e o provedor a pe ja existem; muda a ordem de construcao dos grupos e a escolha da ancora."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "scikit-learn AgglomerativeClustering (sem capacidade nem limites de caminhada)",
+        "OR-Tools (roteamento com capacidade; nao faz agrupamento em paradas a pe)"
+      ],
+      "motivo_descarte": "Nenhuma trata o circuito a pe com trecho final e os limites do card; o laboratorio e TypeScript no navegador.",
+      "o_que_resta_construir": "Laco aglomerativo com custo de juncao pela caminhada, ancora medoide e desempate geometrico."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Limites, circuito com trecho final e provedor a pe do grouping/preRouting.ts",
+      "custo_estimado": "zero",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "n/a"
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Catalogo de receitas de agrupamento inicial escolhidas no card, separado das receitas de ordem; receita padrao 'Hierarquico por proximidade' (independe da ordem do romaneio, ancora no centro do grupo) e o guloso antigo como 'Sequencial (legado)'; receita no protocolo da rodada e no dossie.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O agrupamento dependia da ordem da planilha (ate 27% de diferenca na caminhada so por reordenar linhas). Com o hierarquico, a caminhada do epico fica estavel e menor; a TASK-BG-039 passa a mostrar a receita de agrupamento e os numeros por endereco sobre uma particao que nao muda com a ordem.",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato entre fatias nao muda: o agrupamento continua entregando LabStop[] com ancora e membros na ordem do circuito, e a caminhada (rede + trecho final, tracado do motor) e calculada igual."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "04/10/26 21:37",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:29771) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 21:47",
+      "commit_execucao": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+      "arvore_hash": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-046-testes-1791161241679.log",
+      "chave_cache": "4b65f2e7d486b1f6ac962723a61c4566bb843bc9f979d7bce37cf119c26ec3d2",
+      "digest_insumos": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 21:46",
+      "commit_execucao": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+      "arvore_hash": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-046-tipos-1791161186511.log",
+      "chave_cache": "9be77dc08674508132eedca2879f81af77dab4df425ab8ce7f157645033aafbf",
+      "digest_insumos": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 21:46",
+      "commit_execucao": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+      "arvore_hash": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-046-lint-1791161206533.log",
+      "chave_cache": "d2277df61b03ffd8b4633c76aa5e6b1545bfa941b2d51b05e331081b6b00e6c9",
+      "digest_insumos": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 21:47",
+      "commit_execucao": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+      "arvore_hash": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-046-build-1791161256828.log",
+      "chave_cache": "2c4795387d1f5a4022f25e3ec2dfde9a069f5f77c5b03a506120eb2534e7b575",
+      "digest_insumos": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou o laboratorio com a receita 'Hierarquico por proximidade' (06-07-2026.xlsx, A*/Valhalla): parada 15 com 6 enderecos, 14 pacotes, caminhada 350 m (136 rede + 214 trecho final), ancora no centro do grupo; respondeu 'ok validado' em 04/10/26.",
+      "executado_em": "04/10/26 22:17",
+      "commit_execucao": "252be63c1b323396dce1e4d0494b06c651eb5d8e",
+      "arvore_hash": "ef3d47a1d2c33658b22c28e8933045bea5e3dfbc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 22:17",
+  "validacao_motivo": "Mantenedor rodou o laboratorio com a receita 'Hierarquico por proximidade' (06-07-2026.xlsx, A*/Valhalla): parada 15 com 6 enderecos, 14 pacotes, caminhada 350 m (136 rede + 214 trecho final), ancora no centro do grupo; respondeu 'ok validado' em 04/10/26.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--22h22--TASK-BG-046--estudo-humano.md"
+}

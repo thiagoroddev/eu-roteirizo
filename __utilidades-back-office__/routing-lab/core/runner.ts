@@ -15,7 +15,8 @@ import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
 import type { ExportedRouteReference, LabStop, Scenario, ScenarioEndpoints, OperationalAssumptions } from "./types";
 import { createRecipeSnapshot, type Recipe, type RecipeExecutionContext } from "./recipe";
 import type { FormulaDefinition } from "../formulas/definition";
-import { createDefaultGroupingConfig, type GroupingConfig } from "./grouping";
+import type { GroupingConfig } from "./grouping";
+import { resolveGroupingConfig } from "../grouping/strategies";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
@@ -111,6 +112,8 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
               maxLoopStreetMeters: limits.maxLoopStreetMeters,
               maxTotalWalkMeters: limits.maxTotalWalkMeters,
               maxPackagesPerStop: limits.maxPackagesPerStop,
+              // Agrupamentos diferentes não são o mesmo protocolo de comparação (TASK-BG-046)
+              groupingStrategy: limits.strategy,
             }
           : null,
       })
@@ -145,7 +148,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   request = {
     ...request,
     scenario: projectExecutableScenario(request.scenario),
-    groupingConfig: request.groupingConfig || usesGrouping ? createDefaultGroupingConfig(request.groupingConfig) : undefined,
+    groupingConfig: request.groupingConfig || usesGrouping ? resolveGroupingConfig(request.groupingConfig) : undefined,
   };
   const startTime = Date.now();
   const activeEndpoints = request.endpoints ?? request.scenario.endpoints;
@@ -673,7 +676,7 @@ export function evaluateReferenceRun(request: ReferenceRunRequest): ReferenceRun
       assumptions,
       roadGraphFingerprint: request.roadGraphFingerprint,
       formula: request.formula,
-      groupingConfig: request.groupingConfig ? createDefaultGroupingConfig(request.groupingConfig) : undefined,
+      groupingConfig: request.groupingConfig ? resolveGroupingConfig(request.groupingConfig) : undefined,
     }),
   });
 }

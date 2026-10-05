@@ -6,6 +6,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import type { StepDecisionTrace } from "./trace";
 import { fixtureCandidate, fixtureReferenceAttempt, fixtureScenario } from "../browser/__fixtures__/referenceAttempt";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
+import { HIERARCHICAL_GROUPING_ID, getGroupingStrategy } from "../grouping/strategies";
 
 describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
   it("seção de referência avaliada", () => {
@@ -383,6 +384,18 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(fullReport).toContain("Relação de Trechos Viários e Vias Percorridas");
   });
 
+  it("dossie mostra a receita de agrupamento inicial", () => {
+    // TASK-BG-046: o modo de agrupamento vem do catálogo de receitas de agrupamento.
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: mockFormula,
+      attempts: mockAttempts,
+      groupingConfig: { enabled: true, strategy: HIERARCHICAL_GROUPING_ID, maxWalkingRadiusMeters: 150, searchRadiusMeters: 150 },
+    });
+    expect(report).toContain(`- **Modo de Agrupamento**: **${getGroupingStrategy(HIERARCHICAL_GROUPING_ID).name}**`);
+    expect(report).not.toContain("Densidade Urbana");
+  });
+
   it("generateFullLabReport documenta parâmetros de agrupamento quando cluster-first está ativo", () => {
     const mockManifest: LabRunManifest = {
       runId: "run_grouped_test",
@@ -421,7 +434,8 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     });
 
     expect(fullReport).toContain("### 2.4 Configurações de Agrupamento de Paradas");
-    expect(fullReport).toContain("Agrupamento Prévio (Cluster-First)");
+    // Rodada de antes do catálogo ("pre-routing") foi agrupada pelo sequencial (TASK-BG-046).
+    expect(fullReport).toContain("Sequencial pela ordem do romaneio (legado) (rodada anterior ao catálogo)");
     expect(fullReport).toContain("**60 m**");
     expect(fullReport).toContain("**120 m**");
     expect(fullReport).toContain("**240 m**");

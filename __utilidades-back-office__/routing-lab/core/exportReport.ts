@@ -21,6 +21,7 @@ import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
+import { describeGroupingStrategy } from "../grouping/strategies";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
@@ -662,14 +663,8 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push("- **Modo de Agrupamento**: **Desativado (Singletons / Paradas Individuais)**");
     lines.push("  - _Comportamento_: Cada entrega física é atendida diretamente pelo veículo sem formação de paradas agrupadas a pé.");
   } else {
-    const strategyLabel =
-      grouping.strategy === "density"
-        ? "Agrupamento Prévio Baseado em Densidade Urbana (Cluster-First)"
-        : grouping.strategy === "distance"
-          ? "Agrupamento por Raio de Distância Viária"
-          : grouping.strategy === "pre-routing"
-            ? "Agrupamento Prévio (Cluster-First)"
-            : (grouping.strategy ?? "Agrupamento Prévio (Cluster-First)");
+    // Nome da receita de agrupamento inicial do catálogo (TASK-BG-046)
+    const strategyLabel = describeGroupingStrategy(grouping.strategy);
     lines.push(`- **Modo de Agrupamento**: **${strategyLabel}**`);
     lines.push(`- **Raio de Busca Espacial**: **${grouping.searchRadiusMeters ?? grouping.maxWalkingRadiusMeters ?? 150} m**`);
     lines.push(`- **Distância Máxima a Pé da Parada**: **${grouping.maxWalkFromStopMeters ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters} m**`);

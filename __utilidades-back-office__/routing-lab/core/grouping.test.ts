@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDefaultGroupingConfig, createSingletonStops, validateGroupingPartition } from "./grouping";
+import { createDefaultGroupingConfig, createSingletonStops, validateGroupingPartition, SEQUENTIAL_GROUPING_ID } from "./grouping";
 import type { NormalizedDelivery, Scenario } from "./types";
 
 const makeDelivery = (id: string, lat: number, lng: number, pkgCount = 1): NormalizedDelivery => ({
@@ -117,7 +117,7 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
       maxLoopStreetMeters: 220,
       maxTotalWalkMeters: 285,
       maxPackagesPerStop: 14,
-      strategy: "pre-routing",
+      strategy: SEQUENTIAL_GROUPING_ID,
       walkingSpeedMetersPerSecond: 1.25,
     });
 
@@ -127,7 +127,8 @@ describe("core/grouping.ts - Contratos e Invariantes de Agrupamento", () => {
     expect(customConfig.maxLoopStreetMeters).toBe(220);
     expect(customConfig.maxTotalWalkMeters).toBe(285);
     expect(customConfig.maxPackagesPerStop).toBe(14);
-    expect(customConfig.strategy).toBe("pre-routing");
+    // Receita do catálogo escolhida no card é preservada; valor de antes do catálogo vira a padrão (TASK-BG-046).
+    expect(customConfig.strategy).toBe(SEQUENTIAL_GROUPING_ID);
     expect(customConfig.walkingSpeedMetersPerSecond).toBe(1.25);
   });
 

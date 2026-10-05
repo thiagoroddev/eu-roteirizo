@@ -16,7 +16,8 @@ export interface GroupingConfig {
   readonly maxTotalWalkMeters?: number;
   /** Capacidade da parada em pacotes, a sacola ou o carrinho: só barra quem entra ao juntar endereços (TASK-BG-045). */
   readonly maxPackagesPerStop?: number;
-  readonly strategy?: "density" | "distance" | "manual" | "pre-routing";
+  /** Id da receita de agrupamento inicial do catálogo (grouping/strategies.ts), escolhida no card (TASK-BG-046). */
+  readonly strategy?: string;
   readonly walkingSpeedMetersPerSecond?: number;
 }
 
@@ -31,6 +32,13 @@ export interface GroupingPartitionValidationResult {
   readonly totalPackagesInStops: number;
 }
 
+/** Receitas de agrupamento inicial do catálogo (grouping/strategies.ts), separadas das receitas de ordem (TASK-BG-046). */
+export const HIERARCHICAL_GROUPING_ID = "hierarchical-proximity-v1";
+export const SEQUENTIAL_GROUPING_ID = "sequential-import-order-v1";
+export const DEFAULT_GROUPING_STRATEGY_ID = HIERARCHICAL_GROUPING_ID;
+/** Valores do campo antes do catálogo: só rótulo, o agrupamento era sempre o sequencial pela ordem do romaneio. */
+export const PRE_CATALOG_STRATEGY_VALUES: readonly string[] = ["density", "distance", "manual", "pre-routing"];
+
 /**
  * Padrões do card "Modo e Limites de Agrupamento", fonte única para o card, a rodada e a elegibilidade
  * (TASK-BG-038). Antes os dois limites a pé só existiam como número exibido no card e no dossiê: sem
@@ -44,7 +52,7 @@ export const DEFAULT_GROUPING_CONFIG: GroupingConfig = {
   maxWalkFromStopMeters: 200,
   maxLoopStreetMeters: 120,
   maxPackagesPerStop: 15,
-  strategy: "density",
+  strategy: DEFAULT_GROUPING_STRATEGY_ID,
 };
 
 /** Limite que vale: número finito acima de zero. Zero ou negativo lido como "sem limite" num lugar e "máximo 0" no outro deixava toda receita inelegível (TASK-BG-045). */
@@ -68,6 +76,8 @@ export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>)
     maxWalkFromStopMeters: positive(rest.maxWalkFromStopMeters) ?? DEFAULT_GROUPING_CONFIG.maxWalkFromStopMeters,
     maxLoopStreetMeters: positive(rest.maxLoopStreetMeters) ?? DEFAULT_GROUPING_CONFIG.maxLoopStreetMeters,
     maxPackagesPerStop: positive(rest.maxPackagesPerStop) ?? DEFAULT_GROUPING_CONFIG.maxPackagesPerStop,
+    // Card ou sessão de antes do catálogo: a rodada nova usa a receita padrão (TASK-BG-046).
+    strategy: rest.strategy && !PRE_CATALOG_STRATEGY_VALUES.includes(rest.strategy) ? rest.strategy : DEFAULT_GROUPING_STRATEGY_ID,
     ...(totalWalk !== undefined ? { maxTotalWalkMeters: totalWalk } : {}),
   };
 }

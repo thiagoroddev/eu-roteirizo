@@ -6,7 +6,8 @@
  */
 
 import { useId, useState } from "react";
-import { createDefaultGroupingConfig, type GroupingConfig } from "../../core/grouping";
+import { DEFAULT_GROUPING_STRATEGY_ID, createDefaultGroupingConfig, type GroupingConfig } from "../../core/grouping";
+import { GROUPING_STRATEGIES, getGroupingStrategy } from "../../grouping/strategies";
 import { LAB_LABELS } from "../labels";
 import { Layers, HelpCircle } from "lucide-react";
 
@@ -18,6 +19,7 @@ export interface GroupingControlsProps {
 
 export const GroupingControls = ({ config, onChange, disabled = false }: GroupingControlsProps) => {
   const modeId = useId();
+  const strategyId = useId();
   const searchRadiusId = useId();
   const maxWalkId = useId();
   const maxLoopId = useId();
@@ -42,7 +44,7 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
     onChange({
       ...config,
       enabled,
-      strategy: enabled ? (config.strategy ?? "density") : undefined,
+      strategy: enabled ? (config.strategy ?? DEFAULT_GROUPING_STRATEGY_ID) : undefined,
     });
   };
 
@@ -94,6 +96,32 @@ export const GroupingControls = ({ config, onChange, disabled = false }: Groupin
           <option value="cluster-first">{labels.MODE_CLUSTER_FIRST}</option>
         </select>
         <p className="text-[11px] text-muted-foreground mt-1">{config.enabled ? labels.NOTICE_CLUSTER_FIRST : labels.NOTICE_INDIVIDUAL}</p>
+      </div>
+
+      {/* Receita de agrupamento inicial: catálogo próprio, sem relação com as receitas de ordem (TASK-BG-046) */}
+      <div className={!config.enabled ? "opacity-60" : ""}>
+        <div className="flex items-center justify-between gap-1 mb-1">
+          <label htmlFor={strategyId} className="block text-xs font-medium text-foreground">
+            {labels.STRATEGY}
+          </label>
+          <span title={labels.STRATEGY_HELP} className="cursor-help text-muted-foreground">
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </div>
+        <select
+          id={strategyId}
+          disabled={disabled || !config.enabled}
+          value={getGroupingStrategy(effective.strategy).id}
+          onChange={(e) => onChange({ ...config, strategy: e.target.value })}
+          className="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 text-foreground focus:ring-1 focus:ring-primary disabled:opacity-60 cursor-pointer"
+        >
+          {GROUPING_STRATEGIES.map((strategy) => (
+            <option key={strategy.id} value={strategy.id} title={strategy.description}>
+              {strategy.name}
+            </option>
+          ))}
+        </select>
+        <p className="text-[11px] text-muted-foreground mt-1">{getGroupingStrategy(effective.strategy).description}</p>
       </div>
 
       {/* Limites de Agrupamento (Visíveis e Editáveis) */}

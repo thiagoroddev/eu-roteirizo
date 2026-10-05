@@ -6,6 +6,7 @@ import { createIndividualScenario } from "../core/scenario";
 import { assignVehicleAnchors } from "../core/vehicleAnchor";
 import { LocalWalkingProvider, type WalkingCircuitResult, type WalkingRouteSegment } from "../providers/localWalkingProvider";
 import { buildPreRoutingGroups, buildPreRoutingGroupsAsync } from "./preRouting";
+import { SEQUENTIAL_GROUPING_ID } from "./strategies";
 
 const makeDelivery = (id: string, lat: number, lng: number, pkgCount = 1, accessMeters = 5, seq = 1): NormalizedDelivery => ({
   id: `del_${id}`,
@@ -101,6 +102,8 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     // C está a ~80m de B, MAS a ~160m de A (> 100m da âncora) -> REJEITADO no grupo de A!
     const result = buildPreRoutingGroups(scenario, walkingProvider, {
       enabled: true,
+      // Testa o funcionamento interno do agrupamento legado (TASK-BG-046).
+      strategy: SEQUENTIAL_GROUPING_ID,
       searchRadiusMeters: 100,
       // Isola a regra do raio: os limites a pe do card (padrao 60/120, TASK-BG-038) ficam folgados aqui.
       maxWalkFromStopMeters: 1000,
@@ -191,6 +194,8 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     // Raio de 100m permitiria D geograficamente, mas maxLoopStreetMeters de 200m deve barrar D
     const result = buildPreRoutingGroups(scenario, walkingProvider, {
       enabled: true,
+      // Testa o funcionamento interno do agrupamento legado (TASK-BG-046).
+      strategy: SEQUENTIAL_GROUPING_ID,
       searchRadiusMeters: 100,
       maxLoopStreetMeters: 200, // circuito de 350m excede 200m!
     });
@@ -417,6 +422,8 @@ describe("grouping/preRouting.ts - Agrupador Inicial Reutilizável", () => {
     await expect(
       buildPreRoutingGroupsAsync(scenario, walkingProvider, {
         enabled: true,
+        // Testa o funcionamento interno do agrupamento legado (TASK-BG-046).
+        strategy: SEQUENTIAL_GROUPING_ID,
         budget: { signal: abortController.signal },
         chunkSize: 1,
       })

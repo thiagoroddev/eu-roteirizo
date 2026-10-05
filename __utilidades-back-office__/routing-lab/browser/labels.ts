@@ -273,6 +273,8 @@ export const LAB_LABELS = {
     MAX_LOOP_STREET_HELP: "Caminhada total máxima do circuito fechado a partir da âncora: rede de ruas até o ponto em frente a cada endereço + trecho final até o pino.",
     MAX_PACKAGES: "Máximo de Pacotes por Parada:",
     NOTICE_CLUSTER_FIRST: "Agrupamento automático prévio gerando paradas com circuitos a pé.",
+    STRATEGY: "Receita de agrupamento inicial",
+    STRATEGY_HELP: "Como os endereços são reunidos em paradas antes das receitas de ordem; vale para todas as receitas agrupadas da rodada.",
     NOTICE_INDIVIDUAL: "Cada ponto de entrega é atendido diretamente pelo veículo.",
   },
 

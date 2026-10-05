@@ -2,8 +2,20 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { GroupingControls } from "./GroupingControls";
 import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "../../core/grouping";
+import { GROUPING_STRATEGIES, SEQUENTIAL_GROUPING_ID } from "../../grouping/strategies";
 
 describe("browser/components/GroupingControls.tsx", () => {
+  it("seletor lista as receitas de agrupamento do catalogo e grava a escolhida", () => {
+    // Receitas de agrupamento inicial, separadas das receitas de ordem (TASK-BG-046).
+    const handleChange = vi.fn();
+    render(<GroupingControls config={{ ...DEFAULT_GROUPING_CONFIG, enabled: true }} onChange={handleChange} />);
+    const select = screen.getByLabelText(/Receita de agrupamento inicial/i) as HTMLSelectElement;
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(GROUPING_STRATEGIES.map((s) => s.id));
+    for (const strategy of GROUPING_STRATEGIES) expect(screen.getByRole("option", { name: strategy.name })).toBeDefined();
+    fireEvent.change(select, { target: { value: SEQUENTIAL_GROUPING_ID } });
+    expect(handleChange).toHaveBeenCalledWith(expect.objectContaining({ strategy: SEQUENTIAL_GROUPING_ID }));
+  });
+
   it("preserva limites personalizados fora dos presets", () => {
     let currentConfig: GroupingConfig = {
       ...DEFAULT_GROUPING_CONFIG,
