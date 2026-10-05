@@ -17,6 +17,10 @@
       "fonte": ".mentor/skills/mermaid",
       "hash": "188ba8b1a04034f9bf851bc208188312ddefd7730aa40e4f5bff91028021aad4"
     },
+    "planejamento": {
+      "fonte": ".mentor/skills/planejamento",
+      "hash": "9642439d79ce30d61513a7ccf52675ec1a4d81285a45a66030a90471a1ef38dc"
+    },
     "revisao": {
       "fonte": ".mentor/skills/revisao",
       "hash": "ba4696b48c1bcd5a81381629a91c8bf2d259a97d6fc2869cf657f5cf1c9cdbec"
@@ -27,11 +31,11 @@
     },
     "test-design": {
       "fonte": ".mentor/skills/test-design",
-      "hash": "0a799a75ea511bdc8677f94b52fa7f7478479dd98a85b7a17224e22f9fe00e6e"
+      "hash": "14519414b0e477e361722fd8827f66d735bfe4f4b379b868863157ab4bb79dfc"
     },
     "ui-design": {
       "fonte": ".mentor/skills/ui-design",
-      "hash": "661691d9b4e960c08480d20c8c12694702e1dbc93450aa19f8036a7dffc83b0c"
+      "hash": "784d78cf0adfeb549de283946ade99ea2e77253fc3ad507ca94e9bb256fdaa42"
     }
   }
 }

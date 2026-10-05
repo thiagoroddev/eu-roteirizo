@@ -53,6 +53,10 @@ export interface EvidenciaCriterio {
   codigo_saida?: number | null
   saida?: string | null
   executado_em?: string | null
+  /** Caminho relativo ao log completo persistido externamente sob docs/.evidencias/logs (Fatia D3). */
+  log_ref?: string | null
+  /** Resumo conciso ou diagnóstico sucinto da execução. */
+  resumo?: string | null
 }
 
 export interface CriterioDeAceite {
@@ -255,7 +259,64 @@ export interface PlanoDoEpico {
   revisoes_de_estrategia?: RevisaoDeEstrategia[]
 }
 
+export interface DecisaoAplicavelItem {
+  adr: string
+  diretriz?: string | null
+  aplicacao: string
+  excecoes?: string | null
+}
+
+export interface DecisoesAplicaveisObjeto {
+  motivo_ausencia?: string | null
+  itens?: DecisaoAplicavelItem[]
+}
+
+export type DecisoesAplicaveis = DecisaoAplicavelItem[] | DecisoesAplicaveisObjeto
+
+export interface ArtefatoReusoNovo {
+  artefato: string
+  local: string
+  motivo: string
+}
+
+export interface ReusoPlano {
+  existentes?: string[]
+  novos?: ArtefatoReusoNovo[]
+  motivo_sem_reuso?: string | null
+}
+
+export interface HabilidadeItem {
+  nome: string
+  motivo: string
+  origem?: string | null
+}
+
+export interface HabilidadesPlano {
+  planejamento?: HabilidadeItem[]
+  execucao?: HabilidadeItem[]
+}
+
+export type ComplexidadeNivel = 'baixa' | 'media' | 'alta' | 'muito_alta'
+export type DimensaoDominante = 'incerteza' | 'profundidade_raciocinio' | 'acoplamento' | 'validacao_discriminatoria'
+export type PerfilModelo = 'economico' | 'geral' | 'avancado'
+export type EffortNivel = 'baixo' | 'medio' | 'alto' | 'maximo'
+
+export interface AvaliacaoFase {
+  complexidade?: ComplexidadeNivel | string | null
+  dimensao_dominante?: DimensaoDominante | string | null
+  justificativa?: string | null
+  perfil_modelo?: PerfilModelo | string | null
+  effort?: EffortNivel | string | null
+}
+
+export interface AvaliacaoPlano {
+  planejamento?: AvaliacaoFase | null
+  execucao?: AvaliacaoFase | null
+}
+
 export interface Plano {
+  /** Versão do contrato do plano (ex: 2 para contratos estruturados com decisões, reuso, habilidades e avaliação). */
+  versao?: number
   muda: string[]
   criterios_aceite: CriterioDeAceite[]
   /** As palavras do humano, antes de qualquer reformulacao (0.10.0). */
@@ -272,6 +333,16 @@ export interface Plano {
   restricoes_reavaliadas?: RestricaoReavaliada[]
   meio_de_validacao?: MeioDeValidacao | null
   composicao?: ComposicaoFatia | null
+  /** Diretrizes operacionais e decisões aplicáveis à tarefa (versão >= 2). */
+  decisoes_aplicaveis?: DecisoesAplicaveis | null
+  /** Reuso de componentes, utilitários, contratos e padrões existentes vs novos (versão >= 2). */
+  reuso?: ReusoPlano | null
+  /** Habilidades requeridas para planejamento e execução com motivos e origem (versão >= 2). */
+  habilidades?: HabilidadesPlano | null
+  /** Avaliação multidimensional para planejamento e execução (versão >= 2). */
+  avaliacao?: AvaliacaoPlano | null
+  /** Documentos normativos herdados pelo plano ou fatia para geração seletiva de manifesto (0.14.0). */
+  documentos_herdados?: string[]
   impacto: string | null
   riscos: string[]
   dependencias_novas: string[]
@@ -341,6 +412,14 @@ export interface Tarefa {
   ordem_motivo?: string | null
   plano_do_epico?: PlanoDoEpico | null
   narrativa: string | null
+  /** Memória operacional extraída literalmente do bloco mentor:memoria da narrativa no encerramento (0.14.0). */
+  memoria_operacional?: MemoriaOperacional | null
+}
+
+export interface MemoriaOperacional {
+  resultado: string
+  aprendizados: string[]
+  limites_conhecidos: string[]
 }
 
 /** Decisao de nao corrigir agora, com o custo conhecido. Exige gatilho e dono, ou nao vence nunca. */
@@ -452,6 +531,15 @@ export interface Contexto {
   contagens: Record<string, number | null | boolean>
   limites: { em_execucao: number; ciclo_tarefas: number }
   offsets_de_id?: Record<string, number>
+  arquitetura?: {
+    onde_ficam_as_adrs?: string | null
+    [k: string]: unknown
+  }
+  convencoes?: {
+    onde_ficam_as_de_stack?: string | null
+    onde_ficam_as_adrs?: string | null
+    [k: string]: unknown
+  }
   revisao_geral: {
     ultima_em: string | null
     ultima_na_tarefa: number | null
@@ -659,3 +747,34 @@ export interface RevisaoIncremental {
   pendencias: PendenciaDeAuditoria[]
   contextos: Array<{ arquivo: string; motivo: string; sha256: string; caracteres: number; gerado_em: string }>
 }
+
+// ---------------------------------------------------------------- diretrizes de ADR
+
+export const ESTADOS_DIRETRIZ = ['proposta', 'aceita', 'revogada'] as const
+export type EstadoDiretriz = (typeof ESTADOS_DIRETRIZ)[number]
+
+export interface DiretrizAdr {
+  id: string
+  adr: string
+  titulo?: string
+  estado: EstadoDiretriz
+  regra: string
+  alcance: string
+  excecoes: string[]
+  substitui: string[]
+}
+
+export interface SubstituicaoDiretriz {
+  diretriz: DiretrizAdr
+  substituida_por: string
+}
+
+export interface ResultadoVigenciaDiretrizes {
+  todas: DiretrizAdr[]
+  vigentes: DiretrizAdr[]
+  revogadas: DiretrizAdr[]
+  substituidas: SubstituicaoDiretriz[]
+  legado_sem_diretrizes: string[]
+  problemas: string[]
+}
+

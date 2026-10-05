@@ -1,0 +1,129 @@
+{
+  "id": "TASK-CHORE-042",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Atualizar mentor-agent para v0.16.0",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 16:49",
+  "iniciada_em": "05/10/26 16:50",
+  "commit_base": "9c19a7dcecf0e0f85b2b55607ea64d90b861d977",
+  "concluida_em": "05/10/26 17:07",
+  "plano": {
+    "muda": [
+      "package.json - devDependency mentor-agent de #v0.14.0 para #v0.16.0",
+      "package-lock.json - resolucao do mentor-agent na tag v0.16.0",
+      ".mentor/** - reinstalado pelo instalar --forcar a partir do pacote v0.16.0 (inclui o patch da TASK-CHORE-039, ja incorporado no pacote)",
+      "AGENTS.md, CLAUDE.md, GEMINI.md, .agents/skills/, .claude/skills/ - bloco do nucleo e copias das skills alinhados pelo entrada migrar, preservando as regras proprias do projeto fora do bloco",
+      "docs-mentor/contexto.json e vistas geradas - versao_do_pacote e vistas sincronizadas pelo resolver-gerados",
+      "docs-mentor/melhorias-do-pacote.md - entrada da TASK-CHORE-039 passa a incorporada no mentor-agent v0.16.0",
+      "docs-mentor/melhorias-do-pacote.test.ts - versao esperada v0.16.0; checagem do patch local da TASK-CHORE-039 vira checagem de nenhum patch local; testes da TASK-CHORE-039 saem pela regra 7 (correcao incorporada no pacote)",
+      "docs-mentor/patches-do-pacote.json - sem patch local da TASK-CHORE-039, se o instalar/verificar nao o limpar sozinho"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pacote instalado e manifesto do .mentor na versao 0.16.0",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > o pacote instalado e manifesto correspondem a versao v0.16.0"
+      },
+      {
+        "texto": "node mentor.mjs verificar aprova sem divergencia do pacote",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento"
+      },
+      {
+        "texto": "Nenhum patch local nem divergencia do pacote apos a atualizacao",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > nenhum patch local nem divergencia do pacote depois da v0.16.0"
+      },
+      {
+        "texto": "Regras proprias do projeto no AGENTS.md e CLAUDE.md sobrevivem a migracao",
+        "teste": "nao se aplica: conferencia do diff do AGENTS.md e CLAUDE.md antes do commit, registrada no Desfecho"
+      },
+      {
+        "texto": "Suite do produto continua verde",
+        "teste": "gate testes via node mentor.mjs task gate TASK-CHORE-042 testes"
+      }
+    ],
+    "pedido_original": "Crie e inicie a tarefa tecnica de atualizacao (Atualizar mentor-agent para v0.16.0); npm i -D github:thiagoroddev/mentor-agent#v0.16.0; npx mentor instalar --forcar; node mentor.mjs entrada migrar; node mentor.mjs resolver-gerados; node mentor.mjs verificar; task gate <ID> testes; task finalizar <ID>",
+    "solucao_sugerida": "Roteiro de comandos do proprio pacote: npm i -D da tag, instalar --forcar, entrada migrar, resolver-gerados, verificar, gate testes e finalizar.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Atualizar uma versao por vez (v0.15.0, depois v0.16.0)",
+        "pegaria_o_caso": "Sim, isolaria regressao por versao, mas v0.15 e v0.16 sao aditivas e a suite do mentor cobre as duas",
+        "custo": "Dobra o ciclo de instalar, migrar e gates sem ganho real"
+      },
+      {
+        "pratica": "Vendorizar o pacote com git subtree em vez de dependencia npm por tag",
+        "pegaria_o_caso": "Sim, mas o projeto ja adota dependencia por tag e instalar --forcar como fluxo oficial",
+        "custo": "Troca de mecanismo de distribuicao, fora do escopo"
+      }
+    ],
+    "problema_canonico": "Atualizacao de dependencia vendorizada com patches locais (vendor drop / patch rebase)",
+    "discordancia": {
+      "o_que_faria_diferente": "Rodar a atualizacao num worktree proprio, como manda o fluxo multi-IA do contexto, em vez de na pasta principal; e exigir o Portao 2 antes do finalizar",
+      "o_que_preocupa": "entrada migrar reescrever regras proprias do AGENTS.md fora do bloco do nucleo; instalar --forcar sobrescrever patch local nao incorporado (conferido: o da CHORE-039 e identico no v0.16.0)",
+      "o_que_existe_pronto_80_porcento": "O proprio instalar --forcar do pacote"
+    },
+    "impacto": ".mentor (pacote inteiro), pontos de entrada das ferramentas, skills, testes do mentor; nenhum codigo de produto em src/",
+    "riscos": [
+      "entrada migrar alterar texto proprio do AGENTS.md ou CLAUDE.md",
+      "nucleo v0.15 muda carregamento (skill de planejamento) para as proximas tarefas",
+      "testes locais do mentor quebrarem pela versao esperada"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram atualizar o mentor-agent para v0.16.0 pelo roteiro do pacote; proponho o mesmo roteiro num worktree, mais o ajuste do registro e do teste que dependem da versao. E do tamanho do pedido porque nao cria artefato novo alem da propria tarefa.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/chore-042-mentor-v0.16.0\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:79171) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 16:55",
+      "commit_execucao": "9c19a7dcecf0e0f85b2b55607ea64d90b861d977",
+      "arvore_hash": "0de1ea259dd4d62d8e9ec5e10618d436f03677c4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-042-testes-1791230150095.log",
+      "chave_cache": "c2c4b8260065b8be827e7de90737de742c49221b7b21f458cdb967fe442b9285",
+      "digest_insumos": "0de1ea259dd4d62d8e9ec5e10618d436f03677c4",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--17h07--TASK-CHORE-042--estudo-humano.md"
+}

@@ -7,6 +7,7 @@ import { carregarContexto, carregarInvariantes, carregarReferencias, carregarReq
 import { MARCADOR } from './tipos.ts'
 import { problemasDoInventario } from './laboratorio.ts'
 import { AVISO_AGENTES, LIMITE_AGENTES, estadoDasSkills, estadoDoBloco, problemasDasSkills } from './instalar.mjs'
+import { verificarConsistenciaAdrs } from './adrs.ts'
 import type { Tetos } from './tipos.ts'
 
 export interface Achado { familia: string; onde: string; problema: string }
@@ -115,6 +116,7 @@ function existeComGrafiaExata(caminho: string, raiz: string): boolean {
 }
 
 const CERCA = /```[\s\S]*?```|`[^`\n]*`/g
+const BLOCO_PLANO_NARRATIVA = /<!-- mentor:plano:inicio[\s\S]*?<!-- mentor:plano:fim -->/g
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g
 
 /** Familia 3a: link relativo em markdown resolve para arquivo que existe, com a grafia certa. */
@@ -127,7 +129,7 @@ function links(): Achado[] {
     if (basename(arquivo).endsWith('.md.md')) {
       achados.push({ familia: 'referencia', onde: rel, problema: 'extensao dupla .md.md' })
     }
-    const texto = lerTexto(arquivo).replace(CERCA, '')
+    const texto = lerTexto(arquivo).replace(CERCA, '').replace(BLOCO_PLANO_NARRATIVA, '')
     for (const casou of texto.matchAll(LINK)) {
       const bruto = casou[1]
       if (!bruto) continue
@@ -301,9 +303,11 @@ function avisosDeCarregamento(): string[] {
 }
 
 export function coletarAchados(): Achado[] {
+  const c = caminhos()
   return [
     ...marcadores(), ...tetos(), ...referencias(),
     ...links(), ...inventarioDeRegras(), ...divergenciaDoPacote(), ...carregamento(),
+    ...verificarConsistenciaAdrs(c),
   ]
 }
 
@@ -315,7 +319,7 @@ export function verificar(): number {
   }
   for (const aviso of avisosDeCarregamento()) console.log(`· ${aviso}`)
   if (achados.length === 0) {
-    console.log('APROVADO. Quatro familias: marcadores, tetos de texto, integridade referencial (ponteiros, links e inventario de regras) e carregamento (nucleo no AGENTS.md e copias das skills).')
+    console.log('APROVADO. Cinco familias: marcadores, tetos de texto, integridade referencial (ponteiros, links e inventario de regras), carregamento (nucleo no AGENTS.md e copias das skills) e diretrizes arquiteturais (ADRs).')
     return 0
   }
   console.error(`REPROVADO. ${achados.length} achado(s):\n`)

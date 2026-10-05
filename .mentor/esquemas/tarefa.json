@@ -96,6 +96,7 @@
   "commit_base_nota": "HEAD do git no momento do 'task iniciar'. E a base do diff que a auditoria le. Nunca digitado.",
   "concluida_em": null,
   "plano_ref": null,
+  "plano_ref_nota": "Ponteiro para plano registrado: { arquivo, sha256, secao, manifesto: { [caminho]: sha256 } } com manifesto de documentos herdados.",
   "plano": {
     "muda": [],
     "criterios_aceite": [
@@ -129,7 +130,19 @@
     "restricoes_reavaliadas": [],
     "meio_de_validacao": null,
     "composicao": null,
-    "criterios_aceite_nota": "Todo criterio nomeia um teste. Saida honesta: 'nao se aplica: <motivo>'. Criterio que nao vira asercao nao era criterio, era intencao."
+    "versao": null,
+    "versao_nota": "Versao do contrato de plano (ex: 2 para contratos estruturados com decisoes_aplicaveis, reuso, habilidades e avaliacao).",
+    "decisoes_aplicaveis": null,
+    "decisoes_aplicaveis_nota": "Diretrizes e ADRs vigentes aplicaveis: [ { adr, aplicacao, excecoes } ] ou { motivo_ausencia, itens }.",
+    "reuso": null,
+    "reuso_nota": "Catalogo de reuso: { existentes: [...], novos: [ { artefato, local, motivo } ], motivo_sem_reuso }.",
+    "habilidades": null,
+    "habilidades_nota": "Habilidades necessarias: { planejamento: [ { nome, motivo, origem } ], execucao: [ { nome, motivo, origem } ] }.",
+    "avaliacao": null,
+    "avaliacao_nota": "Avaliacao multidimensional de complexidade, dimensao_dominante, justificativa, perfil_modelo e effort para planejamento e execucao.",
+    "documentos_herdados": [],
+    "documentos_herdados_nota": "Lista de documentos normativos herdados pelo plano/fatia. Gera o manifesto seletivo em plano_ref.manifesto sem invalidar o épico por fatias não correlatas.",
+    "criterios_aceite_nota": "Todo criterio nomeia um teste. Saida honesta: 'nao se aplica: <motivo>'. Criterio que nao vira asercao nao era criterio, era intencao. Evidencia contem { comando, codigo_saida, saida (resumo conciso), executado_em, log_ref (ponteiro para log bruto em docs/.evidencias/logs), resumo }."
   },
   "gates": {
     "_forma": {
@@ -151,6 +164,7 @@
       "vermelho_dispensado": null,
       "vermelho_dispensado_nota": "Quando o vermelho foi dispensado com prova por mutacao ({ dispensado_em, motivo }). Gravado com: task gate <id> testes --vermelho-dispensado --motivo \"...\"",
       "evidencia_url": null,
+      "log_ref": null,
       "commit_execucao": null,
       "arvore_hash": null,
       "motivo": null
@@ -193,5 +207,7 @@
   "pausa_motivo": null,
   "bloqueada_por": [],
   "pausas": [],
+  "memoria_operacional": null,
+  "memoria_operacional_nota": "Memoria operacional extraida literalmente do bloco mentor:memoria da narrativa no encerramento: { resultado, aprendizados: [...], limites_conhecidos: [...] }.",
   "tipos_nota": "SPIKE e' exploracao declarada: responde uma pergunta, e' descartavel, e nao exige criterio com teste. Existe para a exploracao nao se disfarcar de tarefa normal."
 }

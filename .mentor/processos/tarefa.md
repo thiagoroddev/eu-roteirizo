@@ -70,11 +70,11 @@ consideradas" de design doc, RFC e MADR. O `finalizar` recusa sugestão sem as d
 ## Plano e Mérito Técnico (Portão 1)
 
 O plano não é apenas um formulário de procedimento: ele é a **defesa de mérito técnico** da tarefa.
-O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da arte ou sem exercer o dever de contrariar.
+O `mentor-agent` recusa planos que constroem do zero sem pesquisar o estado da arte ou sem exercer o dever de contrariar. Todo o planejamento individual segue a metodologia em ondas de **`processos/planejamento.md`** e a skill **`planejamento`**.
 
 **Mérito técnico proporcional ao risco (V5):** em correções localizadas com causa e solução demonstradas, utilize o perfil **Standard compacto** (`--cerimonia Standard --perfil compacto` ou `--compacto`). Este perfil preserva critérios verificáveis, regressões e rastreabilidade, mas dispensa ensaio teatral de alternativas ou preenchimento artificial de discordância. Decisões arquiteturais, novos motores ou mudanças estruturais continuam exigindo análise comparativa completa de alternativas e mérito.
 
-**Planejamento portátil:** quando houver plano prévio aprovado ou importado (`mentor plano registrar` / `mentor plano importar`), vincule com `mentor task vincular-plano <ID> <PLANO-ID>` para reutilizar critérios e referências sem duplicar a narrativa.
+**Planejamento portátil e status derivado:** quando houver plano prévio aprovado ou importado (`mentor plano registrar` / `mentor plano importar`), vincule com `mentor task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>]` para reutilizar critérios, contratos e referências sem duplicar a narrativa. Consulte o status derivado e integridade de revisão a qualquer momento com `mentor plano status`.
 
 ### Preservação Integral do Plano Técnico (implementation_plan na Narrativa)
 
@@ -141,7 +141,25 @@ Dependência entre fatias só existe quando há pré-requisito técnico real de 
 2. Cada fatia registra em `plano.composicao` o que entregou/ensinou sobre o épico, se a direção do épico se mantém (`a_direcao_se_mantem: true|false`) e o porquê.
 3. Se a direção cair (`a_direcao_se_mantem: false`), novas fatias são bloqueadas até revisão da estratégia aprovada (`mentor task iniciar <ID> --estrategia-revisada --motivo "<nova direcao>"`).
 
+**Desvincular ou Transferir Fatia (`task desvincular`):**
+Caso uma fatia cresça e deva se tornar uma tarefa avulsa independente, ou precise ser transferida para outro épico:
+- `mentor task desvincular <ID> --motivo "..."`: remove o vínculo `fatia_de`, zera `ordem_motivo`, anula `plano.composicao` (por higiene) e registra a revisão no épico de origem.
+- `mentor task desvincular <ID> --mover-para <NOVO-EPICO> --motivo "..."`: transfere a fatia para outro épico vivo com `plano_do_epico`, reinicia o esqueleto de `plano.composicao` com marcadores para cobrar novo alinhamento ao finalizar, e registra o rastro em ambos os épicos.
+- O comando alerta caso a tarefa mantenha dependências de ex-irmãs em `depende_de` ou caso a fatia retirada seja a última ativa do épico de origem.
+
+## Atribuição em Trabalho Paralelo e Handoff de Sessão
+
+Quando múltiplas tarefas ou fatias rodam em paralelo em worktrees distintas ([`processos/trabalho-paralelo.md`](./trabalho-paralelo.md)):
+1. **Pré-cadastro e Reserva Centralizada:** todo o lote de tarefas deve ser registrado na reserva (`mentor task nova`) e commitado no ramo de planejamento ou na linha principal antes de qualquer slot iniciar sua execução. O ID da tarefa nasce único e compartilhado via Git; nunca crie tarefas concorrentes ad-hoc com IDs divergentes em worktrees separadas (CP-13).
+2. **Atribuição Exclusiva por Slot:** cada worktree assume no máximo uma tarefa em execução por vez (`0 de 1 em execucao`), respeitando o isolamento local. A atribuição é rastreada no modelo de atribuição ([`modelos/atribuicao-paralela.md`](../modelos/atribuicao-paralela.md)).
+3. **Handoff e Troca de Agente sem Novos Estados:** não existe estado "modelo-trocado". A tarefa, o plano e os artefatos pertencem ao repositório, não à ferramenta de IA. Se uma tarefa for transferida entre modelos ou sessões:
+   - Para transferir trabalho em andamento, utilize `mentor task pausar <ID> --motivo "handoff para sessão X" --commit` (ou preserve a branch na worktree).
+   - O agente substituto inspeciona a narrativa e o estudo do Portão 1 (`docs-mentor/tarefas/abertas/<ID>.md`), executa `mentor task retomar <ID>` e dá continuidade sem perda de contexto ou retrabalho (CP-01).
+   - O ID da tarefa, nome da branch e contratos firmados permanecem inalterados.
+
 ## Teste
+
+Escolha primeiro o escopo proporcional em `processos/teste.md`: prova existente, risco restante e motivo de eventual ampliação ficam nos campos de plano já existentes. Não repetir suíte por rotina nem apresentar teste focado como gate completo.
 
 O metodo e' do projeto (`contexto.qualidade.metodo_de_teste`), padrao **`tdd`**. Quando o teste
 nasce, o que fazer quando a asercao nao escreve, e por que o vermelho e' obrigatorio:

@@ -34,7 +34,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Tolerância a imagens/mídia e proteção de stdin sem TTY no pre-push (TASK-CHORE-039)
 
-- **Estado:** aplicada aqui em 01/10/26; falta levar ao pacote.
+- **Estado:** incorporada no mentor-agent v0.16.0 em 05/10/26 (aplicada aqui em 01/10/26 na TASK-CHORE-039). O `cmd-hooks.ts` do pacote é idêntico ao patch local; teste local removido na TASK-CHORE-042.
 - **Caso real:** em 01/10/26 o pre-push apresentava dois comportamentos indesejados: (1) em execuções de terminal ou background em que `!process.stdin.isTTY` mas sem pipe aberto pelo Git, a chamada síncrona `readFileSync(0, 'utf8')` bloqueava o processo indefinidamente esperando EOF; (2) imagens e arquivos de mídia como capturas de tela e romaneios (.png, .jpg, .svg, .pdf) eram tratados como código por `arquivoEhCodigo()`, barrando indevidamente commits e pushes se existissem arquivos locais desse tipo na working tree.
 - **O que mudou:** em `.mentor/scripts/cmd-hooks.ts`, `lerRefsEnviadas()` verifica se foi invocado com argumentos de remoto passados pelo Git ou com dados prontos no descritor antes de tentar leitura síncrona, retornando `null` quando chamado via CLI sem pipe; `arquivoEhCodigo()` passou a listar extensões de mídia e documentos estáticos (.png, .jpg, .jpeg, .gif, .svg, .webp, .ico, .bmp, .tiff, .pdf, .mp4, .webm, .mp3, .wav) como não-código.
 - **Arquivos:** `.mentor/scripts/cmd-hooks.ts`; patch registrado pelo CLI.

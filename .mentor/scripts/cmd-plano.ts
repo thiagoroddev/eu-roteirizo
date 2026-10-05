@@ -1,9 +1,19 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
-import { agora, caminhos, escreverJson, existe, lerJson, lerTexto, listar } from './arquivos.ts'
+import { agora, caminhos, escreverJson, escreverTexto, existe, lerJson, lerTexto, listar, relativo } from './arquivos.ts'
+import type { Caminhos } from './arquivos.ts'
+import { incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { carregarTarefas } from './vistas.ts'
-import type { CriterioDeAceite, Tarefa } from './tipos.ts'
+import type {
+  AvaliacaoPlano,
+  CriterioDeAceite,
+  DecisoesAplicaveis,
+  HabilidadesPlano,
+  Plano,
+  ReusoPlano,
+  Tarefa,
+} from './tipos.ts'
 
 export interface RegistroPlano {
   id: string
@@ -17,13 +27,18 @@ export interface RegistroPlano {
 }
 
 export interface ContratoPlano {
-  versao?: string
+  versao?: number | string
   muda?: string[]
   criterios_aceite?: CriterioDeAceite[]
   impacto?: string | null
   riscos?: string[]
   dependencias_novas?: string[]
   proporcionalidade?: string | null
+  decisoes_aplicaveis?: DecisoesAplicaveis | null
+  reuso?: ReusoPlano | null
+  habilidades?: HabilidadesPlano | null
+  avaliacao?: AvaliacaoPlano | null
+  documentos_herdados?: string[]
 }
 
 export interface PlanoResolvido {
@@ -34,6 +49,7 @@ export interface PlanoResolvido {
   revisao_valida: boolean
   secao?: string | null
   conteudo_md?: string
+  versao?: number
   muda: string[]
   criterios_aceite: CriterioDeAceite[]
   impacto: string | null
@@ -42,6 +58,11 @@ export interface PlanoResolvido {
   proporcionalidade: string | null
   pedido_original?: string | null
   solucao_sugerida?: string | null
+  decisoes_aplicaveis?: DecisoesAplicaveis | null
+  reuso?: ReusoPlano | null
+  habilidades?: HabilidadesPlano | null
+  avaliacao?: AvaliacaoPlano | null
+  documentos_herdados?: string[]
   diagnosticos: string[]
   falta_contrato?: boolean
 }
@@ -91,11 +112,79 @@ function verificarSecaoNoTexto(conteudo: string, secao: string): boolean {
   return false
 }
 
+/**
+ * Validação de integridade referencial dos novos campos de contrato (versão >= 2):
+ * - ADRs citadas em `decisoes_aplicaveis` devem existir na pasta de ADRs configurada.
+ * - Habilidades citadas em `habilidades` sem origem explícita devem existir localmente (.mentor/skills ou docs/skills).
+ */
+export function validarReferenciasDoContrato(plano: Partial<Plano> | null | undefined, c: Caminhos): string[] {
+  if (!plano) return []
+  const diagnosticos: string[] = []
+
+  // Validação de ADRs citadas em decisoes_aplicaveis
+  if (plano.decisoes_aplicaveis) {
+    const itens = Array.isArray(plano.decisoes_aplicaveis)
+      ? plano.decisoes_aplicaveis
+      : plano.decisoes_aplicaveis.itens ?? []
+
+    for (const item of itens) {
+      if (!item.adr) continue
+      const idOuNome = item.adr.trim()
+      if (!idOuNome) continue
+      const nomeComMd = idOuNome.endsWith('.md') ? idOuNome : `${idOuNome}.md`
+      const caminhoDireto = join(c.adr, nomeComMd)
+      let achou = existe(caminhoDireto) || existe(join(c.adr, idOuNome))
+      if (!achou && existe(c.adr)) {
+        try {
+          const arquivos = readdirSync(c.adr)
+          const alvo = idOuNome.replace(/\.md$/, '').toLowerCase()
+          achou = arquivos.some((a) => a.toLowerCase().startsWith(alvo) || a.toLowerCase().includes(alvo))
+        } catch {
+          // ignora
+        }
+      }
+      if (!achou) {
+        diagnosticos.push(`ADR referenciada em "decisoes_aplicaveis" não encontrada na pasta de ADRs (${relativo(c.adr, c.raiz)}): "${idOuNome}"`)
+      }
+    }
+  }
+
+  // Validação de habilidades citadas em habilidades
+  if (plano.habilidades) {
+    const lista = [
+      ...(plano.habilidades.planejamento ?? []),
+      ...(plano.habilidades.execucao ?? []),
+    ]
+    for (const hab of lista) {
+      if (!hab.nome) continue
+      const nome = hab.nome.trim()
+      if (!nome) continue
+      if (!hab.origem || !hab.origem.trim()) {
+        const habBuiltin = join(c.raiz, '.mentor', 'skills', nome, 'SKILL.md')
+        const habDoc = join(c.docs, 'skills', nome, 'SKILL.md')
+        const existeLocal = existe(habBuiltin) || existe(habDoc)
+        if (!existeLocal) {
+          diagnosticos.push(`Habilidade "${nome}" citada em habilidades sem arquivo local correspondente e sem campo "origem" declarado.`)
+        }
+      }
+    }
+  }
+
+  return diagnosticos
+}
+
 export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): PlanoResolvido {
+  const c = caminhos()
   if (!tarefa.plano_ref) {
+    const versao = typeof tarefa.plano?.versao === 'number' ? tarefa.plano.versao : undefined
+    const diagnosticos: string[] = []
+    if (versao && versao >= 2) {
+      diagnosticos.push(...validarReferenciasDoContrato(tarefa.plano, c))
+    }
     return {
       origem: 'inline',
-      revisao_valida: true,
+      revisao_valida: diagnosticos.length === 0,
+      versao,
       muda: tarefa.plano?.muda ?? [],
       criterios_aceite: tarefa.plano?.criterios_aceite ?? [],
       impacto: tarefa.plano?.impacto ?? null,
@@ -104,7 +193,12 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
       proporcionalidade: tarefa.plano?.proporcionalidade ?? null,
       pedido_original: tarefa.plano?.pedido_original ?? null,
       solucao_sugerida: tarefa.plano?.solucao_sugerida ?? null,
-      diagnosticos: [],
+      decisoes_aplicaveis: tarefa.plano?.decisoes_aplicaveis ?? null,
+      reuso: tarefa.plano?.reuso ?? null,
+      habilidades: tarefa.plano?.habilidades ?? null,
+      avaliacao: tarefa.plano?.avaliacao ?? null,
+      documentos_herdados: tarefa.plano?.documentos_herdados ?? [],
+      diagnosticos,
       falta_contrato: false,
     }
   }
@@ -121,12 +215,18 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
       sha256: tarefa.plano_ref.sha256,
       revisao_valida: false,
       secao: tarefa.plano_ref.secao,
+      versao: typeof tarefa.plano?.versao === 'number' ? tarefa.plano.versao : undefined,
       muda: tarefa.plano?.muda ?? [],
       criterios_aceite: tarefa.plano?.criterios_aceite ?? [],
       impacto: tarefa.plano?.impacto ?? null,
       riscos: tarefa.plano?.riscos ?? [],
       dependencias_novas: tarefa.plano?.dependencias_novas ?? [],
       proporcionalidade: tarefa.plano?.proporcionalidade ?? null,
+      decisoes_aplicaveis: tarefa.plano?.decisoes_aplicaveis ?? null,
+      reuso: tarefa.plano?.reuso ?? null,
+      habilidades: tarefa.plano?.habilidades ?? null,
+      avaliacao: tarefa.plano?.avaliacao ?? null,
+      documentos_herdados: tarefa.plano?.documentos_herdados ?? [],
       diagnosticos,
       falta_contrato: false,
     }
@@ -150,11 +250,37 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
     sha256Atual = sha256DoArquivo(abs)
   }
 
-  const revisaoValida = sha256Atual === tarefa.plano_ref.sha256
+  let revisaoValida = sha256Atual === tarefa.plano_ref.sha256
   if (!revisaoValida) {
     diagnosticos.push(
       `Revisao do plano divergente: esperado ${tarefa.plano_ref.sha256.slice(0, 8)}, atual ${sha256Atual.slice(0, 8)}`,
     )
+  }
+
+  // Validação seletiva de documentos normativos registrados no manifesto (Fatia E)
+  if (tarefa.plano_ref.manifesto) {
+    for (const [caminhoItem, shaEsperado] of Object.entries(tarefa.plano_ref.manifesto)) {
+      const absItem = join(raizDoProjeto, caminhoItem)
+      if (!existsSync(absItem)) {
+        revisaoValida = false
+        diagnosticos.push(`Documento normativo do manifesto nao encontrado: "${caminhoItem}"`)
+      } else {
+        const itemStat = lstatSync(absItem)
+        const absArquivo = itemStat.isDirectory() ? join(absItem, 'README.md') : absItem
+        if (!existsSync(absArquivo)) {
+          revisaoValida = false
+          diagnosticos.push(`Documento normativo do manifesto nao encontrado: "${caminhoItem}"`)
+        } else {
+          const shaAtualItem = sha256DoArquivo(absArquivo)
+          if (shaAtualItem !== shaEsperado) {
+            revisaoValida = false
+            diagnosticos.push(
+              `Revisao de documento normativo divergente em "${caminhoItem}": esperado ${shaEsperado.slice(0, 8)}, atual ${shaAtualItem.slice(0, 8)}`,
+            )
+          }
+        }
+      }
+    }
   }
 
   if (tarefa.plano_ref.secao) {
@@ -165,12 +291,18 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
   }
 
   // Busca contrato estruturado acompanhante se houver
+  let versao: number | undefined = typeof tarefa.plano?.versao === 'number' ? tarefa.plano.versao : undefined
   let muda = tarefa.plano?.muda ?? []
   let criterios = tarefa.plano?.criterios_aceite ?? []
   let impacto = tarefa.plano?.impacto ?? null
   let riscos = tarefa.plano?.riscos ?? []
   let depsNovas = tarefa.plano?.dependencias_novas ?? []
   let prop = tarefa.plano?.proporcionalidade ?? null
+  let decisoes = tarefa.plano?.decisoes_aplicaveis ?? null
+  let reuso = tarefa.plano?.reuso ?? null
+  let habilidades = tarefa.plano?.habilidades ?? null
+  let avaliacao = tarefa.plano?.avaliacao ?? null
+  let docsHerdados = tarefa.plano?.documentos_herdados ?? []
   let faltaContrato = false
 
   const contratoJson1 = stat.isDirectory() ? join(abs, 'contrato.json') : abs.replace(/\.md$/, '.contrato.json')
@@ -180,17 +312,40 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
   if (caminhoContrato) {
     try {
       const parsed = lerJson<ContratoPlano>(caminhoContrato)
+      if (parsed.versao !== undefined) versao = Number(parsed.versao)
       if (parsed.muda) muda = parsed.muda
       if (parsed.criterios_aceite) criterios = parsed.criterios_aceite
       if (parsed.impacto !== undefined) impacto = parsed.impacto
       if (parsed.riscos) riscos = parsed.riscos
       if (parsed.dependencias_novas) depsNovas = parsed.dependencias_novas
       if (parsed.proporcionalidade !== undefined) prop = parsed.proporcionalidade
+      if (parsed.decisoes_aplicaveis !== undefined) decisoes = parsed.decisoes_aplicaveis
+      if (parsed.reuso !== undefined) reuso = parsed.reuso
+      if (parsed.habilidades !== undefined) habilidades = parsed.habilidades
+      if (parsed.avaliacao !== undefined) avaliacao = parsed.avaliacao
+      if (parsed.documentos_herdados) docsHerdados = parsed.documentos_herdados
     } catch (e: any) {
       diagnosticos.push(`Contrato estruturado "${caminhoContrato}" invalido: ${e.message}`)
     }
   } else if ((!muda || muda.length === 0) && (!criterios || criterios.length === 0)) {
     faltaContrato = true
+  }
+
+  if (versao && versao >= 2) {
+    diagnosticos.push(...validarReferenciasDoContrato({
+      versao,
+      muda,
+      criterios_aceite: criterios,
+      impacto,
+      riscos,
+      dependencias_novas: depsNovas,
+      proporcionalidade: prop,
+      decisoes_aplicaveis: decisoes,
+      reuso,
+      habilidades,
+      avaliacao,
+      documentos_herdados: docsHerdados,
+    }, c))
   }
 
   return {
@@ -201,12 +356,18 @@ export function resolverPlano(tarefa: Tarefa, raizDoProjeto = caminhos().raiz): 
     revisao_valida: revisaoValida && diagnosticos.length === 0,
     secao: tarefa.plano_ref.secao,
     conteudo_md: conteudoMd,
+    versao,
     muda,
     criterios_aceite: criterios,
     impacto,
     riscos,
     dependencias_novas: depsNovas,
     proporcionalidade: prop,
+    decisoes_aplicaveis: decisoes,
+    reuso,
+    habilidades,
+    avaliacao,
+    documentos_herdados: docsHerdados,
     diagnosticos,
     falta_contrato: faltaContrato,
   }
@@ -314,6 +475,11 @@ export function importarPlano(flags: Record<string, string | undefined>): void {
     cpSync(origemAbs, destinoAbs, { recursive: true })
   } else {
     copyFileSync(origemAbs, destinoAbs)
+    const contratoOrigem = origemAbs.replace(/\.md$/, '.contrato.json')
+    const contratoDestino = destinoAbs.replace(/\.md$/, '.contrato.json')
+    if (existsSync(contratoOrigem)) {
+      copyFileSync(contratoOrigem, contratoDestino)
+    }
   }
 
   registrarPlano({ ...flags, arquivo: destinoRel, origem: arquivo })
@@ -341,13 +507,200 @@ export function listarPlanos(): void {
   }
 }
 
-export function vincularPlano(id: string, flags: Record<string, string | undefined>): void {
-  const arquivo = flags.arquivo?.trim()
-  if (!arquivo) {
-    throw new Error(`Falta --arquivo. Use: mentor task vincular-plano ${id} --arquivo <path> [--secao <id>]`)
+export interface StatusPlanoResultado {
+  plano: RegistroPlano
+  arquivo_existe: boolean
+  sha256_atual: string | null
+  revisao_valida: boolean
+  tarefas_vinculadas: Array<{
+    id: string
+    titulo: string
+    tipo: string
+    estado: string
+    fila: string
+    depende_de: string[]
+    bloqueada_por?: string[]
+    revisao_valida: boolean
+    diagnosticos: string[]
+    criterios_total: number
+    criterios_evidenciados: number
+    gates: Record<string, string>
+  }>
+  resumo_tarefas: {
+    total: number
+    concluidas: number
+    em_execucao: number
+    ciclo: number
+    reserva: number
+    bloqueadas: number
+  }
+}
+
+export function statusPlano(idOuArquivo?: string, flags: Record<string, string | undefined> = {}): StatusPlanoResultado[] {
+  const c = caminhos()
+  const planos = carregarPlanos()
+  const tarefas = carregarTarefas()
+
+  if (planos.length === 0) {
+    if (flags.json === 'true' || flags.json === '') {
+      console.log(JSON.stringify([], null, 2))
+    } else {
+      console.log('Nenhum plano registrado em docs-mentor/planos.json.')
+    }
+    return []
   }
 
+  let selecionados = planos
+  const filtro = idOuArquivo?.trim() || flags.plano?.trim() || flags.arquivo?.trim()
+  if (filtro) {
+    const limpo = normalizarCaminhoRelativo(filtro)
+    selecionados = planos.filter(
+      (p) =>
+        p.id.toLowerCase() === filtro.toLowerCase() ||
+        p.arquivo === limpo ||
+        p.arquivo.toLowerCase() === filtro.toLowerCase(),
+    )
+    if (selecionados.length === 0) {
+      throw new Error(`Plano "${filtro}" nao encontrado em docs-mentor/planos.json.`)
+    }
+  }
+
+  const resultados: StatusPlanoResultado[] = []
+
+  for (const p of selecionados) {
+    const abs = join(c.raiz, p.arquivo)
+    const existeArquivo = existsSync(abs)
+    let sha256Atual: string | null = null
+
+    if (existeArquivo) {
+      const stat = lstatSync(abs)
+      if (stat.isDirectory()) {
+        const readme = join(abs, 'README.md')
+        if (existsSync(readme)) {
+          sha256Atual = sha256DoArquivo(readme)
+        }
+      } else {
+        sha256Atual = sha256DoArquivo(abs)
+      }
+    }
+
+    const revisaoValida = existeArquivo && sha256Atual === p.sha256
+
+    const vinculadas = tarefas.filter((t) => {
+      const tArq = t.plano_ref?.arquivo
+      if (!tArq) return false
+      return tArq === p.arquivo || tArq.startsWith(p.arquivo.endsWith('/') ? p.arquivo : p.arquivo + '/')
+    })
+
+    const tarefasDetalhadas = vinculadas.map((t) => {
+      const planoRes = resolverPlano(t, c.raiz)
+      const criterios = t.plano?.criterios_aceite ?? []
+      const evidenciados = criterios.filter((cr) => cr.evidencia !== null).length
+      const gatesMap: Record<string, string> = {}
+      for (const [k, v] of Object.entries(t.gates ?? {})) {
+        if (v?.rotulo) gatesMap[k] = v.rotulo
+      }
+
+      return {
+        id: t.id,
+        titulo: t.titulo,
+        tipo: t.tipo,
+        estado: t.estado,
+        fila: t.fila,
+        depende_de: t.depende_de ?? [],
+        bloqueada_por: t.bloqueada_por ?? [],
+        revisao_valida: planoRes.revisao_valida,
+        diagnosticos: planoRes.diagnosticos,
+        criterios_total: criterios.length,
+        criterios_evidenciados: evidenciados,
+        gates: gatesMap,
+      }
+    })
+
+    const resumo = {
+      total: vinculadas.length,
+      concluidas: vinculadas.filter((t) => t.estado === 'concluida').length,
+      em_execucao: vinculadas.filter((t) => t.estado === 'em-execucao').length,
+      ciclo: vinculadas.filter((t) => t.fila === 'ciclo' && t.estado !== 'concluida' && t.estado !== 'cancelada').length,
+      reserva: vinculadas.filter((t) => t.fila === 'reserva' && t.estado !== 'concluida' && t.estado !== 'cancelada').length,
+      bloqueadas: vinculadas.filter((t) => (t.bloqueada_por?.length ?? 0) > 0).length,
+    }
+
+    resultados.push({
+      plano: p,
+      arquivo_existe: existeArquivo,
+      sha256_atual: sha256Atual,
+      revisao_valida: revisaoValida,
+      tarefas_vinculadas: tarefasDetalhadas,
+      resumo_tarefas: resumo,
+    })
+  }
+
+  if (flags.json === 'true' || flags.json === '') {
+    console.log(JSON.stringify(resultados, null, 2))
+    return resultados
+  }
+
+  console.log(`STATUS DE PLANOS (${resultados.length}):\n`)
+  for (const r of resultados) {
+    const p = r.plano
+    const sec = p.secao ? ` § ${p.secao}` : ''
+    const statusRevisao = !r.arquivo_existe
+      ? '✗ ARQUIVO AUSENTE'
+      : r.revisao_valida
+        ? '✓ VIGENTE / ÍNTEGRA'
+        : `⚠ DIVERGÊNCIA DE REVISÃO (esperado ${p.sha256.slice(0, 8)}, atual ${r.sha256_atual ? r.sha256_atual.slice(0, 8) : 'n/d'})`
+
+    console.log(`  [${p.id}] "${p.titulo}"${sec}`)
+    console.log(`    Arquivo: ${p.arquivo}`)
+    console.log(`    Revisão: ${p.sha256.slice(0, 8)} | Status: ${statusRevisao}`)
+    console.log(
+      `    Fatias / Tarefas (${r.resumo_tarefas.total}): ${r.resumo_tarefas.concluidas} concluída(s), ${r.resumo_tarefas.em_execucao} em execução, ${r.resumo_tarefas.ciclo} no ciclo, ${r.resumo_tarefas.reserva} na reserva`,
+    )
+    if (r.tarefas_vinculadas.length) {
+      console.log('    Tarefas vinculadas:')
+      for (const t of r.tarefas_vinculadas) {
+        const rev = t.revisao_valida ? 'ok' : 'divergente'
+        const bloq = t.bloqueada_por?.length ? ` [bloqueada por: ${t.bloqueada_por.join(', ')}]` : ''
+        console.log(`      - [${t.estado.toUpperCase()}] ${t.id}: "${t.titulo}" (${t.fila}) · critérios: ${t.criterios_evidenciados}/${t.criterios_total} · revisão: ${rev}${bloq}`)
+        if (t.diagnosticos.length) {
+          for (const d of t.diagnosticos) {
+            console.log(`        ! Diagnóstico: ${d}`)
+          }
+        }
+      }
+    } else {
+      console.log('    (nenhuma tarefa vinculada)')
+    }
+    console.log('')
+  }
+
+  console.log('(Consulta derivada somente-leitura. O registro de planos e tarefas não implica aprovação humana de execução.)')
+  return resultados
+}
+
+export function vincularPlano(id: string, flags: Record<string, string | undefined>, planoOuArquivo?: string): void {
   const c = caminhos()
+  const planos = carregarPlanos()
+
+  let arquivo = flags.arquivo?.trim()
+  let secao = flags.secao?.trim() || null
+
+  const idPlano = flags.plano?.trim() || (planoOuArquivo && !flags.arquivo ? planoOuArquivo.trim() : null)
+  if (idPlano) {
+    const encontrado = planos.find((p) => p.id === idPlano || p.id.toLowerCase() === idPlano.toLowerCase())
+    if (encontrado) {
+      arquivo = encontrado.arquivo
+      if (!secao && encontrado.secao) secao = encontrado.secao
+    } else if (!arquivo && (idPlano.endsWith('.md') || existe(join(c.raiz, idPlano)))) {
+      arquivo = idPlano
+    }
+  }
+
+  if (!arquivo) {
+    throw new Error(`Falta plano ou --arquivo. Use: mentor task vincular-plano ${id} [<PLANO-ID> | --plano <PLANO-ID> | --arquivo <path>] [--secao <id>]`)
+  }
+
   const todas = carregarTarefas()
   const t = todas.find((x) => x.id === id)
   if (!t) throw new Error(`Tarefa ${id} nao encontrada.`)
@@ -360,7 +713,6 @@ export function vincularPlano(id: string, flags: Record<string, string | undefin
 
   const stat = lstatSync(abs)
   let sha256 = ''
-  const secao = flags.secao?.trim() || null
 
   if (stat.isDirectory()) {
     const readme = join(abs, 'README.md')
@@ -378,27 +730,78 @@ export function vincularPlano(id: string, flags: Record<string, string | undefin
     }
   }
 
-  t.plano_ref = {
-    arquivo: rel,
-    sha256,
-    secao,
-  }
-
   // Procura se tem contrato acompanhante
-  const contratoJson = stat.isDirectory() ? join(abs, 'contrato.json') : abs.replace(/\.md$/, '.contrato.json')
-  if (existsSync(contratoJson)) {
+  const contratoJson1 = stat.isDirectory() ? join(abs, 'contrato.json') : abs.replace(/\.md$/, '.contrato.json')
+  const contratoJson2 = stat.isDirectory() ? null : abs.replace(/\.md$/, '.json')
+  const caminhoContrato = existsSync(contratoJson1) ? contratoJson1 : (contratoJson2 && existsSync(contratoJson2) ? contratoJson2 : null)
+  let parsedContrato: ContratoPlano | null = null
+
+  if (caminhoContrato) {
     try {
-      const parsed = lerJson<ContratoPlano>(contratoJson)
-      if (parsed.muda) t.plano.muda = parsed.muda
-      if (parsed.criterios_aceite) t.plano.criterios_aceite = parsed.criterios_aceite
+      parsedContrato = lerJson<ContratoPlano>(caminhoContrato)
+      if (parsedContrato.versao !== undefined) t.plano.versao = Number(parsedContrato.versao)
+      if (parsedContrato.muda && parsedContrato.muda.length > 0) t.plano.muda = parsedContrato.muda
+      if (parsedContrato.criterios_aceite && parsedContrato.criterios_aceite.length > 0) t.plano.criterios_aceite = parsedContrato.criterios_aceite
+      if (parsedContrato.impacto !== undefined) t.plano.impacto = parsedContrato.impacto
+      if (parsedContrato.riscos && parsedContrato.riscos.length > 0) t.plano.riscos = parsedContrato.riscos
+      if (parsedContrato.dependencias_novas) t.plano.dependencias_novas = parsedContrato.dependencias_novas
+      if (parsedContrato.proporcionalidade !== undefined) t.plano.proporcionalidade = parsedContrato.proporcionalidade
+      if (parsedContrato.decisoes_aplicaveis !== undefined) t.plano.decisoes_aplicaveis = parsedContrato.decisoes_aplicaveis
+      if (parsedContrato.reuso !== undefined) t.plano.reuso = parsedContrato.reuso
+      if (parsedContrato.habilidades !== undefined) t.plano.habilidades = parsedContrato.habilidades
+      if (parsedContrato.avaliacao !== undefined) t.plano.avaliacao = parsedContrato.avaliacao
+      if (parsedContrato.documentos_herdados && parsedContrato.documentos_herdados.length > 0) {
+        t.plano.documentos_herdados = parsedContrato.documentos_herdados
+      }
     } catch {
       // continua
     }
   }
 
+  // Gera manifesto seletivo por herança em plano_ref.manifesto (Fatia E)
+  const manifesto: Record<string, string> = {}
+  const chavePrincipal = stat.isDirectory() ? join(rel, 'README.md').replace(/\\/g, '/') : rel
+  manifesto[chavePrincipal] = sha256
+  if (caminhoContrato) {
+    const relContrato = relative(c.raiz, caminhoContrato).replace(/\\/g, '/')
+    manifesto[relContrato] = sha256DoArquivo(caminhoContrato)
+  }
+  const herdados = parsedContrato?.documentos_herdados ?? t.plano.documentos_herdados ?? []
+  for (const doc of herdados) {
+    if (!doc || typeof doc !== 'string') continue
+    const limpo = normalizarCaminhoRelativo(doc)
+    let absDoc = join(c.raiz, limpo)
+    if (!existsSync(absDoc)) {
+      const naPasta = join(stat.isDirectory() ? abs : dirname(abs), limpo)
+      if (existsSync(naPasta)) absDoc = naPasta
+    }
+    if (existsSync(absDoc)) {
+      const chaveRel = relative(c.raiz, absDoc).replace(/\\/g, '/')
+      manifesto[chaveRel] = sha256DoArquivo(absDoc)
+    }
+  }
+
+  t.plano_ref = {
+    arquivo: rel,
+    sha256,
+    secao,
+    manifesto,
+  }
+
   // Localiza arquivo json da tarefa para gravar
   const arquivoTarefa = join(t.estado === 'concluida' ? c.concluidas : c.abertas, `${t.id}.json`)
   escreverJson(arquivoTarefa, t)
+
+  // Se a tarefa estiver aberta e o plano tiver conteúdo, atualiza a narrativa com cópia integral do plano
+  if (t.estado !== 'concluida') {
+    const caminhoNarrativa = join(c.abertas, `${t.id}.md`)
+    const planoRes = resolverPlano(t)
+    const textoAtual = existe(caminhoNarrativa) ? lerTexto(caminhoNarrativa) : null
+    const resInc = incorporarPlanoNaNarrativa(textoAtual, t, planoRes)
+    if (resInc.modificado) {
+      escreverTexto(caminhoNarrativa, resInc.conteudo)
+    }
+  }
 
   console.log(`Tarefa ${id} vinculada ao plano "${rel}" (sha256: ${sha256.slice(0, 8)}).`)
 }

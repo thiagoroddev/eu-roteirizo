@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { renameSync, rmSync } from 'node:fs'
-import { isAbsolute, join, resolve } from 'node:path'
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import {
   agora, caminhos, caminhoCorrespondeDeclaracao, extrairCaminhosDeclarados, escreverJson,
   escreverTexto, existe, lerJson, lerTexto, listar, NOME_DOS_DOCUMENTOS,
@@ -25,6 +25,34 @@ import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
 import { origemNaoResolve } from './cmd-fila.ts'
+import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
+import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
+
+/**
+ * Recupera o log completo de uma evidência (de critério ou gate).
+ * Se possuir `log_ref` e o arquivo existir em disco, lê o conteúdo integral do arquivo.
+ * Caso contrário, faz fallback seguro para o campo `saida`.
+ */
+export function obterLogDeEvidencia(
+  evidencia: { saida?: string | null; log_ref?: string | null } | null | undefined,
+  raiz?: string,
+): string {
+  if (!evidencia) return ''
+  const c = raiz ? { raiz } : caminhos()
+  if (evidencia.log_ref) {
+    const caminhoAbs = isAbsolute(evidencia.log_ref)
+      ? evidencia.log_ref
+      : join(c.raiz, evidencia.log_ref)
+    if (existsSync(caminhoAbs)) {
+      try {
+        return readFileSync(caminhoAbs, 'utf8')
+      } catch {
+        // fallback para saida
+      }
+    }
+  }
+  return evidencia.saida ?? ''
+}
 
 type Flags = Record<string, string | undefined>
 
@@ -397,13 +425,24 @@ export function iniciar(id: string, flags: Flags = {}): void {
     }
     if (!tarefa.plano) {
       tarefa.plano = {
+        versao: planoRes.versao,
         muda: planoRes.muda,
         criterios_aceite: planoRes.criterios_aceite,
         impacto: planoRes.impacto,
         riscos: planoRes.riscos,
         dependencias_novas: planoRes.dependencias_novas,
         proporcionalidade: planoRes.proporcionalidade,
+        decisoes_aplicaveis: planoRes.decisoes_aplicaveis,
+        reuso: planoRes.reuso,
+        habilidades: planoRes.habilidades,
+        avaliacao: planoRes.avaliacao,
       }
+    } else {
+      if (planoRes.versao !== undefined && tarefa.plano.versao === undefined) tarefa.plano.versao = planoRes.versao
+      if (planoRes.decisoes_aplicaveis !== undefined && tarefa.plano.decisoes_aplicaveis === undefined) tarefa.plano.decisoes_aplicaveis = planoRes.decisoes_aplicaveis
+      if (planoRes.reuso !== undefined && tarefa.plano.reuso === undefined) tarefa.plano.reuso = planoRes.reuso
+      if (planoRes.habilidades !== undefined && tarefa.plano.habilidades === undefined) tarefa.plano.habilidades = planoRes.habilidades
+      if (planoRes.avaliacao !== undefined && tarefa.plano.avaliacao === undefined) tarefa.plano.avaliacao = planoRes.avaliacao
     }
   } else if (planoPreenchido) {
     // Mantem o plano aprovado; os campos que faltarem aparecem nas travas do finalizar.
@@ -518,10 +557,15 @@ export function iniciar(id: string, flags: Flags = {}): void {
   escreverJson(caminho, tarefa)
 
   const narrativa = narrativaDe(caminho)
-  if (!existe(narrativa)) {
-    if (tarefa.plano_ref) {
-      escreverTexto(narrativa, [`# ${tarefa.id} · ${tarefa.titulo}`, '', `Plano de referencia: ${tarefa.plano_ref.arquivo}`].join('\n'))
-    } else if (tarefa.perfil === 'compacto') {
+  if (tarefa.plano_ref) {
+    const planoRes = resolverPlano(tarefa)
+    const textoAtual = existe(narrativa) ? lerTexto(narrativa) : null
+    const resInc = incorporarPlanoNaNarrativa(textoAtual, tarefa, planoRes)
+    if (resInc.modificado || !existe(narrativa)) {
+      escreverTexto(narrativa, resInc.conteudo)
+    }
+  } else if (!existe(narrativa)) {
+    if (tarefa.perfil === 'compacto') {
       escreverTexto(
         narrativa,
         [
@@ -925,6 +969,14 @@ function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
   tarefa.estado = 'concluida'
   tarefa.concluida_em = agora().log
 
+  if (existe(narrativa)) {
+    const textoNarrativa = lerTexto(narrativa)
+    const extMemoria = extrairMemoriaOperacional(textoNarrativa)
+    if (extMemoria.memoria) {
+      tarefa.memoria_operacional = extMemoria.memoria
+    }
+  }
+
   const base = `${agora().nome}--${tarefa.id}`
   tarefa.narrativa = `${base}--estudo-humano.md`
   escreverJson(`${c.concluidas}/${base}.json`, tarefa)
@@ -1224,6 +1276,82 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
+  // Contratos versão >= 2: validação estruturada dos novos campos
+  if (tarefa.plano?.versao && tarefa.plano.versao >= 2) {
+    // 1. decisoes_aplicaveis
+    const dec = tarefa.plano.decisoes_aplicaveis
+    if (!dec) {
+      impedimentos.push('plano versao 2 exige "decisoes_aplicaveis" preenchido (ou justificativa explicita de ausencia)')
+    } else if (Array.isArray(dec)) {
+      if (dec.length === 0) {
+        impedimentos.push('plano versao 2 exige "decisoes_aplicaveis" com pelo menos uma decisao ou justificativa explicita de ausencia')
+      } else {
+        const algumInvalido = dec.some((d) => !d.adr || !d.adr.trim() || !d.aplicacao || !d.aplicacao.trim())
+        if (algumInvalido) {
+          impedimentos.push('itens em "decisoes_aplicaveis" exigem "adr" e "aplicacao" preenchidos')
+        }
+      }
+    } else if (typeof dec === 'object') {
+      if (!dec.motivo_ausencia || !dec.motivo_ausencia.trim()) {
+        impedimentos.push('objeto "decisoes_aplicaveis" exige "motivo_ausencia" preenchido quando nao ha diretrizes aplicaveis')
+      }
+    }
+
+    // 2. reuso
+    const reu = tarefa.plano.reuso
+    if (!reu) {
+      impedimentos.push('plano versao 2 exige secao "reuso" preenchida (existentes, novos ou motivo_sem_reuso)')
+    } else {
+      const temExistentes = Array.isArray(reu.existentes) && reu.existentes.length > 0
+      const temNovos = Array.isArray(reu.novos) && reu.novos.length > 0
+      const temMotivo = Boolean(reu.motivo_sem_reuso && reu.motivo_sem_reuso.trim())
+      if (!temExistentes && !temNovos && !temMotivo) {
+        impedimentos.push('secao "reuso" exige lista de existentes, lista de novos ou "motivo_sem_reuso"')
+      }
+      if (Array.isArray(reu.novos)) {
+        const novoInvalido = reu.novos.some((n) => !n.artefato || !n.artefato.trim() || !n.local || !n.local.trim() || !n.motivo || !n.motivo.trim())
+        if (novoInvalido) {
+          impedimentos.push('cada item em "reuso.novos" exige artefato, local e motivo preenchidos')
+        }
+      }
+    }
+
+    // 3. habilidades
+    const hab = tarefa.plano.habilidades
+    if (!hab) {
+      impedimentos.push('plano versao 2 exige secao "habilidades" preenchida (planejamento e/ou execucao)')
+    } else {
+      const temPlan = Array.isArray(hab.planejamento) && hab.planejamento.length > 0
+      const temExec = Array.isArray(hab.execucao) && hab.execucao.length > 0
+      if (!temPlan && !temExec) {
+        impedimentos.push('secao "habilidades" exige itens em planejamento ou execucao')
+      }
+      const todasHabs = [...(hab.planejamento ?? []), ...(hab.execucao ?? [])]
+      const habInvalida = todasHabs.some((h) => !h.nome || !h.nome.trim() || !h.motivo || !h.motivo.trim())
+      if (habInvalida) {
+        impedimentos.push('cada item em "habilidades" exige nome e motivo preenchidos')
+      }
+    }
+
+    // 4. avaliacao
+    const av = tarefa.plano.avaliacao
+    if (!av) {
+      impedimentos.push('plano versao 2 exige secao "avaliacao" preenchida (planejamento e/ou execucao)')
+    } else {
+      const temPlan = Boolean(av.planejamento)
+      const temExec = Boolean(av.execucao)
+      if (!temPlan && !temExec) {
+        impedimentos.push('secao "avaliacao" exige dados em planejamento ou execucao')
+      }
+      for (const [fase, dados] of Object.entries(av)) {
+        if (!dados) continue
+        if (!dados.complexidade || !dados.dimensao_dominante || !dados.justificativa || !dados.perfil_modelo || !dados.effort) {
+          impedimentos.push(`avaliacao.${fase} exige complexidade, dimensao_dominante, justificativa, perfil_modelo e effort`)
+        }
+      }
+    }
+  }
+
   // Com metodo tdd ou bdd, o gate de testes precisa ter sido visto vermelho antes do verde.
   const metodo = (ctx['qualidade'] as { metodo_de_teste?: MetodoDeTeste } | undefined)?.metodo_de_teste
   if (!melhoriaDoMentor && politica.gates_obrigatorios.includes('testes') && metodo && METODOS_COM_VERMELHO.includes(metodo) && tarefa.tipo !== 'SPIKE') {
@@ -1245,7 +1373,9 @@ export function finalizar(id: string, flags: Flags = {}): void {
   const narrativa = narrativaDe(caminho)
   if (!existe(narrativa)) {
     if (tarefa.plano_ref) {
-      escreverTexto(narrativa, `# ${tarefa.id} · ${tarefa.titulo}\n\nPlano referenciado: ${tarefa.plano_ref.arquivo}\n`)
+      const planoRes = resolverPlano(tarefa)
+      const resInc = incorporarPlanoNaNarrativa(null, tarefa, planoRes)
+      escreverTexto(narrativa, resInc.conteudo)
     } else {
       impedimentos.push('narrativa ausente')
     }
@@ -1257,6 +1387,15 @@ export function finalizar(id: string, flags: Flags = {}): void {
       impedimentos.push(`marcador ${MARCADOR} nao preenchido na narrativa`)
     }
     impedimentos.push(...problemasDoDesfecho(conteudoNarrativa))
+
+    // Validação de memória operacional na narrativa
+    const extMemoria = extrairMemoriaOperacional(conteudoNarrativa)
+    const versaoPlano = tarefa.plano?.versao ?? (tarefa.plano_ref ? resolverPlano(tarefa).versao : undefined)
+    if (extMemoria.erro) {
+      impedimentos.push(extMemoria.erro)
+    } else if (versaoPlano && versaoPlano >= 2 && !extMemoria.memoria) {
+      impedimentos.push('tarefa versao 2 exige bloco "```json mentor:memoria" no Desfecho com resultado, aprendizados e limites_conhecidos')
+    }
   }
 
   for (const [nome, decl] of melhoriaDoMentor ? [] : Object.entries(ctx.gates).filter(([nome]) => politica.gates_obrigatorios.includes(nome))) {
@@ -1625,6 +1764,7 @@ export function criterio(id: string, indiceStr: string, flags: Flags): void {
   }
   let comando: string | null = null
   let saida: string | null = null
+  let logRef: string | null = null
   let codigoSaida: number | null = null
   // `--cmd` e' o nome que a ajuda anunciou ate' a 0.7.0; os dois valem para nao quebrar quem seguiu a ajuda.
   const comandoPedido = flags.comando ?? flags.cmd
@@ -1632,10 +1772,30 @@ export function criterio(id: string, indiceStr: string, flags: Flags): void {
     comando = comandoPedido
     const r = spawnSync(comando, { shell: true, encoding: 'utf8', cwd: caminhos().raiz, timeout: 60_000 })
     codigoSaida = r.status
-    saida = recortar(`${r.stdout ?? ''}${r.stderr ?? ''}`.trim())
+    const saidaBruta = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim()
+
+    // Persiste log detalhado sob docs/.evidencias/logs/ (Fatia D3)
+    const pastaLogs = pastaDeLogs()
+    const nomeLog = `${id}-criterio-${idx}-${Date.now()}.log`
+    const caminhoAbsLog = join(pastaLogs, nomeLog)
+    writeFileSync(caminhoAbsLog, saidaBruta, 'utf8')
+    logRef = relative(caminhos().raiz, caminhoAbsLog).replace(/\\/g, '/')
+
+    // Armazena resumo conciso no JSON para compacidade
+    saida = recortarResumo(saidaBruta)
   } else if (flags.saida) {
-    saida = flags.saida.trim()
+    const textoSaida = flags.saida.trim()
     codigoSaida = 0
+    if (textoSaida.length > 500) {
+      const pastaLogs = pastaDeLogs()
+      const nomeLog = `${id}-criterio-${idx}-${Date.now()}.log`
+      const caminhoAbsLog = join(pastaLogs, nomeLog)
+      writeFileSync(caminhoAbsLog, textoSaida, 'utf8')
+      logRef = relative(caminhos().raiz, caminhoAbsLog).replace(/\\/g, '/')
+      saida = recortarResumo(textoSaida)
+    } else {
+      saida = textoSaida
+    }
   } else {
     throw new Error('mentor task criterio exige --comando "<cmd>" ou --saida "<texto>".')
   }
@@ -1655,6 +1815,7 @@ export function criterio(id: string, indiceStr: string, flags: Flags): void {
     comando,
     codigo_saida: codigoSaida,
     saida,
+    log_ref: logRef,
     executado_em: agora().log,
   }
   escreverJson(caminho, tarefa)

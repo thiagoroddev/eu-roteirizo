@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { inicializar } from './cmd-init.ts'
 import { anexar, criterio, fila, finalizar, iniciar, nova, pausar, retomar, validar } from './cmd-tarefa.ts'
-import { absorver, cancelar, fatiar, guardar, listarReserva, puxar } from './cmd-fila.ts'
+import { absorver, cancelar, desvincular, fatiar, guardar, listarReserva, puxar } from './cmd-fila.ts'
 import { adicionarFerramenta } from './cmd-stack.ts'
 import { verificar } from './cmd-verificar.ts'
 import { relatar as relatarRegras, sincronizar as sincronizarRegras } from './cmd-regras.ts'
@@ -19,7 +19,7 @@ import { contextoIncremental, preparar as prepararAuditoria, registrar as regist
 import { novaReferencia, relatarReferencias } from './cmd-referencia.ts'
 import { novaInvariante, relatarInvariantes } from './cmd-invariante.ts'
 import { novoRequisito, relatarRequisitos } from './cmd-requisito.ts'
-import { importarPlano, listarPlanos, registrarPlano, vincularPlano } from './cmd-plano.ts'
+import { importarPlano, listarPlanos, registrarPlano, statusPlano, vincularPlano } from './cmd-plano.ts'
 import { listarPatches, registrarPatch, registrarTodosPatches } from './cmd-patches.ts'
 import { executarGateDaTarefa, executarGatesDaTarefa } from './executor-gates.ts'
 import { regenerarTudo } from './vistas.ts'
@@ -42,7 +42,9 @@ mentor <comando>
        [--valor --urgencia --depende --requisitos --cerimonia --fatia-de]
   task puxar <ID>                      reserva -> ciclo, conferindo a regra de passagem
   task guardar <ID>                    ciclo -> reserva
-  task fatiar <ID> --titulos "a|b|c"   divide em fatias encadeadas
+  task fatiar <ID> --titulos "a|b|c"   divide em fatias paralelas por padrao
+       [--ordem "1>2,1>3" --motivo-ordem "..."] [--esforco H/IA]
+  task desvincular <ID> --motivo "..." desvincula fatia de epico, tornando-a avulsa [--mover-para <ID>]
   task cancelar <ID> --motivo "..."    encerra sem fazer; o numero nao volta
   task absorver <ID> --por <ID>        escopo absorvido por outra tarefa
   task validar <ID> --aprovado         registra a validacao manual
@@ -62,15 +64,16 @@ mentor <comando>
   task anexar <ID> --url "..." [--gate] anexa evidencia externa (CI/PR) mesmo se concluida
   task criterio <ID> <n> --comando "..." | --saida "..."
                                        registra evidencia em criterio do plano (n comeca em 0)
-  task vincular-plano <ID> --arquivo <path> [--secao <id>]
+  task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>] [--secao <id>]
                                        vincula plano a tarefa sem copiar narrativa
   task finalizar <ID>                  fecha, vincula requisito, regenera as vistas
        [--artefatos-locais "a;b"]      dados nao rastreados no laboratorio, fora da tarefa e do commit
        [--motivo-artefatos-locais "..."] justificativa obrigatoria da exclusao explicita
        [--produto-tocado "..."]        spike que mudou arquivo fora do laboratorio, e por que
-  plano [registrar|importar|listar]    plano portatil (versao, revisao SHA-256 e contrato)
+  plano [registrar|importar|listar|status] plano portatil (versao, revisao SHA-256 e contrato)
        registrar --arquivo <caminho> [--secao <id>] [--titulo <titulo>]
        importar --arquivo <origem> --destino <destino> [--forcar]
+       status [<PLANO-ID>] [--json]     status derivado, integridade de revisao e fatias vinculadas
   planos                               lista planos registrados e tarefas vinculadas
   patch [listar|registrar|registrar-todos] rastreia e valida modificacoes locais em .mentor/
        registrar <arquivo> --tarefa <ID> [--teste <evidencia>]
@@ -156,7 +159,8 @@ function principal(argv: string[]): number {
       if (!sub || sub === 'listar') { listarPlanos(); return 0 }
       if (sub === 'registrar') { registrarPlano(flags); return 0 }
       if (sub === 'importar') { importarPlano(flags); return 0 }
-      throw new Error(`Subcomando de plano desconhecido: "${sub}". Use: mentor plano [registrar|importar|listar]`)
+      if (sub === 'status') { statusPlano(posicionais[1], flags); return 0 }
+      throw new Error(`Subcomando de plano desconhecido: "${sub}". Use: mentor plano [registrar|importar|listar|status]`)
     }
     case 'planos': {
       listarPlanos(); return 0
@@ -244,11 +248,12 @@ function principal(argv: string[]): number {
       if (sub === 'puxar') { puxar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'guardar') { guardar(id); return 0 }
       if (sub === 'fatiar') { fatiar(id, flags); return 0 }
+      if (sub === 'desvincular') { desvincular(id, flags); return 0 }
       if (sub === 'cancelar') { cancelar(id, flags.motivo); return 0 }
       if (sub === 'absorver') { absorver(id, flags.por); return 0 }
       if (sub === 'validar') { validar(id, flags); return 0 }
       if (sub === 'anexar') { anexar(id, flags); return 0 }
-      if (sub === 'vincular-plano') { vincularPlano(id, flags); return 0 }
+      if (sub === 'vincular-plano') { vincularPlano(id, flags, posicionais[2]); return 0 }
       if (sub === 'criterio') {
         const indice = posicionais[2]
         if (!indice) throw new Error('Falta o indice do criterio. Use: mentor task criterio <ID> <indice> [--comando "..."] [--saida "..."]')
