@@ -88,6 +88,8 @@ async function createProviders(
       walkingSpeedMps,
       pedestrianOptions: assumptions?.valhallaAdvanced?.pedestrian,
       valhallaAdvanced: assumptions?.valhallaAdvanced,
+      // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
+      roadGraph,
     });
     if (pointsForValhalla && pointsForValhalla.length > 0) {
       console.info(`[routing-lab/worker] Preparando matrizes veicular e pedestre do Valhalla para ${pointsForValhalla.length} pontos...`);

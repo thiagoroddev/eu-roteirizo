@@ -1,0 +1,207 @@
+{
+  "id": "TASK-BG-041",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: caminhada desenhada na calcada do lado do endereco (lado par/impar da rua, pelo pino), deslocada do eixo e com travessia explicita, nos motores A* e Valhalla, sem sobrepor a rota do veiculo e com dados ao passar o mouse",
+  "fatia_de": "TASK-BG-036",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-040"
+  ],
+  "ordem_motivo": "A fatia 4 desenha o acesso a pe do Valhalla com o caminho por segmento que a fatia 3 passa a buscar no /route pedestre",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [
+    "RF-71",
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "03/10/26 22:23",
+  "iniciada_em": "04/10/26 23:02",
+  "commit_base": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+  "concluida_em": "04/10/26 23:37",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.ts - buildSidewalkGeometry aceita referencias de lado (pino de origem e de destino) separadas dos pontos da rede: o lado vem do pino em relacao a rua, o desenho continua ligado ao ponto em frente; com referencia, o trecho termina na calcada em frente ao endereco, sem ir ao eixo",
+      "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts - findWalkingCircuit e findWalkingSegment recebem as referencias de lado (pinos dos enderecos) e as repassam ao construtor da calcada",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts - ValhallaWalkingProvider monta a calcada sobre o tracado do /route (e sobre a linha reta quando nao houver tracado) com o mesmo construtor e as mesmas referencias; bracos de esquina vindos da malha OSM local, quando carregada, para as travessias nas esquinas",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts e core/referenceEvaluation.ts - passam os pinos dos enderecos como referencia de lado do circuito",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts e node/run.ts - repassam a malha OSM local ao provedor a pe do Valhalla (bracos de esquina)",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - linhas a pe numa camada acima da rota do veiculo, com tooltip; trecho final sai da calcada em frente ao endereco",
+      "__utilidades-back-office__/routing-lab/testes: providers/sidewalkGeometry.test.ts, providers/localWalkingProvider.test.ts, providers/valhallaProvider.test.ts, core/evaluateGrouped.test.ts, browser/components/LaboratoryMap.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com o ponto em frente no eixo da rua, o lado da calcada vem do pino do endereco: cada trecho corre a 3,5 m do eixo no lado do endereco e faz travessia explicita quando o proximo endereco esta do outro lado.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/sidewalkGeometry.test.ts > lado da calcada pelo pino quando o ponto da rede esta no eixo"
+      },
+      {
+        "texto": "No A*, o circuito da parada recebe a calcada pelo lado de cada endereco (de novo como antes da TASK-BG-043).",
+        "teste": "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.test.ts > circuito com pontos no eixo usa o lado dos pinos"
+      },
+      {
+        "texto": "No Valhalla, o tracado do /route ganha a mesma calcada, com as mesmas regras de lado e travessia, e travessia nas esquinas quando a malha local esta carregada.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > tracado do /route desenhado na calcada do lado do endereco"
+      },
+      {
+        "texto": "A avaliacao passa os pinos dos enderecos como referencia de lado; distancias, tempos e conta nao mudam (a calcada e so desenho).",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts > circuito recebe os pinos como referencia de lado e a caminhada nao muda"
+      },
+      {
+        "texto": "No mapa, as linhas a pe ficam numa camada acima da rota do veiculo e mostram os dados ao passar o mouse; o trecho final sai da calcada em frente ao endereco.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > caminhada na calcada acima da rota do veiculo"
+      }
+    ],
+    "impacto": "Desenho da caminhada no mapa do laboratorio, nos dois motores. Distancias, tempos, score e vencedores nao mudam.",
+    "riscos": [
+      "Pino geocodificado no eixo da rua (zona morta de 0,25 m) nao indica lado: continua valendo a continuidade do trecho anterior, marcado como 'Lado inferido'.",
+      "No Valhalla, sem a malha OSM local nao ha bracos de esquina: o deslocamento so dobra a esquina, sem a janela de travessia.",
+      "Deslocamento de 3,5 m (decisao da TASK-RF-079) pode ficar sobreposto a rota do veiculo em zoom baixo; a camada acima garante o mouse."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram: caminhada visivel na calcada do lado do endereco, sem sobrepor o veiculo e com dados no mouse, nos dois motores. Proponho reaproveitar o construtor de calcada da TASK-RF-079, passando o pino como referencia de lado, usa-lo tambem no Valhalla e subir as linhas a pe de camada; sem modulo novo nem mudanca na conta.",
+    "pedido_original": "As entregas sao do lado direito ou esquerdo, de acordo com o numero impar ou par do endereco, era assim que funcionava, marcar o tracado deslocado pra poder visualizar ele, passar o mouse por cima e ver os dados, sem ter sobreposicao com o tracado do veiculo. So funcionava no A*, agora em nenhum mais. (04/10/26)",
+    "alternativas_profissionais": [
+      "A) Escolhida: lado pelo pino do endereco em relacao a rua (como a TASK-RF-079 fez), passado como referencia separada do ponto da rede; um construtor de calcada para os dois motores.",
+      "B) Lado pela paridade do numero (par/impar): exige saber o sentido da numeracao de cada rua, que o OSM quase nunca traz; so serviria como desempate calibrado pelos outros enderecos da mesma rua quando o pino cai no eixo. Fica fora: o pino ja indica o lado par/impar.",
+      "C) Calcadas mapeadas do OSM (footway=sidewalk): mais fiel onde existem, mas a cobertura em Ipanema e irregular e o roteamento mudaria; desproporcional para o objetivo, que e visualizar."
+    ],
+    "problema_canonico": "Deslocamento lateral de polilinha (offset curve) para desenhar calcada aproximada, com o lado decidido pela posicao do lote em relacao ao eixo da via.",
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "turf.js lineOffset",
+        "JTS/GEOS buffer e offset curve"
+      ],
+      "motivo_descarte": "O laboratorio ja tem construtor proprio de calcada (sidewalkGeometry.ts) com continuidade, travessias e esquinas testadas; trocar nao resolve o problema, que e a referencia de lado.",
+      "o_que_resta_construir": "Referencia de lado pelo pino, calcada no Valhalla, camada do mapa."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "providers/sidewalkGeometry.ts (TASK-RF-079)",
+      "custo_estimado": "zero",
+      "dependencias_ou_infra": "nenhuma",
+      "tempo_substituido": "n/a"
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Caminhada desenhada na calcada do lado do endereco (lado decidido pelo pino), deslocada 3,5 m do eixo, com travessias de lado e de esquina, nos motores A* e Valhalla; camada propria acima da rota do veiculo para o tooltip da caminhada.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O lado da calcada precisa vir do pino, nao do ponto da rede (que cai no eixo); e o desenho da calcada e independente do motor: o Valhalla reusa a mesma geometria usando os cruzamentos da malha OSM local. Os ids de no da malha real sao numericos, e converter para texto apagava as esquinas.",
+      "a_direcao_se_mantem": true,
+      "porque": "A calcada e so desenho: distancia, tempo e score da caminhada nao mudam, e o contrato entre fatias (LabStop[] e walkSegments com sidewalkGeometry) se mantem; resta a TASK-BG-039 nos logs, popups e dossie."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "04/10/26 23:04",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/epico-bg-036-caminhada\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:66004) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "04/10/26 23:10",
+      "commit_execucao": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+      "arvore_hash": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-041-testes-1791166258085.log",
+      "chave_cache": "3ca376a0aa94eee3de0a66401e7064be131b2b845939177e3e4bfbfb03cf82d5",
+      "digest_insumos": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "04/10/26 23:10",
+      "commit_execucao": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+      "arvore_hash": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-041-tipos-1791166202709.log",
+      "chave_cache": "84a3efd9355a9111258f112af9f77ac87ac8ed116cfe67b4e9b68534e9133de2",
+      "digest_insumos": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "04/10/26 23:10",
+      "commit_execucao": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+      "arvore_hash": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-041-lint-1791166222950.log",
+      "chave_cache": "5b5483a2b34f91e76567411df9a75f7f19884353216c916840f556c080920f2d",
+      "digest_insumos": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.5 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "04/10/26 23:11",
+      "commit_execucao": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+      "arvore_hash": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-041-build-1791166273079.log",
+      "chave_cache": "102537b198a1f29cd5ba7bc4c8ddc959489687abf51205787697295169b009b0",
+      "digest_insumos": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou o laboratorio (06-07-2026.xlsx) nos motores A* e Valhalla: parada #13 (6 enderecos, 11 pacotes) com a caminhada desenhada na calcada do lado de cada endereco, deslocada do eixo e sem sobrepor a rota do veiculo; caminhada inalterada (309/305 m na parada, 3.40 km na rodada Valhalla); respondeu 'validado'.",
+      "executado_em": "04/10/26 23:36",
+      "commit_execucao": "f8dbc307a2d29b4e697ee57d7bebcc1921eb03a1",
+      "arvore_hash": "417d394ac8f0b2c89bacb8630a11cd02053fbcb1",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "04/10/26 23:36",
+  "validacao_motivo": "Mantenedor rodou o laboratorio (06-07-2026.xlsx) nos motores A* e Valhalla: parada #13 (6 enderecos, 11 pacotes) com a caminhada desenhada na calcada do lado de cada endereco, deslocada do eixo e sem sobrepor a rota do veiculo; caminhada inalterada (309/305 m na parada, 3.40 km na rodada Valhalla); respondeu 'validado'.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-04--23h37--TASK-BG-041--estudo-humano.md",
+  "plano_do_epico": null
+}

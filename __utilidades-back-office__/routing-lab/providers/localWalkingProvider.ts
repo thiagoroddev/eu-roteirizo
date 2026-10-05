@@ -46,11 +46,30 @@ export interface WalkingCircuitsPreparation {
   readonly maxDivergenceMeters: number;
 }
 
+/** Pinos de origem e destino de um trecho: decidem o lado da calçada desenhada (TASK-BG-041). */
+export interface WalkingSideReference {
+  readonly from?: Coordinate;
+  readonly to?: Coordinate;
+}
+
+export interface WalkingCircuitOptions {
+  /** Pino de cada endereço, alinhado aos pontos do circuito: o lado da calçada é o do endereço (TASK-BG-041). */
+  readonly sideHints?: readonly Coordinate[];
+}
+
+/** Referência de lado do trecho i do circuito âncora -> pontos -> âncora (a âncora não tem pino). */
+export const circuitSideReference = (index: number, memberCount: number, options?: WalkingCircuitOptions): WalkingSideReference | undefined => {
+  if (!options?.sideHints) return undefined;
+  const from = index > 0 ? options.sideHints[index - 1] : undefined;
+  const to = index < memberCount ? options.sideHints[index] : undefined;
+  return from || to ? { ...(from ? { from } : {}), ...(to ? { to } : {}) } : undefined;
+};
+
 export interface WalkingRoutingProvider {
   readonly providerId?: string;
   readonly profileId?: string;
-  findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate): WalkingRouteSegment;
-  findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]): WalkingCircuitResult;
+  findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate, sideReference?: WalkingSideReference): WalkingRouteSegment;
+  findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[], options?: WalkingCircuitOptions): WalkingCircuitResult;
   /**
    * Opcional: troca, antes da avaliação, a distância das pernas destes circuitos pela do traçado do motor
    * (com o traçado e as vias), para a conta e o desenho usarem o mesmo caminho (TASK-BG-040).
@@ -122,7 +141,7 @@ export class LocalWalkingProvider implements WalkingRoutingProvider {
   /**
    * Encontra o trajeto pedestre entre dois pontos sobre o grafo ou estimativa.
    */
-  public findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate): WalkingRouteSegment {
+  public findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate, sideReference?: WalkingSideReference): WalkingRouteSegment {
     // Mesma coordenada: deslocamento nulo
     if (from.lat === to.lat && from.lng === to.lng) {
       return {
@@ -200,6 +219,7 @@ export class LocalWalkingProvider implements WalkingRoutingProvider {
       });
       const sidewalkGeometry = buildSidewalkGeometry(streetPath, from, to, {
         previousSidewalkPosition,
+        ...(sideReference ? { sideReference } : {}),
         ...(tangentFrom && tangentTo ? { tangent: [tangentFrom, tangentTo] } : {}),
         junctions,
       });
@@ -233,7 +253,7 @@ export class LocalWalkingProvider implements WalkingRoutingProvider {
    * @param anchor Coordenada da âncora onde o veículo fica estacionado.
    * @param memberCoords Coordenadas das entregas do grupo, na ordem de visita a pé.
    */
-  public findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]): WalkingCircuitResult {
+  public findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[], options?: WalkingCircuitOptions): WalkingCircuitResult {
     if (memberCoords.length === 0) {
       return {
         distanceMeters: 0,
@@ -261,7 +281,7 @@ export class LocalWalkingProvider implements WalkingRoutingProvider {
     let previousSidewalkPosition: Coordinate | undefined;
 
     for (let i = 0; i < hops.length - 1; i++) {
-      const seg = this.findWalkingSegment(hops[i], hops[i + 1], previousSidewalkPosition);
+      const seg = this.findWalkingSegment(hops[i], hops[i + 1], previousSidewalkPosition, circuitSideReference(i, memberCoords.length, options));
       const lastPart = seg.sidewalkGeometry?.parts.at(-1);
       // Zero-length legs preserve continuity; a disconnected/estimated leg resets it.
       if (lastPart) previousSidewalkPosition = lastPart.kind === "access" ? lastPart.path[0] : lastPart.path.at(-1);

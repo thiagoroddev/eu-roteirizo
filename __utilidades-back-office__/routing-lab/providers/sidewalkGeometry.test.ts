@@ -20,6 +20,22 @@ describe("sidewalk geometry", () => {
     expect(geometry.sideInferred).toBe(false);
   });
 
+  it("lado da calcada pelo pino quando o ponto da rede esta no eixo", () => {
+    // TASK-BG-041: a rede vai até o ponto em frente ao endereço, no eixo (y = 0); o lado vem do pino.
+    const geometry = buildSidewalkGeometry([p(0, 0), p(100, 0)], p(0, 0), p(100, 0), { sideReference: { from: p(0, 20), to: p(100, -20) } })!;
+    expect(geometry.parts.find((part) => part.kind === "sidewalk")!.path.map((c) => xy(c)[1])).toEqual([3.5, 3.5]);
+    expect(geometry.parts.find((part) => part.reason === "side-change")).toBeDefined();
+    // Começa e termina na calçada em frente ao endereço, sem ir ao eixo e voltar.
+    expect(geometry.parts.some((part) => part.kind === "access")).toBe(false);
+    const [startX, startY] = xy(geometry.path[0]);
+    const [endX, endY] = xy(geometry.path.at(-1)!);
+    expect(startX).toBeCloseTo(0, 6);
+    expect(startY).toBeCloseTo(3.5, 6);
+    expect(endX).toBeCloseTo(100, 6);
+    expect(endY).toBeCloseTo(-3.5, 6);
+    expect(geometry.sideInferred).toBe(false);
+  });
+
   it("crosses perpendicular at the destination projection when sides differ", () => {
     const geometry = buildSidewalkGeometry([p(0, 0), p(100, 0)], p(0, 8), p(100, -8))!;
     const crossing = geometry.parts.find((part) => part.kind === "crossing")!;

@@ -70,6 +70,22 @@ describe("localWalkingProvider.ts - Provedor de Roteamento Pedestre", () => {
     expect([...graph.adj]).toEqual(before);
   });
 
+  it("circuito com pontos no eixo usa o lado dos pinos", () => {
+    // TASK-BG-041: âncora e pontos em frente aos endereços no eixo (y = 0); pinos ao norte e ao sul.
+    const provider = new LocalWalkingProvider(junctionGraph(false));
+    const anchor = meterPoint(10, 0);
+    const curbs = [meterPoint(40, 0), meterPoint(90, 0)];
+    const pins = [meterPoint(40, 15), meterPoint(90, -15)];
+    const circuit = provider.findWalkingCircuit(anchor, curbs, { sideHints: pins });
+    const lateral = (c: { lat: number }) => c.lat * ((6371000 * Math.PI) / 180);
+    const [toFirst, toSecond] = circuit.segments;
+    for (const point of toFirst.sidewalkGeometry!.parts.find((part) => part.kind === "sidewalk")!.path) expect(lateral(point)).toBeCloseTo(3.5, 6);
+    expect(toSecond.sidewalkGeometry!.parts.some((part) => part.reason === "side-change")).toBe(true);
+    expect(lateral(toSecond.sidewalkGeometry!.path.at(-1)!)).toBeCloseTo(-3.5, 6);
+    // Só desenho: a distância do circuito não muda.
+    expect(circuit.distanceMeters).toBe(provider.findWalkingCircuit(anchor, curbs).distanceMeters);
+  });
+
   it("shows a perpendicular crossing for opposite addresses with coincident map projections", () => {
     const provider = new LocalWalkingProvider(junctionGraph(false));
     const segment = provider.findWalkingSegment(meterPoint(25, 8), meterPoint(25, -8));

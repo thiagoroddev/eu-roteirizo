@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { Coordinate } from "../core/types";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { LabRunAttempt } from "../core/manifest";
 import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, decodeValhallaShape, enrichAttemptWithValhallaRoutes } from "./valhallaProvider";
 
@@ -496,5 +497,105 @@ describe("valhallaProvider.ts - caminhada pelo tracado do /route pedestre (TASK-
     expect(leg.distanceMeters).toBe(110);
     expect(leg.path).toEqual([curb1, curb2]);
     expect(leg.evidence.reason).toBe("valhalla-matrix");
+  });
+});
+
+describe("valhallaProvider.ts - caminhada na calcada (TASK-BG-041)", () => {
+  // Metros no equador: rua leste-oeste em y = 0, cruzamento em x = 50 com braço para o norte.
+  const mpd = (6371000 * Math.PI) / 180;
+  const p = (x: number, y: number): Coordinate => ({ lat: y / mpd, lng: x / mpd });
+  const anchor = p(0, 0);
+  const curb = p(100, 0);
+  const junction = p(50, 0);
+  const pin = p(100, 15);
+  const encode = (points: readonly Coordinate[]): string => {
+    let out = "";
+    let prevLat = 0;
+    let prevLng = 0;
+    const put = (value: number) => {
+      let v = value < 0 ? ~(value << 1) : value << 1;
+      while (v >= 0x20) {
+        out += String.fromCharCode((0x20 | (v & 0x1f)) + 63);
+        v >>= 5;
+      }
+      out += String.fromCharCode(v + 63);
+    };
+    for (const c of points) {
+      const lat = Math.round(c.lat * 1e6);
+      const lng = Math.round(c.lng * 1e6);
+      put(lat - prevLat);
+      put(lng - prevLng);
+      prevLat = lat;
+      prevLng = lng;
+    }
+    return out;
+  };
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.includes("/sources_to_targets"))
+      return {
+        ok: true,
+        json: async () => ({
+          sources_to_targets: [
+            [
+              { distance: 0, time: 0 },
+              { distance: 0.1, time: 100 },
+            ],
+            [
+              { distance: 0.1, time: 100 },
+              { distance: 0, time: 0 },
+            ],
+          ],
+        }),
+      };
+    return {
+      ok: true,
+      json: async () => ({
+        trip: {
+          summary: { time: 200, length: 0.2 },
+          legs: [
+            { shape: encode([anchor, junction, curb]), summary: { time: 100, length: 0.1 }, maneuvers: [{ street_names: ["Rua X"] }] },
+            { shape: encode([curb, junction, anchor]), summary: { time: 100, length: 0.1 }, maneuvers: [{ street_names: ["Rua X"] }] },
+          ],
+        },
+      }),
+    };
+  });
+  const roadGraph = (): RoadGraph => {
+    // Ids numéricos, como os da malha OSM real.
+    const coords = new Map<number, Coordinate>([
+      [1, anchor],
+      [2, junction],
+      [3, curb],
+      [4, p(50, 100)],
+    ]);
+    const adj = new Map<number, { to: number; weight: number; wayName: string }[]>();
+    for (const [a, b] of [
+      [1, 2],
+      [2, 3],
+      [2, 4],
+    ]) {
+      adj.set(a, [...(adj.get(a) ?? []), { to: b, weight: 50, wayName: "Rua X" }]);
+      adj.set(b, [...(adj.get(b) ?? []), { to: a, weight: 50, wayName: "Rua X" }]);
+    }
+    return { coords, adj } as RoadGraph;
+  };
+
+  it("tracado do /route desenhado na calcada do lado do endereco", async () => {
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const walking = new ValhallaWalkingProvider(client, { walkingSpeedMps: 1, roadGraph: roadGraph() });
+    await walking.preparar([anchor, curb]);
+    await walking.prepararCircuitos([{ anchor, points: [curb] }]);
+
+    const circuit = walking.findWalkingCircuit(anchor, [curb], { sideHints: [pin] });
+    const toAddress = circuit.segments[0].sidewalkGeometry!;
+    expect(toAddress.offsetMeters).toBe(3.5);
+    // Pino ao norte: a calçada corre a 3,5 m ao norte do eixo e termina em frente ao endereço.
+    for (const part of toAddress.parts.filter((x) => x.kind === "sidewalk")) for (const c of part.path) expect(c.lat * mpd).toBeCloseTo(3.5, 4);
+    // Polilinha do Valhalla tem 6 casas decimais (~0,1 m): precisão de decímetro.
+    expect(toAddress.path.at(-1)!.lng * mpd).toBeCloseTo(100, 1);
+    // O braço norte do cruzamento corta a calçada norte: travessia na esquina.
+    expect(toAddress.parts.some((x) => x.reason === "intersection")).toBe(true);
+    // A distância continua a do /route.
+    expect(circuit.distanceMeters).toBe(200);
   });
 });

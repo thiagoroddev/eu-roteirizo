@@ -312,9 +312,31 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
     const res = evaluateGroupedSolution(scenario, [stop], dummyRoadProvider, walkingProvider, { assumptions: { walkingSpeedMps: 1.0, accessPolicy: "round_trip" } });
 
     // A rede vai até o ponto em frente a cada endereço, não até o pino.
-    expect(walkingProvider.findWalkingCircuit).toHaveBeenCalledWith(curbA, [curbA, curbB]);
+    expect(walkingProvider.findWalkingCircuit).toHaveBeenCalledWith(curbA, [curbA, curbB], expect.anything());
     // Rede 80 m + trecho final 30 m ida e volta em cada endereço (120 m) = 200 m a pé, 200 s a 1 m/s.
     expect(res.stopMetrics[0]).toMatchObject({ walkStreetMeters: 80, estimatedAccessMeters: 120, totalWalkMeters: 200, walkingSeconds: 200 });
+  });
+
+  it("circuito recebe os pinos como referencia de lado e a caminhada nao muda", () => {
+    // TASK-BG-041: a calçada é desenhada do lado do pino; a conta é a mesma.
+    const curbA = { lat: -22.95, lng: -43.19 };
+    const curbB = { lat: -22.95, lng: -43.1896 };
+    const withCurb = (id: string, curb: { lat: number; lng: number }): NormalizedDelivery => ({ ...createMockDelivery(id, curb.lat + 0.0002, curb.lng, 20), roadProjection: { position: curb } });
+    const scenario = createMockScenario([withCurb("A", curbA), withCurb("B", curbB)]);
+    const stop: LabStop = { id: "stop_lado", anchor: { position: curbA }, deliveryIds: ["A", "B"], packageCount: 2, kind: "grouped" };
+    const walkingProvider = {
+      findWalkingCircuit: vi.fn((anchor: { lat: number; lng: number }, members: readonly { lat: number; lng: number }[]) => ({
+        distanceMeters: 80,
+        durationSeconds: 80,
+        path: [anchor, ...members, anchor],
+        segments: [],
+        isConnected: true,
+        evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: false },
+      })),
+    } as unknown as LocalWalkingProvider;
+    const res = evaluateGroupedSolution(scenario, [stop], dummyRoadProvider, walkingProvider, { assumptions: { walkingSpeedMps: 1.0, accessPolicy: "round_trip" } });
+    expect(walkingProvider.findWalkingCircuit).toHaveBeenCalledWith(curbA, [curbA, curbB], { sideHints: scenario.deliveries.map((d) => d.coordinate) });
+    expect(res.stopMetrics[0]).toMatchObject({ walkStreetMeters: 80, estimatedAccessMeters: 80, totalWalkMeters: 160 });
   });
 
   it("grava os trechos a pe com rede e trecho final e a soma bate com a parada", () => {

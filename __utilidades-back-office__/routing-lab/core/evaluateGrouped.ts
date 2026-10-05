@@ -135,7 +135,8 @@ export const evaluateGroupedSolution = (
     // até cada pino entra abaixo, como acesso ida e volta (TASK-BG-043).
     const anchorCoord = stop.anchor.position;
     const memberCoords = memberDeliveries.map(walkTarget);
-    const circuit: WalkingCircuitResult = walkingProvider.findWalkingCircuit(anchorCoord, memberCoords);
+    // O pino de cada endereço decide o lado da calçada desenhada (TASK-BG-041)
+    const circuit: WalkingCircuitResult = walkingProvider.findWalkingCircuit(anchorCoord, memberCoords, { sideHints: memberDeliveries.map((d) => d.coordinate) });
 
     let stopWalkStreetMeters = circuit.distanceMeters;
     if (!circuit.isConnected || !Number.isFinite(circuit.distanceMeters)) {

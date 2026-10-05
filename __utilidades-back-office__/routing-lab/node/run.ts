@@ -151,6 +151,8 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
       walkingSpeedMps,
       pedestrianOptions: options.assumptions?.valhallaAdvanced?.pedestrian,
       valhallaAdvanced: options.assumptions?.valhallaAdvanced,
+      // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
+      roadGraph,
     });
     const points = collectScenarioPoints(scenario);
     if (points.length > 0) {

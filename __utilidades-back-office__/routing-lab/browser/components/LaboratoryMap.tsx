@@ -86,6 +86,9 @@ export interface LaboratoryMapProps {
   readonly className?: string;
 }
 
+/** Camada das linhas a pé, acima da rota do veículo (overlayPane = 400). */
+const WALKING_PANE = "walking";
+
 const formatDist = (meters?: number): string => {
   if (meters === undefined || isNaN(meters)) return "—";
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
@@ -285,6 +288,12 @@ export const LaboratoryMap = ({
       });
 
       tileLayer.addTo(map);
+
+      // Caminhada numa camada própria acima da rota do veículo, para ver e passar o mouse (TASK-BG-041)
+      if (typeof map.createPane === "function") {
+        const walkingPane = map.createPane(WALKING_PANE);
+        if (walkingPane?.style) walkingPane.style.zIndex = "450";
+      }
 
       const layerGroup = L.layerGroup().addTo(map);
       layersGroupRef.current = layerGroup;
@@ -524,7 +533,7 @@ export const LaboratoryMap = ({
       });
       layers.addLayer(anchorMarker);
       if (showWalkCircuits) {
-        const accessLine = L.polyline([anchorLatLng, [address.lat, address.lng]], { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5" }).bindTooltip(
+        const accessLine = L.polyline([anchorLatLng, [address.lat, address.lng]], { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5", pane: WALKING_PANE }).bindTooltip(
           `<strong>Caminhada a pé · Âncora ➔ endereço (Parada #${escapeHtml(String(seqNumber))})</strong><br/>${walkText}`,
           { direction: "top", sticky: true }
         );
@@ -906,12 +915,14 @@ export const LaboratoryMap = ({
                   `Distância (linha reta): <strong>${formatDist(finalLegMeters)}</strong><br/>` +
                   `Na conta, ${roundTrip ? "ida e volta" : "só ida"}: <strong>${formatDist(finalLegMeters * (roundTrip ? 2 : 1))}</strong> · ${formatDuration((finalLegMeters * (roundTrip ? 2 : 1)) / (effectiveAssumptions.walkingSpeedMps || 1))}<br/>` +
                   `Somado nos trechos a pé da parada (saída e chegada deste endereço)`;
+                // Sai da calçada em frente ao endereço, onde o trecho que chega a ele termina (TASK-BG-041)
+                const sidewalkInFront = stopMetric?.walkSegments?.[memIdx]?.sidewalkGeometry?.path.at(-1) ?? curb;
                 const finalLegLine = L.polyline(
                   [
-                    [curb.lat, curb.lng],
+                    [sidewalkInFront.lat, sidewalkInFront.lng],
                     [del.coordinate.lat, del.coordinate.lng],
                   ],
-                  { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5" }
+                  { color: "#f97316", weight: 3, opacity: 0.85, dashArray: "2, 5", pane: WALKING_PANE }
                 );
                 bindLineDetails(finalLegLine, finalLegText, { direction: "top", sticky: true });
                 bounds.extend([curb.lat, curb.lng]);
@@ -982,6 +993,7 @@ export const LaboratoryMap = ({
                     weight: isFocusedSeg ? 5 : 3.5,
                     opacity: isFocusedSeg ? 1 : 0.85,
                     dashArray: part.kind === "crossing" ? undefined : part.kind === "access" ? "2, 5" : isNetwork ? "4, 6" : "2, 5",
+                    pane: WALKING_PANE,
                   }).bindTooltip(segText + approximationText, { direction: "top", sticky: true, offset: [0, -20] });
 
                   if (typeof segmentLine.bindPopup === "function") {

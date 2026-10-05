@@ -19,6 +19,12 @@ export interface SidewalkGeometryOptions {
   readonly tangent?: readonly [Coordinate, Coordinate];
   /** Untraversed road arms at path nodes; only arms crossing the chosen curb count. */
   readonly junctions?: readonly { index: number; branches: readonly Coordinate[] }[];
+  /**
+   * Pinos dos endereços de origem e destino: decidem o lado da calçada quando `from`/`to` são os pontos da
+   * rede em frente aos endereços, no eixo da rua; com referência, o trecho começa/termina na calçada em
+   * frente ao endereço, sem ir ao eixo (TASK-BG-041).
+   */
+  readonly sideReference?: { readonly from?: Coordinate; readonly to?: Coordinate };
 }
 
 /**
@@ -52,8 +58,10 @@ export function buildSidewalkGeometry(streetPath: readonly Coordinate[], from: C
   };
   const firstDirection = directions[0];
   const lastDirection = directions.at(-1)!;
-  const fromSide = sideOf(project(from), points[0], firstDirection);
-  const toSide = sideOf(project(to), points.at(-1)!, lastDirection);
+  const sideFrom = options.sideReference?.from;
+  const sideTo = options.sideReference?.to;
+  const fromSide = sideOf(project(sideFrom && Number.isFinite(sideFrom.lat) ? sideFrom : from), points[0], firstDirection);
+  const toSide = sideOf(project(sideTo && Number.isFinite(sideTo.lat) ? sideTo : to), points.at(-1)!, lastDirection);
   const inheritedSide = options.previousSidewalkPosition ? sideOf(project(options.previousSidewalkPosition), points[0], firstDirection) : 0;
   const reversalSign = directions.slice(1).reduce((sign, direction, index) => (dot(directions[index], direction) < -0.95 ? -sign : sign), 1);
   let currentSide = fromSide || inheritedSide || toSide * reversalSign || 1;
@@ -134,7 +142,7 @@ export function buildSidewalkGeometry(streetPath: readonly Coordinate[], from: C
     const unique = path.filter((point, i) => i === 0 || length(subtract(project(point), project(path[i - 1]))) > EPSILON);
     if (unique.length >= 2) parts.push({ kind, path: unique, ...(reason ? { reason } : {}) });
   };
-  append("access", [from, unproject(curbPoints[0])]);
+  if (!sideFrom) append("access", [from, unproject(curbPoints[0])]);
   let cursor = 0;
   for (const interval of intervals) {
     append("sidewalk", slice(cursor, interval.start).map(unproject));
@@ -148,7 +156,7 @@ export function buildSidewalkGeometry(streetPath: readonly Coordinate[], from: C
     append("crossing", [destinationCurb, opposite], "side-change");
     destinationCurb = opposite;
   }
-  append("access", [destinationCurb, to]);
+  if (!sideTo) append("access", [destinationCurb, to]);
   const path = parts.flatMap((part, i) => (i === 0 ? part.path : part.path.slice(1)));
   return { path, parts, offsetMeters: OFFSET_METERS, approximate: true, sideInferred: !fromSide || !toSide };
 }

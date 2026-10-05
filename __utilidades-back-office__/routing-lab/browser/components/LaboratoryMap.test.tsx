@@ -14,6 +14,8 @@ const mapMethods = {
   remove: vi.fn().mockReturnThis(),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
+  createPane: vi.fn(() => ({ style: {} })),
+  getPane: vi.fn(() => undefined),
 };
 
 const layerGroupMethods = {
@@ -1274,6 +1276,91 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(finalLegTips).toHaveLength(2);
     expect(finalLegTips[0]).toContain("<strong>30 m</strong>");
     expect(finalLegTips[0]).toContain("ida e volta: <strong>60 m</strong>");
+  });
+
+  it("caminhada na calcada acima da rota do veiculo", () => {
+    // TASK-BG-041: linhas a pé numa camada própria acima da rota do veículo; o trecho final sai da calçada.
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+    vi.mocked(L.polyline).mockImplementation(
+      () => ({ addTo: vi.fn(), on: vi.fn().mockReturnThis(), bindTooltip: vi.fn().mockReturnThis(), bindPopup: vi.fn().mockReturnThis() }) as unknown as L.Polyline
+    );
+    const curbOf = (d: NormalizedDelivery) => ({ lat: d.coordinate.lat - 0.0002, lng: d.coordinate.lng });
+    const deliveries = mockDeliveries.slice(0, 2).map((d) => ({ ...d, roadProjection: { position: curbOf(d) }, estimatedAccessMeters: 22 }));
+    const anchor = curbOf(deliveries[0]);
+    const sidewalkInFront = { lat: curbOf(deliveries[1]).lat + 0.00003, lng: curbOf(deliveries[1]).lng };
+    const geometry = (from: { lat: number; lng: number }, to: { lat: number; lng: number }) => ({
+      path: [from, to],
+      parts: [{ kind: "sidewalk" as const, path: [from, to] }],
+      offsetMeters: 3.5,
+      approximate: true as const,
+      sideInferred: false,
+    });
+    const segment = (from: { lat: number; lng: number }, to: { lat: number; lng: number }, end = to) => ({
+      distanceMeters: 50,
+      durationSeconds: 50,
+      path: [from, to],
+      streetNames: [],
+      isConnected: true,
+      sidewalkGeometry: geometry(from, end),
+      evidence: { source: "network" as const, category: "network" as const, providerId: "t", isNetworkProven: true, isCoincident: false },
+    });
+    const attempt = {
+      attemptId: "att_calcada",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_1"],
+      stops: [{ id: "stop_1", anchor: { position: anchor }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const, importedSequence: 1 }],
+      stopMetrics: [
+        {
+          stopId: "stop_1",
+          walkStreetMeters: 150,
+          estimatedAccessMeters: 88,
+          totalWalkMeters: 238,
+          walkingSeconds: 238,
+          serviceSeconds: 240,
+          overheadSeconds: 30,
+          totalStopSeconds: 508,
+          deliveryCount: 2,
+          packageCount: 2,
+          deliveryUnitCount: 2,
+          walkSegments: [segment(anchor, anchor), segment(anchor, curbOf(deliveries[1]), sidewalkInFront), segment(curbOf(deliveries[1]), anchor)],
+        },
+      ],
+    };
+    const scenario = { ...mockScenario, deliveries, importedOrder: ["del_1", "del_2"] };
+    render(<LaboratoryMap scenario={scenario} executedScenario={scenario} attempts={[attempt]} selectedAttemptId="att_calcada" showWalkCircuits={true} />);
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+
+    expect(mapMethods.createPane).toHaveBeenCalledWith("walking");
+    const calls = vi.mocked(L.polyline).mock.calls;
+    const walkingCalls = calls.filter(([, options]) => (options as { pane?: string })?.pane === "walking");
+    expect(walkingCalls.length).toBeGreaterThanOrEqual(3);
+    // Trecho final do endereço 2 sai da calçada em frente a ele, não do eixo.
+    expect(calls.map(([coords]) => JSON.stringify(coords))).toContain(
+      JSON.stringify([
+        [sidewalkInFront.lat, sidewalkInFront.lng],
+        [deliveries[1].coordinate.lat, deliveries[1].coordinate.lng],
+      ])
+    );
   });
 
   it("trecho final usa o cenario executado, nao o importado", () => {

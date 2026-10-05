@@ -10,7 +10,18 @@
 import type { Coordinate, RouteLeg, WalkingRouteSegment, ValhallaAdvancedOptions, ValhallaAutoOptions, ValhallaPedestrianOptions } from "../core/types";
 import type { LabRunAttempt } from "../core/manifest";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
-import type { WalkingCircuitRequest, WalkingCircuitResult, WalkingCircuitsPreparation, WalkingRoutingProvider } from "./localWalkingProvider";
+import {
+  circuitSideReference,
+  type WalkingCircuitOptions,
+  type WalkingCircuitRequest,
+  type WalkingCircuitResult,
+  type WalkingCircuitsPreparation,
+  type WalkingRoutingProvider,
+  type WalkingSideReference,
+} from "./localWalkingProvider";
+import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
+import { haversine } from "../../../src/utils/routing/geo";
+import { buildSidewalkGeometry } from "./sidewalkGeometry";
 
 export function coordKey(c: Coordinate): string {
   return `${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
@@ -421,7 +432,44 @@ export interface ValhallaWalkingProviderOptions {
   readonly fallbackProvider?: WalkingRoutingProvider;
   readonly valhallaAdvanced?: ValhallaAdvancedOptions;
   readonly pedestrianOptions?: ValhallaPedestrianOptions;
+  /** Malha OSM local: cruzamentos sob o traçado viram janelas de travessia na calçada desenhada (TASK-BG-041). */
+  readonly roadGraph?: RoadGraph | null;
 }
+
+/** Cruzamentos da malha local (nós com 3+ vizinhos), para achar os braços de esquina sob um traçado. */
+interface JunctionNode {
+  readonly coord: Coordinate;
+  readonly neighbors: readonly Coordinate[];
+}
+
+const buildJunctionNodes = (graph: RoadGraph | null | undefined): readonly JunctionNode[] => {
+  if (!graph) return [];
+  // Ids da malha podem ser número (OSM) ou texto: usados como vieram, sem converter
+  const neighbors = new Map<NodeId, Set<NodeId>>();
+  const link = (a: NodeId, b: NodeId) => {
+    if (!neighbors.has(a)) neighbors.set(a, new Set());
+    neighbors.get(a)!.add(b);
+  };
+  for (const [from, edges] of graph.adj) {
+    for (const edge of edges) {
+      link(from, edge.to);
+      link(edge.to, from);
+    }
+  }
+  const nodes: JunctionNode[] = [];
+  for (const [id, set] of neighbors) {
+    const coord = graph.coords.get(id);
+    if (!coord || set.size < 3) continue;
+    nodes.push({ coord, neighbors: [...set].flatMap((n) => (graph.coords.has(n) ? [graph.coords.get(n)!] : [])) });
+  }
+  return nodes;
+};
+
+const bearing = (from: Coordinate, to: Coordinate): number => Math.atan2(to.lat - from.lat, (to.lng - from.lng) * Math.cos((from.lat * Math.PI) / 180));
+const angleBetween = (a: number, b: number): number => {
+  const d = Math.abs(a - b) % (2 * Math.PI);
+  return d > Math.PI ? 2 * Math.PI - d : d;
+};
 
 export class ValhallaWalkingProvider implements WalkingRoutingProvider {
   public readonly providerId: string = "valhalla";
@@ -432,6 +480,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
   private readonly pathCache = new Map<string, Coordinate[]>();
   private readonly streetCache = new Map<string, string[]>();
   private readonly routedCircuits = new Set<string>();
+  private readonly junctionNodes: readonly JunctionNode[];
   private readonly fallbackProvider?: WalkingRoutingProvider;
   private readonly pedestrianOptions?: ValhallaPedestrianOptions;
 
@@ -448,6 +497,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     this.walkingSpeedMps = options?.walkingSpeedMps ?? 1.0;
     this.fallbackProvider = options?.fallbackProvider;
     this.pedestrianOptions = options?.pedestrianOptions ?? options?.valhallaAdvanced?.pedestrian;
+    this.junctionNodes = buildJunctionNodes(options?.roadGraph);
     this.profileId = `engine=valhalla:costing=pedestrian:speed=${this.walkingSpeedMps}`;
   }
 
@@ -527,7 +577,35 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     }
   }
 
-  public findWalkingSegment(from: Coordinate, to: Coordinate): WalkingRouteSegment {
+  /**
+   * Braços de esquina sob o traçado: vértice que coincide (até 2 m) com um cruzamento da malha local; os
+   * braços que não seguem o traçado são as ruas atravessadas (TASK-BG-041).
+   */
+  private junctionsAlong(path: readonly Coordinate[]): { index: number; branches: Coordinate[] }[] {
+    if (this.junctionNodes.length === 0) return [];
+    const result: { index: number; branches: Coordinate[] }[] = [];
+    path.forEach((vertex, index) => {
+      const node = this.junctionNodes.find((n) => haversine(n.coord, vertex) <= 2);
+      if (!node) return;
+      const along = [path[index - 1], path[index + 1]].filter((p): p is Coordinate => !!p && haversine(p, vertex) > 0.5).map((p) => bearing(vertex, p));
+      const branches = node.neighbors.filter((n) => along.every((b) => angleBetween(bearing(node.coord, n), b) > Math.PI / 12));
+      if (branches.length > 0) result.push({ index, branches });
+    });
+    return result;
+  }
+
+  /** Calçada desenhada sobre o traçado, do lado do endereço (TASK-BG-041); só desenho, a distância não muda. */
+  private withSidewalk(segment: WalkingRouteSegment, from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate, sideReference?: WalkingSideReference): WalkingRouteSegment {
+    if (segment.distanceMeters === 0 || segment.path.length < 2) return segment;
+    const sidewalkGeometry = buildSidewalkGeometry(segment.path, from, to, {
+      previousSidewalkPosition,
+      junctions: this.junctionsAlong(segment.path),
+      ...(sideReference ? { sideReference } : {}),
+    });
+    return sidewalkGeometry ? { ...segment, sidewalkGeometry } : segment;
+  }
+
+  public findWalkingSegment(from: Coordinate, to: Coordinate, previousSidewalkPosition?: Coordinate, sideReference?: WalkingSideReference): WalkingRouteSegment {
     if (from.lat === to.lat && from.lng === to.lng) {
       return {
         distanceMeters: 0,
@@ -552,26 +630,32 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     const cachedPath = this.pathCache.get(key);
 
     if (cached) {
-      return {
-        distanceMeters: cached.distanceMeters,
-        durationSeconds: cached.durationSeconds,
-        path: cachedPath ?? [from, to],
-        streetNames: this.streetCache.get(key) ?? [],
-        isConnected: true,
-        evidence: {
-          source: "network",
-          category: "network",
-          providerId: this.providerId,
-          profileId: this.profileId,
-          reason: this.streetCache.has(key) ? "valhalla-route" : "valhalla-matrix",
-          isNetworkProven: true,
-          isCoincident: false,
+      return this.withSidewalk(
+        {
+          distanceMeters: cached.distanceMeters,
+          durationSeconds: cached.durationSeconds,
+          path: cachedPath ?? [from, to],
+          streetNames: this.streetCache.get(key) ?? [],
+          isConnected: true,
+          evidence: {
+            source: "network",
+            category: "network",
+            providerId: this.providerId,
+            profileId: this.profileId,
+            reason: this.streetCache.has(key) ? "valhalla-route" : "valhalla-matrix",
+            isNetworkProven: true,
+            isCoincident: false,
+          },
         },
-      };
+        from,
+        to,
+        previousSidewalkPosition,
+        sideReference
+      );
     }
 
     if (this.fallbackProvider) {
-      return this.fallbackProvider.findWalkingSegment(from, to);
+      return this.fallbackProvider.findWalkingSegment(from, to, previousSidewalkPosition, sideReference);
     }
 
     return {
@@ -592,7 +676,7 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     };
   }
 
-  public findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[]): WalkingCircuitResult {
+  public findWalkingCircuit(anchor: Coordinate, memberCoords: readonly Coordinate[], options?: WalkingCircuitOptions): WalkingCircuitResult {
     if (memberCoords.length === 0) {
       return {
         distanceMeters: 0,
@@ -618,8 +702,12 @@ export class ValhallaWalkingProvider implements WalkingRoutingProvider {
     let totalMeters = 0;
     let totalSeconds = 0;
 
+    let previousSidewalkPosition: Coordinate | undefined;
     for (let i = 0; i < hops.length - 1; i++) {
-      const seg = this.findWalkingSegment(hops[i], hops[i + 1]);
+      const seg = this.findWalkingSegment(hops[i], hops[i + 1], previousSidewalkPosition, circuitSideReference(i, memberCoords.length, options));
+      const lastPart = seg.sidewalkGeometry?.parts.at(-1);
+      if (lastPart) previousSidewalkPosition = lastPart.kind === "access" ? lastPart.path[0] : lastPart.path.at(-1);
+      else if (seg.distanceMeters !== 0) previousSidewalkPosition = undefined;
       segments.push(seg);
       if (!seg.isConnected) isConnected = false;
       totalMeters += seg.distanceMeters;
