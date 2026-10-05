@@ -2,7 +2,7 @@
   "id": "TASK-BG-048",
   "revisao_incremental_requerida": false,
   "tipo": "BG",
-  "titulo": "Laboratorio: no mapa, as opcoes descartadas pela malha viaria (pontilhado roxo) aparecem em linha reta; no Valhalla a matriz do veiculo nao tem tracado e ValhallaRoadProvider.prepararRotas existe desde a TASK-RF-084 mas nunca e chamado; no A* o runner gera o tracado completo, conferir onde se perde no navegador",
+  "titulo": "Laboratorio no motor Valhalla: opcoes descartadas pela malha viaria (pontilhado roxo) aparecem em linha reta porque a matriz do veiculo nao tem tracado; ValhallaRoadProvider.prepararRotas existe desde a TASK-RF-084 mas nunca e chamado (no A* funciona)",
   "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",
@@ -32,7 +32,8 @@
       "Relato do mantenedor (04/10/26, romaneio de teste, Valhalla, receita 2-opt Dirigido sobre Paradas): as linhas roxas de 'Malha viaria descartada' saem do veiculo em linha reta ate cada candidata, 'em qualquer receita ou motor'.",
       "Valhalla: os candidatos levam roadPathCoordinates = path da matriz (providers/matrix.ts), e ValhallaRoadProvider.findRoute devolve pathCache ?? [de, para]; o pathCache do veiculo so e preenchido por prepararRotas (providers/valhallaProvider.ts), sem chamada no worker nem na CLI (git log -S mostra so a criacao em 63e0902). A rota escolhida ganha tracado depois (enrichAttemptWithValhallaRoutes); as descartadas nunca.",
       "A*: rodando o runner com a malha OSM do romaneio de teste, os candidatos do passo 1 e 2 tem 7 a 17 pontos de tracado; se no navegador aparecem retos, a perda e entre o worker e o mapa (browser/components/LaboratoryMap.tsx, camada 'Malha viaria descartada').",
-      "Custo no Valhalla: tracar os 10 candidatos de cada passo e uma chamada /route por par; alternativa e buscar sob demanda so do passo exibido no mapa."
+      "Custo no Valhalla: tracar os 10 candidatos de cada passo e uma chamada /route por par; alternativa e buscar sob demanda so do passo exibido no mapa.",
+      "Mantenedor confirmou (04/10/26): no A* as linhas roxas e laranjas funcionam; falta so no Valhalla. Objetivo das linhas: depurar se o algoritmo escolheu o mais perto ou nao, mesmo que nem toda receita use esse raciocinio."
     ],
     "dependencias_novas": [],
     "proporcionalidade": null
