@@ -14,7 +14,7 @@
 | RNF-04 | Texto de usuário é localizável: código em inglês, UI em português via `UI_LABELS` | i18n | nenhuma string de UI hardcoded em componente | ✅ | `constants/uiLabels.ts`, ADR-001 | TASK-REF-001, TASK-REF-004 |
 | RNF-05 | Privacidade: diagnóstico só em DEV e sem PII; orientação de não compartilhar dados | Privacidade | console nunca registra valores de célula | ✅ | `utils/excelProcessor.ts`, `constants` (`UPLOAD_INSTRUCTIONS`) | TASK-BG-002 |
 | RNF-06 | HTML dinâmico é escapado (anti-XSS) | Segurança | tooltip do mapa sanitizado | ✅ | `utils/escapeHtml.ts` | TASK-BG-003 |
-| RNF-07 | Dependência `xlsx` fixada na 0.20.3 (CDN); `overrides` propaga ao danfojs | Segurança | `npm audit` sem vuln de xlsx | ✅ | `package.json` | TASK-CHORE-001 |
+| RNF-07 | Dependência `xlsx` fixada na 0.20.3 (CDN), sem cópia aninhada (danfojs removido na TASK-CHORE-043) | Segurança | `npm audit` sem vuln de xlsx | ✅ | `package.json` | TASK-CHORE-001 |
 | RNF-08 | UI acessível via primitivos Radix (foco, teclado, Escape) | Acessibilidade | modais com focus-trap | ✅ | `components/ui/`, ADR-004 | TASK-REF-006 |
 | RNF-09 | Design system shadcn/ui + tokens Tailwind; componentizar e DRY | Manutenibilidade | sem classe hardcoded fora dos tokens | ✅ | `components/ui/`, `@theme` em `src/styles/global.css`, ADR-004 | TASK-REF-006 |
 | RNF-10 | Upload limitado a 10 MB; cache do SW até 5 MB por arquivo | Robustez | `FILE_CONFIG.MAX_FILE_SIZE`; `maximumFileSizeToCacheInBytes` | ✅ | `constants/index.ts`, `vite.config.ts` | - |

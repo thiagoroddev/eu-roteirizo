@@ -1,0 +1,181 @@
+{
+  "id": "TASK-CHORE-043",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Destravar o Dependabot (EALLOWREMOTE do npm 12 com bundleDependencies do Tailwind 4) e remover o danfojs morto (DanfoTest, ~300 MB com TensorFlow)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 19:06",
+  "iniciada_em": "05/10/26 19:07",
+  "commit_base": "4311d61bd6c45d088e0a9e81c067011cabc0d796",
+  "concluida_em": "05/10/26 19:18",
+  "plano": {
+    "muda": [
+      ".npmrc - allow-remote=root passa a allow-remote=all, com comentario do caso oxide-wasm32-wasi (correcao do Dependabot)",
+      "package.json - sai danfojs de dependencies e o bloco overrides que so existia para ele",
+      "package-lock.json - sem danfojs, @tensorflow/* e dependencias exclusivas (873 para 825 pacotes)",
+      "__utilidades-back-office__/DanfoTest.tsx - removido: experimento inicial com danfojs e Bootstrap, nao importado por ninguem",
+      "__utilidades-back-office__/DanfoTest1.tsx - removido: idem",
+      "__utilidades-back-office__/README.md - tira a mencao ao teste de planilha com danfojs",
+      "docs/contexto-projeto-ai.md - tira a linha do danfojs da stack e registra a remocao",
+      "docs/requisitos/nao-funcionais.md - RNF-07 sem o overrides do danfojs"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Atualizacao de dependencia em arvore sem node_modules (como o Dependabot faz) funciona com npm 12",
+        "teste": "nao se aplica: npm install --package-lock-only de postcss@8.5.28 e eslint-plugin-react-refresh@0.5.7 numa copia de package.json/lockfile/.npmrc, codigo 0; com allow-remote=root reproduz EALLOWREMOTE. Registrado no Desfecho"
+      },
+      {
+        "texto": "danfojs fora da arvore e importacao de planilha intacta (xlsx direto)",
+        "teste": "gate testes: suite do excelProcessor e do FileUploader"
+      },
+      {
+        "texto": "Tipos, lint, testes e build verdes",
+        "teste": "gates via node mentor.mjs task gates TASK-CHORE-043"
+      },
+      {
+        "texto": "npm audit sem vulnerabilidades",
+        "teste": "nao se aplica: saida do npm audit registrada no Desfecho"
+      }
+    ],
+    "pedido_original": "travou? / 1-sim 2-deixa la / se danfo nao e usado como e importado planilhas? / segue com A / plano completo",
+    "solucao_sugerida": "Opcao A do mentor: remover danfojs e os DanfoTest. Depois do teste local, plano corrigido: .npmrc allow-remote=all mais a remocao.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "So trocar allow-remote para all e manter o danfojs",
+        "pegaria_o_caso": "Sim para o Dependabot",
+        "custo": "Mantem ~300 MB de dependencia de producao morta e o overrides"
+      },
+      {
+        "pratica": "overrides apontando oxide-wasm32-wasi para pacote vazio",
+        "pegaria_o_caso": "Talvez, mas e gambiarra sobre pacote opcional do Tailwind",
+        "custo": "Fragil a cada versao do Tailwind"
+      }
+    ],
+    "problema_canonico": "Dependencia morta; politica de origem de pacotes do npm 12 (allow-remote) incompativel com bundleDependencies",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "allow-remote=all aceita URL em dependencia transitiva; mitigado pela integridade do lockfile e igual ao padrao do npm 11",
+      "o_que_existe_pronto_80_porcento": "A propria opcao allow-remote do npm"
+    },
+    "impacto": "Configuracao do npm, arvore de dependencias, laboratorio (dois arquivos mortos), docs",
+    "riscos": [
+      "Algo fora de src/ importar danfojs sem aparecer na busca",
+      "allow-remote=all aceitar URL remota transitiva nova sem revisao"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram destravar o Dependabot; proponho uma linha no .npmrc mais a remocao do danfojs que o mantenedor escolheu (opcao A). Nenhum artefato novo; o projeto encolhe.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 19:14",
+      "commit_execucao": "4311d61bd6c45d088e0a9e81c067011cabc0d796",
+      "arvore_hash": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-043-tipos-1791238466569.log",
+      "chave_cache": "a967f217f3648f21e973bedd8c51e15806aef7ff6dd7dca30954bcb88f1a920a",
+      "digest_insumos": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 19:14",
+      "commit_execucao": "4311d61bd6c45d088e0a9e81c067011cabc0d796",
+      "arvore_hash": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-043-lint-1791238493601.log",
+      "chave_cache": "42062a2445761dbb87b6ea1343514d6d17c97bce390466b9c15094bd136c20d7",
+      "digest_insumos": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/chore-043-danfojs\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:137618) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 19:15",
+      "commit_execucao": "4311d61bd6c45d088e0a9e81c067011cabc0d796",
+      "arvore_hash": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-043-testes-1791238537532.log",
+      "chave_cache": "c9ddc4e6f2a1240dc0f1438073846983e71bf23a2a9bd8e4b932bf6723a41fd3",
+      "digest_insumos": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "vermelho_dispensado": {
+        "dispensado_em": "05/10/26 19:16",
+        "motivo": "Sem teste novo: remocao de dependencia morta e configuracao do npm; nao ha assercao que ficaria vermelha. Prova: reproducao do EALLOWREMOTE em copia limpa e suite inteira verde."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 19:15",
+      "commit_execucao": "4311d61bd6c45d088e0a9e81c067011cabc0d796",
+      "arvore_hash": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-043-build-1791238558817.log",
+      "chave_cache": "de1d44d200dcf9a882f57718d2b4edb009b66b3ceb0b902ea4e1b4dd23da3990",
+      "digest_insumos": "53236810f69b329157a5da9e50840be651c8b0bc",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--19h18--TASK-CHORE-043--estudo-humano.md"
+}

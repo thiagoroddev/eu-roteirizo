@@ -2,7 +2,7 @@
 
 **Nada aqui faz parte do aplicativo.** São scripts e experimentos avulsos, rodados à mão via
 `ts-node` quando preciso de apoio pontual: levantar CEPs de uma região, extrair complementos de
-endereço, testar a leitura de planilha com `danfojs`. Nenhum deles é importado por `src/`, e
+endereço. Nenhum deles é importado por `src/`, e
 portanto nenhum entra no bundle.
 
 Ficam versionados porque documentam de onde vieram alguns dados do projeto (por exemplo, a lista de

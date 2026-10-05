@@ -51,7 +51,6 @@
     "@radix-ui/react-slot": "^1.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "danfojs": "^1.2.0",
     "idb": "^8.0.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.35.0",
@@ -99,10 +98,5 @@
     "vite": "^7.2.4",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.11"
-  },
-  "overrides": {
-    "danfojs": {
-      "xlsx": "$xlsx"
-    }
   }
 }

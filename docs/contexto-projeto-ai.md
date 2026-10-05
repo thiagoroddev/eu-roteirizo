@@ -24,7 +24,6 @@ Este `contexto-projeto-ai.md` foi criado em 22/06/26 (via TASK-DOC-001, achado R
 | lucide-react | ^1.21.0 | ícones (padrão do shadcn) |
 | react-select | ^5.10.2 | dependência presente (uso pontual) |
 | xlsx (SheetJS) | **0.20.3 via CDN** | tarball `cdn.sheetjs.com` (npm só tem 0.18.5 vulnerável). Ver REV-001-A07 |
-| danfojs | ^1.2.0 | **só** nos experimentos `__utilidades-back-office__`; não entra no bundle. `overrides` força seu xlsx interno p/ 0.20.3 |
 | Vitest | ^4.1.9 | testes (+ `fake-indexeddb` p/ os serviços de IndexedDB) |
 | @testing-library/react | ^16.3.0 | testes de componente |
 | ESLint 9 + Prettier | n/a | `npm run lint` |
@@ -100,7 +99,7 @@ Não revisar sem ADR explícita:
 - ❌ **O sistema "HubFlow Logistics"** ([`docs/rascunhos/`](./rascunhos/)) é **visão futura, NÃO implementado** (REV-001-A01). Já o `fluxo-roteirizacao.md`/`fluxo-modo-original.md` (também em rascunhos/) são **specs vigentes** do que está sendo construído.
 - ❌ **Execução da rota** (RF-009), **auto-roteirizar** (RF-012) e **export/import de roteiro** (RF-013) seguem pendentes; o botão "Importar roteiro (.json)" da HOME é stub.
 - ✅ **Estimativa configurável de tempo** (RF-007) concluída em 19/07/26; a config global vive no ⚙️.
-- ❌ **Não usa biblioteca de formulários**; i18n **não está ativa** (só PT, camada pronta); experimentos `danfojs` desligados do app.
+- ❌ **Não usa biblioteca de formulários**; i18n **não está ativa** (só PT, camada pronta); o `danfojs` dos primeiros experimentos foi removido (TASK-CHORE-043): planilha é lida pelo `xlsx` direto.
 - ✅ **É PWA** (instalável, service worker), com tiles via Cloudflare Worker (proxy + cache + bloqueio de zoom < 14), em [`infra/cloudflare-tile-worker/`](../infra/cloudflare-tile-worker/).
 - ✅ **Deploy de PROTÓTIPO no Cloudflare Pages** (TASK-CHORE-013, 07/09/26; projeto renomeado p/ `teste-prototipo`): `npm run deploy:test` publica em **https://teste-prototipo.pages.dev**, URL fixa p/ smokes no celular (HTTPS → GPS/PWA funcionam; recarregar **2×** p/ o SW `autoUpdate` assumir). ⚠️ **É protótipo, NÃO o lançamento**: `X-Robots-Tag: noindex` via `public/_headers` (remover esse arquivo quando existir deploy de produção, que é outra decisão). A **URL é divulgada** no README e em portfólio, só não é indexada. Mesma conta Cloudflare do tile worker. Instruções em [`docs/README.md`](./README.md) §"Testar no celular".
 
