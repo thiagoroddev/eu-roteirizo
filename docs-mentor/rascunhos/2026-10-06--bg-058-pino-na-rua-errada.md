@@ -74,3 +74,30 @@ esforço humano P, IA M. Cerimônia Standard.
 Fazer **só o passo 0** agora (medição, sem mudar o app). Ele decide sozinho entre cancelar e o passo 1. Enquanto isso, a
 BG-058 pode ser **desvinculada do épico BG-049**, que cumpriu o objetivo sem ela: o épico fecha, e a BG-058 segue avulsa
 com este plano.
+
+## Resultado do passo 0 (06/10/26)
+
+Medicao com a malha OSM baixada uma vez pelo Overpass (6 regioes, nenhuma falha) e o mesmo codigo do app
+(`fetchRoadGraph`, `nearestEdgeByTiers` com as faixas da parada do veiculo), sobre os enderecos confirmados dos 32
+romaneios do repositorio (alguns aparecem em mais de uma pasta):
+
+| Medida | Resultado |
+| :-- | :-- |
+| Enderecos confirmados | 1685 |
+| Pino mais de 10 m mais perto de outra rua que da propria | 71 (4,2%) |
+| ... mais de 25 m | 23 (1,4%) |
+| ... mais de 50 m | 6 (0,4%) |
+| Rua do endereco nao encontrada na malha pelo nome | 59 |
+| Folga mediana / p90 / p99 | 0 / 0 / 34 m |
+
+- Entre 25 e 40 m, quase todos sao **predios de esquina** (pino perto da transversal), nao erro.
+- Acima de 50 m, 2 candidatos reais a pino errado (128 m e 148 m da propria rua); 1 caso de 6189 m era abreviacao no
+  texto ("R Vscde Piraja"), com o pino certo.
+- Pino em outra rua de verdade: cerca de 2 a 4 em 1685 (0,1% a 0,2%). Abaixo de 50 m a checagem confunde esquina com
+  erro.
+
+## Decisao (mantenedor, 06/10/26)
+
+- **TASK-BG-058 cancelada**, com estes numeros como motivo: o aviso daria mais falso alarme que acerto.
+- **Abreviacoes e erros de digitacao no logradouro** (ex.: "R Vscde" nao junta com "Rua Visconde" na identidade da F1):
+  **sem tarefa**. Nao ha como prever toda abreviacao e erro de digitacao; risco recusado por escrito, nao volta.

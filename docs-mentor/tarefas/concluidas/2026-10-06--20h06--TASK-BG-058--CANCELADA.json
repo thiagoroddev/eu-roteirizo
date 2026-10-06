@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Teste futuro da BG-049: conferir e desempatar o pino do endereco sem servico pago, pela malha OSM ja baixada (nome da rua mais proxima do pino contra o logradouro do endereco, e lado par/impar da rua), avisando pino provavelmente na rua errada; numeros de predio do OSM (addr:housenumber via Overpass) so como ideia",
   "fatia_de": "TASK-BG-049",
-  "estado": "aberta",
+  "estado": "cancelada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -25,7 +25,7 @@
   "criada_em": "05/10/26 21:48",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "06/10/26 20:06",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -48,6 +48,6 @@
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
-  "cancelamento_motivo": null,
+  "cancelamento_motivo": "Passo 0 (06/10/26): em 1685 enderecos confirmados dos 32 romaneios, pino mais de 50 m mais perto de outra rua em 6 (0,4%), dos quais 2 a 4 candidatos reais; entre 25 e 40 m sao predios de esquina. Um aviso automatico daria mais falso alarme que acerto. Detalhes em docs-mentor/rascunhos/2026-10-06--bg-058-pino-na-rua-errada.md.",
   "narrativa": null
 }

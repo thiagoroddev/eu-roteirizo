@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Regra unica de endereco no app (roteiro e Original) e no laboratorio: mesmo nome de rua e numero vira um endereco so, sem excecao de tipo ou distancia; o pino do endereco e o de mais pacotes (desempate: tem comercial, depois tem residencial); tempo de entrega pelo endereco e pelos pacotes, nao pela coordenada (residencial e sem tipo: tempo completo no 1o pacote e adicional nos extras; comercial: tempo completo por complemento e adicional nos extras do mesmo complemento). Hoje o roteiro do app conta 56 enderecos por coordenada, o mapa Original junta predio so dentro da parada da planilha pelo pino da 1a linha e o lab junta tudo pelo pino da 1a linha (52); a referencia humana sai Invalida e o atendimento diverge",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Strict",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "05/10/26 00:53",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "06/10/26 20:06",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -57,7 +57,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-06--20h06--TASK-BG-049--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Uma regra unica de endereco (logradouro normalizado e numero, no escopo do romaneio) para roteiro do app, Original e laboratorio: mesmo pino (o de mais pacotes do proprio endereco), mesmo atendimento por unidade do endereco e nenhuma ocorrencia de pacote perdida, com migracao dos roteiros salvos e copia de recuperacao. Plano em ondas em `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`. Integracao por fatia: cada fatia fecha, commita e integra na main pelo fluxo de worktree.",
     "problema_canonico": "Resolucao deterministica de identidade de enderecos (entity resolution sem fuzzy), conservacao de dados em migracao e projecao de um modelo unico para varias apresentacoes",
