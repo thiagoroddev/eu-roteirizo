@@ -28,8 +28,8 @@
     },
     {
       "caminho": "docs-mentor/tarefas/concluidas/0-indice.md",
-      "teto": 25000,
-      "motivo": "Indice gerado automaticamente por mentor gerar listando todas as tarefas concluidas do projeto (55+ tarefas)."
+      "teto": 40000,
+      "motivo": "Indice gerado automaticamente por mentor gerar listando todas as tarefas concluidas do projeto (120+ tarefas). Cresce uma linha por fechamento; 25000 estourou em 05/10/26 no fechamento da TASK-CHORE-044 e quebrou o teste de integridade no CI."
     }
   ]
 }
