@@ -23,6 +23,7 @@
 | `TASK-BG-058` | Teste futuro da BG-049: conferir e desempatar o pino do endereco sem servico pago, pela malha OSM ja baixada (nome da rua mais proxima do pino contra o logradouro do endereco, e lado par/impar da rua), avisando pino provavelmente na rua errada; numeros de predio do OSM (addr:housenumber via Overpass) so como ideia | 7/7 de TASK-BG-049 | BG | desejavel | P/M | RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
+| `TASK-CHORE-044` | Corrigir tres defeitos do CLI do mentor vistos na TASK-BG-052: contrato entre fatias undefined no iniciar, verificar aceitando estado_da_arte/custo_de_oportunidade em texto e task gate sem achar tarefa concluida | - | CHORE | importante | P/P | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
 | `TASK-DOC-008` | Resolver divergencia entre UI_LABELS.SUMMARY.VIEW_MAP e texto renderizado | - | DOC | desejavel | P/P | titulo-autossuficiente |
