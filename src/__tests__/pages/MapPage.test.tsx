@@ -34,6 +34,11 @@ vi.mock("../../services/routeStorage", () => ({
     routeStorageState.deleteCalls += 1;
     return Promise.resolve();
   }),
+  // Opening a legacy roteiro migrates it to the address identity first (TASK-BG-054).
+  saveMigratedRoteiro: vi.fn((_manifestId: string, _routeName: string, route: PlannedRoute) => {
+    routeStorageState.saved = route;
+    return Promise.resolve({ status: "saved" as const });
+  }),
 }));
 
 // vaul cannot run in jsdom — passthrough mock (gesture is validated on device).

@@ -16,9 +16,11 @@ import { haversine } from "./geo";
 import { vehicleRoutePath, footCircuitPath } from "./routePath";
 import { suggestionPath } from "./suggestion";
 import { addressFront } from "./vehicleStop";
-import { resolveLocationType } from "../inferLocationType";
+import { resolveLocationType, resolveLocationTypeFromComplement } from "../inferLocationType";
+import { parseAddress } from "../addressImport";
+import { addressDeliveryUnitKey } from "../addressDelivery";
 import { normalizeComplement, rowComplement } from "../complement";
-import { ICON_KEYS } from "../../constants";
+import { COLUMN_NAMES, ICON_KEYS } from "../../constants";
 
 export interface StopWalkEstimate {
   /** Circuit length in meters (0 with no points). */
@@ -61,8 +63,27 @@ export const deliveryUnitKey = (row: RowData): string => {
  * address) = base + extra; 2 commercial with different complements = 2×base.
  */
 export const pointDeliverySeconds = (point: DeliveryPoint, config: RoutingConfig): number => {
-  const units = new Set(point.packages.map((pkg) => deliveryUnitKey(pkg.rawData))).size;
+  const unitKey = isAddressPoint(point) ? (row: RowData) => canonicalDeliveryUnitKey(point.id, row) : deliveryUnitKey;
+  const units = new Set(point.packages.map((pkg) => unitKey(pkg.rawData))).size;
   return units * config.deliveryBaseSeconds + (point.packageCount - units) * config.deliveryPerPackageSeconds;
+};
+
+/**
+ * A point on the canonical address identity (TASK-BG-054): its id comes from `utils/addressImport.ts`
+ * (`addr:` confirmed, `addr?:` unconfirmed, `addr!:` unidentified). Points per source coordinate
+ * (`pt_`, `buildDeliveryPoints`) are the routing lab's until F3 and keep the legacy rule.
+ */
+const isAddressPoint = (point: DeliveryPoint): boolean => point.id.startsWith("addr");
+
+/**
+ * Delivery unit of a package of a canonical address (TASK-BG-052 rule): the unit belongs to the
+ * address; commercial packages split by complement. Complement and type come from the shared address
+ * parser, so "Rua X 547 lj L, Lj L" is a shop even without the 2nd comma.
+ */
+const canonicalDeliveryUnitKey = (addressId: string, row: RowData): string => {
+  const { complement } = parseAddress(String(row[COLUMN_NAMES.DESTINATION_ADDRESS] ?? "").trim());
+  // The classifier reads segments joined by spaces, as normalizeAddressImport does.
+  return addressDeliveryUnitKey(addressId, resolveLocationTypeFromComplement(row, complement.replace(/,\s*/g, " ")), complement);
 };
 
 export const stopWalkEstimate = (vehicleStop: LatLng, orderedPoints: DeliveryPoint[], config: RoutingConfig, pedGraph: RoadGraph | null = null): StopWalkEstimate => {

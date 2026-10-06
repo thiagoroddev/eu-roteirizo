@@ -46,10 +46,17 @@ const { routeStorageState } = vi.hoisted(() => ({
   routeStorageState: {
     saved: null as unknown,
     saveSummaryCalls: [] as { manifestId: string; routeName: string; summary: unknown }[],
+    /** Routes saved by the address identity migration (TASK-BG-054), in call order. */
+    migratedCalls: [] as { pointIds: string[][] }[],
   },
 }));
 vi.mock("../../services/routeStorage", () => ({
   getRoteiro: vi.fn(() => Promise.resolve(routeStorageState.saved)),
+  saveMigratedRoteiro: vi.fn((_manifestId: string, _routeName: string, route: { stops: { pointIds: string[] }[] }) => {
+    routeStorageState.migratedCalls.push({ pointIds: route.stops.map((stop) => stop.pointIds) });
+    routeStorageState.saved = route;
+    return Promise.resolve({ status: "saved" as const });
+  }),
   saveRoteiroSummary: vi.fn((manifestId: string, routeName: string, summary: unknown) => {
     routeStorageState.saveSummaryCalls.push({ manifestId, routeName, summary });
     return Promise.resolve({ status: "saved" as const });
@@ -93,6 +100,7 @@ describe("SummaryPage (focus screen)", () => {
     uploaderState.loading = false;
     roadGraphState.graph = null;
     routeStorageState.saveSummaryCalls = [];
+    routeStorageState.migratedCalls = [];
   });
 
   it("loads the manifest from the URL and shows the summary of the requested route", () => {
@@ -235,6 +243,9 @@ describe("SummaryPage (focus screen)", () => {
     roadGraphState.graph = squareGraph;
     routeStorageState.saved = {
       id: "route_streets",
+      // Already on the address identity (TASK-BG-054): this test is about graph totals, and a legacy
+      // stop without addresses would be dropped by the migration, as the map's HYDRATE drops it.
+      addressIdentityVersion: 1,
       startPoint: nearNode(B),
       stops: [{ id: "s1", order: 1, vehicleStop: nearNode(A), pointIds: [], radiusMeters: 30 }],
       config: { walkingSpeedKmh: 5, deliveryBaseSeconds: 40, deliveryPerPackageSeconds: 15, vehicleSpeedKmh: 25, autoRadiusMeters: 30 },
@@ -261,6 +272,9 @@ describe("SummaryPage (focus screen)", () => {
     // rede indisponível: o hook fica com o graph nulo (sem quebrar a tela).
     routeStorageState.saved = {
       id: "route_straight",
+      // Already on the address identity (TASK-BG-054): this test is about graph totals, and a legacy
+      // stop without addresses would be dropped by the migration, as the map's HYDRATE drops it.
+      addressIdentityVersion: 1,
       startPoint: nearNode(B),
       stops: [{ id: "s1", order: 1, vehicleStop: nearNode(A), pointIds: [], radiusMeters: 30 }],
       config: { walkingSpeedKmh: 5, deliveryBaseSeconds: 40, deliveryPerPackageSeconds: 15, vehicleSpeedKmh: 25, autoRadiusMeters: 30 },
@@ -307,6 +321,42 @@ describe("SummaryPage (focus screen)", () => {
     expect(Number.isNaN(Date.parse((lastCall.summary as { computedAt: string }).computedAt))).toBe(false);
 
     roadGraphState.graph = null;
+    routeStorageState.saved = null;
+  });
+});
+
+describe("SummaryPage over the address identity (TASK-BG-054)", () => {
+  // One building written two ways at two pins: two legacy points, one canonical address.
+  const rowsBuilding: RowData[] = [
+    { [COLUMN_NAMES.SEQUENCE]: 1, [COLUMN_NAMES.STOP]: 1, [COLUMN_NAMES.LATITUDE]: -22.9, [COLUMN_NAMES.LONGITUDE]: -43.1, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua A, 123, apto 1" },
+    { [COLUMN_NAMES.SEQUENCE]: 2, [COLUMN_NAMES.STOP]: 1, [COLUMN_NAMES.LATITUDE]: -22.90015, [COLUMN_NAMES.LONGITUDE]: -43.1, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua A 123 apto 2" },
+  ];
+
+  beforeEach(() => {
+    uploaderState.routes = { "A-1": rowsBuilding };
+    uploaderState.error = null;
+    uploaderState.loading = false;
+    roadGraphState.graph = null;
+    routeStorageState.saveSummaryCalls = [];
+    routeStorageState.migratedCalls = [];
+  });
+
+  it("migrates before displaying totals and rejects legacy summaries", async () => {
+    routeStorageState.saved = {
+      id: "route_saved",
+      startPoint: { lat: -22.9, lng: -43.1 },
+      stops: [{ id: "s1", order: 1, vehicleStop: { lat: -22.9, lng: -43.1 }, pointIds: ["pt_-22.90000,-43.10000", "pt_-22.90015,-43.10000"], radiusMeters: 30 }],
+      config: { walkingSpeedKmh: 5, deliveryBaseSeconds: 40, deliveryPerPackageSeconds: 15, vehicleSpeedKmh: 25, autoRadiusMeters: 30 },
+      createdAt: "2026-07-10T10:00:00.000Z",
+    };
+    renderPage();
+
+    const addressesLabel = await screen.findByText(UI_LABELS.ROTEIRO_INFO.CARD_ADDRESSES);
+    // The two legacy pins of the building were saved as ONE address before any total was shown.
+    expect(routeStorageState.migratedCalls).toEqual([{ pointIds: [["addr:a|123"]] }]);
+    expect(addressesLabel.nextElementSibling?.textContent).toBe("1");
+    // Without the road graph nothing is persisted as summary: no total computed over the legacy points survives.
+    expect(routeStorageState.saveSummaryCalls).toEqual([]);
     routeStorageState.saved = null;
   });
 });

@@ -9,6 +9,9 @@ import { COLUMN_NAMES } from "../../../constants";
 import type { DeliveryPoint, LatLng, PlannedRoute } from "../../../types/routing";
 import { cornerGraph } from "./__fixtures__/cornerGraph";
 import { addressFront } from "../../../utils/routing/vehicleStop";
+import { normalizeAddressImport } from "../../../utils/addressImport";
+import { buildDeliveryPoints } from "../../../utils/routing/points";
+import type { RowData } from "../../../types";
 
 const ADDR = COLUMN_NAMES.DESTINATION_ADDRESS;
 /** A residential package at the given full address (drives type/complement). */
@@ -206,5 +209,51 @@ describe("plannedRouteTotals (RF-008 — o 'Info Meu Roteiro' do Sumário)", () 
     expect(totals.distanceVehicleKm).toBeCloseTo(1234 / 1000, 6);
     // o tempo de veículo deriva do override; o total soma o a pé
     expect(totals.timeVehicleMin).toBeCloseTo((1234 / 1000 / DEFAULT_ROUTING_CONFIG.vehicleSpeedKmh) * 60, 6);
+  });
+});
+
+describe("pointDeliverySeconds over canonical addresses (TASK-BG-054)", () => {
+  // Synthetic rows: two coordinates, each shared by two packages.
+  const P = { lat: -22.9841234, lng: -43.2012345 };
+  const Q = { lat: -22.9845234, lng: -43.2012345 };
+  const S = { lat: -22.9849234, lng: -43.2012345 };
+  const H = { lat: -22.9850234, lng: -43.2012345 };
+  let seq = 0;
+  const row = (address: string, at: LatLng): RowData => ({
+    [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+    [COLUMN_NAMES.LATITUDE]: at.lat,
+    [COLUMN_NAMES.LONGITUDE]: at.lng,
+    [COLUMN_NAMES.SPX_TN]: `BRDELV${String(++seq).padStart(4, "0")}`,
+  });
+  const total = (points: DeliveryPoint[]) => points.reduce((sum, point) => sum + pointDeliverySeconds(point, DEFAULT_ROUTING_CONFIG), 0);
+
+  it("uses canonical address units without merging coincident addresses", () => {
+    const rows = [
+      // Two houses sharing one source coordinate: two addresses, two hand-offs.
+      row("Rua Teste, 10, Apt 1", P),
+      row("Rua Teste, 12, Apt 2", P),
+      // Same building: a flat and a shop written without the 2nd comma (commercial by the shared parser).
+      row("Rua Visconde Teste, 547, apto 1", Q),
+      row("Rua Visconde Teste 547 lj L, Lj L", Q),
+      // 444/437: three units, four packages, 390 s (TASK-BG-052).
+      row("Rua Barao Teste, 444, Apt 307", H),
+      row("Rua Barao Teste, 444, Apto 307 - fundos", H),
+      row("Rua Barao Teste, 444, Loja 127", S),
+      row("Rua Barao Teste, 437, Sala 305", S),
+    ];
+    const { base, extra } = { base: DEFAULT_ROUTING_CONFIG.deliveryBaseSeconds, extra: DEFAULT_ROUTING_CONFIG.deliveryPerPackageSeconds };
+    const canonical = normalizeAddressImport(rows).points;
+    const byText = (text: string) => canonical.filter((p) => p.address.startsWith(text));
+
+    expect(total([...byText("Rua Teste, 10"), ...byText("Rua Teste, 12")])).toBe(2 * base);
+    expect(total(byText("Rua Visconde Teste"))).toBe(2 * base);
+    expect(total(byText("Rua Barao Teste"))).toBe(390);
+    expect(total(canonical)).toBe(4 * base + 390);
+
+    // Legacy per-coordinate points (routing lab until F3) keep the current rule.
+    const legacy = buildDeliveryPoints(rows);
+    const legacyAt = (at: LatLng) => legacy.filter((p) => p.lat === at.lat && p.lng === at.lng);
+    expect(total(legacyAt(P))).toBe(base + extra);
+    expect(total(legacyAt(Q))).toBe(base + extra);
   });
 });

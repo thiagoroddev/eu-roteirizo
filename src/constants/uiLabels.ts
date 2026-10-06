@@ -369,6 +369,25 @@ export const UI_LABELS = {
     MY_ROTEIRO_SOON: "Indisponível — nenhum endereço com coordenada válida",
     ORIGINAL_DISABLED_STANDALONE: "Modo Original indisponível em roteiro importado sem romaneio",
   },
+  // Identidade de endereço no Meu roteiro (TASK-BG-054, épico BG-049): avisos da migração e das pendências
+  ADDRESS_IDENTITY: {
+    ROUTE_MIGRATED_TITLE: "Roteiro atualizado para endereços",
+    /** Resumo do relatório da migração; só as partes que aconteceram. */
+    ROUTE_MIGRATED_DETAIL: (counts: { changed: number; removed: number; repeated: number; plannedAndIgnored: number; unresolved: number }) => {
+      const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+      const parts = [
+        counts.changed > 0 && n(counts.changed, "parada ajustada", "paradas ajustadas"),
+        counts.removed > 0 && n(counts.removed, "parada removida (ficou vazia)", "paradas removidas (ficaram vazias)"),
+        counts.repeated > 0 && n(counts.repeated, "endereço repetido mantido na 1ª parada", "endereços repetidos mantidos na 1ª parada"),
+        counts.plannedAndIgnored > 0 && n(counts.plannedAndIgnored, "endereço planejado e ignorado ficou planejado", "endereços planejados e ignorados ficaram planejados"),
+        counts.unresolved > 0 && n(counts.unresolved, "referência sem endereço localizado", "referências sem endereço localizado"),
+      ].filter(Boolean);
+      return parts.length > 0 ? parts.join(" · ") : "Nenhuma parada mudou.";
+    },
+    ROUTE_MIGRATION_FAILED: "Não foi possível atualizar o roteiro salvo para endereços. Nada foi alterado; reabra a rota para tentar de novo.",
+    UNLOCATED_PACKAGES: (count: number) => (count === 1 ? "1 pacote sem localização: não entra no roteiro" : `${count} pacotes sem localização: não entram no roteiro`),
+    DISMISS: "Fechar aviso",
+  },
   ROUTE_MAP: {
     FULLSCREEN_ARIA: "Mapa em tela cheia",
     TOOLTIP: {

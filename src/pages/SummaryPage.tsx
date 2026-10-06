@@ -11,8 +11,9 @@ import { MapModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode } fro
 import { useManifestFromUrl } from "../hooks/useManifestFromUrl";
 import { useDeliverySettings } from "../contexts/DeliverySettingsContext";
 import { useRoadGraph } from "../hooks/useRoadGraph";
-import { getRoteiro, saveRoteiroSummary } from "../services/routeStorage";
-import { buildDeliveryPoints } from "../utils/routing/points";
+import { saveRoteiroSummary } from "../services/routeStorage";
+import { openAddressRoute } from "../services/addressRoute";
+import { normalizeAddressImport } from "../utils/addressImport";
 import { pedestrianGraph } from "../utils/routing/pedestrian";
 import { plannedRouteTotals } from "../utils/routing/estimates";
 import { plannedRouteStatus, getRoteiroPresentation } from "../utils/routing/status";
@@ -49,21 +50,30 @@ function SummaryPage() {
   /** The saved roteiro of THIS route (RF-008) — adapts the button and feeds
       the "Info Meu Roteiro" section. Null while loading or none saved. */
   const [savedRoteiro, setSavedRoteiro] = useState<PlannedRoute | null>(null);
+  /** O roteiro salvo não pôde ser convertido para endereços (TASK-BG-054): a seção mostra o erro. */
+  const [openFailed, setOpenFailed] = useState(false);
+
+  /** Endereços canônicos do romaneio atual (TASK-BG-054): um ponto por endereço, memoizados uma vez e
+      reusados pelos totais, o estado do roteiro e a ordenação da tabela. */
+  const imported = useMemo(() => normalizeAddressImport(currentRows), [currentRows]);
+  const points = imported.points;
+  const unlocatedPackages = useMemo(() => imported.pending.reduce((sum, address) => sum + address.occurrences.length, 0), [imported]);
+
+  /** Abre o roteiro já na identidade de endereço, migrando e gravando ANTES de qualquer total. Só depois
+      das linhas carregadas: migrar contra um romaneio ainda vazio esvaziaria o roteiro. */
+  const rowsReady = !loading && currentRows.length > 0;
   useEffect(() => {
-    if (!manifestId || !routeName) return;
+    if (!manifestId || !routeName || !rowsReady) return;
     let cancelled = false;
-    void getRoteiro(manifestId, routeName).then((route) => {
-      if (!cancelled) setSavedRoteiro(route);
+    void openAddressRoute(manifestId, routeName, imported).then((opened) => {
+      if (cancelled) return;
+      setOpenFailed(opened.status === "error");
+      setSavedRoteiro(opened.status === "ready" ? opened.route : null);
     });
     return () => {
       cancelled = true;
     };
-  }, [manifestId, routeName]);
-
-  /** Pontos do romaneio atual — memoizados uma vez e reusados pelos totais, o
-      estado do roteiro e a ordenação da tabela (antes eram 3 chamadas separadas
-      de `buildDeliveryPoints` a cada render). */
-  const points = useMemo(() => buildDeliveryPoints(currentRows), [currentRows]);
+  }, [manifestId, routeName, rowsReady, imported]);
 
   /** Seção visível (REF-017). `null` = o usuário ainda não escolheu → segue o
       dado: abre em "Meu Roteiro" quando a rota já tem roteiro salvo. Como o
@@ -201,6 +211,18 @@ function SummaryPage() {
               disabledHint={UI_LABELS.ROUTE_SUMMARY.NO_ROTEIRO_YET}
             />
           </div>
+
+          {/* Pendências e falha de abertura (TASK-BG-054): nenhum pacote some calado. */}
+          {openFailed && (
+            <p role="alert" className="mb-4 rounded-md border border-destructive bg-destructive/10 p-3 text-center text-sm font-semibold text-destructive">
+              {UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATION_FAILED}
+            </p>
+          )}
+          {unlocatedPackages > 0 && (
+            <p role="status" className="mb-4 text-center text-sm text-muted-foreground">
+              {UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(unlocatedPackages)}
+            </p>
+          )}
 
           {infoMode === "roteiro" ? (
             <PlannedRouteInfo info={roteiroInfo} packages={roteiroFacts?.packages ?? 0} commercialPackages={roteiroFacts?.commercialPackages ?? 0} viaStreets={viaStreets} />

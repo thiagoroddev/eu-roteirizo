@@ -23,7 +23,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act, fireEvent } from "@testing-library/react";
+import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 import { UI_LABELS, COLUMN_NAMES, MAP_CONFIG, FOCUS_MAX_ZOOM, ADDRESS_MAX_ZOOM } from "../../constants";
@@ -101,6 +101,7 @@ vi.mock("../../services/routeStorage", () => ({
   getRoteiro: vi.fn(() => Promise.resolve(null)),
   saveRoteiro: vi.fn(() => Promise.resolve({ status: "saved" as const })),
   deleteRoteiro: vi.fn(() => Promise.resolve()),
+  saveMigratedRoteiro: vi.fn(() => Promise.resolve({ status: "saved" as const })),
 }));
 
 // Graph absent → straight-line fallbacks (the no-graph contract, RF-006.3).
@@ -143,6 +144,8 @@ const uploaderState = {
 vi.mock("../../hooks/useRouteUploader", () => ({ useRouteUploader: () => uploaderState }));
 
 import MapPage from "../../pages/MapPage";
+import { deleteRoteiro, getRoteiro, saveMigratedRoteiro, saveRoteiro } from "../../services/routeStorage";
+import { DEFAULT_ROUTING_CONFIG, type PlannedRoute } from "../../types/routing";
 import { PANEL_COLLAPSED_PX } from "../../components/map/panel/MapPanel";
 
 const renderPage = (path = "/mapa?romaneio=hash-1&rota=A-1") =>
@@ -384,5 +387,84 @@ describe("MapPage + real RouteMap (integration)", () => {
       const { options } = lastFitBounds();
       expect(options.maxZoom).toBe(MAP_CONFIG.ZOOM.MAX);
     });
+  });
+});
+
+describe("Meu roteiro over the address identity (TASK-BG-054)", () => {
+  /** A roteiro saved before the address identity: one stop over p1 and p2 of rowsThreePoints. */
+  const legacySaved = (): PlannedRoute => ({
+    id: "route_saved",
+    startPoint: { lat: -22.95, lng: -43.19 },
+    stops: [{ id: "stop_1", order: 1, vehicleStop: { lat: -22.9, lng: -43.2 }, pointIds: ["pt_-22.90000,-43.20000", "pt_-22.90015,-43.20000"], radiusMeters: 30 }],
+    config: DEFAULT_ROUTING_CONFIG,
+    createdAt: "2026-07-10T10:00:00.000Z",
+  });
+  const ROTEIRO_PATH = "/mapa?romaneio=hash-1&rota=A-1&modo=roteiro";
+  /** Longer than the auto-save debounce (800 ms): anything that would be saved, is. */
+  const pastAutosave = () => act(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+  const LABELS = UI_LABELS.ADDRESS_IDENTITY;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    createdMarkers.length = 0;
+    uploaderState.routes = { "A-1": rowsThreePoints };
+  });
+
+  it("hydrates canonical references only after validated migration and never saves an empty failure state", async () => {
+    // Success, with the migration save held open until released.
+    let release: (result: { status: "saved" }) => void = () => undefined;
+    vi.mocked(getRoteiro).mockResolvedValueOnce(legacySaved());
+    vi.mocked(saveMigratedRoteiro).mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+    const first = renderPage(ROTEIRO_PATH);
+
+    await waitFor(() => expect(saveMigratedRoteiro).toHaveBeenCalledTimes(1));
+    const migrated = vi.mocked(saveMigratedRoteiro).mock.calls[0][2];
+    expect([...migrated.stops[0].pointIds].sort()).toEqual(["addr:beta|20", "addr:mapa|10"]);
+    // While the conversion is not saved: nothing hydrated, auto-saved or deleted.
+    await pastAutosave();
+    expect(saveRoteiro).not.toHaveBeenCalled();
+    expect(deleteRoteiro).not.toHaveBeenCalled();
+
+    await act(async () => release({ status: "saved" }));
+    expect(await screen.findByText(LABELS.ROUTE_MIGRATED_TITLE)).toBeInTheDocument();
+    await waitFor(() => expect(saveRoteiro).toHaveBeenCalled(), { timeout: 2500 });
+    // The editor only ever saves canonical references, marked as such: an unmarked save would be
+    // migrated (and announced) again on every reopening, as the device smoke of 06/10/26 caught.
+    for (const [, , route] of vi.mocked(saveRoteiro).mock.calls) {
+      expect(route.stops.flatMap((stop) => stop.pointIds).every((id) => id.startsWith("addr:"))).toBe(true);
+      expect(route.addressIdentityVersion).toBe(1);
+    }
+    first.unmount();
+
+    // Reopening what the editor saved: already current, nothing migrated, no notice.
+    const lastSaved = vi.mocked(saveRoteiro).mock.calls.at(-1)![2];
+    vi.mocked(saveMigratedRoteiro).mockClear();
+    vi.mocked(getRoteiro).mockResolvedValueOnce(lastSaved);
+    const reopened = renderPage(ROTEIRO_PATH);
+    await pastAutosave();
+    expect(saveMigratedRoteiro).not.toHaveBeenCalled();
+    expect(screen.queryByText(LABELS.ROUTE_MIGRATED_TITLE)).not.toBeInTheDocument();
+    reopened.unmount();
+
+    // Failure: the error shows, and the saved roteiro is neither overwritten nor deleted.
+    vi.mocked(saveRoteiro).mockClear();
+    vi.mocked(getRoteiro).mockResolvedValueOnce(legacySaved());
+    vi.mocked(saveMigratedRoteiro).mockResolvedValueOnce({ status: "error", reason: "quota" });
+    renderPage(ROTEIRO_PATH);
+
+    expect(await screen.findByText(LABELS.ROUTE_MIGRATION_FAILED)).toBeInTheDocument();
+    await pastAutosave();
+    expect(saveRoteiro).not.toHaveBeenCalled();
+    expect(deleteRoteiro).not.toHaveBeenCalled();
+  }, 10_000);
+
+  it("reports unlocated packages without claiming complete import coverage", async () => {
+    uploaderState.routes = {
+      "A-1": [...rowsThreePoints, { [COLUMN_NAMES.SEQUENCE]: 4, [COLUMN_NAMES.STOP]: 3, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Delta, 40" }],
+    };
+    renderPage(ROTEIRO_PATH);
+
+    // The row without coordinates is not dropped silently: the roteiro says it is missing.
+    expect(await screen.findByText(LABELS.UNLOCATED_PACKAGES(1))).toBeInTheDocument();
   });
 });

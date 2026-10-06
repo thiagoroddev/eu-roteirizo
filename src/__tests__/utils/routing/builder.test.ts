@@ -673,3 +673,34 @@ describe("REPROJECT_DEFAULT_ANCHORS (TASK-BG-016)", () => {
     expect([...(stopA?.pointIds ?? [])].sort()).toEqual(["a", "b"]); // nenhum membro se perdeu
   });
 });
+
+describe("canonical addresses at the same coordinate (TASK-BG-054)", () => {
+  it("keeps independent state for canonical addresses at the same coordinates", () => {
+    // Two addresses whose winning pin is the same source coordinate (ids as in utils/addressImport.ts).
+    const house = pt("addr:rua teste|10", -22.98, -43.2);
+    const shop = pt("addr:rua teste|12", -22.98, -43.2);
+    const hydrated = run(createInitialBuilderState([house, shop], undefined, { routeId: "route_test", createdAt: "2026-07-07T00:00:00.000Z" }), {
+      type: "HYDRATE",
+      route: {
+        id: "route_test",
+        startPoint: null,
+        stops: [{ id: "s1", order: 1, vehicleStop: { lat: -22.9801, lng: -43.2 }, pointIds: [house.id, shop.id], radiusMeters: 30 }],
+        config: initial().config,
+        createdAt: "2026-07-07T00:00:00.000Z",
+        addressIdentityVersion: 1,
+      },
+    });
+
+    // Ignoring the house never takes the shop at the same pin with it.
+    const ignored = run(hydrated, { type: "IGNORE_POINT", pointId: house.id });
+    expect(ignored.ignoredPointIds).toEqual([house.id]);
+    expect(ignored.stops.map((s) => s.pointIds)).toEqual([[shop.id]]);
+    expect(remainingCounts(ignored).addresses).toBe(0);
+
+    // Restoring it brings back only the house, as a free address.
+    const restored = run(ignored, { type: "UNIGNORE_POINT", pointId: house.id });
+    expect(restored.ignoredPointIds).toEqual([]);
+    expect(restored.stops.map((s) => s.pointIds)).toEqual([[shop.id]]);
+    expect(remainingCounts(restored).addresses).toBe(1);
+  });
+});

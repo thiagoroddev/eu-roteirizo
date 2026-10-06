@@ -1,0 +1,232 @@
+{
+  "id": "TASK-BG-054",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F2b da BG-049: ativar a identidade de endereco no roteiro do app (mapa, Sumario, exportacao JSON v1 e atendimento) com migracao antes de hidratar",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-053"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "06/10/26 00:41",
+  "commit_base": "7ad6448dac458eeca6f437415c636e2920d6951e",
+  "concluida_em": "06/10/26 02:09",
+  "plano": {
+    "muda": [
+      "src/services/addressRoute.ts - novo: openAddressRoute(manifestId, routeName, imported) le o roteiro salvo, migra (migrateAddressRoute) e, se mudou, grava com saveMigratedRoteiro antes de entregar a tela; falha de gravacao devolve erro sem roteiro",
+      "src/pages/MapPage.tsx - pontos do Meu roteiro passam a ser os enderecos canonicos (normalizeAddressImport(rows).points); hidratacao so depois de openAddressRoute; autosave so depois dela e nunca no estado de falha; aviso persistente do que a migracao mudou; aviso de pacotes sem localizacao",
+      "src/pages/SummaryPage.tsx - mesmos pontos canonicos e mesma abertura (migra antes dos totais; resumo antigo descartado na migracao); aviso de pacotes sem localizacao",
+      "src/utils/routing/estimates.ts - pointDeliverySeconds usa a regra da F1 (unidade por endereco, complemento e tipo pelo parser comum) quando o ponto e de endereco; ponto legado (laboratorio ate a F3) segue a regra atual",
+      "src/constants/uiLabels.ts - textos do aviso de roteiro atualizado, da falha de atualizacao e dos pacotes sem localizacao",
+      "src/__tests__/services/addressRoute.test.ts - novo: abertura com migracao e copia, falha de gravacao, ida e volta do JSON v1 (novo, antigo com rows e antigo so com packages)",
+      "src/__tests__/pages/MapPage.integration.test.tsx - hidratacao so apos migracao valida, falha sem autosave/delete, aviso de pendencia",
+      "src/__tests__/pages/SummaryPage.test.tsx - migra antes dos totais e nao reaproveita resumo antigo",
+      "src/__tests__/utils/routing/estimates.test.ts - unidades por endereco canonico, sem juntar enderecos coincidentes (444/437 = 390 s); ponto legado inalterado",
+      "src/__tests__/utils/routing/builder.test.ts - ignorar/restaurar dois enderecos na mesma coordenada de forma independente",
+      "src/__tests__/pages/MapPage.test.tsx - saveMigratedRoteiro na simulacao do routeStorage: os testes antigos reabrem roteiros legados, que agora passam pela migracao (descoberto na execucao; nenhuma expectativa antiga mudou)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "openAddressRoute migra roteiro legado e grava conversao + copia antes de devolver; roteiro ja migrado volta sem gravar; sem roteiro devolve null",
+        "teste": "src/__tests__/services/addressRoute.test.ts > migrates and saves with a recovery copy before handing the route to the screen"
+      },
+      {
+        "texto": "Se a gravacao da migracao falha, openAddressRoute devolve erro e nenhum roteiro; o registro antigo fica intacto",
+        "teste": "src/__tests__/services/addressRoute.test.ts > does not hand a route over when the migration cannot be saved"
+      },
+      {
+        "texto": "JSON v1 exportado depois da migracao reabre igual; JSON antigo com rows e JSON antigo so com packages/rawData migram pelos aliases",
+        "teste": "src/__tests__/services/addressRoute.test.ts > round trips canonical v1 routes and migrates legacy aliases from rows or packages"
+      },
+      {
+        "texto": "O mapa so hidrata depois da migracao validada e gravada; na falha mostra o erro, nao hidrata, nao autosalva nem apaga o roteiro",
+        "teste": "src/__tests__/pages/MapPage.integration.test.tsx > hydrates canonical references only after validated migration and never saves an empty failure state"
+      },
+      {
+        "texto": "Pacotes sem localizacao aparecem como aviso com a contagem no Meu roteiro, sem o roteiro se declarar completo sem ressalva",
+        "teste": "src/__tests__/pages/MapPage.integration.test.tsx > reports unlocated packages without claiming complete import coverage"
+      },
+      {
+        "texto": "O Sumario migra antes de mostrar totais e nao mostra resumo calculado sobre os pontos antigos",
+        "teste": "src/__tests__/pages/SummaryPage.test.tsx > migrates before displaying totals and rejects legacy summaries"
+      },
+      {
+        "texto": "Atendimento por unidade do endereco canonico: 444/437 na mesma coordenada = 3 unidades, 4 pacotes, 390 s; ponto legado mantem a regra atual",
+        "teste": "src/__tests__/utils/routing/estimates.test.ts > uses canonical address units without merging coincident addresses"
+      },
+      {
+        "texto": "Ignorar e restaurar um de dois enderecos na mesma coordenada nao afeta o outro",
+        "teste": "src/__tests__/utils/routing/builder.test.ts > keeps independent state for canonical addresses at the same coordinates"
+      },
+      {
+        "texto": "Laboratorio e Original inalterados ate F3/F4a",
+        "teste": "nao se aplica: verificado pelas suites do laboratorio e do Original verdes sem mudanca de fixture (gate testes) e por busca: scenarioImport/evaluateGrouped continuam em buildDeliveryPoints"
+      },
+      {
+        "texto": "Validacao manual no aparelho com o romaneio 06-07-2026 (roteiro na narrativa)",
+        "teste": "nao se aplica: validacao humana, registrada por task validar"
+      }
+    ],
+    "pedido_original": "autorizado a prosseguir (planejar e executar a F2b, TASK-BG-054, do epico BG-049)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Ativacao de modelo de dominio novo atras de migracao validada (migrate-on-read) com projecao unica para varias telas",
+    "discordancia": {
+      "o_que_faria_diferente": "Duas mudancas em relacao ao rascunho, para o Portao 1: (1) a lista das linhas sem localizacao fica para a F4b (ImportDiagnostics); aqui so a contagem visivel; (2) a regra nova de atendimento vale so para ponto de endereco, porque o laboratorio usa a mesma pointDeliverySeconds e mudaria antes da F3",
+      "o_que_preocupa": "MapPage tem 1726 linhas e a troca de pontos afeta tudo no modo Meu roteiro de uma vez (marcadores, sugestoes, progresso). A suite de integracao cobre os fluxos principais, mas so a validacao no aparelho confirma",
+      "o_que_existe_pronto_80_porcento": "Nenhuma: e integracao do proprio dominio"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Migrate-on-read (migrar na leitura e regravar)",
+        "Feature flag para ligar o modelo novo gradualmente",
+        "Strangler fig (modelo novo ao lado do antigo, por tela)"
+      ],
+      "motivo_descarte": "Feature flag nao se justifica num app de um usuario sem rollout; strangler por tela ja e o desenho do epico (app na F2b, lab na F3, Original na F4a). Migrate-on-read e o que esta fatia faz.",
+      "o_que_resta_construir": "A abertura comum (le, migra, grava copia) usada por mapa e Sumario, a troca dos pontos nas duas telas, a regra de atendimento por endereco e os avisos."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nada pronto para o dominio; padroes consolidados ja adotados",
+      "custo_estimado": "Sem custo de licenca",
+      "dependencias_ou_infra": "Nenhuma dependencia nova",
+      "tempo_substituido": "Nenhum"
+    },
+    "impacto": "Modo Meu roteiro do mapa e Sumario passam a usar enderecos canonicos: 56 -> 48 pontos no romaneio 06-07-2026, tempo de atendimento por endereco, migracao dos roteiros salvos ao abrir (com copia), aviso das mudancas e dos pacotes sem localizacao. Original e laboratorio nao mudam (F3/F4a). RoutesPage continua mostrando o resumo salvo ate o roteiro ser aberto e recalculado.",
+    "riscos": [
+      "Transicao conhecida: depois da F2b, app (enderecos) e laboratorio/Original (coordenadas) divergem em contagem e atendimento ate F3/F4a; nao anunciar paridade",
+      "Esvaziar o roteiro (CLEAR_STOPS) aciona deleteRoteiro, que agora apaga tambem a copia de recuperacao: e ato explicito do usuario, coerente com a ADR-011",
+      "Duas abas: risco aceito da ADR-011 (aba antiga grava formato legado; proxima abertura migra de novo)",
+      "Cor dos marcadores no Meu roteiro continua pelo tipo da coluna/2a virgula ('547 lj L' segue indefinido na cor); o atendimento ja usa o tipo do parser. Registrar para F4a/F4b"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram ativar a identidade no roteiro do app. Proponho 10 arquivos (1 modulo novo pequeno de abertura, 4 de producao, 5 de teste), abaixo do limite de 12 do epico; o rascunho previa routeExport.ts, que nao precisa mudar (o JSON v1 ja leva o campo novo e a importacao reconstroi as linhas), entao o teste de ida e volta foi para o modulo novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Troca de pontos no mapa, avisos e numeros no aparelho real so o humano confere (perfil: UI, persistencia e calculo)",
+      "roteiro": "docs-mentor/tarefas/abertas/TASK-BG-054.md (secao Roteiro Sugerido de Validacao Manual)",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Roteiro do app na identidade de endereco, com migracao antes da hidratacao e do Sumario, atendimento por endereco e avisos; o contrato openAddressRoute que a F3 pode reaproveitar para roteiros exportados",
+      "a_direcao_se_mantem": true,
+      "porque": "F1 e F2a cobriram identidade e migracao; a unica correcao de rumo e manter a regra legada de atendimento para pontos por coordenada ate a F3"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 00:57",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-054\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:95672) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 01:54",
+      "commit_execucao": "7ad6448dac458eeca6f437415c636e2920d6951e",
+      "arvore_hash": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-054-testes-1791262454332.log",
+      "chave_cache": "27b58318a9bb58b1282c2eb973d7707473e742e2395ed526e004150bc3632c64",
+      "digest_insumos": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "06/10/26 01:53",
+      "commit_execucao": "7ad6448dac458eeca6f437415c636e2920d6951e",
+      "arvore_hash": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-054-tipos-1791262384851.log",
+      "chave_cache": "83e0739f93288ce157bc12b2963909312aed9de035f0cc888b80225c83aa45b4",
+      "digest_insumos": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "06/10/26 01:53",
+      "commit_execucao": "7ad6448dac458eeca6f437415c636e2920d6951e",
+      "arvore_hash": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-054-lint-1791262411856.log",
+      "chave_cache": "a0561ec5f6fc93175dd6a07aa03944a15550e4e811688d4871a01b91fbca0585",
+      "digest_insumos": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "06/10/26 01:54",
+      "commit_execucao": "7ad6448dac458eeca6f437415c636e2920d6951e",
+      "arvore_hash": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-054-build-1791262474744.log",
+      "chave_cache": "7ffad148cafb90c178043c42ebe85848a7a5a77815ba8a262fe90d0edb58bc9c",
+      "digest_insumos": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo mantenedor no servidor de desenvolvimento do worktree em 06/10/26, romaneio 06-07-2026: Meu roteiro com 48 enderecos e 83 pacotes (antes 56); Original igual; 547 como um endereco com 3 pacotes; roteiro antigo montado no codigo da main migrado com o aviso '5 paradas ajustadas · 3 enderecos repetidos mantidos na 1a parada' e 100% atribuido; ancora movida preservada na exportacao/importacao; Sumario com 48 enderecos, 23 paradas, entregas ~2 h 13 min e total ~2 h 56 min (antes 56 enderecos, ~2 h 15 min e ~3 h 05 min). Comparacao final de totais fica para o laboratorio (F3). Aviso residual ao importar JSON exportado antes da correcao da marca: aceito pelo mantenedor, sem efeito no produto.",
+      "executado_em": "06/10/26 02:05",
+      "commit_execucao": "7ad6448dac458eeca6f437415c636e2920d6951e",
+      "arvore_hash": "5f664e1e22e646dee73251a4ec7c145c2de71f45",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 02:05",
+  "validacao_motivo": "Validado pelo mantenedor no servidor de desenvolvimento do worktree em 06/10/26, romaneio 06-07-2026: Meu roteiro com 48 enderecos e 83 pacotes (antes 56); Original igual; 547 como um endereco com 3 pacotes; roteiro antigo montado no codigo da main migrado com o aviso '5 paradas ajustadas · 3 enderecos repetidos mantidos na 1a parada' e 100% atribuido; ancora movida preservada na exportacao/importacao; Sumario com 48 enderecos, 23 paradas, entregas ~2 h 13 min e total ~2 h 56 min (antes 56 enderecos, ~2 h 15 min e ~3 h 05 min). Comparacao final de totais fica para o laboratorio (F3). Aviso residual ao importar JSON exportado antes da correcao da marca: aceito pelo mantenedor, sem efeito no produto.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-06--02h09--TASK-BG-054--estudo-humano.md",
+  "plano_do_epico": null
+}

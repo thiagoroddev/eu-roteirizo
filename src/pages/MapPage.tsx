@@ -45,10 +45,14 @@ import {
   type FormattedVehicleStopAddress,
   stopColor,
 } from "../utils/markers/roteiroModels";
-import { Footprints } from "lucide-react";
-import { buildDeliveryPoints } from "../utils/routing/points";
+import { Footprints, X } from "lucide-react";
+import { normalizeAddressImport } from "../utils/addressImport";
+import { ADDRESS_IDENTITY_VERSION, type AddressRouteMigrationReport } from "../utils/routing/migrateAddressRoute";
+import type { RouteBuilderState } from "../utils/routing/builder";
+import type { PlannedRoute } from "../types/routing";
+import { openAddressRoute } from "../services/addressRoute";
 import { suggestionOrigin, draftCandidateIds, farChosenPointIds, isComplete, toPlannedRoute, FAR_POINT_RADIUS_FACTOR, FAR_POINT_MIN_METERS } from "../utils/routing/builder";
-import { getRoteiro, saveRoteiro, deleteRoteiro, saveRoteiroSummary } from "../services/routeStorage";
+import { saveRoteiro, deleteRoteiro, saveRoteiroSummary } from "../services/routeStorage";
 import { createRouteExportPayload, downloadRouteJson, withActiveDeliverySettings } from "../services/routeExport";
 import { routeProgress, nextStopSuggestion, suggestedNextSeed } from "../utils/routing/overview";
 import { stopWalkEstimate, plannedRouteTotals, stopLegs } from "../utils/routing/estimates";
@@ -162,6 +166,26 @@ const renderVehicleStreetNode = (addr: FormattedVehicleStopAddress, prefix?: str
  *   feeds RouteMap with external models (faded free points) and the panel with
  *   the remaining-work HUD. Falls back to Original when nothing is plottable.
  * */
+/**
+ * The route this screen persists or exports. Its points are canonical addresses, so it is marked with
+ * the address identity version: the builder state does not carry it, and an unmarked save would be
+ * migrated (and announced) again on every reopening (TASK-BG-054, device smoke of 06/10/26).
+ */
+const canonicalPlannedRoute = (state: RouteBuilderState): PlannedRoute => ({ ...toPlannedRoute(state), addressIdentityVersion: ADDRESS_IDENTITY_VERSION });
+
+/** A dismissible notice over the map (TASK-BG-054). Tokens only; `role="status"` announces it politely. */
+const AddressNotice = ({ title, detail, onDismiss }: { title: string; detail?: string; onDismiss: () => void }) => (
+  <div role="status" className="flex items-start gap-2 rounded-lg border border-border bg-card/95 px-4 py-2 text-sm text-card-foreground shadow-lg backdrop-blur-sm">
+    <div className="min-w-0 flex-1">
+      <p className="font-medium">{title}</p>
+      {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
+    </div>
+    <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={UI_LABELS.ADDRESS_IDENTITY.DISMISS} onClick={onDismiss}>
+      <X aria-hidden className="h-4 w-4" />
+    </Button>
+  </div>
+);
+
 function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowData[]; manifestId: string; routeName: string; manifestMeta?: ManifestMeta | null }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -174,7 +198,11 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [scrollSignal, setScrollSignal] = useState(0);
 
   // ------- Meu roteiro domain (ADR-009: DeliveryPoint/RouteStop, never StopGroup) -------
-  const points = useMemo(() => buildDeliveryPoints(rows), [rows]);
+  /** One point per canonical ADDRESS (TASK-BG-054, épico BG-049): street + number, pinned where most
+      of its own packages are. Rows without a usable coordinate become `pending`, never dropped silently. */
+  const imported = useMemo(() => normalizeAddressImport(rows), [rows]);
+  const points = imported.points;
+  const unlocatedPackages = useMemo(() => imported.pending.reduce((sum, address) => sum + address.occurrences.length, 0), [imported]);
   const { state: builderState, dispatch } = useRouteBuilder(points);
   /** GLOBAL delivery times (RF-007.2 — the ⚙️) overlaid on the route's config;
       walking/vehicle speeds stay the config's code defaults. All delivery-time
@@ -196,19 +224,36 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
    * before hydration would DELETE the stored roteiro it was about to load.
    */
   const [persistReady, setPersistReady] = useState(false);
+  /** What the address identity migration changed when this roteiro was opened (shown until dismissed). */
+  const [migrationReport, setMigrationReport] = useState<AddressRouteMigrationReport | null>(null);
+  /** The saved roteiro could not be converted: nothing hydrated, auto-save stays OFF (TASK-BG-054). */
+  const [openFailed, setOpenFailed] = useState(false);
+  const [unlocatedDismissed, setUnlocatedDismissed] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    void getRoteiro(manifestId, routeName).then((route) => {
+    // Legacy roteiros are migrated and saved (with a recovery copy) BEFORE hydrating: the builder never
+    // sees ids of the old per-coordinate points (TASK-BG-054, ADR-011).
+    void openAddressRoute(manifestId, routeName, imported).then((opened) => {
       if (cancelled) return;
+      if (opened.status === "error") {
+        // No HYDRATE and no persistReady: saving the empty builder would overwrite or delete the roteiro.
+        if (import.meta.env.DEV) console.warn(`addressRoute: abertura falhou — ${opened.reason}`);
+        setOpenFailed(true);
+        return;
+      }
       // Regardless of the current mode — entering by the Original and toggling
       // later must find the roteiro too (item 4 do feedback 08/07).
-      if (route) dispatch({ type: "HYDRATE", route });
+      if (opened.status === "ready") {
+        dispatch({ type: "HYDRATE", route: opened.route });
+        if (opened.migrated) setMigrationReport(opened.report);
+      }
       setPersistReady(true);
     });
     return () => {
       cancelled = true;
     };
-    // Screen-scoped: MapScreen is keyed by manifest:rota, so this runs once.
+    // Screen-scoped: MapScreen is keyed by manifest:rota and mounts with its rows loaded, so this runs once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `imported` derives from those rows; reopening on a new rows identity would migrate the same roteiro again
   }, [manifestId, routeName, dispatch]);
 
   /** RF-33: saving is free — every meaningful change persists, debounced.
@@ -221,7 +266,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
     const meaningful = builderState.startPoint !== null || builderState.stops.length > 0 || builderState.ignoredPointIds.length > 0;
     const timer = setTimeout(() => {
       if (meaningful) {
-        void saveRoteiro(manifestId, routeName, toPlannedRoute(builderState)).then((result) => {
+        void saveRoteiro(manifestId, routeName, canonicalPlannedRoute(builderState)).then((result) => {
           if (result.status === "error" && import.meta.env.DEV) console.warn(`routeStorage: auto-save falhou — ${result.reason}`);
         });
       } else {
@@ -1220,7 +1265,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   };
 
   const handleExportRoute = useCallback(() => {
-    const planned = withActiveDeliverySettings(toPlannedRoute(builderState), deliverySettings);
+    const planned = withActiveDeliverySettings(canonicalPlannedRoute(builderState), deliverySettings);
     const meta = {
       configSource: "active-settings" as const,
       ...(manifestMeta ? { manifestFileName: manifestMeta.fileName, importedAt: manifestMeta.importedAt } : {}),
@@ -1465,6 +1510,32 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
 
       {/* Reorder aviso (RF-006.17): floats under the toggle, auto-dismisses. */}
       {reorderNotice && <MapToast message={reorderNotice} />}
+
+      {/* Address identity notices (TASK-BG-054): they stay until dismissed — a conversion of the
+          saved roteiro and packages left out of it must not pass unnoticed. */}
+      {mode === "roteiro" && (openFailed || migrationReport || (unlocatedPackages > 0 && !unlocatedDismissed)) && (
+        <div className="absolute left-1/2 top-28 z-1100 flex w-[min(28rem,90%)] -translate-x-1/2 flex-col gap-2">
+          {openFailed && (
+            <div role="alert" className="rounded-lg border border-destructive bg-card/95 px-4 py-2 text-sm font-medium text-destructive shadow-lg backdrop-blur-sm">
+              {UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATION_FAILED}
+            </div>
+          )}
+          {migrationReport && (
+            <AddressNotice
+              title={UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATED_TITLE}
+              detail={UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATED_DETAIL({
+                changed: migrationReport.changedStopIds.length,
+                removed: migrationReport.removedStops.length,
+                repeated: migrationReport.duplicatePlanned.length,
+                plannedAndIgnored: migrationReport.plannedAndIgnored.length,
+                unresolved: migrationReport.unresolved.length,
+              })}
+              onDismiss={() => setMigrationReport(null)}
+            />
+          )}
+          {unlocatedPackages > 0 && !unlocatedDismissed && <AddressNotice title={UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(unlocatedPackages)} onDismiss={() => setUnlocatedDismissed(true)} />}
+        </div>
+      )}
 
       {/* Persistent bottom panel. Original: TWO views (rev. 07/07). Roteiro:
           three contexts (RF-006.4/.4.1) — start-flow (.3), point-selected
