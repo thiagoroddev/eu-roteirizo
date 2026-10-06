@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "RA-001",
+    "titulo": "npm audit do CI reprova por source-map-js 1.2.1 (DoS por offsets de source map)",
+    "advisory": "GHSA-68fv-2mgg-jv7q",
+    "pacote": "source-map-js@1.2.1",
+    "severidade": "high",
+    "tipo": "desenvolvimento",
+    "justificativa": "Adiado pelo mantenedor para depois do epico BG-049. Dependencia transitiva so de build e teste (postcss, @tailwindcss/vite, jsdom); processa apenas source maps do proprio projeto e nao chega ao app. Correcao disponivel: 1.2.2 via npm audit fix (so lockfile). Enquanto durar, todo push na main sai vermelho no passo Audit: conferir typecheck, lint, test e build passo a passo em cada push do epico.",
+    "evidencia": "npm audit --audit-level=high",
+    "aceito_por": "thiagoroddev (mantenedor), 05/10/26",
+    "aceito_em": "05/10/26 23:14",
+    "data_revisao": "04/11/26",
+    "tarefa_de_saida": "TASK-BG-057",
+    "encerrado_em": null
+  }
+]
