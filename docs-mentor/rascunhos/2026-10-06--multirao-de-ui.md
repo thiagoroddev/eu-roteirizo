@@ -49,6 +49,19 @@ estado desabilitado). O multirão é a correção do que já existe; a regra evi
 7d. **Navegação dentro do grupo sem zoom automático**: as setas de "Endereço n/N" trocam o endereço no card, mas o
     mapa não enquadra o endereço selecionado. É do mesmo tipo do item 8, só que no laboratório.
 
+7e. **Camadas do mapa ligadas por padrão:** só "Rota contínua completa", "Passo ativo" e "Circuitos a pé". As
+    camadas "Malha viária descartada" e "Linhas retas aéreas" começam desligadas.
+7f. **Tabela "Resultados da Rodada":**
+    - O rótulo **"Coorte N"** não se explica. Coorte é o grupo de tentativas comparáveis entre si (mesma rodada,
+      mesmo protocolo, ou seja fórmula, motor e premissas, e mesma divisão em paradas; `core/eligibility.ts`), e o
+      ranking só vale dentro dela. Numa rodada comum, todas são "Coorte 1": esconder quando houver uma só, ou
+      explicar.
+    - **Remover as colunas "Status" e "Delta %".**
+    - **Valores iguais em todas as linhas** (ex.: paradas, caminhada e tempo a pé quando a divisão em paradas é a
+      mesma) vão para um **segundo cabeçalho**, em vez de se repetirem em cada linha.
+    - **Mostrar o que hoje não aparece:** tempo de entrega base, adicional por pacote, penalidades (conversão,
+      semáforo etc.), conforme o motor. É o mesmo pedido do item 4, agora na tabela.
+
 ### App e laboratório
 
 8. **Falhas de navegação e de zoom automático** no mapa (enquadramento que pula ou não acompanha a seleção).
@@ -77,7 +90,7 @@ estado desabilitado). O multirão é a correção do que já existe; a regra evi
   equivalente leve) como referência viva do padrão; (b) correção por tela, guiada pelo inventário, sem ferramenta
   nova; (c) regra de lint que barre o padrão errado (ex.: `<button>` nativo fora de `components/ui/`). Custo e
   proporcionalidade de cada uma ficam para o Portão 1.
-- **Fatias prováveis:** popups, marcadores e card de inspeção do laboratório (1, 2, 3, 7, 7a–7c); comparação e histórico (4, 5); log
+- **Fatias prováveis:** popups, marcadores e card de inspeção do laboratório (1, 2, 3, 7, 7a–7c); comparação, tabela de resultados, camadas e histórico (4, 5, 7e, 7f); log
   cronológico por receita (6, possivelmente dentro da BG-039); navegação e zoom (7d, 8, com a TEST-002); componentes do
   app (10). Esta divisão é palpite: o inventário decide.
 - **Ordem em relação à BG-049:** depois da F4a/F4b, para não mexer duas vezes nos mesmos marcadores e popups.
