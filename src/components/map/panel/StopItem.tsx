@@ -92,6 +92,11 @@ export const StopItemRow = ({ item, onTap, leading, highlighted = false, expande
         </span>
         {/* Real complement — the vehicle-only placeholder row has none. */}
         {markerGlyph !== "vehicle" && item.complement !== SHEET.NO_COMPLEMENT && <span className="block truncate text-xs text-muted-foreground">{`${SHEET.COMPLEMENT} ${item.complement}`}</span>}
+        {/* Original over the canonical address (TASK-BG-056): text, never color only. */}
+        {item.packageScope && <span className="block text-xs text-muted-foreground">{UI_LABELS.MAP_PANEL.ITEM.PACKAGE_SCOPE(item.packageScope.inStop, item.packageScope.inAddress)}</span>}
+        {item.pinDivergenceMeters != null && (
+          <span className="block text-xs font-medium text-amber-600 dark:text-amber-400">{UI_LABELS.MAP_PANEL.ITEM.PIN_DIVERGENCE(Math.round(item.pinDivergenceMeters))}</span>
+        )}
       </span>
       {/* Package badge for a delivery address (rev. 07/07). The VEHICLE STOP row
           has no packages of its own — it's where the car parks, not a delivery —

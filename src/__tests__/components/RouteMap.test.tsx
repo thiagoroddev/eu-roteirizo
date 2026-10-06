@@ -67,6 +67,8 @@ import L from "leaflet";
 
 vi.mock("../../utils/inferLocationType", () => ({
   resolveLocationType: vi.fn(() => "RESIDENTIAL"),
+  // groupRowsByStop reads the canonical address of each row (TASK-BG-056), which classifies by complement.
+  resolveLocationTypeFromComplement: vi.fn(() => "RESIDENTIAL"),
   getCommercialDisplayStatus: vi.fn(() => "Não"),
 }));
 
@@ -638,5 +640,49 @@ describe("RouteMap (controlled embedded map)", () => {
     unmount();
 
     expect(mapMethods.remove).toHaveBeenCalled();
+  });
+});
+
+// The 550 of the real romaneio, synthetic (TASK-BG-056): 6 packages in stop 10 at pin A, 2 in stop 11 at pin B
+// (~95 m away), and the 547 written three ways at three pins, all in stop 11.
+const PIN_A = { lat: -22.9841, lng: -43.2012 };
+const PIN_B = { lat: Number((-22.9841 + 95 / 111_320).toFixed(7)), lng: -43.2012 };
+const at547 = (north: number) => ({ lat: Number((-22.9845 + north / 111_320).toFixed(7)), lng: -43.2014 });
+let seq550 = 0;
+const row550 = (stop: number, address: string, pin: { lat: number; lng: number }): RowData => ({
+  [COLUMN_NAMES.STOP]: stop,
+  [COLUMN_NAMES.SEQUENCE]: ++seq550,
+  [COLUMN_NAMES.LATITUDE]: pin.lat,
+  [COLUMN_NAMES.LONGITUDE]: pin.lng,
+  [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+  [COLUMN_NAMES.SPX_TN]: `BRORIG${String(seq550).padStart(3, "0")}`,
+});
+const rows550 = (): RowData[] => {
+  seq550 = 0;
+  return [
+    ...Array.from({ length: 6 }, (_, i) => row550(10, `Rua Visconde Teste, 550, sala ${i + 1}`, PIN_A)),
+    row550(11, "Rua Visconde Teste, 550, sala 9", PIN_B),
+    row550(11, "Rua Visconde Teste, 550, sala 10", PIN_B),
+    row550(11, "Rua Visconde Teste, 547, sala 1", at547(0)),
+    row550(11, "Rua Visconde Teste 547 lj L, Lj L", at547(5)),
+    row550(11, "Rua Visconde Teste, 547, 547, sala 702", at547(10)),
+  ];
+};
+
+describe("Original over the canonical address identity (TASK-BG-056)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("shows the occurrence pin with a divergence warning without merging original stop markers", () => {
+    const rows = rows550();
+    const { rerender } = renderRouteMap(rows);
+    // Collapsed: one square per spreadsheet stop, the 550 in two stops is not merged into one marker.
+    expect(vi.mocked(L.marker)).toHaveBeenCalledTimes(2);
+
+    vi.clearAllMocks();
+    rerender(<RouteMap rows={rows} interaction={{ expandedStopKey: "1", selectedAddressKey: null }} onInteractionChange={vi.fn()} />);
+    const positions = vi.mocked(L.marker).mock.calls.map(([latLng]) => latLng);
+    expect(positions).toContainEqual([PIN_B.lat, PIN_B.lng]);
+    const tooltips = markerMethods.bindTooltip.mock.calls.map(([html]) => String(html));
+    expect(tooltips.some((html) => html.includes(UI_LABELS.MAP_PANEL.ITEM.PIN_DIVERGENCE_TITLE))).toBe(true);
   });
 });

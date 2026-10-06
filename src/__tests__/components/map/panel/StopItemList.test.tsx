@@ -91,3 +91,12 @@ describe("StopItemList / StopItem (list view — rev. 07/07)", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });
+
+describe("package scope and pin divergence (TASK-BG-056)", () => {
+  it("shows package scope and pin divergence as text", () => {
+    render(<StopItemList items={[makeItem({ packageScope: { inStop: 2, inAddress: 8 }, pinDivergenceMeters: 95.4 })]} selectedKey={null} />);
+
+    expect(screen.getByText(UI_LABELS.MAP_PANEL.ITEM.PACKAGE_SCOPE(2, 8))).toBeInTheDocument();
+    expect(screen.getByText(UI_LABELS.MAP_PANEL.ITEM.PIN_DIVERGENCE(95))).toBeInTheDocument();
+  });
+});

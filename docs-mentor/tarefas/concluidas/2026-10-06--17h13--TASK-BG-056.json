@@ -1,0 +1,228 @@
+{
+  "id": "TASK-BG-056",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F4a da BG-049: Original conserva as paradas da planilha, endereco expandido no pino da ocorrencia com aviso de divergencia e escopos de pacotes por parada e por endereco",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-052"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "06/10/26 15:29",
+  "commit_base": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+  "concluida_em": "06/10/26 17:13",
+  "plano": {
+    "muda": [
+      "src/utils/addressImport.ts - exporta a regra de pino da F1 sobre um subconjunto de ocorrencias (pinOf), para o Original escolher o pino do endereco dentro da parada pela mesma regra",
+      "src/utils/markers/stopGrouping.ts - dentro de cada parada da planilha, o endereco passa a ser o canonico da F1 (normalizeAddressImport) no lugar de addressKeyFor; AddressGroup ganha addressId, pacotes do endereco no romaneio, pino canonico e distancia de divergencia; o pino do endereco na parada e o das linhas dele naquela parada; paradas, numeros, ordem e representativo nao mudam; addressKeyFor sai (sem consumidor desde a F3)",
+      "src/utils/markers/markerModels.ts - marcador de endereco expandido no pino da ocorrencia, com tooltip de divergencia (texto e distancia via UI_LABELS) quando difere do pino canonico",
+      "src/utils/markers/panelModels.ts - StopItemData ganha o escopo de pacotes (nesta parada / no endereco) e a divergencia do pino",
+      "src/components/map/panel/StopItem.tsx - mostra o escopo e o aviso de divergencia no item do endereco",
+      "src/constants/uiLabels.ts - textos do escopo e do aviso",
+      "src/__tests__/utils/markers/stopGrouping.test.ts - paradas preservadas e escopos (550: 6/2/8)",
+      "src/__tests__/utils/markers/markerModels.test.ts - pino da ocorrencia e divergencia",
+      "src/__tests__/utils/markers/panelModels.test.ts - escopos explicitos",
+      "src/__tests__/components/RouteMap.test.tsx - tooltip de divergencia sem fundir marcadores de paradas",
+      "src/__tests__/components/map/panel/StopItemList.test.tsx - escopo e aviso renderizados"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "As paradas da planilha continuam as mesmas (numero, ordem, representativo); o 550 aparece nas paradas 10 e 11 com 6 e 2 pacotes e 8 no endereco; as variantes do 547 viram um endereco na parada; nenhum pacote some",
+        "teste": "src/__tests__/utils/markers/stopGrouping.test.ts > preserves original stops and separates occurrence packages from address totals"
+      },
+      {
+        "texto": "O escopo dos pacotes aparece explicito quando a parada nao tem todos os pacotes do endereco (2 nesta parada / 8 no endereco); some quando sao iguais",
+        "teste": "src/__tests__/utils/markers/panelModels.test.ts > labels occurrence and canonical address package scopes explicitly"
+      },
+      {
+        "texto": "Ao expandir a parada, o endereco fica no pino da ocorrencia (das linhas dele naquela parada) e leva aviso de divergencia com a distancia quando esse pino difere do canonico do roteiro/laboratorio",
+        "teste": "src/__tests__/utils/markers/markerModels.test.ts > projects expanded occurrence at its own source pin and flags divergence from the canonical pin"
+      },
+      {
+        "texto": "O mapa mostra o aviso no marcador sem fundir os marcadores das paradas 10 e 11",
+        "teste": "src/__tests__/components/RouteMap.test.tsx > shows the occurrence pin with a divergence warning without merging original stop markers"
+      },
+      {
+        "texto": "O item do endereco no painel mostra escopo e aviso em texto (nao so cor)",
+        "teste": "src/__tests__/components/map/panel/StopItemList.test.tsx > shows package scope and pin divergence as text"
+      },
+      {
+        "texto": "Roteiro e laboratorio inalterados",
+        "teste": "nao se aplica: suites do roteiro e do laboratorio verdes sem mudanca de fixture (gate testes e test:lab)"
+      },
+      {
+        "texto": "Validacao manual no Original com o romaneio 06-07-2026 (roteiro na narrativa)",
+        "teste": "nao se aplica: validacao humana, registrada por task validar"
+      }
+    ],
+    "pedido_original": "sim (seguir para a F4a, TASK-BG-056, do epico BG-049)",
+    "solucao_sugerida": "Decisao do mantenedor de 05/10/26: no Original expandido, o endereco aparece no pino da propria ocorrencia, com aviso de divergencia (texto e distancia) quando difere do pino canonico; o Original conserva a leitura bruta da planilha",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Pino canonico com linha ate a coordenada de origem",
+        "pegaria_o_caso": "Sim, mas troca a leitura bruta da planilha pela do roteiro",
+        "custo": "Recusada pelo mantenedor em 05/10/26"
+      },
+      {
+        "pratica": "Um marcador global por endereco ligado as paradas que o contem",
+        "pegaria_o_caso": "Sim para identidade, mas funde as paradas 10 e 11 do 550",
+        "custo": "Contraria a decisao de preservar as paradas da planilha"
+      }
+    ],
+    "problema_canonico": "Projecao de uma identidade canonica sobre um agrupamento externo (paradas da planilha) preservando a fonte e explicitando a divergencia",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar sobre o recorte. Tres escolhas para o Portao 1: (1) o pino do endereco dentro da parada segue a regra da F1 sobre as linhas dele naquela parada (o 547 tem 3 linhas em 3 pinos na parada 11); (2) divergencia avisada acima de 1 m (abaixo e ruido de coordenada); (3) a cor e o tipo dos pacotes seguem pela classificacao antiga, a mesma limitacao ja aceita no app e no laboratorio",
+      "o_que_preocupa": "O Original e a tela mais estavel e ja validada (ADR-008); a troca do agrupamento dentro da parada muda o selo de enderecos de algumas paradas e o numero do marcador de endereco (menor Sequence do endereco)",
+      "o_que_existe_pronto_80_porcento": "O nucleo da F1 (normalizeAddressImport e a regra de pino)"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Shared kernel: o Original consome a identidade da F1",
+        "Projecao por adaptador sobre um agrupamento externo (paradas da planilha)"
+      ],
+      "motivo_descarte": "Nenhuma descartada: e o desenho do epico; a alternativa de fundir paradas foi recusada pelo mantenedor",
+      "o_que_resta_construir": "Trocar a chave de endereco dentro da parada, escolher o pino da ocorrencia pela regra da F1, calcular escopo e divergencia e mostrar no marcador e no painel"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nucleo da F1",
+      "custo_estimado": "Sem custo de licenca",
+      "dependencias_ou_infra": "Nenhuma",
+      "tempo_substituido": "Nenhum"
+    },
+    "impacto": "So o modo Original: dentro de cada parada, enderecos pela identidade canonica (547 vira 1 na parada 11, 580 vira 1 na 25, selos de enderecos diminuem); endereco expandido no pino da ocorrencia com aviso de divergencia (550 na parada 11, 95 m); escopo de pacotes no painel. Paradas da planilha, numeros, ordem e marcadores quadrados nao mudam. Roteiro e laboratorio nao mudam.",
+    "riscos": [
+      "Original e tela estavel (ADR-008): mudanca restrita ao que fica dentro da parada; marcadores quadrados e paradas iguais",
+      "Tipo e cor pela classificacao antiga (limitacao aceita, multirao de UI e rascunho)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram a F4a; proponho 11 arquivos (6 de producao, 5 de teste), abaixo do limite de 12. RouteMap.tsx, previsto no rascunho, nao muda: ele ja mostra o tooltip que o modelo traz; ganha so o teste. addressImport.ts entra para reaproveitar a regra de pino da F1 em vez de copia-la.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Conferir no mapa Original, com o romaneio real, paradas iguais, enderecos juntados dentro da parada, pino e aviso do 550 so o humano faz (UI)",
+      "roteiro": "docs-mentor/tarefas/abertas/TASK-BG-056.md (secao Roteiro Sugerido de Validacao Manual)",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Original sobre a identidade canonica dentro das paradas da planilha, com pino da ocorrencia, aviso de divergencia e escopos de pacotes",
+      "a_direcao_se_mantem": true,
+      "porque": "A decisao de 05/10/26 fixou o pino da ocorrencia; F1 deu a identidade e a regra de pino que o Original reaproveita"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 16:41",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-056\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:28521) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 16:44",
+      "commit_execucao": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+      "arvore_hash": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-056-testes-1791315889252.log",
+      "chave_cache": "fb8aa9009945fdbb14e75136faf885e701df2e71c9023626c97b780c23d8a5e7",
+      "digest_insumos": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "06/10/26 16:43",
+      "commit_execucao": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+      "arvore_hash": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-056-tipos-1791315815352.log",
+      "chave_cache": "4ac9e8b42fef0a0adb79b4bbc1f1c8fed6ddbb438d560eead78001ed79e8135c",
+      "digest_insumos": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "06/10/26 16:44",
+      "commit_execucao": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+      "arvore_hash": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-056-lint-1791315844509.log",
+      "chave_cache": "49b2df526101793d34518eb4c2a4d99f43fd4f8057803247f178cc10b8358e4e",
+      "digest_insumos": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "06/10/26 16:45",
+      "commit_execucao": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+      "arvore_hash": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-056-build-1791315910158.log",
+      "chave_cache": "b4c2c472c225f6e20a924e0d47c866f03e83d0788fb5e404ee6f951823389496",
+      "digest_insumos": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo mantenedor no app (servidor do worktree) em 06/10/26, modo Original, romaneio 06-07-2026: paradas da planilha preservadas (10 e 11 separadas, mesmos numeros); parada 10 com o 550 (6 pacotes nesta parada / 8 no endereco), sem aviso; parada 11 com 4 enderecos, o 550 no pino da propria parada com o aviso 'Localizacao difere da usada no roteiro e no laboratorio: 95 m' no tooltip e no painel e '2 pacotes nesta parada / 8 no endereco'; o 547 como 1 endereco com 3 pacotes; parada 25 com o 580 como 1 endereco de 8 pacotes (inclusive 'Visconde de piraja, 580' sem 'Rua'); Meu roteiro igual a F2b (550 como 1 endereco de 8 pacotes).",
+      "executado_em": "06/10/26 17:10",
+      "commit_execucao": "99a41c8e7ab23e5b4cd9c21058103518a90da3db",
+      "arvore_hash": "438806739ccfbd2cb72cc30c663ab6463c9d0c14",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 17:10",
+  "validacao_motivo": "Validado pelo mantenedor no app (servidor do worktree) em 06/10/26, modo Original, romaneio 06-07-2026: paradas da planilha preservadas (10 e 11 separadas, mesmos numeros); parada 10 com o 550 (6 pacotes nesta parada / 8 no endereco), sem aviso; parada 11 com 4 enderecos, o 550 no pino da propria parada com o aviso 'Localizacao difere da usada no roteiro e no laboratorio: 95 m' no tooltip e no painel e '2 pacotes nesta parada / 8 no endereco'; o 547 como 1 endereco com 3 pacotes; parada 25 com o 580 como 1 endereco de 8 pacotes (inclusive 'Visconde de piraja, 580' sem 'Rua'); Meu roteiro igual a F2b (550 como 1 endereco de 8 pacotes).",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-06--17h13--TASK-BG-056--estudo-humano.md",
+  "plano_do_epico": null
+}

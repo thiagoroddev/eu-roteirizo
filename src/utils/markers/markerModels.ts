@@ -18,6 +18,7 @@ import { rowComplement } from "../complement";
 import { colorForLocationType } from "./markerColors";
 import { escapeHtml } from "../escapeHtml";
 import { getCommercialDisplayStatus } from "../inferLocationType";
+import { PIN_DIVERGENCE_MIN_METERS } from "./stopGrouping";
 
 const SHEET = UI_LABELS.ROUTE_MAP.ADDRESS_SHEET;
 const TOOLTIP = UI_LABELS.ROUTE_MAP.TOOLTIP;
@@ -145,6 +146,10 @@ export const computeMarkerModels = (stops: StopGroup[], expandedStopKey: string 
             emphasis: isSelected,
             highlight: isSelected,
           },
+          // The occurrence pin differs from the roteiro/lab pin (decision of 05/10/26): say it, with the distance.
+          ...(address.pinDivergenceMeters > PIN_DIVERGENCE_MIN_METERS
+            ? { tooltipHtml: `<div style="font-family: sans-serif; font-size: 13px;">${escapeHtml(UI_LABELS.MAP_PANEL.ITEM.PIN_DIVERGENCE(Math.round(address.pinDivergenceMeters)))}</div>` }
+            : {}),
         });
       });
       return;

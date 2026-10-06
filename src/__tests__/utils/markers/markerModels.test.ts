@@ -19,7 +19,7 @@ import {
   extractComplement,
   locationTypeLabel,
 } from "../../../utils/markers/markerModels";
-import { COLUMN_NAMES, ICON_KEYS } from "../../../constants";
+import { COLUMN_NAMES, ICON_KEYS, UI_LABELS } from "../../../constants";
 import type { RowData } from "../../../types";
 
 const row = (over: Partial<Record<string, unknown>>): RowData => ({
@@ -231,5 +231,45 @@ describe("address helpers", () => {
     expect(locationTypeLabel(ICON_KEYS.OFFICE_CORRECTED)).toBe("Comercial");
     expect(locationTypeLabel(ICON_KEYS.HOME_CORRECTED)).toBe("Residencial");
     expect(locationTypeLabel(ICON_KEYS.INDEFINITE)).toBe("Indefinido");
+  });
+});
+
+// The 550 of the real romaneio, synthetic (TASK-BG-056): 6 packages in stop 10 at pin A, 2 in stop 11 at pin B
+// (~95 m away), and the 547 written three ways at three pins, all in stop 11.
+const PIN_A = { lat: -22.9841, lng: -43.2012 };
+const PIN_B = { lat: Number((-22.9841 + 95 / 111_320).toFixed(7)), lng: -43.2012 };
+const at547 = (north: number) => ({ lat: Number((-22.9845 + north / 111_320).toFixed(7)), lng: -43.2014 });
+let seq550 = 0;
+const row550 = (stop: number, address: string, pin: { lat: number; lng: number }): RowData => ({
+  [COLUMN_NAMES.STOP]: stop,
+  [COLUMN_NAMES.SEQUENCE]: ++seq550,
+  [COLUMN_NAMES.LATITUDE]: pin.lat,
+  [COLUMN_NAMES.LONGITUDE]: pin.lng,
+  [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+  [COLUMN_NAMES.SPX_TN]: `BRORIG${String(seq550).padStart(3, "0")}`,
+});
+const rows550 = (): RowData[] => {
+  seq550 = 0;
+  return [
+    ...Array.from({ length: 6 }, (_, i) => row550(10, `Rua Visconde Teste, 550, sala ${i + 1}`, PIN_A)),
+    row550(11, "Rua Visconde Teste, 550, sala 9", PIN_B),
+    row550(11, "Rua Visconde Teste, 550, sala 10", PIN_B),
+    row550(11, "Rua Visconde Teste, 547, sala 1", at547(0)),
+    row550(11, "Rua Visconde Teste 547 lj L, Lj L", at547(5)),
+    row550(11, "Rua Visconde Teste, 547, 547, sala 702", at547(10)),
+  ];
+};
+
+describe("expanded Original address at its occurrence pin (TASK-BG-056)", () => {
+  it("projects expanded occurrence at its own source pin and flags divergence from the canonical pin", () => {
+    const stops = groupRowsByStop(rows550());
+    const models = computeMarkerModels(stops, "1", null).filter((model) => model.kind === "address");
+
+    const [m550, m547] = models;
+    expect({ lat: m550.lat, lng: m550.lng }).toEqual(PIN_B);
+    const meters = Math.round(stops[1].addresses[0].pinDivergenceMeters);
+    expect(m550.tooltipHtml).toContain(UI_LABELS.MAP_PANEL.ITEM.PIN_DIVERGENCE(meters));
+    // Same pin as the roteiro/lab: nothing to warn about.
+    expect(m547.tooltipHtml).toBeUndefined();
   });
 });

@@ -7,7 +7,7 @@
 
 import type { RowData } from "../../types";
 import type { StopLeg } from "../../types/routing";
-import type { StopGroup } from "./stopGrouping";
+import { PIN_DIVERGENCE_MIN_METERS, type StopGroup } from "./stopGrouping";
 import { COLUMN_NAMES, ICON_KEYS, UI_LABELS } from "../../constants";
 import { extractComplement, extractRowComplement, locationTypeLabel } from "./markerModels";
 import { resolveLocationType } from "../inferLocationType";
@@ -121,6 +121,10 @@ export interface StopItemData {
   /** Walking leg INTO this address (RF-006.10) — only in Meu roteiro's ordered
    *  lists; absent/null elsewhere (Original, free points). */
   leg?: StopLeg | null;
+  /** Original (TASK-BG-056): packages in this stop vs in the whole address, only when they differ. */
+  packageScope?: { inStop: number; inAddress: number } | null;
+  /** Original (TASK-BG-056): meters from this stop's pin to the roteiro/lab pin, only when they differ. */
+  pinDivergenceMeters?: number | null;
 }
 
 const packageRow = (row: RowData, stop: StopGroup): PackageRowData => {
@@ -167,6 +171,8 @@ export const buildPanelItems = (stops: StopGroup[], stopKey: string | null): Sto
         packageCount: address.rows.length,
         packages: address.rows.map((row) => packageRow(row, stop)),
         mapsUrl: `https://www.google.com/maps?q=${address.lat},${address.lng}`,
+        packageScope: address.rows.length < address.addressPackageCount ? { inStop: address.rows.length, inAddress: address.addressPackageCount } : null,
+        pinDivergenceMeters: address.pinDivergenceMeters > PIN_DIVERGENCE_MIN_METERS ? address.pinDivergenceMeters : null,
       };
     });
 };

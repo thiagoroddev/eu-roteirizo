@@ -358,6 +358,10 @@ export const UI_LABELS = {
       NO_ITEMS: "Nenhum endereço com coordenada válida nesta parada.",
       // Espelha a etiqueta física do pacote: "Ordem xx | Parada xx" (rev. 07/07).
       PACKAGE_LABEL: (stop: string | null, seq: string) => (stop !== null ? `Ordem ${seq} | Parada ${stop}` : `Ordem ${seq}`),
+      // Original sobre a identidade de endereço (TASK-BG-056): o endereço pode estar em mais de uma parada.
+      PACKAGE_SCOPE: (inStop: number, inAddress: number) => `${inStop} ${inStop === 1 ? "pacote" : "pacotes"} nesta parada / ${inAddress} no endereço`,
+      PIN_DIVERGENCE_TITLE: "Localização difere da usada no roteiro e no laboratório",
+      PIN_DIVERGENCE: (meters: number) => `Localização difere da usada no roteiro e no laboratório: ${meters} m`,
     },
   },
   // Toggle de modos do mapa (fluxo §11 "Modos do mapa" — TASK-RF-022.5)

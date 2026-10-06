@@ -248,6 +248,17 @@ const choosePin = (occurrences: AddressOccurrence[]): PinCandidate[] => {
   return ranked.map((candidate) => ({ ...candidate, distanceToPinMeters: winner ? haversine(winner, candidate) : 0 }));
 };
 
+/**
+ * The pin the address rule picks for a subset of occurrences (TASK-BG-056): the Original mode places an
+ * address of one spreadsheet stop at the pin of ITS rows in that stop, by the same rule as the canonical pin.
+ * @param occurrences - Occurrences of one address (any subset)
+ * @returns The winning source coordinate, or null when none is valid
+ */
+export const pinOf = (occurrences: AddressOccurrence[]): LatLng | null => {
+  const [winner] = choosePin(occurrences);
+  return winner ? { lat: winner.lat, lng: winner.lng } : null;
+};
+
 const toDeliveryPoint = (address: ImportedAddress, pin: LatLng): DeliveryPoint => ({
   id: address.id,
   lat: pin.lat,
