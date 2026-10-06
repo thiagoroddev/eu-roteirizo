@@ -1,0 +1,75 @@
+# Multirão de UI: consistência visual e de interação do app e do laboratório
+
+> Rascunho (06/10/26), registrado no fechamento da TASK-BG-055 a pedido do mantenedor. **Não é tarefa:** é o
+> levantamento para um épico. Quando for planejado, segue `processos/planejamento.md` e a skill `ui-design`.
+
+## Problema
+
+O código de UI tem muita coisa fora do padrão de design do projeto: telas e popups montados à mão em vez de
+reutilizar os componentes existentes e a biblioteca oficial (shadcn/ui, ADR-004), com estilos avulsos, estados
+faltando e comportamentos diferentes para a mesma coisa. É a **maioria no laboratório**, mas também acontece no app.
+O efeito para quem usa: a mesma informação aparece em lugares e formatos diferentes, e falta informação que já
+existe nos cálculos.
+
+Isso já motivou a regra do mentor-agent v0.16 de deixar explícito que mexer em UI é sempre reutilizar e manter os
+padrões, sem criar componentes novos sem necessidade. O caso de 03/10/26 está em
+`docs-mentor/melhorias-do-pacote.md` ("Anotadas": botões nativos com Tailwind avulso no lugar de `<Button>`, sem
+estado desabilitado). O multirão é a correção do que já existe; a regra evita que o problema volte.
+
+## Itens levantados pelo mantenedor (06/10/26)
+
+### Laboratório
+
+1. **Popups feios e inconsistentes** (parada, endereço, âncora): cada um com um formato e uma hierarquia de texto.
+2. **Marcador de âncora diferente para parada agrupada e parada individual.** Isso muda até onde aparecem as
+   informações da parada: na parada individual elas aparecem no marcador da entrega, e não na âncora, como nas
+   agrupadas.
+3. **Popup de parada não mostra o tempo adicional de entrega**, só o total (falta base + adicionais por pacote).
+4. **Card de comparação não mostra todos os tempos que formam o total**: penalidade de conversão, semáforo etc.
+   Depende do motor (Local A\* ou Valhalla), porque o log de cada um é diferente. Tudo o que afeta o tempo total
+   precisa aparecer.
+5. **Histórico de experimentos**: os mais recentes aparecem por último (precisa inverter, mais recente primeiro) e
+   falta um selo com o **motor usado**; hoje só mostra a fórmula.
+6. **Log de tempo e distância por receita** (funcionalidade nova, não só visual): um botão em cada receita do card
+   "Resultado da rodada" que mostra na tela, e permite copiar, o log só de tempo e distância **em ordem cronológica
+   do pacote 1 ao último**, com o tempo gasto em cada trecho e o acumulado. Objetivo: auditar o registro inteiro de
+   tempo e distância do percurso e garantir que não há erro de soma.
+7. **Id longo do endereço não confirmado** (S/n) aparece cru no dossiê e nas tabelas, por exemplo
+   `addr?:avenida epitacio pessoa s n clube dos caicaras@-22.98…`. Deveria aparecer o texto do endereço.
+
+### App e laboratório
+
+8. **Falhas de navegação e de zoom automático** no mapa (enquadramento que pula ou não acompanha a seleção).
+9. **Tipo de pacote nos marcadores e etiquetas pela classificação antiga** (2ª vírgula/coluna), enquanto o
+   atendimento já usa o tipo do parser da F1: a "547 lj L" conta como loja no tempo, mas aparece como indefinida na
+   cor. Registrado na BG-049 para a F4a/F4b; se a F4 não cobrir o laboratório, entra aqui.
+10. **Componentes fora do padrão no app normal**: o caso de 03/10/26 (botões nativos no lugar de `<Button>`) e os que
+    o inventário encontrar.
+
+## Tarefas abertas que já tratam de parte disto
+
+| Tarefa | Relação |
+| :-- | :-- |
+| TASK-BG-039 | Logs dos cards e dossiê com a caminhada de cada parada: vizinha do item 6 (log cronológico por receita). Conferir se o item 6 cabe nela ou é uma tarefa nova |
+| TASK-BG-051 | Separar marcadores sobrepostos (app, Original e laboratório): vizinha dos itens 1 e 2 |
+| TASK-TEST-002 | Zoom mínimo do mapa para detalhe de rua a pé: vizinha do item 8 |
+| TASK-DOC-008 | Divergência entre `UI_LABELS.SUMMARY.VIEW_MAP` e o texto renderizado: mesma família de inconsistência |
+| TASK-BG-056 / TASK-BG-057 | F4a/F4b da BG-049: tipo pelo parser no Original e lista de pendências (item 9) |
+
+## Direção, a decidir no planejamento
+
+- **Primeiro o inventário** (skill `ui-design`): telas e popups de cada modo, o que já existe em
+  `src/components/ui/` e nos componentes de domínio, o que diverge e os 4 estados de cada tela. Sem inventário, o
+  multirão vira reescrita.
+- **Práticas a comparar antes de virar épico:** (a) catálogo de componentes com histórias (Storybook ou
+  equivalente leve) como referência viva do padrão; (b) correção por tela, guiada pelo inventário, sem ferramenta
+  nova; (c) regra de lint que barre o padrão errado (ex.: `<button>` nativo fora de `components/ui/`). Custo e
+  proporcionalidade de cada uma ficam para o Portão 1.
+- **Fatias prováveis:** popups e marcadores do laboratório (1, 2, 3, 7); comparação e histórico (4, 5); log
+  cronológico por receita (6, possivelmente dentro da BG-039); navegação e zoom (8, com a TEST-002); componentes do
+  app (10). Esta divisão é palpite: o inventário decide.
+- **Ordem em relação à BG-049:** depois da F4a/F4b, para não mexer duas vezes nos mesmos marcadores e popups.
+
+## Destino
+
+Em aberto: vira épico (tarefa coordenadora com fatias) depois do inventário.
