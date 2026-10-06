@@ -1,0 +1,53 @@
+{
+  "id": "TASK-BG-058",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Teste futuro da BG-049: conferir e desempatar o pino do endereco sem servico pago, pela malha OSM ja baixada (nome da rua mais proxima do pino contra o logradouro do endereco, e lado par/impar da rua), avisando pino provavelmente na rua errada; numeros de predio do OSM (addr:housenumber via Overpass) so como ideia",
+  "fatia_de": "TASK-BG-049",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "desejavel",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-054"
+  ],
+  "ordem_motivo": "o desempate usa o nucleo de identidade (F1) e so tem efeito depois da ativacao no roteiro do app (F2b, TASK-BG-054)",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:48",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [
+      "Origem (05/10/26): sem geocoding, a regra da BG-049 so acerta o pino quando os pacotes do proprio endereco apontam a coordenada certa. No romaneio 06-07-2026, o 414 (3 lojas, 3 pinos, ate 16 m) e o 547 (3 pinos, ate 18 m) empatam em 1 pacote por pino e o desempate cai na ordem da planilha; endereco de um pacote so com pino errado e indetectavel.",
+      "Meio-termo sem servico pago, para teste: (1) nome da rua mais proxima do pino na malha OSM ja baixada contra o logradouro normalizado do endereco (o app ja compara nomes de rua em defaultVehicleStop, src/utils/routing/streets.ts); (2) lado par/impar da rua pelo numero, como a BG-041 ja decide o lado da calcada pelo pino. Usar como desempate e como aviso de pino provavelmente na rua errada, nunca para mover o pino sozinho.",
+      "So como ideia, fora do escopo: numeros de predio do OSM (addr:housenumber via Overpass), que e geocodificacao gratuita com dados abertos, mas exige consulta extra, cache e conferencia de cobertura."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
