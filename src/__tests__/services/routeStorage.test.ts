@@ -5,6 +5,7 @@
  */
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
+import { openDB } from "idb";
 
 import {
   saveRoteiro,
@@ -16,6 +17,9 @@ import {
   saveRoteiroSummary,
   getRoteiroSummary,
   listRoteiroSummaries,
+  saveMigratedRoteiro,
+  getRoteiroBackup,
+  restoreRoteiroBackup,
 } from "../../services/routeStorage";
 import { clearManifests, getManifestUsageMap } from "../../services/manifestStorage";
 import { DEFAULT_ROUTING_CONFIG, type PlannedRoute, type RoteiroSummary } from "../../types/routing";
@@ -193,5 +197,73 @@ describe("routeStorage (RF-008)", () => {
     await saveRoteiro("m1", "A-1", route({ stops: [] }));
     const invalidated = await getRoteiroSummary("m1", "A-1");
     expect(invalidated).toBeNull();
+  });
+});
+
+describe("routeStorage recovery copy of the address identity migration (TASK-BG-053)", () => {
+  const legacy = route();
+  const migrated = (pointIds: string[]): PlannedRoute => route({ stops: [{ ...legacy.stops[0], pointIds }], addressIdentityVersion: 1 });
+  const summary: RoteiroSummary = { stops: 1, vehicleMeters: 900, walkMeters: 200, totalMinutes: 14, progressRatio: 1, computedAt: "2026-07-10T11:00:00.000Z" };
+
+  it("creates one immutable recovery copy and aborts conversion on write failure", async () => {
+    await saveRoteiro("m1", "A-1", legacy);
+    await saveRoteiroSummary("m1", "A-1", summary);
+
+    expect(await saveMigratedRoteiro("m1", "A-1", migrated(["addr:a|1"]))).toEqual({ status: "saved" });
+    expect(await getRoteiro("m1", "A-1")).toEqual(migrated(["addr:a|1"]));
+    // The old summary was computed over the legacy points: it does not survive the conversion.
+    expect(await getRoteiroSummary("m1", "A-1")).toBeNull();
+    const copy = await getRoteiroBackup("m1", "A-1");
+    expect(copy?.route).toEqual(legacy);
+    expect(copy?.summary).toEqual(summary);
+
+    // Converting again never replaces the first copy.
+    expect(await saveMigratedRoteiro("m1", "A-1", migrated(["addr:b|2"]))).toEqual({ status: "saved" });
+    expect((await getRoteiroBackup("m1", "A-1"))?.route).toEqual(legacy);
+
+    // A failed write (a value IndexedDB cannot clone) leaves neither the copy nor the conversion behind.
+    await saveRoteiro("m1", "B-2", legacy);
+    const unclonable = { ...migrated(["addr:c|3"]), hook: () => undefined } as PlannedRoute;
+    expect((await saveMigratedRoteiro("m1", "B-2", unclonable)).status).toBe("error");
+    expect(await getRoteiro("m1", "B-2")).toEqual(legacy);
+    expect(await getRoteiroBackup("m1", "B-2")).toBeNull();
+
+    // No database upgrade: the copy lives in the same store, DB_VERSION stays 1.
+    const db = await openDB("eu-roteirizo-roteiros");
+    expect(db.version).toBe(1);
+    db.close();
+  });
+
+  it("restores legacy data and excludes or deletes backup records with their owner", async () => {
+    await saveRoteiro("m1", "A-1", legacy);
+    await saveRoteiroSummary("m1", "A-1", summary);
+    await saveRoteiro("m1", "B-2", legacy);
+    await saveRoteiro("m10", "A-1", legacy);
+    await saveMigratedRoteiro("m1", "A-1", migrated(["addr:a|1"]));
+    await saveMigratedRoteiro("m1", "B-2", migrated(["addr:b|2"]));
+
+    // Copies never show up as roteiros or summaries.
+    const keys = await listRoteiroKeys();
+    expect([...(keys.get("m1") ?? [])].sort()).toEqual(["A-1", "B-2"]);
+    expect([...(keys.get("m10") ?? [])]).toEqual(["A-1"]);
+    expect((await listRoteiroSummaries()).has("m1")).toBe(false);
+
+    // Restoring brings the legacy route back, without the summary, and keeps the copy.
+    expect(await restoreRoteiroBackup("m1", "A-1")).toEqual({ status: "saved" });
+    expect(await getRoteiro("m1", "A-1")).toEqual(legacy);
+    expect(await getRoteiroSummary("m1", "A-1")).toBeNull();
+    expect(await getRoteiroBackup("m1", "A-1")).not.toBeNull();
+    expect((await restoreRoteiroBackup("m1", "Z-9")).status).toBe("error");
+
+    // Deleting a roteiro deletes its copy: no invisible leftover after an explicit delete.
+    await deleteRoteiro("m1", "A-1");
+    expect(await getRoteiro("m1", "A-1")).toBeNull();
+    expect(await getRoteiroBackup("m1", "A-1")).toBeNull();
+
+    // Deleting a manifest reaches roteiros and copies of that manifest only (not "m10").
+    await deleteManifestRoteiros("m1");
+    expect(await getRoteiro("m1", "B-2")).toBeNull();
+    expect(await getRoteiroBackup("m1", "B-2")).toBeNull();
+    expect(await getRoteiro("m10", "A-1")).toEqual(legacy);
   });
 });

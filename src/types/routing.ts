@@ -129,6 +129,12 @@ export interface PlannedRoute {
   createdAt: string;
   /** Endereços ignorados que não contam para conclusão do roteiro */
   ignoredPointIds?: string[];
+  /**
+   * Which point identity `pointIds`/`ignoredPointIds` use (TASK-BG-053). Absent = legacy: one point per
+   * source coordinate (`buildDeliveryPoints`). 1 = one point per canonical address (`utils/addressImport.ts`),
+   * written by `migrateAddressRoute`.
+   */
+  addressIdentityVersion?: number;
 }
 
 /** Resumo calculado do roteiro quando processado com malha viária (RF-61 / TASK-RF-047). */

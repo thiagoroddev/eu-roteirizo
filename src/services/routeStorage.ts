@@ -43,6 +43,26 @@ export interface RoteiroRecord {
 /** Outcome of a save — a write failure must reach the user, not vanish. */
 export type SaveRoteiroResult = { status: "saved" } | { status: "error"; reason: string };
 
+/**
+ * Recovery copy of a roteiro taken right before its address identity migration (TASK-BG-053, ADR-011).
+ * It lives in the SAME store, so DB_VERSION does not change: the second key part is an array
+ * (`["identity-backup-v1", routeName]`), which can never collide with a route name (always a string)
+ * and sorts after every string, outside the `[id, ""]..[id, "\uffff"]` range of the routes.
+ */
+interface RoteiroBackupRecord {
+  manifestId: string;
+  routeName: [typeof BACKUP_TAG, string];
+  kind: "identity-backup";
+  originalRouteName: string;
+  /** The record exactly as it was before the first migration, summary included. */
+  record: RoteiroRecord;
+  savedAt: string;
+}
+
+const BACKUP_TAG = "identity-backup-v1";
+const backupKey = (manifestId: string, routeName: string): [string, [typeof BACKUP_TAG, string]] => [manifestId, [BACKUP_TAG, routeName]];
+const isRouteRecord = (record: RoteiroRecord | RoteiroBackupRecord): record is RoteiroRecord => typeof record.routeName === "string";
+
 /** Checks if two sets of stops are structurally identical (anchors and points). */
 const areStopsEquivalent = (a: RouteStop[], b: RouteStop[]): boolean => {
   if (a.length !== b.length) return false;
@@ -153,9 +173,9 @@ export const listRoteiroSummaries = async (): Promise<Map<string, Map<string, Ro
   const map = new Map<string, Map<string, RoteiroSummary>>();
   try {
     const db = await getDb();
-    const records = (await db.getAll(STORE)) as RoteiroRecord[];
+    const records = (await db.getAll(STORE)) as (RoteiroRecord | RoteiroBackupRecord)[];
     for (const record of records) {
-      if (record.summary) {
+      if (isRouteRecord(record) && record.summary) {
         const routeMap = map.get(record.manifestId) ?? new Map<string, RoteiroSummary>();
         routeMap.set(record.routeName, record.summary);
         map.set(record.manifestId, routeMap);
@@ -181,11 +201,12 @@ export const getRoteiro = async (manifestId: string, routeName: string): Promise
   }
 };
 
-/** Deletes one route's roteiro (auto-save calls this when the builder empties). Never throws. */
+/** Deletes one route's roteiro and its recovery copy (auto-save calls this when the builder empties). Never throws. */
 export const deleteRoteiro = async (manifestId: string, routeName: string): Promise<void> => {
   try {
     const db = await getDb();
-    await db.delete(STORE, [manifestId, routeName]);
+    const tx = db.transaction(STORE, "readwrite");
+    await Promise.all([tx.store.delete([manifestId, routeName]), tx.store.delete(backupKey(manifestId, routeName)), tx.done]);
   } catch {
     // best-effort
   }
@@ -200,8 +221,9 @@ export const listRoteiroKeys = async (): Promise<Map<string, Set<string>>> => {
   const map = new Map<string, Set<string>>();
   try {
     const db = await getDb();
-    const keys = (await db.getAllKeys(STORE)) as [string, string][];
+    const keys = (await db.getAllKeys(STORE)) as [string, string | unknown[]][];
     for (const [manifestId, routeName] of keys) {
+      if (typeof routeName !== "string") continue; // recovery copy, not a roteiro
       const set = map.get(manifestId) ?? new Set<string>();
       set.add(routeName);
       map.set(manifestId, set);
@@ -212,12 +234,13 @@ export const listRoteiroKeys = async (): Promise<Map<string, Set<string>>> => {
   }
 };
 
-/** Cascade: deleting a manifest deletes its roteiros — no invisible orphans. Never throws. */
+/** Cascade: deleting a manifest deletes its roteiros and their recovery copies — no invisible orphans. Never throws. */
 export const deleteManifestRoteiros = async (manifestId: string): Promise<void> => {
   try {
     const db = await getDb();
-    // Compound keys sort lexicographically: [id, ""] .. [id, "￿"] spans the manifest's routes.
-    await db.delete(STORE, IDBKeyRange.bound([manifestId, ""], [manifestId, "￿"]));
+    // Keys sort as arrays: [id] is below every [id, name], strings sort below arrays, and the copies'
+    // ["identity-backup-v1", name] sorts below [[]]. So [id]..[id, [[]]] spans exactly this manifest.
+    await db.delete(STORE, IDBKeyRange.bound([manifestId], [manifestId, [[]]]));
   } catch {
     // best-effort
   }
@@ -230,5 +253,72 @@ export const clearRoteiros = async (): Promise<void> => {
     await db.clear(STORE);
   } catch {
     // ignore
+  }
+};
+
+/**
+ * Saves a roteiro converted to the address identity (TASK-BG-053), keeping the record it replaces as
+ * a recovery copy. One transaction: the copy is written only if none exists (re-running never
+ * replaces the first one), the conversion is written without the old summary (it was computed over
+ * the legacy points), and any failure aborts both. Never throws.
+ */
+export const saveMigratedRoteiro = async (manifestId: string, routeName: string, route: PlannedRoute): Promise<SaveRoteiroResult> => {
+  const failure = (err: unknown): SaveRoteiroResult => ({ status: "error", reason: err instanceof Error ? err.message : String(err) });
+  let db: IDBPDatabase;
+  try {
+    db = await getDb();
+  } catch (err) {
+    return failure(err);
+  }
+  const tx = db.transaction(STORE, "readwrite");
+  try {
+    const existing = (await tx.store.get([manifestId, routeName])) as RoteiroRecord | undefined;
+    if (!existing) throw new Error(`Roteiro ${routeName} do romaneio ${manifestId} nao encontrado.`);
+    const now = new Date().toISOString();
+    if (!(await tx.store.getKey(backupKey(manifestId, routeName)))) {
+      const backup: RoteiroBackupRecord = { manifestId, routeName: [BACKUP_TAG, routeName], kind: "identity-backup", originalRouteName: routeName, record: existing, savedAt: now };
+      await tx.store.put(backup);
+    }
+    await tx.store.put({ manifestId, routeName, route, updatedAt: now } satisfies RoteiroRecord);
+    await tx.done;
+    return { status: "saved" };
+  } catch (err) {
+    // A put that throws synchronously (DataCloneError) does NOT abort the transaction: left alone it
+    // would commit the copy without the conversion. Abort explicitly so nothing is written.
+    try {
+      tx.abort();
+    } catch {
+      // already finished
+    }
+    await tx.done.catch(() => undefined);
+    return failure(err);
+  }
+};
+
+/** The record a roteiro had before its address identity migration. `null` on miss or failure. */
+export const getRoteiroBackup = async (manifestId: string, routeName: string): Promise<RoteiroRecord | null> => {
+  try {
+    const db = await getDb();
+    const backup = (await db.get(STORE, backupKey(manifestId, routeName))) as RoteiroBackupRecord | undefined;
+    return backup?.record ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Puts the pre-migration route back as the active roteiro, without its summary, and keeps the copy.
+ * The app migrates it again when it is opened; edits made after the migration are not converted back.
+ * Never throws.
+ */
+export const restoreRoteiroBackup = async (manifestId: string, routeName: string): Promise<SaveRoteiroResult> => {
+  try {
+    const db = await getDb();
+    const backup = (await db.get(STORE, backupKey(manifestId, routeName))) as RoteiroBackupRecord | undefined;
+    if (!backup) return { status: "error", reason: `Copia de recuperacao do roteiro ${routeName} do romaneio ${manifestId} nao encontrada.` };
+    await db.put(STORE, { manifestId, routeName, route: backup.record.route, updatedAt: new Date().toISOString() } satisfies RoteiroRecord);
+    return { status: "saved" };
+  } catch (err) {
+    return { status: "error", reason: err instanceof Error ? err.message : String(err) };
   }
 };

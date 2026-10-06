@@ -1,0 +1,212 @@
+{
+  "id": "TASK-BG-053",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F2a da BG-049: migracao dos roteiros salvos para a identidade de endereco e copia de recuperacao no mesmo store (DB_VERSION inalterada), ainda sem ativar",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-052"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "05/10/26 23:36",
+  "commit_base": "04c1b3c076da914c16c393720accfe352b783dfe",
+  "concluida_em": "05/10/26 23:54",
+  "plano": {
+    "muda": [
+      "src/utils/routing/migrateAddressRoute.ts - novo: migrateAddressRoute(route, imported) converte pointIds/ignoredPointIds legados (um por coordenada) para IDs de endereco pelos aliases da F1, com relatorio (paradas alteradas/removidas, repeticoes, planejado+ignorado, referencias nao resolvidas, enderecos agora sem localizacao); idempotente pela versao de identidade",
+      "src/__tests__/utils/routing/migrateAddressRoute.test.ts - novo: conversao, conflitos de estado, ancora/sentido, idempotencia e IDs desconhecidos",
+      "src/types/routing.ts - PlannedRoute ganha addressIdentityVersion opcional",
+      "src/services/routeStorage.ts - saveMigratedRoteiro (copia de recuperacao imutavel + conversao numa transacao), getRoteiroBackup, restoreRoteiroBackup; listRoteiroKeys/listRoteiroSummaries ignoram copias; deleteRoteiro e deleteManifestRoteiros alcancam as copias; DB_VERSION inalterada",
+      "src/__tests__/services/routeStorage.test.ts - copia imutavel, aborto na falha de escrita, restauracao, listagem e exclusao",
+      "docs/arquitetura/ADR/ADR-011.md - novo: identidade de endereco nos roteiros salvos e copia de recuperacao no mesmo store, sem subir DB_VERSION"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pontos legados viram enderecos pelos aliases (um-para-muitos no 444/437); a primeira parada (por order) que planeja um endereco fica com ele; planejado e ignorado ao mesmo tempo continua planejado com aviso; so ignorado continua ignorado; ancora, sentido, IDs de parada e createdAt preservados; paradas vazias saem e a ordem e renumerada; parada cujo conjunto mudou e reordenada pela mesma regra do builder",
+        "teste": "src/__tests__/utils/routing/migrateAddressRoute.test.ts > preserves coverage anchors and sense while resolving repeated planned and ignored addresses"
+      },
+      {
+        "texto": "Migrar de novo o resultado devolve exatamente o mesmo roteiro; ID legado desconhecido e endereco que ficou sem localizacao saem do roteiro mas aparecem no relatorio, nunca somem calados",
+        "teste": "src/__tests__/utils/routing/migrateAddressRoute.test.ts > is idempotent and reports unresolved references instead of discarding them"
+      },
+      {
+        "texto": "saveMigratedRoteiro grava a copia do registro antigo uma unica vez (reexecucao nao a substitui), grava a conversao sem resumo antigo, e numa falha de escrita nada muda (nem copia nem ativo); DB_VERSION continua 1",
+        "teste": "src/__tests__/services/routeStorage.test.ts > creates one immutable recovery copy and aborts conversion on write failure"
+      },
+      {
+        "texto": "restoreRoteiroBackup devolve o registro antigo sem resumo; listRoteiroKeys e listRoteiroSummaries nao mostram copias; deleteRoteiro e deleteManifestRoteiros apagam ativo e copia",
+        "teste": "src/__tests__/services/routeStorage.test.ts > restores legacy data and excludes or deletes backup records with their owner"
+      },
+      {
+        "texto": "Nenhum consumidor atual chama a migracao: o app segue igual ate a F2b",
+        "teste": "nao se aplica: verificado por busca de importadores de migrateAddressRoute/saveMigratedRoteiro fora dos testes e pela suite existente verde sem mudanca de fixture"
+      },
+      {
+        "texto": "Suite existente inteira continua verde",
+        "teste": "npm run test (gate testes)"
+      }
+    ],
+    "pedido_original": "autorizado (seguir para a F2a, TASK-BG-053, proxima fatia do epico BG-049)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Migracao de dados versionada com copia de recuperacao (expand-contract leve), remapeamento de identificadores muitos-para-muitos e migracao idempotente",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar sobre o recorte; uma decisao fica para o Portao 1: ID desconhecido sai do roteiro migrado (fica no relatorio e na copia), em vez de ser mantido no roteiro, porque o HYDRATE ja o descartaria e o roteiro ficaria com referencia que nada resolve",
+      "o_que_preocupa": "Duas abas: uma aba antiga ainda pode gravar o formato legado por cima do migrado (saveRoteiro sobrescreve). A copia preserva o original e a proxima abertura migra de novo, mas a edicao feita na aba antiga e convertida, nao bloqueada. Controle de revisao continua adiado, como decidido no rascunho",
+      "o_que_existe_pronto_80_porcento": "Dexie.js (version().upgrade()) para migracao de schema; nao cobre o remapeamento por aliases, que e a maior parte"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Migracao de schema do IndexedDB por DB_VERSION com onupgradeneeded",
+        "Dexie.js com version(n).upgrade()",
+        "Expand-contract com store paralelo v2 e leitura dupla"
+      ],
+      "motivo_descarte": "Subir DB_VERSION obriga tratar versionchange/upgrade bloqueado por aba antiga e nao resolve a conversao, que precisa das linhas do romaneio (so existem quando o roteiro e aberto). Dexie e dependencia nova para uma tabela so. Store paralelo duplica leitura/escrita sem ganho: a chave composta ja aceita uma chave de copia distinta.",
+      "o_que_resta_construir": "O remapeamento ponto->enderecos com as regras de conflito e o relatorio, a transacao copia+conversao e a exclusao/listagem cientes da copia: tudo isto, com qualquer uma das alternativas."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Dexie.js e o mecanismo nativo de upgrade do IndexedDB",
+      "custo_estimado": "Sem licenca (Dexie e Apache-2.0); custo e de integracao e de tratar upgrade bloqueado",
+      "dependencias_ou_infra": "Dexie seria dependencia nova; o upgrade nativo exige fluxo de versionchange entre abas",
+      "tempo_substituido": "Nenhum: o trabalho principal (remapear e relatar) continua igual; so a transacao ficaria marginalmente mais curta"
+    },
+    "impacto": "Somente APIs novas e inativas: utils/routing (migracao), types/routing (campo opcional) e services/routeStorage (copia, restauracao, filtros). O formato do registro ativo e a chave [manifestId, routeName] nao mudam; DB_VERSION continua 1. listRoteiroKeys/listRoteiroSummaries/deleteRoteiro/deleteManifestRoteiros mudam de forma retrocompativel (sem copias no banco, comportamento identico). Nenhuma tela muda.",
+    "riscos": [
+      "Chave de copia [manifestId, ['identity-backup-v1', routeName]]: precisa ficar fora da faixa de nomes string e dentro da faixa do romaneio; coberto pelos testes de listagem e exclusao",
+      "Aba antiga grava formato legado por cima do migrado: aceito, copia preserva o original e a proxima abertura migra de novo (controle de revisao adiado)",
+      "Dados pessoais: a copia guarda o registro do roteiro (IDs e coordenadas), localmente no IndexedDB, como o registro ativo ja faz; nada vai para log"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram a F2a do epico: migracao e copia de recuperacao, inativas. Proponho 5 arquivos de codigo/teste (exatamente os do rascunho) mais a ADR-011, exigida pela cerimonia Strict para a decisao de persistencia. Nenhuma tela, nenhum consumidor ativado, nenhuma dependencia.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "migrateAddressRoute (pontos legados -> enderecos, com relatorio) e saveMigratedRoteiro/getRoteiroBackup/restoreRoteiroBackup no routeStorage, que a F2b chama antes do HYDRATE e do Sumario",
+      "a_direcao_se_mantem": true,
+      "porque": "Os aliases da F1 cobrem o remapeamento um-para-muitos; a chave em array confirmou-se compativel com o keyPath composto sem upgrade de banco"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "05/10/26 23:43",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-053\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:47187) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 23:47",
+      "commit_execucao": "04c1b3c076da914c16c393720accfe352b783dfe",
+      "arvore_hash": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-053-testes-1791254858033.log",
+      "chave_cache": "eb2c49e1caac03f87acf226182d0ea1da6dfae7cdbb17a2fa8113b2c12ecf791",
+      "digest_insumos": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 23:46",
+      "commit_execucao": "04c1b3c076da914c16c393720accfe352b783dfe",
+      "arvore_hash": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-053-tipos-1791254782635.log",
+      "chave_cache": "13237bb009fc1f9ee0e2c2ba582e2ab53dca73f1509fd5a14f5d0c92750d22f4",
+      "digest_insumos": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 23:46",
+      "commit_execucao": "04c1b3c076da914c16c393720accfe352b783dfe",
+      "arvore_hash": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-053-lint-1791254811262.log",
+      "chave_cache": "d603b180ecbef3ce36be95406b9c3461413782cdd79224de33d632770d677054",
+      "digest_insumos": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 23:48",
+      "commit_execucao": "04c1b3c076da914c16c393720accfe352b783dfe",
+      "arvore_hash": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-053-build-1791254880212.log",
+      "chave_cache": "b7328f7876aff7e4acad3d0e918715e8097b3bfb471db0c87bc607239a244f2e",
+      "digest_insumos": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "05/10/26 23:54",
+      "commit_execucao": "04c1b3c076da914c16c393720accfe352b783dfe",
+      "arvore_hash": "5c7ade4081e83e2f6b42921735eeab086903e6d7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "F2a e migracao e copia de recuperacao puras e inativas: nenhuma tela as chama e nada visivel muda no app. Validacao manual obrigatoria na F2b (TASK-BG-054).",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "05/10/26 23:54",
+  "validacao_motivo": "F2a e migracao e copia de recuperacao puras e inativas: nenhuma tela as chama e nada visivel muda no app. Validacao manual obrigatoria na F2b (TASK-BG-054).",
+  "tarefas_geradas": [],
+  "adrs": [
+    "ADR-011"
+  ],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--23h54--TASK-BG-053--estudo-humano.md",
+  "plano_do_epico": null
+}
