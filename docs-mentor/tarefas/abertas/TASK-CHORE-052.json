@@ -1,0 +1,180 @@
+{
+  "id": "TASK-CHORE-052",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Rascunhos organizados por tipo: estrutura de pastas em docs-mentor/rascunhos (analises, planejamentos, ideias, decisoes, design, negocio, mentor, anexos, outros), anotar e init criando no lugar certo, doctor avisando rascunho solto, e os rascunhos existentes movidos com as referencias atualizadas",
+  "fatia_de": "TASK-CHORE-047",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria do proprio mentor (processo de rascunho) e organizacao dos registros do projeto, sem requisito do produto",
+  "criada_em": "06/10/26 20:54",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "muda": [
+      ".mentor/processos/rascunho.md - secao \"Onde cada rascunho mora\": tabela das pastas (analises, planejamentos, ideias, decisoes, design, negocio, mentor, anexos, outros) com quando usar; nome <AAAA-MM-DD>--<slug>; rascunho de varios arquivos vira subpasta dentro da pasta do tipo; outros so quando nenhuma serve; o lembrete \"vou registrar em docs-mentor/rascunhos/...\" passa a nomear a pasta",
+      ".mentor/scripts/cmd-anotar.ts - anotar --sobre projeto aceita --tipo <pasta> (padrao ideias) e grava em rascunhos/<pasta>/; tipo fora da lista e recusado com a lista",
+      ".mentor/scripts/cli.ts - repassa --tipo ao anotar",
+      ".mentor/scripts/cmd-init.ts - LEIA-ME de rascunhos com a estrutura (as pastas nascem sob demanda, sem .gitkeep)",
+      ".mentor/scripts/cmd-doctor.ts - atencao para arquivo solto na raiz de rascunhos/ (fora de LEIA-ME.md e README.md) e para pasta de primeiro nivel fora da lista",
+      ".mentor/skills/ui-design/SKILL.md - exemplo de fonte visual passa de rascunhos/prototipos/ para rascunhos/design/ (copias em .claude/ e .agents/ por mentor gerar)",
+      "docs-mentor/rascunhos/LEIA-ME.md (novo neste projeto) - a estrutura, igual a do init",
+      "docs-mentor/rascunhos/** - os 30 itens existentes movidos com git mv para a pasta do tipo (tabela na narrativa), com os 5 sem data renomeados para <data da criacao no git>--<slug> e os 2 com hifen simples corrigidos para --",
+      "Referencias aos caminhos antigos em todo o repositorio (99 arquivos: tarefas abertas e concluidas, auditorias, aprendizados.md, melhorias-do-pacote.md, plano_ref.arquivo de tarefas e .mentor-saidas) reescritas por script de uso unico com a tabela antigo -> novo; so o caminho muda, nada do texto",
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C052 e patches"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "anotar --sobre projeto --tipo analises grava em rascunhos/analises/<data>--<slug>.md; sem --tipo grava em ideias/; tipo invalido e recusado com a lista",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C052-1: anotar grava na pasta do tipo"
+      },
+      {
+        "texto": "O doctor avisa arquivo solto na raiz de rascunhos/ e pasta fora da lista, e nao avisa LEIA-ME.md",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C052-2: doctor avisa rascunho fora da estrutura"
+      },
+      {
+        "texto": "Depois da mudanca, a raiz de docs-mentor/rascunhos/ so tem LEIA-ME.md e as pastas da lista, e nenhum arquivo do repositorio cita um caminho antigo",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C052-3: raiz de rascunhos organizada e sem referencia a caminho antigo"
+      },
+      {
+        "texto": "Os planos vinculados continuam validos: mentor plano status de TASK-RF-080 e TASK-RF-081 sem diagnostico de revisao invalida, e verificar sem link quebrado",
+        "teste": "nao se aplica: comandos do mentor rodados depois da mudanca, com a saida no Desfecho (node mentor.mjs plano status; node mentor.mjs verificar)"
+      }
+    ],
+    "pedido_original": "ja acrescenta ai mudar a estrutura de pasta de rascunho (se ainda nao tem isso no mentor) pra nao fica baguncado. analises, planejamentos, outros. Pense em mais pastas. A tarefa vai mudar os processos de criacao de arquivos de rascunho dando destino mais organizado. / e tb vai organizar os existentes",
+    "solucao_sugerida": "Subpastas analises, planejamentos e outros (e mais), processos de criacao de rascunho com destino certo, e reorganizar os existentes",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Pastas por tipo (esta proposta)",
+        "pegaria_o_caso": "Sim: quem procura uma analise abre analises/",
+        "custo": "Mover os existentes e reescrever 99 referencias uma vez"
+      },
+      {
+        "pratica": "Pasta plana com etiqueta no cabecalho e indice gerado (0-indice.md)",
+        "pegaria_o_caso": "Parcial: o indice organiza, mas a pasta continua com 30 arquivos misturados; etiqueta depende de disciplina",
+        "custo": "Baixo, sem mover nada; fica como complemento futuro se as pastas nao bastarem"
+      },
+      {
+        "pratica": "Pastas por estado (ativos, arquivados)",
+        "pegaria_o_caso": "Parcial: separa o que esta vivo, mas nao o tipo",
+        "custo": "Cada mudanca de destino move o arquivo e quebra link; o estado ja vive na secao Destino"
+      },
+      {
+        "pratica": "Diataxis (tutorial, guia, referencia, explicacao)",
+        "pegaria_o_caso": "Nao: e taxonomia de documentacao publicada, nao de rascunho",
+        "custo": "Nao se aplica"
+      }
+    ],
+    "problema_canonico": "Taxonomia de documentos (arquitetura da informacao) e migracao de caminhos com reescrita de referencias",
+    "discordancia": {
+      "o_que_faria_diferente": "Um eixo so, o tipo: nada de pasta \"arquivados\", porque o estado ja vive na secao Destino e mudar de estado moveria o arquivo e quebraria link. A pasta legada docs/rascunhos/ (9 arquivos: analise comercial, fluxos, plano de infraestrutura) fica fora: e citada por codigo do produto (src/types/routing.ts), pelo prototipo e por docs/requisitos/funcionais.md, e mexer nela e decidir o destino da pasta docs/ inteira. Recomendo tratar isso a parte.",
+      "o_que_preocupa": "Outras sessoes: o worktree da RF-085 e o do Codex tem os rascunhos nos caminhos antigos; o git acompanha a renomeacao no merge, mas rascunho novo criado la no caminho antigo vai aparecer no doctor. E ha um rascunho de outra sessao ainda nao commitado (2026-10-06--analise-prontidao-lab-testes-em-massa-e-cenarios-json.md): so e movido depois de commitado por ela.",
+      "o_que_existe_pronto_80_porcento": "processos/rascunho.md ja permite subpastas por tema e ja nomeia planejamentos/; processos/planejamento.md e o modelo atribuicao-paralela ja usam rascunhos/planejamentos/; a skill ui-design usa rascunhos/prototipos/. Falta tornar a estrutura padrao e criar no lugar certo."
+    },
+    "estado_da_arte": null,
+    "custo_de_oportunidade": null,
+    "impacto": "Processo de rascunho do mentor (texto, anotar, init, doctor) e todos os rascunhos do projeto mudam de caminho. Registros concluidos tem so o caminho reescrito. Nenhum codigo do produto muda (docs/rascunhos fica fora).",
+    "riscos": [
+      "Link quebrado depois da mudanca: script com tabela fechada, verificar e o teste C052-3 procuram caminho antigo",
+      "plano_ref de tarefa aberta (RF-080, RF-081) invalidado pela mudanca de caminho: conferido com mentor plano status antes do fechamento",
+      "Conflito com outra sessao que edita rascunho ao mesmo tempo: executar num worktree a partir da main atualizada e integrar logo; rascunho nao commitado de outra sessao nao e movido",
+      "Classificacao discutivel de algum rascunho: a tabela vai na narrativa para o mantenedor conferir no Portao 1"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram pastas para os rascunhos, o processo de criacao com destino certo e a reorganizacao dos existentes; proponho a estrutura no processo, o anotar e o init criando no lugar certo e um aviso no doctor (o que torna a regra verificavel), mais a mudanca unica dos 30 itens com reescrita mecanica das referencias. Nenhum artefato novo alem do LEIA-ME e do registro; o indice gerado fica de fora ate fazer falta.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Melhoria exclusiva do mentor (.mentor/ e registros em docs-mentor/): as ADRs do produto (ADR-001 a ADR-011) nao se aplicam ao codigo do pacote, que segue o idioma e as convencoes do proprio mentor-agent.",
+      "itens": [
+        {
+          "adr": "melhorias-do-pacote.md (regra do topo)",
+          "aplicacao": "Corrigir em .mentor/, registrar em \"Corrigidas aqui\" com caso real, teste em docs-mentor/melhorias-do-pacote.test.ts e patch registrado",
+          "excecoes": null
+        },
+        {
+          "adr": "nucleo §2 (melhoria do proprio mentor)",
+          "aplicacao": "Sem validacao manual, sem REV e sem gates do produto; testes pontuais do mentor sao a evidencia",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "cmd-anotar.ts (criacao do rascunho e rascunhosParados, que ja le subpastas)",
+        "arquivos.ts: listar recursivo",
+        "cmd-init.ts (LEIA-ME)",
+        "cmd-doctor.ts (secao de rascunhos)",
+        "git mv (historico preservado)",
+        "mentor verificar (links) e mentor plano status"
+      ],
+      "novos": [
+        {
+          "artefato": "docs-mentor/rascunhos/LEIA-ME.md",
+          "local": "docs-mentor/rascunhos/",
+          "motivo": "O init ja cria esse arquivo em projeto novo; este projeto nao tem"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano em ondas do epico e das fatias (nucleo §9)",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": []
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Classificar os 30 itens e levantar quem cita cada caminho",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "99 arquivos citam os caminhos, inclusive plano_ref de tarefas abertas",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

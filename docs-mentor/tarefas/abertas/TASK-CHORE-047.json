@@ -2,7 +2,7 @@
   "id": "TASK-CHORE-047",
   "revisao_incremental_requerida": false,
   "tipo": "CHORE",
-  "titulo": "Melhorias do mentor (epico): dever de ponderar no nucleo, posse do slot de execucao fora dos arquivos versionados e revisao de task antes do Portao 2",
+  "titulo": "Melhorias do mentor (epico): dever de ponderar no nucleo, posse do slot de execucao fora dos arquivos versionados, revisao de task antes do Portao 2 e rascunhos organizados por tipo",
   "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",
@@ -45,13 +45,13 @@
   "cancelamento_motivo": null,
   "narrativa": null,
   "plano_do_epico": {
-    "objetivo": "Tres correcoes locais do mentor-agent vistas no uso de 06/10/26, cada uma numa fatia independente: (F1, TASK-CHORE-048) o principio 8 do nucleo passa de \"dever de contrariar\" a \"dever de ponderar tudo\", com avaliacao obrigatoria desde pedidos curtos; (F2, TASK-CHORE-049) a vaga de execucao deixa de ser contada pelos JSON versionados e passa a ser uma posse local, atomica, por tarefa e por worktree; (F3, TASK-CHORE-050) o comando task revisar monta a revisao leve do codigo criado e alterado pela tarefa, carregando as habilidades do mentor e os padroes de stack das areas e ferramentas que a tarefa tocou; (F4, TASK-CHORE-051) os achados viram evidencia gravada e o finalizar avisa ou barra por perfil. Cada fatia corrige em .mentor/ e registra em docs-mentor/melhorias-do-pacote.md.",
+    "objetivo": "Tres correcoes locais do mentor-agent vistas no uso de 06/10/26, cada uma numa fatia independente: (F1, TASK-CHORE-048) o principio 8 do nucleo passa de \"dever de contrariar\" a \"dever de ponderar tudo\", com avaliacao obrigatoria desde pedidos curtos; (F2, TASK-CHORE-049) a vaga de execucao deixa de ser contada pelos JSON versionados e passa a ser uma posse local, atomica, por tarefa e por worktree; (F3, TASK-CHORE-050) o comando task revisar monta a revisao leve do codigo criado e alterado pela tarefa, carregando as habilidades do mentor e os padroes de stack das areas e ferramentas que a tarefa tocou; (F4, TASK-CHORE-051) os achados viram evidencia gravada e o finalizar avisa ou barra por perfil. Cada fatia corrige em .mentor/ e registra em docs-mentor/melhorias-do-pacote.md. (F5, TASK-CHORE-052) os rascunhos ganham estrutura de pastas por tipo, o anotar e o init criam no lugar certo, o doctor avisa rascunho solto, e os existentes sao movidos com as referencias atualizadas.",
     "problema_canonico": "F1: especificacao de comportamento do agente (instrucao de sistema); F2: exclusao mutua entre processos com trava consultiva (advisory lock por O_EXCL/mkdir) e separacao entre estado operacional e historico versionado; F3: revisao de codigo sobre o diff com catraca (ratcheting) para convencoes.",
     "estado_da_arte": "F1: sem ferramenta, texto normativo. F2: git ja usa criacao exclusiva de arquivo (index.lock) e oferece o diretorio comum aos worktrees (git rev-parse --git-common-dir); proper-lockfile (npm) faz o mesmo com mkdir e mtime. F3: ESLint com baseline/catraca (Betterer), reviewdog/Danger.js para PR, e revisao de codigo por IA sobre o diff.",
     "hipotese": "Com as tres fatias: ordem curta passa a receber objecao concreta antes de executar quando ha risco (F1); pausar uma tarefa num worktree libera a vaga na hora para outro worktree, sem commit de sincronizacao na main (F2); desvio de convencao e de desenho no codigo da tarefa aparece antes do Portao 2, em no maximo 5 achados (F3).",
     "sinal_de_desvio": "F2 precisando de servidor, dependencia nova ou de sincronizar a main para liberar a vaga; F3 passando a custar o mesmo que a REV (dossie por area do guia, parecer formal); F1 virando resistencia automatica (objecao sem risco nomeado em pedidos ja decididos); qualquer fatia passando de 12 arquivos.",
     "contrato_entre_fatias": {
-      "forma": "F1 e F2 independentes entre si. F3 cria cmd-revisar.ts e o pacote da revisao; F4 grava o resultado na tarefa (campo revisao_de_task) e le esse campo no finalizar. F2 e F4 alteram cmd-tarefa.ts; F2 e F3 alteram cli.ts.",
+      "forma": "F1 e F2 independentes entre si. F3 cria cmd-revisar.ts e o pacote da revisao; F4 grava o resultado na tarefa (campo revisao_de_task) e le esse campo no finalizar. F2 e F4 alteram cmd-tarefa.ts; F2 e F3 alteram cli.ts. F5 e independente; divide cmd-doctor.ts com F2 (funcoes diferentes).",
       "tipo": "codigo",
       "onde_vive": ".mentor/scripts/cmd-revisar.ts (F3 e F4), .mentor/scripts/cmd-tarefa.ts (F2 e F4), .mentor/scripts/cli.ts (F2 e F3)",
       "fatia_que_cria": "TASK-CHORE-049 (F2) cria posse-de-execucao.ts; TASK-CHORE-050 (F3) cria cmd-revisar.ts; TASK-CHORE-051 (F4) cria o campo revisao_de_task. TASK-CHORE-048 (F1) nao cria codigo."
