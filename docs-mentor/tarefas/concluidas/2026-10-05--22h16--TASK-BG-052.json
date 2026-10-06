@@ -1,0 +1,251 @@
+{
+  "id": "TASK-BG-052",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F1 da BG-049: nucleo puro e inativo de identidade de endereco (rua normalizada e numero), pino pelos pacotes do proprio endereco, conservacao de ocorrencias e atendimento por unidade do endereco, so com testes",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "05/10/26 21:30",
+  "commit_base": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+  "concluida_em": "05/10/26 22:16",
+  "plano": {
+    "muda": [
+      "src/utils/addressImport.ts - novo: parser de logradouro/numero/complemento, identidade do endereco, escolha do pino pelos pacotes do proprio endereco, conservacao de ocorrencias, pendencias e aliases de IDs legados (normalizeAddressImport)",
+      "src/utils/addressDelivery.ts - novo: chave de unidade de atendimento com o endereco e o complemento comercial, e segundos de atendimento por unidade (addressDeliveryUnitKey, addressDeliverySeconds)",
+      "src/utils/inferLocationType.ts - extrair inferLocationTypeFromComplement e resolveLocationTypeFromComplement; inferLocationType e resolveLocationType passam a delegar, com resultado identico",
+      "src/__tests__/utils/addressImport.test.ts - novo: variantes, ruas distintas, complemento, tipo pelo complemento do parser, pino, conservacao, coordenadas coincidentes e aliases",
+      "src/__tests__/utils/addressDelivery.test.ts - novo: unidades residencial/indefinida/comercial/mista e o caso 444/437 (390 s)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Variantes do mesmo predio (547 e 580 com e sem virgula, numero repetido, sufixo 611a = 611A, numero no nome da rua) viram um endereco; o numero de sala/loja nao e consumido como numero do predio",
+        "teste": "src/__tests__/utils/addressImport.test.ts > normalizes building variants without consuming street numbers or unit numbers"
+      },
+      {
+        "texto": "Ruas distintas, nomes vazios e possivel erro de digitacao continuam enderecos separados, sem fuzzy matching nem isSameStreetName",
+        "teste": "src/__tests__/utils/addressImport.test.ts > keeps distinct and unidentified addresses separate without fuzzy matching"
+      },
+      {
+        "texto": "O complemento sai do parser comum, com e sem virgula ('547 lj L, Lj L' tem complemento 'lj L', sem repetir o segmento)",
+        "teste": "src/__tests__/utils/addressImport.test.ts > extracts a single complement with and without commas"
+      },
+      {
+        "texto": "O tipo (comercial/residencial/indefinido) de cada pacote e resolvido a partir do complemento do parser, com a coluna Location Type como fallback, inclusive quando nao ha segunda virgula",
+        "teste": "src/__tests__/utils/addressImport.test.ts > classifies each package from the parsed complement when there is no second comma"
+      },
+      {
+        "texto": "O pino do endereco e a coordenada com mais pacotes do proprio endereco; desempate por comercial, residencial e menor indice original; nenhuma media de coordenadas; candidatos perdedores conservados com distancia",
+        "teste": "src/__tests__/utils/addressImport.test.ts > chooses the pin using only its address packages and stable tie breakers"
+      },
+      {
+        "texto": "Toda ocorrencia e conservada (inclusive rastreio repetido); S/n, sem coordenada e fora da area viram pendencia ou identidade nao confirmada, com diagnosticos distintos",
+        "teste": "src/__tests__/utils/addressImport.test.ts > preserves every occurrence and reports unlocated or unconfirmed addresses"
+      },
+      {
+        "texto": "Enderecos diferentes na mesma coordenada continuam separados; um ID legado pt_<coordenada> expande para todos os enderecos que continha",
+        "teste": "src/__tests__/utils/addressImport.test.ts > keeps coincident addresses distinct and expands legacy aliases"
+      },
+      {
+        "texto": "Atendimento: residencial e indefinido = uma unidade por endereco; comercial = uma unidade por endereco e complemento; base + adicional por pacote extra da mesma unidade",
+        "teste": "src/__tests__/utils/addressDelivery.test.ts > charges base per address unit and extras within the same unit"
+      },
+      {
+        "texto": "Caso 444/437 (sintetico): tres unidades, quatro pacotes, 390 s com base 120 s e adicional 30 s",
+        "teste": "src/__tests__/utils/addressDelivery.test.ts > charges 390 seconds for distinct addresses sharing source coordinates"
+      },
+      {
+        "texto": "inferLocationType e resolveLocationType mantem exatamente os resultados atuais depois da extracao",
+        "teste": "src/__tests__/utils/inferLocationType.test.ts > suite existente inteira, sem alteracao"
+      },
+      {
+        "texto": "Nenhum consumidor atual passa a usar o nucleo: buildDeliveryPoints, addressKeyFor, deliveryUnitKey e scenarioImport ficam como estao",
+        "teste": "nao se aplica: verificado pelo diff da tarefa (plano.muda) e pela suite inteira verde sem mudanca de fixture existente"
+      }
+    ],
+    "pedido_original": "refaça o planejamento. com a solução ideal visto o problema. Os 3 deve importar igual, sem causar problemas por causa da solução. O usuario não pode ser confundido levado ao engano, nenhum endereço pode ficar escondido, nem sobreposto no mapa. (05/10/26, depois da revisao) pino da ocorrencia com aviso de divergencia; autorizado a registrar e iniciar o processo do mentor pra planejar a primeira fatia",
+    "solucao_sugerida": "Mesmo nome de rua e numero vira um endereco so, sem excecao de tipo ou distancia; pino do endereco e o de mais pacotes (desempate: comercial, depois residencial); atendimento pelo endereco e pelos pacotes, nao pela coordenada (decisoes do mantenedor em TASK-BG-049)",
+    "alternativas_profissionais": [
+      {
+        "pratica": "libpostal (MIT, C com bindings): parser e normalizador de enderecos treinado em OpenStreetMap, com suporte a enderecos brasileiros",
+        "pegaria_o_caso": "Parcialmente: separa rua/numero/unidade, mas nao decide pino, conservacao nem atendimento; nao roda no navegador/PWA offline sem servidor (modelo de ~2 GB)",
+        "custo": "Exigiria backend ou WASM pesado; contraria o app 100% local. Descartado"
+      },
+      {
+        "pratica": "Record linkage probabilistico: Splink (MIT, Python/SQL) ou dedupe (MIT, Python)",
+        "pegaria_o_caso": "Nao: casa registros por similaridade, que e justamente o que nao prova identidade aqui (ruas diferentes com o mesmo numero); exige treino e Python",
+        "custo": "Runtime novo e resultado nao deterministico. Descartado"
+      },
+      {
+        "pratica": "Geocodificacao/validacao externa (Google Address Validation API, Nominatim)",
+        "pegaria_o_caso": "Nao: corrigiria coordenadas, mas a decisao foi nao inventar localizacao; chamada externa, custo e dado enviado para fora",
+        "custo": "Dependencia de rede e de terceiro em app offline. Descartado"
+      },
+      {
+        "pratica": "Regras deterministicas proprias sobre RowData, reaproveitando normalizacao Unicode, validadores de coordenada e classificacao de tipo existentes",
+        "pegaria_o_caso": "Sim: o formato do romaneio SPX e conhecido e restrito (rua, numero, complemento separados ou nao por virgula); as regras sao testaveis caso a caso",
+        "custo": "Baixo em codigo, alto em casos de teste. Recomendada"
+      }
+    ],
+    "problema_canonico": "Address parsing e entity resolution deterministica (sem fuzzy) com conservacao de registros",
+    "discordancia": {
+      "o_que_faria_diferente": "Incluir na F1 a extracao do classificador de tipo por complemento (inferLocationType.ts), que o rascunho deixava de fora: sem ela, '547 lj L, Lj L' sai com tipo indefinido e o atendimento comercial do nucleo nasce errado.",
+      "o_que_preocupa": "O nucleo nasce inativo: ate a F2b ninguem o usa, entao um erro de contrato so aparece na ativacao. Mitigacao: o contrato e exercitado por fixtures que imitam as linhas reais do romaneio 06-07-2026 (sinteticas, sem dados reais).",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida que rode offline no navegador; libpostal cobre so o parsing e exige servidor."
+    },
+    "impacto": "Somente funcoes novas e testes em src/utils e src/__tests__/utils, mais uma extracao sem mudanca de comportamento em inferLocationType.ts. Nenhum dado salvo, tela ou fluxo ativo muda; laboratorio intocado.",
+    "riscos": [
+      "Parser ambiguo (numero antes da rua, km, gramatica estranha) deve cair em fallback explicito marcado como identidade nao confirmada, nunca em fusao.",
+      "Coincidencia de coordenada nao comprova endereco unico; a contagem exploratoria de 48 enderecos do romaneio real nao pode orientar a regra.",
+      "A extracao em inferLocationType.ts nao pode mudar nenhum resultado atual: a suite existente roda inteira sem alteracao de fixture.",
+      "Classificar pelo complemento do parser muda o tipo de algumas linhas (ex.: '547 lj L' passa de indefinido a comercial) quando o nucleo for ativado na F2b; isso e a correcao pretendida e sera visivel so la.",
+      "F1 nao corrige os defeitos do produto ate os consumidores serem adaptados (F2b, F3, F4a). Sem dados reais em fixtures/commits e sem PII em console."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram dividir o bloco A antes de executar e preparar um nucleo compartilhado. Proponho dois modulos puros novos, seus dois testes e uma extracao sem mudanca de comportamento em inferLocationType.ts (5 arquivos). E do tamanho do pedido porque estabelece o contrato que F2a/F3/F4a consomem, sem migracao, armazenamento, tela ou mudanca de consumidor. Esforco IA M (5 arquivos, contexto moderado, impacto local), humano P.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "O nucleo do contrato do epico: normalizeAddressImport (enderecos, DeliveryPoint[] dos localizados, pendencias e aliases oldPointId -> addressIds[]) e addressDeliveryUnitKey/addressDeliverySeconds. F2a usa os aliases na migracao, F2b ativa no app, F3 no laboratorio e F4a no Original.",
+      "a_direcao_se_mantem": true,
+      "porque": "O planejamento ja confirmou no codigo os defeitos que o nucleo corrige (chave sem normalizar rua, linhas descartadas sem aviso, atendimento 'res' sem endereco). A unica descoberta nova, o tipo depender da 2a virgula, cabe na propria F1."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "libpostal (MIT)",
+        "usaddress (MIT, so EUA)",
+        "Splink/dedupe (MIT, record linkage)",
+        "APIs de validacao/geocodificacao"
+      ],
+      "motivo_descarte": "Todas descartadas: exigem servidor ou Python, sao probabilisticas ou enviam dados para fora.",
+      "o_que_resta_construir": "Se libpostal fosse adotado, ainda restaria construir pino, conservacao, pendencias, aliases e atendimento, que sao a maior parte da F1."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "libpostal: parser e normalizador de enderecos treinado em OpenStreetMap",
+      "custo_estimado": "Sem custo de licenca (MIT)",
+      "dependencias_ou_infra": "Semanas de infraestrutura: servidor ou WASM de ~2 GB num PWA offline",
+      "tempo_substituido": "Cerca de 2 a 3 dias do parser; nao compensa"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "05/10/26 21:51",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-052\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:9258) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 22:13",
+      "commit_execucao": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+      "arvore_hash": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-052-testes-1791249191798.log",
+      "chave_cache": "a0c230e1aafa041a3fbda78ec54024becbfeaf8f18bdd643995366abf0e37793",
+      "digest_insumos": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 21:55",
+      "commit_execucao": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+      "arvore_hash": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-052-tipos-1791248149469.log",
+      "chave_cache": "94e38176554640ba52efa7eb6c809d75626433396df70c4ef9aa3cf26e6176ec",
+      "digest_insumos": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 21:56",
+      "commit_execucao": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+      "arvore_hash": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-052-lint-1791248176904.log",
+      "chave_cache": "fe33e07ed330551d891c9ed3eb0744e193d801791df291dda9ae42a63357171e",
+      "digest_insumos": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 22:13",
+      "commit_execucao": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+      "arvore_hash": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-052-build-1791249216235.log",
+      "chave_cache": "82cbbea59355316c962b152c1ea6ed2ae1d3d7a49c51bcad8fe8eeb139be8040",
+      "digest_insumos": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "05/10/26 22:16",
+      "commit_execucao": "bb73522944941ec618c8a7ef657b1e108dea3fd0",
+      "arvore_hash": "bc965cfb75c9547b6a7f423ab2dfe635998841bb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "F1 e nucleo puro e inativo: nenhum consumidor o chama e nada visivel muda no app. Validacao manual obrigatoria na F2b (TASK-BG-054).",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "05/10/26 22:16",
+  "validacao_motivo": "F1 e nucleo puro e inativo: nenhum consumidor o chama e nada visivel muda no app. Validacao manual obrigatoria na F2b (TASK-BG-054).",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--22h16--TASK-BG-052--estudo-humano.md",
+  "plano_do_epico": null
+}

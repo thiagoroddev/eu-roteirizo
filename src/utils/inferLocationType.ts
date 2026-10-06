@@ -59,7 +59,18 @@ export function inferLocationType(address: string): LocationInferenceResult {
   const parts = address.split(",").map((p) => p.trim());
 
   /** Logic: Complement is typically from index 2 onwards */
-  let complement = parts.length >= 3 ? parts.slice(2).join(" ") : "";
+  return inferLocationTypeFromComplement(parts.length >= 3 ? parts.slice(2).join(" ") : "");
+}
+
+/**
+ * Classifies an already extracted complement (TASK-BG-052). `inferLocationType` takes the text
+ * after the 2nd comma; the shared address parser (`utils/addressImport.ts`) also finds the
+ * complement when the number is glued to the street ("Rua X 547 lj L").
+ * @param rawComplement - The complement text, "" when absent
+ * @returns The inferred location type as an internal key
+ */
+export function inferLocationTypeFromComplement(rawComplement: string): LocationInferenceResult {
+  let complement = rawComplement;
 
   if (!complement) return ICON_KEYS.INDEFINITE;
 
@@ -133,7 +144,29 @@ export function resolveLocationType(row: RowData) {
    * inferência fica indefinida. Também conserta a rota única (coluna ausente → `""` → antes a
    * inferência nem rodava, pois o gate só pegava `"-"`/`"HOME"`).
    */
-  const inferred = inferLocationType(addr);
+  return withColumnFallback(inferLocationType(addr), originalClassification);
+}
+
+/**
+ * `resolveLocationType` with the complement already extracted by the shared address parser
+ * (TASK-BG-052): same column fallback, same empty-address rule.
+ * @param row - The row data containing location information
+ * @param complement - The complement found by the parser, "" when absent
+ * @returns The resolved location type
+ */
+export function resolveLocationTypeFromComplement(row: RowData, complement: string) {
+  const originalClassification = String(row[COLUMN_NAMES.LOCATION_TYPE] || "")
+    .trim()
+    .toUpperCase();
+  const addr = String(row[COLUMN_NAMES.DESTINATION_ADDRESS] || "").trim();
+
+  if (!addr) return originalClassification || EXCEL_EMPTY_VALUE;
+
+  return withColumnFallback(inferLocationTypeFromComplement(complement), originalClassification);
+}
+
+/** The inference wins; when it is indefinite, the `Location Type` column decides (TASK-RF-016). */
+function withColumnFallback(inferred: LocationInferenceResult, originalClassification: string) {
   if (inferred === ICON_KEYS.OFFICE_CORRECTED) return ICON_KEYS.OFFICE_CORRECTED;
   if (inferred === ICON_KEYS.HOME_CORRECTED) return ICON_KEYS.HOME_CORRECTED;
 
