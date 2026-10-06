@@ -8,6 +8,7 @@ import { MARCADOR } from './tipos.ts'
 import { problemasDoInventario } from './laboratorio.ts'
 import { AVISO_AGENTES, LIMITE_AGENTES, estadoDasSkills, estadoDoBloco, problemasDasSkills } from './instalar.mjs'
 import { verificarConsistenciaAdrs } from './adrs.ts'
+import { problemasDeFormaDoPlano } from './cmd-plano.ts'
 import type { Tetos } from './tipos.ts'
 
 export interface Achado { familia: string; onde: string; problema: string }
@@ -255,6 +256,10 @@ function referencias(): Achado[] {
     if (!t.origem) achados.push({ familia: 'referencia', onde: t.id, problema: 'origem vazia: use IDs resolviveis ou o token titulo-autossuficiente' })
     if (t.estado === 'concluida' && (!t.narrativa || !existe(`${c.concluidas}/${t.narrativa}`))) {
       achados.push({ familia: 'referencia', onde: t.id, problema: 'concluida sem narrativa em disco' })
+    }
+    // So a forma de secao presente: a ausencia em G/XG continua cobrada no fechamento (TASK-CHORE-044).
+    if (t.estado !== 'concluida' && t.estado !== 'cancelada' && t.plano) {
+      for (const problema of problemasDeFormaDoPlano(t.plano, false)) achados.push({ familia: 'marcador', onde: t.id, problema })
     }
   }
 

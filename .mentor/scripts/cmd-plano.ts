@@ -15,6 +15,42 @@ import type {
   Tarefa,
 } from './tipos.ts'
 
+const CAMPOS_DE_SECAO = {
+  estado_da_arte: ['implementacoes_consolidadas', 'motivo_descarte', 'o_que_resta_construir'],
+  custo_de_oportunidade: ['o_que_existe_pronto', 'custo_estimado', 'dependencias_ou_infra', 'tempo_substituido'],
+} as const
+
+/** `implementacoes_consolidadas` e lista nao vazia; os demais campos, texto nao vazio. */
+const campoPreenchido = (campo: string, valor: unknown): boolean =>
+  campo === 'implementacoes_consolidadas' ? Array.isArray(valor) && valor.length > 0 : typeof valor === 'string' && valor.trim().length > 0
+
+/**
+ * Forma de `estado_da_arte` e `custo_de_oportunidade` (TASK-CHORE-044). Uma regra so para o `finalizar`
+ * e o `verificar`: antes ela vivia so no fechamento, e o texto corrido no lugar do objeto passava pelo
+ * Portao 1 e so era barrado no fim, sem dizer que campos faltavam (TASK-BG-052, 05/10/26).
+ * @param plano - Plano da tarefa
+ * @param ehGrande - Esforco IA G/XG: a ausencia da secao tambem e problema
+ * @returns Um problema por secao fora do formato
+ */
+export function problemasDeFormaDoPlano(plano: Partial<Plano>, ehGrande: boolean): string[] {
+  const problemas: string[] = []
+  for (const [secao, campos] of Object.entries(CAMPOS_DE_SECAO)) {
+    const valor = (plano as Record<string, unknown>)[secao]
+    const lista = campos.join(', ')
+    if (valor === null || valor === undefined) {
+      if (ehGrande) problemas.push(`tarefa com esforco IA G/XG exige secao "${secao}" preenchida (${lista})`)
+      continue
+    }
+    if (typeof valor !== 'object' || Array.isArray(valor)) {
+      problemas.push(`secao "${secao}" precisa ser um objeto com ${lista}, nao ${Array.isArray(valor) ? 'uma lista' : 'texto corrido'}`)
+      continue
+    }
+    const faltando = campos.filter((campo) => !campoPreenchido(campo, (valor as Record<string, unknown>)[campo]))
+    if (faltando.length > 0) problemas.push(`secao "${secao}" incompleta no plano: falta ${faltando.join(', ')}`)
+  }
+  return problemas
+}
+
 export interface RegistroPlano {
   id: string
   titulo: string

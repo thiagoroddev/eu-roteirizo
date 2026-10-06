@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { agora, caminhos, lerJson, lerTexto } from './arquivos.ts'
 import { calcularFingerprintDosInsumos, chaveDeCacheDoGate } from './fingerprint.ts'
@@ -214,13 +214,26 @@ export function executarComandoGate(options: {
 }
 
 /**
+ * Arquivo JSON da tarefa: `abertas/<ID>.json` ou, depois do `finalizar`, `concluidas/<data>--<hora>--<ID>.json`
+ * (TASK-CHORE-044). Procurar so `concluidas/<ID>.json` deixava `task gate` sem achar tarefa concluida, e os
+ * gates depois da integracao na `main` rodavam sem evidencia (TASK-BG-052, 05/10/26).
+ * @param id - ID da tarefa
+ * @param pastas - Pastas de abertas e concluidas
+ * @returns Caminho do arquivo, ou null quando nao existe
+ */
+export function localizarArquivoDaTarefa(id: string, pastas: { abertas: string; concluidas: string } = caminhos()): string | null {
+  const aberta = join(pastas.abertas, `${id}.json`)
+  if (existsSync(aberta)) return aberta
+  if (!existsSync(pastas.concluidas)) return null
+  const concluida = readdirSync(pastas.concluidas).find((nome) => nome === `${id}.json` || nome.endsWith(`--${id}.json`))
+  return concluida ? join(pastas.concluidas, concluida) : null
+}
+
+/**
  * Escrita atômica em arquivo de tarefa no mesmo volume para concorrência segura (G02-4).
  */
 export function atualizarTarefaAtomicamente(id: string, mutador: (tarefa: Tarefa) => void): Tarefa {
-  const c = caminhos()
-  const camAbertas = join(c.abertas, `${id}.json`)
-  const camConcluidas = join(c.concluidas, `${id}.json`)
-  const caminhoReal = existsSync(camAbertas) ? camAbertas : (existsSync(camConcluidas) ? camConcluidas : null)
+  const caminhoReal = localizarArquivoDaTarefa(id)
 
   if (!caminhoReal) throw new Error(`Tarefa ${id} nao encontrada.`)
 
@@ -315,9 +328,7 @@ export function executarGateDaTarefa(id: string, gate: string, flags: Record<str
       comando: comandoEfetivo,
       arvoreHash: fpAntes.arvore_hash,
     })
-    const camAbertas = join(c.abertas, `${id}.json`)
-    const camConcluidas = join(c.concluidas, `${id}.json`)
-    const camReal = existsSync(camAbertas) ? camAbertas : (existsSync(camConcluidas) ? camConcluidas : null)
+    const camReal = localizarArquivoDaTarefa(id, c)
     if (camReal) {
       try {
         const t = lerJson<Tarefa>(camReal)

@@ -1,0 +1,195 @@
+{
+  "id": "TASK-CHORE-044",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Corrigir tres defeitos do CLI do mentor vistos na TASK-BG-052: contrato entre fatias undefined no iniciar, verificar aceitando estado_da_arte/custo_de_oportunidade em texto e task gate sem achar tarefa concluida",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 22:33",
+  "iniciada_em": "05/10/26 22:33",
+  "commit_base": "08f79983189fce53968e9830766df58376aa63a1",
+  "concluida_em": "05/10/26 23:09",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-tarefa.ts - iniciar: a linha do contrato entre fatias usa descreverContrato (forma, tipo e onde_vive; dados_compartilhados so como legado); finalizar troca as checagens inline de estado_da_arte/custo_de_oportunidade por problemasDeFormaDoPlano",
+      ".mentor/scripts/cmd-plano.ts - novo export problemasDeFormaDoPlano(plano, ehGrande): uma regra so para finalizar e verificar, com mensagem que nomeia os campos que faltam e acusa texto corrido no lugar do objeto",
+      ".mentor/scripts/cmd-verificar.ts - referencias(): tarefa nao concluida com estado_da_arte/custo_de_oportunidade fora do formato vira achado, para o defeito aparecer no Portao 1 e nao so no fechamento",
+      ".mentor/scripts/executor-gates.ts - localizarArquivoDaTarefa(id): acha abertas/<ID>.json ou concluidas/<data>--<ID>.json; usado por atualizarTarefaAtomicamente e pelo cache do gate",
+      "docs-mentor/melhorias-do-pacote.test.ts - tres testes de regressao das correcoes; o teste de integridade passa a esperar os patches registrados desta tarefa",
+      "docs-mentor/melhorias-do-pacote.md - entrada em Corrigidas aqui com caso real, arquivos, testes e o que levar ao pacote",
+      "docs-mentor/patches-do-pacote.json - patches registrados por node mentor.mjs patch registrar --tarefa TASK-CHORE-044"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O task iniciar de uma fatia mostra a forma do contrato entre fatias, nunca 'undefined'",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C044-1: descreverContrato mostra a forma do contrato e nunca undefined"
+      },
+      {
+        "texto": "estado_da_arte/custo_de_oportunidade em texto corrido ou com campo faltando sao recusados com mensagem que nomeia os campos esperados; objeto completo passa; ausencia so e cobrada em esforco IA G/XG",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C044-2: problemasDeFormaDoPlano recusa texto corrido e nomeia os campos que faltam"
+      },
+      {
+        "texto": "O verificar acusa tarefa nao concluida com essas secoes fora do formato",
+        "teste": "nao se aplica: o verificar le a arvore real do projeto; a regra que ele chama e coberta por C044-2, e a ligacao foi conferida rodando o verificar com a secao em texto no worktree (narrativa, Testes de descoberta)"
+      },
+      {
+        "texto": "task gate e task gates acham a tarefa concluida pelo nome com prefixo de data e gravam a evidencia nela",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C044-3: localizarArquivoDaTarefa acha tarefa concluida com prefixo de data"
+      },
+      {
+        "texto": "O pacote local fica com os patches registrados e o verificar continua APROVADO",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > nenhum patch local fora do registro depois da v0.16.0"
+      }
+    ],
+    "pedido_original": "sim corrija agora com registros e uma task pra isso com planejamento.",
+    "solucao_sugerida": "Corrigir os tres defeitos no .mentor/ deste projeto e registrar em docs-mentor/melhorias-do-pacote.md, numa tarefa planejada",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Validacao de esquema na escrita do plano (JSON Schema com ajv, ou zod) em vez de checagem a mao",
+        "pegaria_o_caso": "Sim para o defeito 2, mas o pacote nao valida o plano por esquema em nenhum outro ponto; introduzir agora seria mudanca de arquitetura do mentor, nao correcao local",
+        "custo": "Dependencia nova e reescrita das travas do finalizar. Descartado aqui; anotar como sugestao ao pacote"
+      },
+      {
+        "pratica": "Corrigir so no repositorio do mentor-agent e esperar a proxima versao",
+        "pegaria_o_caso": "Sim, mas o projeto continua com os defeitos ate la, e a regra do projeto (TASK-CHORE-025) e corrigir aqui e levar depois",
+        "custo": "Atraso; o fluxo de varias IAs continua sem evidencia de gate pos-merge"
+      }
+    ],
+    "problema_canonico": "Validacao de forma de documento (schema validation) e resolucao de caminho por identificador",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Patch local em quatro arquivos do .mentor/ aumenta o que precisa ir ao pacote antes da proxima atualizacao (regra 5 do topo de melhorias-do-pacote.md)",
+      "o_que_existe_pronto_80_porcento": "ajv/zod para o defeito 2; nenhuma para os outros dois"
+    },
+    "impacto": "Somente o CLI do mentor (.mentor/scripts) e seus registros em docs-mentor. Nenhum codigo do produto muda.",
+    "riscos": [
+      "verificar passa a reprovar plano aberto que hoje passa: nenhuma tarefa aberta tem essas secoes hoje (conferido)",
+      "Gravar evidencia em tarefa concluida: ja existe precedente em task anexar, que escreve em concluida"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram corrigir tres defeitos vistos na BG-052 com registro; proponho tres correcoes pontuais, uma funcao compartilhada (para finalizar e verificar nao divergirem) e um teste por defeito. Nao proponho validacao por esquema, que seria do tamanho de uma mudanca de arquitetura do pacote.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "05/10/26 22:40",
+      "commit_execucao": "08f79983189fce53968e9830766df58376aa63a1",
+      "arvore_hash": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-044-tipos-1791250835150.log",
+      "chave_cache": "d88bda028113beadec39bd010e95efe57545eaa756ce009489d27a414f6b8245",
+      "digest_insumos": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "05/10/26 22:41",
+      "commit_execucao": "08f79983189fce53968e9830766df58376aa63a1",
+      "arvore_hash": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-044-lint-1791250862643.log",
+      "chave_cache": "722ac040cf3cb30b053fd25c3b828513f44c620228dd5eae63d1f514a246f618",
+      "digest_insumos": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-chore-044\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:21273) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "05/10/26 22:41",
+      "commit_execucao": "08f79983189fce53968e9830766df58376aa63a1",
+      "arvore_hash": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-044-testes-1791250905884.log",
+      "chave_cache": "c6e46e72fb13880dc07ac5e577467518daec5a97eaa499f5890a575c6459615d",
+      "digest_insumos": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2002 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "05/10/26 22:42",
+      "commit_execucao": "08f79983189fce53968e9830766df58376aa63a1",
+      "arvore_hash": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-044-build-1791250925692.log",
+      "chave_cache": "2f4e6b58786bf4c91d1bec83369fd773707b4ac07977220bc3ea5d0ddd5212db",
+      "digest_insumos": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "05/10/26 23:09",
+      "commit_execucao": "08f79983189fce53968e9830766df58376aa63a1",
+      "arvore_hash": "6911c312907a83c6103e71104c1b905a5d5aaec5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Melhoria exclusiva do mentor (nucleo par. 2): so .mentor/ e registros em docs-mentor; nada muda no app. Confirmacao continua pelo uso natural na TASK-BG-053.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "05/10/26 23:09",
+  "validacao_motivo": "Melhoria exclusiva do mentor (nucleo par. 2): so .mentor/ e registros em docs-mentor; nada muda no app. Confirmacao continua pelo uso natural na TASK-BG-053.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-05--23h09--TASK-CHORE-044--estudo-humano.md"
+}

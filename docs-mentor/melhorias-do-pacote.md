@@ -32,6 +32,21 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Contrato entre fatias, forma do plano no `verificar` e `task gate` em tarefa concluída (TASK-CHORE-044)
+
+- **Estado:** aplicada aqui em 05/10/26 na TASK-CHORE-044, sobre o pacote v0.16.0.
+- **Caso real:** três defeitos na TASK-BG-052 (F1 da BG-049), em 05/10/26.
+  1. O `task iniciar` imprimiu "Contrato entre fatias definido: undefined". `cmd-tarefa.ts` lia `contrato_entre_fatias.dados_compartilhados`, campo opcional que o esqueleto do épico (`cmd-fila.ts`) nem cria; os campos de verdade são `forma`, `tipo`, `onde_vive` e `fatia_que_cria`.
+  2. O plano gravou `estado_da_arte` e `custo_de_oportunidade` como texto corrido. O `verificar` aprovou no Portão 1, e só o `task finalizar` recusou, às 22:15, com "seção incompleta no plano", sem dizer que campos esperava. A regra de forma vivia inline só no fechamento.
+  3. Depois do `finalizar`, o fluxo de várias IAs (AGENTS.md, passo 4) manda integrar a `main` e rodar os gates de novo. `task gates TASK-BG-052` respondeu "Tarefa TASK-BG-052 não encontrada": `executor-gates.ts` procurava `concluidas/<ID>.json`, mas o `finalizar` grava `concluidas/<data>--<hora>--<ID>.json`. Os gates pós-merge rodaram por `npm run`, sem evidência gravada.
+- **O que mudou:**
+  1. `descreverContrato()` em `cmd-tarefa.ts` monta a linha com `forma` (cai para `dados_compartilhados` em épico antigo), `tipo` e `onde_vive`, ou "(forma nao declarada)".
+  2. `problemasDeFormaDoPlano(plano, ehGrande)` em `cmd-plano.ts` é a regra única para o `finalizar` (mesmas exigências de antes) e o `verificar` (tarefa não concluída, só forma de seção presente; família `marcador`). A mensagem nomeia os campos que faltam ou diz que a seção precisa ser objeto, e lista os campos.
+  3. `localizarArquivoDaTarefa(id)` em `executor-gates.ts` acha `abertas/<ID>.json` ou o arquivo de `concluidas/` terminado em `--<ID>.json`; `atualizarTarefaAtomicamente` e o cache do gate passam a usá-la.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-plano.ts`, `.mentor/scripts/cmd-verificar.ts`, `.mentor/scripts/executor-gates.ts`.
+- **Testes:** "C044-1", "C044-2" e "C044-3" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-044". O teste de integridade passou a aceitar patch registrado e só falha com arquivo divergente sem registro.
+- **No pacote:** incorporar as três funções. Vale considerar validação do plano por esquema (o `esquemas/tarefa.json` já descreve os campos), que pegaria esta classe de defeito no `task iniciar`/`verificar` para todas as seções, não só estas duas.
+
 ### Tolerância a imagens/mídia e proteção de stdin sem TTY no pre-push (TASK-CHORE-039)
 
 - **Estado:** incorporada no mentor-agent v0.16.0 em 05/10/26 (aplicada aqui em 01/10/26 na TASK-CHORE-039). O `cmd-hooks.ts` do pacote é idêntico ao patch local; teste local removido na TASK-CHORE-042.

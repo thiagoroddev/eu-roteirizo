@@ -12,7 +12,7 @@ import {
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
-  Cerimonia, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
+  Cerimonia, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
 import { estadoDaCadencia } from './cmd-auditar.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
@@ -20,7 +20,7 @@ import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
 import { foraDoLaboratorio, laboratorioDe, problemasDaSaidaDoSpike } from './laboratorio.ts'
 import { lerCasosDeValidacao } from './casos.ts'
 import { coletarRestricoesReconfirmadas, validarRestricoesNoFechamento } from './restricoes.ts'
-import { resolverPlano } from './cmd-plano.ts'
+import { problemasDeFormaDoPlano, resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
 import { politicaDaTarefa } from './politica-rigor.ts'
@@ -69,6 +69,19 @@ export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados:
     }
     return arquivo
   })
+}
+
+/**
+ * Linha do contrato entre fatias no `task iniciar` (TASK-CHORE-044). Lia `dados_compartilhados`, campo
+ * que o esqueleto do epico nem cria, e imprimia "undefined" (TASK-BG-052, 05/10/26).
+ * @param contrato - Contrato do plano do epico
+ * @returns Forma do contrato, com tipo e onde vive quando declarados
+ */
+export function descreverContrato(contrato: ContratoEntreFatias): string {
+  const forma = contrato.forma?.trim() || contrato.dados_compartilhados?.trim() || '(forma nao declarada)'
+  const tipo = contrato.tipo ? ` [${contrato.tipo}]` : ''
+  const ondeVive = contrato.onde_vive?.trim() ? ` · vive em ${contrato.onde_vive.trim()}` : ''
+  return `${forma}${tipo}${ondeVive}`
 }
 
 function exigir(flags: Flags, nome: string): string {
@@ -332,7 +345,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
     const pai = todasTarefas.find((x) => x.id === tarefa.fatia_de)
     if (pai && pai.plano_do_epico) {
       if (pai.plano_do_epico.contrato_entre_fatias) {
-        console.log(`[epico ${pai.id}] Contrato entre fatias definido: ${pai.plano_do_epico.contrato_entre_fatias.dados_compartilhados}`)
+        console.log(`[epico ${pai.id}] Contrato entre fatias definido: ${descreverContrato(pai.plano_do_epico.contrato_entre_fatias)}`)
       }
       const irmas = todasTarefas.filter((x) => x.fatia_de === tarefa.fatia_de && x.id !== tarefa.id)
       const nenhumaIrmaConcluida = !irmas.some((x) => x.estado === 'concluida')
@@ -1228,53 +1241,7 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   // M1 & M8: Estado da arte e custo de oportunidade em G/XG
   const ehGrande = tarefa.esforco.ia === 'G' || tarefa.esforco.ia === 'XG'
-  if (ehGrande) {
-    const eda = tarefa.plano.estado_da_arte
-    if (
-      !eda ||
-      !Array.isArray(eda.implementacoes_consolidadas) ||
-      eda.implementacoes_consolidadas.length === 0 ||
-      !eda.motivo_descarte || !eda.motivo_descarte.trim() ||
-      !eda.o_que_resta_construir || !eda.o_que_resta_construir.trim()
-    ) {
-      impedimentos.push(
-        'tarefa com esforco IA G/XG exige secao "estado_da_arte" preenchida (implementacoes_consolidadas, motivo_descarte e o_que_resta_construir)',
-      )
-    }
-    const co = tarefa.plano.custo_de_oportunidade
-    if (
-      !co ||
-      !co.o_que_existe_pronto || !co.o_que_existe_pronto.trim() ||
-      !co.custo_estimado || !co.custo_estimado.trim() ||
-      !co.dependencias_ou_infra || !co.dependencias_ou_infra.trim() ||
-      !co.tempo_substituido || !co.tempo_substituido.trim()
-    ) {
-      impedimentos.push('tarefa com esforco IA G/XG exige secao "custo_de_oportunidade" preenchida')
-    }
-  } else {
-    if (tarefa.plano.estado_da_arte) {
-      const eda = tarefa.plano.estado_da_arte
-      if (
-        !Array.isArray(eda.implementacoes_consolidadas) ||
-        eda.implementacoes_consolidadas.length === 0 ||
-        !eda.motivo_descarte?.trim() ||
-        !eda.o_que_resta_construir?.trim()
-      ) {
-        impedimentos.push('secao "estado_da_arte" incompleta no plano')
-      }
-    }
-    if (tarefa.plano.custo_de_oportunidade) {
-      const co = tarefa.plano.custo_de_oportunidade
-      if (
-        !co.o_que_existe_pronto?.trim() ||
-        !co.custo_estimado?.trim() ||
-        !co.dependencias_ou_infra?.trim() ||
-        !co.tempo_substituido?.trim()
-      ) {
-        impedimentos.push('secao "custo_de_oportunidade" incompleta no plano')
-      }
-    }
-  }
+  impedimentos.push(...problemasDeFormaDoPlano(tarefa.plano, ehGrande))
 
   // Contratos versão >= 2: validação estruturada dos novos campos
   if (tarefa.plano?.versao && tarefa.plano.versao >= 2) {

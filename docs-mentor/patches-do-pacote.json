@@ -1,4 +1,41 @@
 {
   "versao_pacote": "0.16.0",
-  "patches": []
+  "patches": [
+    {
+      "arquivo": "scripts/cmd-plano.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "e747f77f7181723b",
+      "digest_local": "75f93f0bb4d225f5",
+      "tarefa_ref": "TASK-CHORE-044",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
+      "registrado_em": "05/10/26 22:39"
+    },
+    {
+      "arquivo": "scripts/cmd-tarefa.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "9c67d37d3c3271e1",
+      "digest_local": "b992d0ca3754fb4a",
+      "tarefa_ref": "TASK-CHORE-044",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
+      "registrado_em": "05/10/26 22:39"
+    },
+    {
+      "arquivo": "scripts/cmd-verificar.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "5946e36450859079",
+      "digest_local": "f85cc3f6b9f7c761",
+      "tarefa_ref": "TASK-CHORE-044",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
+      "registrado_em": "05/10/26 22:39"
+    },
+    {
+      "arquivo": "scripts/executor-gates.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "bf8364cb779dea3b",
+      "digest_local": "d45f24e0a85ac81c",
+      "tarefa_ref": "TASK-CHORE-044",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
+      "registrado_em": "05/10/26 22:39"
+    }
+  ]
 }
