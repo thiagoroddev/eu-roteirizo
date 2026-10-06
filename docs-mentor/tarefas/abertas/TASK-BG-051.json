@@ -1,0 +1,51 @@
+{
+  "id": "TASK-BG-051",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Separar marcadores sobrepostos no mapa do roteiro, Original e laboratorio: manter acesso individual a cada endereco, distinguir deslocamento visual do pino real e oferecer lista completa e alternativa para densidade extrema, preservando paradas e escopos de pacotes do Original; planejar em fatias antes de executar",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "XG"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:00",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [
+      "Recorte B extraido do rascunho da TASK-BG-049 em docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md; nenhum plano de execucao aprovado. Preservar acesso individual a cada endereco, lista completa e tratamento explicito de densidade, sem alterar coordenadas operacionais ou fundir paradas do Original.",
+      "XG: dividir layout, interacao e integracao antes de executar. O desenho pode usar fixtures; integrar enderecos canonicos requer o contrato do nucleo e a adaptacao de cada modo. Validaçao humana de UI/gestos obrigatoria antes de fechar.",
+      "Respeitar ADR-008/ADR-009 e a decisao de 05/10/26 sobre o pino expandido do Original (pino da ocorrencia com aviso de divergencia). Dados pessoais de fontes reais nao entram em fixtures, logs ou commits. Cadastro sem autorizacao de commit nesta sessao."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedido: registrar B na reserva para nao perder o requisito de nenhum endereco escondido ou sobreposto. Proposta: uma tarefa de planejamento e entrega visual, explicitamente XG e sujeita a divisao; nao inclui identidade, migracao, novo geocoder ou alteracao de dados operacionais."
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "pendente",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

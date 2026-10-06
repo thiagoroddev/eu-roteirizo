@@ -1,0 +1,51 @@
+{
+  "id": "TASK-BG-055",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F3 da BG-049: laboratorio e referencia humana importam os mesmos enderecos canonicos do app",
+  "fatia_de": "TASK-BG-049",
+  "estado": "aberta",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-052",
+    "TASK-BG-053"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null
+}

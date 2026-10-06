@@ -1,6 +1,171 @@
 # TASK-BG-049 · Planejamento de importação única e endereços visíveis
 
-Status: proposta para aprovação do Portão 1. Este documento refaz o planejamento; não autoriza implementação, fechamento, commit ou publicação. A tarefa existente e seu worktree permanecem sem alterações desta sessão.
+Status: planejamento em ondas, com F1 detalhada para avaliação do Portão 1 e F2–F4 delimitadas para refinamento posterior. A escolha do pino expandido do Original foi decidida pelo mantenedor em 05/10/26: pino da ocorrência com aviso de divergência. A proposta anterior foi preservada integralmente ao final como histórico e não é escopo executável. Cadastro de tarefa e planejamento não autorizam implementação, fechamento, commit ou publicação.
+
+## Recorte vigente da BG-049
+
+Problema: os três modos usam regras diferentes para reconhecer um endereço, escolher sua localização e calcular atendimento. Corrigir essa divergência exige conservar os pacotes e converter as referências dos roteiros antigos. O pedido amplo de evitar sobreposição visual permanece registrado, mas terá planejamento próprio.
+
+| Bloco | Encaminhamento |
+|---|---|
+| A · Identidade, pinagem, atendimento, integração dos três modos e migração | Manter como objetivo da BG-049, com a menor adaptação dos contratos existentes que satisfaça os critérios abaixo |
+| B · Marcadores sem sobreposição | Registrado na reserva como TASK-BG-051: separação visual, interação e tratamento de densidade; requer divisão e plano próprios antes da execução |
+| C · Armazenamento v2 paralelo e controle de revisão entre abas | Adiar a infraestrutura proposta; manter backup recuperável, validação da conversão e proteção contra gravação de migração incompleta |
+| D · JSON v2, medição com 500 endereços e alterações no checksum de experimentos | Adiar essas ampliações. Compatibilidade de importar/exportar o formato existente e integridade dos resultados antigos continuam critérios da mudança |
+
+Retirar o agrupamento de endereços a menos de 5 m. Cada endereço localizado é uma unidade de caminhada, mesmo que outro endereço tenha a mesma coordenada. Proximidade não funde identidade nem estado; distância zero entre dois endereços não elimina nenhum atendimento. A projeção anterior de 48 endereços/83 pacotes continua referência exploratória a conferir, nunca contagem a impor ao parser.
+
+## Original e igualdade entre os modos
+
+Preservar a decisão registrada: o Original apresenta as paradas da planilha, com seus números, ordem e pacotes. Não substituir as paradas 10 e 11 por um marcador global do endereço 550, nem fundir os marcadores dessas paradas por compartilharem endereço. A exigência anterior de um marcador individual sempre aberto por endereço nos três modos está retirada deste recorte.
+
+A identidade canônica permite reconhecer que o 550 é o mesmo endereço nas duas paradas. A apresentação mantém as duas ocorrências e informa o escopo dos pacotes: seis na parada 10, dois na parada 11, oito no endereço. Contagem global de endereços distintos e ocorrências por parada são grandezas diferentes; não somar ocorrências como se fossem novos endereços.
+
+O marcador representativo da parada Original conserva o agrupamento e as coordenadas de origem daquela parada. Mesma importação não obriga apresentações idênticas nem trajetos iguais para ordens diferentes. **Decisão do mantenedor (05/10/26) para F4:** ao expandir uma parada do Original, o endereço aparece no **pino da própria ocorrência** (a coordenada da linha naquela parada), com aviso de divergência quando esse pino difere do pino canônico usado no roteiro e no laboratório. No caso 550, a parada 11 mostra o endereço no seu pino de origem, a 95 m do pino canônico (o da parada 10), com o aviso e o escopo “2 pacotes nesta parada / 8 no endereço”. A recomendação anterior (pino canônico com linha até a origem) foi recusada: o Original conserva a leitura bruta da planilha. O aviso precisa dizer que a localização difere da usada no roteiro/lab e qual a distância; texto via `UI_LABELS`, sem depender só de cor. Qualquer leitura preserva os pacotes e as duas paradas.
+
+## Conteúdo necessário do bloco A
+
+1. **Identidade compartilhada:** logradouro normalizado e número, no escopo do romaneio/rota. Tratar variantes 547/580, sufixo 611a, número no nome da rua, número repetido, complemento e ausência de número. Preservar textos originais e fallback conservador. Não usar comparação parcial de ruas como identidade, nem alterar por consequência a comparação viária do motor.
+2. **Pino do endereço:** contar apenas os pacotes daquele endereço em cada coordenada válida; desempatar por presença comercial, residencial e ordem original. Conservar as coordenadas de origem e mostrar divergência relevante. Endereço sem pino válido permanece como pendência visível, com seus pacotes.
+3. **Atendimento:** residencial/sem tipo forma uma unidade por endereço; comercial forma uma unidade por endereço e complemento. Aplicar base + adicionais por unidade. A chave inclui o endereço, inclusive quando duas casas ou lojas compartilham coordenada. O exemplo 444/437 permanece com três unidades e quatro pacotes, total de 390 s com base 120 s e adicional 30 s.
+4. **Integração:** compartilhar normalização e cálculo entre app e laboratório; projetar o Original sobre suas paradas. Preferir adaptar `DeliveryPoint` para um endereço localizado e manter `pointIds`/`ignoredPointIds` quando suficiente. Retirar a entidade adicional de ponto compartilhado e o modelo de visitas `{pointId, addressIds}` da proposta.
+5. **Conservação:** preservar cada ocorrência de pacote, inclusive rastreios repetidos, e informar linhas sem localização. Lista/aviso de pendências é parte de A; o mecanismo visual de separação de marcadores é B.
+6. **Migração:** converter IDs antigos por seus pacotes/linhas, com mapeamento um-para-muitos quando um ponto antigo contém endereços diferentes. Preservar âncoras, sentido, configuração e identidade das paradas sobreviventes. Propor primeira atribuição planejada como vencedora para endereço repetido; planejado prevalece sobre ignorado com aviso. Essas regras operam no roteiro, sem reescrever as paradas da planilha Original. Registrar junções e remoções de paradas vazias; ID desconhecido vira pendência, nunca descarte silencioso.
+7. **Reabertura:** validar a migração antes de `HYDRATE`, autosalvamento, Sumário e exportação. Tornar a conversão idempotente e invalidar os resumos calculados com identidade antiga. Falha mantém o original recuperável e não grava roteiro vazio.
+
+## Backup e compatibilidade: mínimo que não pode ser cortado
+
+Proposta concreta: manter `eu-roteirizo-roteiros`, store `roteiros` e `DB_VERSION = 1`. O código usa chave composta `[manifestId, routeName]`; mudar apenas `route.id` não gera outro registro. Reservar uma chave de backup `[manifestId, ["identity-backup-v1", originalRouteName]]`, com discriminador `kind: "identity-backup"`, nome original e cópia do registro antigo, linhas de origem e pontos/pacotes legados quando disponíveis. A parte de chave em array distingue backup de qualquer nome de rota em string, evitando colisões de um simples sufixo `@backup-v1`. Os tipos internos de persistência devem representar essa união, sem mudar os tipos de nome de rota do produto.
+
+Em uma transação de escrita, conferir existência do backup, gravá-lo apenas se ausente e gravar a conversão já validada sem resumo antigo. A reexecução não substitui a primeira cópia. Oferecer leitura/restauração explícita dessa cópia e testar seu conteúdo; não prometer converter ao modelo antigo as edições realizadas depois da migração. Na restauração do registro legado, remover o resumo e identificar que a leitura pelo app atual precisará validar/converter novamente; disponibilizar a cópia original para recuperação independente.
+
+`listRoteiroKeys` e `listRoteiroSummaries` devem excluir backups. `deleteRoteiro` deve remover ativo e backup; `deleteManifestRoteiros` deve alcançar ambos. A faixa atual de exclusão limitada por nomes string não alcança automaticamente a nova chave em array: usar enumeração/cursor das chaves do romaneio com filtro correto. `clearRoteiros` já limpa o store inteiro. Não gravar cópia invisível depois de uma exclusão explícita.
+
+Duas abas podem concorrer mesmo com um único usuário. A chave alternativa elimina a necessidade de upgrade de banco e de migração assistida por upgrade bloqueado. Ela não elimina a escrita por uma aba antiga no registro ativo. O controle de revisão continua adiado, com risco registrado e cópia original preservada; recomendar recarregar abas antigas após atualizar, sem apresentar esse conselho como proteção automática ou condição técnica da conversão.
+
+Manter o envelope JSON v1: seu contrato transporta `route`, `points` e `rows`, e os IDs são strings. A presença de `rows` permite reconstruir o universo, mas ainda é necessário remapear os `pointIds` antigos; copiar a rota sem conversão não basta. Exportar linhas completas e identificar a versão da identidade no roteiro como campo opcional compatível. Para v1 antigo sem `rows`, recuperar as ocorrências de `packages/rawData` quando possível; quantidade sem pacotes individualizados permanece limitação explícita. Testar round-trip de planejados/ignorados, entrada antiga e formato sem linhas. Não adotar JSON v2 nesta proposta; se o ensaio revelar incompatibilidade estrutural real, replanejar antes de alterar o contrato.
+
+Não recalcular nem alterar resultados históricos de experimentos silenciosamente. A mudança não exige refazer seu checksum por iniciativa própria; a validação de integridade já existente permanece, e resultados calculados com outra regra não podem ser apresentados como recalculados pela regra nova.
+
+## Delimitação antes da execução
+
+O núcleo já se concentra em `src/utils/routing/points.ts`, `src/utils/markers/stopGrouping.ts`, `src/utils/routing/estimates.ts`, `src/services/routeStorage.ts`, `src/services/routeExport.ts`, contratos em `src/types/`, consumidores da hidratação/resumos e `__utilidades-back-office__/routing-lab/browser/scenarioImport.ts`. O plano de execução deve rastrear esses consumidores e nomear os testes efetivamente afetados. A tabela de cerca de 55 arquivos da proposta histórica não é autorização para alterar todos eles.
+
+O bloco A é tratado como XG e dividido nas ondas abaixo. Uso de `DeliveryPoint` em um arquivo não significa alteração obrigatória daquele arquivo: manter seus contratos reduz o alcance, que precisa ser conferido antes de cada onda. A contagem inclui testes novos/modificados, não só produção. Se uma onda alcançar 12 arquivos, dividi-la novamente antes de executar; não ignorar testes para reclassificar esforço.
+
+Alternativas de escopo consideradas: patches separados de identidade em cada importador têm menor custo imediato, mas preservam o risco de divergência; núcleo compartilhado com adaptadores existentes concentra as regras e é a opção recomendada; domínio novo com pontos compartilhados, visitas e armazenamento paralelo amplia a mudança sem evidência de necessidade neste caso. A seleção de bibliotecas para parser/layout pertence ao plano detalhado de cada recorte, não autoriza nova dependência nesta revisão.
+
+Proporcionalidade: pediram considerar a divisão do rascunho; esta revisão mantém A, separa B e adia C/D, conservando somente as garantias necessárias para não perder dados ou quebrar os fluxos atuais. A exigência ampla de nenhum marcador sobreposto só estará atendida após B. Acesso individual por lista e pendências visíveis continuam necessários em A.
+
+A BG-049 consta como tarefa independente na reserva, com `fatia_de: null`; o registro JSON da BG-036 já está concluído. Portanto esta divisão não reabre o épico nem condiciona retroativamente seu fechamento. Novos IDs, vínculos e commits dependem do fluxo de criação/aprovação correspondente.
+
+## Aceite e validação do recorte
+
+- Mesma identidade e regra de atendimento nos três modos; Original conserva suas paradas e o escopo dos pacotes.
+- Variantes 547/580 unificadas; sufixos e ruas distintas preservados; pino vencedor escolhido pelos pacotes do próprio endereço.
+- Todas as ocorrências conservadas e pendências de localização visíveis; sem deduplicação por rastreio ou proximidade.
+- Migração um-para-muitos, endereços repetidos, planejado/ignorado e IDs desconhecidos cobertos; cópia antiga restaurável; conversão idempotente.
+- Reabrir direto no Sumário, salvar e exportar/reimportar não perde referências nem reaproveita totais obsoletos.
+- Conferir app/lab com mesma rota, configuração e grafo; distinguir divergência de trajeto de divergência da regra de atendimento.
+- Tipos, lint, testes e build executados pelo Mentor na implementação, conferindo a cobertura efetiva do laboratório. Nesta revisão documental, esses gates estão **NÃO EXECUTADOS**.
+
+A validação humana deve ser exigida pelo risco concreto de migrar roteiros e alterar os cálculos. Os registros TASK-BG-049 e TASK-BG-051 passam a `validacao: pendente`; isso exige confirmação futura, sem declarar aprovação ou validação realizada.
+
+Roteiro manual a detalhar para A: importar o romaneio nos três modos; conferir 547/580, 550 e 444/437; abrir Minha rota e referência OR-Tools com relatório de mudanças; salvar/reabrir pelo Sumário; exportar/reimportar; restaurar a cópia anterior; conferir endereço sem localização e falha de gravação. O teste visual de leque/colisão e densidade fica em B. Nada dessa implementação está pronto para validar nesta revisão.
+
+Varredura obrigatória nesta revisão: os defeitos de identidade, perda silenciosa de linhas e atendimento já estão registrados na tarefa; esta proposta mantém sua correção em A. Backups/relatórios devem conservar dados pessoais localmente, sem incluí-los em logs ou commits. Não foi feita nova auditoria de dependências nem medição de desempenho. O conflito potencial entre abas fica explicitado acima. A compatibilidade de exportação e a cobertura do laboratório permanecem critérios verificáveis, sem alegação de gate aprovado.
+
+## Ondas F1–F4 e contratos de transição
+
+Esta seção substitui a entrega única do bloco A. Os rótulos F1/F2a/F2b/F3/F4 são nomes de planejamento, não IDs de tarefa inventados. A criação/vinculação das fatias deve ocorrer antes de iniciar seus worktrees. TASK-BG-049 coordena o objetivo; TASK-BG-036 permanece encerrada.
+
+| Onda | Resultado e arquivos candidatos | Dependência / limite |
+|---|---|---|
+| F1 · Núcleo puro inativo | Novos `src/utils/addressImport.ts`, `src/utils/addressDelivery.ts` e seus dois testes em `src/__tests__/utils/`; contratos e funções de normalização/atendimento | 4 arquivos de código/teste; esforço IA M, complexidade alta pelo parser e conservação. Nenhum consumidor atual passa a usar a regra |
+| F2a · Preparar migração e recuperação | Novo `src/utils/routing/migrateAddressRoute.ts`; `src/types/routing.ts`; `src/services/routeStorage.ts`; novo teste da migração e `src/__tests__/services/routeStorage.test.ts` | Depende de F1; 5 arquivos de código/teste, esforço IA G. APIs novas testáveis, consumidores ainda inativos; sem alterar DB_VERSION |
+| F2b · Ativar no roteiro do app | `src/pages/MapPage.tsx`, `src/pages/SummaryPage.tsx`, `src/services/routeExport.ts`, `src/utils/routing/estimates.ts`, `src/constants/uiLabels.ts`; testes MapPage.integration, SummaryPage, routeExport, estimates e builder | Depende de F2a; 10 arquivos candidatos, esforço IA G. Ativação e uso da migração chegam juntos; nenhuma rota antiga é hidratada diretamente sobre IDs novos |
+| F3 · Laboratório e referência | `__utilidades-back-office__/routing-lab/browser/scenarioImport.ts`, `browser/referencePresentation.ts` e respectivos testes; `core/referenceEvaluation.test.ts` e `core/evaluateGrouped.test.ts` | Depende de F1 e do contrato de F2a; qualificação de v1 exportado depende de F2b. 6 arquivos candidatos, esforço IA G. Só ampliar código de avaliação se testes demonstrarem necessidade |
+| F4a · Original e escopos | `src/utils/markers/stopGrouping.ts`, `markerModels.ts`, `panelModels.ts`, `src/components/RouteMap.tsx` e os quatro testes correspondentes | Depende de F1. Pino expandido = pino da ocorrência com aviso de divergência (decisão de 05/10/26). 8 arquivos candidatos, esforço IA G. Mantém StopGroup e os marcadores das paradas |
+| F4b · Pendências e fechamento da paridade | Novo `src/components/map/ImportDiagnostics.tsx`; `src/pages/MapPage.tsx`, `src/pages/SummaryPage.tsx`, `__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx`, `src/constants/uiLabels.ts`; novo teste do componente, testes MapPage.integration, SummaryPage e LaboratoryPage | Depende de F2b/F3/F4a; 9 arquivos candidatos, esforço IA G. Lista compartilhada de pendências, contagens e conferência final; sem layout anticolisão |
+
+F2 e F4 recebem subondas porque migração/ativação e mapa/lista, somados aos testes, podem ultrapassar o limite. Não há distribuição paralela autorizada: arquivos compartilhados entre ondas são alterados em sequência. Os candidatos distantes serão reconferidos antes de seus Portões 1; novos arquivos materiais ou alcance XG exigem divisão/replanejamento. Cada onda executa tipos/lint/testes/build pelo Mentor e só recebe commit após autorização do ato, com um commit por mudança lógica e evidência dos gates. Verde é critério futuro, não resultado desta sessão.
+
+**Contrato da F1:** `normalizeAddressImport(rows, legacyPoints?)` retorna endereços com todos os pacotes, projeção `DeliveryPoint[]` apenas dos localizados, pendências de localização e aliases `oldPointId -> addressIds[]`. Mantém ocorrência/índice de origem; texto e coordenadas originais não são alterados. IDs canônicos dependem da identidade, não do vencedor do pino. `addressDeliveryUnitKey` inclui identidade e complemento comercial; `addressDeliverySeconds` usa a unidade e a configuração existentes. Os nomes são propostas para F1, sem criar arquivos nesta sessão.
+
+**Compatibilidade em cada transição:** não trocar globalmente a implementação de `buildDeliveryPoints` em F1/F2: `scenarioImport.ts` também a chama, então isso ativaria o lab antes de F3. F2b opta pelo núcleo no app; o caminho legado fica até F3/F4 serem adaptadas. O domínio `DeliveryPoint` mantém latitude/longitude, endereço, quantidade e pacotes; `RouteStop` mantém `pointIds`. Acrescentar apenas `addressIdentityVersion` opcional no roteiro, sem exigir campo de coordenada inexistente nem ponto compartilhado. Consumidores existentes de geometria recebem a mesma estrutura. O atendimento novo é chamado para pontos canônicos, mantendo a compatibilidade necessária durante a transição.
+
+**Estados intermediários:** F1/F2a são preparação sem efeito de produto. Após F2b, app novo e lab/Original antigos podem divergir temporariamente; isso é uma transição conhecida, não entrega de importação unificada. Não anunciar paridade antes de F3/F4. F2b deve informar a quantidade de pacotes/endereço sem localização e permitir abrir suas linhas na apresentação existente, sem falso “100%”. F4b entrega o detalhe compartilhado de pendências. Resultados de experimentos anteriores continuam identificados como anteriores; nada é reescrito silenciosamente.
+
+## F1: plano individual para avaliação do Portão 1
+
+Problema canônico: resolução determinística de identidade e conservação de ocorrências. Pedido: dividir A antes de executar e preparar um núcleo compartilhado inativo. Proporcionalidade: para esse pedido, propõem-se dois módulos puros e dois testes; eles estabelecem o contrato reutilizável sem migração, armazenamento, interação de mapa ou mudança de consumidores.
+
+| Arquivo | Mudança exata proposta |
+|---|---|
+| Novo `src/utils/addressImport.ts` | Tipos locais do resultado; parser de logradouro/número/complemento; fallback conservador; agrupamento de ocorrências por endereço; seleção do pino por pacotes do próprio endereço; conservação e diagnósticos; aliases dos IDs legados |
+| Novo `src/utils/addressDelivery.ts` | Chave de unidade vinculada ao endereço e função pura de atendimento com base/adicional por unidade; sem acesso a DOM, storage, fetch ou módulos de marcadores |
+| Novo `src/__tests__/utils/addressImport.test.ts` | Fixtures sintéticas das variantes, pinos, conservação, fallbacks e aliases multivalorados; casos positivos e negativos com nomes na matriz abaixo |
+| Novo `src/__tests__/utils/addressDelivery.test.ts` | Fixtures residenciais/comerciais/mistas e locais coincidentes, com unidades e segundos esperados calculados independentemente da implementação |
+
+Reuso: `RowData`, `COLUMN_NAMES`, `DeliveryPoint`/`DeliveryPackage`/`RoutingConfig`, `parseCoordinate`, `isWithinRioBounds`, classificação de tipos em `inferLocationType` e vocabulário de complementos em `complement`. O parser precisa fornecer seu complemento normalizado ao cálculo; não usar silenciosamente o recorte por segunda vírgula em entradas sem vírgula. Não modificar `isSameStreetName`, o comparador viário ou os importadores existentes em F1. Os dois módulos novos ficam em `src/utils/` porque são domínio puro compartilhado com o laboratório.
+
+Alternativas: copiar a regra em cada importador mantém três pontos de divergência; alterar o agrupador global existente ativa consumidores e rotas legadas prematuramente; núcleo opt-in com adaptadores preserva os contratos e permite preparar migração antes de ativar. Recomenda-se a terceira. Ferramentas existentes (`Map`, normalização Unicode, validadores de coordenada e Vitest) cobrem os mecanismos, mas não decidem as regras particulares de rua/número, pinagem e atendimento. Não introduzir fuzzy matching, geocoder, biblioteca de clustering ou nova dependência em F1.
+
+Decisões aplicáveis: ADR-001 (código/comentários em inglês, futuras mensagens via labels); ADR-008 (Original por parada); ADR-009 (preservar `StopGroup` e `RouteStop` separados, sem modelo único de parada). A fonte canônica do endereço é compartilhada, as apresentações continuam próprias. A troca de identidade e sua migração precisam de ADR específica antes da ativação de F2b; não reinterpretar ADR-009 como autorização dessa troca. As ADRs foram consultadas em `docs/arquitetura/ADR/`. O diretório `docs-mentor/padroes-de-stack/` contém só Tailwind; conferir as dispensas e referências de stack do contexto antes de executar, e tratar qualquer padrão realmente exigido e ausente como pré-requisito documental, sem inserir arquivos extras ocultos em F1.
+
+Habilidades de execução: `test-design` para F1 e demais ondas; `data-modeling` para F2a; `ui-design` para F2b/F4/B. Carregar processos correspondentes quando executar. Planejamento da iniciativa: XG/alta complexidade por acoplamento e conservação. F1: humano P / IA M, alta complexidade por profundidade de raciocínio e validação discriminatória; perfil geral de alta capacidade/avançado, effort alto como recomendação, sem mudar modelo da sessão. F2a/F2b: complexidade alta por persistência e integração; F3: alta por referências; F4: alta por decisão de apresentação. B continua XG até divisão própria.
+
+Impacto/reversibilidade de F1: somente funções novas e testes; nenhum dado salvo ou fluxo ativo muda. Riscos: parser ambíguo deve produzir fallback explícito, não fusão; coincidência espacial não comprova endereço; quantidade esperada no exemplo real não pode orientar artificialmente a identidade. F1 não corrige os defeitos do produto até os consumidores serem adaptados. Sem dados reais em fixtures/commits, sem PII em console.
+
+## Matriz de critérios e testes propostos
+
+Cada nome abaixo é um teste a escrever ou estender, **não um teste já executado**. Arquivos novos são propostas. Na narrativa de cada fatia, vincular o critério ao teste/comando e registrar a execução vermelha antes da implementação pelo Mentor. Os gates completos usam os comandos declarados no contexto; seleção de arquivo/nome é apoio ao desenvolvimento, não substitui o gate da suíte.
+
+| Onda / critério | Teste nomeado e arquivo |
+|---|---|
+| F1 · Variantes 547/580, número duplicado, sufixo e nome de rua numérico | `addressImport.test.ts` > `normalizes building variants without consuming street numbers or unit numbers` |
+| F1 · Não fundir ruas distintas, nomes vazios ou possível typo | Mesmo arquivo > `keeps distinct and unidentified addresses separate without fuzzy matching` |
+| F1 · Complemento é extraído pelo parser comum | Mesmo arquivo > `extracts a single complement with and without commas` |
+| F1 · Pinagem por quantidade/comercial/residencial/ordem do próprio endereço | Mesmo arquivo > `chooses the pin using only its address packages and stable tie breakers` |
+| F1 · S/n, localização ausente/fora da área e rastreio repetido | Mesmo arquivo > `preserves every occurrence and reports unlocated or unconfirmed addresses` |
+| F1 · Endereços diferentes na mesma coordenada continuam separados | Mesmo arquivo > `keeps coincident addresses distinct and expands legacy aliases` |
+| F1 · Atendimento residencial, indefinido, comercial e misto | `addressDelivery.test.ts` > `charges base per address unit and extras within the same unit` |
+| F1 · Caso 444/437: três unidades, quatro pacotes e 390 s | Mesmo arquivo > `charges 390 seconds for distinct addresses sharing source coordinates` |
+| F2a · Conversão e conflitos de estado | `src/__tests__/utils/routing/migrateAddressRoute.test.ts` > `preserves coverage anchors and sense while resolving repeated planned and ignored addresses` |
+| F2a · Idempotência e ID desconhecido | Mesmo arquivo > `is idempotent and reports unresolved references instead of discarding them` |
+| F2a · Backup imutável, DB_VERSION inalterada e falha transacional | `src/__tests__/services/routeStorage.test.ts` > `creates one immutable recovery copy and aborts conversion on write failure` |
+| F2a · Restauração e listagem/exclusão de backups | Mesmo arquivo > `restores legacy data and excludes or deletes backup records with their owner` |
+| F2b · Migração antes de hidratação/autosalvamento e falha sem exclusão | `src/__tests__/pages/MapPage.integration.test.tsx` > `hydrates canonical references only after validated migration and never saves an empty failure state` |
+| F2b · Sumário direto e resumo antigo | `src/__tests__/pages/SummaryPage.test.tsx` > `migrates before displaying totals and rejects legacy summaries` |
+| F2b · Aplicação de atendimento comum | `src/__tests__/utils/routing/estimates.test.ts` > `uses canonical address units without merging coincident addresses` |
+| F2b · Ignorar/restaurar dois endereços coincidentes | `src/__tests__/utils/routing/builder.test.ts` > `keeps independent state for canonical addresses at the same coordinates` |
+| F2b · JSON v1 novo/antigo/sem rows | `src/__tests__/services/routeExport.test.ts` > `round trips canonical v1 routes and migrates legacy aliases from rows or packages` |
+| F2b · Pendência impede falso sucesso global | `src/__tests__/pages/MapPage.integration.test.tsx` > `reports unlocated packages without claiming complete import coverage` |
+| F3 · Mesmo universo de endereços em fontes equivalentes | `browser/scenarioImport.test.ts` > `imports the same canonical addresses from equivalent rows and exported routes` |
+| F3 · Referência completa com aviso de junção | Mesmo arquivo > `keeps full reference coverage after canonical merging and reports emptied stops` |
+| F3 · Validade e apresentação | `browser/referencePresentation.test.ts` > `distinguishes migration warnings from missing coverage`; `core/referenceEvaluation.test.ts` > `evaluates canonical coverage without counting conversion warnings as invalidity` |
+| F3 · Atendimento compartilhado com app | `core/evaluateGrouped.test.ts` > `matches canonical app delivery seconds for the shared service profile` |
+| F4a · Original conserva 10/11 e escopos 6/2/8 | `src/__tests__/utils/markers/stopGrouping.test.ts` > `preserves original stops and separates occurrence packages from address totals`; `panelModels.test.ts` > `labels occurrence and canonical address package scopes explicitly` |
+| F4a · Pino expandido segue a decisão humana | `src/__tests__/utils/markers/markerModels.test.ts` > `projects expanded occurrence at its own source pin and flags divergence from the canonical pin`; `src/__tests__/components/RouteMap.test.tsx` > `shows the occurrence pin with a divergence warning without merging original stop markers` |
+| F4b · Lista completa de pendências e estados | Novo `src/__tests__/components/map/ImportDiagnostics.test.tsx` > `lists every unlocated occurrence with accessible reasons in empty loading error and success states` |
+| F4b · Três modos conservam as mesmas ocorrências | Testes MapPage.integration, SummaryPage e `browser/LaboratoryPage.test.tsx` > `shows matching canonical counts and all pending occurrences across import views` |
+
+Em F3, `browser/` e `core/` na matriz são relativos a `__utilidades-back-office__/routing-lab/`. Os testes de caminhada existentes em `src/__tests__/utils/routing/routePath.test.ts` e testes do lab fornecem regressão a executar; ampliar arquivos só após identificar uma falha concreta. Paridade numérica controlada usa as mesmas âncoras, ordem, grafo e configuração; em resultado real, conferir distância por trecho com tolerância de 1 m e atendimento exatamente igual, sem transformar ordens diferentes em teste de igualdade.
+
+Gates futuros de cada fatia: `task gate <ID-gerado> tipos|lint|testes|build` ou `task gates <ID-gerado>`, com `tipos = npm run typecheck`, `lint = npm run lint`, `testes = npm run test`, `build = npm run build`. O `tsconfig.app.json` inclui `src` e `__utilidades-back-office__`; Vitest configurado em `vite.config.ts` não declara exclusão do lab. Mesmo assim, conferir a lista efetivamente executada. Para F3/F4b, executar também os scripts existentes `npm run test:lab` e `npm run build:lab` e guardar suas saídas como evidências específicas; o build comum não substitui o empacotamento do modo laboratory. Nenhum desses gates foi rodado no planejamento.
+
+## Registro da parte visual
+
+TASK-BG-051 foi criada via CLI na reserva, com origem RF-64 e esforço IA XG, preservando o pedido de acesso individual sem sobreposição. Não há dependência artificial de conclusão de toda a BG-049: seu desenho pode usar fixtures; integrar IDs/estados canônicos depende do contrato da F1 e da adaptação do modo correspondente. Seu plano deverá inventariar reuso, dividir layout/interação/integração conforme o alcance e nomear testes geométricos e manuais. Esta criação não inicia sua implementação nem afirma que B cabe em uma fatia.
+
+O cadastro ainda não foi commitado: o AGENTS.md exige commit imediato do registro para evitar colisões entre IAs e também exige autorização por ato. A solicitação de criação autoriza o cadastro; não contém autorização explícita de commit. Não distribuir worktrees/fatias a outras sessões antes de obter essa autorização e versionar o registro. As vistas/contagens foram geradas pelo CLI, sem IDs ou datas digitados.
+
+## Proposta anterior preservada para consulta
+
+<details>
+<summary>Planejamento amplo substituído pelo recorte acima — não executar como plano vigente</summary>
+
+Status da proposta anterior: proposta para aprovação do Portão 1. Este documento refaz o planejamento; não autoriza implementação, fechamento, commit ou publicação. A tarefa existente e seu worktree permanecem sem alterações desta sessão.
 
 ## Pedido e problema
 
@@ -332,3 +497,5 @@ Varredura da lista obrigatória:
 - Gates: execução futura deve comprovar que o laboratório e as áreas mudadas foram cobertos; nenhum gate foi executado neste planejamento.
 
 Decisões a aprovar no Portão 1: domínio canônico; proximidade não apaga endereço; seleção de pino conta só pacotes do próprio endereço; Original conserva organização e usa identidade/pinagem únicas; estados por endereço; aliases multivalorados; schema v2 com recuperação; marcadores individuais e fallback denso; critério de paridade controlado por rota/grafo/configuração. Após aprovação, transferir este texto integralmente para a narrativa da TASK-BG-049, gerar ADR pelo CLI e só então iniciar implementação no worktree autorizado.
+
+</details>

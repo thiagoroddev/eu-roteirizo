@@ -11,7 +11,7 @@
   "urgencia": "normal",
   "esforco": {
     "humano": "M",
-    "ia": "G"
+    "ia": "XG"
   },
   "depende_de": [],
   "ordem_motivo": null,
@@ -37,21 +37,40 @@
       "Na referencia humana, pinos do mesmo predio em paradas diferentes viram um endereco so: a parada esvaziada some (OR-Tools 26 -> 25), o predio vai para o pino de outra parada e a referencia sai Invalida/parcial (scenarioImport.ts, resolvePoint e 'Mesmo predio em mais de uma parada').",
       "Conferir o que a TASK-BG-042 quis preservar (atendimento por tipo e complemento via deliveryUnitKey) antes de voltar ao ponto por coordenada; o mapa do lab tambem deve mostrar 56 enderecos como o app.",
       "Muda o modelo de ponto do roteiro do app (id pt_<coordenada> salvo nos roteiros): precisa de migracao dos roteiros salvos (pointIds de pinos juntados apontam para o endereco) e de ADR.",
-      "Saiu do epico TASK-BG-036 no fechamento (05/10/26, decisao do mantenedor): segue como tarefa independente na reserva. Plano refeito para o Portao 1 em `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md` (nao aprovado). Revisao desse rascunho em 05/10/26, conferida no codigo: (1) confirmado: addressKeyFor nao normaliza o logradouro; isSameStreetName aceita nome vazio e inclusao parcial; normalizeStreetName remove 'rua/av/...' em qualquer posicao do nome, nao so no inicio; buildDeliveryPoints descarta sem aviso linha sem coordenada ou fora do Rio; deliveryUnitKey devolve 'res' sem o endereco, entao duas casas na mesma coordenada viram um atendimento so. (2) Diverge da decisao de 05/10/26: o rascunho propoe o Original com um marcador por endereco ligado as paradas 10 e 11; a decisao registrada acima e o Original mostrar as paradas da planilha sem juntar coordenadas de paradas diferentes. Decidir explicitamente. (3) A camada 'ponto de caminhada' (junta enderecos a menos de 5 m) nao foi pedida e, pela propria projecao do rascunho, nao muda nada no romaneio real (48 enderecos = 48 pontos). (4) Escopo XG em ~55 arquivos: recomendacao de dividir em A) identidade unica, pino, atendimento por endereco, mesmo modelo nos 3 modos e migracao simples com backup; B) fatia propria para marcadores sem sobreposicao (leque, colisao em pixels, grade densa); cortar ou adiar C) armazenamento v2 separado com revisao contra duas abas (perfil e prototipo pessoal, uso somente do autor) e D) export JSON v2, medicao com 500 enderecos e checksum de experimento. (5) 'validacao': 'nao_requer' esta errado: o plano mexe em UI, persistencia e calculo, a validacao manual e obrigatoria."
+      "Saiu do epico TASK-BG-036 no fechamento (05/10/26, decisao do mantenedor): segue como tarefa independente na reserva. Plano refeito para o Portao 1 em `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md` (nao aprovado). Revisao desse rascunho em 05/10/26, conferida no codigo: (1) confirmado: addressKeyFor nao normaliza o logradouro; isSameStreetName aceita nome vazio e inclusao parcial; normalizeStreetName remove 'rua/av/...' em qualquer posicao do nome, nao so no inicio; buildDeliveryPoints descarta sem aviso linha sem coordenada ou fora do Rio; deliveryUnitKey devolve 'res' sem o endereco, entao duas casas na mesma coordenada viram um atendimento so. (2) Diverge da decisao de 05/10/26: o rascunho propoe o Original com um marcador por endereco ligado as paradas 10 e 11; a decisao registrada acima e o Original mostrar as paradas da planilha sem juntar coordenadas de paradas diferentes. Decidir explicitamente. (3) A camada 'ponto de caminhada' (junta enderecos a menos de 5 m) nao foi pedida e, pela propria projecao do rascunho, nao muda nada no romaneio real (48 enderecos = 48 pontos). (4) Escopo XG em ~55 arquivos: recomendacao de dividir em A) identidade unica, pino, atendimento por endereco, mesmo modelo nos 3 modos e migracao simples com backup; B) fatia propria para marcadores sem sobreposicao (leque, colisao em pixels, grade densa); cortar ou adiar C) armazenamento v2 separado com revisao contra duas abas (perfil e prototipo pessoal, uso somente do autor) e D) export JSON v2, medicao com 500 enderecos e checksum de experimento. (5) 'validacao': 'nao_requer' esta errado: o plano mexe em UI, persistencia e calculo, a validacao manual e obrigatoria.",
+      "Replanejamento apos as ponderacoes do mantenedor: bloco A reconhecido como XG e dividido em F1, F2a/F2b, F3 e F4a/F4b no rascunho existente. F1 detalhada para avaliar o Portao 1, sem aprovacao de execucao; Original mantem paradas da planilha, mas o pino expandido (canonico com linha ou ocorrencia com aviso) aguarda escolha humana. Backup proposto no mesmo store com chave composta reservada e DB_VERSION inalterada; isso evita upgrade bloqueado, mas nao evita escrita concorrente de aba antiga. B cadastrado como TASK-BG-051 na reserva. Validacao humana pendente por migracao, calculos e UI. Cadastro ainda sem commit autorizado; nao distribuir IDs para execucao concorrente antes de versionar o registro.",
+      "Decisao do mantenedor (05/10/26) para F4: no Original expandido, o endereco aparece no pino da propria ocorrencia, com aviso de divergencia (distancia e que difere do pino usado no roteiro/lab). Recusada a recomendacao de pino canonico com linha ate a origem. Registro e inicio do planejamento da primeira fatia autorizados."
     ],
     "dependencias_novas": [],
     "proporcionalidade": null
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
-  "tarefas_geradas": [],
+  "tarefas_geradas": [
+    "TASK-BG-051"
+  ],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "plano_do_epico": {
+    "objetivo": "Uma regra unica de endereco (logradouro normalizado e numero, no escopo do romaneio) para roteiro do app, Original e laboratorio: mesmo pino (o de mais pacotes do proprio endereco), mesmo atendimento por unidade do endereco e nenhuma ocorrencia de pacote perdida, com migracao dos roteiros salvos e copia de recuperacao. Plano em ondas em `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`. Integracao por fatia: cada fatia fecha, commita e integra na main pelo fluxo de worktree.",
+    "problema_canonico": "Resolucao deterministica de identidade de enderecos (entity resolution sem fuzzy), conservacao de dados em migracao e projecao de um modelo unico para varias apresentacoes",
+    "estado_da_arte": "Parser e regras proprias sobre RowData; normalizacao Unicode, Map e Vitest ja existentes. Nenhuma biblioteca nova: fuzzy matching, geocoder e clustering foram descartados porque proximidade e texto parecido nao provam identidade.",
+    "hipotese": "Com um nucleo compartilhado e adaptadores, o romaneio 06-07-2026 passa a ter a mesma contagem de enderecos e o mesmo atendimento nos tres modos, e a referencia humana deixa de sair Invalida por juncao de predio.",
+    "sinal_de_desvio": "Contagem de enderecos ou segundos de atendimento diferentes entre app e lab para a mesma importacao; pacote ou linha sem localizacao que some sem pendencia visivel; roteiro salvo que reabre com referencia perdida; fatia que passa de 12 arquivos.",
+    "contrato_entre_fatias": {
+      "forma": "normalizeAddressImport(rows, legacyPoints?) devolve enderecos com todos os pacotes, DeliveryPoint[] dos localizados, pendencias de localizacao e aliases oldPointId -> addressIds[]; addressDeliveryUnitKey e addressDeliverySeconds para o atendimento. RouteStop mantem pointIds; PlannedRoute ganha addressIdentityVersion opcional.",
+      "tipo": "codigo",
+      "onde_vive": "src/utils/addressImport.ts e src/utils/addressDelivery.ts (F1); src/utils/routing/migrateAddressRoute.ts e src/services/routeStorage.ts (F2a)",
+      "fatia_que_cria": "TASK-BG-052 (F1) cria o nucleo; TASK-BG-053 (F2a) cria a migracao e a copia de recuperacao que TASK-BG-054 (F2b) ativa"
+    },
+    "restricoes_reavaliadas": [],
+    "revisoes": []
+  }
 }
