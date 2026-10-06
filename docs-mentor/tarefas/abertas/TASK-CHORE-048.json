@@ -1,0 +1,160 @@
+{
+  "id": "TASK-CHORE-048",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Dever de ponderar tudo: reescrever o principio 8 do nucleo (antes O dever de contrariar) e a frase de hipotese do paragrafo 2, com avaliacao obrigatoria desde pedidos curtos e exposicao proporcional ao risco",
+  "fatia_de": "TASK-CHORE-047",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": "F2 e F3 alteram cmd-tarefa.ts (iniciar, retomar, pausar, finalizar) e cli.ts; em sequencia para nao conflitar. F1 so toca o nucleo e os processos e e independente",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria do proprio mentor (nucleo), sem requisito do produto",
+  "criada_em": "06/10/26 20:24",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "muda": [
+      ".mentor/nucleo.md - §3 principio 8: \"O dever de contrariar\" vira \"O dever de ponderar tudo\", com a redacao proposta em 06/10/26 e as tres perguntas do texto atual preservadas (este problema tem nome? existe ferramenta consolidada? por que nao estamos usando?); §2, bullet \"Merito tecnico proporcional ao risco\": so a frase da hipotese e trocada",
+      "AGENTS.md - bloco do nucleo regenerado por node mentor.mjs gerar (nunca editado a mao)",
+      ".mentor/processos/tarefa.md - \"exercer o dever de contrariar\" passa a \"exercer o dever de ponderar\" (unica citacao do nome antigo fora do nucleo)",
+      ".mentor/tetos.json - motivo da excecao do nucleo cita o principio pelo nome novo; teto 15100 mantido (medido hoje 13745 bytes; o texto novo soma cerca de 800 caracteres)",
+      "docs-mentor/melhorias-do-pacote.md - entrada em \"Corrigidas aqui\" com o caso real",
+      "docs-mentor/melhorias-do-pacote.test.ts - bloco TASK-CHORE-048",
+      "docs-mentor/patches-do-pacote.json - patches de nucleo.md, processos/tarefa.md e tetos.json"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O nucleo tem o principio 8 \"O dever de ponderar tudo\" com: avaliacao antes de planejar ou executar qualquer pedido, inclusive curto; solucao sugerida como hipotese e objetivo/restricao explicitos respeitados; objecao concreta exposta antes de executar, separando evidencia, hipotese e preferencia; exposicao proporcional ao risco, sem novo portao; nao reabrir decisao informada sem evidencia nova; as tres perguntas de alternativa consolidada",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C048-1: o nucleo traz o dever de ponderar e nao traz mais o dever de contrariar"
+      },
+      {
+        "texto": "O §2 diz que solucao sugerida, longa ou curta, e hipotese a avaliar; pedido curto nao dispensa o crivo; plano aprovado autoriza o escopo sem confirmacao redundante; evidencia nova ou mudanca material exige objecao antes de prosseguir",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C048-2: o §2 trata pedido curto como hipotese a avaliar"
+      },
+      {
+        "texto": "AGENTS.md sincronizado com o nucleo e nenhuma citacao do nome antigo em .mentor/",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C048-3: AGENTS.md e processos sem o nome antigo; node mentor.mjs verificar sem achado de carregamento"
+      },
+      {
+        "texto": "A postura de fato muda nas proximas ordens curtas",
+        "teste": "nao se aplica: comportamento do modelo nao vira assercao; confirmacao pelo uso natural (nucleo §2, melhoria do proprio mentor), anotada no Desfecho"
+      }
+    ],
+    "pedido_original": "CHORE-047 - epico, pra essas 3 questoes. Faca o planejamento das 3 tasks de melhorias do mentor nesse repo mesmo (com a analise colada sobre \"O dever de ponderar tudo\")",
+    "solucao_sugerida": "Trocar o principio 8 pela redacao recomendada na analise colada e substituir a frase de hipotese do §2",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter o texto e reforcar com exemplos no guia (guia/04-processo.md)",
+        "pegaria_o_caso": "Nao: o guia e consultado por lacuna; a brecha (ordem curta executada sem crivo) acontece justamente quando nada manda abrir o guia",
+        "custo": "Baixo, mas nao muda o que o modelo carrega sempre"
+      },
+      {
+        "pratica": "Checagem automatica no CLI (ex.: exigir campo discordancia em todo plano)",
+        "pegaria_o_caso": "Parcial: ja existe (plano.discordancia obrigatoria), mas so cobre o que vira plano; ordem curta executada sem plano escapa",
+        "custo": "Medio e nao alcanca a conversa"
+      },
+      {
+        "pratica": "Texto normativo no nucleo (esta proposta)",
+        "pegaria_o_caso": "Sim para o que o nucleo alcanca: e carregado em toda sessao",
+        "custo": "Baixo; a confirmacao e so pelo uso"
+      }
+    ],
+    "problema_canonico": "Especificacao de comportamento de agente por instrucao de sistema (sem nome canonico de engenharia; proximo de \"constitutional rules\")",
+    "discordancia": {
+      "o_que_faria_diferente": "Manter as tres perguntas do texto atual (\"este problema tem nome? existe biblioteca ou ferramenta consolidada? por que nao estamos usando?\"). A redacao colada as troca por \"alternativas consolidadas pertinentes\", que e mais vago; as perguntas sao o que torna o dever verificavel no plano (problema_canonico, estado_da_arte).",
+      "o_que_preocupa": "O nucleo cresce cerca de 800 caracteres e fica perto de 14,6 mil, dentro do teto de 15,1 mil. E nenhum gate prova a mudanca de postura: gerar e verificar so provam a sincronizacao do texto.",
+      "o_que_existe_pronto_80_porcento": "Nada pronto; o texto atual ja cobre o Portao 1 e falha so em ordem curta fora de plano."
+    },
+    "impacto": "Texto normativo carregado em toda sessao (nucleo e AGENTS.md). Nenhum codigo do produto nem do CLI muda.",
+    "riscos": [
+      "Virar resistencia automatica: a redacao limita (sem objecao relevante, prossegue; nao reabre decisao informada)",
+      "Atualizacao do pacote sobrescrever o nucleo: coberto pelo teste C048 e pelo patch registrado"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram trocar a redacao do principio 8 e da frase do §2; proponho exatamente isso, mais a unica citacao do nome antigo em processos/tarefa.md e o motivo do teto. Nenhum artefato novo alem do registro e do teste exigidos pela regra de melhorias-do-pacote.md.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": "A mudanca de postura so se confirma pelo uso nas proximas ordens curtas (nucleo §2)",
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Melhoria exclusiva do mentor (.mentor/ e registros em docs-mentor/): as ADRs do produto (ADR-001 a ADR-011) nao se aplicam ao codigo do pacote, que segue o idioma e as convencoes do proprio mentor-agent.",
+      "itens": [
+        {
+          "adr": "melhorias-do-pacote.md (regra do topo)",
+          "aplicacao": "Corrigir em .mentor/, registrar em \"Corrigidas aqui\" com caso real, teste em docs-mentor/melhorias-do-pacote.test.ts e patch registrado",
+          "excecoes": null
+        },
+        {
+          "adr": "nucleo §2 (melhoria do proprio mentor)",
+          "aplicacao": "Sem validacao manual, sem REV e sem gates do produto; testes pontuais do mentor sao a evidencia",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "node mentor.mjs gerar (regenera o bloco do nucleo no AGENTS.md)",
+        "node mentor.mjs verificar (achado de carregamento quando AGENTS.md diverge do nucleo)",
+        "mentor patch registrar"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano em ondas do epico e das fatias (nucleo §9)",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": []
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Texto ja redigido na analise colada; so ajuste e localizacao das citacoes",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Troca de texto com teste de presenca; a postura so se prova no uso",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null
+}

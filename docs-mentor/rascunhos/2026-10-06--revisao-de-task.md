@@ -1,6 +1,8 @@
 # Revisão de task: convenções e revisão de código sobre o que a tarefa criou e alterou
 
 > Rascunho (06/10/26), pedido do mantenedor. Vira a tarefa de reserva registrada junto com este arquivo.
+> Em 06/10/26 a CHORE-047 virou epico das melhorias do mentor; o comando `task revisar` e a fatia TASK-CHORE-050. As
+> regras de ESLint de convencao ("Onde vive", primeira parte) ficam fora do epico, com o produto (multirao de UI).
 
 ## Problema
 

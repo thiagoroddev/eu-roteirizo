@@ -1,0 +1,133 @@
+# TASK-CHORE-049 · F2 da CHORE-047: posse da vaga de execucao fora dos arquivos versionados
+
+<!-- mentor:plano:inicio -->
+## Plano tecnico (Portao 1)
+
+**Pedido (06/10/26):** fatia do epico CHORE-047, a partir da analise colada: "separar o historico da tarefa da
+ocupacao do slot".
+
+### Problema (conferido no codigo)
+
+O `task iniciar` (`.mentor/scripts/cmd-tarefa.ts:395`) e o `task retomar` (`:727`) contam a vaga pelos JSON de
+`docs-mentor/tarefas/abertas/` **da pasta atual** com `estado = em-execucao`. Esse estado e versionado pelo git, mas a
+ocupacao da vaga e uma atividade local que muda antes do proximo merge:
+
+- **Caso real (06/10/26):** a TASK-RF-085 foi pausada no worktree dela; a pasta principal e o worktree
+  `task-bg-057` continuaram vendo a RF-085 `em-execucao` e recusaram iniciar a proxima fatia da BG-049. Foi preciso o
+  commit `8e684f4` ("sincronizar pausa da tarefa na main"). O worktree `task-bg-057` seguiu com a copia antiga ate
+  ser removido.
+- O mesmo vale para o `doctor` (`cmd-doctor.ts:186`), que mostraria bloqueio, e para o aviso de planejamento do
+  `task nova` (`cmd-tarefa.ts:199`).
+
+### Desenho
+
+**Onde vive:** `<git rev-parse --git-common-dir>/mentor/posse/`, a area que o git ja compartilha entre os worktrees do
+mesmo repositorio. Fica fora do que e versionado e fora de qualquer worktree.
+
+**Reserva:** um arquivo por tarefa, `<ID>.json`, criado com a flag `wx` (criacao exclusiva, a mesma tecnica do
+`index.lock` do git). Guarda o worktree dono (git-dir absoluto, que e unico por worktree), o caminho, o ramo, a data e
+a operacao (`iniciar` ou `retomar`).
+
+**Trava curta:** a regra "no maximo `limites.em_execucao` reservas" precisa ler e criar sem intervalo. Por isso
+`reservar` e `liberar` rodam dentro de uma trava por `mkdir` atomico (`.trava/`, com pid e host do dono), segurada so
+por milissegundos. Trava de processo morto no mesmo host e quebrada com aviso; trava viva espera alguns segundos e
+depois falha dizendo quem segura.
+
+**Ordem das operacoes, sem estado intermediario:**
+
+- iniciar/retomar: reservar, depois gravar o JSON `em-execucao`. Se cair no meio, sobra uma reserva cujo JSON no
+  worktree dono nao esta `em-execucao`: o diagnostico mostra "operacao interrompida". Rodar o mesmo comando de novo no
+  mesmo worktree reaproveita a propria reserva.
+- pausar, finalizar, cancelar e absorver: gravar o JSON, depois liberar. Se cair no meio, sobra reserva de tarefa que
+  nao esta mais em execucao: o diagnostico mostra e manda `posse liberar`.
+
+**Nada expira sozinho.** Reserva de worktree removido ("orfa") ou de operacao interrompida aparece no `doctor` e no
+`posse listar` com o comando de recuperacao. So `node mentor.mjs posse liberar <ID> --motivo "..."` remove, e o
+motivo vai para `historico.jsonl` na mesma pasta.
+
+**JSON `em-execucao` sem reserva** (copia antiga herdada por merge ou por worktree criado antes da pausa) vira
+divergencia informativa no `doctor`: nao ocupa vaga.
+
+**Arvore de integracao:** com `contexto.versionamento.worktree_por_tarefa = true` (novo campo, ligado neste projeto),
+`task iniciar` e `task retomar` recusam na pasta principal (git-dir igual ao git-common-dir) e mostram o
+`git worktree add` do fluxo. Assim a main nunca recebe `em-execucao`.
+
+**Migracao (registro ausente nao e "tudo livre"):** enquanto `posse/.iniciado` nao existe, `iniciar` e `retomar`
+recusam e mandam rodar `node mentor.mjs posse migrar`. A migracao usa `descobrirWorktrees` (ja existe em
+`worktrees.ts`) e, para cada tarefa `em-execucao` em qualquer worktree:
+
+- reserva para o worktree cujo ramo contem o ID **e** cujo JSON esta `em-execucao`;
+- se esse worktree diz que a tarefa nao esta em execucao, as outras copias sao antigas: nao reserva, so lista;
+- se nenhum ramo contem o ID, recusa e pede `--dono <ID>=<caminho>`.
+
+Hoje, neste repositorio, a migracao nao reserva nada: a RF-085 esta pausada no worktree dela e na main.
+
+**Limites explicitos:** uma tarefa por vaga, um dono por tarefa; tarefas diferentes em worktrees diferentes, ate o
+limite. Clones em outras maquinas ficam fora (a coordenacao e local ao repositorio).
+
+### O que muda
+
+| Arquivo | Mudanca |
+|---|---|
+| `.mentor/scripts/posse-de-execucao.ts` (novo) | trava, reservar, liberar, listar, diagnosticar, migrar, historico |
+| `.mentor/scripts/cmd-tarefa.ts` | iniciar/retomar contam pelas reservas, recusam na arvore de integracao e reservam antes de gravar; pausar/finalizar/cancelar/absorver liberam; aviso do `task nova` pelas reservas |
+| `.mentor/scripts/cli.ts` | `posse [listar]`, `posse migrar [--dono]`, `posse liberar <ID> --motivo` |
+| `.mentor/scripts/cmd-doctor.ts` | contagem pelas reservas; copia antiga como atencao; orfa e interrompida com o comando de recuperacao |
+| `.mentor/scripts/tipos.ts` e `.mentor/esquemas/contexto.json` | `versionamento.worktree_por_tarefa` |
+| `.mentor/processos/trabalho-paralelo.md` | secao curta sobre a vaga (posse) e como recuperar; separa de "slot" fisico |
+| `docs-mentor/contexto.json` | `worktree_por_tarefa: true` |
+| `AGENTS.md` (parte do projeto, fora do bloco gerado) | fluxo de varias IAs: iniciar/retomar no worktree; pausar libera sem commit |
+| `docs-mentor/melhorias-do-pacote.md`, `.test.ts`, `patches-do-pacote.json` | registro, testes C049, patches |
+
+### Criterios de aceite
+
+1. **Reproducao do incidente:** A iniciada no worktree 1; worktree 2 criado de um commit com A `em-execucao`; A
+   pausada no worktree 1; B inicia no worktree 2 sem commit nem merge na main (C049-1).
+2. **Disputa:** processos reais concorrentes: so um assume a mesma tarefa; com limite 1, so uma de duas tarefas
+   diferentes inicia (C049-2).
+3. **Migracao:** recusa sem migrar; reserva pelo ramo com o ID; ignora copia antiga; recusa ambiguo sem `--dono`
+   (C049-3).
+4. **Sem expiracao silenciosa:** orfa e interrompida diagnosticadas; so `posse liberar --motivo` remove (C049-4).
+5. **Arvore de integracao:** `task iniciar` recusa na pasta principal com `worktree_por_tarefa` (C049-5).
+
+Os testes usam um repositorio git temporario com worktrees reais e processos `node` reais para a disputa.
+
+### Discordancia
+
+- **Nome:** "posse" ou "vaga de execucao", nao "slot". O `processos/trabalho-paralelo.md` ja chama de slot a pasta
+  fisica do worktree (`slot-a`, `slot-b`).
+- **Sem estado "transicao":** a ordem reservar/gravar e gravar/liberar ja deixa toda interrupcao detectavel pela
+  divergencia entre reserva e JSON. Um terceiro estado seria mais um caso para recuperar.
+- **Limite 1:** este projeto tem `limites.em_execucao = 1`. A mudanca tira o bloqueio indevido, mas continua uma
+  execucao por vez no repositorio. Varias IAs executando juntas exigem subir o limite: decisao sua, fora desta tarefa.
+
+### Alternativas consideradas
+
+| Pratica | Pegaria o caso? | Custo |
+| :-- | :-- | :-- |
+| Sincronizar cada pausa na main (`8e684f4`) | So na main; worktrees antigos seguem errados | Commit administrativo por pausa |
+| Iniciar so no worktree | Parcial: merge ainda traz estado de outra tarefa | Baixo; entra junto como regra |
+| `proper-lockfile` (npm) | Sim para a trava | Dependencia nova para ~30 linhas do mesmo mkdir atomico |
+| Lease com expiracao (heartbeat) | Libera sessao morta | Rejeitado: expira enquanto outra IA ainda escreve; sessao de IA nao tem processo vivo para heartbeat |
+| Posse local no diretorio git comum (esta proposta) | Sim | Um modulo novo, sem dependencia |
+
+### Proporcionalidade, impacto e avaliacao
+
+- **Problema canonico:** exclusao mutua entre processos por trava consultiva (O_EXCL/mkdir) e separacao entre estado
+  operacional local e historico versionado.
+- **Proporcionalidade:** pediram eliminar o bloqueio indevido; proponho um modulo de posse local e a troca da contagem
+  nos pontos que ja existem, sem servidor, dependencia nova ou cerimonia nova. O tamanho (G) vem de cobrir todas as
+  saidas de `em-execucao` e a migracao; sem elas a reserva ficaria presa ou o registro vazio seria lido como livre.
+- **Impacto:** CLI do mentor (iniciar, retomar, pausar, finalizar, cancelar, absorver, doctor, `posse`). Pasta nova
+  em `.git/mentor/posse/`. Nenhum codigo do produto muda.
+- **Riscos:** saida de `em-execucao` esquecida (diagnostico e testes); sistema de arquivos de rede sem mkdir atomico
+  (fora do escopo); projeto sem migrar fica sem iniciar ate rodar `posse migrar` (intencional); atualizacao do pacote
+  sobrescrever (teste e patches).
+- **Decisoes:** regra do topo de `melhorias-do-pacote.md`; nucleo §2 (melhoria do proprio mentor); TASK-CHORE-040
+  (fluxo de varias IAs).
+- **Reuso:** `worktrees.ts` (`descobrirWorktrees`, `parsearPorcelainWorktrees`), pontos existentes de `cmd-tarefa.ts`,
+  diagnostico de worktrees do `doctor`, `mentor patch registrar` (aceita arquivo novo).
+- **Habilidades na execucao:** `test-design` (concorrencia com processos reais e git temporario).
+- **Avaliacao:** planejamento moderado (profundidade de raciocinio; geral, medio); execucao alta (concorrencia e
+  recuperacao; avancado, alto). Esforco M/G.
+<!-- mentor:plano:fim -->

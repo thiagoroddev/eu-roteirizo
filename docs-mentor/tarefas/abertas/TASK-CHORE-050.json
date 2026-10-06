@@ -1,0 +1,216 @@
+{
+  "id": "TASK-CHORE-050",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Revisao de task: comando task revisar com camada mecanica sobre as linhas adicionadas, pacote do diff para revisao de codigo pela IA (reuso, SOLID, padroes, acoplamento, erros, RNF declarados), no maximo 5 achados gravados como evidencia antes do Portao 2",
+  "fatia_de": "TASK-CHORE-047",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-CHORE-049"
+  ],
+  "ordem_motivo": "F2 e F3 alteram cmd-tarefa.ts (iniciar, retomar, pausar, finalizar) e cli.ts; em sequencia para nao conflitar. F1 so toca o nucleo e os processos e e independente",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria do proprio mentor (revisao antes do Portao 2); a conferencia de RNF le os requisitos do projeto sem altera-los",
+  "criada_em": "06/10/26 20:24",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "muda": [
+      ".mentor/scripts/cmd-revisar.ts (novo) - task revisar <ID>: (1) escopo = git diff de commit_base ate a arvore atual, com arquivos novos nao rastreados, so codigo (arquivoEhCodigo), sem docs-mentor/ nem .md, com as faixas de linhas adicionadas (diff -U0); (2) camada mecanica: roda contexto.revisao_de_task.lint_json (ex.: npx eslint -f json) nos arquivos tocados e guarda so as mensagens em linha adicionada; sem declaracao, registra \"camada mecanica nao declarada\"; (3) pacote para a IA: diff, quem importa os exports alterados (git grep), inventario de reuso pelos globs de contexto.revisao_de_task.inventario, RNF vigentes de requisitos.json e o roteiro fixo; (4) task revisar <ID> --registrar <arquivo.json> valida e grava a revisao na tarefa com o digest do diff",
+      ".mentor/scripts/cli.ts - subcomando task revisar",
+      ".mentor/scripts/cmd-tarefa.ts - finalizar: tarefa Standard/Strict que toca codigo do produto sem revisao_de_task, ou com revisao vencida (digest do diff mudou), avisa em perfil prototipo e barra em perfil estrito (politica-rigor.ts); achado bloqueante sem destino barra nos dois",
+      ".mentor/scripts/tipos.ts e .mentor/esquemas/tarefa.json - campo revisao_de_task { em, commit_base, digest_do_diff, duracao_ms, linhas_adicionadas, mecanica { declarada, violacoes }, escopo_examinado, achados[<=5] { nivel, arquivo, linha, problema, sugestao, destino, motivo } }",
+      ".mentor/esquemas/contexto.json e tipos.ts - bloco opcional revisao_de_task { lint_json, inventario[] }",
+      ".mentor/skills/revisao/SKILL.md - secao \"Modo leve: revisao de task\": roteiro fixo (reuso, SOLID e coesao, padroes de projeto faltando ou sobrando com problema nomeado, acoplamento e duplicacao, legibilidade e testabilidade, erros e bordas, RNF declarados), limite de 5 achados, sem guia e sem documentacao, e que nao substitui a REV",
+      ".mentor/processos/revisao.md e .mentor/processos/tarefa.md - uma linha cada: quando a revisao de task roda (antes do Portao 2, Standard e Strict) e a diferenca para a REV",
+      "docs-mentor/contexto.json - revisao_de_task.inventario (src/components/ui, src/components, src/utils, src/services) e lint_json com o eslint do projeto",
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C050 e patches"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O escopo da revisao e so o codigo criado e alterado pela tarefa (inclui nao commitado e arquivo novo; exclui docs e .md), com as linhas adicionadas",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-1: escopo do diff da tarefa num repositorio git temporario"
+      },
+      {
+        "texto": "A camada mecanica so reporta violacao em linha adicionada; o legado do mesmo arquivo nao aparece; sem lint_json declarado, a saida diz \"nao declarada\" e nao finge verde",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-2: filtro de mensagens do eslint json pelas linhas adicionadas"
+      },
+      {
+        "texto": "--registrar recusa mais de 5 achados, nivel fora de bloqueante/recomendacao/observacao, achado sem arquivo, problema ou destino, e grava a revisao com o digest do diff",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-3: validacao do registro da revisao"
+      },
+      {
+        "texto": "finalizar: sem revisao ou com revisao vencida avisa em prototipo e barra em estrito; achado bloqueante sem destino barra; tarefa Light e melhoria exclusiva do mentor dispensadas",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-4: trava do finalizar por perfil"
+      },
+      {
+        "texto": "O pacote para a IA traz os RNF vigentes de requisitos.json (RNF novo entra sem mudar a ferramenta)",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-5: RNF vigentes no pacote da revisao"
+      }
+    ],
+    "pedido_original": "Rascunho 2026-10-06--revisao-de-task.md: revisao leve so do codigo criado e alterado, sem docs, antes de fechar; mais abrangente que lint (SOLID, padroes de projeto); conferir os RNF, comecando pelos logs (RNF-21). Em 06/10/26: \"CHORE-047 - epico, pra essas 3 questoes\"",
+    "solucao_sugerida": "Regras de convencao por ESLint com catraca mais comando task revisar com revisao de codigo pela IA sobre o diff, no maximo 5 achados",
+    "alternativas_profissionais": [
+      {
+        "pratica": "REV existente (auditar preparar --tarefa)",
+        "pegaria_o_caso": "Sim, mas com dossie por area do guia e parecer formal",
+        "custo": "Alto para rodar em toda tarefa; o mantenedor ja a ignora pelo custo"
+      },
+      {
+        "pratica": "ESLint com catraca/baseline (Betterer) no gate lint",
+        "pegaria_o_caso": "Sim para a camada mecanica, para o codigo todo",
+        "custo": "Regras de convencao sao do produto: ficam numa tarefa do projeto (multirao de UI), nao aqui; este comando so filtra a saida do lint pelas linhas novas"
+      },
+      {
+        "pratica": "reviewdog ou Danger.js",
+        "pegaria_o_caso": "Sim, mas sobre PR",
+        "custo": "O fluxo deste projeto e sem PR (merge local); nao encaixa"
+      },
+      {
+        "pratica": "/code-review nativo da ferramenta",
+        "pegaria_o_caso": "Sim para desenho, sem os RNF e as convencoes do projeto",
+        "custo": "Nao grava evidencia na tarefa nem limita achados; o nucleo §9 diz que a revisao nativa nao substitui o processo"
+      }
+    ],
+    "problema_canonico": "Revisao de codigo sobre o diff (diff-scoped code review) com catraca de convencoes (lint ratcheting)",
+    "discordancia": {
+      "o_que_faria_diferente": "Separar do epico as regras de ESLint de convencao (button nativo, cor solta, texto fora de UI_LABELS): sao codigo do produto e cabem no multirao de UI ou numa tarefa do projeto. Esta fatia so le o lint que o projeto declarar. E chamar o nivel de \"bloqueante\" (o nome que processos/revisao.md ja usa), nao \"bloqueia\" como no rascunho.",
+      "o_que_preocupa": "A revisao de codigo e feita pela mesma sessao que escreveu o codigo: nao e revisao independente e nao substitui a REV quando ela for exigida. E o custo em tokens nao tem medida automatica; o comando grava so a duracao e o tamanho do diff.",
+      "o_que_existe_pronto_80_porcento": "skills/revisao e processos/revisao.md (niveis, dimensoes), arquivoEhCodigo, fingerprint.ts (digest), politica-rigor.ts (prototipo x estrito) e o ESLint do projeto."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "ESLint -f json + filtro por linha (o que reviewdog faz em PR)",
+        "Betterer (catraca)",
+        "Danger.js",
+        "revisao de codigo por IA sobre diff"
+      ],
+      "motivo_descarte": "reviewdog e Danger.js pressupoem PR; Betterer e decisao do produto, fora do pacote",
+      "o_que_resta_construir": "O recorte do diff pela tarefa (commit_base), o filtro do lint por linhas novas, o pacote com inventario e RNF, e o registro como evidencia no finalizar"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "REV e /code-review",
+      "custo_estimado": "REV: sessao nova e dossie por area a cada tarefa; /code-review: sem evidencia gravada",
+      "dependencias_ou_infra": "Nenhuma nova; usa git e o lint declarado",
+      "tempo_substituido": "Uma sessao de IA (G) contra desvios de UI e de desenho que hoje so aparecem em multirao"
+    },
+    "impacto": "CLI do mentor (task revisar, finalizar), esquema da tarefa e do contexto, skill revisao. Em prototipo so avisa; nenhuma tarefa ja aberta fica bloqueada. Nenhum codigo do produto muda.",
+    "riscos": [
+      "Virar REV disfarcada: limite de 5 achados, sem guia, escopo so no diff",
+      "Ruido do lint em arquivo tocado: filtrado pelas linhas adicionadas",
+      "Abstracao prematura sugerida pela IA: o roteiro exige problema concreto no codigo da tarefa para contar como achado",
+      "Conflito com F2 em cmd-tarefa.ts e cli.ts: F3 comeca depois de F2 integrada; refinar o plano nesse momento"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma revisao leve, so do codigo da tarefa, mais abrangente que lint e conferindo os RNF; proponho um comando (um arquivo novo) que monta o pacote e grava ate 5 achados, mais a trava no finalizar por perfil. Fica fora o que e do produto (regras de ESLint de convencao). Esforco G pelos esquemas e testes; se passar de 12 arquivos, o registro e a trava do finalizar viram fatia separada.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": "A qualidade dos achados so se ve no uso: primeira aplicacao real anotada no Desfecho",
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Melhoria exclusiva do mentor (.mentor/ e registros em docs-mentor/): as ADRs do produto (ADR-001 a ADR-011) nao se aplicam ao codigo do pacote, que segue o idioma e as convencoes do proprio mentor-agent.",
+      "itens": [
+        {
+          "adr": "melhorias-do-pacote.md (regra do topo)",
+          "aplicacao": "Corrigir em .mentor/, registrar em \"Corrigidas aqui\" com caso real, teste em docs-mentor/melhorias-do-pacote.test.ts e patch registrado",
+          "excecoes": null
+        },
+        {
+          "adr": "nucleo §2 (melhoria do proprio mentor)",
+          "aplicacao": "Sem validacao manual, sem REV e sem gates do produto; testes pontuais do mentor sao a evidencia",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-001, ADR-004 e ADR-006 do produto",
+          "aplicacao": "Sao a fonte das convencoes que o lint do projeto vai checar; esta fatia nao as implementa, so le o lint declarado",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "skills/revisao e processos/revisao.md (niveis e dimensoes)",
+        "cmd-hooks.ts: arquivoEhCodigo",
+        "fingerprint.ts: digest para revisao vencida",
+        "politica-rigor.ts: prototipo x estrito",
+        "executor-gates.ts: localizarArquivoDaTarefa e gravacao atomica",
+        "requisitos.json: RNF vigentes"
+      ],
+      "novos": [
+        {
+          "artefato": "cmd-revisar.ts",
+          "local": ".mentor/scripts/",
+          "motivo": "Comando proprio (escopo, filtro, pacote, registro), testavel isolado; cmd-auditar.ts e a REV, com outro contrato"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano em ondas do epico e das fatias (nucleo §9)",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "revisao",
+          "motivo": "O modo leve e uma secao da skill revisao",
+          "origem": ".mentor/skills/revisao"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes com repositorio git temporario e saida de eslint simulada",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Decidir barrar x avisar, escopo e o que fica com o produto (decidido no plano, a confirmar no Portao 1)",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Toca CLI, esquemas, finalizar e skill; logica simples em cada ponto",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null
+}
