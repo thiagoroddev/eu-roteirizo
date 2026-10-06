@@ -390,6 +390,9 @@ export const UI_LABELS = {
     },
     ROUTE_MIGRATION_FAILED: "Não foi possível atualizar o roteiro salvo para endereços. Nada foi alterado; reabra a rota para tentar de novo.",
     UNLOCATED_PACKAGES: (count: number) => (count === 1 ? "1 pacote sem localização: não entra no roteiro" : `${count} pacotes sem localização: não entram no roteiro`),
+    /** Uma linha da lista no fim do Sumário (TASK-BG-057): Ordem e Parada da planilha, para achar a linha na tabela. */
+    UNLOCATED_ROW: (sequence: string, stop: string, reason: string) => `Ordem ${sequence || "-"} · Parada ${stop || "-"} — ${reason}`,
+    UNLOCATED_REASONS: { missing: "sem coordenada", invalid: "coordenada inválida", outside_area: "fora da área atendida" },
     DISMISS: "Fechar aviso",
   },
   ROUTE_MAP: {

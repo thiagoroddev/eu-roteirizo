@@ -57,7 +57,21 @@ function SummaryPage() {
       reusados pelos totais, o estado do roteiro e a ordenação da tabela. */
   const imported = useMemo(() => normalizeAddressImport(currentRows), [currentRows]);
   const points = imported.points;
-  const unlocatedPackages = useMemo(() => imported.pending.reduce((sum, address) => sum + address.occurrences.length, 0), [imported]);
+  /** Pacotes que não entram no roteiro, na ordem da planilha, com Ordem e Parada para achar a linha na tabela (TASK-BG-057). */
+  const unlocatedRows = useMemo(
+    () =>
+      imported.pending
+        .flatMap((address) =>
+          address.occurrences.map((occurrence) => ({
+            key: occurrence.packageId,
+            sequence: String(occurrence.row[COLUMN_NAMES.SEQUENCE] ?? "").trim(),
+            stop: String(occurrence.row[COLUMN_NAMES.STOP] ?? "").trim(),
+            reason: occurrence.coordinateStatus === "valid" ? "missing" : occurrence.coordinateStatus,
+          }))
+        )
+        .sort((a, b) => (Number(a.sequence) || Infinity) - (Number(b.sequence) || Infinity)),
+    [imported]
+  );
 
   /** Abre o roteiro já na identidade de endereço, migrando e gravando ANTES de qualquer total. Só depois
       das linhas carregadas: migrar contra um romaneio ainda vazio esvaziaria o roteiro. */
@@ -218,11 +232,6 @@ function SummaryPage() {
               {UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATION_FAILED}
             </p>
           )}
-          {unlocatedPackages > 0 && (
-            <p role="status" className="mb-4 text-center text-sm text-muted-foreground">
-              {UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(unlocatedPackages)}
-            </p>
-          )}
 
           {infoMode === "roteiro" ? (
             <PlannedRouteInfo info={roteiroInfo} packages={roteiroFacts?.packages ?? 0} commercialPackages={roteiroFacts?.commercialPackages ?? 0} viaStreets={viaStreets} />
@@ -254,6 +263,22 @@ function SummaryPage() {
               </Button>
             )}
           </div>
+
+          {/* No fim do Sumário (TASK-BG-057): cada pacote que não entra no roteiro, com Ordem e Parada da planilha
+              para achá-lo na tabela e o motivo em texto. Nenhum pacote some calado. */}
+          {unlocatedRows.length > 0 && (
+            <section
+              aria-label={UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(unlocatedRows.length)}
+              className="mt-6 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400"
+            >
+              <p className="font-medium">{UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(unlocatedRows.length)}</p>
+              <ul className="mt-1 list-disc pl-5">
+                {unlocatedRows.map((row) => (
+                  <li key={row.key}>{UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_ROW(row.sequence, row.stop, UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_REASONS[row.reason])}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {showTable && <RouteTable selectedRoute={routeName} rows={currentRows} onClose={() => setShowTable(false)} />}
           {showSimpleTable && <RouteSimpleTable rows={displayedSimpleRows} selectedRoute={routeName} onClose={() => setShowSimpleTable(false)} />}

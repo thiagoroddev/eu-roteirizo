@@ -44,30 +44,24 @@ const sortRowsBySequenceInPlace = (grouped: RoutesMap, colNames: string[]): void
 /**
  * Builds the routes map for SINGLE-ROUTE mode (file without "Corridor Cage").
  *
- * Every row that has a plottable coordinate belongs to the one route. A point
- * without a valid coordinate cannot be shown on the map, so it is dropped (and
- * counted), mirroring how the multi-route path discards rows it cannot place.
- * Coordinate validity reuses the same parsing/bounds check the map relies on.
+ * Every row belongs to the one route, INCLUDING rows without a plottable coordinate (TASK-BG-057): they
+ * used to be dropped here, silently in production, so no screen could report them. Now the address rule
+ * (`utils/addressImport.ts`) keeps them as pending and the screens warn about them, as in the multi-route
+ * mode, which never dropped them. The map simply does not draw them. A file where NO row is plottable
+ * still yields no route. Coordinate validity reuses the same parsing/bounds check the map relies on.
  *
  * @param rows - All data rows from the spreadsheet.
  * @param routeName - Display name for the single route (from UI_LABELS).
- * @returns The routes map (one entry, or empty if no row had a valid coordinate) and how many rows were skipped.
+ * @returns The routes map (one entry, or empty if no row had a valid coordinate) and how many rows have no plottable coordinate.
  */
 const buildSingleRoute = (rows: RowData[], routeName: string): { grouped: RoutesMap; skipped: number } => {
-  const valid: RowData[] = [];
-  let skipped = 0;
-
-  for (const row of rows) {
+  const unplottable = rows.filter((row) => {
     const lat = parseCoordinate(row[COLUMN_NAMES.LATITUDE]);
     const lng = parseCoordinate(row[COLUMN_NAMES.LONGITUDE]);
-    if (lat === undefined || lng === undefined || !isWithinRioBounds(lat, lng)) {
-      skipped++;
-      continue;
-    }
-    valid.push(row);
-  }
+    return lat === undefined || lng === undefined || !isWithinRioBounds(lat, lng);
+  }).length;
 
-  return { grouped: valid.length > 0 ? { [routeName]: valid } : {}, skipped };
+  return { grouped: rows.length > unplottable ? { [routeName]: [...rows] } : {}, skipped: unplottable };
 };
 
 /** ==============================================================================
@@ -144,7 +138,7 @@ export const processExcelFile = async (file: File): Promise<ProcessedResult> => 
       /** DEV-only diagnostics — never logs cell values (PII). */
       if (import.meta.env.DEV) {
         const count = grouped[UI_LABELS.ROUTE.SINGLE_ROUTE_NAME]?.length ?? 0;
-        console.info(`processExcelFile: modo rota única — pontos válidos=${count}, ignorados (sem coordenada plotável)=${skipped}`);
+        console.info(`processExcelFile: modo rota única — linhas=${count}, sem coordenada plotável (mantidas como pendência)=${skipped}`);
       }
 
       /**

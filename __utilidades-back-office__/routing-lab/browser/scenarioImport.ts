@@ -271,18 +271,22 @@ function scenarioFromImport(
   const rawRows = imported.addresses.flatMap((address) => address.occurrences.map((occurrence) => occurrence.row as Record<string, unknown>));
   const inferredAtCodes = extraInfo?.atCodes && extraInfo.atCodes.length > 0 ? extraInfo.atCodes : extractAtCodesFromRows(rawRows);
 
-  const scenario = createIndividualScenario({
-    id: `romaneio_${Date.now()}_${title.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
-    title: `Romaneio: ${title} (${rawDeliveries.length} paradas, ${totalPackages} pacotes)`,
-    deliveries: rawDeliveries,
-    endpoints: {
-      start: { kind: "free" },
-      end: { kind: "free" },
-    },
-    atCodes: inferredAtCodes.length > 0 ? inferredAtCodes : undefined,
-    sourceFileName: extraInfo?.sourceFileName,
-    importOrigin: "raw-manifest",
-  });
+  const scenario: Scenario = {
+    ...createIndividualScenario({
+      id: `romaneio_${Date.now()}_${title.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
+      title: `Romaneio: ${title} (${rawDeliveries.length} paradas, ${totalPackages} pacotes)`,
+      deliveries: rawDeliveries,
+      endpoints: {
+        start: { kind: "free" },
+        end: { kind: "free" },
+      },
+      atCodes: inferredAtCodes.length > 0 ? inferredAtCodes : undefined,
+      sourceFileName: extraInfo?.sourceFileName,
+      importOrigin: "raw-manifest",
+    }),
+    // Shown in the scenario editor, so nothing disappears silently in the lab either (TASK-BG-057).
+    ...(unlocated > 0 ? { unlocatedPackageCount: unlocated } : {}),
+  };
 
   const routeDetail = extraInfo?.routeName
     ? extraInfo.totalRoutes && extraInfo.totalRoutes > 1

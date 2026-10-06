@@ -8,7 +8,8 @@ import { LAB_LABELS } from "../labels";
 import { parseScenarioFile } from "../scenarioImport";
 import { ComparisonScopeControls } from "./ComparisonScopeControls";
 import { Button } from "@/components/ui/button";
-import { MapPin, FileUp, Repeat, ArrowRight, Flag, XCircle, Pencil, PlusCircle, Download } from "lucide-react";
+import { MapPin, FileUp, Repeat, ArrowRight, Flag, XCircle, Pencil, PlusCircle, Download, AlertTriangle } from "lucide-react";
+import { UI_LABELS } from "../../../../src/constants";
 
 export interface ScenarioEditorProps {
   readonly currentScenario: Scenario;
@@ -123,6 +124,14 @@ export const ScenarioEditor = ({
           {currentScenario.deliveries.length === 0 ? "Nenhum romaneio ativo" : `${currentScenario.deliveries.length} entregas · ${totalPackages} pacotes`}
         </span>
       </div>
+
+      {/* Same notice and count as the app (TASK-BG-057): packages without a usable coordinate never vanish silently. */}
+      {(currentScenario.unlocatedPackageCount ?? 0) > 0 && (
+        <p role="status" className="flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(currentScenario.unlocatedPackageCount ?? 0)}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Controles de Ação de Romaneio */}

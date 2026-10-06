@@ -273,13 +273,19 @@ describe("processExcelFile", () => {
     expect(result.isSingleRoute).toBe(false);
   });
 
-  it("drops rows without a plottable coordinate in single-route mode", async () => {
-    const mockData = [createSingleRow(), createSingleRow({ [COLUMN_NAMES.LATITUDE]: "" })];
+  it("keeps rows without a plottable coordinate in single-route mode so they are reported as pending", async () => {
+    // Before TASK-BG-057 these rows were dropped here, silently in production; now the address rule
+    // (utils/addressImport.ts) reports them, like the multi-route mode already allowed.
+    const mockData = [createSingleRow(), createSingleRow({ [COLUMN_NAMES.LATITUDE]: "" }), createSingleRow({ [COLUMN_NAMES.LATITUDE]: -10, [COLUMN_NAMES.LONGITUDE]: -40 })];
     mockRead.mockReturnValue({ SheetNames: ["Sheet1"], Sheets: { Sheet1: {} } });
     mockSheetToJson.mockReturnValue(mockData);
     const result = await processExcelFile(createMockFile());
     expect(result.isSingleRoute).toBe(true);
-    expect(result.routes![SINGLE]).toHaveLength(1);
+    expect(result.routes![SINGLE]).toHaveLength(3);
+
+    // A file where NO row is plottable still yields no route, as before.
+    mockSheetToJson.mockReturnValue([createSingleRow({ [COLUMN_NAMES.LATITUDE]: "" }), createSingleRow({ [COLUMN_NAMES.LONGITUDE]: "x" })]);
+    expect((await processExcelFile(createMockFile())).routes).toEqual({});
   });
 
   it("sorts single-route rows by Sequence", async () => {

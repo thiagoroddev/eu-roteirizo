@@ -1513,14 +1513,16 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
 
       {/* Address identity notices (TASK-BG-054): they stay until dismissed — a conversion of the
           saved roteiro and packages left out of it must not pass unnoticed. */}
-      {mode === "roteiro" && (openFailed || migrationReport || (unlocatedPackages > 0 && !unlocatedDismissed)) && (
+      {/* The migration notices belong to Meu roteiro (where the roteiro exists); the unlocated-packages one shows in
+          BOTH modes, so no package disappears silently in the Original either (TASK-BG-057). */}
+      {((mode === "roteiro" && (openFailed || migrationReport)) || (unlocatedPackages > 0 && !unlocatedDismissed)) && (
         <div className="absolute left-1/2 top-28 z-1100 flex w-[min(28rem,90%)] -translate-x-1/2 flex-col gap-2">
-          {openFailed && (
+          {mode === "roteiro" && openFailed && (
             <div role="alert" className="rounded-lg border border-destructive bg-card/95 px-4 py-2 text-sm font-medium text-destructive shadow-lg backdrop-blur-sm">
               {UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATION_FAILED}
             </div>
           )}
-          {migrationReport && (
+          {mode === "roteiro" && migrationReport && (
             <AddressNotice
               title={UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATED_TITLE}
               detail={UI_LABELS.ADDRESS_IDENTITY.ROUTE_MIGRATED_DETAIL({

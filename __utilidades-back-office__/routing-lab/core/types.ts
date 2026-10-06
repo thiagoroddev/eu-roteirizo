@@ -347,6 +347,8 @@ export interface Scenario {
   readonly parentScenarioId?: string;
   readonly comparisonScope?: ComparisonScope;
   readonly importOrigin?: "raw-manifest" | "configured-route" | "lab-experiment" | "synthetic";
+  /** Packages of the import without a usable coordinate, kept out of the deliveries (TASK-BG-057). Absent = none. */
+  readonly unlocatedPackageCount?: number;
 }
 
 export interface RunManifest {

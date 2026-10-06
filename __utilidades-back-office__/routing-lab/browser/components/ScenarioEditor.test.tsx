@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ScenarioEditor } from "./ScenarioEditor";
 import type { Scenario, ScenarioEndpoints } from "../../core/types";
+import { parseScenarioJson } from "../scenarioImport";
+import { normalizeAddressImport } from "../../../../src/utils/addressImport";
+import { COLUMN_NAMES, UI_LABELS } from "../../../../src/constants";
 
 describe("ScenarioEditor component", () => {
   const mockScenario: Scenario = {
@@ -177,3 +180,38 @@ describe("ScenarioEditor component", () => {
     expect(onStartCreating).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("pacotes sem localizacao no laboratorio (TASK-BG-057)", () => {
+  it("warns about unlocated packages with the same count as the app", () => {
+    // Synthetic romaneio: two located addresses and two single-package addresses without coordinates.
+    const row = (address: string, lat: number | "", tn: string) => ({
+      [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+      [COLUMN_NAMES.LATITUDE]: lat,
+      [COLUMN_NAMES.LONGITUDE]: lat === "" ? "" : -43.2012,
+      [COLUMN_NAMES.SPX_TN]: tn,
+    });
+    const rows = [row("Rua Zeta, 10", -22.9841, "BRP1"), row("Rua Zeta, 20", -22.9845, "BRP2"), row("Rua Zeta, 30", "", "BRP3"), row("Rua Zeta, 40", "", "BRP4")];
+    const appUnlocated = normalizeAddressImport(rows).pending.reduce((sum, address) => sum + address.occurrences.length, 0);
+    const { scenario } = parseScenarioJson(JSON.stringify(rows), "pendencias.json");
+
+    expect(appUnlocated).toBe(2);
+    expect(scenario.unlocatedPackageCount).toBe(appUnlocated);
+    const { unmount } = render(<ScenarioEditor currentScenario={scenario} onSelectScenario={vi.fn()} />);
+    expect(screen.getByText(UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES(appUnlocated))).toBeDefined();
+    unmount();
+
+    // Nothing to warn about when every row is located.
+    render(<ScenarioEditor currentScenario={mockScenarioWithoutPending} onSelectScenario={vi.fn()} />);
+    expect(screen.queryByText(/sem localização/i)).toBeNull();
+  });
+});
+
+const mockScenarioWithoutPending: Scenario = {
+  id: "scen-sem-pendencia",
+  revision: 1,
+  title: "Sem pendencia",
+  importedAt: "2026-10-06T00:00:00.000Z",
+  deliveries: [],
+  importedOrder: [],
+  endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+};

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { UI_LABELS, COLUMN_NAMES } from "../../constants";
 import { haversine } from "../../utils/routing/geo";
@@ -358,5 +358,34 @@ describe("SummaryPage over the address identity (TASK-BG-054)", () => {
     // Without the road graph nothing is persisted as summary: no total computed over the legacy points survives.
     expect(routeStorageState.saveSummaryCalls).toEqual([]);
     routeStorageState.saved = null;
+  });
+});
+
+describe("pacotes sem localizacao no fim do Sumario (TASK-BG-057)", () => {
+  beforeEach(() => {
+    uploaderState.error = null;
+    uploaderState.loading = false;
+    roadGraphState.graph = null;
+    routeStorageState.saved = null;
+  });
+
+  it("lists every unlocated package at the end of the route summary with its spreadsheet order and stop", () => {
+    uploaderState.routes = {
+      "A-1": [
+        { [COLUMN_NAMES.SEQUENCE]: 1, [COLUMN_NAMES.STOP]: 1, [COLUMN_NAMES.LATITUDE]: -22.9, [COLUMN_NAMES.LONGITUDE]: -43.1, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua A, 123" },
+        { [COLUMN_NAMES.SEQUENCE]: 7, [COLUMN_NAMES.STOP]: 4, [COLUMN_NAMES.LATITUDE]: "", [COLUMN_NAMES.LONGITUDE]: "", [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua B, 20" },
+        { [COLUMN_NAMES.SEQUENCE]: 3, [COLUMN_NAMES.STOP]: 2, [COLUMN_NAMES.LATITUDE]: -10, [COLUMN_NAMES.LONGITUDE]: -40, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua C, 30" },
+      ],
+    };
+    renderPage();
+
+    const LABELS = UI_LABELS.ADDRESS_IDENTITY;
+    const notice = screen.getByRole("region", { name: LABELS.UNLOCATED_PACKAGES(2) });
+    // In spreadsheet order, with Ordem and Parada to find each row in the table, and the reason in text.
+    const items = within(notice)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    expect(items).toEqual([LABELS.UNLOCATED_ROW("3", "2", LABELS.UNLOCATED_REASONS.outside_area), LABELS.UNLOCATED_ROW("7", "4", LABELS.UNLOCATED_REASONS.missing)]);
+    uploaderState.routes = { "A-1": rowsA1 };
   });
 });

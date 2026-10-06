@@ -458,6 +458,16 @@ describe("Meu roteiro over the address identity (TASK-BG-054)", () => {
     expect(deleteRoteiro).not.toHaveBeenCalled();
   }, 10_000);
 
+  it("warns about unlocated packages in the Original mode too", async () => {
+    uploaderState.routes = {
+      "A-1": [...rowsThreePoints, { [COLUMN_NAMES.SEQUENCE]: 4, [COLUMN_NAMES.STOP]: 3, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Delta, 40" }],
+    };
+    // Original mode (no &modo=roteiro): the same count as Meu roteiro, so nothing disappears silently there either.
+    renderPage("/mapa?romaneio=hash-1&rota=A-1");
+
+    expect(await screen.findByText(LABELS.UNLOCATED_PACKAGES(1))).toBeInTheDocument();
+  });
+
   it("reports unlocated packages without claiming complete import coverage", async () => {
     uploaderState.routes = {
       "A-1": [...rowsThreePoints, { [COLUMN_NAMES.SEQUENCE]: 4, [COLUMN_NAMES.STOP]: 3, [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Delta, 40" }],

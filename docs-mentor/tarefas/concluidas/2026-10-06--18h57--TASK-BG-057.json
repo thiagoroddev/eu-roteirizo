@@ -1,0 +1,198 @@
+{
+  "id": "TASK-BG-057",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F4b da BG-049: pacotes sem localizacao nunca somem calados: a importacao de rota unica deixa de descartar as linhas sem coordenada, o aviso aparece no Original e no laboratorio, e o fim do Sumario lista cada pacote com Ordem, Parada e motivo; a lista detalhada no mapa fica na reserva (TASK-BG-059)",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [
+    "TASK-BG-054",
+    "TASK-BG-055",
+    "TASK-BG-056"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "06/10/26 17:17",
+  "commit_base": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+  "concluida_em": "06/10/26 18:57",
+  "plano": {
+    "muda": [
+      "src/pages/MapPage.tsx - o aviso de pacotes sem localizacao (F2b) passa a aparecer nos dois modos, Original e Meu roteiro; os avisos de migracao continuam so no Meu roteiro",
+      "__utilidades-back-office__/routing-lab/core/types.ts - Scenario.unlocatedPackageCount opcional",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts - o cenario importado guarda quantos pacotes ficaram sem localizacao",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.tsx - mostra o aviso com a contagem, com o mesmo texto do app (UI_LABELS.ADDRESS_IDENTITY.UNLOCATED_PACKAGES)",
+      "src/__tests__/pages/MapPage.integration.test.tsx - aviso tambem no Original",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx - aviso no laboratorio com a mesma contagem do app",
+      "src/utils/excelProcessor.ts - modo de rota unica deixa de descartar as linhas sem coordenada plotavel (o de varias rotas ja nao descartava); planilha sem nenhuma linha plotavel continua sem rota",
+      "src/__tests__/utils/excelProcessor.test.ts - o teste que prendia o descarte passa a prender a conservacao",
+      "src/pages/SummaryPage.tsx - no fim do Sumario, a lista de cada pacote sem localizacao com Ordem e Parada da planilha e o motivo; a linha so com a contagem (F2b) sai do topo",
+      "src/constants/uiLabels.ts - texto da linha da lista e dos motivos",
+      "src/__tests__/pages/SummaryPage.test.tsx - lista no fim do Sumario"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "No app, o aviso de pacotes sem localizacao aparece no Original e no Meu roteiro, com a mesma contagem",
+        "teste": "src/__tests__/pages/MapPage.integration.test.tsx > warns about unlocated packages in the Original mode too"
+      },
+      {
+        "texto": "O laboratorio mostra o aviso com a mesma contagem do app para o mesmo romaneio, e nada quando nao ha pendencia",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioEditor.test.tsx > warns about unlocated packages with the same count as the app"
+      },
+      {
+        "texto": "Romaneio sem pendencia nao mostra aviso em lugar nenhum",
+        "teste": "nao se aplica: coberto pelos testes existentes do mapa e pela asercao de ausencia no teste do laboratorio"
+      },
+      {
+        "texto": "A importacao de rota unica conserva as linhas sem coordenada (para virarem pendencia); planilha sem nenhuma linha plotavel continua sem rota",
+        "teste": "src/__tests__/utils/excelProcessor.test.ts > keeps rows without a plottable coordinate in single-route mode so they are reported as pending"
+      },
+      {
+        "texto": "No fim do Sumario da rota, cada pacote sem localizacao aparece com Ordem e Parada da planilha e o motivo em texto, na ordem da planilha",
+        "teste": "src/__tests__/pages/SummaryPage.test.tsx > lists every unlocated package at the end of the route summary with its spreadsheet order and stop"
+      }
+    ],
+    "pedido_original": "1 (opcao minima: so garantir que nada some calado nos tres modos; a lista detalhada vai para a reserva)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Visibilidade de registros rejeitados na importacao (relatorio de rejeicao), na forma minima: contagem visivel",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a versao minima foi a recomendada. Nos 32 romaneios do repositorio (2361 linhas) nenhuma linha ficou sem coordenada, invalida ou fora da area (conferido em 06/10/26)",
+      "o_que_preocupa": "Nada novo. O texto do aviso no laboratorio reaproveita o do app ('nao entram no roteiro'), que no laboratorio quer dizer 'no cenario'; aceitavel ate o multirao de UI",
+      "o_que_existe_pronto_80_porcento": "O aviso e a contagem da F2b e a separacao das pendencias da F1"
+    },
+    "estado_da_arte": null,
+    "custo_de_oportunidade": null,
+    "impacto": "App: o aviso de pacotes sem localizacao passa a aparecer tambem no Original. Laboratorio: a contagem aparece no editor de cenario (antes so no console). Romaneio sem pendencia (todos os 32 conhecidos): nada muda.",
+    "riscos": [
+      "nenhum identificado: campo opcional no cenario, cenarios antigos ficam como estao"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram fechar a F4b na versao minima; durante a execucao apareceu que a importacao de rota unica descartava as linhas sem coordenada antes de qualquer tela (o aviso da F2b nunca apareceria com planilha real). Ampliacao aprovada pelo mantenedor em 06/10/26: corrigir a importacao e listar no fim do Sumario cada pacote com Ordem e Parada. Total de 11 arquivos (7 de producao, 4 de teste), abaixo do limite de 12.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Conferir o aviso no Original e no laboratorio com um romaneio real com linhas sem coordenada so o humano faz (UI)",
+      "roteiro": "docs-mentor/tarefas/abertas/TASK-BG-057.md (secao Roteiro Sugerido de Validacao Manual)",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "O aviso de pacotes sem localizacao nos tres modos; com ele, o epico BG-049 cumpre o objetivo (mesma regra, mesmo pino, mesmo atendimento e nenhuma ocorrencia perdida calada)",
+      "a_direcao_se_mantem": true,
+      "porque": "A lista detalhada foi adiada por proporcionalidade: o caso nunca ocorreu nos romaneios conhecidos; a contagem visivel basta para nada sumir calado"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 18:04",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-057\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:79597) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 18:06",
+      "commit_execucao": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+      "arvore_hash": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-057-testes-1791320816515.log",
+      "chave_cache": "b472781bba29be2d34c93012385e77920ae707ebd7fc3b8274cc03e24126e502",
+      "digest_insumos": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "06/10/26 18:05",
+      "commit_execucao": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+      "arvore_hash": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-057-tipos-1791320747475.log",
+      "chave_cache": "5e756fc1e6c90398133e72ce74d86e93d13314e07623b47f7a23fc61690785b7",
+      "digest_insumos": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "06/10/26 18:06",
+      "commit_execucao": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+      "arvore_hash": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-057-lint-1791320773834.log",
+      "chave_cache": "5e1b476d69bad38efd2e08fcadc27a1ad80276f31ad75ae2f743e2781e9a2a55",
+      "digest_insumos": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "06/10/26 18:07",
+      "commit_execucao": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+      "arvore_hash": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-057-build-1791320836812.log",
+      "chave_cache": "88faad9208bee380bfc55106c3292e0b20c67481197f8e33edf0ddbeeeef20c7",
+      "digest_insumos": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo mantenedor em 06/10/26 com a copia 06-07-2026-teste-sem-coordenada.xlsx (2 enderecos de um pacote sem coordenada): Sumario da rota com o aviso '2 pacotes sem localizacao' no fim e as linhas 'Ordem 1 · Parada 1 — sem coordenada' (Clube dos Caicaras, S/n) e 'Ordem - · Parada - — sem coordenada' (a linha do 525, que ja nao tem Ordem nem Parada na planilha); tabela mostra as duas linhas com 'Sem dados' na coordenada; laboratorio com 46 entregas, 81 pacotes e o mesmo aviso. Observacao fora do escopo: o card Pacotes do Info Original mostra o ultimo Sequence (85), nao a contagem de linhas (83), comportamento anterior a esta fatia.",
+      "executado_em": "06/10/26 18:54",
+      "commit_execucao": "764da8a9b8581d53863129c5684e41ae7a6cea29",
+      "arvore_hash": "a88d29191dcadce807214deddf2c4ea9c1aa6e32",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 18:54",
+  "validacao_motivo": "Validado pelo mantenedor em 06/10/26 com a copia 06-07-2026-teste-sem-coordenada.xlsx (2 enderecos de um pacote sem coordenada): Sumario da rota com o aviso '2 pacotes sem localizacao' no fim e as linhas 'Ordem 1 · Parada 1 — sem coordenada' (Clube dos Caicaras, S/n) e 'Ordem - · Parada - — sem coordenada' (a linha do 525, que ja nao tem Ordem nem Parada na planilha); tabela mostra as duas linhas com 'Sem dados' na coordenada; laboratorio com 46 entregas, 81 pacotes e o mesmo aviso. Observacao fora do escopo: o card Pacotes do Info Original mostra o ultimo Sequence (85), nao a contagem de linhas (83), comportamento anterior a esta fatia.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-06--18h57--TASK-BG-057--estudo-humano.md",
+  "plano_do_epico": null
+}
