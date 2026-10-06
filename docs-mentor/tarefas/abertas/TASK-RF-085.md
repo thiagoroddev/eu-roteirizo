@@ -68,22 +68,47 @@ Além disso, visualmente, o operador não vê com clareza em qual via o veículo
 <!-- mentor:plano:fim -->
 
 ## Decisoes tomadas
-Plano aprovado no Portão 1 pelo usuário em 06/10/2026.
+- Unificação de alvos viários através da interface `GestureAnchorTarget` e do utilitário `deriveUnifiedAnchorTargets`, conectando tanto paradas (`RouteStop`) quanto endereços individuais livres (`DeliveryPoint`) sob IDs canônicos uniformes (`stop_${point.id}`).
+- Renderização em Canvas 2D no `ManualRouteGestureOverlay`: linha tracejada conectando a base do pino do endereço (`pointCoord`) ao ponto viário na rua (`anchor`), com marcador circular destacado no leito da via (estilo âmbar `#f59e0b` com borda branca), sincronizado suavemente a pan/zoom/resize.
+- Criação sob demanda de paradas com `CREATE_STOP` (`pendingSequence: true`) quando o traço cruza um endereço individual livre, seguida de ordenação topológica contínua `1, 2, 3...` via `SET_STOPS_SEQUENCE`.
+- Rastreamento de paradas auto-criadas por traçado em `autoCreatedStopIdsRef`: em caso de desfazer rabisco (`handleUndoTrace`) ou limpar percurso (`handleClearTraces`), as paradas auto-criadas que não pertencem mais a nenhum traço sobrevivente são dissolvidas (`DISSOLVE_STOP`) restaurando os endereços como pontos livres, enquanto paradas agrupadas intencionalmente via laço são preservadas com sequência pendente.
+- Atualização do texto da dica (`TRACE_HINT`) para "Passe pelos pontos na rua na ordem desejada. Botão direito move o mapa."
 
 ## O que nao foi feito, e por que
-A ser preenchido durante a execução.
+- Nada pendente do escopo da tarefa. Todas as entregas previstas em visualização, detecção de travessia e reversibilidade foram concluídas e testadas.
 
 ## Testes de descoberta
-A ser preenchido durante a execução.
+- Testes unitários de geometria em `src/__tests__/utils/routing/manualGesture.test.ts` cobrindo travessia de alvos com identificadores string e extração de sequência única estável.
+- Testes de componente em `src/__tests__/components/RouteMap.test.tsx` cobrindo travessia mista de `anchorTargets` e renderização de traçado tracejado e ponto viário em canvas.
+- Testes de integração em `src/__tests__/pages/MapPage.test.tsx` validando traçado cruzando endereço livre diretamente, atribuição de sequência, dissolução na reversão e convivência harmoniosa com paradas agrupadas por laço.
 
 ## Aprendizados
-A ser preenchido durante a execução.
+- Manter o ID do alvo compatível com o ID canônico gerado pelo reducer (`stop_${point.id}`) elimina atrito entre a detecção geométrica em tela e a persistência do construtor de rotas.
+- A camada de Canvas 2D nativa com renderização orientada a frames de animação garante desempenho liso mesmo com dezenas de endereços simultâneos sem sobrecarregar a árvore DOM do Leaflet.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-1. Ativar o modo de gestos no `/mapa`.
-2. Verificar os pontos na rua para cada endereço e a linha tracejada conectando o pino ao ponto viário.
-3. Traçar percurso passando por endereços individuais e grupos misturados.
-4. Conferir a numeração sequencial atribuída.
+1. Abrir a rota no modo Meu roteiro e clicar em "Testar gestos".
+2. Observar no mapa que cada endereço livre exibe um ponto viário circular na rua e uma linha tracejada ligando a base do pino até o ponto viário.
+3. No modo "Traçar percurso", desenhar um traço passando por endereços livres sem agrupá-los previamente: verificar que eles recebem ordem sequencial contígua (`P1, P2...`).
+4. Desenhar agrupamentos via laço ("Agrupar") e traçar percurso passando por grupos e endereços isolados misturados: verificar que a numeração segue a ordem contínua do traço.
+5. Clicar em "Desfazer último rabisco": verificar que o traço é desfeito e os endereços livres voltam a ser pontos livres sem criar paradas órfãs.
+6. Clicar em "Sair do teste": verificar que as paradas criadas e numeradas permanecem no roteiro ativo.
 
 ## Desfecho e Validacao Real
-A ser preenchido antes do fechamento (Portão 2).
+- Gates de qualidade executados via `node mentor.mjs task gates TASK-RF-085`:
+  - **Tipos (`npm run typecheck`):** Verde (código 0).
+  - **Lint (`npm run lint`):** Verde (código 0).
+  - **Testes (`npm test`):** Verde (156 arquivos de teste, 1664 testes passando).
+  - **Build (`npm run build`):** Verde (código 0, PWA gerado com sucesso).
+- Integridade verificada via `node mentor.mjs verificar`: APROVADO sem pendências.
+
+## Feedback do Usuario e Ajustes para Retomada
+1. **Diferenciacao conceitual:**
+   - *Agrupar*: une enderecos sob uma mesma cor, ancona de veiculo compartilhada e bordas coloridas indicando tipo (verde: residencial, azul: comercial, cinza: indefinido). Nao deve transformar imediatamente em icone quadrado de parada.
+   - *Criar parada*: o icone quadrado representa uma parada efetivamente criada (que pode conter 1 ou mais enderecos).
+2. **Ancoras filhas individuais na rua desde o inicio:**
+   - Todo pino de endereco nasce com um icone filho na rua (circulo menor preto com desenho de carro / roxo) posicionado na via e ligado a base do pino por linha tracejada vermelha.
+   - Quando ha agrupamento, esses icones individuais na rua desaparecem e dao lugar a ancora unica do grupo na via.
+   - O tracado de percurso deve passar por esses icones de veiculo na rua para gerar a numeracao/parada.
+3. **Pausa:**
+   - Tarefa pausada a pedido do operador (limite semanal de tokens restante: 3%).

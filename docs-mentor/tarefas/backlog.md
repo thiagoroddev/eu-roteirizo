@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-085` | Pontos viarios visiveis por endereco com tracado a base do pino e deteccao de percurso para numeracao agrupada ou individual | - | importante | normal | M/M | - | titulo-autossuficiente |
+| 1 | `TASK-RF-085` | Pontos viarios visiveis por endereco com tracado a base do pino e deteccao de percurso para numeracao agrupada ou individual ⏸️ [PAUSADA] | - | importante | normal | M/M | - | titulo-autossuficiente |
