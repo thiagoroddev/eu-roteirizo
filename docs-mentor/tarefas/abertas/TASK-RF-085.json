@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Pontos viarios visiveis por endereco com tracado a base do pino e deteccao de percurso para numeracao agrupada ou individual",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,22 +15,81 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Evolucao da roteirizacao manual por gestos para deteccao viaria de enderecos avulsos",
   "criada_em": "06/10/26 16:56",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "06/10/26 17:18",
+  "commit_base": "8a5b620",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "src/types/routing.ts — extensao da tipagem para alvos viarios de travessia (GestureAnchorTarget).",
+      "src/utils/routing/vehicleStop.ts — funcao utilitaria memoizada para derivar as ancoras viarias de pontos livres a partir do RoadGraph.",
+      "src/utils/routing/manualGesture.ts — generalizar deteccao de travessia para ancoras de paradas e de enderecos livres.",
+      "src/components/map/ManualRouteGestureOverlay.tsx — renderizar pontos viarios visiveis e linha tracejada ligando a base do pino ao ponto na rua.",
+      "src/pages/MapPage.tsx — integrar lista unificada de ancoras viarias ao modo percurso e sequenciamento com paradas individuais.",
+      "src/constants/uiLabels.ts — dicas e textos de pontos viarios.",
+      "src/__tests__/utils/routing/manualGesture.test.ts — testes de geometria de travessia com paradas e enderecos livres.",
+      "src/__tests__/components/RouteMap.test.tsx — testes de renderizacao dos pontos viarios e linhas tracejadas.",
+      "src/__tests__/pages/MapPage.test.tsx — teste de integracao do fluxo de percurso cruzando enderecos livres."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Quando o modo de gestos estiver ativo, cada endereco livre exibe no mapa seu ponto viario correspondente na rua mais proxima.",
+        "teste": "src/__tests__/components/RouteMap.test.tsx"
+      },
+      {
+        "texto": "Uma linha tracejada conecta visualmente a base de cada pino de endereco ao seu respectivo ponto viario na rua.",
+        "teste": "src/__tests__/components/RouteMap.test.tsx"
+      },
+      {
+        "texto": "No modo Traçar percurso, desenhar passando pelos pontos viários dos endereços atribui ordem contígua na sequência física de travessia, agrupados ou individuais.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx"
+      },
+      {
+        "texto": "Desfazer último rabisco e Apagar percurso inteiro revertem a numeração atribuída sem perda de dados.",
+        "teste": "src/__tests__/pages/MapPage.test.tsx"
+      }
+    ],
+    "pedido_original": "Eu mudei de ideia, 'Criar parada' deve voltar a ser 'agrupar'. A base do icone de grupo é exatamente igual ao do icone de endereço, se funciona com o de grupo, é facil fazer funcionar com de endereço, não precisa agrupar pra consegir numerar a parada depois. Cada endereço tem um ponto correspondente na malha viaria que vai ser capaz de detectar o traçado para serem numerados estando agrupados ou não, num primeiro momento deixe os pontos visiveis com um traçado os ligando à base do pino.",
+    "solucao_sugerida": "Projetar cada endereço na malha viária, desenhar traçado ligando à base do pino e fazer o gesto de percurso detectar tanto paradas agrupadas quanto endereços avulsos.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Projeção viária sob demanda memoizada com alvos unificados de travessia.",
+        "pegaria_o_caso": "Sim, reutiliza defaultVehicleStop existente sem poluir o estado de paradas antes do gesto.",
+        "custo": "Baixo, reutiliza funções matemáticas e grafo existentes."
+      },
+      {
+        "pratica": "Criar previamente RouteStop unitário para cada endereço livre.",
+        "pegaria_o_caso": "Funcionaria, mas polui o construtor com paradas prematuras de 1 entrega antes da decisão do usuário.",
+        "custo": "Inconsistência de modelo e poluição do estado."
+      }
+    ],
+    "problema_canonico": "Map matching / snap-to-road projection para pontos esparsos e topological stroke crossing detection sobre múltiplos alvos pontuais.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar, a abordagem direta por projeção no grafo viário existente é modular e aderente ao protótipo.",
+      "o_que_preocupa": "Garantir desempenho suave na renderização de linhas tracejadas para dezenas de endereços simultâneos sem engasgar o pan do Leaflet.",
+      "o_que_existe_pronto_80_porcento": "defaultVehicleStop, RoadGraph e crossedManualGestureAnchors já cobrem 80% do cálculo."
+    },
+    "impacto": "Apresentação e eventos de percurso em /mapa no modo de gestos.",
+    "riscos": [
+      "Latência na projeção inicial quando há muitos endereços livres (mitigada por memoização de projeções).",
+      "Poluição visual se muitos endereços compartilharem trechos próximos de rua."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pedida projeção viária visível com traço à base do pino e detecção unificada; proponho estender os componentes e utilitários existentes sem nenhuma dependência nova.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
   },
   "gates": {},
   "achados": [],
