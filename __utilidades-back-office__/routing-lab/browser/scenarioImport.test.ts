@@ -4,7 +4,7 @@ import { convertDeliveryPointsToScenario, parseScenarioFile, parseScenarioJson }
 import { deliveryPointForPresentation } from "./referencePresentation";
 import { projectExecutableScenario } from "../core/scenario";
 import { pointDominantType } from "../../../src/utils/markers/roteiroModels";
-import { addressKeyFor, dominantType } from "../../../src/utils/markers/stopGrouping";
+import { dominantType } from "../../../src/utils/markers/stopGrouping";
 import type { RowData } from "../../../src/types";
 import { COLUMN_NAMES } from "../../../src/constants";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
@@ -14,6 +14,11 @@ import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/ma
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { computeDeliveryServiceSeconds } from "../core/evaluateGrouped";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
+import { normalizeAddressImport } from "../../../src/utils/addressImport";
+import { buildDeliveryPoints } from "../../../src/utils/routing/points";
+import { createRouteExportPayload, serializeRouteExport } from "../../../src/services/routeExport";
+import { migrateAddressRoute } from "../../../src/utils/routing/migrateAddressRoute";
+import { DEFAULT_ROUTING_CONFIG, type PlannedRoute } from "../../../src/types/routing";
 
 describe("scenarioImport.ts", () => {
   it("conta unidades comerciais por complemento como o app, sem perder pacotes", () => {
@@ -92,7 +97,8 @@ describe("scenarioImport.ts", () => {
       );
 
       expect(scenario.deliveries.map((delivery) => delivery.packages.map((pkg) => pkg.id))).toEqual([["a1", "a2", "b1"], ["v1"], ["c1"], ["c2"], ["p1"], ["p2"]]);
-      expect(scenario.deliveries[0]).toMatchObject({ pointId: "pino_a", coordinate: { lat: -22.984, lng: -43.2 } });
+      // Id do endereço canônico do app (TASK-BG-055); o pino é o do ponto com mais pacotes do endereço.
+      expect(scenario.deliveries[0]).toMatchObject({ pointId: "addr:visconde de piraja|414", coordinate: { lat: -22.984, lng: -43.2 } });
       expect(new Set(scenario.deliveries.map((delivery) => delivery.id)).size).toBe(6);
       expect(scenario.importedOrder).toEqual(scenario.deliveries.map((delivery) => delivery.id));
 
@@ -159,13 +165,13 @@ describe("scenarioImport.ts", () => {
       expect(together.referenceRoute?.diagnostics).toEqual([]);
       expect(together.referenceRoute?.coverage.isComplete).toBe(true);
 
-      // O mesmo prédio em duas paradas não tem como ser representado: fica no diagnóstico.
+      // O mesmo prédio em duas paradas (TASK-BG-055): fica na 1ª, e a junção é aviso, não problema de cobertura.
       const split = parseScenarioJson(JSON.stringify(payload([stop("s1", 1, ["a"]), stop("s2", 2, ["b", "c"])]))).scenario;
       expect(split.referenceRoute?.stops[0].deliveryIds).toEqual([building]);
-      expect(split.referenceRoute?.stops[1].deliveryIds).toContain(neighbor);
-      expect(split.referenceRoute?.diagnostics).toHaveLength(1);
-      expect(split.referenceRoute?.diagnostics?.[0]).toMatch(/prédio.*: b$/);
-      expect(split.referenceRoute?.coverage.isComplete).toBe(false);
+      expect(split.referenceRoute?.stops[1].deliveryIds).toEqual([neighbor]);
+      expect(split.referenceRoute?.diagnostics).toEqual([]);
+      expect(split.referenceRoute?.migrationWarnings).toEqual(["Mesmo prédio em mais de uma parada: mantido na parada s1, retirado da s2."]);
+      expect(split.referenceRoute?.coverage.isComplete).toBe(true);
 
       // Com as linhas originais, os ids do app não batem com os do lab: o vínculo vai pela localização.
       const rows = points.map((pt) => ({ Latitude: pt.lat, Longitude: pt.lng, "Destination Address": pt.address, "SPX TN": pt.packages[0].id }));
@@ -189,20 +195,15 @@ describe("scenarioImport.ts", () => {
     expect(raw.referenceRoute).toBeUndefined();
     expect(json.referenceRoute?.sourceRoute?.stops).toHaveLength(13);
 
-    // Paridade de classificação: as linhas do app normal (sourcePoints) são o oráculo; bruto e JSON devem dar o mesmo tipo por endereço.
-    // Endereço = prédio, com o tipo "comercial vence" do mapa do app, na coordenada da primeira linha (TASK-BG-042).
+    // Paridade de classificação: os endereços canônicos do app (TASK-BG-055) sobre as linhas do roteiro são o
+    // oráculo; bruto e JSON devem dar o mesmo tipo por endereço, no pino do endereço.
     const key = (lat: number, lng: number) => `${lat.toFixed(5)},${lng.toFixed(5)}`;
     const labTypes = (s: typeof json) => s.deliveries.map((d) => `${key(d.coordinate.lat, d.coordinate.lng)}:${pointDominantType(deliveryPointForPresentation(d))}`).sort();
-    const appBuildings = new Map<string, { at: string; rows: RowData[] }>();
-    for (const p of json.referenceRoute!.sourcePoints!) {
-      for (const pkg of p.packages) {
-        const building = addressKeyFor(pkg.rawData, p.lat, p.lng);
-        const entry = appBuildings.get(building) ?? { at: key(p.lat, p.lng), rows: [] };
-        entry.rows.push(pkg.rawData);
-        appBuildings.set(building, entry);
-      }
-    }
-    const appTypes = [...appBuildings.values()].map(({ at, rows }) => `${at}:${dominantType(rows)}`).sort();
+    const exported = JSON.parse(readFileSync(dir + "2026-09-25-9D6V-IPANEMA.json", "utf8")) as { rows: RowData[] };
+    const appTypes = normalizeAddressImport(exported.rows)
+      .addresses.filter((address) => address.pin)
+      .map((address) => `${key(address.pin!.lat, address.pin!.lng)}:${dominantType(address.occurrences.map((occurrence) => occurrence.row))}`)
+      .sort();
     expect(sha256(labTypes(raw).join("|"))).toBe(sha256(appTypes.join("|")));
     expect(sha256(labTypes(json).join("|"))).toBe(sha256(appTypes.join("|")));
   });
@@ -226,8 +227,9 @@ describe("scenarioImport.ts", () => {
       "tipos"
     );
     const [first, second] = scenario.deliveries[0].packages;
-    expect(first).toMatchObject({ id: "k1", addressRaw: "Rua Sem Pista, 10", locationType: "HOME" });
-    expect(second).toMatchObject({ id: "k2", addressRaw: "Rua Sem Pista, 10, sala 2" });
+    // Id do pacote = rastreio, como no app (TASK-BG-055).
+    expect(first).toMatchObject({ id: "T1", addressRaw: "Rua Sem Pista, 10", locationType: "HOME" });
+    expect(second).toMatchObject({ id: "T2", addressRaw: "Rua Sem Pista, 10, sala 2" });
     expect(second).not.toHaveProperty("locationType");
     expect(projectExecutableScenario(scenario).deliveries[0].packages).toHaveLength(2);
   });
@@ -244,10 +246,12 @@ describe("scenarioImport.ts", () => {
       route: { startPoint: { lat: -22.94, lng: -43.18 }, stops: [{ id: "human", order: 1, vehicleStop: { lat: -22.94, lng: -43.18 }, pointIds: ["b", "a"], reversed: true, radiusMeters: 80 }] },
     };
     const scenario = parseScenarioJson(JSON.stringify(payload)).scenario;
-    expect(scenario.importedOrder).toEqual(["del_a", "del_b"]);
+    const [casa, loja] = scenario.deliveries.map((delivery) => delivery.id);
+    expect(scenario.deliveries.map((delivery) => delivery.notes)).toEqual(["Casa", "Loja"]);
+    expect(scenario.importedOrder).toEqual([casa, loja]);
     expect(scenario.stops).toBeUndefined();
     expect(scenario.endpoints).toEqual({ start: { kind: "free" }, end: { kind: "free" } });
-    expect(scenario.referenceRoute?.sequence).toEqual(["del_b", "del_a"]);
+    expect(scenario.referenceRoute?.sequence).toEqual([loja, casa]);
     expect(scenario.importOrigin).toBe("configured-route");
     expect(scenario.referenceRoute?.sourceRoute?.stops[0]).toMatchObject({ reversed: true, radiusMeters: 80, pointIds: ["b", "a"] });
     expect(scenario.referenceRoute?.orderSource).toBe("points");
@@ -349,9 +353,9 @@ describe("scenarioImport.ts", () => {
 
     expect(result.formatDetected).toBe("eu-roteirizo/roteiro/v1");
     expect(result.scenario.deliveries).toHaveLength(2);
-    expect(result.scenario.deliveries[0].pointId).toBe("pt_1");
-    expect(result.scenario.deliveries[1].pointId).toBe("pt_2");
-    expect(result.scenario.importedOrder).toEqual(["del_pt_1", "del_pt_2"]);
+    expect(result.scenario.deliveries[0].pointId).toBe("addr:barata ribeiro|100");
+    expect(result.scenario.deliveries[1].pointId).toBe("addr:atlantica|500");
+    expect(result.scenario.importedOrder).toEqual(result.scenario.deliveries.map((delivery) => delivery.id));
     expect(result.scenario.deliveries[0].packages).toHaveLength(2);
   });
 
@@ -457,8 +461,9 @@ describe("scenarioImport.ts", () => {
     expect(result.scenario.deliveries[0].coordinate.lng).toBe(-43.19);
     expect(result.scenario.deliveries[0].notes).toBe("Rua das Flores, 123");
     expect(result.scenario.deliveries[0].packages[0].id).toBe("BR123456");
-    expect(result.scenario.deliveries[1].pointId).toBe("PT_02");
-    expect(result.scenario.importedOrder).toEqual(["del_BR123456", "del_PT_02"]);
+    // Ids dos endereços canônicos do app (TASK-BG-055), não os da coluna de ponto do arquivo.
+    expect(result.scenario.deliveries[1].pointId).toMatch(/^addr/);
+    expect(result.scenario.importedOrder).toEqual(result.scenario.deliveries.map((delivery) => delivery.id));
   });
 
   it("importa romaneio bruto em formato de planilha XLSX via parseRawSpreadsheet", async () => {
@@ -480,7 +485,7 @@ describe("scenarioImport.ts", () => {
     expect(result.formatDetected).toBe("romaneio-bruto");
     expect(result.scenario.deliveries).toHaveLength(3);
     expect(result.scenario.deliveries[0].notes).toBe("Rua das Laranjeiras, 50");
-    expect(result.scenario.deliveries[2].pointId).toBe("PED_003");
+    expect(result.scenario.deliveries[2].pointId).toBe("addr:praia de botafogo|300");
   });
 
   it("importa planilha real Shopee (19-06-2026.xlsx) preservando 85 pacotes, código AT e nome do arquivo", async () => {
@@ -577,8 +582,9 @@ describe("scenarioImport.ts", () => {
     expect(ref.stops[1].id).toBe("stop_2");
 
     // Cobertura discrimina explicitamente os 2 planejados dos 3 não planejados
-    expect(ref.coverage.plannedDeliveryIds).toEqual(["del_pt_1", "del_pt_2"]);
-    expect(ref.coverage.unplannedDeliveryIds).toEqual(["del_pt_3", "del_pt_4", "del_pt_5"]);
+    const ids = res.scenario.deliveries.map((delivery) => delivery.id);
+    expect(ref.coverage.plannedDeliveryIds).toEqual(ids.slice(0, 2));
+    expect(ref.coverage.unplannedDeliveryIds).toEqual(ids.slice(2));
     expect(ref.coverage.universeDeliveryCount).toBe(5);
     expect(ref.coverage.plannedDeliveryCount).toBe(2);
     expect(ref.coverage.isComplete).toBe(false);
@@ -616,5 +622,89 @@ describe("scenarioImport.ts", () => {
     // Executable endpoints remain neutral, independently of the human start.
     expect(res.scenario.endpoints.start.kind).toBe("free");
     expect(res.scenario.endpoints.start.externalCoordinate).toBeUndefined();
+  });
+});
+
+describe("laboratorio sobre os enderecos canonicos do app (TASK-BG-055)", () => {
+  // Romaneio sintetico: o 547 escrito de dois jeitos em dois pinos, o 444/437 num pino compartilhado, uma casa.
+  const at = (north: number) => ({ lat: Number((-22.9841234 + north / 111_320).toFixed(7)), lng: -43.2012345 });
+  let seq = 0;
+  const row = (address: string, coord: { lat: number; lng: number }): RowData => ({
+    [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+    [COLUMN_NAMES.LATITUDE]: coord.lat,
+    [COLUMN_NAMES.LONGITUDE]: coord.lng,
+    [COLUMN_NAMES.SPX_TN]: `BRLAB${String(++seq).padStart(4, "0")}`,
+    [COLUMN_NAMES.SEQUENCE]: seq,
+  });
+  const P547A = at(0);
+  const P547B = at(5);
+  const SHARED = at(40);
+  const HOME = at(51);
+  const PZ10 = at(90);
+  const ROWS = [
+    row("Rua Visconde Teste, 547, sala 1", P547A),
+    row("Rua Visconde Teste 547 lj L, Lj L", P547B),
+    row("Rua Barao Teste, 444, Loja 1", SHARED),
+    row("Rua Barao Teste, 437, Sala 2", SHARED),
+    row("Rua Barao Teste, 444, Apt 3", HOME),
+    row("Rua Barao Teste, 444, Apt 4", HOME),
+    row("Rua Zeta, 10", PZ10),
+  ];
+  const LEGACY = buildDeliveryPoints(ROWS);
+  const legacyId = (coord: { lat: number; lng: number }) => LEGACY.find((p) => p.lat === coord.lat && p.lng === coord.lng)!.id;
+  const APP = normalizeAddressImport(ROWS);
+  const route = (stops: { id: string; order: number; pointIds: string[] }[], over: Partial<PlannedRoute> = {}): PlannedRoute => ({
+    id: "route_ref",
+    startPoint: at(-50),
+    stops: stops.map((stop) => ({ ...stop, vehicleStop: at(20), radiusMeters: 30 })),
+    config: DEFAULT_ROUTING_CONFIG,
+    createdAt: "2026-07-06T08:00:00.000Z",
+    ...over,
+  });
+  /** Endereco, pino e pacotes de cada entrega, para comparar com o app. */
+  const universeOf = (deliveries: readonly { pointId: string; coordinate: { lat: number; lng: number }; packages: readonly { id: string }[] }[]) =>
+    deliveries.map((delivery) => ({ id: delivery.pointId, pin: delivery.coordinate, packages: delivery.packages.map((pkg) => pkg.id) }));
+  const APP_UNIVERSE = APP.addresses.filter((a) => a.pin).map((a) => ({ id: a.id, pin: a.pin, packages: a.occurrences.map((o) => o.packageId) }));
+
+  it("imports the same canonical addresses from equivalent rows and exported routes", () => {
+    const legacyRoute = route([{ id: "s1", order: 1, pointIds: [legacyId(P547A), legacyId(SHARED)] }]);
+    const canonicalRoute = migrateAddressRoute(legacyRoute, APP).route;
+    const withoutRows = JSON.parse(serializeRouteExport(createRouteExportPayload("m1", "A-1", legacyRoute, LEGACY, ROWS)));
+    delete withoutRows.rows;
+    delete withoutRows.routes;
+
+    const sources = {
+      linhas: parseScenarioJson(JSON.stringify(ROWS), "linhas.json"),
+      antigoComRows: parseScenarioJson(serializeRouteExport(createRouteExportPayload("m1", "A-1", legacyRoute, LEGACY, ROWS))),
+      antigoSoPackages: parseScenarioJson(JSON.stringify(withoutRows)),
+      novo: parseScenarioJson(serializeRouteExport(createRouteExportPayload("m1", "A-1", canonicalRoute, APP.points, ROWS))),
+    };
+    for (const [source, { scenario }] of Object.entries(sources)) {
+      expect(universeOf(scenario.deliveries), source).toEqual(APP_UNIVERSE);
+    }
+    // 547 (dois pinos) e 444/437 (um pino compartilhado): 4 enderecos, nao 5 pontos.
+    expect(APP_UNIVERSE).toHaveLength(4);
+  });
+
+  it("keeps full reference coverage after canonical merging and reports emptied stops", () => {
+    // O mesmo predio (547) em duas paradas: s2 so tinha o outro pino dele e fica vazia.
+    const legacyRoute = route([
+      { id: "s1", order: 1, pointIds: [legacyId(P547A), legacyId(PZ10)] },
+      { id: "s2", order: 2, pointIds: [legacyId(P547B)] },
+      { id: "s3", order: 3, pointIds: [legacyId(SHARED), legacyId(HOME)] },
+    ]);
+    const { scenario } = parseScenarioJson(serializeRouteExport(createRouteExportPayload("m1", "A-1", legacyRoute, LEGACY, ROWS)));
+    const reference = scenario.referenceRoute!;
+    const deliveryOf = (number: string) => scenario.deliveries.find((d) => d.pointId === APP.addresses.find((a) => a.number === number)!.id)!.id;
+
+    expect(reference.stops.map((stop) => stop.id)).toEqual(["s1", "s3"]);
+    expect(reference.stops[0].deliveryIds).toEqual(expect.arrayContaining([deliveryOf("547"), deliveryOf("10")]));
+    expect(new Set(reference.stops[1].deliveryIds)).toEqual(new Set([deliveryOf("444"), deliveryOf("437")]));
+    expect(reference.coverage).toMatchObject({ isComplete: true, isPartial: false, unplannedDeliveryIds: [] });
+    // A juncao e um aviso, nao um problema de cobertura.
+    expect(reference.diagnostics).toEqual([]);
+    expect(reference.migrationWarnings).toHaveLength(2);
+    // O retrato do roteiro humano continua como foi exportado.
+    expect(reference.sourceRoute?.stops.map((stop) => stop.id)).toEqual(["s1", "s2", "s3"]);
   });
 });

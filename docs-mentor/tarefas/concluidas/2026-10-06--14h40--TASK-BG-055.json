@@ -1,0 +1,226 @@
+{
+  "id": "TASK-BG-055",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "F3 da BG-049: laboratorio e referencia humana importam os mesmos enderecos canonicos do app",
+  "fatia_de": "TASK-BG-049",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-052",
+    "TASK-BG-053"
+  ],
+  "ordem_motivo": "F2a usa o nucleo da F1; F2b ativa a migracao da F2a; F3 usa o contrato da F1 e da F2a; F4a usa o contrato da F1; F4b fecha a paridade sobre F2b, F3 e F4a",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "05/10/26 21:29",
+  "iniciada_em": "06/10/26 02:22",
+  "commit_base": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+  "concluida_em": "06/10/26 14:40",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts - universo do laboratorio por normalizeAddressImport (um endereco por rua+numero, pino da F1, todas as ocorrencias, chave de atendimento da F1) no lugar de groupPointsByBuilding/addressKeyFor; referencia humana convertida por migrateAddressRoute antes de ligar paradas a entregas; avisos de conversao separados dos problemas de cobertura; contagem de pacotes sem localizacao na descricao",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts - 2 testes novos e ajuste dos testes da regra antiga de predio (TASK-BG-042) para a regra canonica",
+      "__utilidades-back-office__/routing-lab/core/types.ts - ExportedRouteReference.migrationWarnings opcional",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.ts - referenceImportNotices(reference): avisos de conversao x problemas de cobertura",
+      "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts - avisos nao viram cobertura faltando",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonScopeControls.tsx - mostra os avisos de conversao da referencia, distintos do selo de cobertura",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts - referencia convertida avalia valida e completa com avisos",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts - atendimento do laboratorio igual ao do app para os mesmos enderecos"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Planilha, linhas JSON e roteiro exportado (novo e antigo, com rows ou so packages) geram o mesmo universo de enderecos canonicos do app: mesmos IDs, pinos e pacotes",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > imports the same canonical addresses from equivalent rows and exported routes"
+      },
+      {
+        "texto": "Referencia humana com o mesmo predio em duas paradas (caso 550) fica completa: o endereco fica na primeira parada, a parada esvaziada sai, e isso aparece como aviso, nao como problema",
+        "teste": "__utilidades-back-office__/routing-lab/browser/scenarioImport.test.ts > keeps full reference coverage after canonical merging and reports emptied stops"
+      },
+      {
+        "texto": "Avisos de conversao e problemas de cobertura sao listas distintas na apresentacao",
+        "teste": "__utilidades-back-office__/routing-lab/browser/referencePresentation.test.ts > distinguishes migration warnings from missing coverage"
+      },
+      {
+        "texto": "A avaliacao da referencia convertida sai valida e completa; repeticao num roteiro nao convertido continua invalida",
+        "teste": "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts > evaluates canonical coverage without counting conversion warnings as invalidity"
+      },
+      {
+        "texto": "Segundos de atendimento do laboratorio iguais aos do app (pointDeliverySeconds) para os mesmos enderecos e o mesmo perfil de tempo",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts > matches canonical app delivery seconds for the shared service profile"
+      },
+      {
+        "texto": "Pacotes de experimento e sessoes salvas abrem como antes, sem recalculo",
+        "teste": "nao se aplica: importExperimentPackage nao muda; suites de importExport e storage verdes sem mudanca de fixture"
+      },
+      {
+        "texto": "Suites do laboratorio e build do modo laboratorio",
+        "teste": "npm run test:lab e npm run build:lab, saidas guardadas como evidencia"
+      },
+      {
+        "texto": "Validacao manual no laboratorio com o romaneio 06-07-2026 (roteiro na narrativa)",
+        "teste": "nao se aplica: validacao humana, registrada por task validar",
+        "evidencia": {
+          "comando": "npm run test:lab && npm run build:lab",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-055\n\n\n... [36 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-055-criterio-7-1791265128849.log",
+          "executado_em": "06/10/26 02:38"
+        }
+      }
+    ],
+    "pedido_original": "pode iniciar a proxima (F3, TASK-BG-055, do epico BG-049)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Projecao unica do modelo de dominio para um segundo consumidor (laboratorio) e conversao de referencia externa por aliases",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar sobre o recorte. Uma escolha para o Portao 1: o tipo exibido nos popups do laboratorio continua vindo da coluna Location Type (como hoje), enquanto o atendimento passa a usar o tipo do parser; e a mesma limitacao ja aceita no app, a resolver na F4a/F4b",
+      "o_que_preocupa": "Resultados ja calculados e salvos no laboratorio (sessoes, pacotes de experimento) usaram a regra antiga; nada e recalculado nem reescrito, entao comparar resultado antigo com novo mistura regras. A comparacao justa exige reimportar o romaneio",
+      "o_que_existe_pronto_80_porcento": "O proprio nucleo da F1 e a migracao da F2a"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Anti-corruption layer: adaptador traduz o modelo do app para o do laboratorio",
+        "Shared kernel: o laboratorio consome o mesmo modulo de dominio do app"
+      ],
+      "motivo_descarte": "Nenhuma descartada: o laboratorio ja e um adaptador (scenarioImport); a F3 troca a regra propria dele pelo shared kernel da F1, que e o objetivo do epico.",
+      "o_que_resta_construir": "Trocar o agrupamento por predio e a ligacao da referencia pelos contratos da F1/F2a e separar avisos de problemas."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nucleo da F1 e migracao da F2a",
+      "custo_estimado": "Sem custo de licenca",
+      "dependencias_ou_infra": "Nenhuma",
+      "tempo_substituido": "Nenhum"
+    },
+    "impacto": "So o laboratorio (modo laboratory): importacao de planilha, linhas JSON e roteiro exportado; referencia humana; selo de cobertura. Universo do romaneio 06-07-2026 passa de 52 para 48 enderecos; o pino do 580 muda (pacotes do proprio endereco em vez da primeira linha); atendimento igual ao do app; referencia humana deixa de sair Invalida pelo 550. App e Original nao mudam.",
+    "riscos": [
+      "Resultados antigos salvos no laboratorio continuam com a regra anterior (nao recalculados); comparar exige reimportar",
+      "Popups do laboratorio seguem mostrando o tipo pela coluna (mesma limitacao do app ate F4a/F4b)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram a F3 do epico; proponho 8 arquivos (4 de producao, 4 de teste), abaixo do limite de 12, dentro do previsto no rascunho (6 candidatos) mais o tipo e o componente que mostra os avisos.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Conferir no laboratorio, com o romaneio real, que contagens, pinos, atendimento e referencia batem com o app e so humano faz (UI e calculo)",
+      "roteiro": "docs-mentor/tarefas/abertas/TASK-BG-055.md (secao Roteiro Sugerido de Validacao Manual)",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Laboratorio e referencia humana sobre os mesmos enderecos canonicos do app, com atendimento igual; a comparacao app x laboratorio passa a ser da mesma regra",
+      "a_direcao_se_mantem": true,
+      "porque": "F1/F2a/F2b deram o nucleo, a migracao e a abertura; o laboratorio so precisava trocar a regra propria pelos contratos comuns"
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 02:29",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-055\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:118383) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 02:37",
+      "commit_execucao": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+      "arvore_hash": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-055-testes-1791265065944.log",
+      "chave_cache": "8540606bb46cf1c7102232ee461ba83faff637cbf39e2a88219b2d5d28ed48e4",
+      "digest_insumos": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "06/10/26 02:36",
+      "commit_execucao": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+      "arvore_hash": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-055-tipos-1791264991566.log",
+      "chave_cache": "da3e1095dcba589916e0d59339ed5e7fdd4f6915b22d8f8124f919819935a33a",
+      "digest_insumos": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "06/10/26 02:37",
+      "commit_execucao": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+      "arvore_hash": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-055-lint-1791265021703.log",
+      "chave_cache": "27de97d6896de8cfd3294ffb3aace67b234187374506c796f47047ebcddc13cc",
+      "digest_insumos": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "06/10/26 02:38",
+      "commit_execucao": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+      "arvore_hash": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-055-build-1791265089095.log",
+      "chave_cache": "d5c9058d640d24b1dd13d7bb7dabeadbcda4b2a7ad52555039aa6acc13ca44f8",
+      "digest_insumos": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo mantenedor no laboratorio (npm run dev:lab) em 06/10/26, romaneio 06-07-2026: planilha importada com 48 entregas e 83 pacotes (antes 52); ids canonicos no dossie (incl. 462b e S/n nao confirmado); Tempo de Atendimento 2 h 13 min (serviceSeconds 7980) em todas as receitas, igual ao Sumario do app (~2 h 13 min); Minha rota exportada do app importada como referencia humana, avaliada Concluida com 23 paradas e o mesmo atendimento de 7980 s, sem Invalida; 547 e 550 como enderecos distintos com seus pacotes na parada 11; experimentos salvos antes continuam com o resultado calculado e 52 enderecos. Popups, navegacao e zoom automatico do laboratorio ficam para o multirao de UI (decisao do mantenedor).",
+      "executado_em": "06/10/26 14:16",
+      "commit_execucao": "1a7aa1dcb055c99072ad81cbd80a87957d2596e0",
+      "arvore_hash": "926e5f2cff96b24c05c1c9b29a477551c3abb458",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 14:16",
+  "validacao_motivo": "Validado pelo mantenedor no laboratorio (npm run dev:lab) em 06/10/26, romaneio 06-07-2026: planilha importada com 48 entregas e 83 pacotes (antes 52); ids canonicos no dossie (incl. 462b e S/n nao confirmado); Tempo de Atendimento 2 h 13 min (serviceSeconds 7980) em todas as receitas, igual ao Sumario do app (~2 h 13 min); Minha rota exportada do app importada como referencia humana, avaliada Concluida com 23 paradas e o mesmo atendimento de 7980 s, sem Invalida; 547 e 550 como enderecos distintos com seus pacotes na parada 11; experimentos salvos antes continuam com o resultado calculado e 52 enderecos. Popups, navegacao e zoom automatico do laboratorio ficam para o multirao de UI (decisao do mantenedor).",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-06--14h40--TASK-BG-055--estudo-humano.md",
+  "plano_do_epico": null
+}

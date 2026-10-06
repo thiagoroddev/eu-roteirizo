@@ -6,7 +6,8 @@
  */
 
 import type { ComparisonScopeMode, Scenario } from "../../core/types";
-import { Layers, CheckCircle2, AlertCircle } from "lucide-react";
+import { Layers, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { referenceImportNotices } from "../referencePresentation";
 
 export interface ComparisonScopeControlsProps {
   readonly scenario: Scenario;
@@ -23,6 +24,7 @@ export const ComparisonScopeControls = ({ scenario, baseScenario, scopeMode, onT
   }
 
   const { coverage, routeName } = reference;
+  const { warnings } = referenceImportNotices(reference);
   const { plannedDeliveryCount, universeDeliveryCount, isPartial, isComplete } = coverage;
 
   const percentage = universeDeliveryCount > 0 ? Math.round((plannedDeliveryCount / universeDeliveryCount) * 100) : 0;
@@ -69,6 +71,18 @@ export const ComparisonScopeControls = ({ scenario, baseScenario, scopeMode, onT
           </div>
         ) : null}
       </div>
+
+      {/* Ajustes da conversão para endereços (TASK-BG-055): avisos, não falta de cobertura. */}
+      {warnings.length > 0 && (
+        <ul data-testid="scope-migration-warnings" aria-label="Ajustes da conversão para endereços" className="space-y-0.5 text-[11px] text-muted-foreground">
+          {warnings.map((warning) => (
+            <li key={warning} className="flex items-start gap-1.5">
+              <Info className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+              <span>{warning}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* 2. Alternador de Escopo de Comparação (se parcial) */}
       {isPartial && (

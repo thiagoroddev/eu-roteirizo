@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import type { LocalWalkingProvider } from "../providers/localWalkingProvider";
-import { evaluateGroupedSolution } from "./evaluateGrouped";
+import { computeDeliveryServiceSeconds, evaluateGroupedSolution } from "./evaluateGrouped";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "./types";
+import { parseScenarioJson } from "../browser/scenarioImport";
+import { normalizeAddressImport } from "../../../src/utils/addressImport";
+import { pointDeliverySeconds } from "../../../src/utils/routing/estimates";
+import { COLUMN_NAMES } from "../../../src/constants";
+import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 import type { LabStop, NormalizedDelivery, Scenario, ScenarioEndpoints } from "./types";
 
 const createMockDelivery = (id: string, lat: number, lng: number, accessMeters = 5, packages: Array<{ id: string; deliveryUnitKey?: string }> = [{ id: `${id}-p1` }]): NormalizedDelivery => ({
@@ -438,5 +444,41 @@ describe("evaluateGrouped.ts - Avaliador de Soluções Agrupadas", () => {
     expect(m.walkSegments).toHaveLength(2);
     expect(m.walkSegments![0].streetNames).toEqual(["Rua A"]);
     expect(m.walkSegments![0].sidewalkGeometry).toEqual(mockSegments[0].sidewalkGeometry);
+  });
+});
+
+describe("atendimento igual ao do app (TASK-BG-055)", () => {
+  it("matches canonical app delivery seconds for the shared service profile", () => {
+    let seq = 0;
+    const row = (address: string, lat: number) => ({
+      [COLUMN_NAMES.DESTINATION_ADDRESS]: address,
+      [COLUMN_NAMES.LATITUDE]: lat,
+      [COLUMN_NAMES.LONGITUDE]: -43.2012345,
+      [COLUMN_NAMES.SPX_TN]: `BRSRV${++seq}`,
+    });
+    const rows = [
+      row("Rua Teste, 10, Apt 1", -22.9841),
+      row("Rua Teste, 12, Apt 2", -22.9841),
+      row("Rua Visconde Teste, 547, apto 1", -22.9845),
+      row("Rua Visconde Teste 547 lj L, Lj L", -22.9845),
+      row("Rua Barao Teste, 444, Apt 307", -22.985),
+      row("Rua Barao Teste, 444, Apto 307 - fundos", -22.985),
+      row("Rua Barao Teste, 444, Loja 127", -22.9849),
+      row("Rua Barao Teste, 437, Sala 305", -22.9849),
+    ];
+    const profile = {
+      ...DEFAULT_OPERATIONAL_ASSUMPTIONS,
+      serviceTimeModel: "app_profile" as const,
+      baseDeliverySeconds: DEFAULT_ROUTING_CONFIG.deliveryBaseSeconds,
+      additionalPackageSeconds: DEFAULT_ROUTING_CONFIG.deliveryPerPackageSeconds,
+    };
+
+    const { scenario } = parseScenarioJson(JSON.stringify(rows), "atendimento.json");
+    const app = normalizeAddressImport(rows).points;
+    const appSeconds = new Map(app.map((point) => [point.id, pointDeliverySeconds(point, DEFAULT_ROUTING_CONFIG)]));
+    const labSeconds = new Map(scenario.deliveries.map((delivery) => [delivery.pointId, computeDeliveryServiceSeconds(delivery, profile).serviceSeconds]));
+
+    expect(labSeconds).toEqual(appSeconds);
+    expect([...labSeconds.values()].reduce((a, b) => a + b, 0)).toBe(4 * DEFAULT_ROUTING_CONFIG.deliveryBaseSeconds + 390);
   });
 });

@@ -73,7 +73,13 @@ export interface ExportedRouteReference {
   readonly orderSource?: "rows" | "points";
   readonly sourceRoute?: PlannedRoute;
   readonly sourcePoints?: readonly DeliveryPoint[];
+  /** Problemas de cobertura: impedem a referência de ser completa. */
   readonly diagnostics?: readonly string[];
+  /**
+   * Ajustes da conversão para endereços canônicos (TASK-BG-055): mesmo prédio em duas paradas, parada que
+   * ficou vazia, planejado e ignorado. São avisos: não tiram a completude.
+   */
+  readonly migrationWarnings?: readonly string[];
 }
 
 export type EndpointPolicyKind = "free" | "fixedDelivery" | "externalCoordinate" | "returnToOrigin";

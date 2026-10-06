@@ -1,5 +1,5 @@
 /** Pure presentation of imported routes. It never creates an executable attempt. */
-import type { Scenario, NormalizedDelivery } from "../core/types";
+import type { ExportedRouteReference, Scenario, NormalizedDelivery } from "../core/types";
 import type { DeliveryPoint } from "../../../src/types/routing";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
 import { computeRoteiroMarkerModels, pointDominantType } from "../../../src/utils/markers/roteiroModels";
@@ -7,6 +7,14 @@ import { locationTypeLabel, type MarkerModel } from "../../../src/utils/markers/
 import { escapeHtml } from "../../../src/utils/escapeHtml";
 import { dominantType } from "../../../src/utils/markers/stopGrouping";
 import { normalizeComplement, rowComplement } from "../../../src/utils/complement";
+
+/**
+ * Avisos da conversão x problemas de cobertura da referência importada (TASK-BG-055). Avisos contam o que a
+ * junção de endereços ajustou; problemas são o que falta para a referência ser completa.
+ */
+export function referenceImportNotices(reference: Pick<ExportedRouteReference, "diagnostics" | "migrationWarnings">): { readonly warnings: readonly string[]; readonly problems: readonly string[] } {
+  return { warnings: reference.migrationWarnings ?? [], problems: reference.diagnostics ?? [] };
+}
 
 export function deliveryPointForPresentation(delivery: NormalizedDelivery): DeliveryPoint {
   const primaryPkg = delivery.packages[0];

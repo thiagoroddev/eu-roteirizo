@@ -6,6 +6,7 @@ import {
   evaluateReferenceAttempt,
   isReferenceAttempt,
   mapAppRoutingConfigToAssumptions,
+  resolveReferenceStops,
   summarizeEvidenceGaps,
   type ReferenceEvaluationInput,
 } from "./referenceEvaluation";
@@ -18,6 +19,10 @@ import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { plannedRouteTotals } from "../../../src/utils/routing/estimates";
+import { parseScenarioJson } from "../browser/scenarioImport";
+import { buildDeliveryPoints } from "../../../src/utils/routing/points";
+import { createRouteExportPayload, serializeRouteExport } from "../../../src/services/routeExport";
+import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 import { COLUMN_NAMES } from "../../../src/constants";
 import type { DeliveryPoint, PlannedRoute, RoutingConfig } from "../../../src/types/routing";
 
@@ -286,5 +291,35 @@ describe("core/referenceEvaluation.ts - roteiro humano avaliado pelo motor do la
     expect(gaps.vehicleLegs.items[0]).toEqual({ index: 1, source: "fallback", reason: "sem caminho dirigido", providerId: "local-road", distanceMeters: 250 });
     expect(gaps.walkSegments).toMatchObject({ total: 1, unproven: 1 });
     expect(JSON.stringify(gaps)).not.toContain("Rua Secreta");
+  });
+});
+
+describe("referencia convertida para enderecos (TASK-BG-055)", () => {
+  it("evaluates canonical coverage without counting conversion warnings as invalidity", () => {
+    // O 550 com dois pinos em duas paradas: no formato antigo, o mesmo predio repetido deixava a referencia invalida.
+    const rows = [
+      { [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Visconde Teste, 550, sala 1", [COLUMN_NAMES.LATITUDE]: -22.9841, [COLUMN_NAMES.LONGITUDE]: -43.2012, [COLUMN_NAMES.SPX_TN]: "BREVAL1" },
+      { [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Visconde Teste, 550, sala 2", [COLUMN_NAMES.LATITUDE]: -22.9849, [COLUMN_NAMES.LONGITUDE]: -43.2012, [COLUMN_NAMES.SPX_TN]: "BREVAL2" },
+      { [COLUMN_NAMES.DESTINATION_ADDRESS]: "Rua Zeta, 10", [COLUMN_NAMES.LATITUDE]: -22.9855, [COLUMN_NAMES.LONGITUDE]: -43.2012, [COLUMN_NAMES.SPX_TN]: "BREVAL3" },
+    ];
+    const legacy = buildDeliveryPoints(rows);
+    const stop = (id: string, order: number, pointIds: string[]) => ({ id, order, vehicleStop: { lat: -22.9845, lng: -43.2014 }, pointIds, radiusMeters: 30 });
+    const route = {
+      id: "r",
+      startPoint: null,
+      config: DEFAULT_ROUTING_CONFIG,
+      createdAt: "2026-07-06T08:00:00.000Z",
+      stops: [stop("s10", 1, [legacy[0].id]), stop("s11", 2, [legacy[1].id, legacy[2].id])],
+    };
+    const { scenario } = parseScenarioJson(serializeRouteExport(createRouteExportPayload("m1", "A-1", route, legacy, rows)));
+    const reference = scenario.referenceRoute!;
+
+    const resolved = resolveReferenceStops(scenario, reference);
+    expect(reference.migrationWarnings?.length).toBeGreaterThan(0);
+    expect(resolved).toMatchObject({ isComplete: true, duplicateMemberIds: [], unknownMemberIds: [], missingDeliveryIds: [] });
+
+    // Repeticao num roteiro que nao passou pela conversao continua sendo repeticao.
+    const repeated = { ...reference, stops: [reference.stops[0], { ...reference.stops[1], deliveryIds: [...reference.stops[1].deliveryIds, reference.stops[0].deliveryIds[0]] }] };
+    expect(resolveReferenceStops(scenario, repeated)).toMatchObject({ isComplete: false, duplicateMemberIds: [reference.stops[0].deliveryIds[0]] });
   });
 });
