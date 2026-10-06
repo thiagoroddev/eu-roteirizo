@@ -44,6 +44,12 @@ Uma checagem **rápida, só do código criado e alterado pela tarefa** (diff de 
    - **Legibilidade e testabilidade:** nomes, tamanho de função, ramos, o que fica difícil de testar;
    - **Erros e bordas:** o que acontece com vazio, falha e entrada inesperada.
 
+   - **Requisitos não funcionais declarados pelo projeto:** a revisão confere os RNF vigentes porque **o projeto
+     pede**, não porque quem revisa acha bom. Começa pela **RNF-21** (logs estruturados com pino): código novo com
+     I/O, `catch`, migração ou fallback registra evento no nível certo, pela categoria do módulo, sem dado pessoal
+     (RNF-20). A lista de RNF a conferir sai de `docs-mentor/requisitos/requisitos.json`, não do roteiro fixo: RNF
+     novo entra na revisão sem mudar a ferramenta.
+
    **Contra o excesso:** a mesma revisão também aponta **abstração prematura** (padrão aplicado sem o problema
    existir, YAGNI). Todo achado diz o problema concreto que causa no código **desta tarefa** e o custo de corrigir;
    "poderia usar o padrão X" sem um problema nomeado não conta como achado.

@@ -2,7 +2,7 @@
   "id": "TASK-CHORE-047",
   "revisao_incremental_requerida": false,
   "tipo": "CHORE",
-  "titulo": "Revisao de task: revisao leve so do codigo criado e alterado pela tarefa, antes do Portao 2: convencoes do projeto por ESLint com catraca e revisao de codigo pela IA sobre o diff (reuso, SOLID, padroes de projeto faltando ou sobrando, acoplamento, legibilidade, erros), no maximo 5 achados (desenho em docs-mentor/rascunhos/2026-10-06--revisao-de-task.md)",
+  "titulo": "Revisao de task: revisao leve so do codigo criado e alterado pela tarefa, antes do Portao 2: convencoes do projeto por ESLint com catraca, conferencia dos RNF declarados pelo projeto (comecando pela RNF-21, logs) e revisao de codigo pela IA sobre o diff (reuso, SOLID, padroes de projeto faltando ou sobrando, acoplamento, legibilidade, erros), no maximo 5 achados (desenho em docs-mentor/rascunhos/2026-10-06--revisao-de-task.md)",
   "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",

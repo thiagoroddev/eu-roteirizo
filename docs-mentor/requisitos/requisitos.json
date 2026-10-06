@@ -1067,5 +1067,25 @@
     "criado_em": "30/09/26 17:46",
     "implementado_em": "01/10/26 19:01",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RNF-21",
+    "tipo": "RNF",
+    "enunciado": "Logs estruturados no console em todo fluxo com I/O, decisao ou falha: todo codigo novo ou alterado que le ou grava armazenamento, importa ou exporta arquivo, migra dados, calcula rota ou cai em fallback registra eventos por um modulo de log unico (pino, API compativel com o Fastify), com nivel adequado e sem dado pessoal (complementa a RNF-20)",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Um modulo de log so (src/utils/logger.ts) sobre o pino; fora dele nenhum console.* direto, conferido pelo ESLint no-console com catraca para o legado",
+      "Niveis: error = falha que o usuario sente ou dado em risco; warn = degradacao ou fallback (sem grafo, linha reta, migracao recusada); info = marcos de fluxo (importacao, migracao, salvamento, calculo concluido); debug = detalhe de algoritmo, desligado em producao",
+      "Evento estruturado: nome fixo mais campos (ids opacos, contagens, duracoes), nunca frase livre com dados misturados",
+      "Sem dado pessoal: nada de endereco, rastreio, nome, nome de arquivo ou coordenada exata; ids canonicos de endereco (prefixo addr, que trazem rua e numero) contam como endereco",
+      "Uma categoria por modulo (app.routeStorage, lab.scenarioImport, worker.tiles), filtravel no console"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "06/10/26 15:21",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]
