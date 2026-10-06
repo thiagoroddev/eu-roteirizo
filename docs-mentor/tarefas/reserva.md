@@ -20,6 +20,9 @@
 | `TASK-BG-058` | Teste futuro da BG-049: conferir e desempatar o pino do endereco sem servico pago, pela malha OSM ja baixada (nome da rua mais proxima do pino contra o logradouro do endereco, e lado par/impar da rua), avisando pino provavelmente na rua errada; numeros de predio do OSM (addr:housenumber via Overpass) so como ideia | 7/7 de TASK-BG-049 | BG | desejavel | P/M | RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
+| `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |
+| `TASK-CHORE-046` | Lint com tipos: avaliar typescript-eslint recommendedTypeChecked (promessa sem tratamento, acesso inseguro a JSON) e corrigir ou catracar a leva inicial de avisos | - | CHORE | importante | P/M | titulo-autossuficiente |
+| `TASK-CHORE-047` | Revisao de task: checagem leve das convencoes do projeto so no codigo criado e alterado pela tarefa, antes do Portao 2 (regras de ESLint com catraca e checklist curto de reuso; desenho em docs-mentor/rascunhos/2026-10-06--revisao-de-task.md) | - | CHORE | importante | M/M | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
 | `TASK-DOC-008` | Resolver divergencia entre UI_LABELS.SUMMARY.VIEW_MAP e texto renderizado | - | DOC | desejavel | P/P | titulo-autossuficiente |
