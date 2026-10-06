@@ -37,6 +37,18 @@ estado desabilitado). O multirão é a correção do que já existe; a regra evi
 7. **Id longo do endereço não confirmado** (S/n) aparece cru no dossiê e nas tabelas, por exemplo
    `addr?:avenida epitacio pessoa s n clube dos caicaras@-22.98…`. Deveria aparecer o texto do endereço.
 
+#### Complemento do mantenedor (06/10/26, mapa do laboratório)
+
+7a. **Popups inconsistentes entre parada agrupada e parada individual.** Na agrupada, o popup da âncora ("Âncora
+    Viária #N") traz os totais da parada (endereços, pacotes, caminhada, entrega, parada, total, raio). Na
+    individual, o popup da âncora ("Âncora do veículo · Parada #N") só traz a caminhada, e os dados da parada vão
+    para o popup do marcador da entrega ("Parada #N"). A mesma informação muda de lugar e de formato conforme o tipo.
+7b. **Ícones da âncora diferentes**: círculo laranja grande com carro na agrupada, ponto escuro pequeno na
+    individual.
+7c. **Card "Inspeção da Parada" com o botão "Ver Trecho" escapando** da borda do card (estouro de layout).
+7d. **Navegação dentro do grupo sem zoom automático**: as setas de "Endereço n/N" trocam o endereço no card, mas o
+    mapa não enquadra o endereço selecionado. É do mesmo tipo do item 8, só que no laboratório.
+
 ### App e laboratório
 
 8. **Falhas de navegação e de zoom automático** no mapa (enquadramento que pula ou não acompanha a seleção).
@@ -65,11 +77,12 @@ estado desabilitado). O multirão é a correção do que já existe; a regra evi
   equivalente leve) como referência viva do padrão; (b) correção por tela, guiada pelo inventário, sem ferramenta
   nova; (c) regra de lint que barre o padrão errado (ex.: `<button>` nativo fora de `components/ui/`). Custo e
   proporcionalidade de cada uma ficam para o Portão 1.
-- **Fatias prováveis:** popups e marcadores do laboratório (1, 2, 3, 7); comparação e histórico (4, 5); log
-  cronológico por receita (6, possivelmente dentro da BG-039); navegação e zoom (8, com a TEST-002); componentes do
+- **Fatias prováveis:** popups, marcadores e card de inspeção do laboratório (1, 2, 3, 7, 7a–7c); comparação e histórico (4, 5); log
+  cronológico por receita (6, possivelmente dentro da BG-039); navegação e zoom (7d, 8, com a TEST-002); componentes do
   app (10). Esta divisão é palpite: o inventário decide.
 - **Ordem em relação à BG-049:** depois da F4a/F4b, para não mexer duas vezes nos mesmos marcadores e popups.
 
 ## Destino
 
-Em aberto: vira épico (tarefa coordenadora com fatias) depois do inventário.
+Em aberto: vira épico (tarefa coordenadora com fatias) depois do inventário. A divisão de cada item entre fatias,
+tarefas já abertas (tabela acima) ou descarte é decidida nesse planejamento, não aqui.
