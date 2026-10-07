@@ -14,12 +14,18 @@ import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
 import { descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano } from "../.mentor/scripts/tipos.ts";
+import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
 import {
-  diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar,
-} from "../.mentor/scripts/posse-de-execucao.ts";
-import {
-  escopoDaTarefa, estadoDaRevisao, faltasDaRevisao, filtrarLintPorLinhas, inventarioAgrupado, pacotesImportados, problemasDoRegistro,
-  registrarRevisao, revisar, selecionarCarga,
+  escopoDaTarefa,
+  estadoDaRevisao,
+  faltasDaRevisao,
+  filtrarLintPorLinhas,
+  inventarioAgrupado,
+  pacotesImportados,
+  problemasDoRegistro,
+  registrarRevisao,
+  revisar,
+  selecionarCarga,
 } from "../.mentor/scripts/cmd-revisar.ts";
 import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
 import { anotar, PASTAS_DE_RASCUNHO, rascunhosForaDaEstrutura } from "../.mentor/scripts/cmd-anotar.ts";
@@ -157,9 +163,11 @@ describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionado
     if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
     return r.stdout;
   };
-  const tarefa = (raiz: string, id: string, estado: string) =>
-    writeFileSync(join(raiz, "docs-mentor", "tarefas", "abertas", `${id}.json`), JSON.stringify({ id, estado }));
-  const commitar = (raiz: string, msg: string) => { g(raiz, "add", "-A"); g(raiz, "commit", "-q", "-m", msg); };
+  const tarefa = (raiz: string, id: string, estado: string) => writeFileSync(join(raiz, "docs-mentor", "tarefas", "abertas", `${id}.json`), JSON.stringify({ id, estado }));
+  const commitar = (raiz: string, msg: string) => {
+    g(raiz, "add", "-A");
+    g(raiz, "commit", "-q", "-m", msg);
+  };
 
   /** Repositorio com docs-mentor minimo; devolve a pasta principal e um criador de worktrees. */
   function repositorio(versionamento: Record<string, unknown> = {}) {
@@ -218,7 +226,9 @@ describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionado
           catch { console.log("recusa") }`;
         const p = spawn("node", ["--input-type=module", "-e", codigo], { encoding: "utf8" } as never);
         let saida = "";
-        p.stdout.on("data", (d: Buffer) => { saida += String(d); });
+        p.stdout.on("data", (d: Buffer) => {
+          saida += String(d);
+        });
         p.on("close", () => ok(saida.trim()));
       });
     try {
@@ -340,8 +350,16 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
   }
 
   const skills = Object.fromEntries(["revisao", "ui-design", "test-design", "data-modeling"].map((n) => [`.mentor/skills/${n}/SKILL.md`, `# ${n}\n`]));
-  const ferramenta = (nome: string, padrao: string | null, sinais: Ferramenta["sinais"], dispensa: string | null = null): Ferramenta =>
-    ({ nome, papel: null, versao: null, padrao, dispensa_motivo: dispensa, adotada_em: null, adr: null, sinais });
+  const ferramenta = (nome: string, padrao: string | null, sinais: Ferramenta["sinais"], dispensa: string | null = null): Ferramenta => ({
+    nome,
+    papel: null,
+    versao: null,
+    padrao,
+    dispensa_motivo: dispensa,
+    adotada_em: null,
+    adr: null,
+    sinais,
+  });
   const ferramentas = [
     ferramenta("React", "docs-mentor/padroes-de-stack/react.md", { pacotes: ["react", "react-dom"], arquivos: ["**/*.tsx"] }),
     ferramenta("Tailwind", "docs-mentor/padroes-de-stack/tailwind.md", { arquivos: ["**/*.tsx", "**/*.css"] }),
@@ -375,10 +393,13 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
       { caminho: ".mentor/x.ts", novo: false, linhas: [[1, 5]] as Array<[number, number]> },
     ];
     const saida = JSON.stringify([
-      { filePath: "/projeto/src/a.ts", messages: [
-        { ruleId: "no-console", message: "legado", line: 3 },
-        { ruleId: "no-unused-vars", message: "nova", line: 11 },
-      ] },
+      {
+        filePath: "/projeto/src/a.ts",
+        messages: [
+          { ruleId: "no-console", message: "legado", line: 3 },
+          { ruleId: "no-unused-vars", message: "nova", line: 11 },
+        ],
+      },
       { filePath: "/projeto/.mentor/x.ts", messages: [{ ruleId: null, message: "File ignored because of a matching ignore pattern." }] },
       { filePath: "/projeto/src/fora.ts", messages: [{ ruleId: "x", message: "fora do escopo", line: 1 }] },
     ]);
@@ -397,7 +418,10 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
       };
       const tela = carga("src/components/Mapa.tsx", 'import { useState } from "react"\n');
       expect(tela.habilidades.map((h) => h.nome)).toEqual(["revisao", "ui-design"]);
-      expect(tela.padroes.map((p) => [p.nome, p.motivo])).toEqual([["React", "importa react"], ["Tailwind", "tocou src/components/Mapa.tsx"]]);
+      expect(tela.padroes.map((p) => [p.nome, p.motivo])).toEqual([
+        ["React", "importa react"],
+        ["Tailwind", "tocou src/components/Mapa.tsx"],
+      ]);
       expect(carga("src/utils/x.test.ts", 'import { it } from "vitest"\n').habilidades.map((h) => h.nome)).toEqual(["revisao", "test-design"]);
       expect(carga("src/services/routeStorage.ts").habilidades.map((h) => h.nome)).toEqual(["revisao", "data-modeling"]);
       expect(carga("src/utils/math.ts").habilidades.map((h) => h.nome)).toEqual(["revisao"]);
@@ -410,7 +434,14 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
   it("C050-4: habilidades do plano somadas as da area", () => {
     const r = repositorio({ ...skills, "package.json": pacoteJson, "src/Tela.tsx": "" });
     try {
-      const plano = { habilidades: { execucao: [{ nome: "ui-design", motivo: "x" }, { nome: "test-design", motivo: "y" }] } };
+      const plano = {
+        habilidades: {
+          execucao: [
+            { nome: "ui-design", motivo: "x" },
+            { nome: "test-design", motivo: "y" },
+          ],
+        },
+      };
       const carga = selecionarCarga(r.raiz, [{ caminho: "src/Tela.tsx", novo: true, linhas: [[1, 1]] }], { plano: plano as never }, [], []);
       expect(carga.habilidades.map((h) => h.nome)).toEqual(["revisao", "ui-design", "test-design"]);
       expect(carga.habilidades.find((h) => h.nome === "ui-design")!.motivo).toBe("tocou src/Tela.tsx; declarada no plano");
@@ -479,7 +510,13 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
     return r.stdout.trim();
   };
   const achado = (extra: Record<string, unknown> = {}) => ({
-    nivel: "recomendacao", arquivo: "src/a.ts", linha: 2, problema: "duplica formatTime", sugestao: "reusar formatTime", destino: "corrigir", ...extra,
+    nivel: "recomendacao",
+    arquivo: "src/a.ts",
+    linha: 2,
+    problema: "duplica formatTime",
+    sugestao: "reusar formatTime",
+    destino: "corrigir",
+    ...extra,
   });
 
   it("C051-1: validacao do registro da revisao", () => {
@@ -515,10 +552,17 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
       expect(estadoDaRevisao(raiz, tarefa).situacao).toBe("ausente");
 
       expect(() => registrarRevisao(raiz, tarefa, ctx, [], { achados: [achado({ nivel: "x" })] }, caminho)).toThrow(/nao registrada/);
-      const revisao = registrarRevisao(raiz, tarefa, ctx, [], {
-        escopo_examinado: "src/a.ts inteiro",
-        achados: [achado({ nivel: "bloqueante" }), achado({ destino: "divida" })],
-      }, caminho);
+      const revisao = registrarRevisao(
+        raiz,
+        tarefa,
+        ctx,
+        [],
+        {
+          escopo_examinado: "src/a.ts inteiro",
+          achados: [achado({ nivel: "bloqueante" }), achado({ destino: "divida" })],
+        },
+        caminho
+      );
       const gravada = JSON.parse(readFileSync(caminho, "utf8")) as Tarefa;
       expect(gravada.revisao_de_task!.digest_do_codigo).toBe(revisao.digest_do_codigo);
       expect(gravada.revisao_de_task!.arquivos).toEqual(["src/a.ts"]);
@@ -539,11 +583,13 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
   it("C051-3: trava do finalizar por perfil", () => {
     const bloqueante = { ...achado({ nivel: "bloqueante" }) } as never;
     expect(faltasDaRevisao("TASK-X", { situacao: "ausente", bloqueantes: [] }, "enxuto")).toEqual({
-      impedimentos: [], avisos: ["revisao de task ausente: rode node mentor.mjs task revisar TASK-X e registre com --registrar"],
+      impedimentos: [],
+      avisos: ["revisao de task ausente: rode node mentor.mjs task revisar TASK-X e registre com --registrar"],
     });
     expect(faltasDaRevisao("TASK-X", { situacao: "vencida", bloqueantes: [] }, "estrito").impedimentos[0]).toContain("vencida");
-    expect(faltasDaRevisao("TASK-X", { situacao: "atual", bloqueantes: [bloqueante] }, "enxuto").impedimentos)
-      .toEqual(["achado bloqueante da revisao a corrigir, e o codigo continua o revisado: src/a.ts:2 duplica formatTime"]);
+    expect(faltasDaRevisao("TASK-X", { situacao: "atual", bloqueantes: [bloqueante] }, "enxuto").impedimentos).toEqual([
+      "achado bloqueante da revisao a corrigir, e o codigo continua o revisado: src/a.ts:2 duplica formatTime",
+    ]);
     expect(faltasDaRevisao("TASK-X", { situacao: "sem-codigo", bloqueantes: [] }, "estrito")).toEqual({ impedimentos: [], avisos: [] });
     const fonte = readFileSync(join(process.cwd(), ".mentor/scripts/cmd-tarefa.ts"), "utf8");
     expect(fonte).toContain("faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)");
@@ -558,8 +604,7 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
         { id: "RNF-C", tipo: "RNF", enunciado: "rota rapida", status: "pendente" },
       ] as Requisito[];
       const sinais = { "RNF-B": { arquivos: ["**/*billing*"] }, "RNF-C": { arquivos: ["src/utils/routing/**"] } };
-      const tocado = (caminho: string) =>
-        selecionarCarga(raiz, [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], requisitos, sinais).rnf;
+      const tocado = (caminho: string) => selecionarCarga(raiz, [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], requisitos, sinais).rnf;
       expect(tocado("src/pages/Tela.tsx")).toEqual([{ id: "RNF-A", enunciado: "logs" }]);
       expect(tocado("src/utils/routing/aStar.ts")).toEqual([
         { id: "RNF-A", enunciado: "logs" },
@@ -656,21 +701,37 @@ describe("TASK-CHORE-052: rascunhos organizados por tipo", () => {
   it("C052-3: raiz de rascunhos organizada e sem referencia a caminho antigo", () => {
     const pastas = new Set<string>(PASTAS_DE_RASCUNHO.map((p) => p.pasta));
     const rastreados = spawnSync("git", ["ls-files", "docs-mentor/rascunhos"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
-    const fora = rastreados
-      .map((p) => p.slice("docs-mentor/rascunhos/".length))
-      .filter((p) => (p.includes("/") ? !pastas.has(p.split("/")[0]!) : p !== "LEIA-ME.md"));
+    const fora = rastreados.map((p) => p.slice("docs-mentor/rascunhos/".length)).filter((p) => (p.includes("/") ? !pastas.has(p.split("/")[0]!) : p !== "LEIA-ME.md"));
     expect(fora).toEqual([]);
     const antigos = [
-      "2026-09-01-causa-erro-carregamento-malha-viaria.md", "2026-09-01-malha-viaria-paga.md", "2026-09-07--analise-raciocinio-entregador-ancora-vs-ml.md",
-      "2026-09-11--experimento-forca-vehiclestopisdefault-false.md", "2026-09-14--ferramentas-app-mobile-roteirizacao.md",
-      "2026-09-19--relatorio-metodologia-comparativo-spike-003.md", "2026-10-01--fatores-diferencas-motores-e-configuracoes-valhalla.md",
-      "2026-09-13--plano-enxuto-motor-de-rotas.md", "2026-09-13--ui-investigacao-do-tracado-do-roteiro.md", "2026-09-14--base-final-motor-e-app-mobile.md",
-      "2026-09-19--planejamento-laboratorio-roteirizacao", "2026-09-22--agrupamento-formulas-laboratorio", "2026-10-04--epico-de-ui-do-laboratorio-mutirao-com-c.md",
-      "2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md", "2026-10-06--bg-058-pino-na-rua-errada.md", "2026-10-06--multirao-de-ui.md",
-      "2026-10-06--revisao-de-task.md", "2026-09-08--melhorias-de-ui-e-ergonomia-do-painel-e-.md", "2026-10-02--roteirizacao-manual-por-gestos.md",
-      "2026-10-02--desenho-por-gestos-e-sensacao-de-jogo.md", "regra-parada-do-veiculo-sem-busca-de-vagas.md", "2026-09-14--design-das-telas-do-app.md",
-      "2026-09-01--gate-de-testes-declarado-como-npm-run-te.md", "2026-09-09--disciplina-de-escopo-e-rastreabilidade-n.md",
-      "2026-09-15--plano-de-reestruturacao-do-mentor.md", "mentor-v5-revisado.md", "mentor-v5-implementacao", "auditoria-incremental-do-mentor.md",
+      "2026-09-01-causa-erro-carregamento-malha-viaria.md",
+      "2026-09-01-malha-viaria-paga.md",
+      "2026-09-07--analise-raciocinio-entregador-ancora-vs-ml.md",
+      "2026-09-11--experimento-forca-vehiclestopisdefault-false.md",
+      "2026-09-14--ferramentas-app-mobile-roteirizacao.md",
+      "2026-09-19--relatorio-metodologia-comparativo-spike-003.md",
+      "2026-10-01--fatores-diferencas-motores-e-configuracoes-valhalla.md",
+      "2026-09-13--plano-enxuto-motor-de-rotas.md",
+      "2026-09-13--ui-investigacao-do-tracado-do-roteiro.md",
+      "2026-09-14--base-final-motor-e-app-mobile.md",
+      "2026-09-19--planejamento-laboratorio-roteirizacao",
+      "2026-09-22--agrupamento-formulas-laboratorio",
+      "2026-10-04--epico-de-ui-do-laboratorio-mutirao-com-c.md",
+      "2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md",
+      "2026-10-06--bg-058-pino-na-rua-errada.md",
+      "2026-10-06--multirao-de-ui.md",
+      "2026-10-06--revisao-de-task.md",
+      "2026-09-08--melhorias-de-ui-e-ergonomia-do-painel-e-.md",
+      "2026-10-02--roteirizacao-manual-por-gestos.md",
+      "2026-10-02--desenho-por-gestos-e-sensacao-de-jogo.md",
+      "regra-parada-do-veiculo-sem-busca-de-vagas.md",
+      "2026-09-14--design-das-telas-do-app.md",
+      "2026-09-01--gate-de-testes-declarado-como-npm-run-te.md",
+      "2026-09-09--disciplina-de-escopo-e-rastreabilidade-n.md",
+      "2026-09-15--plano-de-reestruturacao-do-mentor.md",
+      "mentor-v5-revisado.md",
+      "mentor-v5-implementacao",
+      "auditoria-incremental-do-mentor.md",
       "roteiro-real-ipanema-56.json",
     ];
     const busca = spawnSync("git", ["grep", "-n", "-F", ...antigos.flatMap((a) => ["-e", `rascunhos/${a}`]), "--", ".", ":!docs-mentor/melhorias-do-pacote.test.ts"], { encoding: "utf8" });
