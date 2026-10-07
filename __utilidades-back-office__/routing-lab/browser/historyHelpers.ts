@@ -4,6 +4,28 @@
 
 import type { LabRunManifest } from "../core/manifest";
 
+/** Ordena uma cópia das rodadas, mantendo datas válidas antes das inválidas. */
+export function sortRunsNewestFirst(runs: readonly LabRunManifest[]): LabRunManifest[] {
+  return [...runs].sort((a, b) => {
+    const timeA = Date.parse(a.createdAt);
+    const timeB = Date.parse(b.createdAt);
+    const validA = Number.isFinite(timeA);
+    const validB = Number.isFinite(timeB);
+
+    if (validA && validB && timeA !== timeB) return timeB - timeA;
+    if (validA !== validB) return validA ? -1 : 1;
+    return a.runId.localeCompare(b.runId);
+  });
+}
+
+/** Identifica apenas formatos de fingerprint cujo motor é conhecido com segurança. */
+export function getRoutingEngineLabel(fingerprint: string | undefined): string {
+  if (fingerprint === "valhalla:local") return "Valhalla (Local)";
+  if (fingerprint === "synthetic_geodesic_v1") return "Geodésico (Sintético)";
+  if (fingerprint && /^[a-f\d]{64}$/i.test(fingerprint)) return "Local (A*)";
+  return "não identificado";
+}
+
 /**
  * Detecta se a rodada foi executada sobre um romaneio editado/podado.
  */
