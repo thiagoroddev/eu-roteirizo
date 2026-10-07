@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Melhorias do mentor (epico): dever de ponderar no nucleo, posse do slot de execucao fora dos arquivos versionados, revisao de task antes do Portao 2 e rascunhos organizados por tipo",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "06/10/26 15:09",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "06/10/26 23:45",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-06--23h45--TASK-CHORE-047--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Tres correcoes locais do mentor-agent vistas no uso de 06/10/26, cada uma numa fatia independente: (F1, TASK-CHORE-048) o principio 8 do nucleo passa de \"dever de contrariar\" a \"dever de ponderar tudo\", com avaliacao obrigatoria desde pedidos curtos; (F2, TASK-CHORE-049) a vaga de execucao deixa de ser contada pelos JSON versionados e passa a ser uma posse local, atomica, por tarefa e por worktree; (F3, TASK-CHORE-050) o comando task revisar monta a revisao leve do codigo criado e alterado pela tarefa, carregando as habilidades do mentor e os padroes de stack das areas e ferramentas que a tarefa tocou; (F4, TASK-CHORE-051) os achados viram evidencia gravada e o finalizar avisa ou barra por perfil. Cada fatia corrige em .mentor/ e registra em docs-mentor/melhorias-do-pacote.md. (F5, TASK-CHORE-052) os rascunhos ganham estrutura de pastas por tipo, o anotar e o init criam no lugar certo, o doctor avisa rascunho solto, e os existentes sao movidos com as referencias atualizadas.",
     "problema_canonico": "F1: especificacao de comportamento do agente (instrucao de sistema); F2: exclusao mutua entre processos com trava consultiva (advisory lock por O_EXCL/mkdir) e separacao entre estado operacional e historico versionado; F3: revisao de codigo sobre o diff com catraca (ratcheting) para convencoes.",
@@ -58,5 +58,17 @@
     },
     "restricoes_reavaliadas": [],
     "revisoes": []
+  },
+  "memoria_operacional": {
+    "resultado": "Cinco melhorias do mentor aplicadas neste projeto e registradas para o pacote: dever de ponderar no nucleo, posse da vaga de execucao por worktree fora do git versionado, revisao de task (montar, registrar, cobrar) com habilidades e padroes do que foi tocado, e rascunhos organizados por tipo.",
+    "aprendizados": [
+      "Estado versionado nao coordena atividade local: a posse da vaga mora no diretorio git comum",
+      "Revisao leve so vale se for honesta sobre o que nao conferiu (lint que ignora arquivo) e presa ao codigo revisado (digest)",
+      "Reorganizar documentos exige reescrever links relativos pela posicao antiga e nova, so onde algo moveu"
+    ],
+    "limites_conhecidos": [
+      "Correcoes locais ainda nao levadas ao repositorio do mentor-agent: a proxima atualizacao do pacote precisa leva-las antes (regra 5 de melhorias-do-pacote.md)",
+      "escopoExclusivoDoMentor ainda trata as copias geradas das skills como codigo do projeto"
+    ]
   }
 }
