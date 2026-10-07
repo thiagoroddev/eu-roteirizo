@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { projectPointOnSegment, nearestEdge, matchToGraph, nearestWayName } from "../../../utils/routing/match";
 import { aStar } from "../../../utils/routing/aStar";
 import { buildGraph } from "../../../utils/routing/graph";
+import { CROSSING_WAYS, restriction } from "./__fixtures__/turnRestrictionGraphs";
 import type { LatLng } from "../../../types/routing";
 
 /** A single east-west two-way street: node 1 → node 2. */
@@ -145,5 +146,18 @@ describe("nearestWayName", () => {
       },
     ]);
     expect(nearestWayName(two, { lat: -22.9895, lng: -43.199 })).toBe("Rua Sul"); // closer to the southern street
+  });
+});
+
+describe("matchToGraph com restricoes de conversao (TASK-BG-019)", () => {
+  it("corte preserva a via e as restricoes de conversao", () => {
+    const graph = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20)]);
+    const start = graph.coords.get(1)!;
+    const end = graph.coords.get(2)!;
+
+    const match = matchToGraph(graph, { lat: (start.lat + end.lat) / 2, lng: (start.lng + end.lng) / 2 });
+
+    expect(match?.graph.turnRestrictions).toBe(graph.turnRestrictions);
+    expect(match?.graph.adj.get(match.node)?.find((e) => e.to === 2)?.wayId).toBe(10);
   });
 });

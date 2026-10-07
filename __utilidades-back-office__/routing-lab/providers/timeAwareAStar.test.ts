@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { buildGraph, type NodeId, type OsmElement, type RoadGraph } from "../../../src/utils/routing/graph";
 import { timeAwareAStar, timeAwareOneToMany, DEFAULT_TIME_COSTS } from "./timeAwareAStar";
+import { CROSSING_WAYS, MEDIAN_WAYS, restriction } from "../../../src/__tests__/utils/routing/__fixtures__/turnRestrictionGraphs";
 
 /**
  * Malhas sinteticas em metros (x = leste, y = norte) perto de Ipanema. Cada cenario e montado para
@@ -90,7 +91,9 @@ describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
   const uturnGraph = (detourDepth: number): RoadGraph =>
     graphOf({ 1: [0, 0], 2: [100, 0], 3: [50, -5], 4: [100, -detourDepth], 5: [50, -detourDepth], 7: [150, 0] }, [[[1, 2], { oneway: "yes" }], [[2, 7]], [[2, 3]], [[2, 4, 5, 3]]]);
 
-  it("troca retorno por contorno do quarteirao so quando o contorno leva menos tempo", () => {
+  it("evita o retorno quando ha contorno legal, como o A* do app, e nao cobra a protecao no tempo", () => {
+    // TASK-BG-019: o mesmo limite de 110 graus do A* do app protege contra retorno proibido nao mapeado
+    // (caso real: Gastao Bahiana -> Epitacio Pessoa, romaneio 19-11-2025). So pesa na escolha.
     const near = uturnGraph(60);
     const far = uturnGraph(200);
 
@@ -99,10 +102,30 @@ describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
     const farByDistance = aStar(far, 1, 3);
 
     expect(nearByTime.path).toEqual([1, 2, 4, 5, 3]);
-    expect(nearByTime.breakdown.uTurns.count).toBe(0);
-    expect(farByTime.path).toEqual([1, 2, 3]);
-    expect(farByTime.breakdown.uTurns.count).toBe(1);
-    expect(farByDistance.path).toEqual([1, 2, 4, 5, 3]);
+    expect(farByTime.path).toEqual([1, 2, 4, 5, 3]);
+    expect(farByTime.path).toEqual(farByDistance.path);
+    expect(farByTime.breakdown.uTurns.count).toBe(0);
+    expect(farByTime.durationSeconds).toBeLessThan(100);
+  });
+
+  it("evita grampo de 135 graus quando ha contorno legal", () => {
+    const rad = (225 * Math.PI) / 180;
+    const graph = graphOf({ 1: [0, -100], 2: [0, 0], 3: [60 * Math.sin(rad), 60 * Math.cos(rad)], 4: [0, 100], 5: [-100, 100], 6: [-100, 60 * Math.cos(rad)] }, [
+      [[1, 2]],
+      [[2, 3]],
+      [[2, 4, 5, 6, 3]],
+    ]);
+
+    expect(timeAwareAStar(graph, 1, 3, opts()).path).toEqual([1, 2, 4, 5, 6, 3]);
+  });
+
+  it("faz o retorno quando e a unica opcao", () => {
+    const deadEnd = graphOf({ 1: [0, 0], 2: [100, 0], 3: [50, -5] }, [[[1, 2], { oneway: "yes" }], [[2, 3]]]);
+
+    const result = timeAwareAStar(deadEnd, 1, 3, opts());
+
+    expect(result.path).toEqual([1, 2, 3]);
+    expect(result.breakdown.uTurns.count).toBe(1);
   });
 
   /**
@@ -183,6 +206,15 @@ describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
     const result = timeAwareAStar(graph, 1, 4, opts([2, 3]));
 
     expect(result.breakdown.signals.count).toBe(1);
+  });
+
+  it("respeita restricao de conversao do OSM", () => {
+    const left = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20)]);
+    const median = buildGraph([...MEDIAN_WAYS, restriction(1, { restriction: "no_u_turn" }, 100, { type: "way", ref: 300 }, 200)]);
+
+    expect(timeAwareAStar(left, 1, 3, opts()).path).toEqual([1, 2, 4, 5, 3]);
+    expect(timeAwareAStar(median, 1, 4, opts()).path).toEqual([1, 2, 3, 7, 6, 5, 4]);
+    expect(timeAwareOneToMany(median, 1, new Set([4]), opts()).get(4)?.path).toEqual([1, 2, 3, 7, 6, 5, 4]);
   });
 
   it("devolve sem caminho quando o destino e inalcancavel", () => {

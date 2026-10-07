@@ -171,4 +171,11 @@ describe("BG-011 — evidencia do cache", () => {
     await db.put("graphs", { graph: sampleGraph(), storedAt: Date.now() }, bboxKey(BB));
     expect(await getCachedGraph(BB)).toBeNull();
   });
+
+  it("trata malha sem restricoes de conversao como expirada", async () => {
+    const { openDB } = await import("idb");
+    const db = await openDB("eu-roteirizo-routing", 2);
+    await db.put("graphs", { graph: sampleGraph(), storedAt: Date.now(), schemaVersion: 2 }, bboxKey(BB));
+    expect(await getCachedGraph(BB)).toBeNull();
+  });
 });

@@ -14,6 +14,8 @@
  */
 
 import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
+import { advanceWayRestriction, isTurnAllowed } from "../../../src/utils/routing/graph";
+import { NO_MOTOR_VEHICLE_PENALTY_METERS, turnAngle, U_TURN_MIN_ANGLE, U_TURN_PENALTY_METERS } from "../../../src/utils/routing/aStar";
 import type { LatLng } from "../../../src/types/routing";
 import { haversine } from "../../../src/utils/routing/geo";
 import { MinHeap } from "../../../src/utils/routing/minHeap";
@@ -202,7 +204,13 @@ const clusterSignals = (graph: RoadGraph, signals: ReadonlySet<NodeId>, clusterM
 const speedMps = (highway: string | undefined, costs: TimeCosts): number => (costs.baseSpeedKmH * (costs.classSpeedFactors[highway ?? ""] ?? 1) * 1000) / 3600;
 
 interface Step {
+  /** Segundos reais do passo (entram na duracao e nas parcelas). */
   readonly seconds: number;
+  /**
+   * Penalidade so de busca, a mesma rede de seguranca do A* do app (TASK-BG-013/BG-019): curva acima de
+   * 110 graus e via fechada para carro. Escolhe o caminho; nunca entra no tempo mostrado.
+   */
+  readonly searchPenalty: number;
   readonly meters: number;
   readonly travelSeconds: number;
   readonly turn: { seconds: number; kind: TurnKind } | null;
@@ -249,7 +257,13 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
   };
 
   /** Custo de sair de `node` (chegando de `fromNode`) pela aresta, com o grupo de semaforos vigente. */
-  const step = (fromNode: NodeId | null, node: NodeId, edge: { to: NodeId; weight: number; highway?: string; isRoundabout?: boolean }, cluster: number | null, inboundRoundabout: boolean): Step => {
+  const step = (
+    fromNode: NodeId | null,
+    node: NodeId,
+    edge: { to: NodeId; weight: number; highway?: string; isRoundabout?: boolean; noMotorVehicle?: boolean },
+    cluster: number | null,
+    inboundRoundabout: boolean
+  ): Step => {
     const travelSeconds = edge.weight / speedMps(edge.highway, costs);
     let turn: Step["turn"] = null;
     const fromCoord = fromNode !== null ? coords.get(fromNode) : undefined;
@@ -270,7 +284,11 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
       nextCluster = signalCluster;
     }
     const seconds = travelSeconds + (turn?.seconds ?? 0) + (signalCharged ? costs.signalSeconds : 0);
-    return { seconds, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster };
+    const metersToSearchSeconds = 1 / speedMps(undefined, costs);
+    let searchPenalty = 0;
+    if (fromCoord && curCoord && nextCoord && !edge.isRoundabout && turnAngle(fromCoord, curCoord, nextCoord) > U_TURN_MIN_ANGLE) searchPenalty += U_TURN_PENALTY_METERS * metersToSearchSeconds;
+    if (edge.noMotorVehicle) searchPenalty += NO_MOTOR_VEHICLE_PENALTY_METERS * metersToSearchSeconds;
+    return { seconds, searchPenalty, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster };
   };
 
   interface State {
@@ -278,16 +296,18 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
     readonly fromNode: NodeId | null;
     readonly cluster: number | null;
     readonly inboundRoundabout: boolean;
+    /** Restricao do OSM com via por uma via em andamento (TASK-BG-019). */
+    readonly pending: string | null;
   }
   interface Frontier extends State {
     readonly priority: number;
   }
-  const keyOf = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.cluster ?? ""}`;
+  const keyOf = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.cluster ?? ""}|${s.pending ?? ""}`;
 
   const results = new Map<NodeId, TimeAwareAStarResult>();
   if (!coords.has(startId)) return results;
   const pending = new Set([...goals].filter((g) => coords.has(g)));
-  const start: State = { node: startId, fromNode: null, cluster: clusterOf.get(startId) ?? null, inboundRoundabout: false };
+  const start: State = { node: startId, fromNode: null, cluster: clusterOf.get(startId) ?? null, inboundRoundabout: false, pending: null };
   const gScore = new Map<string, number>([[keyOf(start), 0]]);
   const cameFrom = new Map<string, { prev: State; step: Step }>();
   const settled = new Set<string>();
@@ -341,11 +361,15 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
 
     for (const edge of adj.get(current.node) ?? []) {
       if (!coords.has(edge.to)) continue;
+      // Conversao proibida pelo OSM (TASK-BG-019): a transicao nao existe.
+      if (!isTurnAllowed(graph, current.fromNode, current.node, edge.to)) continue;
+      const wayStep = advanceWayRestriction(graph, current.pending, current.fromNode, current.node, edge.to);
+      if (!wayStep.allowed) continue;
       const s = step(current.fromNode, current.node, edge, current.cluster, current.inboundRoundabout);
-      const next: State = { node: edge.to, fromNode: current.node, cluster: s.nextCluster, inboundRoundabout: edge.isRoundabout === true };
+      const next: State = { node: edge.to, fromNode: current.node, cluster: s.nextCluster, inboundRoundabout: edge.isRoundabout === true, pending: wayStep.pending };
       const nextKey = keyOf(next);
       if (settled.has(nextKey)) continue;
-      const tentative = curG + s.seconds;
+      const tentative = curG + s.seconds + s.searchPenalty;
       if (tentative < (gScore.get(nextKey) ?? Infinity)) {
         gScore.set(nextKey, tentative);
         cameFrom.set(nextKey, { prev: current, step: s });

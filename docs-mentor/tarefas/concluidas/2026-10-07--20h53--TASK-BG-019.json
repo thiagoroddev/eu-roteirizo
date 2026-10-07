@@ -1,0 +1,432 @@
+{
+  "id": "TASK-BG-019",
+  "tipo": "BG",
+  "titulo": "Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "12/09/26 23:36",
+  "iniciada_em": "07/10/26 09:18",
+  "commit_base": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+  "concluida_em": "07/10/26 20:53",
+  "plano": {
+    "muda": [
+      "src/utils/routing/graph.ts - Edge ganha wayId (id OSM da via); OsmElement ganha id e members; RoadGraph ganha turnRestrictions (por no de passagem: via de chegada, via de saida, no_ ou only_); buildGraph le as relacoes type=restriction (restriction e restriction:motorcar, via por no e via por uma via; ignora except com motorcar, restriction:conditional e via com mais de uma via, contadas); nova isTurnAllowed(grafo, de, passagem, para) para via por no e regra de via-por-via consultada pela busca",
+      "src/utils/routing/osm.ts - consulta traz as relacoes de restricao das vias do bbox (rel(bw)); a validacao da resposta aceita relacoes",
+      "src/utils/routing/match.ts - o corte do map-matching preserva wayId nas duas metades e o clone da malha leva turnRestrictions",
+      "src/utils/routing/aStar.ts - pula a transicao proibida (veiculo); estado com a restricao via-por-via em andamento; penalidade de busca para via fechada para carro; limite de retorno mantido em 110 graus (o plano previa 150: refutado pelo caso real da Rua Humaita)",
+      "src/services/graphCache.ts - CURRENT_SCHEMA_VERSION 3: malha antiga, sem restricoes, e baixada de novo",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - o A* por tempo do laboratorio tambem pula a transicao proibida, com o mesmo estado de via-por-via",
+      "src/__tests__/utils/routing/graph.test.ts - leitura das relacoes, ignorados e isTurnAllowed",
+      "src/__tests__/utils/routing/osm.test.ts - consulta com relacoes e resposta com relacao aceita",
+      "src/__tests__/utils/routing/match.test.ts - corte preserva wayId e restricoes",
+      "src/__tests__/utils/routing/aStar.test.ts - restricoes no_ e only_, esquina de 118 graus sem desvio e o teste da BG-013 refeito para o corte ilegal alcancar o destino",
+      "src/__tests__/services/graphCache.test.ts - registro com schemaVersion 2 vira expirado",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts - restricao respeitada no motor por tempo",
+      "__utilidades-back-office__/auto-roteirizacao/experimentPaths.ts - a copia da malha do experimento leva turnRestrictions (achado na execucao: outra copia de RoadGraph alem do match.ts)",
+      "src/__tests__/utils/routing/__fixtures__/turnRestrictionGraphs.ts - malhas de teste com restricoes, usadas pelos testes do app e do A* por tempo",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - (replanejamento) protecao de 110 graus e de via fechada para carro como penalidade so de busca"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "buildGraph le no_* e only_* com via por no (restriction e restriction:motorcar), ignora except=motorcar e via por via, e guarda as regras por no de passagem.",
+        "teste": "src/__tests__/utils/routing/graph.test.ts > le restricoes de conversao por no e ignora as que nao se aplicam ao carro"
+      },
+      {
+        "texto": "isTurnAllowed proibe a transicao de uma regra no_ e, numa only_, tudo que nao seja a via de saida da regra.",
+        "teste": "src/__tests__/utils/routing/graph.test.ts > isTurnAllowed aplica no_ e only_ na transicao"
+      },
+      {
+        "texto": "A consulta Overpass pede as relacoes de restricao das vias do bbox e a resposta com relacoes e aceita e vira malha.",
+        "teste": "src/__tests__/utils/routing/osm.test.ts > pede e aceita relacoes de restricao de conversao"
+      },
+      {
+        "texto": "O map-matching preserva wayId nas metades do corte e as restricoes no clone, para a regra valer quando a parada cai na via de chegada.",
+        "teste": "src/__tests__/utils/routing/match.test.ts > corte preserva a via e as restricoes de conversao"
+      },
+      {
+        "texto": "O A* nao faz conversao proibida por no_left_turn e contorna pelo caminho legal.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > respeita no_left_turn e contorna pela via permitida"
+      },
+      {
+        "texto": "O A* respeita only_straight_on.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > respeita only_straight_on"
+      },
+      {
+        "texto": "O A* respeita no_u_turn com via por uma via (retorno pelo canteiro entre pistas), o caso de 4 das 6 proibicoes de retorno de Ipanema.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > respeita no_u_turn com via por via no canteiro"
+      },
+      {
+        "texto": "Replanejamento (07/10/26, evidencia do mantenedor): o limite de retorno volta a 110 graus; grampo de 135 graus (caso real Rua Humaita 249 -> 282, romaneio 15-12-2025) e evitado quando ha contorno legal.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > evita retorno em grampo de 135 graus quando ha contorno legal"
+      },
+      {
+        "texto": "Replanejamento: via fechada para carro pelo OSM (access/motor_vehicle/motorcar/vehicle) fica na malha (o pedestre usa) e custa na busca do carro; so e usada quando e a unica ligacao.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > evita via fechada para carro quando ha caminho legal"
+      },
+      {
+        "texto": "Replanejamento: leitura das tags de acesso, com a tag especifica vencendo access.",
+        "teste": "src/__tests__/utils/routing/graph.test.ts > fecha a via para carro por access, motor_vehicle, motorcar ou vehicle, com a tag especifica vencendo"
+      },
+      {
+        "texto": "Replanejamento: o A* por tempo tem a mesma protecao de 110 graus, so na busca e fora do tempo mostrado (caso real Gastao Bahiana -> Epitacio Pessoa, romaneio 19-11-2025).",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > evita o retorno quando ha contorno legal, como o A* do app, e nao cobra a protecao no tempo"
+      },
+      {
+        "texto": "Replanejamento: nenhum par de pontos dos romaneios 15-12, 19-11, 06-07 e 29-09 fica mais curto no A* novo que no codigo anterior (so proibir, nunca liberar).",
+        "teste": "nao se aplica: comparacao entre versoes registrada no desfecho"
+      },
+      {
+        "texto": "O teste da BG-013 passa a exercitar a regra: o corte em grampo alcanca o destino e so a penalidade o impede.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > avoids acute-angle U-turn when a legal block detour exists"
+      },
+      {
+        "texto": "Malha do cache com schemaVersion 2 (sem restricoes) e tratada como expirada e baixada de novo.",
+        "teste": "src/__tests__/services/graphCache.test.ts > trata malha sem restricoes de conversao como expirada"
+      },
+      {
+        "texto": "O A* por tempo do laboratorio tambem respeita a restricao.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > respeita restricao de conversao do OSM"
+      },
+      {
+        "texto": "Medicao no 29-09 e no 06-07: quantas restricoes a malha traz, quantos trechos mudam com a troca de 110 para 150 graus e se os 147 desvios de ~1 km somem.",
+        "teste": "nao se aplica: medicao registrada no desfecho"
+      },
+      {
+        "texto": "Validacao humana no app: o Meu roteiro desenha os trechos que mudaram sem conversao proibida (lista de esquinas no roteiro de validacao).",
+        "teste": "nao se aplica: validacao manual do mantenedor"
+      }
+    ],
+    "pedido_original": "essa penalidade foi solução de um problema, o traçado nas ruas não estava respeitando as proibiçoes das ruas, a IA fez isso pra resolver, pra evitar conversoes proibidas que eu me lembre. Pode tirar mas terá que haver uma solução pra essas conversoes proibidas se voltar / prossiga com a proxima 19",
+    "solucao_sugerida": "Respeitar as restricoes de conversao do OSM (no_* e only_*) e, com elas no lugar, tirar a penalidade de 1500 m da TASK-BG-013 das esquinas legais.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter a penalidade por angulo (contorno da BG-013)",
+        "pegaria_o_caso": "Nao: confunde esquina fechada legal com retorno e desvia ~1 km em ~5% dos trechos; tambem nao pega conversao proibida em angulo baixo (no_left_turn de 90 graus).",
+        "custo": "Zero de codigo, custo alto de rota errada."
+      },
+      {
+        "pratica": "Trocar o motor do app por Valhalla/OSRM, que ja respeitam restricoes",
+        "pegaria_o_caso": "Sim.",
+        "custo": "Contraria a ADR-002 (roteamento local no cliente, sem servidor de rota); infraestrutura nova."
+      },
+      {
+        "pratica": "Restricoes do OSM no A* proprio (escolhida)",
+        "pegaria_o_caso": "Sim, onde o OSM tem a restricao mapeada; o A* ja guarda (no, no anterior), entao proibir a transicao e local.",
+        "custo": "Consulta e malha um pouco maiores; restricao via por via fica de fora (contada)."
+      }
+    ],
+    "problema_canonico": "Turn restrictions (OSM relation type=restriction, from/via/to) em roteamento por aresta: proibir a transicao (aresta de chegada, no, aresta de saida), como OSRM, GraphHopper e Valhalla fazem.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar no rumo. Ajuste: nao tirar a penalidade de vez, e sim subir o limite para 150 graus, porque o OSM pode nao ter no_u_turn mapeado nos grampos entre pistas de avenida (o caso da BG-013).",
+      "o_que_preocupa": "(1) Cobertura do OSM: restricao nao mapeada continua permitida; o mapa e o mantenedor sao a regua. (2) Via-por-via exige guardar no estado da busca a restricao em andamento: mais um campo, nos dois A*. Condicional por horario fica de fora (1 em Ipanema). (3) Muda o tracado do Meu roteiro no app: pede validacao no mapa. (4) A malha em cache e baixada de novo uma vez (schema 3).",
+      "o_que_existe_pronto_80_porcento": "Nenhuma biblioteca JS consolidada para isso no grafo proprio; o padrao vem dos motores citados."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OSRM (restricoes na extracao, edge-based)",
+        "GraphHopper (turn costs e restricoes)",
+        "Valhalla (restricoes complexas e simples nos tiles)"
+      ],
+      "motivo_descarte": "Sao motores externos; a ADR-002 fixa roteamento local no cliente. O modelo deles (proibir a transicao de aresta para aresta) e o que se copia.",
+      "o_que_resta_construir": "Ler as relacoes, guardar por no de passagem, proibir a transicao nos dois A*."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Motores externos que ja respeitam restricoes.",
+      "custo_estimado": "Sem licenca; custo de infraestrutura e de contrariar a ADR-002.",
+      "dependencias_ou_infra": "Nenhuma no caminho escolhido.",
+      "tempo_substituido": "Pouco: o estado (no, no anterior) do A* ja existe; via-por-via acrescenta um campo ao estado."
+    },
+    "impacto": "App: tracado e estimativas do Meu roteiro (A* via suggestion.ts: routePath, estimates, overview, MapPage) e o cache da malha (baixa de novo uma vez). Laboratorio: A* atual e A* por tempo. Futuro: o pipeline da ADR-010 (osmium tags-filter) precisara levar as relacoes de restricao.",
+    "riscos": [
+      "Restricao mal mapeada no OSM bloqueia caminho legal (a busca acha outro ou cai no fallback existente)",
+      "Grampo entre pistas sem no_u_turn mapeado: coberto pela penalidade acima de 150 graus",
+      "Resposta da Overpass maior e mais lenta com as relacoes (medida no desfecho)",
+      "Cache antigo invalidado: um download extra por area"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma solucao para as conversoes proibidas antes de tirar a penalidade. Proponho ler as restricoes do OSM e proibir a transicao nos dois A*, mais o ajuste de 110 para 150 graus. Nenhum modulo novo: sao campos e uma funcao em graph.ts e uma checagem nos dois laços de busca.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "No app, abrir um roteiro do 29-09 ou 06-07 e conferir no mapa os trechos que a medicao listar como mudados: a conversao feita e permitida na rua? Conferir tambem um cruzamento com proibicao conhecida pelo mantenedor.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Grafo OSM dirigido, roteamento local; a restricao vira transicao ausente, na linha de 'a aresta proibida nao existe'.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-010",
+        "aplicacao": "Prototipo segue na Overpass; registrar que o pipeline futuro precisa levar as relacoes de restricao.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-001",
+        "aplicacao": "Codigo em ingles em src/utils/routing.",
+        "excecoes": null
+      },
+      {
+        "adr": "processos/teste.md",
+        "aplicacao": "TDD: cada criterio visto vermelho antes; o teste da BG-013 refeito precisa falhar sem a penalidade.",
+        "excecoes": null
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "aStar.ts: estado (no, no anterior) ja existe; a checagem entra no laço de arestas",
+        "graph.ts: buildGraph e o tipo Edge (ganham campos)",
+        "match.ts: split ja copia highway e isRoundabout (passa a copiar wayId)",
+        "graphCache.ts: schemaVersion ja invalida malha antiga (TASK-BG-012)",
+        "timeAwareAStar.ts: searchByTime com estado (no, no anterior)"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual com merito e criterios verificaveis.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Testes discriminatorios das restricoes e do grampo da BG-013 refeito.",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Medido: 19 restricoes em Ipanema (9 no_left_turn, 4 no_right_turn, 6 no_u_turn, 5 delas via por via, 1 condicional); cobertura baixa, por isso a penalidade acima de 150 graus continua como rede de seguranca.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Mexe no motor de rota do app (tracado do Meu roteiro), no cache da malha e nos dois A*; erro quieto vira rota proibida ou caminho perdido.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "07/10/26 17:04",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-019\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:769833) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "07/10/26 19:25",
+      "commit_execucao": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+      "arvore_hash": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-019-testes-1791411917430.log",
+      "chave_cache": "c1e57c5384b4200a444e2b74b69f66bb9918c1e851adb40e075e41bdbc76fbf4",
+      "digest_insumos": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 19:24",
+      "commit_execucao": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+      "arvore_hash": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-019-tipos-1791411854278.log",
+      "chave_cache": "5cd32f00fd621354b3899e779e57452b770b5a3019cbf599aefcf6ecb06b13aa",
+      "digest_insumos": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 19:24",
+      "commit_execucao": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+      "arvore_hash": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-019-lint-1791411875711.log",
+      "chave_cache": "09e6bda1414751716c834836a96041cc988a9153d43cd33ebcc0bd892dc9a773",
+      "digest_insumos": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 19:25",
+      "commit_execucao": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+      "arvore_hash": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-019-build-1791411933204.log",
+      "chave_cache": "ae4cb3c767e8c8fab438621d95bce5bf982d5e04238c9535d783d58ec1b0c413",
+      "digest_insumos": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou 19-11-2025 e 15-12-2025 nos tres motores pelo worktree da tarefa: erros de conversao sumiram, exceto o caso anterior da Humaita 282->275/261; romaneio criado de 10 paradas sem conversao errada (07/10/26).",
+      "executado_em": "07/10/26 20:53",
+      "commit_execucao": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+      "arvore_hash": "f35ff5a37094bc8fe58db760ac872da0d7e5e02f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 20:53",
+  "validacao_motivo": "Mantenedor rodou 19-11-2025 e 15-12-2025 nos tres motores pelo worktree da tarefa: erros de conversao sumiram, exceto o caso anterior da Humaita 282->275/261; romaneio criado de 10 paradas sem conversao errada (07/10/26).",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--20h53--TASK-BG-019--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/10/26 19:26",
+    "commit_base": "0200e782030d68cf3dff5d15a7ecacb233b71d6e",
+    "digest_do_codigo": "e4e636883c8337482e27af3b9658d39f8fcfb6a5766d9e81555a7d5c81ac5a4d",
+    "duracao_ms": 2521,
+    "linhas_adicionadas": 496,
+    "arquivos": [
+      "__utilidades-back-office__/auto-roteirizacao/experimentPaths.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+      "src/__tests__/services/graphCache.test.ts",
+      "src/__tests__/utils/routing/__fixtures__/turnRestrictionGraphs.ts",
+      "src/__tests__/utils/routing/aStar.test.ts",
+      "src/__tests__/utils/routing/graph.test.ts",
+      "src/__tests__/utils/routing/match.test.ts",
+      "src/__tests__/utils/routing/osm.test.ts",
+      "src/services/graphCache.ts",
+      "src/utils/routing/aStar.ts",
+      "src/utils/routing/graph.ts",
+      "src/utils/routing/match.ts",
+      "src/utils/routing/osm.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Auto-revisao (mesma sessao) do diff de graph.ts, osm.ts, match.ts, aStar.ts, graphCache.ts, timeAwareAStar.ts, experimentPaths.ts e testes. Habilidades revisao e test-design. Reuso: estado (no, no anterior) do A*, split do match, schemaVersion do cache. Testes discriminatorios conferidos por mutacao (limite 150 graus e penalidade de via fechada zerada derrubam os testes certos; teste da BG-013 refeito falha sem a penalidade). Prova entre versoes na mesma malha: nenhum par mais curto em quatro romaneios. Copias de RoadGraph percorridas (match.ts, experimentPaths.ts, pedestrian.ts, blockGraph de teste). Sem I/O novo alem da consulta Overpass ampliada; sem dado pessoal em log. Padroes de React/TypeScript/Vitest seguem dispensados (TASK-DOC-012).",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "src/utils/routing/graph.ts",
+        "linha": 290,
+        "problema": "wayOfEdge pega a primeira aresta a->b; com duas vias paralelas ligando os mesmos dois nos, a restricao pode olhar a via errada.",
+        "sugestao": "Guardar o wayId no estado da busca se aparecer caso real.",
+        "destino": "descartar",
+        "motivo": "Nao apareceu em quatro romaneios (nenhum par mais curto nem sem caminho); custo de estado extra sem caso."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "src/utils/routing/graph.ts",
+        "linha": 74,
+        "problema": "Via privada (motor_vehicle=private, comum em condominio) passa a ser penalizada para carro; entrega dentro do condominio so usa a via quando e a unica ligacao.",
+        "sugestao": "Se o mantenedor precisar entrar em condominio com acesso privado, tratar private como permitido para o entregador.",
+        "destino": "descartar",
+        "motivo": "Penalidade so de busca: o destino continua alcancavel; nenhum par ficou sem caminho."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "src/utils/routing/aStar.ts",
+        "linha": 118,
+        "problema": "advanceWayRestriction e chamada em todo passo e faz split da chave pendente; o A* ficou 12% a 21% mais lento na soma dos pares.",
+        "sugestao": "Guardar fromWay e viaWay como numeros no estado se o tempo pesar.",
+        "destino": "descartar",
+        "motivo": "Diferenca de ~0,2 s em 17 mil pares; nao muda a experiencia."
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "src/services/graphCache.ts",
+        "linha": 18,
+        "problema": "Schema 3 invalida toda malha em cache: cada area e baixada de novo uma vez, e a Overpass anda instavel.",
+        "sugestao": "Avisar no fechamento que a primeira abertura de cada area pode demorar ou falhar e pedir nova tentativa.",
+        "destino": "corrigir",
+        "motivo": "Registrado no desfecho e no roteiro de validacao; nenhum codigo a mudar."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+        "linha": 300,
+        "problema": "A protecao de 110 graus foi copiada do A* do app como penalidade em metros convertida pela velocidade base; se a velocidade base mudar, o peso relativo muda.",
+        "sugestao": "Na promocao (TASK-RF-091), expor a protecao na tabela de custos.",
+        "destino": "tarefa",
+        "motivo": "Entra na TASK-RF-091, que ja trata dos custos do motor por tempo."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Restricoes de conversao do OSM (no_/only_, por no e por canteiro) e tags de acesso de carro respeitadas no A* do app e no A* por tempo, so proibindo: em quatro romaneios, nenhum par ficou mais curto que no codigo anterior; o limite de retorno de 110 graus foi mantido e o A* por tempo ganhou a mesma protecao, so na busca.",
+    "aprendizados": [
+      "O limite de 110 graus da TASK-BG-013 protege retornos proibidos que o OSM nao mapeia; subir para 150 graus deixou passar um grampo real de 135 graus (Rua Humaita), refutando a premissa de que 110-150 graus eram esquinas legais.",
+      "A malha incluia vias fechadas para carro (access=no, motor_vehicle=no); como a malha de pedestre e copiada da de carro, a via fica e so a busca do carro a penaliza.",
+      "O OSM de Ipanema tem poucas restricoes (19) e a maioria dos no_u_turn e via por via (canteiro), que exige guardar no estado da busca a restricao em andamento.",
+      "Comparar versoes exige a mesma malha: espelhos da Overpass servem versoes diferentes do OSM.",
+      "Penalidade so de busca precisa ser descontada do total mostrado; o A* ja recalcula a distancia fisica, e o A* por tempo separa searchPenalty de seconds."
+    ],
+    "limites_conhecidos": [
+      "Restricao condicional por horario e via com mais de uma via ficam de fora.",
+      "Retorno proibido nao mapeado e feito com varias curvas abaixo de 110 graus continua passando (Humaita 282 -> 275/261, anterior a tarefa).",
+      "Vias fechadas para carro ainda sao usadas quando sao a unica ligacao (por desenho, para nao deixar ponto sem rota)."
+    ]
+  }
+}

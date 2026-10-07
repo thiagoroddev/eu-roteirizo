@@ -26,7 +26,8 @@ const STORE = "graphs";
 const DEFAULT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 /** Current schema version of the cached graph (TASK-BG-012: includes *_link highways). */
-const CURRENT_SCHEMA_VERSION = 2;
+// 3: the graph carries OSM turn restrictions (TASK-BG-019); older graphs are fetched again.
+const CURRENT_SCHEMA_VERSION = 3;
 
 /** One cache entry: the graph plus when it was stored (ms epoch). */
 interface CacheRecord {
