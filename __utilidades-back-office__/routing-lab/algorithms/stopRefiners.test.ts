@@ -229,4 +229,30 @@ describe("algorithms/stopRefiners.ts - Refinadores sobre Paradas", () => {
     expect(stopMap.get("grp_1")?.packageCount).toBe(3);
     expect(stopMap.get("grp_2")?.packageCount).toBe(4);
   });
+
+  it("SPIKE agrupado prioriza partidas pelo custo externo antes do limite multi-start", () => {
+    const stops: LabStop[] = [
+      { id: "stop_first_in_input", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_first"], packageCount: 1 },
+      { id: "stop_nearest_external", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_nearest"], packageCount: 1 },
+    ];
+    const matrix = createMockMatrix({
+      "start-external->stop_first_in_input": { distance: 500, duration: 50 },
+      "start-external->stop_nearest_external": { distance: 10, duration: 1 },
+      "stop_first_in_input->stop_nearest_external": { distance: 100, duration: 10 },
+      "stop_nearest_external->stop_first_in_input": { distance: 100, duration: 10 },
+    });
+    const context: StopRefinerContext = {
+      stops,
+      matrix,
+      endpoints: {
+        start: { kind: "externalCoordinate", externalCoordinate: { lat: 0, lng: 0 } },
+        end: { kind: "free" },
+      },
+      objective: createEffectiveObjectiveEvaluator(PRESET_VEHICLE_DISTANCE),
+    };
+
+    const result = runSpikeGroupedLab(context, { multiStartAttempts: 1 });
+
+    expect(result.sequence[0]).toBe("stop_nearest_external");
+  });
 });

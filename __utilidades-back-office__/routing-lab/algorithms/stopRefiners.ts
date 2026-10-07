@@ -334,8 +334,23 @@ export function runSpikeGroupedLab(context: StopRefinerContext, options?: SpikeG
   let totalOps = 0;
   let budgetExhausted = false;
 
-  const { fixedStartId } = resolveFixedStopEndpoints(stops, endpoints);
-  const candidateStarts = fixedStartId ? [fixedStartId] : stops.slice(0, maxAttempts).map((s) => s.id);
+  const { fixedStartId, fixedEndId } = resolveFixedStopEndpoints(stops, endpoints);
+  const hasExternalStart = endpoints.start.kind === "externalCoordinate" && !!endpoints.start.externalCoordinate;
+  const externalStartCandidates = hasExternalStart
+    ? stops
+        .filter((stop) => stop.id !== fixedEndId || stops.length === 1)
+        .map((stop) => ({
+          id: stop.id,
+          cost: context.objective.evaluateStepCost("start-external", stop.id, matrix, { stop }),
+        }))
+        .sort((a, b) => {
+          if (Math.abs(a.cost - b.cost) > 1e-6) return a.cost - b.cost;
+          return a.id.localeCompare(b.id);
+        })
+        .slice(0, maxAttempts)
+        .map((candidate) => candidate.id)
+    : undefined;
+  const candidateStarts = fixedStartId ? [fixedStartId] : (externalStartCandidates ?? stops.slice(0, maxAttempts).map((s) => s.id));
 
   let bestGlobalTour: string[] = [];
   let bestGlobalCost = Infinity;
@@ -348,9 +363,10 @@ export function runSpikeGroupedLab(context: StopRefinerContext, options?: SpikeG
     }
 
     // 1. Constrói tour inicial com NN sobre paradas
+    const startDeliveryId = stops.find((stop) => stop.id === startId)?.deliveryIds[0] ?? startId;
     const constructEndpoints: ScenarioEndpoints = {
       ...endpoints,
-      start: { kind: "fixedDelivery", deliveryId: startId },
+      start: { kind: "fixedDelivery", deliveryId: startDeliveryId },
     };
 
     const remainingOps = Math.max(0, maxOps - totalOps);

@@ -1,0 +1,301 @@
+{
+  "id": "TASK-BG-047",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: receita Vizinho Mais Proximo sobre Paradas ignora o ponto de partida do veiculo e comeca na primeira parada do agrupamento (stops[0], ordem da planilha); o 2-opt herda o roteiro. Rodada de teste no Valhalla: 1a parada a 386 m com outra a 117 m do veiculo; 1,26 km contra 820 m da Insercao",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "04/10/26 18:37",
+  "iniciada_em": "07/10/26 03:38",
+  "commit_base": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+  "concluida_em": "07/10/26 04:27",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.ts - fazer NN e Inserção agrupados considerar start-external na escolha/semente e nos deltas de inserção pelo objetivo efetivo, preservando extremos fixos e desempate determinístico.",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.ts - ordenar partidas candidatas do SPIKE agrupado pelo custo efetivo desde start-external antes do limite multiStartAttempts; ao fixar a semente, passar ao construtor um deliveryId membro da parada selecionada.",
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts - regressões para início externo no NN e na Inserção agrupados, com ordem adversa, custo da perna inicial e fim fixo.",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts - regressão em que a partida externa mais barata está além do prefixo da ordem de entrada e deve ser considerada pelo SPIKE."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com externalCoordinate, o NN agrupado escolhe primeiro a parada de menor custo efetivo desde start-external, com desempate estável por ID; o fim fixo continua no fim.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts > nearest neighbor agrupado usa o custo da partida externa e preserva o fim fixo"
+      },
+      {
+        "texto": "A Inserção agrupada usa a aresta externa ao escolher a parada inicial e ao calcular inserções na cabeça; preserva extremos e mantém o comportamento de partida livre.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts > inserção agrupada considera start-external na semente e no delta da cabeça"
+      },
+      {
+        "texto": "O SPIKE agrupado seleciona candidatos multi-start por custo efetivo desde start-external antes do limite, em ordem determinística, e compara as rotas com o custo externo.",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts > SPIKE agrupado prioriza partidas pelo custo externo antes do limite multi-start"
+      }
+    ],
+    "pedido_original": "bg-047, planeje esta; ampliar o escopo para os construtores agrupados.",
+    "solucao_sugerida": "Tornar a partida independente do veículo parte explícita da escolha inicial dos construtores agrupados afetados.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Selecionar explicitamente cada semente pelo custo do arco entre o depósito externo e a parada, incluindo esse arco nas inserções na cabeça.",
+        "pegaria_o_caso": "Sim. Reutiliza matriz dirigida e avaliador de objetivo para corrigir NN, Inserção e o conjunto limitado de partidas do SPIKE sem mudar o contrato do cenário.",
+        "custo": "Baixo a moderado; alinhar três inicializadores e cobrir extremos fixos e custo efetivo."
+      },
+      {
+        "pratica": "Modelar o veículo como nó de depósito sintético comum e executar todas as receitas agrupadas sobre sequências que incluem esse nó.",
+        "pegaria_o_caso": "Sim, centraliza a semântica da partida, mas altera modelo de sequência, regras de extremos e possivelmente relatórios/trilhas do laboratório.",
+        "custo": "Alto para esta correção; exige revisar contratos, métricas e apresentação do laboratório."
+      }
+    ],
+    "problema_canonico": "Heurística de roteamento com depósito externo: seleção depot-aware do primeiro nó em variantes de TSP/VRP sobre paradas agrupadas.",
+    "discordancia": {
+      "o_que_faria_diferente": "Manteria os algoritmos agrupados atuais e pontuaria explicitamente a aresta dirigida start-external em cada decisão de inicialização/inserção, sem introduzir depósito sintético no domínio.",
+      "o_que_preocupa": "Corrigir somente NN deixaria duas receitas agrupadas inconsistentes. O SPIKE limita tentativas a um prefixo da lista; corrigir só a pontuação final não garante que a partida próxima seja avaliada.",
+      "o_que_existe_pronto_80_porcento": "DirectedDistanceMatrix, EffectiveObjectiveEvaluator, evaluateTourTotalCost e as receitas individuais já fornecem as primitivas; não há necessidade demonstrada de biblioteca externa ou novo motor."
+    },
+    "impacto": "Somente receitas agrupadas do laboratório em __utilidades-back-office__/routing-lab. App de produção e contrato de cenário inalterados. Relocate e 2-opt já incluem start-external no custo total; não fixar a primeira parada nesses refinadores, pois podem melhorar legitimamente a sequência se incluírem esse custo.",
+    "riscos": [
+      "Usar o objetivo configurado e a direção correta da matriz para a aresta externa.",
+      "Inserção na cabeça precisa incluir a variação da aresta start-external; corrigir apenas a semente não basta.",
+      "Fim fixo não pode ser início enquanto houver outra parada elegível; manter válido o caso de uma parada.",
+      "SPIKE continua heurístico e limitado; ordenar candidatos não promete ótimo global.",
+      "BG-044 tem causa sobreposta. A recomendação é consolidar a duplicata, mas alterar ou encerrar outra tarefa exige autorização explícita separada."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedida a correção de BG-047; a inspeção confirmou a mesma omissão de partida externa na semente da Inserção agrupada e no prefixo de candidatos do SPIKE agrupado. Cobrir os três inicializadores em dois módulos existentes e seus dois testes evita deixar receitas vizinhas inconsistentes. Esforço passa de P para M; nenhum arquivo novo, dependência ou contrato.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Continua usando matriz dirigida do roteamento local OSM e funções de custo existentes; não troca provedor, grafo ou estratégia.",
+        "excecoes": null
+      },
+      {
+        "adr": "processos/teste.md",
+        "aplicacao": "O projeto exige TDD; ligar cada critério a teste discriminatório e observar o gate vermelho antes do código e verde depois.",
+        "excecoes": null
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "EffectiveObjectiveEvaluator.evaluateStepCost e evaluateInsertionDelta em routing-lab/core/objective.ts",
+        "DirectedDistanceMatrix e a chave start-external dos endpoints",
+        "runNearestNeighborStops e runCheapestInsertionStops em algorithms/stopConstructors.ts",
+        "runSpikeGroupedLab e evaluateTourTotalCost em algorithms/stopRefiners.ts",
+        "algorithms/nearestNeighbor.ts como referência individual, sem copiar seu custo por distância/duração, que não usa o objetivo agrupado",
+        "stopConstructors.test.ts e stopRefiners.test.ts como locais existentes para regressões"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Planejamento individual em ondas, com avaliação de mérito, reuso e critérios verificáveis.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Correção algorítmica com TDD e testes discriminatórios de custo dirigido e extremos.",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "A descoberta ampliou a causa para três inicializadores agrupados; é preciso separar escolha de semente, delta de inserção e limite multi-start.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Provar custo efetivo dirigido e casos adversariais antes/depois sem quebrar extremos ou partida livre.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "07/10/26 03:51",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/task-bg-047/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:408192) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "07/10/26 04:23",
+      "commit_execucao": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+      "arvore_hash": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-047-testes-1791357834932.log",
+      "chave_cache": "24a13fb2ca657a253ed811a2498adb011c884d079a5e02f454ef5331be7e04f0",
+      "digest_insumos": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 04:22",
+      "commit_execucao": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+      "arvore_hash": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-047-tipos-1791357776044.log",
+      "chave_cache": "e13f1e5b571159d792326fb10c7635ed9ca4026d84f985d3a4e988a2bc9a6818",
+      "digest_insumos": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 04:23",
+      "commit_execucao": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+      "arvore_hash": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-047-lint-1791357796768.log",
+      "chave_cache": "50c942c1d654bc694f0ebc635e9425fbec4bd1b98986814c20ed70231a7415b3",
+      "digest_insumos": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuario confirmou no chat: validado, consertado. Rodada nova na versao isolada http://localhost:5174/laboratorio, com relatorio comparativo anexado: 22 paradas; NN 8,23 km, 2-opt 7,67 km, Insercao 7,28 km, Relocate 7,06 km, SPIKE 6,91 km de veiculo. Confirmacao humana do comportamento corrigido; o relatorio comparativo sozinho nao prova a ordem detalhada de atendimento.",
+      "executado_em": "07/10/26 04:22",
+      "commit_execucao": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+      "arvore_hash": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 04:24",
+      "commit_execucao": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+      "arvore_hash": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-047-build-1791357849644.log",
+      "chave_cache": "f447260a6a31aa736ffe7548e5b949a102d5ffa482d83d4b53dd254850b408b1",
+      "digest_insumos": "e9847515b63009a008e9b161a8b5d05a18fde64c",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 04:22",
+  "validacao_motivo": "Usuario confirmou no chat: validado, consertado. Rodada nova na versao isolada http://localhost:5174/laboratorio, com relatorio comparativo anexado: 22 paradas; NN 8,23 km, 2-opt 7,67 km, Insercao 7,28 km, Relocate 7,06 km, SPIKE 6,91 km de veiculo. Confirmacao humana do comportamento corrigido; o relatorio comparativo sozinho nao prova a ordem detalhada de atendimento.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--04h27--TASK-BG-047--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/10/26 04:27",
+    "commit_base": "be2901d18c8c32ae9b1dd1fd61cc75ee8bed7ea9",
+    "digest_do_codigo": "3d8a5eb219ce4ae4c6b970599e67b9ee416463bdd01b109bc552b27169a43bfa",
+    "duracao_ms": 1631,
+    "linhas_adicionadas": 159,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Auto-revisao do diff de stopConstructors.ts/test.ts e stopRefiners.ts/test.ts. Reuso de EffectiveObjectiveEvaluator e matriz dirigida; responsabilidades mantidas; extremos externos/fixos e IDs conferidos; testes deterministas com vermelho/verde e validacao humana. Sem I/O ou logs pessoais novos. Lint das linhas novas limpo. Padroes TypeScript e Vitest dispensados no contexto. Limitacoes: revisao nao independente, sem prova de otimo global. APROVADO COM RESSALVAS: dois pontos nao bloqueantes de telemetria e cobertura especifica.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.ts",
+        "linha": 339,
+        "problema": "As avaliacoes do ranking externo das sementes nao entram em totalOps, enquanto as do construtor NN entram em operationsCount. A telemetria do SPIKE nao contabiliza essa preparacao nova.",
+        "sugestao": "Em melhoria posterior da telemetria de orcamento, definir e aplicar uma contagem uniforme das avaliacoes de custo.",
+        "destino": "divida",
+        "motivo": null
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.test.ts",
+        "linha": 232,
+        "problema": "A regressao de SPIKE tem dois nos e verifica a saida final; Relocate e 2-opt podem corrigir uma semente ruim, logo a assercao nao isola a ordenacao antes de multiStartAttempts.",
+        "sugestao": "Complementar a cobertura com instancia dirigida em que a semente fora do prefixo produza rota distinta mesmo apos refinamento.",
+        "destino": "divida",
+        "motivo": null
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "NN, Insercao e SPIKE agrupados passam a considerar a partida externa. BG-044 absorvida. Validacao humana aprovada na porta 5174; tipos, lint, 1654 testes e build aprovados. Entrega autorizada pelo mantenedor.",
+    "aprendizados": [
+      "A porta 5173 servia a pasta principal; uma rodada nova podia executar o codigo antigo. Conferir o checkout do servidor antes de avaliar a correcao.",
+      "Endpoints fixedDelivery recebem deliveryId membro, nao stopId; a conversao permite que o SPIKE respeite a semente selecionada.",
+      "A tabela de alternativas reconstrui a sequencia por distancia; nao prova o ranking do objetivo efetivo usado na busca."
+    ],
+    "limites_conhecidos": [
+      "Heuristicas nao garantem otimo global; a referencia humana permaneceu melhor na rodada validada.",
+      "Nao foi implementado atendimento automatico ao passar junto a outra parada. O usuario considerou o caso relatado corrigido na versao isolada.",
+      "A contagem de operacoes do SPIKE nao inclui a ordenacao preliminar das sementes; nao representa todas as avaliacoes internas.",
+      "O teste de SPIKE verifica a saida composta; nao isola a selecao das sementes dos refinadores posteriores."
+    ]
+  }
+}

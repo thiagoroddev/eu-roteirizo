@@ -162,7 +162,21 @@ export function runNearestNeighborStops(context: StopConstructorContext, _option
     return { tour };
   };
 
-  const startStopId = fixedStartStopId ?? stops[0].id;
+  let startStopId = fixedStartStopId ?? stops[0].id;
+  if (!fixedStartStopId && endpoints.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+    const eligibleStarts = stops.filter((stop) => stop.id !== fixedEndStopId || stops.length === 1);
+    const rankedStarts = eligibleStarts
+      .map((stop) => ({
+        id: stop.id,
+        cost: objective.evaluateStepCost("start-external", stop.id, matrix, { stop }),
+      }))
+      .sort((a, b) => {
+        if (Math.abs(a.cost - b.cost) > 1e-6) return a.cost - b.cost;
+        return a.id.localeCompare(b.id);
+      });
+    startStopId = rankedStarts[0]?.id ?? startStopId;
+    opsCount += rankedStarts.length;
+  }
   const result = buildSingleTour(startStopId);
 
   const sequenceTraces =
@@ -241,6 +255,42 @@ export function runCheapestInsertionStops(context: StopConstructorContext): Stop
       tour.push(bestSecond);
       uninserted.delete(bestSecond);
     }
+  } else if (endpoints.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate) {
+    const eligibleStarts = [...uninserted].filter((id) => id !== fixedEndStopId || uninserted.size === 1);
+    let initialStopId: string | undefined;
+    let initialCost = Infinity;
+
+    for (const candidateId of eligibleStarts) {
+      opsCount++;
+      const candidate = stopMap.get(candidateId);
+      const cost = objective.evaluateStepCost("start-external", candidateId, matrix, { stop: candidate });
+      if (cost < initialCost - 1e-6 || (Math.abs(cost - initialCost) <= 1e-6 && candidateId.localeCompare(initialStopId ?? "") < 0)) {
+        initialCost = cost;
+        initialStopId = candidateId;
+      }
+    }
+
+    if (initialStopId) {
+      tour.push(initialStopId);
+      uninserted.delete(initialStopId);
+
+      const eligibleSeconds = [...uninserted].filter((id) => id !== fixedEndStopId || uninserted.size === 1);
+      let secondStopId: string | undefined;
+      let secondCost = Infinity;
+      for (const candidateId of eligibleSeconds) {
+        opsCount++;
+        const candidate = stopMap.get(candidateId);
+        const cost = objective.evaluateStepCost(initialStopId, candidateId, matrix, { stop: candidate });
+        if (cost < secondCost - 1e-6 || (Math.abs(cost - secondCost) <= 1e-6 && candidateId.localeCompare(secondStopId ?? "") < 0)) {
+          secondCost = cost;
+          secondStopId = candidateId;
+        }
+      }
+      if (secondStopId) {
+        tour.push(secondStopId);
+        uninserted.delete(secondStopId);
+      }
+    }
   } else {
     // Início livre: seleciona o par de menor custo mútuo
     let bestPair: [string, string] = [stops[0].id, stops[1].id];
@@ -301,7 +351,10 @@ export function runCheapestInsertionStops(context: StopConstructorContext): Stop
         if (pos === 0) {
           // Inserção na cabeça (antes do primeiro elemento)
           const next = tour[0];
-          delta = objective.evaluateStepCost(candId, next, matrix, candCtx);
+          delta =
+            endpoints.start.kind === "externalCoordinate" && endpoints.start.externalCoordinate
+              ? objective.evaluateInsertionDelta("start-external", candId, next, matrix, candCtx)
+              : objective.evaluateStepCost(candId, next, matrix, candCtx);
         } else if (pos === tour.length) {
           // Inserção na cauda (após o último elemento)
           const prev = tour[tour.length - 1];

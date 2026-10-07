@@ -137,4 +137,63 @@ describe("algorithms/stopConstructors.ts - Construtores sobre Paradas", () => {
     // Como s3 é o fim fixo, s3 deve ficar por último, mesmo sendo mais perto de s1
     expect(result.stopSequence).toEqual(["s1", "s2", "s3"]);
   });
+
+  it("nearest neighbor agrupado usa o custo da partida externa e preserva o fim fixo", () => {
+    const stops: LabStop[] = [
+      { id: "stop_far", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_far"], packageCount: 1 },
+      { id: "stop_near", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_near"], packageCount: 1 },
+      { id: "stop_end", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_end"], packageCount: 1 },
+    ];
+    const matrix = createMockMatrix({
+      "start-external->stop_far": { distance: 800, duration: 80 },
+      "start-external->stop_near": { distance: 100, duration: 10 },
+      "start-external->stop_end": { distance: 900, duration: 90 },
+      "stop_near->stop_far": { distance: 50, duration: 5 },
+    });
+    const endpoints: ScenarioEndpoints = {
+      start: { kind: "externalCoordinate", externalCoordinate: { lat: 0, lng: 0 } },
+      end: { kind: "fixedDelivery", deliveryId: "del_end" },
+    };
+
+    const result = runNearestNeighborStops({
+      stops,
+      matrix,
+      endpoints,
+      objective: createEffectiveObjectiveEvaluator(PRESET_VEHICLE_DISTANCE),
+    });
+
+    expect(result.stopSequence).toEqual(["stop_near", "stop_far", "stop_end"]);
+  });
+
+  it("inserção agrupada considera start-external na semente e no delta da cabeça", () => {
+    const stops: LabStop[] = [
+      { id: "stop_a", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_a"], packageCount: 1 },
+      { id: "stop_b", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_b"], packageCount: 1 },
+      { id: "stop_c", kind: "singleton", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["del_c"], packageCount: 1 },
+    ];
+    const matrix = createMockMatrix({
+      "start-external->stop_a": { distance: 10, duration: 1 },
+      "start-external->stop_b": { distance: 500, duration: 50 },
+      "start-external->stop_c": { distance: 2000, duration: 200 },
+      "stop_a->stop_b": { distance: 100, duration: 10 },
+      "stop_a->stop_c": { distance: 500, duration: 50 },
+      "stop_b->stop_c": { distance: 100, duration: 10 },
+      "stop_c->stop_a": { distance: 1, duration: 1 },
+      "stop_c->stop_b": { distance: 500, duration: 50 },
+      "stop_b->stop_a": { distance: 900, duration: 90 },
+    });
+    const endpoints: ScenarioEndpoints = {
+      start: { kind: "externalCoordinate", externalCoordinate: { lat: 0, lng: 0 } },
+      end: { kind: "free" },
+    };
+
+    const result = runCheapestInsertionStops({
+      stops,
+      matrix,
+      endpoints,
+      objective: createEffectiveObjectiveEvaluator(PRESET_VEHICLE_DISTANCE),
+    });
+
+    expect(result.stopSequence).toEqual(["stop_a", "stop_b", "stop_c"]);
+  });
 });
