@@ -1,0 +1,194 @@
+{
+  "gerado_em": "2026-10-07T10:55:51.321Z",
+  "resultados": [
+    {
+      "arquivo": "2026-07-06-V6CY-IPANEMA.json",
+      "pontos_na_matriz": 96,
+      "semaforos": {
+        "fonte": "overpass",
+        "no_retangulo": 188,
+        "na_malha": 177,
+        "erro": null
+      },
+      "matriz_ms": {
+        "atual": 11201,
+        "por_tempo": 555,
+        "razao": 0.05
+      },
+      "pares": {
+        "total": 9120,
+        "caminho_diferente": 1412
+      },
+      "receitas": [
+        {
+          "receita": "imported-order-individual",
+          "ordem_mudou": false,
+          "atual": {
+            "tempo_total_s": 13226,
+            "veiculo_s": 2640,
+            "veiculo_m": 18333
+          },
+          "por_tempo": {
+            "tempo_total_s": 14276,
+            "veiculo_s": 3690,
+            "veiculo_m": 17897
+          }
+        },
+        {
+          "receita": "nearest-neighbor-road-v1",
+          "ordem_mudou": false,
+          "atual": {
+            "tempo_total_s": 11980,
+            "veiculo_s": 1394,
+            "veiculo_m": 9683
+          },
+          "por_tempo": {
+            "tempo_total_s": 12440,
+            "veiculo_s": 1854,
+            "veiculo_m": 9257
+          }
+        },
+        {
+          "receita": "two-opt-directed-v1",
+          "ordem_mudou": true,
+          "atual": {
+            "tempo_total_s": 11980,
+            "veiculo_s": 1394,
+            "veiculo_m": 9683
+          },
+          "por_tempo": {
+            "tempo_total_s": 12434,
+            "veiculo_s": 1848,
+            "veiculo_m": 9233
+          }
+        }
+      ]
+    },
+    {
+      "arquivo": "2026-09-25-9D6V-IPANEMA.json",
+      "pontos_na_matriz": 112,
+      "semaforos": {
+        "fonte": "overpass",
+        "no_retangulo": 152,
+        "na_malha": 142,
+        "erro": null
+      },
+      "matriz_ms": {
+        "atual": 19170,
+        "por_tempo": 853,
+        "razao": 0.04
+      },
+      "pares": {
+        "total": 12432,
+        "caminho_diferente": 4086
+      },
+      "receitas": [
+        {
+          "receita": "imported-order-individual",
+          "ordem_mudou": false,
+          "atual": {
+            "tempo_total_s": 16269,
+            "veiculo_s": 3703,
+            "veiculo_m": 25712
+          },
+          "por_tempo": {
+            "tempo_total_s": 16915,
+            "veiculo_s": 4349,
+            "veiculo_m": 21929
+          }
+        },
+        {
+          "receita": "nearest-neighbor-road-v1",
+          "ordem_mudou": true,
+          "atual": {
+            "tempo_total_s": 13959,
+            "veiculo_s": 1393,
+            "veiculo_m": 9675
+          },
+          "por_tempo": {
+            "tempo_total_s": 14409,
+            "veiculo_s": 1843,
+            "veiculo_m": 8962
+          }
+        },
+        {
+          "receita": "two-opt-directed-v1",
+          "ordem_mudou": true,
+          "atual": {
+            "tempo_total_s": 13959,
+            "veiculo_s": 1393,
+            "veiculo_m": 9675
+          },
+          "por_tempo": {
+            "tempo_total_s": 14409,
+            "veiculo_s": 1843,
+            "veiculo_m": 8962
+          }
+        }
+      ]
+    },
+    {
+      "arquivo": "2026-09-29-ES9Q-IPANEMA.json",
+      "pontos_na_matriz": 130,
+      "semaforos": {
+        "fonte": "unavailable",
+        "no_retangulo": 0,
+        "na_malha": 0,
+        "erro": "https://overpass-api.de/api/interpreter: HTTP 504 | https://overpass.private.coffee/api/interpreter: HTTP 504 | https://overpass-api.de/api/interpreter: HTTP 504 | https://overpass.private.coffee/api/interpreter: HTTP 504"
+      },
+      "matriz_ms": {
+        "atual": 21614,
+        "por_tempo": 818,
+        "razao": 0.04
+      },
+      "pares": {
+        "total": 16770,
+        "caminho_diferente": 4342
+      },
+      "receitas": [
+        {
+          "receita": "imported-order-individual",
+          "ordem_mudou": false,
+          "atual": {
+            "tempo_total_s": 15697,
+            "veiculo_s": 3363,
+            "veiculo_m": 23353
+          },
+          "por_tempo": {
+            "tempo_total_s": 15322,
+            "veiculo_s": 2988,
+            "veiculo_m": 22461
+          }
+        },
+        {
+          "receita": "nearest-neighbor-road-v1",
+          "ordem_mudou": true,
+          "atual": {
+            "tempo_total_s": 14147,
+            "veiculo_s": 1813,
+            "veiculo_m": 12593
+          },
+          "por_tempo": {
+            "tempo_total_s": 13627,
+            "veiculo_s": 1293,
+            "veiculo_m": 9772
+          }
+        },
+        {
+          "receita": "two-opt-directed-v1",
+          "ordem_mudou": true,
+          "atual": {
+            "tempo_total_s": 14089,
+            "veiculo_s": 1755,
+            "veiculo_m": 12191
+          },
+          "por_tempo": {
+            "tempo_total_s": 13627,
+            "veiculo_s": 1293,
+            "veiculo_m": 9772
+          }
+        }
+      ]
+    }
+  ]
+}

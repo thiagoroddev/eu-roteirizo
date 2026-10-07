@@ -23,6 +23,8 @@ import { LocalRoadProvider, type RoadRoutingProvider } from "../providers/localR
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
 import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider } from "../providers/valhallaProvider";
+import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
+import { fetchTrafficSignals } from "../providers/trafficSignals";
 
 export interface LabCliOptions {
   readonly runId?: string;
@@ -37,8 +39,10 @@ export interface LabCliOptions {
   readonly maxOperations?: number;
   readonly outputDir?: string;
   readonly seed?: number;
-  readonly motor?: "local" | "valhalla";
-  readonly routingEngine?: "local" | "valhalla";
+  readonly motor?: RoutingEngineId;
+  readonly routingEngine?: RoutingEngineId;
+  /** Nos com semaforo para o motor "local-time"; ausente, busca na Overpass pelo retangulo da malha. */
+  readonly trafficSignals?: ReadonlySet<number>;
   readonly assumptions?: Partial<OperationalAssumptions>;
   readonly valhallaUrl?: string;
 }
@@ -138,6 +142,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   let roadProvider: RoadRoutingProvider;
   let walkingProvider: WalkingRoutingProvider;
   let roadGraphFingerprint: string;
+  let timeProviderStats: TimeAwareRoadProvider["stats"] | null = null;
 
   if (engine === "valhalla") {
     const valhallaClient = new ValhallaClient(options.valhallaUrl);
@@ -172,12 +177,28 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
         ? options.assumptions.walkingSpeedMps
         : undefined;
 
-    roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH });
+    if (engine === "local-time" && roadGraph) {
+      // A* por tempo (TASK-SPIKE-006).
+      let signals = options.trafficSignals;
+      if (!signals) {
+        const lats = [...roadGraph.coords.values()].map((c) => c.lat);
+        const lngs = [...roadGraph.coords.values()].map((c) => c.lng);
+        const fetched = await fetchTrafficSignals({ south: Math.min(...lats), west: Math.min(...lngs), north: Math.max(...lats), east: Math.max(...lngs) });
+        if (fetched.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${fetched.error}`);
+        signals = fetched.ids;
+      }
+      const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH, signals });
+      timeProvider.preparar(collectScenarioPoints(scenario));
+      roadProvider = timeProvider;
+      timeProviderStats = timeProvider.stats;
+    } else {
+      roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH });
+    }
     walkingProvider = new LocalWalkingProvider(roadGraph ? roadGraph : null, {
       fallbackOnUnreachable: true,
       walkingSpeedMps,
     });
-    roadGraphFingerprint = computeRoadGraphFingerprint(roadGraph);
+    roadGraphFingerprint = `${computeRoadGraphFingerprint(roadGraph)}${engine === "local-time" && roadGraph ? ":time" : ""}`;
   }
 
   const effectiveAssumptions: Partial<OperationalAssumptions> = {
@@ -201,6 +222,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     seed: options.seed,
     captureDecisionTrace: true,
   });
+  if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
 
   // 7. Gravação de artefatos
   const outDir = options.outputDir ?? join(process.cwd(), ".mentor-saidas", "routing-lab", runId);
@@ -244,7 +266,7 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
     const arg = args[i];
     if (arg === "--motor" && args[i + 1]) {
       const val = args[++i];
-      if (val === "local" || val === "valhalla") {
+      if (val === "local" || val === "valhalla" || val === "local-time") {
         options.motor = val;
       }
     } else if (arg === "--scenario" && args[i + 1]) {

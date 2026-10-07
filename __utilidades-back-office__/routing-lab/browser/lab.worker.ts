@@ -13,6 +13,8 @@ import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
+import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
+import { fetchTrafficSignals } from "../providers/trafficSignals";
 import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, enrichAttemptWithValhallaRoutes } from "../providers/valhallaProvider";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
@@ -110,6 +112,33 @@ async function createProviders(
   const hasGraph = !!roadGraph && !!roadGraph.coords && roadGraph.coords.size > 0;
   const vehicleSpeedKmH = assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(assumptions.vehicleSpeedKmH) && assumptions.vehicleSpeedKmH > 0 ? assumptions.vehicleSpeedKmH : undefined;
   const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : undefined;
+  if (routingEngine === "local-time" && hasGraph && roadGraph) {
+    // A* por tempo (TASK-SPIKE-006): semaforos do OSM no retangulo da malha; sem eles, roda e avisa.
+    let south = Infinity,
+      west = Infinity,
+      north = -Infinity,
+      east = -Infinity;
+    for (const c of roadGraph.coords.values()) {
+      south = Math.min(south, c.lat);
+      north = Math.max(north, c.lat);
+      west = Math.min(west, c.lng);
+      east = Math.max(east, c.lng);
+    }
+    const signals = await fetchTrafficSignals({ south, west, north, east }, { signal });
+    if (signals.source === "unavailable") console.warn(`[routing-lab/worker] A* por tempo sem semaforos (Overpass indisponivel): ${signals.error}`);
+    else console.info(`[routing-lab/worker] A* por tempo com ${signals.ids.size} nos de semaforo do OSM.`);
+    const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH, signals: signals.ids });
+    if (pointsForValhalla && pointsForValhalla.length > 0) {
+      const t0 = performance.now();
+      timeProvider.preparar(pointsForValhalla);
+      console.info(`[routing-lab/worker] Matriz do A* por tempo em ${Math.round(performance.now() - t0)}ms (${pointsForValhalla.length} pontos, uma busca por origem).`);
+    }
+    return {
+      hasGraph,
+      roadProvider: timeProvider,
+      walkingProvider: new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true, walkingSpeedMps }),
+    };
+  }
   return {
     hasGraph,
     roadProvider: hasGraph ? new LocalRoadProvider(roadGraph ?? null, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH }),

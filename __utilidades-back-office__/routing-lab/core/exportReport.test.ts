@@ -632,6 +632,18 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("`N/D`");
   });
 
+  it("generateFullLabReport identifica o A* por tempo (TASK-SPIKE-006) e nao o confunde com o geodesico", () => {
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      routingEngine: "local-time",
+      attempts: [],
+    });
+
+    expect(report).toContain("- **Motor de Roteamento**: **A* por tempo (protótipo)**");
+    expect(report).not.toContain("Geodésico (Sintético)");
+  });
+
   it("generateFullLabReport documenta o motor Valhalla (Local) nos metadados e topologia", () => {
     const report = generateFullLabReport({
       scenario: mockScenario,

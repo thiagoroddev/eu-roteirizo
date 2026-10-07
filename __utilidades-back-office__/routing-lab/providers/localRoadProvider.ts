@@ -14,6 +14,7 @@ import { matchToGraph } from "../../../src/utils/routing/match";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate, PathEvidence } from "../core/types";
+import type { TimeBreakdown } from "./timeAwareAStar";
 
 export interface RoadRouteSegment {
   readonly distanceMeters: number;
@@ -22,6 +23,8 @@ export interface RoadRouteSegment {
   readonly streetNames: readonly string[];
   readonly isConnected: boolean;
   readonly evidence?: PathEvidence;
+  /** Parcelas do tempo, so no motor A* por tempo (TASK-SPIKE-006). */
+  readonly timeBreakdown?: TimeBreakdown;
 }
 
 export interface RoadRoutingProvider {

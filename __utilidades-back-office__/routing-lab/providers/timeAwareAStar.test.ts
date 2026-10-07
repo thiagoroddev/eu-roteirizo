@@ -1,0 +1,196 @@
+import { describe, it, expect } from "vitest";
+import { aStar } from "../../../src/utils/routing/aStar";
+import { buildGraph, type NodeId, type OsmElement, type RoadGraph } from "../../../src/utils/routing/graph";
+import { timeAwareAStar, timeAwareOneToMany, DEFAULT_TIME_COSTS } from "./timeAwareAStar";
+
+/**
+ * Malhas sinteticas em metros (x = leste, y = norte) perto de Ipanema. Cada cenario e montado para
+ * distancia e tempo escolherem caminhos diferentes, com a resposta certa definida antes de rodar
+ * (TASK-SPIKE-006).
+ */
+const LAT0 = -22.984;
+const LNG0 = -43.2;
+const M_PER_DEG_LAT = 111_320;
+const M_PER_DEG_LNG = M_PER_DEG_LAT * Math.cos((LAT0 * Math.PI) / 180);
+
+type Pts = Record<number, [number, number]>;
+
+function way(pts: Pts, nodes: number[], tags: Record<string, string> = {}): OsmElement {
+  return {
+    type: "way",
+    nodes,
+    geometry: nodes.map((id) => ({ lat: LAT0 + pts[id][1] / M_PER_DEG_LAT, lon: LNG0 + pts[id][0] / M_PER_DEG_LNG })),
+    tags: { highway: "residential", ...tags },
+  };
+}
+
+const graphOf = (pts: Pts, ways: [number[], Record<string, string>?][]): RoadGraph => buildGraph(ways.map(([nodes, tags]) => way(pts, nodes, tags)));
+
+const opts = (signals: NodeId[] = []) => ({ signals: new Set<NodeId>(signals), costs: DEFAULT_TIME_COSTS });
+
+/** Gerador deterministico e malha em grade com classes, maos unicas e semaforos sorteados. */
+const seeded = (start: number): (() => number) => {
+  let seed = start;
+  return () => {
+    seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+    return seed / 2_147_483_648;
+  };
+};
+
+const randomGrid = (rand: () => number): { graph: RoadGraph; signals: number[]; size: number } => {
+  const classes = ["primary", "secondary", "tertiary", "residential", "service"];
+  const n = 6;
+  const pts: Pts = {};
+  const id = (r: number, c: number): number => r * n + c + 1;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) pts[id(r, c)] = [c * 80 + (rand() - 0.5) * 30, r * 80 + (rand() - 0.5) * 30];
+  const ways: [number[], Record<string, string>?][] = [];
+  const pick = (): Record<string, string> => ({ highway: classes[Math.floor(rand() * classes.length)], ...(rand() < 0.25 ? { oneway: "yes" } : {}) });
+  for (let r = 0; r < n; r++) for (let c = 0; c < n - 1; c++) if (rand() < 0.85) ways.push([[id(r, c), id(r, c + 1)], pick()]);
+  for (let r = 0; r < n - 1; r++) for (let c = 0; c < n; c++) if (rand() < 0.85) ways.push([[id(r, c), id(r + 1, c)], pick()]);
+  const signals = Object.keys(pts)
+    .map(Number)
+    .filter(() => rand() < 0.3);
+  return { graph: graphOf(pts, ways), signals, size: n * n };
+};
+
+/**
+ * Cenario 1: de S, o destino G fica a 300 m pela reta com 3 semaforos (nos 2, 3, 4) ou a 400 m
+ * pelo desvio livre (5, 6). Pela distancia: reta. Pelo tempo: desvio.
+ */
+const SIGNALS_PTS: Pts = { 1: [0, 0], 2: [75, 0], 3: [150, 0], 4: [225, 0], 9: [300, 0], 5: [0, 50], 6: [300, 50] };
+const SIGNALS_WAYS: [number[], Record<string, string>?][] = [[[1, 2, 3, 4, 9]], [[1, 5, 6, 9]]];
+
+describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
+  it("prefere a reta livre mais longa a rota curta com tres semaforos", () => {
+    const graph = graphOf(SIGNALS_PTS, SIGNALS_WAYS);
+
+    const byDistance = aStar(graph, 1, 9);
+    const byTime = timeAwareAStar(graph, 1, 9, opts([2, 3, 4]));
+
+    expect(byDistance.path).toEqual([1, 2, 3, 4, 9]);
+    expect(byTime.path).toEqual([1, 5, 6, 9]);
+    expect(byTime.breakdown.signals.count).toBe(0);
+  });
+
+  it("controle sem semaforo nem conversao devolve o mesmo caminho do A* por distancia", () => {
+    const graph = graphOf(SIGNALS_PTS, SIGNALS_WAYS);
+
+    const byDistance = aStar(graph, 1, 9);
+    const byTime = timeAwareAStar(graph, 1, 9, opts());
+
+    expect(byTime.path).toEqual(byDistance.path);
+    expect(byTime.distanceMeters).toBeCloseTo(byDistance.distance, 6);
+  });
+
+  /**
+   * Cenario 2: S -> A e mao unica para leste. G fica logo atras de A (A -> G e quase um retorno, ~174
+   * graus). O contorno A -> C -> D -> G evita o retorno. Com C perto, contornar e mais rapido; com C
+   * longe, o retorno compensa. O A* atual soma 1500 m de penalidade ao retorno e contorna nos dois.
+   */
+  const uturnGraph = (detourDepth: number): RoadGraph =>
+    graphOf({ 1: [0, 0], 2: [100, 0], 3: [50, -5], 4: [100, -detourDepth], 5: [50, -detourDepth], 7: [150, 0] }, [[[1, 2], { oneway: "yes" }], [[2, 7]], [[2, 3]], [[2, 4, 5, 3]]]);
+
+  it("troca retorno por contorno do quarteirao so quando o contorno leva menos tempo", () => {
+    const near = uturnGraph(60);
+    const far = uturnGraph(200);
+
+    const nearByTime = timeAwareAStar(near, 1, 3, opts());
+    const farByTime = timeAwareAStar(far, 1, 3, opts());
+    const farByDistance = aStar(far, 1, 3);
+
+    expect(nearByTime.path).toEqual([1, 2, 4, 5, 3]);
+    expect(nearByTime.breakdown.uTurns.count).toBe(0);
+    expect(farByTime.path).toEqual([1, 2, 3]);
+    expect(farByTime.breakdown.uTurns.count).toBe(1);
+    expect(farByDistance.path).toEqual([1, 2, 4, 5, 3]);
+  });
+
+  /**
+   * Cenario 3: de X (chegando para o norte por S), o caminho da esquerda (X -> L1 -> L2 -> G) tem duas
+   * esquerdas de 90 graus e e mais curto; o da direita (X -> R1 -> R2 -> G) tem tres direitas e e ~35 m
+   * mais longo. Os tocos (90+) fazem de cada esquina um cruzamento de verdade. Mao direita: esquerda
+   * cruza o fluxo e custa mais.
+   */
+  it("prefere tres conversoes a direita a duas a esquerda cruzando o fluxo", () => {
+    const graph = graphOf({ 1: [0, -50], 2: [0, 0], 3: [-50, 0], 4: [-50, -100], 5: [70, 0], 6: [70, -100], 8: [0, -150], 91: [0, 40], 92: [-90, 0], 93: [-90, -100], 94: [110, 0], 95: [110, -100] }, [
+      [[1, 2], { oneway: "yes" }],
+      [[2, 91]],
+      [[2, 3, 4, 8]],
+      [[2, 5, 6, 8]],
+      [[3, 92]],
+      [[4, 93]],
+      [[5, 94]],
+      [[6, 95]],
+    ]);
+
+    const byDistance = aStar(graph, 1, 8);
+    const byTime = timeAwareAStar(graph, 1, 8, opts());
+
+    expect(byDistance.path).toEqual([1, 2, 3, 4, 8]);
+    expect(byTime.path).toEqual([1, 2, 5, 6, 8]);
+    expect(byTime.breakdown.rightTurns.count).toBe(3);
+    expect(byTime.breakdown.leftTurns.count).toBe(0);
+  });
+
+  it("custo igual ao Dijkstra por forca bruta em malhas aleatorias", () => {
+    const rand = seeded(7);
+    for (let trial = 0; trial < 12; trial++) {
+      const { graph, signals, size } = randomGrid(rand);
+      for (let k = 0; k < 6; k++) {
+        const from = 1 + Math.floor(rand() * size);
+        const to = 1 + Math.floor(rand() * size);
+        const withHeuristic = timeAwareAStar(graph, from, to, opts(signals));
+        const bruteForce = timeAwareAStar(graph, from, to, { ...opts(signals), heuristic: false });
+        expect(withHeuristic.durationSeconds).toBeCloseTo(bruteForce.durationSeconds, 6);
+      }
+    }
+  });
+
+  it("um-para-muitos da o mesmo tempo que o A* par a par em malhas aleatorias", () => {
+    const rand = seeded(11);
+    for (let trial = 0; trial < 8; trial++) {
+      const { graph, signals, size } = randomGrid(rand);
+      const from = 1 + Math.floor(rand() * size);
+      const goals = new Set<NodeId>(Array.from({ length: size }, (_, i) => i + 1));
+
+      const all = timeAwareOneToMany(graph, from, goals, opts(signals));
+
+      for (const to of goals) {
+        const single = timeAwareAStar(graph, from, to, opts(signals));
+        expect(all.get(to)?.durationSeconds ?? Infinity).toBeCloseTo(single.durationSeconds, 6);
+      }
+    }
+  });
+
+  it("parcelas somam a duracao e contam cada evento", () => {
+    const graph = graphOf(SIGNALS_PTS, SIGNALS_WAYS);
+
+    const result = timeAwareAStar(graph, 1, 9, opts());
+    const withSignals = timeAwareAStar(graph, 1, 4, opts([2, 3]));
+
+    const sum = (r: typeof result): number =>
+      r.breakdown.travel.seconds + r.breakdown.straight.seconds + r.breakdown.rightTurns.seconds + r.breakdown.leftTurns.seconds + r.breakdown.uTurns.seconds + r.breakdown.signals.seconds;
+    expect(sum(result)).toBeCloseTo(result.durationSeconds, 9);
+    expect(sum(withSignals)).toBeCloseTo(withSignals.durationSeconds, 9);
+    expect(withSignals.path).toEqual([1, 2, 3, 4]);
+    expect(withSignals.breakdown.signals.count).toBe(2);
+    expect(withSignals.breakdown.signals.seconds).toBeCloseTo(2 * DEFAULT_TIME_COSTS.signalSeconds, 9);
+  });
+
+  it("semaforos a menos de 30 m contam uma vez so no mesmo trajeto", () => {
+    const graph = graphOf({ 1: [0, 0], 2: [100, 0], 3: [120, 0], 4: [300, 0] }, [[[1, 2, 3, 4]]]);
+
+    const result = timeAwareAStar(graph, 1, 4, opts([2, 3]));
+
+    expect(result.breakdown.signals.count).toBe(1);
+  });
+
+  it("devolve sem caminho quando o destino e inalcancavel", () => {
+    const graph = graphOf({ 1: [0, 0], 2: [100, 0], 3: [500, 0], 4: [600, 0] }, [[[1, 2]], [[3, 4]]]);
+
+    const result = timeAwareAStar(graph, 1, 4, opts());
+
+    expect(result.path).toBeNull();
+    expect(result.durationSeconds).toBe(Infinity);
+  });
+});

@@ -1,0 +1,377 @@
+/**
+ * providers/timeAwareAStar.ts - A* por tempo sobre o grafo dirigido do OSM (TASK-SPIKE-006, prototipo).
+ *
+ * Problema canonico: fastest path with turn costs. O custo de cada passo e em segundos:
+ * - deslocamento: comprimento da aresta / velocidade da classe da via;
+ * - conversao, so em cruzamento (mais de duas ruas no no) ou retorno: sigmoide do perfil de carro do
+ *   OSRM (car.lua, process_turn), +2 s quando cruza o fluxo (esquerda com mao direita), 20 s no retorno;
+ * - semaforo: espera ao entrar em no com semaforo; nos a menos de 30 m formam um so semaforo.
+ *
+ * Todos os valores sao ESTIMATIVAS de partida (DEFAULT_TIME_COSTS), nao medicoes. O estado da busca e
+ * (no, no anterior, ultimo grupo de semaforos), para a conversao e a deduplicacao do semaforo
+ * dependerem do caminho sem perder o otimo. Heuristica: distancia geodesica / maior velocidade, que
+ * nunca superestima o tempo. O A* do app (src/utils/routing/aStar.ts) nao muda.
+ */
+
+import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
+import type { LatLng } from "../../../src/types/routing";
+import { haversine } from "../../../src/utils/routing/geo";
+import { MinHeap } from "../../../src/utils/routing/minHeap";
+
+export interface TimeCosts {
+  /** Velocidade da via residencial (km/h); as outras classes saem dela pelos fatores. */
+  readonly baseSpeedKmH: number;
+  /** Fator sobre a velocidade base por classe `highway` do OSM; classe ausente usa 1. */
+  readonly classSpeedFactors: Readonly<Record<string, number>>;
+  /** Teto da sigmoide de conversao (OSRM `turn_penalty`). */
+  readonly turnPenaltySeconds: number;
+  /** Vies da sigmoide para o lado sem fluxo contrario (OSRM `turn_bias`). */
+  readonly turnBias: number;
+  /** Segundos por cruzar o fluxo contrario (OSRM `oncoming_turn_penalty`). */
+  readonly oncomingTurnSeconds: number;
+  /** Segundos do retorno (OSRM `u_turn_penalty`). */
+  readonly uTurnSeconds: number;
+  /** Angulo a partir do qual a conversao e retorno. */
+  readonly uTurnAngleDegrees: number;
+  /** Angulo abaixo do qual a passagem pelo cruzamento conta como seguir reto. */
+  readonly straightMaxAngleDegrees: number;
+  /** Espera media estimada por semaforo. */
+  readonly signalSeconds: number;
+  /** Semaforos a menos desta distancia sao o mesmo cruzamento. */
+  readonly signalClusterMeters: number;
+  /** Longe disto do ultimo grupo de semaforos, a busca esquece o grupo. */
+  readonly signalForgetMeters: number;
+}
+
+/**
+ * Estimativas de partida. Velocidades urbanas: residencial 25 km/h, servico 15, living_street 10 (as do
+ * OSRM); as classes altas foram reduzidas dos valores de rodovia do OSRM para cidade.
+ */
+export const DEFAULT_TIME_COSTS: TimeCosts = Object.freeze({
+  baseSpeedKmH: 25,
+  classSpeedFactors: Object.freeze({
+    motorway: 2.4,
+    motorway_link: 1.6,
+    trunk: 2.0,
+    trunk_link: 1.4,
+    primary: 1.6,
+    primary_link: 1.2,
+    secondary: 1.4,
+    secondary_link: 1.2,
+    tertiary: 1.2,
+    tertiary_link: 1.0,
+    unclassified: 1.0,
+    residential: 1.0,
+    service: 0.6,
+    living_street: 0.4,
+  }),
+  turnPenaltySeconds: 7.5,
+  turnBias: 1.075,
+  oncomingTurnSeconds: 2.0,
+  uTurnSeconds: 20,
+  uTurnAngleDegrees: 160,
+  straightMaxAngleDegrees: 30,
+  signalSeconds: 15,
+  signalClusterMeters: 30,
+  signalForgetMeters: 60,
+});
+
+export interface TimeAwareAStarOptions {
+  /** Ids dos nos com semaforo (`highway=traffic_signals` ou `crossing=traffic_signals`). */
+  readonly signals: ReadonlySet<NodeId>;
+  readonly costs?: TimeCosts;
+  /** `false` vira Dijkstra (heuristica zero): referencia de otimalidade nos testes. */
+  readonly heuristic?: boolean;
+  /** Nos de cruzamento ja calculados (o provedor calcula uma vez por malha). */
+  readonly junctions?: ReadonlySet<NodeId>;
+  /** Cruzamentos e grupos de semaforos ja calculados; sem ele, cada busca recalcula. */
+  readonly context?: TimeSearchContext;
+}
+
+export interface TimeComponent {
+  count: number;
+  seconds: number;
+}
+
+export interface TimeBreakdown {
+  readonly travel: TimeComponent;
+  /** Cruzamentos atravessados em frente (custo quase zero, contados para a auditoria). */
+  readonly straight: TimeComponent;
+  readonly rightTurns: TimeComponent;
+  readonly leftTurns: TimeComponent;
+  readonly uTurns: TimeComponent;
+  readonly signals: TimeComponent;
+}
+
+export interface TimeAwareAStarResult {
+  readonly path: NodeId[] | null;
+  readonly distanceMeters: number;
+  readonly durationSeconds: number;
+  readonly breakdown: TimeBreakdown;
+}
+
+type TurnKind = "straight" | "right" | "left" | "uTurn";
+
+const DEG_TO_RAD = Math.PI / 180;
+
+/** Angulo assinado entre a chegada p1->p2 e a saida p2->p3: positivo a direita, negativo a esquerda. */
+export const signedTurnAngle = (p1: LatLng, p2: LatLng, p3: LatLng): number => {
+  const v1x = (p2.lng - p1.lng) * Math.cos(p1.lat * DEG_TO_RAD);
+  const v1y = p2.lat - p1.lat;
+  const v2x = (p3.lng - p2.lng) * Math.cos(p2.lat * DEG_TO_RAD);
+  const v2y = p3.lat - p2.lat;
+  if (Math.hypot(v1x, v1y) === 0 || Math.hypot(v2x, v2y) === 0) return 0;
+  const cross = v1x * v2y - v1y * v2x;
+  const dot = v1x * v2x + v1y * v2y;
+  // atan2(cross, dot) e anti-horario positivo (esquerda); o OSRM usa direita positiva.
+  return -(Math.atan2(cross, dot) * 180) / Math.PI;
+};
+
+/** Segundos e tipo de uma conversao, pelo process_turn do OSRM (mao direita). */
+export const turnSeconds = (angle: number, isJunction: boolean, involvesRoundabout: boolean, costs: TimeCosts): { seconds: number; kind: TurnKind } | null => {
+  const abs = Math.abs(angle);
+  const isUTurn = abs >= costs.uTurnAngleDegrees;
+  if (!isJunction && !isUTurn) return null;
+  const bias = costs.turnBias;
+  let seconds =
+    angle >= 0 ? costs.turnPenaltySeconds / (1 + Math.exp(-((13 / bias) * (angle / 180) - 6.5 * bias))) : costs.turnPenaltySeconds / (1 + Math.exp(-(13 * bias * (-angle / 180) - 6.5 / bias)));
+  if (involvesRoundabout && !isUTurn) seconds = 0;
+  const crossesOncoming = angle < 0;
+  if (crossesOncoming && !isUTurn && isJunction && !involvesRoundabout) {
+    seconds += costs.oncomingTurnSeconds / (1 + Math.exp(-((13 * abs) / 180 - 3.25)));
+  }
+  if (isUTurn) seconds += costs.uTurnSeconds;
+  const kind: TurnKind = isUTurn ? "uTurn" : abs < costs.straightMaxAngleDegrees ? "straight" : angle > 0 ? "right" : "left";
+  return { seconds, kind };
+};
+
+/** Nos com mais de dois vizinhos distintos, contando arestas nos dois sentidos. */
+export const findJunctions = (graph: RoadGraph): Set<NodeId> => {
+  const neighbors = new Map<NodeId, Set<NodeId>>();
+  const link = (a: NodeId, b: NodeId): void => {
+    const set = neighbors.get(a);
+    if (set) set.add(b);
+    else neighbors.set(a, new Set([b]));
+  };
+  for (const [from, edges] of graph.adj) {
+    for (const e of edges) {
+      link(from, e.to);
+      link(e.to, from);
+    }
+  }
+  const junctions = new Set<NodeId>();
+  for (const [id, set] of neighbors) if (set.size > 2) junctions.add(id);
+  return junctions;
+};
+
+interface SignalClusters {
+  readonly clusterOf: Map<NodeId, number>;
+  readonly centroids: LatLng[];
+}
+
+/** Agrupa semaforos a menos de `clusterMeters` (componentes conexas por distancia). */
+const clusterSignals = (graph: RoadGraph, signals: ReadonlySet<NodeId>, clusterMeters: number): SignalClusters => {
+  const ids = [...signals].filter((id) => graph.coords.has(id));
+  const parent = ids.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      if (haversine(graph.coords.get(ids[i])!, graph.coords.get(ids[j])!) < clusterMeters) parent[find(i)] = find(j);
+    }
+  }
+  const rootToCluster = new Map<number, number>();
+  const sums: { lat: number; lng: number; n: number }[] = [];
+  const clusterOf = new Map<NodeId, number>();
+  ids.forEach((id, i) => {
+    const root = find(i);
+    let c = rootToCluster.get(root);
+    if (c === undefined) {
+      c = sums.length;
+      rootToCluster.set(root, c);
+      sums.push({ lat: 0, lng: 0, n: 0 });
+    }
+    const p = graph.coords.get(id)!;
+    sums[c].lat += p.lat;
+    sums[c].lng += p.lng;
+    sums[c].n += 1;
+    clusterOf.set(id, c);
+  });
+  return { clusterOf, centroids: sums.map((s) => ({ lat: s.lat / s.n, lng: s.lng / s.n })) };
+};
+
+const speedMps = (highway: string | undefined, costs: TimeCosts): number => (costs.baseSpeedKmH * (costs.classSpeedFactors[highway ?? ""] ?? 1) * 1000) / 3600;
+
+interface Step {
+  readonly seconds: number;
+  readonly meters: number;
+  readonly travelSeconds: number;
+  readonly turn: { seconds: number; kind: TurnKind } | null;
+  readonly signalCharged: boolean;
+  readonly nextCluster: number | null;
+}
+
+const emptyBreakdown = (): TimeBreakdown => ({
+  travel: { count: 0, seconds: 0 },
+  straight: { count: 0, seconds: 0 },
+  rightTurns: { count: 0, seconds: 0 },
+  leftTurns: { count: 0, seconds: 0 },
+  uTurns: { count: 0, seconds: 0 },
+  signals: { count: 0, seconds: 0 },
+});
+
+/** O que nao depende da busca: cruzamentos e grupos de semaforos, calculados uma vez por malha. */
+export interface TimeSearchContext {
+  readonly junctions: ReadonlySet<NodeId>;
+  readonly clusterOf: ReadonlyMap<NodeId, number>;
+  readonly centroids: readonly LatLng[];
+}
+
+export const prepareTimeSearch = (graph: RoadGraph, signals: ReadonlySet<NodeId>, costs: TimeCosts = DEFAULT_TIME_COSTS): TimeSearchContext => ({
+  junctions: findJunctions(graph),
+  ...clusterSignals(graph, signals, costs.signalClusterMeters),
+});
+
+const NO_PATH = (): TimeAwareAStarResult => ({ path: null, distanceMeters: Infinity, durationSeconds: Infinity, breakdown: emptyBreakdown() });
+
+/**
+ * Busca por tempo de `startId` ate cada no de `goals`. Com `heuristicGoal`, A* guiado por ele (um destino
+ * so); sem, Dijkstra um-para-muitos: o primeiro estado de cada destino que sai da fila e o otimo, e a busca
+ * para quando todos os destinos sairam.
+ */
+const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<NodeId>, costs: TimeCosts, context: TimeSearchContext, heuristicGoal: LatLng | null): Map<NodeId, TimeAwareAStarResult> => {
+  const { coords, adj } = graph;
+  const { junctions, clusterOf, centroids } = context;
+  const maxSpeed = (costs.baseSpeedKmH * Math.max(1, ...Object.values(costs.classSpeedFactors)) * 1000) / 3600;
+  const heuristic = (id: NodeId): number => {
+    if (!heuristicGoal) return 0;
+    const c = coords.get(id);
+    return c ? haversine(c, heuristicGoal) / maxSpeed : 0;
+  };
+
+  /** Custo de sair de `node` (chegando de `fromNode`) pela aresta, com o grupo de semaforos vigente. */
+  const step = (fromNode: NodeId | null, node: NodeId, edge: { to: NodeId; weight: number; highway?: string; isRoundabout?: boolean }, cluster: number | null, inboundRoundabout: boolean): Step => {
+    const travelSeconds = edge.weight / speedMps(edge.highway, costs);
+    let turn: Step["turn"] = null;
+    const fromCoord = fromNode !== null ? coords.get(fromNode) : undefined;
+    const curCoord = coords.get(node);
+    const nextCoord = coords.get(edge.to);
+    if (fromCoord && curCoord && nextCoord) {
+      const angle = fromNode === edge.to ? 180 : signedTurnAngle(fromCoord, curCoord, nextCoord);
+      turn = turnSeconds(angle, junctions.has(node), inboundRoundabout || edge.isRoundabout === true, costs);
+    }
+    let nextCluster = cluster;
+    if (nextCluster !== null && nextCoord && haversine(nextCoord, centroids[nextCluster]) > costs.signalForgetMeters) nextCluster = null;
+    const signalCluster = clusterOf.get(edge.to);
+    let signalCharged = false;
+    if (signalCluster !== undefined && signalCluster !== nextCluster) {
+      signalCharged = true;
+      nextCluster = signalCluster;
+    } else if (signalCluster !== undefined) {
+      nextCluster = signalCluster;
+    }
+    const seconds = travelSeconds + (turn?.seconds ?? 0) + (signalCharged ? costs.signalSeconds : 0);
+    return { seconds, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster };
+  };
+
+  interface State {
+    readonly node: NodeId;
+    readonly fromNode: NodeId | null;
+    readonly cluster: number | null;
+    readonly inboundRoundabout: boolean;
+  }
+  interface Frontier extends State {
+    readonly priority: number;
+  }
+  const keyOf = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.cluster ?? ""}`;
+
+  const results = new Map<NodeId, TimeAwareAStarResult>();
+  if (!coords.has(startId)) return results;
+  const pending = new Set([...goals].filter((g) => coords.has(g)));
+  const start: State = { node: startId, fromNode: null, cluster: clusterOf.get(startId) ?? null, inboundRoundabout: false };
+  const gScore = new Map<string, number>([[keyOf(start), 0]]);
+  const cameFrom = new Map<string, { prev: State; step: Step }>();
+  const settled = new Set<string>();
+  const open = new MinHeap<Frontier>((a, b) => a.priority - b.priority);
+  open.push({ ...start, priority: heuristic(startId) });
+
+  const finish = (best: State): TimeAwareAStarResult => {
+    const path: NodeId[] = [best.node];
+    const steps: Step[] = [];
+    let cursor: State = best;
+    for (;;) {
+      const link = cameFrom.get(keyOf(cursor));
+      if (!link) break;
+      steps.unshift(link.step);
+      path.unshift(link.prev.node);
+      cursor = link.prev;
+    }
+    const breakdown = emptyBreakdown();
+    let distanceMeters = 0;
+    let durationSeconds = 0;
+    const turnBucket: Record<TurnKind, TimeComponent> = { straight: breakdown.straight, right: breakdown.rightTurns, left: breakdown.leftTurns, uTurn: breakdown.uTurns };
+    for (const s of steps) {
+      distanceMeters += s.meters;
+      durationSeconds += s.seconds;
+      breakdown.travel.count += 1;
+      breakdown.travel.seconds += s.travelSeconds;
+      if (s.turn) {
+        turnBucket[s.turn.kind].count += 1;
+        turnBucket[s.turn.kind].seconds += s.turn.seconds;
+      }
+      if (s.signalCharged) {
+        breakdown.signals.count += 1;
+        breakdown.signals.seconds += costs.signalSeconds;
+      }
+    }
+    return { path, distanceMeters, durationSeconds, breakdown };
+  };
+
+  while (open.size > 0 && pending.size > 0) {
+    const current = open.pop();
+    if (!current) break;
+    const curKey = keyOf(current);
+    if (settled.has(curKey)) continue;
+    settled.add(curKey);
+    if (pending.has(current.node)) {
+      results.set(current.node, finish(current));
+      pending.delete(current.node);
+      if (pending.size === 0) break;
+    }
+    const curG = gScore.get(curKey) ?? Infinity;
+
+    for (const edge of adj.get(current.node) ?? []) {
+      if (!coords.has(edge.to)) continue;
+      const s = step(current.fromNode, current.node, edge, current.cluster, current.inboundRoundabout);
+      const next: State = { node: edge.to, fromNode: current.node, cluster: s.nextCluster, inboundRoundabout: edge.isRoundabout === true };
+      const nextKey = keyOf(next);
+      if (settled.has(nextKey)) continue;
+      const tentative = curG + s.seconds;
+      if (tentative < (gScore.get(nextKey) ?? Infinity)) {
+        gScore.set(nextKey, tentative);
+        cameFrom.set(nextKey, { prev: current, step: s });
+        open.push({ ...next, priority: tentative + heuristic(edge.to) });
+      }
+    }
+  }
+  return results;
+};
+
+/**
+ * Caminho mais rapido de `startId` a `goalId`, com custo em segundos e as parcelas do tempo.
+ * Sem caminho (ou ponta fora da malha): `{ path: null, durationSeconds: Infinity }`.
+ */
+export const timeAwareAStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId, options: TimeAwareAStarOptions): TimeAwareAStarResult => {
+  const costs = options.costs ?? DEFAULT_TIME_COSTS;
+  const goal = graph.coords.get(goalId);
+  if (!graph.coords.has(startId) || !goal) return NO_PATH();
+  const context = options.context ?? prepareTimeSearch(graph, options.signals, costs);
+  const result = searchByTime(graph, startId, new Set([goalId]), costs, { ...context, junctions: options.junctions ?? context.junctions }, options.heuristic === false ? null : goal);
+  return result.get(goalId) ?? NO_PATH();
+};
+
+/** Caminhos mais rapidos de `startId` ate todos os `goals` numa busca so (Dijkstra um-para-muitos). */
+export const timeAwareOneToMany = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<NodeId>, options: TimeAwareAStarOptions): Map<NodeId, TimeAwareAStarResult> => {
+  const costs = options.costs ?? DEFAULT_TIME_COSTS;
+  const context = options.context ?? prepareTimeSearch(graph, options.signals, costs);
+  return searchByTime(graph, startId, goals, costs, context, null);
+};

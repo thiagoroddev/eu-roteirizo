@@ -447,7 +447,13 @@ export function generateFullLabReport(params: LabReportParams): string {
   const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
   const effectiveEngine =
     params.routingEngine ??
-    (manifest?.roadGraphFingerprint === "valhalla:local" || hasValhallaEvidence ? "valhalla" : manifest?.roadGraphFingerprint === "synthetic_geodesic_v1" ? "synthetic" : "local");
+    (manifest?.roadGraphFingerprint === "valhalla:local" || hasValhallaEvidence
+      ? "valhalla"
+      : manifest?.roadGraphFingerprint === "synthetic_geodesic_v1"
+        ? "synthetic"
+        : manifest?.roadGraphFingerprint?.endsWith(":time")
+          ? "local-time"
+          : "local");
 
   const nowIso = new Date().toISOString();
   const runId = params.manifest?.runId ?? `manual_${nowIso.replace(/[:.]/g, "-")}`;
@@ -471,7 +477,9 @@ export function generateFullLabReport(params: LabReportParams): string {
       ? "**Valhalla (Local)** (motor C++ local via http://127.0.0.1:8002)"
       : effectiveEngine === "local"
         ? "**Local (A*)** (motor interno TypeScript sobre malha viária OSM)"
-        : "**Geodésico (Sintético)** (distâncias em linha reta com fator urbano 1.35x)";
+        : effectiveEngine === "local-time"
+          ? "**A* por tempo (protótipo)** (malha viária OSM; tempo com classe da via, conversões e semáforos estimados, TASK-SPIKE-006)"
+          : "**Geodésico (Sintético)** (distâncias em linha reta com fator urbano 1.35x)";
   lines.push(`- **Motor de Roteamento**: ${engineLabel}`);
   lines.push(`- **Cenário / Romaneio**: **${scenario.title}** (ID: \`${scenario.id}\`)`);
   if (scenario.sourceFileName) {
@@ -513,7 +521,7 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
     lines.push("", "### Parâmetros efetivos e origem", "");
     for (const parameter of provenance.parameterSources) lines.push(`- ${parameter.key}: ${parameter.value} (${parameter.source === "app" ? "JSON do app" : "laboratório"}).`);
-    lines.push(`- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : "Local (A*)"} (configuração da rodada).`);
+    lines.push(`- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : effectiveEngine === "local-time" ? "A* por tempo (protótipo)" : "Local (A*)"} (configuração da rodada).`);
     lines.push("", "### Perfil exportado pelo app · informativo", "");
     if (!provenance.appConfig) lines.push("Perfil original indisponível no arquivo legado.");
     const original = {

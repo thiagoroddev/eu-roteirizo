@@ -1,0 +1,465 @@
+{
+  "id": "TASK-SPIKE-006",
+  "revisao_incremental_requerida": false,
+  "tipo": "SPIKE",
+  "titulo": "Laboratorio: prototipo de A* por tempo (velocidade por tipo de via, segundos por conversao a direita, a esquerda e retorno, espera por semaforo do OSM) como motor novo do laboratorio, sem tocar o A* do app, decidindo caminho e ordem pelo menor tempo; validado por cenarios com resposta conhecida (oraculo) onde distancia e tempo escolhem diferente. Se der certo, o tempo entra nos resultados com parcelas a mostra; se nao, descarta e nada muda",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-70",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:32",
+  "iniciada_em": "07/10/26 05:34",
+  "commit_base": "f24786f9d65af913efcffce5e9a61d9caa488004",
+  "concluida_em": "07/10/26 08:57",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - NOVO: A* com custo em segundos sobre o RoadGraph: estado (no, no anterior), aresta = comprimento / velocidade da classe de via + conversao (sigmoide do OSRM pelo angulo, +2 s ao cruzar o fluxo na esquerda, 20 s no retorno, rotatoria sem custo de conversao) + espera de semaforo ao entrar em no semaforizado; heuristica admissivel = distancia geodesica / maior velocidade da tabela; devolve caminho, metros, segundos e parcelas (deslocamento, conversoes a direita e a esquerda, retornos, semaforos, cada uma com contagem e segundos)",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts - NOVO: RoadRoutingProvider 'local-road-time' que reusa matchToGraph e pathToLatLngs e entrega durationSeconds = total do A* por tempo; profileId carrega os parametros (cache da matriz nao mistura com o A* atual)",
+      "__utilidades-back-office__/routing-lab/providers/trafficSignals.ts - NOVO: consulta Overpass dos nos highway=traffic_signals e crossing=traffic_signals no bbox (construtor de consulta puro e testavel), devolve Set de ids OSM, cache em memoria por bbox; falha de rede vira conjunto vazio com aviso explicito (o motor roda sem semaforos e diz isso)",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts - ALTERAR: campo opcional timeBreakdown em RoadRouteSegment (so tipo, sem mudar o provedor atual)",
+      "__utilidades-back-office__/routing-lab/core/types.ts - ALTERAR: RoutingEngineId ganha 'local-time'",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - ALTERAR: createProviders cria o TimeAwareRoadProvider com os semaforos do bbox quando o motor e 'local-time'; caminhada continua no LocalWalkingProvider",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx - ALTERAR: terceiro botao de motor 'A* por tempo' (Button do ui/, mesmo padrao dos dois existentes)",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - ALTERAR: tipo do estado do motor e fingerprint da malha com o sufixo do motor por tempo",
+      "__utilidades-back-office__/routing-lab/node/run.ts - ALTERAR: --motor local-time na CLI, para a medicao",
+      "__utilidades-back-office__/routing-lab/node/compararTempo.ts - NOVO: script de medicao nos romaneios 06-07, 25-09 e 29-09: tempo de montagem da matriz A* atual x A* por tempo, pares com caminho diferente, ordem diferente por receita com a formula tempo modelado, parcelas somadas; escreve resumo em .mentor-saidas/spike-006/ sem nome nem CPF",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts - NOVO: cenarios com oraculo em malhas sinteticas pequenas, otimalidade contra Dijkstra por forca bruta e soma das parcelas",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts - NOVO: oraculo de ORDEM: matriz pelo provedor por tempo + receita de paradas com a formula tempo modelado inverte a ordem onde o tempo manda e mantem no controle",
+      "docs-mentor/tarefas/abertas/TASK-SPIKE-006.md - plano integral, guia dos cenarios no mapa e desfecho",
+      "Replanejamento (07/10/26): providers/timeAwareAStar.ts ganha timeAwareOneToMany e prepareTimeSearch; providers/timeAwareRoadProvider.ts ganha preparar(pontos) com cache e stats; lab.worker.ts e node/run.ts chamam preparar",
+      "Revisao de task (07/10/26): __utilidades-back-office__/routing-lab/core/exportReport.ts e __utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx reconhecem o motor local-time (rotulo proprio no dossie e na tabela), com testes em __utilidades-back-office__/routing-lab/core/exportReport.test.ts e __utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      ".mentor-saidas/spike-006/relatorio.json - saida da medicao (node/compararTempo.ts), versionada sem dado pessoal",
+      ".mentor-saidas/spike-006/resumo.md - resumo legivel da mesma medicao"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pergunta do spike: um A* que decide por tempo (deslocamento por classe de via + conversoes + semaforos) escolhe caminho e ordem diferentes do A* por distancia exatamente onde o tempo manda, fica igual no controle e cabe em ate 2x o tempo de matriz do A* atual?",
+        "teste": "nao se aplica: spike (respondida pelos criterios abaixo e pelo desfecho)"
+      },
+      {
+        "texto": "Oraculo de caminho 1: A a 300 m com 3 semaforos contra B a 400 m em reta livre; por distancia A, por tempo B.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > prefere a reta livre mais longa a rota curta com tres semaforos"
+      },
+      {
+        "texto": "Oraculo de caminho 2: retorno contra contornar o quarteirao; por tempo contorna quando os segundos do retorno superam o tempo do contorno, e faz o retorno quando o contorno e longo demais.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > troca retorno por contorno do quarteirao so quando o contorno leva menos tempo"
+      },
+      {
+        "texto": "Oraculo de caminho 3: duas esquerdas contra tres direitas um pouco mais longas; por tempo, direitas.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > prefere tres conversoes a direita a duas a esquerda cruzando o fluxo"
+      },
+      {
+        "texto": "Controle: sem semaforo, mesma classe de via e sem conversao relevante, o A* por tempo devolve o mesmo caminho do A* por distancia.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > controle sem semaforo nem conversao devolve o mesmo caminho do A* por distancia"
+      },
+      {
+        "texto": "Otimalidade: em malhas aleatorias pequenas o custo do A* por tempo e igual ao de Dijkstra por forca bruta sobre o mesmo custo (heuristica admissivel).",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > custo igual ao Dijkstra por forca bruta em malhas aleatorias"
+      },
+      {
+        "texto": "Parcelas: deslocamento + conversoes + retornos + semaforos somam a duracao devolvida, com as contagens de cada evento.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > parcelas somam a duracao e contam cada evento"
+      },
+      {
+        "texto": "Oraculo de ordem: com a formula tempo modelado, a receita de paradas visita primeiro a parada mais rapida (reta livre) e nao a mais proxima (semaforos); no controle a ordem e a mesma do motor atual.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts > receita por tempo inverte a ordem quando a parada mais proxima tem semaforos"
+      },
+      {
+        "texto": "Replanejamento (07/10/26): a busca um-para-muitos da o mesmo tempo que o A* par a par.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > um-para-muitos da o mesmo tempo que o A* par a par em malhas aleatorias"
+      },
+      {
+        "texto": "Replanejamento (07/10/26): a matriz preparada do provedor da o mesmo tempo, distancia e semaforos que a busca par a par.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts > matriz preparada da o mesmo tempo e a mesma distancia que a busca par a par"
+      },
+      {
+        "texto": "Desempenho: nos tres romaneios, a matriz do A* por tempo fica em ate 2x o tempo da matriz do A* atual.",
+        "teste": "nao se aplica: medicao por script (__utilidades-back-office__/routing-lab/node/compararTempo.ts), resultado registrado no desfecho"
+      },
+      {
+        "texto": "Validacao humana: nos cenarios criados no editor sobre o mapa de Ipanema e nos romaneios reais, caminho e ordem do A* por tempo fazem sentido para o mantenedor.",
+        "teste": "nao se aplica: validacao manual do mantenedor, roteiro na narrativa"
+      }
+    ],
+    "pedido_original": "eu quero o um prototipo do 3 apenas com uma nova versão do A* que suporta isso, se der certo o 2 e 1 é feito. se não tudo se mantem como está. não é pra evitar semaforo, é pra tomar decisoes pelo que leva menos tempo, cantabilizando tudo que aumenta o tempo e escolhendo o melhor com base nisso. / o laboratorio permite criar romaneios, é só criar cenários que sabemos qual deve ser a escolha com base no tempo",
+    "solucao_sugerida": "Uma versao nova do A* que decide caminho e ordem pelo menor tempo, contabilizando tudo que aumenta o tempo; validada por cenarios criados no laboratorio com a escolha certa conhecida.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "OSRM local com perfil de carro (turn_penalty 7,5 s por sigmoide, u_turn 20 s, +2 s cruzando o fluxo) como terceiro motor",
+        "pegaria_o_caso": "Sim para conversoes; decide por tempo na matriz /table. Mas e outra caixa-preta: as parcelas por evento nao saem prontas e semaforo depende de configuracao propria.",
+        "custo": "Servico Docker novo + pre-processamento (extract/contract) + perfil Lua; a mesma infraestrutura que o Valhalla ja exigiu, para um prototipo."
+      },
+      {
+        "pratica": "GraphHopper com turn costs e custom model",
+        "pegaria_o_caso": "Sim, com custo de conversao e modelo personalizavel.",
+        "custo": "Servico Java novo, pre-processamento e outro motor externo para manter; mesmas objecoes do OSRM."
+      },
+      {
+        "pratica": "Valhalla com pos-processamento por /route de cada par",
+        "pegaria_o_caso": "So parcialmente: a matriz (sources_to_targets) nao traz trajeto; contar eventos por par exige N² chamadas de /route.",
+        "custo": "Alto em chamadas e desempenho; fora do escopo combinado (so A*)."
+      }
+    ],
+    "saida_do_laboratorio": {
+      "tipo": "relatorio",
+      "artefato": null,
+      "teste_de_contrato": null
+    },
+    "problema_canonico": "Fastest path with turn costs (edge-based routing, caminho mais rapido com custo de conversao e de no), como nos perfis de carro do OSRM e do GraphHopper.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar no rumo. Ajuste: os segundos por evento ficam numa tabela unica e visivel, rotulada como estimativa, para a calibracao futura trocar so os numeros.",
+      "o_que_preocupa": "(1) Semaforo no OSM pode faltar ou vir duplicado (um no por aproximacao do mesmo cruzamento): o motor contaria dois. Mitigacao: nao cobrar dois semaforos seguidos a menos de 30 m no mesmo trajeto, e o cenario no mapa mostra o que o OSM tem. (2) A heuristica dividida pela maior velocidade e mais fraca: o A* expande mais nos e pode estourar o limite de 2x. (3) A insercao mais barata decide so por distancia e nao sente o motor novo; fica anotado, sem mudar. (4) O OSM do grafo nao guarda maxspeed (buildGraph descarta as tags); velocidade so pela classe da via.",
+      "o_que_existe_pronto_80_porcento": "OSRM com perfil de carro, descartado acima pelo custo de infraestrutura e pela auditoria das parcelas."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OSRM (perfil car.lua: velocidades por classe, sigmoide de conversao, retorno, travessia do fluxo)",
+        "GraphHopper (turn costs, custom models)",
+        "Valhalla (custo de transicao interno, sem espera de semaforo no tempo, medido na SPIKE-004)"
+      ],
+      "motivo_descarte": "Os tres sao motores externos; o objetivo e saber se decidir por tempo melhora as escolhas, com cada parcela auditavel e sem infraestrutura nova (ADR-002). Os valores do OSRM entram como ponto de partida dos segundos por evento.",
+      "o_que_resta_construir": "Custo por tempo no A* proprio, semaforos do OSM, motor selecionavel no laboratorio, oraculos e medicao."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "OSRM e GraphHopper fazem roteamento por tempo com custo de conversao.",
+      "custo_estimado": "Sem licenca (codigo aberto); custo em infraestrutura e manutencao de mais um servico.",
+      "dependencias_ou_infra": "Nenhuma no prototipo escolhido; OSRM/GraphHopper exigiriam servico local novo.",
+      "tempo_substituido": "Pouco: o A* proprio ja existe; a mudanca e o custo da aresta."
+    },
+    "impacto": "So o laboratorio (__utilidades-back-office__/routing-lab): provedores, tipo do motor, worker, seletor de motor, CLI e um script de medicao. Nada em src/ (o A*, a malha e a consulta OSM do app ficam intactos; o laboratorio so importa deles). Motor atual e Valhalla sem mudanca de comportamento.",
+    "riscos": [
+      "Semaforos ausentes ou duplicados no OSM distorcem o tempo (mitigado pela regra dos 30 m e pela inspecao no mapa)",
+      "Matriz mais lenta que 2x por heuristica mais fraca (medido; se estourar, e resultado do spike, nao motivo para afrouxar o criterio)",
+      "Overpass indisponivel ou com limite: o motor roda sem semaforos e avisa; a medicao repete mais tarde",
+      "Segundos por evento sao estimativas: o spike prova a decisao, nao a calibracao",
+      "Historico e dossie podem mostrar o motor novo com rotulo generico (ComparisonTable cai em 'local'); aceitavel no prototipo, anotado"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram um prototipo de A* que decide por tempo, validado por cenarios com resposta conhecida. Proponho 3 modulos novos no laboratorio (A* por tempo, provedor, semaforos), o motor como terceira opcao do seletor e da CLI, 2 arquivos de teste com os oraculos e 1 script de medicao. E do tamanho do pedido porque e o minimo para o motor rodar nas receitas que ja existem sem reescreve-las, provar a decisao com oraculo e medir o limite de 2x. Nada no app; o descarte e apagar os arquivos novos e reverter 5 alteracoes pequenas.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Alem dos testes: (1) no laboratorio, criar no editor os cenarios do guia da narrativa sobre Ipanema e conferir caminho e ordem nos motores 'A* (distancia)' e 'A* por tempo'; (2) rodar os romaneios 06-07, 25-09 e 29-09 nos dois motores com a formula tempo modelado e julgar no mapa.",
+      "artefato": ".mentor-saidas/spike-006/resumo.md",
+      "casos": null
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Continua roteamento local sobre grafo OSM dirigido, sem API de rota; os semaforos sao dado bruto do OSM pela Overpass, o que a ADR permite.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-001",
+        "aplicacao": "Codigo e identificadores em ingles como o resto de providers/; texto de interface em portugues no rotulo do botao.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-004",
+        "aplicacao": "O botao novo do seletor usa a mesma primitiva Button do ui/ que os dois botoes atuais; sem componente novo.",
+        "excecoes": null
+      },
+      {
+        "adr": "processos/laboratorio.md",
+        "aplicacao": "Codigo so em __utilidades-back-office__/** (contexto.laboratorio.caminhos); saida do tipo relatorio; motor atual continua o padrao (o novo e escolha explicita, sem chave de ambiente).",
+        "excecoes": null
+      },
+      {
+        "adr": "processos/teste.md",
+        "aplicacao": "TDD nos oraculos: cada cenario escrito e visto vermelho antes do custo por tempo existir.",
+        "excecoes": null
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/aStar.ts: estrutura do A* com estado (no, no anterior), MinHeap e turnAngle (importados; o arquivo nao muda)",
+        "src/utils/routing/graph.ts: RoadGraph, Edge.highway, Edge.isRoundabout, pathToLatLngs",
+        "src/utils/routing/match.ts: matchToGraph",
+        "src/utils/routing/osm.ts: bboxFromPoints (consulta de vias nao muda)",
+        "providers/localRoadProvider.ts: forma do RoadRouteSegment, evidencia e fallback, como modelo do provedor novo",
+        "providers/matrix.ts: buildDirectedDistanceMatrix (cache por providerId:profileId)",
+        "formulas/presets.ts: preset-modeled-time (vehicleTravelSeconds = duracao da matriz)",
+        "algorithms/stopConstructors.ts e core/objective.ts: as receitas decidem pela formula; nada muda nelas",
+        "__utilidades-back-office__/valhalla/medir.ts: consulta Overpass de traffic_signals e montagem de malha em Node, modelo do script de medicao"
+      ],
+      "novos": [
+        {
+          "artefato": "timeAwareAStar.ts",
+          "local": "routing-lab/providers/",
+          "motivo": "O A* do app e compartilhado; o custo por tempo nao pode muda-lo durante o spike."
+        },
+        {
+          "artefato": "timeAwareRoadProvider.ts",
+          "local": "routing-lab/providers/",
+          "motivo": "Provedor selecionavel ao lado do atual, com profileId proprio para a matriz nao misturar caches."
+        },
+        {
+          "artefato": "trafficSignals.ts",
+          "local": "routing-lab/providers/",
+          "motivo": "A malha do app nao traz nos de semaforo e a consulta dela nao deve mudar."
+        },
+        {
+          "artefato": "compararTempo.ts",
+          "local": "routing-lab/node/",
+          "motivo": "Medir o criterio de 2x e as diferencas de caminho e ordem nos romaneios reais."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual com merito, reuso e criterios verificaveis.",
+          "origem": ".mentor/skills/planejamento"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Pergunta fechada, codigo descartavel, desfecho com decisao.",
+          "origem": ".mentor/skills/spike-e-investigacao"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Oraculos discriminatorios (distancia e tempo escolhem diferente) e prova de otimalidade contra forca bruta.",
+          "origem": ".mentor/skills/test-design"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Terceiro botao do seletor de motor reutilizando a primitiva existente.",
+          "origem": ".mentor/skills/ui-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Decidir a forma do custo (classes de via, sigmoide de conversao, semaforo) sem dado real de calibracao e garantir que o motor novo chega as receitas sem tocar o app.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "A* com custo de conversao e heuristica admissivel em segundos; o erro tipico (heuristica que superestima ou estado sem o no anterior) quebra a otimalidade em silencio, por isso a prova contra Dijkstra.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "reguas_de_medicao": {
+      "piso": "A* atual (distancia + 25 km/h fixos): no 06-07 (36 paradas, preset-balanced-time, CLI), melhor roteiro custa 1592 s de veiculo na regua de tempo; matriz em 11,2 s.",
+      "teto": "Rota do mantenedor como melhor referencia externa: na rodada do laboratorio com 22 paradas, 839 s contra 1001 s da melhor receita na mesma regua (provavelmente sem semaforos, Overpass). Por par, o otimo e provado contra Dijkstra por forca bruta.",
+      "padrao": "Valhalla local 3.9 (motor consolidado ja integrado): no mesmo 06-07, melhor roteiro custa 693 s no relogio dele (otimista, como na SPIKE-004) e 1592 s na regua de tempo, igual ao piso. O A* por tempo chega a 1464 s (8% abaixo de piso e padrao)."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 08:00",
+      "commit_execucao": "f24786f9d65af913efcffce5e9a61d9caa488004",
+      "arvore_hash": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-006-tipos-1791370858241.log",
+      "chave_cache": "fc14c0baf7b24a8e4aea07fedf375443aa344a619b6fd644486f634ee36f21ac",
+      "digest_insumos": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 08:01",
+      "commit_execucao": "f24786f9d65af913efcffce5e9a61d9caa488004",
+      "arvore_hash": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-006-lint-1791370879364.log",
+      "chave_cache": "9bf109f3360c773e97c1905eebce24a1613a11bc545b1ab6b0b4fd5b7252a0ff",
+      "digest_insumos": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-SPIKE-006\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:539595) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "07/10/26 08:02",
+      "commit_execucao": "f24786f9d65af913efcffce5e9a61d9caa488004",
+      "arvore_hash": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-006-testes-1791370920702.log",
+      "chave_cache": "feeb22ba740d05bf5c4fcabbf8f21455b9aaff3f29d6043ef7557c26f6cbd706",
+      "digest_insumos": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 08:02",
+      "commit_execucao": "f24786f9d65af913efcffce5e9a61d9caa488004",
+      "arvore_hash": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-006-build-1791370935757.log",
+      "chave_cache": "8a91239cecb698cf77d25f701d298b8c55b2619f1fdb92c369a273eb0b51db44",
+      "digest_insumos": "0084fdd5f35c6487f7d989fa21d84042101e4f2e",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--08h57--TASK-SPIKE-006--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/10/26 08:00",
+    "commit_base": "f24786f9d65af913efcffce5e9a61d9caa488004",
+    "digest_do_codigo": "1360c538da74fe40e16afd38cd758f98b0ca9db7b38cc44a2c79280e29f3ee55",
+    "duracao_ms": 5189,
+    "linhas_adicionadas": 1380,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/node/compararTempo.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/trafficSignals.ts",
+      ".mentor-saidas/spike-006/relatorio.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/spike-006/relatorio.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Auto-revisao (mesma sessao que escreveu) do diff desde f24786f: timeAwareAStar.ts e testes, timeAwareRoadProvider.ts e testes, trafficSignals.ts, compararTempo.ts, e as alteracoes em lab.worker.ts, run.ts, RunControls.tsx, LaboratoryPage.tsx, ComparisonTable.tsx, exportReport.ts, types.ts e localRoadProvider.ts. Carregadas as habilidades revisao, test-design e ui-design e o padrao tailwind.md. Reuso: matchToGraph, pathToLatLngs, MinHeap, haversine e buildDirectedDistanceMatrix reaproveitados; nada do inventario de src/ faz busca por tempo. Testes discriminatorios conferidos por mutacao (cada parcela do custo derrubada e o teste certo falhou). Quem usa RoutingEngineId foi percorrido: workerProtocol so repassa; ComparisonTable e exportReport nao conheciam 'local-time' (achado 1, corrigido). Padroes de React, TypeScript e Vitest seguem dispensados no contexto (TASK-DOC-012 na reserva). Sem dado pessoal novo em log ou saida: .mentor-saidas/spike-006 so tem ids de receita, contagens e tempos. Nao conferido pelo lint: .mentor-saidas/spike-006/relatorio.json (dado gerado).",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+        "linha": 469,
+        "problema": "Rodada do A* por tempo saia no dossie como 'Geodesico (Sintetico), distancias em linha reta', e a tabela como 'Local (A*)': o motor novo nao era reconhecido, e o mantenedor compara rodadas colando o dossie.",
+        "sugestao": "Rotulo proprio 'A* por tempo (prototipo)' no dossie (tambem pela impressao ':time' da malha) e badge proprio na tabela, com teste.",
+        "destino": "corrigir",
+        "motivo": "Corrigido nesta tarefa antes do registro; testes vistos vermelhos e depois verdes."
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+        "linha": 127,
+        "problema": "Com a Overpass fora (406, 429, 504 medidos), o motor roda sem semaforos e so avisa no console; o resultado muda (29-09: 14272 s com semaforos, 13627 s sem) sem nada na tela.",
+        "sugestao": "Guardar os semaforos junto com a malha no cache e mostrar na rodada quando rodou sem eles.",
+        "destino": "tarefa",
+        "motivo": "Vira tarefa se o prototipo for promovido; registrado no desfecho."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts",
+        "linha": 56,
+        "problema": "Fallback e trecho coincidente repetem a logica do LocalRoadProvider.",
+        "sugestao": "Extrair para funcao comum se o motor virar producao.",
+        "destino": "descartar",
+        "motivo": "Codigo de spike descartavel; extrair so na promocao."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/trafficSignals.ts",
+        "linha": 47,
+        "problema": "RNF-21 pede log estruturado por modulo unico (pino); o codigo novo usa console.info/warn.",
+        "sugestao": "Migrar junto com o resto do laboratorio quando o modulo existir.",
+        "destino": "descartar",
+        "motivo": "O modulo de log unico nao existe (TASK-RNF-001 na reserva) e todo o laboratorio usa console; os logs novos nao levam dado pessoal."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/node/compararTempo.ts",
+        "linha": 47,
+        "problema": "A medicao baixa malha e semaforos ao vivo da Overpass a cada execucao: o resultado depende da disponibilidade dela (a ultima rodada do 29-09 saiu sem semaforos).",
+        "sugestao": "Guardar a malha e os semaforos da medicao em arquivo se a medicao virar rotina.",
+        "destino": "descartar",
+        "motivo": "Aceito no spike: o desfecho registra qual rodada teve semaforos."
+      }
+    ]
+  },
+  "produto_tocado_motivo": ".mentor-saidas/spike-006 e a saida da medicao do spike, versionada sem dado pessoal por decisao do mantenedor (TASK-CHORE-053); nao e codigo de produto. Lacuna anotada em melhorias-do-pacote.md. [arquivos: .mentor-saidas/spike-006/relatorio.json, .mentor-saidas/spike-006/resumo.md]",
+  "memoria_operacional": {
+    "resultado": "Prototipo de A* por tempo no laboratorio (velocidade por classe de via, conversoes pela sigmoide do OSRM, retorno, semaforos do OSM) decide caminho e ordem pelo menor tempo; oraculos e mutacoes provam a decisao, a matriz um-para-muitos ficou 10x a 25x mais rapida que a do A* atual e, no 06-07, o melhor roteiro levou 8% menos tempo de veiculo sem perder distancia.",
+    "aprendizados": [
+      "Opcoes traffic_signal_penalty e crossing_penalty do Valhalla nao mudam o tempo; o laboratorio precisa somar esse tempo por conta propria.",
+      "A Overpass publica recusa pedido sem User-Agent (HTTP 406 no Node) e limita com 429/504; sem semaforos o resultado muda.",
+      "O A* do app soma 1500 m a qualquer angulo acima de 110 graus, inclusive esquina fechada comum, e gera desvios de ~1 km em ~5% dos pares.",
+      "Recalcular o agrupamento de semaforos a cada busca e N² buscas par a par eram o gargalo; busca por origem (Dijkstra um-para-muitos) e contexto preparado uma vez resolvem.",
+      "Comparar motores exige a mesma regua: medir o roteiro vencedor de cada motor pelas duas reguas.",
+      "Metrica de caminho por coordenadas engana quando o caminho preparado inclui pontos de outras paradas; comparar por distancia."
+    ],
+    "limites_conhecidos": [
+      "Segundos por conversao, retorno e semaforo sao estimativas (OSRM e atraso medio), sem calibracao com tempo real.",
+      "Semaforos dependem da Overpass ao vivo e nao ficam em cache; falha so aparece no console.",
+      "Velocidade so pela classe da via: a malha descarta maxspeed.",
+      "So veiculo e so A*: caminhada e Valhalla continuam sem o modelo de tempo.",
+      "Validacao humana no mapa ainda parcial na versao otimizada."
+    ]
+  }
+}

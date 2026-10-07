@@ -5,6 +5,7 @@
 import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
+import type { RoutingEngineId } from "../../core/types";
 import { LAB_LABELS } from "../labels";
 import { Play, Square, Sliders, Loader2, Globe, AlertTriangle, Settings } from "lucide-react";
 
@@ -15,8 +16,8 @@ export interface RunControlsProps {
   readonly formula: FormulaDefinition;
   readonly roadGraphStatus?: "idle" | "loading" | "ready" | "fallback";
   readonly roadGraphInfo?: string | null;
-  readonly routingEngine?: "local" | "valhalla";
-  readonly onRoutingEngineChange?: (engine: "local" | "valhalla") => void;
+  readonly routingEngine?: RoutingEngineId;
+  readonly onRoutingEngineChange?: (engine: RoutingEngineId) => void;
   readonly valhallaStatus?: "checking" | "online" | "offline";
   readonly onOpenValhallaConfig?: () => void;
   readonly isValhallaCustomized?: boolean;
@@ -88,6 +89,17 @@ export const RunControls = ({
               }`}
             >
               Local (A*)
+            </button>
+            <button
+              type="button"
+              disabled={isRunning}
+              onClick={() => onRoutingEngineChange?.("local-time")}
+              title="Protótipo (TASK-SPIKE-006): decide pelo menor tempo, somando conversões e semáforos do OSM; valores estimados"
+              className={`px-2.5 py-1 text-xs font-medium border-t border-r border-b transition-colors ${
+                routingEngine === "local-time" ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"
+              }`}
+            >
+              A* por tempo
             </button>
             <button
               type="button"
