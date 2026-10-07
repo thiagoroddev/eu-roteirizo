@@ -87,3 +87,4 @@
 {"quando":"05/10/26 23:09","comando":"task finalizar","alvo":"TASK-CHORE-044","impedimentos":["marcador PREENCHER: nao preenchido na narrativa"]}
 {"quando":"06/10/26 02:09","comando":"task finalizar","alvo":"TASK-BG-054","impedimentos":["1 arquivo(s) de codigo modificado(s) no Git fora do plano.muda: src/__tests__/pages/MapPage.test.tsx. Declare-os no plano antes de fechar a tarefa para manter o escopo rastreado (AUD-001-B05)."]}
 {"quando":"06/10/26 16:56","comando":"task nova","alvo":"Pontos viarios visiveis por endereco com tracado a base do pino e deteccao de percurso para numeracao agrupada ou individual","impedimentos":["origem aponta para usuario (familia desconhecida), que nao existe. Criar o registro duravel e parte de criar a tarefa"]}
+{"quando":"06/10/26 21:14","comando":"task finalizar","alvo":"TASK-CHORE-048","impedimentos":["tarefa e' fatia do epico TASK-CHORE-047 mas plano nao contem secao \"composicao\""]}

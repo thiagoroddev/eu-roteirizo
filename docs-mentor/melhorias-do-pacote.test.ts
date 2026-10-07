@@ -103,3 +103,39 @@ describe("TASK-CHORE-044: correcoes locais do CLI vistas na TASK-BG-052", () => 
     }
   });
 });
+
+describe("TASK-CHORE-048: dever de ponderar tudo no nucleo", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+
+  it("C048-1: o nucleo traz o dever de ponderar e nao traz mais o dever de contrariar", () => {
+    const nucleo = ler(".mentor/nucleo.md");
+    expect(nucleo).toContain("8. **O dever de ponderar tudo.**");
+    expect(nucleo).not.toContain("O dever de contrariar");
+    const principio = nucleo.slice(nucleo.indexOf("8. **O dever de ponderar tudo.**"), nucleo.indexOf("## 4 ·")).replace(/\s+/g, " ");
+    for (const trecho of [
+      "inclusive ordens curtas, diretas, aparentemente simples ou mudanças de direção",
+      "*este problema tem nome? Existe biblioteca ou ferramenta consolidada? Por que não estamos usando?*",
+      "objetivos, restrições explícitas e decisões informadas devem ser respeitados",
+      "distinguindo evidência, hipótese e preferência",
+      "sua exposição é proporcional ao risco e não cria novo portão",
+      "Não reabra decisão informada sem nova evidência ou mudança material",
+    ]) {
+      expect(principio).toContain(trecho);
+    }
+  });
+
+  it("C048-2: o §2 trata pedido curto como hipotese a avaliar", () => {
+    const nucleo = ler(".mentor/nucleo.md");
+    expect(nucleo).toContain("Solução sugerida pelo humano, longa ou curta, é hipótese a avaliar antes de planejar ou agir. Pedido curto não dispensa esse crivo.");
+    expect(nucleo).toContain("nova evidência ou mudança material exige apresentar a objeção antes de prosseguir");
+    expect(nucleo).not.toContain("Solução sugerida pelo humano é hipótese, não especificação;");
+  });
+
+  it("C048-3: AGENTS.md e os textos normativos do mentor sem o nome antigo", () => {
+    expect(ler("AGENTS.md")).toContain("8. **O dever de ponderar tudo.**");
+    expect(ler("AGENTS.md")).not.toContain("O dever de contrariar");
+    expect(ler(".mentor/processos/tarefa.md")).toContain("sem exercer o dever de ponderar");
+    const busca = spawnSync("git", ["grep", "-n", "dever de contrariar", "--", ".mentor/*.md", ".mentor/**/*.md", ".mentor/tetos.json"], { encoding: "utf8" });
+    expect(busca.stdout).toBe("");
+  });
+});

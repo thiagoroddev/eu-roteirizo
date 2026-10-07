@@ -36,6 +36,33 @@
       "tarefa_ref": "TASK-CHORE-044",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
       "registrado_em": "05/10/26 22:39"
+    },
+    {
+      "arquivo": "nucleo.md",
+      "versao_base": "0.16.0",
+      "digest_base": "ea94420e78322135",
+      "digest_local": "6c54e4262e76e08c",
+      "tarefa_ref": "TASK-CHORE-048",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-048",
+      "registrado_em": "06/10/26 21:10"
+    },
+    {
+      "arquivo": "processos/tarefa.md",
+      "versao_base": "0.16.0",
+      "digest_base": "ff8582c88b11216a",
+      "digest_local": "ca80db7ea43c7eb2",
+      "tarefa_ref": "TASK-CHORE-048",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-048",
+      "registrado_em": "06/10/26 21:10"
+    },
+    {
+      "arquivo": "tetos.json",
+      "versao_base": "0.16.0",
+      "digest_base": "db1ad5357bc1cacf",
+      "digest_local": "3ff37e5747299705",
+      "tarefa_ref": "TASK-CHORE-048",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-048",
+      "registrado_em": "06/10/26 21:10"
     }
   ]
 }

@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Dever de ponderar tudo: reescrever o principio 8 do nucleo (antes O dever de contrariar) e a frase de hipotese do paragrafo 2, com avaliacao obrigatoria desde pedidos curtos e exposicao proporcional ao risco",
   "fatia_de": "TASK-CHORE-047",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,15 +15,15 @@
   },
   "depende_de": [],
   "ordem_motivo": "F2 e F3 alteram cmd-tarefa.ts (iniciar, retomar, pausar, finalizar) e cli.ts; em sequencia para nao conflitar. F1 so toca o nucleo e os processos e e independente",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Melhoria do proprio mentor (nucleo), sem requisito do produto",
   "criada_em": "06/10/26 20:24",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "06/10/26 21:10",
+  "commit_base": "48d4e6722ab2228e16c73efa250ad7df4f7174da",
+  "concluida_em": "06/10/26 21:14",
   "plano": {
     "versao": 2,
     "muda": [
@@ -142,19 +142,35 @@
         "perfil_modelo": "economico",
         "effort": "baixo"
       }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Principio 8 do nucleo como dever de ponderar tudo e a frase de hipotese do §2, com AGENTS.md regenerado",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Mudanca de texto normativo do mentor fecha rapido; as fatias de codigo (F2 a F5) seguem independentes desta",
+      "a_direcao_se_mantem": true,
+      "porque": "F1 nao cria contrato de codigo; nada nas outras fatias depende do texto do principio 8"
     }
   },
   "gates": {},
   "achados": [],
   "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
-  "plano_do_epico": null
+  "narrativa": "2026-10-06--21h14--TASK-CHORE-048--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "Principio 8 do nucleo reescrito como 'O dever de ponderar tudo' (avaliacao antes de planejar ou executar qualquer pedido, inclusive curto; objecao concreta antes de executar; exposicao proporcional ao risco; nao reabrir decisao informada sem evidencia nova), com as tres perguntas de alternativa consolidada mantidas, e a frase da hipotese do §2 trocada. AGENTS.md regenerado; patches de nucleo.md, processos/tarefa.md e tetos.json registrados.",
+    "aprendizados": [
+      "instalar.mjs cita o nome antigo do principio de proposito (deteccao de linhas do modelo antigo na migracao); busca por nome antigo deve olhar so o texto normativo",
+      "Mudanca de postura do modelo nao vira assercao: testes provam o texto, o uso prova a postura"
+    ],
+    "limites_conhecidos": [
+      "A confirmacao do comportamento depende das proximas ordens curtas observadas pelo mantenedor"
+    ]
+  }
 }

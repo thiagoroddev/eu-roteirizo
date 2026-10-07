@@ -94,3 +94,40 @@ Passa a:
 - **Avaliacao:** planejamento e execucao de complexidade baixa; perfil economico, effort baixo. Esforco P/P.
 - **Cerimonia:** Standard (muda regra do nucleo; nao e Light).
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+**Comportamento observado:**
+
+- O princípio 8 do `.mentor/nucleo.md` passou a "O dever de ponderar tudo", com o texto aprovado no Portão 1, e a
+  frase da hipótese do §2 foi trocada. O `node mentor.mjs gerar` levou o núcleo ao `AGENTS.md` sem diferença entre os
+  dois.
+- `processos/tarefa.md` e o motivo da exceção do núcleo em `tetos.json` citam o nome novo. A única citação do nome
+  antigo que ficou é a de `.mentor/scripts/instalar.mjs`, de propósito: é a lista de linhas do modelo antigo (até a
+  0.13.0) que a migração de pontos de entrada detecta. Trocar ali quebraria essa detecção.
+- O núcleo foi de 13.745 para 14.425 bytes, dentro do teto de 15.100.
+
+**Armadilhas e aprendizados:**
+
+- Busca por nome antigo precisa separar texto normativo de código que reconhece versões antigas: o teste C048-3 olha
+  só `.md` e `tetos.json` do `.mentor/`.
+- O critério 4 (a postura de fato muda nas ordens curtas) não vira teste. A confirmação vem do uso das próximas
+  ordens curtas, como prevê o núcleo §2 para melhoria do próprio mentor.
+
+**Gates:** melhoria exclusiva do mentor (núcleo §2 e §7): os gates do produto não se aplicam. Evidência própria:
+
+- `npx vitest run docs-mentor/melhorias-do-pacote.test.ts`: 10 de 10 testes passaram (inclui C048-1, C048-2 e C048-3).
+- `node mentor.mjs verificar`: APROVADO, com 7 patches locais reconhecidos.
+
+```json mentor:memoria
+{
+  "resultado": "Principio 8 do nucleo reescrito como 'O dever de ponderar tudo' (avaliacao antes de planejar ou executar qualquer pedido, inclusive curto; objecao concreta antes de executar; exposicao proporcional ao risco; nao reabrir decisao informada sem evidencia nova), com as tres perguntas de alternativa consolidada mantidas, e a frase da hipotese do §2 trocada. AGENTS.md regenerado; patches de nucleo.md, processos/tarefa.md e tetos.json registrados.",
+  "aprendizados": [
+    "instalar.mjs cita o nome antigo do principio de proposito (deteccao de linhas do modelo antigo na migracao); busca por nome antigo deve olhar so o texto normativo",
+    "Mudanca de postura do modelo nao vira assercao: testes provam o texto, o uso prova a postura"
+  ],
+  "limites_conhecidos": [
+    "A confirmacao do comportamento depende das proximas ordens curtas observadas pelo mantenedor"
+  ]
+}
+```

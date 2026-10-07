@@ -32,6 +32,18 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Dever de ponderar tudo no lugar do dever de contrariar (TASK-CHORE-048)
+
+- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-048 (F1 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Caso real:** o princípio 8 do núcleo ("O dever de contrariar") mandava discordar **no planejamento (Portão 1)**. Ordem curta e direta, executada sem plano, passava sem crivo. O mantenedor levou, em 06/10/26, uma análise que propunha renomear para "O dever de ponderar tudo" e fechar a brecha com três limites: solução sugerida é hipótese, mas objetivo, restrição explícita e decisão informada são respeitados; ponderar sempre não é perguntar sempre; discordar separa evidência de suspeita.
+- **O que mudou:**
+  1. Princípio 8 reescrito como "O dever de ponderar tudo": avaliação antes de planejar ou executar qualquer pedido, inclusive curto; objeção concreta exposta antes de executar, distinguindo evidência, hipótese e preferência; exposição proporcional ao risco, sem novo portão; não reabrir decisão informada sem evidência nova. As três perguntas do texto antigo (problema com nome, ferramenta consolidada, por que não usar) foram mantidas, porque são o que torna o dever conferível no plano.
+  2. No §2, a frase da hipótese passa a dizer que solução sugerida, longa ou curta, é hipótese a avaliar, e que pedido curto não dispensa o crivo.
+  3. `processos/tarefa.md` e o motivo da exceção do núcleo em `tetos.json` citam o nome novo. O `instalar.mjs` continua citando o nome antigo de propósito: é a linha do modelo antigo que a migração detecta.
+- **Arquivos:** `.mentor/nucleo.md`, `.mentor/processos/tarefa.md`, `.mentor/tetos.json`; `AGENTS.md` regenerado por `mentor gerar`.
+- **Testes:** "C048-1", "C048-2" e "C048-3" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-048". Eles provam o texto; a mudança de postura só se confirma no uso das próximas ordens curtas.
+- **No pacote:** levar o princípio 8 e a frase do §2. O núcleo passa a 14,4 mil caracteres, dentro do teto de 15,1 mil.
+
 ### Contrato entre fatias, forma do plano no `verificar` e `task gate` em tarefa concluída (TASK-CHORE-044)
 
 - **Estado:** aplicada aqui em 05/10/26 na TASK-CHORE-044, sobre o pacote v0.16.0.
