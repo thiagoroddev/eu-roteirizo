@@ -27,14 +27,14 @@
   "plano": {
     "versao": 2,
     "muda": [
-      ".mentor/scripts/posse-de-execucao.ts (novo) - registro local de posse em <git-common-dir>/mentor/posse/: trava curta por mkdir atomico (dono pid/host; trava de processo morto e quebrada com aviso), reserva por tarefa em <ID>.json criado com flag wx (worktree pelo git-dir absoluto, caminho, ramo, desde, operacao), reservar(id, limite), liberar(id), listar(), diagnosticar() (reserva orfa, operacao interrompida, copia antiga em-execucao), migrar() e historico local historico.jsonl das liberacoes manuais",
-      ".mentor/scripts/cmd-tarefa.ts - iniciar e retomar: a contagem da vaga vem das reservas, nao dos JSON; com contexto.versionamento.worktree_por_tarefa = true recusam na arvore de integracao (git-dir igual ao git-common-dir) e mostram o git worktree add; reservam antes de gravar o JSON (repetir no mesmo worktree reaproveita a reserva). pausar, finalizar, cancelar e absorver liberam a reserva do proprio worktree. O aviso de planejamento em nova (linha 199) passa a usar as reservas",
+      ".mentor/scripts/posse-de-execucao.ts (novo) - registro local de posse em <git-common-dir>/mentor/posse/: trava curta por mkdir atomico (dono pid/host; trava de processo morto e quebrada com aviso), reserva por tarefa em <ID>.json criado com flag wx (worktree pelo git-dir absoluto, caminho, ramo, desde, operacao), reservar(id, limite) com o limite contado por worktree (reservas do mesmo git-dir) quando worktree_por_tarefa esta ligado, e no repositorio inteiro quando nao esta, liberar(id), listar(), diagnosticar() (reserva orfa, operacao interrompida, copia antiga em-execucao), migrar() e historico local historico.jsonl das liberacoes manuais",
+      ".mentor/scripts/cmd-tarefa.ts - iniciar e retomar: a contagem da vaga vem das reservas, nao dos JSON, e com worktree_por_tarefa conta so as do proprio worktree (cada worktree executa uma tarefa por vez; worktrees diferentes executam ao mesmo tempo); com contexto.versionamento.worktree_por_tarefa = true recusam na arvore de integracao (git-dir igual ao git-common-dir) e mostram o git worktree add; reservam antes de gravar o JSON (repetir no mesmo worktree reaproveita a reserva). pausar, finalizar, cancelar e absorver liberam a reserva do proprio worktree. O aviso de planejamento em nova (linha 199) passa a usar as reservas",
       ".mentor/scripts/cli.ts - comando posse: listar (padrao), migrar [--dono ID=caminho], liberar <ID> --motivo",
-      ".mentor/scripts/cmd-doctor.ts - \"N de L em execucao\" pelas reservas; copia antiga em-execucao vira atencao informativa, nao bloqueio; reserva orfa e operacao interrompida aparecem com o comando de recuperacao",
+      ".mentor/scripts/cmd-doctor.ts - \"N de L em execucao\" pelas reservas, por worktree, com o total do repositorio; copia antiga em-execucao vira atencao informativa, nao bloqueio; reserva orfa e operacao interrompida aparecem com o comando de recuperacao",
       ".mentor/scripts/tipos.ts - Contexto.versionamento.worktree_por_tarefa?: boolean",
       ".mentor/esquemas/contexto.json - campo versionamento.worktree_por_tarefa",
       ".mentor/processos/trabalho-paralelo.md - secao curta: a vaga de execucao e a posse local (nao o JSON), onde vive, como recuperar; distingue de \"slot\" fisico (pasta de worktree) usado no processo",
-      "docs-mentor/contexto.json - versionamento.worktree_por_tarefa = true",
+      "docs-mentor/contexto.json - versionamento.worktree_por_tarefa = true; limites.em_execucao continua 1 e passa a valer por worktree (decisao do mantenedor no Portao 2 da CHORE-048, 06/10/26)",
       "AGENTS.md - fluxo de varias IAs (TASK-CHORE-040), fora do bloco gerado: task iniciar/retomar no worktree; pausar libera a vaga sem commit na main",
       "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C049 e patches"
     ],
@@ -44,8 +44,8 @@
         "teste": "docs-mentor/melhorias-do-pacote.test.ts > C049-1: pausar libera a vaga para outro worktree que herdou A em-execucao"
       },
       {
-        "texto": "Duas sessoes tentando assumir a mesma tarefa ao mesmo tempo: exatamente uma consegue; com limite 1, duas tarefas diferentes ao mesmo tempo: exatamente uma consegue",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C049-2: processos concorrentes disputam a reserva e so um vence"
+        "texto": "Disputa: processos reais concorrentes, so um assume a mesma tarefa; com limite 1, duas tarefas no mesmo worktree, so uma inicia; tres worktrees iniciam cada um a sua tarefa ao mesmo tempo",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C049-2: limite por worktree e disputa entre processos concorrentes"
       },
       {
         "texto": "Registro ainda nao migrado nao significa vaga livre: iniciar e retomar recusam e mandam rodar posse migrar; a migracao reserva para o worktree cujo ramo tem o ID e cujo JSON esta em-execucao, ignora copia antiga e recusa caso ambiguo sem --dono",
@@ -60,7 +60,7 @@
         "teste": "docs-mentor/melhorias-do-pacote.test.ts > C049-5: iniciar recusa na arvore de integracao"
       }
     ],
-    "pedido_original": "CHORE-047 - epico, pra essas 3 questoes. Faca o planejamento das 3 tasks de melhorias do mentor nesse repo mesmo (com a analise colada sobre separar o historico da tarefa da ocupacao do slot)",
+    "pedido_original": "CHORE-047 - epico, pra essas 3 questoes. Faca o planejamento das 3 tasks de melhorias do mentor nesse repo mesmo (com a analise colada sobre separar o historico da tarefa da ocupacao do slot). No Portao 2 da CHORE-048 (06/10/26): \"limite de execucao de tarefa em cada posse? cada uma pode fazer uma por vez, as 3 pode executar a sua ao mesmo tempo\"",
     "solucao_sugerida": "Controle da posse do slot fora dos arquivos versionados, no diretorio git comum (git rev-parse --git-common-dir), com reserva atomica, liberacao na pausa, migracao e recuperacao explicitas; iniciar e retomar so no worktree",
     "alternativas_profissionais": [
       {
@@ -87,7 +87,7 @@
     "problema_canonico": "Exclusao mutua entre processos por trava consultiva (advisory lock com criacao exclusiva O_EXCL/mkdir) e separacao entre estado operacional local e historico versionado",
     "discordancia": {
       "o_que_faria_diferente": "Chamar de \"posse\" ou \"vaga de execucao\", nao \"slot\": processos/trabalho-paralelo.md ja usa slot para a pasta fisica do worktree (slot-a, slot-b), e misturar os dois confunde. E nao criar estado intermediario \"transicao\": basta a ordem reservar -> gravar JSON (e gravar JSON -> liberar), e o diagnostico detecta a operacao interrompida pela divergencia entre reserva e JSON do worktree dono.",
-      "o_que_preocupa": "Com limites.em_execucao = 1 neste projeto, continua uma execucao por vez no repositorio inteiro: a mudanca tira o bloqueio indevido, mas nao deixa varias IAs executando juntas. Para isso o limite precisa subir, decisao sua e fora desta tarefa. Clones em outras maquinas nao sao cobertos.",
+      "o_que_preocupa": "O numero de worktrees passa a ser o teto real de execucoes simultaneas, sem limite global: trabalho parado pela metade (guia ES-50) agora se acumula por worktree, e o doctor mostra o total do repositorio para isso ficar visivel. Clones em outras maquinas nao sao cobertos.",
       "o_que_existe_pronto_80_porcento": "worktrees.ts (descobrirWorktrees) ja lista os worktrees e as tarefas em-execucao de cada um: serve para a migracao e o diagnostico sem codigo novo de varredura."
     },
     "estado_da_arte": {

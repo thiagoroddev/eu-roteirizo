@@ -28,6 +28,11 @@ mesmo repositorio. Fica fora do que e versionado e fora de qualquer worktree.
 `index.lock` do git). Guarda o worktree dono (git-dir absoluto, que e unico por worktree), o caminho, o ramo, a data e
 a operacao (`iniciar` ou `retomar`).
 
+**Limite por worktree** (decisao do mantenedor no Portao 2 da CHORE-048, 06/10/26: "cada uma pode fazer uma por
+vez, as 3 pode executar a sua ao mesmo tempo"): com `worktree_por_tarefa` ligado, `limites.em_execucao` (continua 1)
+conta so as reservas do proprio worktree. Cada worktree executa uma tarefa por vez, e worktrees diferentes executam ao
+mesmo tempo. Sem `worktree_por_tarefa`, o limite vale para o repositorio inteiro, como hoje.
+
 **Trava curta:** a regra "no maximo `limites.em_execucao` reservas" precisa ler e criar sem intervalo. Por isso
 `reservar` e `liberar` rodam dentro de uma trava por `mkdir` atomico (`.trava/`, com pid e host do dono), segurada so
 por milissegundos. Trava de processo morto no mesmo host e quebrada com aviso; trava viva espera alguns segundos e
@@ -72,10 +77,10 @@ limite. Clones em outras maquinas ficam fora (a coordenacao e local ao repositor
 | `.mentor/scripts/posse-de-execucao.ts` (novo) | trava, reservar, liberar, listar, diagnosticar, migrar, historico |
 | `.mentor/scripts/cmd-tarefa.ts` | iniciar/retomar contam pelas reservas, recusam na arvore de integracao e reservam antes de gravar; pausar/finalizar/cancelar/absorver liberam; aviso do `task nova` pelas reservas |
 | `.mentor/scripts/cli.ts` | `posse [listar]`, `posse migrar [--dono]`, `posse liberar <ID> --motivo` |
-| `.mentor/scripts/cmd-doctor.ts` | contagem pelas reservas; copia antiga como atencao; orfa e interrompida com o comando de recuperacao |
+| `.mentor/scripts/cmd-doctor.ts` | contagem pelas reservas, por worktree e no total; copia antiga como atencao; orfa e interrompida com o comando de recuperacao |
 | `.mentor/scripts/tipos.ts` e `.mentor/esquemas/contexto.json` | `versionamento.worktree_por_tarefa` |
 | `.mentor/processos/trabalho-paralelo.md` | secao curta sobre a vaga (posse) e como recuperar; separa de "slot" fisico |
-| `docs-mentor/contexto.json` | `worktree_por_tarefa: true` |
+| `docs-mentor/contexto.json` | `worktree_por_tarefa: true`; `limites.em_execucao` continua 1, agora por worktree |
 | `AGENTS.md` (parte do projeto, fora do bloco gerado) | fluxo de varias IAs: iniciar/retomar no worktree; pausar libera sem commit |
 | `docs-mentor/melhorias-do-pacote.md`, `.test.ts`, `patches-do-pacote.json` | registro, testes C049, patches |
 
@@ -83,8 +88,8 @@ limite. Clones em outras maquinas ficam fora (a coordenacao e local ao repositor
 
 1. **Reproducao do incidente:** A iniciada no worktree 1; worktree 2 criado de um commit com A `em-execucao`; A
    pausada no worktree 1; B inicia no worktree 2 sem commit nem merge na main (C049-1).
-2. **Disputa:** processos reais concorrentes: so um assume a mesma tarefa; com limite 1, so uma de duas tarefas
-   diferentes inicia (C049-2).
+2. **Limite por worktree e disputa:** processos reais concorrentes: so um assume a mesma tarefa; com limite 1, so
+   uma de duas tarefas no mesmo worktree inicia; tres worktrees iniciam cada um a sua ao mesmo tempo (C049-2).
 3. **Migracao:** recusa sem migrar; reserva pelo ramo com o ID; ignora copia antiga; recusa ambiguo sem `--dono`
    (C049-3).
 4. **Sem expiracao silenciosa:** orfa e interrompida diagnosticadas; so `posse liberar --motivo` remove (C049-4).
@@ -98,8 +103,9 @@ Os testes usam um repositorio git temporario com worktrees reais e processos `no
   fisica do worktree (`slot-a`, `slot-b`).
 - **Sem estado "transicao":** a ordem reservar/gravar e gravar/liberar ja deixa toda interrupcao detectavel pela
   divergencia entre reserva e JSON. Um terceiro estado seria mais um caso para recuperar.
-- **Limite 1:** este projeto tem `limites.em_execucao = 1`. A mudanca tira o bloqueio indevido, mas continua uma
-  execucao por vez no repositorio. Varias IAs executando juntas exigem subir o limite: decisao sua, fora desta tarefa.
+- **Sem limite global:** com o limite por worktree, o numero de worktrees vira o teto real de execucoes simultaneas.
+  Trabalho parado pela metade (guia ES-50) passa a se acumular por worktree; o `doctor` mostra o total do repositorio
+  para isso ficar visivel.
 
 ### Alternativas consideradas
 
