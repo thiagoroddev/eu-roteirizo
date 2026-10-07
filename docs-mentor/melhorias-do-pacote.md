@@ -32,6 +32,20 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Posse da vaga de execução fora dos arquivos versionados (TASK-CHORE-049)
+
+- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-049 (F2 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Caso real:** em 06/10/26 a TASK-RF-085 foi pausada no worktree dela, mas a pasta principal e o worktree `task-bg-057` continuaram vendo a tarefa `em-execucao` e recusaram iniciar a fatia seguinte da BG-049. O `task iniciar` e o `task retomar` contavam a vaga pelos JSON de `tarefas/abertas/` da pasta atual, e esse estado é histórico versionado: viaja por merge e fica velho em worktree criado antes da pausa. Foi preciso um commit só para sincronizar a pausa na `main` (`8e684f4`).
+- **O que mudou:**
+  1. `posse-de-execucao.ts` (novo): uma reserva por tarefa em `<git-common-dir>/mentor/posse/`, criada com `wx` dentro de uma trava curta por `mkdir`. Trava de processo morto no mesmo host é quebrada com aviso. Reserva nunca expira sozinha: órfã (worktree apagado) e interrompida (reserva sem o JSON em execução no worktree dono) aparecem no diagnóstico e só saem por `posse liberar --motivo`, com o motivo em `historico.jsonl`.
+  2. `iniciar` e `retomar` conferem a vaga pelas reservas e reservam antes de gravar o JSON (repetir no mesmo worktree reaproveita a reserva). `pausar`, `finalizar`, `cancelar` e `absorver` liberam depois de gravar. Fora de git, a contagem pelos JSON continua.
+  3. `contexto.versionamento.worktree_por_tarefa` (esquema com padrão `false`): ligado, o limite conta por worktree (cada worktree executa uma tarefa por vez, worktrees diferentes ao mesmo tempo, decisão do mantenedor) e a árvore de integração recusa `iniciar` e `retomar`.
+  4. Registro ausente não é vaga livre: sem `posse migrar`, `iniciar` e `retomar` recusam. A migração reserva para o worktree cujo ramo tem o ID e cujo JSON está em execução, ignora cópia velha e recusa caso ambíguo sem `--dono`.
+  5. O `doctor` conta pelas reservas (no worktree e no total) e lista órfã, interrompida e cópia velha com o comando de recuperação. Comando novo `posse [listar|migrar|liberar]`.
+- **Arquivos:** `.mentor/scripts/posse-de-execucao.ts` (novo), `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-fila.ts`, `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/cli.ts`, `.mentor/esquemas/contexto.json`, `.mentor/processos/trabalho-paralelo.md`.
+- **Testes:** "C049-1" a "C049-5" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-049", com repositório git temporário, worktrees reais e processos `node` concorrentes. O C049-1 reproduz o incidente da RF-085.
+- **No pacote:** levar o módulo e os pontos de chamada. Clones em outras máquinas ficam fora (a coordenação é local ao repositório). O `patches-do-pacote.json` guarda uma tarefa por arquivo: o `cmd-tarefa.ts` já tinha o patch da CHORE-044 e passou a apontar só para a CHORE-049, embora traga as duas correções.
+
 ### Dever de ponderar tudo no lugar do dever de contrariar (TASK-CHORE-048)
 
 - **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-048 (F1 do épico TASK-CHORE-047), sobre o pacote v0.16.0.

@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 168 · **Padrao do pacote:** 25 · **Em aberto:** 18
+**Respondido por voce:** 169 · **Padrao do pacote:** 25 · **Em aberto:** 18
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -164,6 +164,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `versionamento.esteira_barra`: 5 item(s)
 - `versionamento.uma_tarefa_por_ramo`: true
 - `versionamento.apaga_ramo_no_merge`: true
+- `versionamento.worktree_por_tarefa`: true
 - `configuracoes_de_plataforma.protecao_do_ramo_principal`: GitHub ruleset 'protect-main' (id 22049629), ativo em refs/heads/main desde 01/09/26. Conferido por gh api em 02/09/26.
 - `configuracoes_de_plataforma.apagar_ramo_apos_merge`: Ligado em 02/09/26 (delete_branch_on_merge=true): o ramo de origem de um PR e apagado quando o PR e mergeado. Nao toca em main, ramo sem PR, PR fechado sem merge nem fork. Os commits seguem alcancaveis por refs/pull/<n>/head.
 - `configuracoes_de_plataforma.alertas_de_vulnerabilidade`: ATIVOS; GitHub API em 2026-09-06: GET vulnerability-alerts = HTTP 204. Evidencia em TASK-CHORE-012.

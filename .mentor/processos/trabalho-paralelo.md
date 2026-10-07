@@ -52,6 +52,11 @@ Toda sessão preenche `.mentor/modelos/atribuicao-paralela.md`.
 2. **Disjunção de escopo**: fatias paralelas nunca tocam os mesmos arquivos em `plano.muda`.
 3. **Branch por tarefa**: criar da base atualizada sem checkout da main no slot (`git switch -c <prefixo>/task-<ID> origin/main`).
 4. **Ciclo Mentor**: executar `task puxar <ID>`, vincular plano e `task iniciar <ID>`. Limite de 1 tarefa em execução por árvore local.
+   A vaga é a **posse de execução**, não o estado `em-execucao` do JSON (que é histórico versionado e chega velho por
+   merge): uma reserva por tarefa em `<git-common-dir>/mentor/posse/`, criada pelo `iniciar`/`retomar` e liberada por
+   `pausar`, `finalizar`, `cancelar` e `absorver`, sem commit. Com `contexto.versionamento.worktree_por_tarefa`, o
+   limite conta por worktree e a árvore de integração recusa `iniciar`/`retomar`. Antes do primeiro uso:
+   `node mentor.mjs posse migrar`. "Slot" aqui é a pasta; "posse" é a vaga.
 5. **Gates locais**: cada sessão executa os gates da sua própria fatia (Nível 1).
 
 ---
@@ -75,4 +80,5 @@ Toda sessão preenche `.mentor/modelos/atribuicao-paralela.md`.
 
 - **Reciclagem limpa**: liberar slot chaveando para branch neutro (`slot-idle`) após entrega. Nunca usar `reset --hard` ou `clean -fdx` para apagar alterações desconhecidas; não apagar branch sem confirmação de integração.
 - **Pausa formal**: pausar com `task pausar <ID> --motivo "..."`. Para retomar após avanço da main, merge antes de `task retomar`. Nunca fazer rebase em branches com histórico de pausas.
+- **Posse presa**: nada expira sozinho. Posse de worktree apagado ou de operação interrompida aparece no `doctor` e em `node mentor.mjs posse`; só sai com `node mentor.mjs posse liberar <ID> --motivo "..."`.
 - **Doctor**: diagnóstico somente de leitura entre worktrees locais do mesmo projeto relativo; não altera arquivos nem poda árvores.

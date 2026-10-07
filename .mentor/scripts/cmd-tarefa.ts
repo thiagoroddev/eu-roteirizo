@@ -27,6 +27,8 @@ import { politicaDaTarefa } from './politica-rigor.ts'
 import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
+import { conferirVaga, identidadeDoWorktree, liberar, listarReservas, pastaDePosse, registroIniciado, reservar } from './posse-de-execucao.ts'
+import type { OperacaoDePosse } from './posse-de-execucao.ts'
 
 /**
  * Recupera o log completo de uma evidência (de critério ou gate).
@@ -148,6 +150,60 @@ export { caminhoCorrespondeDeclaracao, extrairCaminhosDeclarados } from './arqui
 
 // ---------------------------------------------------------------- nova
 
+// ---------------------------------------------------------------- vaga de execucao
+
+/**
+ * A vaga de execucao e' a posse local (posse-de-execucao.ts, TASK-CHORE-049), nunca o estado
+ * `em-execucao` dos JSON, que e' historico versionado e chega velho por merge. Fora de git, a
+ * contagem pelos JSON continua como antes.
+ */
+function opcoesDaVaga(operacao: OperacaoDePosse) {
+  const ctx = carregarContexto()
+  const porWorktree = (ctx['versionamento'] as { worktree_por_tarefa?: boolean } | undefined)?.worktree_por_tarefa === true
+  return { limite: ctx.limites.em_execucao, porWorktree, operacao }
+}
+
+export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
+  const opcoes = opcoesDaVaga(operacao)
+  const identidade = identidadeDoWorktree(caminhos().raiz)
+  if (!identidade) {
+    const emExecucao = carregarTarefas().filter((t) => t.estado === 'em-execucao')
+    if (emExecucao.length >= opcoes.limite) {
+      throw new Error(
+        `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${opcoes.limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche ou pause antes de abrir outra.`,
+      )
+    }
+    return
+  }
+  if (opcoes.porWorktree && identidade.integracao) {
+    throw new Error(
+      `Esta e' a arvore de integracao (contexto.versionamento.worktree_por_tarefa): aqui as tarefas nascem e se integram, nao executam. ` +
+      `Crie um worktree para ${id} e rode o ${operacao} la: git worktree add <pasta do worktree> -b task/${id} <ramo principal>`,
+    )
+  }
+  conferirVaga(identidade, id, opcoes)
+}
+
+function ocuparVaga(id: string, operacao: OperacaoDePosse): void {
+  if (!identidadeDoWorktree(caminhos().raiz)) return
+  const { reaproveitada } = reservar(caminhos().raiz, id, opcoesDaVaga(operacao))
+  if (reaproveitada) console.log(`Posse de ${id} reaproveitada: a operacao anterior neste worktree parou antes de gravar a tarefa.`)
+}
+
+/** Chamada depois de gravar a tarefa fora de execucao. Reserva de outro worktree nao e' tocada. */
+function possuiVagaNesteWorktree(): boolean {
+  const identidade = identidadeDoWorktree(caminhos().raiz)
+  if (!identidade || !registroIniciado(pastaDePosse(identidade))) return true
+  return listarReservas(pastaDePosse(identidade)).some((r) => r.worktree === identidade.gitDir)
+}
+
+export function liberarVaga(id: string): void {
+  const resultado = liberar(caminhos().raiz, id)
+  if (resultado === 'de-outro-worktree') {
+    console.warn(`! A posse de ${id} e' de outro worktree e continua la. Se ele nao existe mais: node mentor.mjs posse liberar ${id} --motivo "..."`)
+  }
+}
+
 export function nova(flags: Flags): void {
   const c = caminhos()
   const tipo = umDe<TipoTarefa>(exigir(flags, 'tipo'), TIPOS_TAREFA, 'tipo')
@@ -197,7 +253,8 @@ export function nova(flags: Flags): void {
     const ramoAtual = rRamo.status === 0 && rRamo.stdout ? rRamo.stdout.trim() : ''
     if (ramoAtual && ramoAtual !== 'main' && ramoAtual !== 'master' && !ramoAtual.startsWith('plan/')) {
       const emExecucao = carregarTarefas().some((x) => x.estado === 'em-execucao')
-      if (emExecucao && !flags['fatia-de']) {
+      // A copia em-execucao pode ser velha (chegou por merge); o aviso vale so' com a reserva viva neste worktree.
+      if (emExecucao && !flags['fatia-de'] && possuiVagaNesteWorktree()) {
         console.warn(
           '! Aviso de planejamento: ha tarefa em execucao neste ramo. Planejamento independente deve ser criado a partir da main em ramo plan/<data>-<tema> (via worktree ou apos merge) para nao ficar preso neste ramo (processos/entrega.md).',
         )
@@ -392,13 +449,7 @@ export function iniciar(id: string, flags: Flags = {}): void {
   }
 
   // Trabalho parado pela metade e' o desperdicio mais invisivel, porque parece progresso (guia ES-50).
-  const limite = carregarContexto().limites.em_execucao
-  const emExecucao = todasTarefas.filter((t) => t.estado === 'em-execucao')
-  if (emExecucao.length >= limite) {
-    throw new Error(
-      `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche antes de abrir outra.`,
-    )
-  }
+  exigirVaga(id, 'iniciar')
   const statusGit = spawnSync('git', ['status', '--porcelain'], { cwd: caminhos().raiz, encoding: 'utf8' })
   if (statusGit.status === 0 && statusGit.stdout && statusGit.stdout.trim()) {
     console.warn('! Aviso: a arvore de trabalho possui alteracoes locais nao commitadas. Certifique-se de que correspondem a esta tarefa.')
@@ -567,6 +618,9 @@ export function iniciar(id: string, flags: Flags = {}): void {
         : null,
     }
   }
+  // Reserva antes de gravar: se parar entre os dois, a reserva sem execucao aparece no diagnostico
+  // e rodar o iniciar de novo neste worktree a reaproveita.
+  ocuparVaga(id, 'iniciar')
   escreverJson(caminho, tarefa)
 
   const narrativa = narrativaDe(caminho)
@@ -694,6 +748,7 @@ export function pausar(id: string, flags: Flags = {}): void {
   tarefa.bloqueada_por = bloqueadaPor
 
   escreverJson(caminho, tarefa)
+  liberarVaga(id)
   regenerarTudo()
   console.log(
     `Tarefa ${id} pausada com sucesso.${bloqueadaPor.length ? ` Bloqueada por: ${bloqueadaPor.join(', ')}.` : ''} Slot de execucao liberado.`,
@@ -724,13 +779,7 @@ export function retomar(id: string, flags: Flags = {}): void {
     throw new Error(`${id} esta em "${tarefa.estado}", nao em "pausada".`)
   }
 
-  const limite = carregarContexto().limites.em_execucao
-  const emExecucao = carregarTarefas().filter((t) => t.estado === 'em-execucao')
-  if (emExecucao.length >= limite) {
-    throw new Error(
-      `Ja ha ${emExecucao.length} tarefa(s) em execucao (limite ${limite}): ${emExecucao.map((t) => t.id).join(', ')}. Feche ou pause a tarefa ativa antes de retomar ${id}.`,
-    )
-  }
+  exigirVaga(id, 'retomar')
 
   // Se houver tarefas declaradas em bloqueada_por, verifica se já foram concluídas ou canceladas
   if (tarefa.bloqueada_por && tarefa.bloqueada_por.length > 0) {
@@ -773,6 +822,7 @@ export function retomar(id: string, flags: Flags = {}): void {
   }
 
   tarefa.estado = 'em-execucao'
+  ocuparVaga(id, 'retomar')
   escreverJson(caminho, tarefa)
   regenerarTudo()
   console.log(`Tarefa ${id} retomada em execucao.`)
@@ -995,6 +1045,7 @@ function concluir(tarefa: Tarefa, caminho: string, narrativa: string): void {
   escreverJson(`${c.concluidas}/${base}.json`, tarefa)
   renameSync(narrativa, `${c.concluidas}/${base}--estudo-humano.md`)
   rmSync(caminho)
+  liberarVaga(tarefa.id)
 
   // O vinculo requisito <-> tarefa e gravado aqui, nunca pela IA.
   if (tarefa.requisitos.length) {

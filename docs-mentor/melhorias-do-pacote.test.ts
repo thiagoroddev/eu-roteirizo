@@ -5,15 +5,18 @@
  * "Quando uma versão do pacote trouxer a correção, a tarefa que atualizar o mentor-agent
  * remove a entrada daqui e o teste dela."
  */
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
-import { descreverContrato } from "../.mentor/scripts/cmd-tarefa.ts";
+import { descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano } from "../.mentor/scripts/tipos.ts";
+import {
+  diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar,
+} from "../.mentor/scripts/posse-de-execucao.ts";
 
 function mentor(...args: string[]): { status: number; saida: string } {
   const res = spawnSync("node", ["mentor.mjs", ...args], {
@@ -137,5 +140,172 @@ describe("TASK-CHORE-048: dever de ponderar tudo no nucleo", () => {
     expect(ler(".mentor/processos/tarefa.md")).toContain("sem exercer o dever de ponderar");
     const busca = spawnSync("git", ["grep", "-n", "dever de contrariar", "--", ".mentor/*.md", ".mentor/**/*.md", ".mentor/tetos.json"], { encoding: "utf8" });
     expect(busca.stdout).toBe("");
+  });
+});
+
+describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionados", () => {
+  const ambienteGit = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const g = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ambienteGit });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout;
+  };
+  const tarefa = (raiz: string, id: string, estado: string) =>
+    writeFileSync(join(raiz, "docs-mentor", "tarefas", "abertas", `${id}.json`), JSON.stringify({ id, estado }));
+  const commitar = (raiz: string, msg: string) => { g(raiz, "add", "-A"); g(raiz, "commit", "-q", "-m", msg); };
+
+  /** Repositorio com docs-mentor minimo; devolve a pasta principal e um criador de worktrees. */
+  function repositorio(versionamento: Record<string, unknown> = {}) {
+    const base = mkdtempSync(join(tmpdir(), "chore-049-"));
+    const principal = join(base, "principal");
+    mkdirSync(join(principal, "docs-mentor", "tarefas", "abertas"), { recursive: true });
+    writeFileSync(join(principal, "docs-mentor", "contexto.json"), JSON.stringify({ limites: { em_execucao: 1, ciclo_tarefas: 12 }, versionamento }));
+    writeFileSync(join(principal, "docs-mentor", "tarefas", "abertas", ".gitkeep"), "");
+    g(principal, "init", "-q", "-b", "main");
+    commitar(principal, "inicio");
+    const worktree = (nome: string, ramo: string, de = "main") => {
+      const caminho = join(base, nome);
+      g(principal, "worktree", "add", "-q", caminho, "-b", ramo, de);
+      return caminho;
+    };
+    return { base, principal, worktree, limpar: () => rmSync(base, { recursive: true, force: true }) };
+  }
+
+  const global1 = { limite: 1, porWorktree: false, operacao: "iniciar" as const };
+  const porWorktree1 = { limite: 1, porWorktree: true, operacao: "iniciar" as const };
+
+  it("C049-1: pausar libera a vaga para outro worktree que herdou A em-execucao", () => {
+    const r = repositorio();
+    try {
+      tarefa(r.principal, "TASK-A", "aberta");
+      tarefa(r.principal, "TASK-B", "aberta");
+      commitar(r.principal, "tarefas");
+      migrar(r.principal);
+      const wtA = r.worktree("wt-a", "task/TASK-A");
+      reservar(wtA, "TASK-A", global1);
+      tarefa(wtA, "TASK-A", "em-execucao");
+      commitar(wtA, "iniciar A");
+      g(r.principal, "merge", "-q", "--ff-only", "task/TASK-A");
+      const wtB = r.worktree("wt-b", "task/TASK-B");
+      expect(readFileSync(join(wtB, "docs-mentor/tarefas/abertas/TASK-A.json"), "utf8")).toContain("em-execucao");
+
+      expect(() => reservar(wtB, "TASK-B", global1)).toThrow(/limite 1/);
+      tarefa(wtA, "TASK-A", "pausada");
+      expect(liberar(wtA, "TASK-A")).toBe("liberada");
+      expect(reservar(wtB, "TASK-B", global1).reaproveitada).toBe(false);
+
+      const copias = diagnosticar(r.principal)!.copiasAntigas.map((c) => c.tarefa);
+      expect(copias).toEqual(["TASK-A"]);
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C049-2: limite por worktree e disputa entre processos concorrentes", async () => {
+    const r = repositorio();
+    const modulo = join(process.cwd(), ".mentor", "scripts", "posse-de-execucao.ts");
+    const tentar = (raiz: string, id: string, porWorktree: boolean) =>
+      new Promise<string>((ok) => {
+        const codigo = `import { reservar } from ${JSON.stringify(modulo)};
+          try { reservar(${JSON.stringify(raiz)}, ${JSON.stringify(id)}, { limite: 1, porWorktree: ${porWorktree}, operacao: "iniciar" }); console.log("ok") }
+          catch { console.log("recusa") }`;
+        const p = spawn("node", ["--input-type=module", "-e", codigo], { encoding: "utf8" } as never);
+        let saida = "";
+        p.stdout.on("data", (d: Buffer) => { saida += String(d); });
+        p.on("close", () => ok(saida.trim()));
+      });
+    try {
+      migrar(r.principal);
+      const wts = ["w1", "w2", "w3"].map((n) => r.worktree(n, `task/TASK-${n.toUpperCase()}`));
+
+      const mesmaTarefa = await Promise.all(wts.map((w) => tentar(w, "TASK-MESMA", true)));
+      expect(mesmaTarefa.filter((x) => x === "ok")).toHaveLength(1);
+      for (const t of ["TASK-MESMA"]) rmSync(join(pastaDePosse(identidadeDoWorktree(r.principal)!), `${t}.json`));
+
+      const mesmoWorktree = await Promise.all(["TASK-X", "TASK-Y", "TASK-Z"].map((t) => tentar(wts[0]!, t, true)));
+      expect(mesmoWorktree.filter((x) => x === "ok")).toHaveLength(1);
+
+      const cadaUmASua = await Promise.all(wts.slice(1).map((w, i) => tentar(w, `TASK-P${i}`, true)));
+      expect(cadaUmASua).toEqual(["ok", "ok"]);
+      expect(listarReservas(pastaDePosse(identidadeDoWorktree(r.principal)!))).toHaveLength(3);
+    } finally {
+      r.limpar();
+    }
+  }, 60_000);
+
+  it("C049-3: migracao reconcilia worktrees e nao libera por ausencia", () => {
+    const r = repositorio();
+    try {
+      expect(() => reservar(r.principal, "TASK-A", global1)).toThrow(/posse migrar/);
+      const wtA = r.worktree("wt-a", "task/TASK-A");
+      const wtR = r.worktree("wt-r", "task/TASK-R");
+      const wtX = r.worktree("wt-x", "task/TASK-X");
+      const wtY = r.worktree("wt-y", "task/TASK-Y");
+      tarefa(wtA, "TASK-A", "em-execucao");
+      tarefa(wtX, "TASK-A", "em-execucao");
+      tarefa(wtR, "TASK-R", "pausada");
+      tarefa(wtX, "TASK-R", "em-execucao");
+      tarefa(wtX, "TASK-Z", "em-execucao");
+      tarefa(wtY, "TASK-Z", "em-execucao");
+
+      expect(() => migrar(r.principal)).toThrow(/TASK-Z.*--dono/);
+      const pasta = pastaDePosse(identidadeDoWorktree(r.principal)!);
+      expect(registroIniciado(pasta)).toBe(false);
+
+      const resultado = migrar(r.principal, { "TASK-Z": wtY });
+      expect(resultado.reservadas.map((x) => [x.tarefa, x.caminho])).toEqual([
+        ["TASK-A", identidadeDoWorktree(wtA)!.caminho],
+        ["TASK-Z", identidadeDoWorktree(wtY)!.caminho],
+      ]);
+      expect(resultado.copiasAntigas.map((c) => c.tarefa)).toEqual(["TASK-R"]);
+      expect(registroIniciado(pasta)).toBe(true);
+      expect(migrar(r.principal).jaIniciado).toBe(true);
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C049-4: reserva orfa e diagnosticada e so sai por liberacao explicita", () => {
+    const r = repositorio();
+    try {
+      migrar(r.principal);
+      const wtO = r.worktree("wt-o", "task/TASK-O");
+      const wtP = r.worktree("wt-p", "task/TASK-P");
+      reservar(wtO, "TASK-O", porWorktree1);
+      reservar(wtP, "TASK-P", porWorktree1);
+      tarefa(wtP, "TASK-P", "em-execucao");
+      g(r.principal, "worktree", "remove", "--force", wtP);
+
+      const d = diagnosticar(r.principal)!;
+      expect(d.interrompidas.map((x) => x.tarefa)).toEqual(["TASK-O"]);
+      expect(d.orfas.map((x) => x.tarefa)).toEqual(["TASK-P"]);
+
+      expect(liberar(wtO, "TASK-P")).toBe("de-outro-worktree");
+      expect(() => liberarManualmente(r.principal, "TASK-P", " ")).toThrow(/motivo/);
+      liberarManualmente(r.principal, "TASK-P", "worktree apagado");
+      const pasta = pastaDePosse(identidadeDoWorktree(r.principal)!);
+      expect(listarReservas(pasta).map((x) => x.tarefa)).toEqual(["TASK-O"]);
+      expect(readFileSync(join(pasta, "historico.jsonl"), "utf8")).toContain("worktree apagado");
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C049-5: iniciar recusa na arvore de integracao", () => {
+    const r = repositorio({ worktree_por_tarefa: true });
+    const antes = process.env["MENTOR_RAIZ"];
+    try {
+      migrar(r.principal);
+      const wt = r.worktree("wt-a", "task/TASK-A");
+      process.env["MENTOR_RAIZ"] = r.principal;
+      expect(() => exigirVaga("TASK-A", "iniciar")).toThrow(/arvore de integracao/);
+      process.env["MENTOR_RAIZ"] = wt;
+      expect(() => exigirVaga("TASK-A", "iniciar")).not.toThrow();
+      expect(existsSync(join(wt, "docs-mentor"))).toBe(true);
+    } finally {
+      if (antes === undefined) delete process.env["MENTOR_RAIZ"];
+      else process.env["MENTOR_RAIZ"] = antes;
+      r.limpar();
+    }
   });
 });

@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Posse do slot de execucao fora dos arquivos versionados: reserva local atomica por tarefa e por worktree no diretorio git comum, liberada na pausa sem commit, com migracao e recuperacao explicitas",
   "fatia_de": "TASK-CHORE-047",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,20 +15,21 @@
   },
   "depende_de": [],
   "ordem_motivo": "F2 e F3 alteram cmd-tarefa.ts (iniciar, retomar, pausar, finalizar) e cli.ts; em sequencia para nao conflitar. F1 so toca o nucleo e os processos e e independente",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Melhoria do proprio mentor (controle de concorrencia do CLI), sem requisito do produto",
   "criada_em": "06/10/26 20:24",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "06/10/26 21:15",
+  "commit_base": "c3b7da407d0df20d08620067bfdaaa82663a706c",
+  "concluida_em": "06/10/26 21:55",
   "plano": {
     "versao": 2,
     "muda": [
       ".mentor/scripts/posse-de-execucao.ts (novo) - registro local de posse em <git-common-dir>/mentor/posse/: trava curta por mkdir atomico (dono pid/host; trava de processo morto e quebrada com aviso), reserva por tarefa em <ID>.json criado com flag wx (worktree pelo git-dir absoluto, caminho, ramo, desde, operacao), reservar(id, limite) com o limite contado por worktree (reservas do mesmo git-dir) quando worktree_por_tarefa esta ligado, e no repositorio inteiro quando nao esta, liberar(id), listar(), diagnosticar() (reserva orfa, operacao interrompida, copia antiga em-execucao), migrar() e historico local historico.jsonl das liberacoes manuais",
       ".mentor/scripts/cmd-tarefa.ts - iniciar e retomar: a contagem da vaga vem das reservas, nao dos JSON, e com worktree_por_tarefa conta so as do proprio worktree (cada worktree executa uma tarefa por vez; worktrees diferentes executam ao mesmo tempo); com contexto.versionamento.worktree_por_tarefa = true recusam na arvore de integracao (git-dir igual ao git-common-dir) e mostram o git worktree add; reservam antes de gravar o JSON (repetir no mesmo worktree reaproveita a reserva). pausar, finalizar, cancelar e absorver liberam a reserva do proprio worktree. O aviso de planejamento em nova (linha 199) passa a usar as reservas",
+      ".mentor/scripts/cmd-fila.ts - cancelar e absorver (encerrar) liberam a posse da tarefa que estava em execucao, chamando liberar direto do modulo de posse (cmd-tarefa.ts importa cmd-fila.ts; importar de volta criaria ciclo). Acrescentado na execucao: o plano listava cancelar e absorver em cmd-tarefa.ts, mas eles vivem aqui",
       ".mentor/scripts/cli.ts - comando posse: listar (padrao), migrar [--dono ID=caminho], liberar <ID> --motivo",
       ".mentor/scripts/cmd-doctor.ts - \"N de L em execucao\" pelas reservas, por worktree, com o total do repositorio; copia antiga em-execucao vira atencao informativa, nao bloqueio; reserva orfa e operacao interrompida aparecem com o comando de recuperacao",
       ".mentor/scripts/tipos.ts - Contexto.versionamento.worktree_por_tarefa?: boolean",
@@ -190,19 +191,71 @@
         "perfil_modelo": "avancado",
         "effort": "alto"
       }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Posse local da vaga de execucao por worktree (posse-de-execucao.ts), ligada a iniciar, retomar, pausar, finalizar, cancelar, absorver e doctor, com comando posse e registro migrado neste repositorio",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "F4 (CHORE-051) vai alterar o finalizar em cmd-tarefa.ts, que agora chama liberarVaga no concluir; a trava da revisao entra antes do concluir e nao mexe nesse ponto",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato com F3/F4 era so a ordem por arquivos compartilhados; nada nesta fatia muda o desenho delas"
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 21:54",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-chore-049\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:183507) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 21:55",
+      "commit_execucao": "c3b7da407d0df20d08620067bfdaaa82663a706c",
+      "arvore_hash": "bd2905079a05ea1fd3bf7a15a74f2953abfa6f90",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-049-testes-1791334509616.log",
+      "chave_cache": "84aa77ee286cb57d86f62afbaf08e61ade178044aa02d30ae1ee2279c0edc7d1",
+      "digest_insumos": "bd2905079a05ea1fd3bf7a15a74f2953abfa6f90",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor validou em 06/10/26 com base em: posse listar com uma posse so (TASK-CHORE-049 neste worktree), doctor com '1 de 1 em execucao neste worktree (1 no repositorio)', gate testes aprovado e C049-1 a C049-5 verdes",
+      "executado_em": "06/10/26 21:53",
+      "commit_execucao": "c3b7da407d0df20d08620067bfdaaa82663a706c",
+      "arvore_hash": "bd2905079a05ea1fd3bf7a15a74f2953abfa6f90",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 21:53",
+  "validacao_motivo": "Mantenedor validou em 06/10/26 com base em: posse listar com uma posse so (TASK-CHORE-049 neste worktree), doctor com '1 de 1 em execucao neste worktree (1 no repositorio)', gate testes aprovado e C049-1 a C049-5 verdes",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
-  "plano_do_epico": null
+  "narrativa": "2026-10-06--21h55--TASK-CHORE-049--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "A vaga de execucao virou posse local por tarefa em <git-common-dir>/mentor/posse/ (reserva wx dentro de trava por mkdir), contada por worktree com versionamento.worktree_por_tarefa; iniciar/retomar reservam antes de gravar, pausar/finalizar/cancelar/absorver liberam; a arvore de integracao recusa iniciar; posse migrar/listar/liberar e doctor com orfa, interrompida e copia velha. Registro migrado neste repositorio.",
+    "aprendizados": [
+      "Estado versionado (JSON em-execucao) nao serve para coordenar atividade local: chega velho por merge e por worktree criado antes da pausa",
+      "Sem estado intermediario: a ordem reservar->gravar e gravar->liberar deixa toda interrupcao detectavel pela divergencia entre reserva e JSON do dono",
+      "Diagnostico antes da migracao nao tem referencia: nao classificar copias enquanto o registro nao existe"
+    ],
+    "limites_conhecidos": [
+      "Coordenacao local ao repositorio: clones em outras maquinas nao sao cobertos",
+      "Sistema de arquivos sem mkdir atomico (rede) fora do escopo",
+      "Sem limite global de execucoes: o numero de worktrees e o teto real"
+    ]
+  }
 }

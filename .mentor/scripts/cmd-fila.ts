@@ -9,6 +9,7 @@ import {
   regenerarTudo, registrarRecusa,
 } from './vistas.ts'
 import { MARCADOR, type Tarefa } from './tipos.ts'
+import { liberar } from './posse-de-execucao.ts'
 
 type Flags = Record<string, string | undefined>
 
@@ -159,6 +160,7 @@ export function listarReserva(): void {
 function encerrar(id: string, motivo: string, absorvidaPor: string | null): void {
   const c = caminhos()
   const { caminho, tarefa } = localizarViva(id)
+  const estavaEmExecucao = tarefa.estado === 'em-execucao'
   tarefa.estado = 'cancelada'
   tarefa.cancelamento_motivo = motivo
   tarefa.absorvida_por = absorvidaPor
@@ -173,6 +175,9 @@ function encerrar(id: string, motivo: string, absorvidaPor: string | null): void
   }
   escreverJson(`${c.concluidas}/${base}.json`, tarefa)
   rmSync(caminho)
+  if (estavaEmExecucao && liberar(c.raiz, id) === 'de-outro-worktree') {
+    console.warn(`! A posse de ${id} e' de outro worktree e continua la. Se ele nao existe mais: node mentor.mjs posse liberar ${id} --motivo "..."`)
+  }
   regenerarTudo()
 }
 

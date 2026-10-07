@@ -137,3 +137,63 @@ Os testes usam um repositorio git temporario com worktrees reais e processos `no
 - **Avaliacao:** planejamento moderado (profundidade de raciocinio; geral, medio); execucao alta (concorrencia e
   recuperacao; avancado, alto). Esforco M/G.
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+**Comportamento observado:**
+
+- `node mentor.mjs posse migrar`, rodado neste repositório a partir do worktree da tarefa, iniciou o registro em
+  `.git/mentor/posse/` com uma posse só: a TASK-CHORE-049, neste worktree. A RF-085 (pausada) e o worktree do Codex
+  ficaram de fora, como esperado. O `doctor` passou a mostrar "1 de 1 em execucao neste worktree (1 no repositorio)".
+- O C049-1 reproduz o incidente: A iniciada e mergeada na `main` com o JSON `em-execucao`; um worktree novo herda essa
+  cópia; com A pausada no worktree dela, B inicia no outro sem nenhum commit na `main`. O diagnóstico aponta a cópia
+  velha de A (na `main` e no worktree de B) sem ocupar vaga.
+- O C049-2 roda processos `node` reais ao mesmo tempo: três worktrees disputando a mesma tarefa (um vence), três
+  tarefas no mesmo worktree com limite 1 (uma inicia) e dois worktrees, cada um com a sua (os dois iniciam).
+
+**Armadilhas e aprendizados:**
+
+- Antes da migração não há posse com que comparar: o primeiro diagnóstico chamava a própria CHORE-049 de "cópia
+  antiga". Corrigido: cópias só são classificadas com o registro iniciado.
+- O git não versiona pasta vazia: os worktrees do repositório de teste nasciam sem `tarefas/abertas/`. O teste
+  cria um `.gitkeep`.
+- Caminhos em `/run/media` e em `/tmp` passam por `realpath` antes de comparar worktree com reserva.
+- `cancelar` e `absorver` vivem em `cmd-fila.ts`, que já é importado por `cmd-tarefa.ts`. Para não criar import
+  circular, `cmd-fila.ts` chama `liberar` direto do módulo de posse.
+- `tipos.ts` não precisou mudar (o plano previa): `versionamento` é lido como registro, igual aos outros campos dele.
+- O `patches-do-pacote.json` guarda uma tarefa por arquivo; o patch do `cmd-tarefa.ts` passou da CHORE-044 para a
+  CHORE-049. Anotado na entrada de `melhorias-do-pacote.md`.
+
+**Gates:** a tarefa **não** conta como melhoria exclusiva do mentor: o parágrafo do fluxo de várias IAs no `AGENTS.md`
+é instrução normativa do projeto, fora de `.mentor/` e dos registros de `docs-mentor/` (`escopoExclusivoDoMentor`).
+O primeiro `task finalizar` recusou por isso (validação manual pendente e gate `testes` ausente) e pelo `cmd-fila.ts`
+fora do `plano.muda`, que foi declarado. Valem as regras normais:
+
+- `node mentor.mjs task gate TASK-CHORE-049 testes` (`npm run test`): APROVADO, saída 0, 37,5 s.
+- Vermelho antes do verde (método tdd), por mutação: com a checagem de limite de `impedimentoDaReserva` desligada
+  (`if (false && ...)`), o gate `testes --esperando-vermelho` falhou com saída 1, pego por C049-1 e C049-2 (e pela
+  integridade do patch). Arquivo restaurado, o gate voltou a APROVADO (saída 0, 36,2 s).
+- Validação manual: aprovada pelo mantenedor em 06/10/26 (`task validar --aprovado`).
+
+Evidência própria do mentor:
+
+- `npx vitest run docs-mentor/melhorias-do-pacote.test.ts`: 15 de 15 (inclui C049-1 a C049-5).
+- `tsc --noEmit --strict` avulso sobre `cli.ts` e o que ele importa: nenhum erro em `posse-de-execucao.ts`,
+  `cmd-tarefa.ts`, `cmd-fila.ts`, `cmd-doctor.ts` e `cli.ts`.
+- `node mentor.mjs verificar`: APROVADO, 13 patches locais reconhecidos.
+
+```json mentor:memoria
+{
+  "resultado": "A vaga de execucao virou posse local por tarefa em <git-common-dir>/mentor/posse/ (reserva wx dentro de trava por mkdir), contada por worktree com versionamento.worktree_por_tarefa; iniciar/retomar reservam antes de gravar, pausar/finalizar/cancelar/absorver liberam; a arvore de integracao recusa iniciar; posse migrar/listar/liberar e doctor com orfa, interrompida e copia velha. Registro migrado neste repositorio.",
+  "aprendizados": [
+    "Estado versionado (JSON em-execucao) nao serve para coordenar atividade local: chega velho por merge e por worktree criado antes da pausa",
+    "Sem estado intermediario: a ordem reservar->gravar e gravar->liberar deixa toda interrupcao detectavel pela divergencia entre reserva e JSON do dono",
+    "Diagnostico antes da migracao nao tem referencia: nao classificar copias enquanto o registro nao existe"
+  ],
+  "limites_conhecidos": [
+    "Coordenacao local ao repositorio: clones em outras maquinas nao sao cobertos",
+    "Sistema de arquivos sem mkdir atomico (rede) fora do escopo",
+    "Sem limite global de execucoes: o numero de worktrees e o teto real"
+  ]
+}
+```

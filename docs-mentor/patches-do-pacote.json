@@ -14,10 +14,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.16.0",
       "digest_base": "9c67d37d3c3271e1",
-      "digest_local": "b992d0ca3754fb4a",
-      "tarefa_ref": "TASK-CHORE-044",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
-      "registrado_em": "05/10/26 22:39"
+      "digest_local": "d16c689543d26a37",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -63,6 +63,60 @@
       "tarefa_ref": "TASK-CHORE-048",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-048",
       "registrado_em": "06/10/26 21:10"
+    },
+    {
+      "arquivo": "scripts/posse-de-execucao.ts",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "d8d249ee3c8dd4e8",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
+    },
+    {
+      "arquivo": "scripts/cmd-fila.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "0dc1e84f816acf2d",
+      "digest_local": "87e078d586f7ce70",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
+    },
+    {
+      "arquivo": "scripts/cmd-doctor.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "2f9b58086c7d1a80",
+      "digest_local": "7a14c97bfe55b052",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
+    },
+    {
+      "arquivo": "scripts/cli.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "cb0c071e83ff3a93",
+      "digest_local": "a9f43ccd4e39165c",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
+    },
+    {
+      "arquivo": "esquemas/contexto.json",
+      "versao_base": "0.16.0",
+      "digest_base": "6a08c3b851d076cd",
+      "digest_local": "50f3e4dd02d9fa13",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
+    },
+    {
+      "arquivo": "processos/trabalho-paralelo.md",
+      "versao_base": "0.16.0",
+      "digest_base": "6519275369a3ce60",
+      "digest_local": "45aa19f05c7b7c20",
+      "tarefa_ref": "TASK-CHORE-049",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
+      "registrado_em": "06/10/26 21:20"
     }
   ]
 }

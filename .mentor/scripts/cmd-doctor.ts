@@ -16,6 +16,7 @@ import { estadoDaCadencia, maioresArquivos } from './cmd-auditar.ts'
 import { adrCitaRestricao, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
 import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 import { descobrirWorktrees } from './worktrees.ts'
+import { diagnosticar as diagnosticarPosse, identidadeDoWorktree, problemasDaPosse } from './posse-de-execucao.ts'
 
 /**
  * Folha de saude do projeto. Tres propriedades a sustentam, e as tres foram medidas em campo:
@@ -186,9 +187,22 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const emExecucao = tarefas.filter((t) => t.estado === 'em-execucao')
   const noCiclo = tarefas.filter((t) => viva(t) && t.fila === 'ciclo')
 
-  linhas.push(emExecucao.length > ctx.limites.em_execucao
-    ? { estado: 'bloqueio', texto: `${emExecucao.length} tarefas em execucao, limite ${ctx.limites.em_execucao}` }
-    : { estado: 'ok', texto: `${emExecucao.length} de ${ctx.limites.em_execucao} em execucao` })
+  // A vaga e' a posse local (TASK-CHORE-049); o JSON em-execucao pode ser copia velha vinda de merge.
+  const posse = (() => { try { return diagnosticarPosse(caminhos().raiz) } catch { return null } })()
+  if (posse?.iniciado) {
+    const porWorktree = (ctx['versionamento'] as { worktree_por_tarefa?: boolean } | undefined)?.worktree_por_tarefa === true
+    const aqui = identidadeDoWorktree(caminhos().raiz)
+    const ocupadas = porWorktree ? posse.reservas.filter((r) => r.worktree === aqui?.gitDir) : posse.reservas
+    const onde = porWorktree ? ' neste worktree' : ''
+    linhas.push(ocupadas.length > ctx.limites.em_execucao
+      ? { estado: 'bloqueio', texto: `${ocupadas.length} tarefas em execucao${onde}, limite ${ctx.limites.em_execucao}` }
+      : { estado: 'ok', texto: `${ocupadas.length} de ${ctx.limites.em_execucao} em execucao${onde}${porWorktree ? ` (${posse.reservas.length} no repositorio)` : ''}` })
+  } else {
+    linhas.push(emExecucao.length > ctx.limites.em_execucao
+      ? { estado: 'bloqueio', texto: `${emExecucao.length} tarefas em execucao, limite ${ctx.limites.em_execucao}` }
+      : { estado: 'ok', texto: `${emExecucao.length} de ${ctx.limites.em_execucao} em execucao` })
+  }
+  for (const problema of posse ? problemasDaPosse(posse) : []) linhas.push({ estado: 'atencao', texto: problema })
   linhas.push({ estado: noCiclo.length > ctx.limites.ciclo_tarefas ? 'atencao' : 'neutro',
     texto: `${noCiclo.length} de ${ctx.limites.ciclo_tarefas} no ciclo, ${tarefas.filter((t) => viva(t) && t.fila === 'reserva').length} na reserva` })
 
