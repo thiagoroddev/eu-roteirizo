@@ -41,3 +41,10 @@ O A\* por tempo cobra uma curva de 118 graus com ~7,5 s, onde o A\* atual soma 1
 TASK-BG-013 para conversoes proibidas). Sem as restricoes de conversao do OSM, o motor por tempo pode
 fazer conversoes proibidas, e parte do ganho de 8% medido na TASK-SPIKE-006 pode vir delas: nao da para
 separar sem as restricoes. Promover o motor so depois da TASK-BG-019.
+
+## Linha do tempo dos eventos (pedido do mantenedor, 07/10/26)
+
+Para o mantenedor modelar depois o raciocinio dele em codigo, o motor precisa devolver **quando** cada
+evento aconteceu ao longo da rota (semaforo, conversao, retorno, com o tempo e a distancia acumulados no
+momento do evento e o trecho em que ocorreu), e nao so as contagens e os totais por trecho que o
+`timeBreakdown` da TASK-SPIKE-006 entrega hoje.
