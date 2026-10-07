@@ -41,10 +41,19 @@ como evidencia e a trava do `finalizar` ficaram na F4, TASK-CHORE-051, para esta
    - **As habilidades que o proprio plano declarou** em `plano.habilidades.execucao`, somadas sem duplicar.
    - **Padroes de stack das ferramentas tocadas.** Cada item de `contexto.ferramentas` ganha `sinais` opcionais
      (pacotes importados e globs de arquivo). Exemplo: uma tarefa que mexe num `.tsx` que importa `react` e
-     `react-leaflet` carrega os padroes de React, Tailwind e Leaflet. **Ferramenta tocada sem padrao escrito aparece
-     como aviso, com a dispensa declarada**, nunca em silencio (nucleo §9: tocar a ferramenta carrega o padrao dela, e
-     se ele nao existe, cria-lo e parte da tarefa).
+     `react-leaflet` carrega os padroes de React, Tailwind e Leaflet.
    - E os **RNF vigentes** de `requisitos.json`.
+   - **Quando busca e nao encontra, sugere a criacao no proprio pacote, com o comando** (pedido do mantenedor no
+     Portao 1, 06/10/26), nunca em silencio:
+     - ferramenta tocada sem padrao escrito: sugere `node mentor.mjs stack <ferramenta>` e mostra a dispensa declarada
+       (nucleo §9: tocar a ferramenta carrega o padrao dela, e se ele nao existe, cria-lo e parte da tarefa);
+     - pacote importado nos arquivos tocados que nenhuma ferramenta de `contexto.ferramentas` cobre: sugere declarar a
+       ferramenta e escrever o padrao;
+     - habilidade citada em `plano.habilidades.execucao` que nao existe em `.mentor/skills/` nem em
+       `docs-mentor/skills/`: sugere criar a habilidade do projeto em `docs-mentor/skills/`.
+
+     A sugestao vira achado de nivel `recomendacao` quando a IA registra a revisao (F4), com destino "corrigir na
+     tarefa" ou "tarefa nova".
 4. **Pacote para a IA** (saida do comando, fora do repositorio): o diff, quem importa os exports alterados
    (`git grep`), o inventario de reuso (`revisao_de_task.inventario`), **a lista do que carregar, com o motivo de cada
    item**, e o roteiro fixo da skill `revisao` no modo leve:
@@ -80,7 +89,8 @@ como evidencia e a trava do `finalizar` ficaram na F4, TASK-CHORE-051, para esta
 3. `.tsx` carrega `ui-design` e os padroes de React e Tailwind; so teste carrega `test-design`; storage carrega
    `data-modeling`; area nao tocada nao carrega nada (C050-3).
 4. Habilidades do plano somadas as da area, sem duplicar (C050-4).
-5. Ferramenta tocada sem padrao escrito avisada com a dispensa (C050-5).
+5. O que falta vira sugestao de criacao com o comando: ferramenta sem padrao, pacote sem ferramenta declarada e
+   habilidade do plano inexistente (C050-5).
 6. RNF vigentes no pacote (C050-6).
 
 ### Discordancia
@@ -116,7 +126,7 @@ como evidencia e a trava do `finalizar` ficaram na F4, TASK-CHORE-051, para esta
 - **Proporcionalidade:** pediram uma revisao leve que confira boas praticas das areas e tecnologias tocadas e os RNF;
   proponho um comando novo que escolhe o que carregar a partir de registros que ja existem (areas de revisao,
   `contexto.ferramentas`, `plano.habilidades`) e monta o pacote. Registro e trava foram para a F4; os padroes de React
-  e TypeScript, para uma tarefa do projeto.
+  e TypeScript (e das outras ferramentas que faltam), para a tarefa do projeto TASK-DOC-012.
 - **Impacto:** CLI do mentor, tabela gerada a mais em `revisao-incremental.ts` (a REV nao muda o que exige), esquema
   do contexto, skill e processo de revisao. Nao grava nada na tarefa. Nenhum codigo do produto muda.
 - **Riscos:** virar REV disfarcada (so o que a tarefa tocou, sem guia, 5 achados); sinal de ferramenta largo demais

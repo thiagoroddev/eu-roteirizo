@@ -1,0 +1,171 @@
+{
+  "id": "TASK-DOC-012",
+  "revisao_incremental_requerida": false,
+  "tipo": "DOC",
+  "titulo": "Escrever os padroes de stack que faltam e sao usados no codigo (React, TypeScript, Leaflet/react-leaflet, idb/IndexedDB, Vitest + Testing Library) e trocar a dispensa generica das outras ferramentas por motivo concreto, para a revisao de task conferir o padrao do projeto e nao o gosto do modelo",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Convencoes de codigo do projeto, sem requisito do produto",
+  "criada_em": "06/10/26 21:09",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "docs-mentor/padroes-de-stack/react.md (novo) - o que o codigo ja faz de um jeito so (componentes funcionais, hooks, estado, efeitos, memo, chaves, composicao, textos via UI_LABELS) e o que for decisao do mantenedor",
+      "docs-mentor/padroes-de-stack/typescript.md (novo) - strict, tipos x interfaces, any e asserts, onde vivem os tipos (src/types), nomes em ingles (ADR-001)",
+      "docs-mentor/padroes-de-stack/leaflet.md (novo) - Leaflet com react-leaflet (ADR-008): camadas, marcadores, icones, CSS sem camada, limpeza de listeners",
+      "docs-mentor/padroes-de-stack/idb.md (novo) - IndexedDB pelo idb: DB_VERSION, chaves compostas, transacao com abort explicito (licao da BG-053), copia de recuperacao (ADR-011)",
+      "docs-mentor/padroes-de-stack/vitest.md (novo) - Vitest + Testing Library: onde ficam os testes, fake-indexeddb, mocks do Leaflet, ambiente jsdom x node",
+      "docs-mentor/contexto.json - ferramentas[].padrao apontando para os cinco arquivos; as outras ferramentas (Vite, React Router, SheetJS, ESLint + Prettier, vite-plugin-pwa, Cloudflare, Overpass) trocam a dispensa generica por motivo concreto ou ADR"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Cada padrao segue processos/padroes-de-stack.md: Decidido, Por que (so onde nao e obvio), Nao usamos, Exemplo curto e Revisar quando; cada linha de Decidido confere com o codigo atual",
+        "teste": "nao se aplica: conteudo de convencao; conferencia por leitura do mantenedor e node mentor.mjs verificar (integridade referencial: ferramenta declarada tem arquivo ou dispensa)"
+      },
+      {
+        "texto": "Nenhuma ferramenta de contexto.ferramentas fica com a dispensa generica \"Uso padrao configurado via package.json/vite\"",
+        "teste": "nao se aplica: conferencia por busca no contexto.json, saida no Desfecho"
+      }
+    ],
+    "pedido_original": "criar habidados faltantes pertinentes ao projeto, padrao do projeto, se tem alguma coisa que falta que e usado no projeto e necessario pra manter padrao (06/10/26, Portao 1 da CHORE-047)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Guia de estilo e convencoes de codigo por tecnologia (style guide)",
+    "discordancia": {
+      "o_que_faria_diferente": "Escrever so o que o projeto decidiu e o codigo confirma; boa pratica generica que o projeto nao segue vira pergunta ao mantenedor, nao linha de padrao. Habilidades do projeto (docs-mentor/skills) ficam para quando a revisao de task sugerir, ao nao encontrar uma que o plano citou.",
+      "o_que_preocupa": "Cinco padroes de uma vez pedem uma rodada de perguntas ao mantenedor (o que foi decisao e o que foi acaso); fica mais leve se cada padrao vier com a leitura do codigo pronta e poucas perguntas.",
+      "o_que_existe_pronto_80_porcento": "padroes-de-stack/tailwind.md como modelo; node mentor.mjs stack <nome> cria o esqueleto; ADR-001, ADR-004, ADR-008 e ADR-011 ja decidem parte do conteudo."
+    },
+    "impacto": "Documentacao de convencoes do projeto e contexto.json. Nenhum codigo muda. A revisao de task (TASK-CHORE-050) passa a carregar esses padroes.",
+    "riscos": [
+      "Padrao que descreve o codigo e envelhece: cada um tem a secao Revisar quando",
+      "Escrever preferencia do modelo como regra do projeto: cada linha confere com o codigo ou vem de resposta do mantenedor"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram criar os padroes que faltam e sao necessarios para manter o padrao; proponho os cinco das ferramentas que quase toda tarefa toca e motivo concreto nas outras sete, sem escrever padrao de ferramenta que so aparece em configuracao.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "porque_nao_automatizado": "Convencao e decisao do mantenedor; nao vira assercao",
+      "roteiro": "O mantenedor le cada padrao e confirma ou corrige as linhas de Decidido",
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": null,
+      "itens": [
+        {
+          "adr": "ADR-001",
+          "aplicacao": "Codigo em ingles e textos via UI_LABELS entram nos padroes de React e TypeScript",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-004",
+          "aplicacao": "shadcn/ui ja coberto por tailwind.md; o padrao de React remete a ele",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-008",
+          "aplicacao": "Base do padrao de Leaflet",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-011",
+          "aplicacao": "Base do padrao de idb",
+          "excecoes": null
+        },
+        {
+          "adr": "processos/padroes-de-stack.md",
+          "aplicacao": "Formato e entrevista",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "padroes-de-stack/tailwind.md (modelo)",
+        "node mentor.mjs stack <nome> (esqueleto)",
+        "contexto.ferramentas"
+      ],
+      "novos": [
+        {
+          "artefato": "cinco arquivos em docs-mentor/padroes-de-stack/",
+          "local": "docs-mentor/padroes-de-stack/",
+          "motivo": "Lugar que o nucleo §9 e processos/padroes-de-stack.md definem para convencao por ferramenta"
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano em ondas do epico e das fatias (nucleo §9)",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Conteudo do padrao de Vitest",
+          "origem": ".mentor/skills/test-design"
+        },
+        {
+          "nome": "data-modeling",
+          "motivo": "Conteudo do padrao de idb",
+          "origem": ".mentor/skills/data-modeling"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Conteudo do padrao de React",
+          "origem": ".mentor/skills/ui-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Escolher quais ferramentas merecem padrao",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Separar decisao de acaso no codigo exige leitura ampla e perguntas",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

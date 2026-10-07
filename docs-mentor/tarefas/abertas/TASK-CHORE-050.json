@@ -29,7 +29,7 @@
   "plano": {
     "versao": 2,
     "muda": [
-      ".mentor/scripts/cmd-revisar.ts (novo) - task revisar <ID>: (1) escopo = git diff de commit_base ate a arvore atual, com nao commitado e arquivos novos, so codigo (arquivoEhCodigo), sem docs-mentor/ nem .md, com as faixas de linhas adicionadas; (2) camada mecanica: contexto.revisao_de_task.lint_json nos arquivos tocados, so mensagens em linha adicionada, ou \"nao declarada\"; (3) selecao do que carregar: habilidades do mentor pelas areas tocadas (HABILIDADES_DE_REVISAO) unidas as de plano.habilidades.execucao da tarefa, padroes de stack das ferramentas tocadas (contexto.ferramentas[].sinais: pacote importado nos arquivos tocados ou glob de arquivo) e RNF vigentes de requisitos.json; ferramenta tocada sem padrao escrito vira aviso com a dispensa declarada; (4) pacote: diff, quem importa os exports alterados (git grep), inventario de reuso (revisao_de_task.inventario), a lista do que carregar com o motivo de cada item e o roteiro fixo",
+      ".mentor/scripts/cmd-revisar.ts (novo) - task revisar <ID>: (1) escopo = git diff de commit_base ate a arvore atual, com nao commitado e arquivos novos, so codigo (arquivoEhCodigo), sem docs-mentor/ nem .md, com as faixas de linhas adicionadas; (2) camada mecanica: contexto.revisao_de_task.lint_json nos arquivos tocados, so mensagens em linha adicionada, ou \"nao declarada\"; (3) selecao do que carregar: habilidades do mentor pelas areas tocadas (HABILIDADES_DE_REVISAO) unidas as de plano.habilidades.execucao da tarefa, padroes de stack das ferramentas tocadas (contexto.ferramentas[].sinais: pacote importado nos arquivos tocados ou glob de arquivo) e RNF vigentes de requisitos.json; quando busca e nao encontra, sugere a criacao no proprio pacote, com o comando: ferramenta tocada sem padrao escrito (sugere node mentor.mjs stack <ferramenta>, mostrando a dispensa declarada), pacote importado nos arquivos tocados que nenhuma ferramenta de contexto.ferramentas cobre (sugere declarar a ferramenta e escrever o padrao) e habilidade citada em plano.habilidades.execucao que nao existe em .mentor/skills nem em docs-mentor/skills (sugere criar a habilidade do projeto em docs-mentor/skills); (4) pacote: diff, quem importa os exports alterados (git grep), inventario de reuso (revisao_de_task.inventario), a lista do que carregar com o motivo de cada item e o roteiro fixo",
       ".mentor/scripts/revisao-incremental.ts - tabela HABILIDADES_DE_REVISAO (habilidade, quando se aplica, regex de caminho): ui-design para .tsx/.jsx/.css/componentes/paginas, test-design para *.test.* e *.spec.*, data-modeling para storage/IndexedDB/schema/migracao, github-ci para .github/workflows, contratos-de-api para api/handlers/rotas de servidor; gerada em processos/revisao.md junto da tabela de areas. A REV passa a ver a mesma tabela, sem mudar o que ela exige",
       ".mentor/scripts/cli.ts - subcomando task revisar",
       ".mentor/scripts/tipos.ts e .mentor/esquemas/contexto.json - bloco opcional revisao_de_task { lint_json, inventario[] } e campo opcional ferramentas[].sinais { pacotes[], arquivos[] }",
@@ -56,15 +56,15 @@
         "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-4: habilidades do plano somadas as da area"
       },
       {
-        "texto": "Ferramenta tocada sem padrao escrito aparece como aviso com a dispensa declarada, nunca em silencio",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-5: ferramenta tocada sem padrao e avisada"
+        "texto": "Quando busca e nao encontra, a revisao sugere a criacao com o comando: ferramenta tocada sem padrao (stack <ferramenta>), pacote importado sem ferramenta declarada e habilidade do plano inexistente; nunca em silencio",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-5: o que falta vira sugestao de criacao com o comando"
       },
       {
         "texto": "O pacote traz os RNF vigentes de requisitos.json (RNF novo entra sem mudar a ferramenta)",
         "teste": "docs-mentor/melhorias-do-pacote.test.ts > C050-6: RNF vigentes no pacote da revisao"
       }
     ],
-    "pedido_original": "Rascunho 2026-10-06--revisao-de-task.md: revisao leve so do codigo criado e alterado, sem docs, antes de fechar; mais abrangente que lint (SOLID, padroes de projeto); conferir os RNF, comecando pelos logs (RNF-21). Em 06/10/26: \"CHORE-047 - epico, pra essas 3 questoes\". Em 06/10/26: \"revisao de task deve carregar habilidades especificas de acordo com o projeto e o que foi feito na task, se mexer no front, react, boas praticas dessas coisas sao conferidas, etc\"",
+    "pedido_original": "Rascunho 2026-10-06--revisao-de-task.md: revisao leve so do codigo criado e alterado, sem docs, antes de fechar; mais abrangente que lint (SOLID, padroes de projeto); conferir os RNF, comecando pelos logs (RNF-21). Em 06/10/26: \"CHORE-047 - epico, pra essas 3 questoes\". Em 06/10/26: \"revisao de task deve carregar habilidades especificas de acordo com o projeto e o que foi feito na task, se mexer no front, react, boas praticas dessas coisas sao conferidas, etc\". Em 06/10/26, no Portao 1: \"criar habilidades faltantes pertinentes ao projeto, padrao do projeto, se tem alguma coisa que falta que e usado no projeto e necessario pra manter padrao, o mentor sugere a criacao na propria revisao, quando ele busca e nao encontra\"",
     "solucao_sugerida": "Comando task revisar com camada mecanica sobre as linhas adicionadas e revisao de codigo pela IA sobre o diff, carregando as habilidades e boas praticas das areas e tecnologias que a tarefa tocou",
     "alternativas_profissionais": [
       {
@@ -160,7 +160,8 @@
         "skills ui-design, test-design, data-modeling, github-ci, contratos-de-api e revisao",
         "padroes-de-stack/tailwind.md",
         "cmd-hooks.ts: arquivoEhCodigo",
-        "requisitos.json: RNF vigentes"
+        "requisitos.json: RNF vigentes",
+        "cmd-stack.ts: adicionarFerramenta (node mentor.mjs stack <nome>), o comando que a sugestao indica"
       ],
       "novos": [
         {
