@@ -17,7 +17,7 @@
     "TASK-RF-088"
   ],
   "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "RF-64",
   "requisitos": [
