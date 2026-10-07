@@ -37,6 +37,11 @@
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | - | RF | importante | M/G | RF-64 |
 | `TASK-RF-081` | Identificar a troca de fórmula e desenhar o raio das paradas no mapa do laboratório | - | RF | importante | P/P | RF-68 |
+| `TASK-RF-086` | Consistência visual, interação e componentes shadcn no mapa do laboratório | epico, 4 fatias | RF | importante | G/G | RF-64 |
+| `TASK-RF-087` | LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço | 1/4 de TASK-RF-086 | RF | importante | M/M | RF-64 |
+| `TASK-RF-088` | labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus | 2/4 de TASK-RF-086 | RF | importante | M/M | RF-64 |
+| `TASK-RF-089` | LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado | 3/4 de TASK-RF-086 | RF | importante | M/M | RF-64 |
+| `TASK-RF-090` | StepNavigator: migrar botões de passos para Button shadcn e tokens de tema | 4/4 de TASK-RF-086 | RF | importante | M/M | RF-64 |
 | `TASK-RNF-001` | Logs estruturados com pino (RNF-21): ADR da adocao (confirmar redact no build de navegador, uso no Worker do Cloudflare e peso no PWA), modulo src/utils/logger.ts com categorias e serializadores sem dado pessoal, ESLint no-console com catraca, migracao dos fluxos de importacao, armazenamento, migracao de endereco e laboratorio, e fim do log do nome do arquivo do romaneio (useRouteUploader) | - | RNF | importante | M/G | RNF-21 |
 | `TASK-SPIKE-006` | Laboratorio: prototipo de A* por tempo (velocidade por tipo de via, segundos por conversao a direita, a esquerda e retorno, espera por semaforo do OSM) como motor novo do laboratorio, sem tocar o A* do app, decidindo caminho e ordem pelo menor tempo; validado por cenarios com resposta conhecida (oraculo) onde distancia e tempo escolhem diferente. Se der certo, o tempo entra nos resultados com parcelas a mostra; se nao, descarta e nada muda | - | SPIKE | importante | M/G | RF-70 |
 | `TASK-TEST-002` | Testar zoom minimo do mapa para detalhe de rua a pe | - | TEST | importante | P/M | RNF-15 |
