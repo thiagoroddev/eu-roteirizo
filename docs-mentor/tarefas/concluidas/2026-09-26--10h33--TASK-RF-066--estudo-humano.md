@@ -1,6 +1,6 @@
 # TASK-RF-066 · Aplicar objetivo efetivo nos construtores sobre paradas
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d2a-construtores.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d2a-construtores.md`
 
 ---
 

@@ -3,7 +3,7 @@
 <!-- mentor:plano:inicio -->
 ## Plano tecnico (Portao 1)
 
-**Pedido:** parte do rascunho `docs-mentor/rascunhos/2026-10-06--revisao-de-task.md` ("gravada na tarefa como
+**Pedido:** parte do rascunho `docs-mentor/rascunhos/planejamentos/2026-10-06--revisao-de-task.md` ("gravada na tarefa como
 evidencia, como um gate"), separada da F3 (TASK-CHORE-050) para cada fatia caber no tamanho.
 
 ### Desenho

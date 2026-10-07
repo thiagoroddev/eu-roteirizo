@@ -271,7 +271,7 @@
   "cancelamento_motivo": null,
   "narrativa": "2026-09-28--14h33--TASK-RF-073--estudo-humano.md",
   "plano_ref": {
-    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2-implementation-plan.md",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2-implementation-plan.md",
     "sha256": "33291385de32879e0da91e590e5e2ed50a3edfed3454db816d105e506d26bed6",
     "secao": null
   }

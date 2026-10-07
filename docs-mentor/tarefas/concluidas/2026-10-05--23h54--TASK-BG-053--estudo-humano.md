@@ -3,7 +3,7 @@
 ## Plano tecnico (Portao 1)
 
 **Pedido:** seguir para a F2a do epico BG-049 ("autorizado", 05/10/26). Desenho de origem: secoes "Backup e
-compatibilidade" e "Ondas F1-F4" de `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`.
+compatibilidade" e "Ondas F1-F4" de `docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`.
 A secao "Migracao conservadora e persistencia" do mesmo rascunho e a proposta anterior (store v2 com upgrade) e
 nao vale mais.
 

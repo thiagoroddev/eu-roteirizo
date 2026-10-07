@@ -176,7 +176,7 @@
 - **Escolha da primeira parada**:
   - *Formalização*: o veículo parte de uma origem (hub ou GPS) com um vetor de aproximação ao bairro. A primeira parada deve ser aquela cuja âncora de entrada minimize o percurso inicial e as conversões de entrada, **sem exigir retorno logo no começo do circuito**.
 - **Gabarito de ouro disponível**:
-  - *Ativo*: o roteiro real de Ipanema — 56 endereços, 83 pacotes, 28 paradas, 10,0 km, ~3h10 — montado à mão pelo entregador e preservado em `docs-mentor/rascunhos/roteiro-real-ipanema-56.json`.
+  - *Ativo*: o roteiro real de Ipanema — 56 endereços, 83 pacotes, 28 paradas, 10,0 km, ~3h10 — montado à mão pelo entregador e preservado em `docs-mentor/rascunhos/anexos/2026-09-07--roteiro-real-ipanema-56.json`.
   - *Uso*: é o caso de teste para comparar a saída das fatias da RF-029 contra a decisão humana. Um motor que produza um roteiro pior que esse não está pronto, e um que produza melhor precisa explicar por quê.
 
 ---

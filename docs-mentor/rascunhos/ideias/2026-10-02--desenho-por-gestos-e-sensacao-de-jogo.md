@@ -1,8 +1,8 @@
 # Desenho por gestos e sensação de jogo no roteiro manual
 
 Status: síntese de conversa de 02/10/26, **não autoriza implementação**. Detalha o modo **"desenho assistido
-com agrupamento automático"** já previsto na [base final](./2026-09-14--base-final-motor-e-app-mobile.md)
-(A4 "Desenho" e passo 4 do A5) e no [levantamento de ferramentas](./2026-09-14--ferramentas-app-mobile-roteirizacao.md)
+com agrupamento automático"** já previsto na [base final](../planejamentos/2026-09-14--base-final-motor-e-app-mobile.md)
+(A4 "Desenho" e passo 4 do A5) e no [levantamento de ferramentas](../analises/2026-09-14--ferramentas-app-mobile-roteirizacao.md)
 (§1 e §6). Respeita a stack registrada (React Native + TypeScript, MapLibre Native, Valhalla): nada aqui
 reabre essa decisão.
 
@@ -45,7 +45,7 @@ guarda só a ordem e o corredor (B). O cálculo definitivo (Valhalla, agrupament
 levanta.
 
 **Por que é viável no aparelho:** a área do dia é pequena. O recorte de Ipanema tinha 1.719 nós
-([análise de 01/10](./2026-10-01--fatores-diferencas-motores-e-configuracoes-valhalla.md)). Encaixar a cada
+([análise de 01/10](../analises/2026-10-01--fatores-diferencas-motores-e-configuracoes-valhalla.md)). Encaixar a cada
 quadro numa malha desse tamanho não precisa de servidor; o Valhalla fica para a passada definitiva.
 
 A base final já avisava que "map matching não faz isso sozinho" (ambiguidade, contramão, desvio). A opção B é

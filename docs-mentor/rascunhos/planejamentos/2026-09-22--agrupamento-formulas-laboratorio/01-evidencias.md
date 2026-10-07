@@ -56,7 +56,7 @@ Verificação complementar solicitada pelo mantenedor: o app normal já modela R
 
 `src/utils/routing/pedestrian.ts` deriva uma rede bidirecional da veicular. Isso é um modelo aproximado, sem garantia de cobertura/atributos de circulação pedestre. Pode apoiar experimento identificado como tal; não virar certificação de caminho caminhável real.
 
-A regra registrada em `docs-mentor/rascunhos/regra-parada-do-veiculo-sem-busca-de-vagas.md` exclui busca de estacionamento. O agrupamento continua permitindo âncora independente, sem exigir vaga ou validar permissão de estacionar.
+A regra registrada em `docs-mentor/rascunhos/decisoes/2026-09-14--regra-parada-do-veiculo-sem-busca-de-vagas.md` exclui busca de estacionamento. O agrupamento continua permitindo âncora independente, sem exigir vaga ou validar permissão de estacionar.
 
 ## Varredura proativa e encaminhamento
 

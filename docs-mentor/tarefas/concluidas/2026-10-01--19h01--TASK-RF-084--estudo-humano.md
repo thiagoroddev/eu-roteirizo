@@ -3,7 +3,7 @@
 > **Portão 1 — Plano Técnico de Implementação**
 > **Tipo:** RF · **Cerimônia:** Standard · **Perfil:** completo · **Esforço:** M (Humano) / G (IA)
 > **Origem:** RF-71 · **Fatia de:** TASK-RF-059 (Épico de evolução do laboratório de receitas)
-> **Plano de referência anterior:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1a-valhalla-provedor.md`
+> **Plano de referência anterior:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1a-valhalla-provedor.md`
 
 ---
 

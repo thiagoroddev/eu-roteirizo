@@ -89,6 +89,16 @@ export function registroIniciado(pasta: string): boolean {
   return existsSync(marcaDeInicio(pasta))
 }
 
+/**
+ * Este worktree executa alguma tarefa agora? Fora de git ou antes da migracao nao ha como saber, e
+ * a resposta e' sim (o aviso de quem pergunta continua aparecendo, como antes do registro).
+ */
+export function temPosseNesteWorktree(raiz: string): boolean {
+  const identidade = identidadeDoWorktree(raiz)
+  if (!identidade || !registroIniciado(pastaDePosse(identidade))) return true
+  return listarReservas(pastaDePosse(identidade)).some((r) => r.worktree === identidade.gitDir)
+}
+
 export function listarReservas(pasta: string): Reserva[] {
   if (!existsSync(pasta)) return []
   return readdirSync(pasta)

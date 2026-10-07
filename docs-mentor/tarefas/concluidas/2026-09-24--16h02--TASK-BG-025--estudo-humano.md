@@ -1,6 +1,6 @@
 # TASK-BG-025 · Registrar proveniência dos caminhos e estimativas
 
-Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1a-proveniencia.md`
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1a-proveniencia.md`
 
 # Plano de Implementação — Fatia B1a (TASK-BG-025)
 ## Proveniência dos caminhos e das estimativas
@@ -8,7 +8,7 @@ Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-lab
 > **Fatia:** B1a (1/18 da evolução do laboratório de agrupamento)  
 > **Tarefa:** `TASK-BG-025`  
 > **Tipo:** `BG` | **Cerimônia:** `Standard` | **Esforço:** Humano P / IA G  
-> **Referência Técnica:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1a-proveniencia.md`  
+> **Referência Técnica:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1a-proveniencia.md`  
 > **Contratos e Decisões:** `contratos.md`, `08-receitas-formulas-e-avaliacao.md`, `09-caminhada-obrigatoria-e-adaptacao.md`
 
 ---

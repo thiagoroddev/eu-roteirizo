@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Rascunhos organizados por tipo: estrutura de pastas em docs-mentor/rascunhos (analises, planejamentos, ideias, decisoes, design, negocio, mentor, anexos, outros), anotar e init criando no lugar certo, doctor avisando rascunho solto, e os rascunhos existentes movidos com as referencias atualizadas",
   "fatia_de": "TASK-CHORE-047",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,15 +15,15 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Melhoria do proprio mentor (processo de rascunho) e organizacao dos registros do projeto, sem requisito do produto",
   "criada_em": "06/10/26 20:54",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "06/10/26 22:50",
+  "commit_base": "27b2441c931f743191a1f40c40b6d1c5a41825cf",
+  "concluida_em": "06/10/26 23:45",
   "plano": {
     "versao": 2,
     "muda": [
@@ -36,7 +36,10 @@
       "docs-mentor/rascunhos/LEIA-ME.md (novo neste projeto) - a estrutura, igual a do init",
       "docs-mentor/rascunhos/** - os 30 itens existentes movidos com git mv para a pasta do tipo (tabela na narrativa), com os 5 sem data renomeados para <data da criacao no git>--<slug> e os 2 com hifen simples corrigidos para --",
       "Referencias aos caminhos antigos em todo o repositorio (99 arquivos: tarefas abertas e concluidas, auditorias, aprendizados.md, melhorias-do-pacote.md, plano_ref.arquivo de tarefas e .mentor-saidas) reescritas por script de uso unico com a tabela antigo -> novo; so o caminho muda, nada do texto",
-      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C052 e patches"
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C052 e patches",
+      ".claude/skills/ui-design/SKILL.md, .agents/skills/ui-design/SKILL.md, .claude/skills/.mentor-skills.json e .agents/skills/.mentor-skills.json - copias da skill ui-design geradas por mentor gerar",
+      ".mentor-saidas/rf030-stage.mjs - citacao de caminho de rascunho reescrita pelo script (so o caminho)",
+      ".mentor/scripts/posse-de-execucao.ts e .mentor/scripts/cmd-tarefa.ts - temPosseNesteWorktree vai para o modulo de posse (o task nova e o anotar usam a mesma); no anotar, o tipo e conferido antes do aviso de planejamento, e o aviso so vale com posse viva neste worktree. Acrescentado na validacao do mantenedor (06/10/26)"
     ],
     "criterios_aceite": [
       {
@@ -54,6 +57,10 @@
       {
         "texto": "Os planos vinculados continuam validos: mentor plano status de TASK-RF-080 e TASK-RF-081 sem diagnostico de revisao invalida, e verificar sem link quebrado",
         "teste": "nao se aplica: comandos do mentor rodados depois da mudanca, com a saida no Desfecho (node mentor.mjs plano status; node mentor.mjs verificar)"
+      },
+      {
+        "texto": "anotar recusa tipo invalido antes de qualquer aviso; o aviso de planejamento so aparece com posse viva neste worktree, nao por copia velha em-execucao",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C052-4: anotar recusa tipo antes de avisar, e so avisa com posse viva neste worktree"
       }
     ],
     "pedido_original": "ja acrescenta ai mudar a estrutura de pasta de rascunho (se ainda nao tem isso no mentor) pra nao fica baguncado. analises, planejamentos, outros. Pense em mais pastas. A tarefa vai mudar os processos de criacao de arquivos de rascunho dando destino mais organizado. / e tb vai organizar os existentes",
@@ -163,18 +170,113 @@
         "perfil_modelo": "geral",
         "effort": "medio"
       }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Rascunhos em pastas por tipo (lista unica em PASTAS_DE_RASCUNHO), anotar --tipo, LEIA-ME gerado, aviso do doctor e os 29 rascunhos existentes movidos com links e citacoes reescritos",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Ultima fatia: o epico entregou as cinco melhorias planejadas. A revisao de task (F3/F4) ja foi usada nesta fatia, que tocou arquivos fora do mentor",
+      "a_direcao_se_mantem": true,
+      "porque": "Fatia independente; nao mudou contrato das outras"
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 22:56",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-chore-052\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:244350) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 23:03",
+      "commit_execucao": "27b2441c931f743191a1f40c40b6d1c5a41825cf",
+      "arvore_hash": "1cdd67bcee7ef3141098aa9a2e54c827c626d585",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-052-testes-1791338604966.log",
+      "chave_cache": "e8d2c7d63c033eedc5ef6d1afe4d42617fb12457457d759b8bd52e12ef1a8691",
+      "digest_insumos": "1cdd67bcee7ef3141098aa9a2e54c827c626d585",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou no worktree em 06/10/26: ls docs-mentor/rascunhos/*/ (pastas por tipo com os 29 itens) e anotar --tipo pesquisas (recusado com a lista); pediu a correcao do aviso antes da recusa, feita e confirmada; autorizou o fechamento",
+      "executado_em": "06/10/26 23:44",
+      "commit_execucao": "27b2441c931f743191a1f40c40b6d1c5a41825cf",
+      "arvore_hash": "1cdd67bcee7ef3141098aa9a2e54c827c626d585",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 23:44",
+  "validacao_motivo": "Mantenedor rodou no worktree em 06/10/26: ls docs-mentor/rascunhos/*/ (pastas por tipo com os 29 itens) e anotar --tipo pesquisas (recusado com a lista); pediu a correcao do aviso antes da recusa, feita e confirmada; autorizou o fechamento",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-10-06--23h45--TASK-CHORE-052--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "06/10/26 23:02",
+    "commit_base": "27b2441c931f743191a1f40c40b6d1c5a41825cf",
+    "digest_do_codigo": "12811dfb9f707222772f46d96f096a7c1925ccc721a3d928b2c84de2bfd1f67f",
+    "duracao_ms": 1848,
+    "linhas_adicionadas": 87,
+    "arquivos": [
+      ".mentor-saidas/rf030-stage.mjs",
+      ".mentor/scripts/cli.ts",
+      ".mentor/scripts/cmd-anotar.ts",
+      ".mentor/scripts/cmd-doctor.ts",
+      ".mentor/scripts/cmd-init.ts",
+      ".mentor/scripts/cmd-tarefa.ts",
+      ".mentor/scripts/posse-de-execucao.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor/scripts/cli.ts",
+        ".mentor/scripts/cmd-anotar.ts",
+        ".mentor/scripts/cmd-doctor.ts",
+        ".mentor/scripts/cmd-init.ts",
+        ".mentor/scripts/cmd-tarefa.ts",
+        ".mentor/scripts/posse-de-execucao.ts"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Os 5 arquivos de codigo: cmd-anotar, cmd-init, cmd-doctor, cli e a citacao em .mentor-saidas. RNF-20 e RNF-21 nao se aplicam (CLI do mentor, sem dado pessoal; saida no console por desenho). Os 73 arquivos de tarefas concluidas e as auditorias mudaram so no caminho citado; os rascunhos foram movidos com git mv. Revisada de novo depois da correcao pedida na validacao: tipo conferido antes do aviso e temPosseNesteWorktree no modulo de posse, usado pelo task nova e pelo anotar.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-anotar.ts",
+        "linha": 31,
+        "problema": "leiaMeDosRascunhos e rascunhosForaDaEstrutura moram no modulo do comando anotar, mas sao usados pelo init e pelo doctor",
+        "sugestao": "Mover a lista de pastas e as duas funcoes para um modulo proprio de rascunhos",
+        "destino": "descartar",
+        "motivo": "Sao uma constante e duas funcoes curtas; cmd-anotar ja era o dono de rascunhosParados, que o doctor tambem usa"
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Rascunhos em pastas por tipo (analises, planejamentos, ideias, decisoes, design, negocio, mentor, anexos, outros), lista unica em PASTAS_DE_RASCUNHO usada por anotar --tipo, LEIA-ME gerado e aviso do doctor; os 29 rascunhos existentes movidos com git mv, 15 links relativos e 122 citacoes reescritos, planos vinculados validos.",
+    "aprendizados": [
+      "Mover documento exige recalcular link relativo pela posicao antiga e pela nova; recalcular so quando o arquivo ou o alvo mudou, e preservar a barra final, evita mudanca em arquivo que nao tem nada com a mudanca",
+      "Reescrita em massa refeita a partir do conteudo do ultimo commit (git show HEAD:) e mais segura que desfazer o resultado de uma versao errada",
+      "Tabela repetida em dois documentos estoura teto; gerar de uma lista so e citar"
+    ],
+    "limites_conhecidos": [
+      "A pasta legada docs/rascunhos/ ficou fora, por decisao do plano",
+      "Rascunho de outra sessao sem commit fica solto ate ser movido para analises/"
+    ]
+  }
 }

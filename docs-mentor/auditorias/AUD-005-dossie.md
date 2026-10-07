@@ -99,16 +99,16 @@ Ficaram para a proxima auditoria, porque o dossie chegou ao teto: TASK-BG-024, T
 | `docs-mentor/melhorias-do-pacote.md` | 25 | nota |
 | `docs-mentor/melhorias-do-pacote.test.ts` | 869 | — |
 | `docs-mentor/patches-do-pacote.json` | 185 | — |
-| `docs-mentor/rascunhos/2026-09-15--plano-de-reestruturacao-do-mentor.md` | 300 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/00-base.md` | 27 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/01-planejamento-portatil.md` | 55 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/02-executor.md` | 41 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/03-evidencias.md` | 34 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/04-hooks-ci.md` | 55 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/05-estado-patches.md` | 46 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/06-processo-piloto.md` | 76 | nota |
-| `docs-mentor/rascunhos/mentor-v5-implementacao/README.md` | 62 | nota |
-| `docs-mentor/rascunhos/mentor-v5-revisado.md` | 235 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-15--plano-de-reestruturacao-do-mentor.md` | 300 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/00-base.md` | 27 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/01-planejamento-portatil.md` | 55 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/02-executor.md` | 41 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/03-evidencias.md` | 34 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/04-hooks-ci.md` | 55 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/05-estado-patches.md` | 46 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/06-processo-piloto.md` | 76 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/README.md` | 62 | nota |
+| `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-revisado.md` | 235 | nota |
 | `docs-mentor/tarefas/concluidas/0-indice.md` | 1 | registro do mentor |
 | `docs-mentor/tarefas/concluidas/2026-09-15--19h01--TASK-CHORE-027.json` | 157 | registro do mentor |
 | `docs-mentor/tarefas/concluidas/2026-09-15--19h01--TASK-CHORE-027.md` | 13 | registro do mentor |

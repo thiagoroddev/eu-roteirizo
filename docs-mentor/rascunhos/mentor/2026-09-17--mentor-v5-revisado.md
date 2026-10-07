@@ -2,7 +2,7 @@
 
 Status: proposta revisada para avaliação. Este documento substitui o V4 como recomendação de planejamento; não altera as regras vigentes nem autoriza implementação, commit ou publicação. O V4 original permanece preservado.
 
-Implementação: [índice e etapas executáveis](mentor-v5-implementacao/README.md). Esse pacote detalha a entrega para outra IA e acrescenta o requisito de planejamento portátil, separado da execução e reutilizado por referência, sem reescrita.
+Implementação: [índice e etapas executáveis](2026-09-17--mentor-v5-implementacao/README.md). Esse pacote detalha a entrega para outra IA e acrescenta o requisito de planejamento portátil, separado da execução e reutilizado por referência, sem reescrita.
 
 ## 1. Parecer
 

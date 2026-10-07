@@ -32,6 +32,19 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Rascunhos organizados por tipo (TASK-CHORE-052)
+
+- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-052 (F5 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Caso real:** `processos/rascunho.md` deixava organizar "livremente", e o `mentor anotar --sobre projeto` gravava sempre na raiz. Em 06/10/26, `docs-mentor/rascunhos/` tinha 30 itens misturados na raiz, com três convenções de nome. O mantenedor pediu pastas por tipo, criação no lugar certo e a reorganização dos existentes.
+- **O que mudou:**
+  1. `PASTAS_DE_RASCUNHO` em `cmd-anotar.ts`: `analises`, `planejamentos`, `ideias`, `decisoes`, `design`, `negocio`, `mentor`, `anexos` e `outros`. Um eixo só, o tipo; o estado continua na seção Destino.
+  2. `mentor anotar --sobre projeto --tipo <pasta>` grava em `rascunhos/<pasta>/` (padrão `ideias`); tipo fora da lista é recusado com a lista.
+  3. O `init` escreve o `LEIA-ME.md` de rascunhos gerado da lista (`leiaMeDosRascunhos`), e o `doctor` avisa arquivo solto na raiz e pasta fora da lista (`rascunhosForaDaEstrutura`).
+  4. `processos/rascunho.md` diz onde cada rascunho mora e remete ao LEIA-ME (a tabela vive num lugar só, para caber no teto do processo). A skill `ui-design` cita `rascunhos/design/` no lugar de `rascunhos/prototipos/`.
+- **Arquivos:** `.mentor/scripts/cmd-anotar.ts`, `.mentor/scripts/cmd-init.ts`, `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/cli.ts`, `.mentor/processos/rascunho.md`, `.mentor/skills/ui-design/SKILL.md`.
+- **Testes:** "C052-1" a "C052-3" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-052". O C052-3 confere, pelos arquivos rastreados, que a raiz de rascunhos só tem `LEIA-ME.md` e as pastas, e que nenhum arquivo cita um caminho antigo.
+- **No pacote:** levar a lista, o `--tipo`, o LEIA-ME e o aviso do `doctor`. A mudança dos rascunhos existentes é deste projeto: um script de uso único moveu 29 itens com `git mv` e reescreveu os links relativos e as citações por caminho.
+
 ### Revisão de task: registro, trava do fechamento, RNF por sinais (TASK-CHORE-051)
 
 - **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-051 (F4 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
@@ -272,7 +285,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 ### 7 · Tratamento de diretório em `resolverPlano` para evitar erro `EISDIR`
 
 - **Estado:** incorporada no mentor-agent v0.13.0 em 01/10/26 (aplicada aqui em 19/09/26 na TASK-RF-051).
-- **Problema:** Ao vincular plano apontando para pasta de planejamento (`--arquivo docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao`), `resolverPlano()` em `.mentor/scripts/cmd-plano.ts` executava `abs.replace(/\.md$/, '.json')`, mantendo o caminho da pasta inalterado. Como `existsSync(caminho)` retornava verdadeiro para diretórios, o código tentava ler o diretório com `readFileSync`, disparando `EISDIR: illegal operation on a directory, read`.
+- **Problema:** Ao vincular plano apontando para pasta de planejamento (`--arquivo docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao`), `resolverPlano()` em `.mentor/scripts/cmd-plano.ts` executava `abs.replace(/\.md$/, '.json')`, mantendo o caminho da pasta inalterado. Como `existsSync(caminho)` retornava verdadeiro para diretórios, o código tentava ler o diretório com `readFileSync`, disparando `EISDIR: illegal operation on a directory, read`.
 - **O que mudou:** `resolverPlano()` agora verifica se o caminho resolvido é diretório com `statSync(abs).isDirectory()`. Se for diretório, procura `contrato.json` dentro da pasta (`join(abs, 'contrato.json')`) e evita carregar JSON da própria pasta diretamente.
 - **Arquivos:** `.mentor/scripts/cmd-plano.ts`.
 - **Teste:** Suíte F08 em `docs-mentor/melhorias-do-pacote.test.ts`.
@@ -344,7 +357,7 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 
 - **17/09/26 11:21** · *(Resolvido no pacote v0.13.0 e v0.14.0)* Trava no CLI: em projetos com PR obrigatorio (revisao_antes_do_merge), impedir mentor task iniciar a partir da main quando local estiver ahead de origin/main, e adicionar lembrete ao finalizar orientando push do ramo e abertura de PR em vez de merge local
 
-- **23/09/26 16:47** · *(Resolvido no pacote v0.13.0)* Planejada; Fatia 1 aplicada localmente na TASK-CHORE-031 e registrada em "Corrigidas aqui". O plano completo continua em `docs-mentor/rascunhos/auditoria-incremental-do-mentor.md`; checkpoint, integração ao fechamento e migração do legado permanecem trabalho futuro. As auditorias AUD-005/006 e sua política não foram reescritas.
+- **23/09/26 16:47** · *(Resolvido no pacote v0.13.0)* Planejada; Fatia 1 aplicada localmente na TASK-CHORE-031 e registrada em "Corrigidas aqui". O plano completo continua em `docs-mentor/rascunhos/mentor/2026-09-23--auditoria-incremental-do-mentor.md`; checkpoint, integração ao fechamento e migração do legado permanecem trabalho futuro. As auditorias AUD-005/006 e sua política não foram reescritas.
 
 - **28/09/26 14:04** · *(Resolvido no pacote v0.13.0)* RF-073: lint encontrou dois erros de Prettier já presentes em docs-mentor/melhorias-do-pacote.test.ts após a correção de artefatos locais da RF-079. Aplicada somente formatação automática nesse teste, sem alterar .mentor ou seu comportamento; confirmar no gate lint desta tarefa.
 

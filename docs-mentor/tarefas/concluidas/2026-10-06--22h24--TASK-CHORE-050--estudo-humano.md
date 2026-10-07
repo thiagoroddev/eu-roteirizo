@@ -3,7 +3,7 @@
 <!-- mentor:plano:inicio -->
 ## Plano tecnico (Portao 1)
 
-**Pedido:** o desenho do rascunho `docs-mentor/rascunhos/2026-10-06--revisao-de-task.md` (revisao leve so do codigo
+**Pedido:** o desenho do rascunho `docs-mentor/rascunhos/planejamentos/2026-10-06--revisao-de-task.md` (revisao leve so do codigo
 criado e alterado pela tarefa, sem documentacao, antes de fechar; mais abrangente que lint, com SOLID e padroes de
 projeto; conferindo os RNF, a comecar pela RNF-21, de logs). Em 06/10/26 a CHORE-047 virou epico, e esta e a fatia
 dela. Acrescimo do mantenedor no mesmo dia: "revisao de task deve carregar habilidades especificas de acordo com o

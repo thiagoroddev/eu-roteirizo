@@ -223,7 +223,7 @@
   "cancelamento_motivo": null,
   "narrativa": "2026-09-19--21h10--TASK-RF-052--estudo-humano.md",
   "plano_ref": {
-    "arquivo": "docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao",
     "sha256": "aba25e50ef458ea35a9a7fff6b1e87c7bf1d243c9d11c4dc5adbf3b06bc5c4cf",
     "secao": null
   }

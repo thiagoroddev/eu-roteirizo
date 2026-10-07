@@ -4,7 +4,7 @@
 
 # Plano de Implementação · Fatia C: Receitas, Editor de Fórmulas e Algoritmos Clássicos do Laboratório (TASK-RF-051)
 
-Este documento detalha o planejamento técnico minucioso da **Fatia C** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta [`TASK-RF-051`].
+Este documento detalha o planejamento técnico minucioso da **Fatia C** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta [`TASK-RF-051`].
 
 > [!IMPORTANT]
 > **Regra de Execução**: Nenhum código desta fatia será implementado antes da autorização expressa do plano pelo usuário ("Faça o planejamento individual de cada fatia para ser detalhista e minucioso em cada uma. só prossiga com implementação após autorização do plano").

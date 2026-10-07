@@ -1,6 +1,6 @@
 # TASK-RF-075 · Exibir compatibilidade efetiva das receitas e preservar selecao por modalidade
 
-Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f1-catalogo-compatibilidade.md` e `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`.
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f1-catalogo-compatibilidade.md` e `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`.
 
 ---
 

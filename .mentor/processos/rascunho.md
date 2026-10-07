@@ -9,10 +9,20 @@ carrega_quando: ideia nova, planejamento inicial, ou anotar melhoria
 `docs-mentor/rascunhos/`. **Rascunho não é tarefa**: não tem gate, não tem critério de aceite, não entra na
 fila e não conta no ciclo. É onde a ideia pode estar errada sem custar nada.
 
-IA e desenvolvedor têm **liberdade total** nesta pasta: nenhum documento aqui precisa de formato rígido.
-Pode-se organizar livremente em arquivos ou subpastas por tema (ex: `comercial/`, `pesquisas/`, `prototipos/`, `analises/`).
-Se uma discussão de ideias ou levantamento comercial acontecer no chat, o mentor deve lembrar ativamente:
-*"Vou registrar essa análise em `docs-mentor/rascunhos/...` para mantermos o histórico preservado."*
+IA e desenvolvedor têm **liberdade total no conteúdo**: nenhum documento aqui precisa de formato rígido. O
+**lugar** tem regra, para a pasta não virar uma pilha de arquivos misturados.
+
+### Onde cada rascunho mora
+
+Na pasta do tipo: `analises/`, `planejamentos/`, `ideias/`, `decisoes/`, `design/`, `negocio/`, `mentor/`, `anexos/`
+ou, só se nenhuma servir, `outros/`. O que cada uma guarda está no `LEIA-ME.md` da pasta, gerado da mesma lista
+(`PASTAS_DE_RASCUNHO`) que o `anotar` e o `doctor` usam.
+
+Nome `<AAAA-MM-DD>--<slug>.md`. **Um eixo só, o tipo:** o estado (em aberto, virou tarefa, descartado) vive na seção
+Destino do próprio rascunho; mover por estado quebraria link a cada mudança. Na raiz ficam só `LEIA-ME.md` e as
+pastas, e o `doctor` avisa o que ficar solto. Se uma discussão de ideias ou levantamento comercial acontecer no chat,
+o mentor deve lembrar ativamente: *"Vou registrar essa análise em `docs-mentor/rascunhos/analises/...` para mantermos
+o histórico preservado."*
 
 **Ideia que chega como solução** ("faz X") é hipótese: o rascunho escreve primeiro o problema que X
 resolveria, e compara X com ao menos duas práticas profissionais antes de virar tarefa
@@ -58,7 +68,7 @@ Você vai ver algo que precisa mudar no meio do trabalho. **Não decida de cabe�
 
 ```
 mentor anotar --sobre pacote  "texto"      -> docs-mentor/melhorias-do-pacote.md
-mentor anotar --sobre projeto "texto"      -> docs-mentor/rascunhos/<data>-<slug>.md
+mentor anotar --sobre projeto [--tipo <pasta>] "texto" -> docs-mentor/rascunhos/<pasta>/<data>--<slug>.md (padrão ideias/)
 ```
 
 A decisão entre os dois tem regra, e ela é curta:

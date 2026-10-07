@@ -22,6 +22,7 @@ import {
   registrarRevisao, revisar, selecionarCarga,
 } from "../.mentor/scripts/cmd-revisar.ts";
 import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
+import { anotar, PASTAS_DE_RASCUNHO, rascunhosForaDaEstrutura } from "../.mentor/scripts/cmd-anotar.ts";
 import type { Contexto, Ferramenta, Requisito, Tarefa } from "../.mentor/scripts/tipos.ts";
 
 function mentor(...args: string[]): { status: number; saida: string } {
@@ -575,5 +576,104 @@ describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () =
       "- src/components/ui/: button, card",
       "- src/hooks/: useTheme",
     ]);
+  });
+});
+
+describe("TASK-CHORE-052: rascunhos organizados por tipo", () => {
+  it("C052-1: anotar grava na pasta do tipo", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-052-"));
+    const antes = process.env["MENTOR_RAIZ"];
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      mkdirSync(join(raiz, "docs-mentor", "tarefas", "abertas"), { recursive: true });
+      writeFileSync(join(raiz, "docs-mentor", "contexto.json"), JSON.stringify({ limites: { em_execucao: 1, ciclo_tarefas: 12 } }));
+      process.env["MENTOR_RAIZ"] = raiz;
+      anotar("Medir o tempo da malha", "projeto", "analises");
+      anotar("Ideia solta", "projeto");
+      expect(() => anotar("x", "projeto", "pesquisas")).toThrow(/--tipo "pesquisas" nao existe. Use: analises, planejamentos, ideias/);
+      const listar = (pasta: string) => spawnSync("ls", [join(raiz, "docs-mentor", "rascunhos", pasta)], { encoding: "utf8" }).stdout.trim();
+      expect(listar("analises")).toMatch(/^\d{4}-\d{2}-\d{2}--medir-o-tempo-da-malha\.md$/);
+      expect(listar("ideias")).toMatch(/^\d{4}-\d{2}-\d{2}--ideia-solta\.md$/);
+    } finally {
+      log.mockRestore();
+      if (antes === undefined) delete process.env["MENTOR_RAIZ"];
+      else process.env["MENTOR_RAIZ"] = antes;
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it("C052-4: anotar recusa tipo antes de avisar, e so avisa com posse viva neste worktree", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-052-"));
+    const antes = process.env["MENTOR_RAIZ"];
+    const ambiente = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+    const g = (...args: string[]) => spawnSync("git", args, { cwd: raiz, encoding: "utf8", env: ambiente });
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      mkdirSync(join(raiz, "docs-mentor", "tarefas", "abertas"), { recursive: true });
+      writeFileSync(join(raiz, "docs-mentor", "contexto.json"), JSON.stringify({ limites: { em_execucao: 1, ciclo_tarefas: 12 } }));
+      writeFileSync(join(raiz, "docs-mentor", "tarefas", "abertas", ".gitkeep"), "");
+      g("init", "-q", "-b", "main");
+      g("add", "-A");
+      g("commit", "-q", "-m", "base");
+      g("checkout", "-q", "-b", "task/x");
+      migrar(raiz);
+      writeFileSync(join(raiz, "docs-mentor", "tarefas", "abertas", "TASK-V.json"), JSON.stringify({ id: "TASK-V", estado: "em-execucao" }));
+      process.env["MENTOR_RAIZ"] = raiz;
+
+      expect(() => anotar("x", "projeto", "pesquisas")).toThrow(/nao existe/);
+      anotar("copia velha", "projeto", "ideias");
+      expect(aviso).not.toHaveBeenCalled();
+
+      reservar(raiz, "TASK-V", { limite: 1, porWorktree: true, operacao: "iniciar" });
+      anotar("com posse", "projeto", "ideias");
+      expect(aviso).toHaveBeenCalledTimes(1);
+      expect(String(aviso.mock.calls[0]![0])).toContain("Aviso de planejamento");
+    } finally {
+      aviso.mockRestore();
+      log.mockRestore();
+      if (antes === undefined) delete process.env["MENTOR_RAIZ"];
+      else process.env["MENTOR_RAIZ"] = antes;
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it("C052-2: doctor avisa rascunho fora da estrutura", () => {
+    const pasta = mkdtempSync(join(tmpdir(), "chore-052-"));
+    try {
+      writeFileSync(join(pasta, "LEIA-ME.md"), "");
+      writeFileSync(join(pasta, "solto.md"), "");
+      mkdirSync(join(pasta, "analises"));
+      mkdirSync(join(pasta, "velho"));
+      expect(rascunhosForaDaEstrutura(pasta)).toEqual(["solto.md", "velho/"]);
+      const doctor = readFileSync(join(process.cwd(), ".mentor/scripts/cmd-doctor.ts"), "utf8");
+      expect(doctor).toContain("rascunhosForaDaEstrutura(`${caminhos().docs}/rascunhos`)");
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+
+  it("C052-3: raiz de rascunhos organizada e sem referencia a caminho antigo", () => {
+    const pastas = new Set<string>(PASTAS_DE_RASCUNHO.map((p) => p.pasta));
+    const rastreados = spawnSync("git", ["ls-files", "docs-mentor/rascunhos"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    const fora = rastreados
+      .map((p) => p.slice("docs-mentor/rascunhos/".length))
+      .filter((p) => (p.includes("/") ? !pastas.has(p.split("/")[0]!) : p !== "LEIA-ME.md"));
+    expect(fora).toEqual([]);
+    const antigos = [
+      "2026-09-01-causa-erro-carregamento-malha-viaria.md", "2026-09-01-malha-viaria-paga.md", "2026-09-07--analise-raciocinio-entregador-ancora-vs-ml.md",
+      "2026-09-11--experimento-forca-vehiclestopisdefault-false.md", "2026-09-14--ferramentas-app-mobile-roteirizacao.md",
+      "2026-09-19--relatorio-metodologia-comparativo-spike-003.md", "2026-10-01--fatores-diferencas-motores-e-configuracoes-valhalla.md",
+      "2026-09-13--plano-enxuto-motor-de-rotas.md", "2026-09-13--ui-investigacao-do-tracado-do-roteiro.md", "2026-09-14--base-final-motor-e-app-mobile.md",
+      "2026-09-19--planejamento-laboratorio-roteirizacao", "2026-09-22--agrupamento-formulas-laboratorio", "2026-10-04--epico-de-ui-do-laboratorio-mutirao-com-c.md",
+      "2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md", "2026-10-06--bg-058-pino-na-rua-errada.md", "2026-10-06--multirao-de-ui.md",
+      "2026-10-06--revisao-de-task.md", "2026-09-08--melhorias-de-ui-e-ergonomia-do-painel-e-.md", "2026-10-02--roteirizacao-manual-por-gestos.md",
+      "2026-10-02--desenho-por-gestos-e-sensacao-de-jogo.md", "regra-parada-do-veiculo-sem-busca-de-vagas.md", "2026-09-14--design-das-telas-do-app.md",
+      "2026-09-01--gate-de-testes-declarado-como-npm-run-te.md", "2026-09-09--disciplina-de-escopo-e-rastreabilidade-n.md",
+      "2026-09-15--plano-de-reestruturacao-do-mentor.md", "mentor-v5-revisado.md", "mentor-v5-implementacao", "auditoria-incremental-do-mentor.md",
+      "roteiro-real-ipanema-56.json",
+    ];
+    const busca = spawnSync("git", ["grep", "-n", "-F", ...antigos.flatMap((a) => ["-e", `rascunhos/${a}`]), "--", ".", ":!docs-mentor/melhorias-do-pacote.test.ts"], { encoding: "utf8" });
+    expect(busca.stdout).toBe("");
   });
 });

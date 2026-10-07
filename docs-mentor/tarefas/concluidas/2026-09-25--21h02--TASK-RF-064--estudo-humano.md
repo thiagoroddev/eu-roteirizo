@@ -1,6 +1,6 @@
 # TASK-RF-064 · Definir métricas extensíveis e fórmulas com ativação por termo
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f0-formulas.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f0-formulas.md`
 
 ---
 
@@ -23,7 +23,7 @@ Atualmente, o laboratório de roteirização possui uma definição estática de
 2. Não há catálogo técnico formal de métricas com declaração de unidade, escopo, tipo (componente vs agregado) e requisitos de disponibilidade operacional.
 3. Fórmulas não diferenciam sobreposição entre grandezas agregadas e componentes (por exemplo, somar tempo total modelado e tempo veicular simultaneamente no mesmo preset de tempo gera dupla contagem oculta).
 4. As receitas de otimização em `core/recipe.ts` não possuem uma fórmula de objetivo local isolada; elas dependem de um campo opcional `formulaId` e não garantem que a edição do objetivo da receita A mantenha a receita B e o template compartilhados estritamente intocados.
-5. Faltava a separação canônica formalizada em `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/08-receitas-formulas-e-avaliacao.md`: **Objetivo Local da Receita** (função de custo usada pelas heurísticas durante a busca) vs **Avaliação Comum da Rodada** (régua física padronizada aplicada uniformemente a todas as soluções elegíveis para comparação justa no ranking).
+5. Faltava a separação canônica formalizada em `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/08-receitas-formulas-e-avaliacao.md`: **Objetivo Local da Receita** (função de custo usada pelas heurísticas durante a busca) vs **Avaliação Comum da Rodada** (régua física padronizada aplicada uniformemente a todas as soluções elegíveis para comparação justa no ranking).
 
 A Fatia F0 estabelece esse contrato basilar, servindo de fundação para a adaptação de algoritmos em C3 (`TASK-RF-074`) e a personalização de receitas na UI em F/F1 (`TASK-RF-071` / `TASK-RF-075`).
 

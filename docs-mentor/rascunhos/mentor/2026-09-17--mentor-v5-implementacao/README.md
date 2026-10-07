@@ -2,7 +2,7 @@
 
 Status: planejamento pronto para entrega; nenhuma etapa implementada por este pacote de documentos.
 
-Este é o ponto de entrada canônico. Leia este arquivo e **somente a etapa que vai executar**. A [V5 revisada](../mentor-v5-revisado.md) guarda a análise e as justificativas; o [V4 original](../2026-09-15--plano-de-reestruturacao-do-mentor.md) é histórico, não especificação de execução. Não é preciso reler ambos para implementar.
+Este é o ponto de entrada canônico. Leia este arquivo e **somente a etapa que vai executar**. A [V5 revisada](../2026-09-17--mentor-v5-revisado.md) guarda a análise e as justificativas; o [V4 original](../2026-09-15--plano-de-reestruturacao-do-mentor.md) é histórico, não especificação de execução. Não é preciso reler ambos para implementar.
 
 ## Objetivo e limites
 
@@ -57,6 +57,6 @@ Para publicar somente estes documentos, o formato atual é `docs(plano): ...`, c
 
 ## Prompt de entrega à próxima IA
 
-> Implemente a etapa NN de `docs-mentor/rascunhos/mentor-v5-implementacao/README.md`. Leia esse índice e o arquivo da etapa, sem reescrever o planejamento nem carregar etapas futuras. O alvo é este projeto. Preserve alterações existentes. Siga os critérios e dependências da etapa, registre evidências reais e entregue um handoff curto. Se faltar uma dependência, informe exatamente qual antes de implementar algo incompatível. Commit, push, PR e merge só se estiverem explicitamente autorizados no meu pedido.
+> Implemente a etapa NN de `docs-mentor/rascunhos/mentor/2026-09-17--mentor-v5-implementacao/README.md`. Leia esse índice e o arquivo da etapa, sem reescrever o planejamento nem carregar etapas futuras. O alvo é este projeto. Preserve alterações existentes. Siga os critérios e dependências da etapa, registre evidências reais e entregue um handoff curto. Se faltar uma dependência, informe exatamente qual antes de implementar algo incompatível. Commit, push, PR e merge só se estiverem explicitamente autorizados no meu pedido.
 
 Substituir NN é suficiente. O arquivo continua aqui, independentemente de qual modelo ou ferramenta execute. Para executar várias etapas, nomeá-las no pedido; não é necessário novo planejamento.

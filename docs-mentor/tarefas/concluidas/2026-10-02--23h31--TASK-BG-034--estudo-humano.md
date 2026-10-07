@@ -2,7 +2,7 @@
 
 > **Tipo:** Bug / Melhoria Estrutural de Usabilidade (BG)  
 > **Cerimônia:** Standard · **Esforço:** M (Humano) / G (IA)  
-> **Origem / Rascunhos:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j1-limite-de-entregas.md`  
+> **Origem / Rascunhos:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j1-limite-de-entregas.md`  
 > **Artefato de Referência:** Captura de tela do operador evidenciando o seletor sintético atual e direcionamento explícito para edição visual no mapa.
 
 ---

@@ -88,6 +88,7 @@ mentor <comando>
   verificar                            marcadores, tetos de texto, integridade referencial
   resolver-gerados                     resolve conflitos em gerados e funde contexto.json
   anotar --sobre pacote|projeto "..."  onde a melhoria vai nao e decisao de memoria
+       [--tipo <pasta>]                rascunho do projeto na pasta do tipo (analises, planejamentos, ideias...)
   reserva                              lista a reserva (nao entra no contexto)
   posse [listar]                       posse da vaga de execucao por worktree, fora do git versionado
        migrar [--dono <ID>=<caminho>]  inicia o registro a partir das tarefas em execucao dos worktrees
@@ -191,7 +192,7 @@ function principal(argv: string[]): number {
     case 'entrada':
       if (posicionais[0] === 'migrar') return migrarEntrada()
       throw new Error('Use: mentor entrada migrar')
-    case 'anotar': anotar(posicionais[0], flags.sobre); return 0
+    case 'anotar': anotar(posicionais[0], flags.sobre, flags.tipo); return 0
     case 'posse': {
       const sub = posicionais[0]
       const raiz = caminhos().raiz

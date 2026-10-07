@@ -4,7 +4,7 @@
 > **Fatia do Épico:** TASK-RF-059 (Fatia I1b)  
 > **Cerimônia:** Standard · **Esforço:** M (Humano) / G (IA)  
 > **Dependência Concluída:** TASK-RF-084 (Integração inicial do Valhalla local)  
-> **Origem / Rascunho:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md`
+> **Origem / Rascunho:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md`
 
 ---
 

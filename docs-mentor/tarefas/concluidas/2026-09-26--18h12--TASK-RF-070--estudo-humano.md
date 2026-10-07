@@ -1,6 +1,6 @@
 # TASK-RF-070 · Controlar orçamento progresso e cancelamento durante preparação e busca
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2b-cancelamento.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2b-cancelamento.md`
 
 ## 1. Contexto e Problema de Engenharia
 Na Fatia E2a (`TASK-RF-069`), concluímos a execução integrada de receitas configuráveis com paridade determinística entre Web Worker e CLI.

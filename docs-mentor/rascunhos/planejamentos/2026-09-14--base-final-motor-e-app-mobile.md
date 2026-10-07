@@ -1,6 +1,6 @@
 # Base final — protótipos do motor e futuro app mobile
 
-Status: base consolidada para planejar, não autorização de implementação. Corrige o [levantamento anterior](./2026-09-14--ferramentas-app-mobile-roteirizacao.md) e o [plano enxuto](./2026-09-13--plano-enxuto-motor-de-rotas.md), preservados como histórico. Preferências definidas; estratégias técnicas propostas para os protótipos. Não altera código ou ADRs do PWA.
+Status: base consolidada para planejar, não autorização de implementação. Corrige o [levantamento anterior](../analises/2026-09-14--ferramentas-app-mobile-roteirizacao.md) e o [plano enxuto](./2026-09-13--plano-enxuto-motor-de-rotas.md), preservados como histórico. Preferências definidas; estratégias técnicas propostas para os protótipos. Não altera código ou ADRs do PWA.
 
 ## Preferências e limites definidos
 
@@ -18,7 +18,7 @@ Status: base consolidada para planejar, não autorização de implementação. C
 - **Origem/fim obrigatórios:** agora = localização pontual confirmável; depois = ponto marcado. Circular retorna à origem; caso contrário, destino marcado. Incluir esses deslocamentos.
 - **Três modos:** automático individual; automático agrupado; desenho assistido com agrupamento automático. A rota individual é referência inicial do agrupado, não percurso imutável.
 - **Referências distintas:** pin original e fundamental na via preservados; parada do veículo editável, com coordenada e endereço próprios, inclusive em outra rua.
-- Parada padrão junto ao endereço na via. **Não procurar vagas, disponibilidade ou permissão de estacionamento.** Continuar respeitando restrições de circulação do veículo. Aplicar a [regra já registrada](./regra-parada-do-veiculo-sem-busca-de-vagas.md).
+- Parada padrão junto ao endereço na via. **Não procurar vagas, disponibilidade ou permissão de estacionamento.** Continuar respeitando restrições de circulação do veículo. Aplicar a [regra já registrada](../decisoes/2026-09-14--regra-parada-do-veiculo-sem-busca-de-vagas.md).
 - Começar com **r60/c120**: raio de candidatos em torno dos fundamentais; limite do circuito fechado entre veículo e fundamentais. Informar separadamente a caminhada completa, incluindo acessos às entregas.
 - Cada entrega deve ser atendida exatamente uma vez ou aparecer explicitamente como pendência. Preservar também todos os pacotes associados. Nunca descartar silenciosamente.
 

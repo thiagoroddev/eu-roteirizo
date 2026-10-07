@@ -1,6 +1,6 @@
 # TASK-RF-074 · Adaptar algoritmos em receitas com custos pedestres completos e compatibilidade validada
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md`
 
 ---
 
@@ -12,7 +12,7 @@ Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-la
 - **Fatia de:** `TASK-RF-059` (18/19 do Épico de Agrupamento, Fórmulas e Bancada Visual / Código Editorial C3)
 - **Cerimônia:** Strict
 - **Pré-requisitos:** `TASK-RF-063` (Fatia C2 concluída) e `TASK-RF-064` (Fatia F0 concluída)
-- **Plano de Referência:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md` e documento de arquitetura `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
+- **Plano de Referência:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c3-adaptacao.md` e documento de arquitetura `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
 
 ---
 

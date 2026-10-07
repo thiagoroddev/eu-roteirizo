@@ -1052,12 +1052,12 @@ Fatos, nao vereditos. Quem da o nivel e voce.
  docs-mentor/aprendizados.md                        |  233 +++++
  docs-mentor/melhorias-do-pacote.md                 |   53 +-
  ...6-09-01-causa-erro-carregamento-malha-viaria.md |   92 ++
- .../rascunhos/2026-09-01-malha-viaria-paga.md      |  105 ++
+ .../rascunhos/analises/2026-09-01--malha-viaria-paga.md      |  105 ++
  ...--analise-raciocinio-entregador-ancora-vs-ml.md |  282 +++++
  ...08--melhorias-de-ui-e-ergonomia-do-painel-e-.md |   56 +
  ...09--disciplina-de-escopo-e-rastreabilidade-n.md |   14 +
  ...experimento-forca-vehiclestopisdefault-false.md |   44 +
- docs-mentor/rascunhos/roteiro-real-ipanema-56.json |  444 ++++++++
+ docs-mentor/rascunhos/anexos/2026-09-07--roteiro-real-ipanema-56.json |  444 ++++++++
  docs-mentor/referencias.md                         |    9 +
  docs-mentor/requisitos/requisitos.json             |  217 +++-
  docs-mentor/tarefas/TASK-RF-030-plano.md           |  301 ++++++

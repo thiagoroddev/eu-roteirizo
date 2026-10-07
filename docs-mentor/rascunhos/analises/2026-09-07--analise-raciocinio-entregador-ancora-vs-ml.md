@@ -119,7 +119,7 @@ O entregador observou outro detalhe refinado do dia a dia:
 Este é um limite clássico da geometria euclidiana (o círculo):
 - **O problema do círculo cego**: Um raio circular de 60 metros traçado em linha reta pode alcançar as costas de um edifício na rua de trás, atravessando muros ou quarteirões onde não há passagem a pé direta.
 - Se o usuário aumenta o stepper de raio para alcançar um endereço distante na **mesma calçada**, o círculo acaba "engolindo" um endereço da **outra rua**, que o entregador pretendia atender mais tarde no sentido correto do trânsito.
-- Por isso o app oferece o botão manual `+` / `-` por item na lista da parada ([src/components/map/panel/StopItemList.tsx](../../src/components/map/panel/StopItemList.tsx)): permite a inclusão manual seletiva sem inflar o raio circular.
+- Por isso o app oferece o botão manual `+` / `-` por item na lista da parada ([src/components/map/panel/StopItemList.tsx](../../../src/components/map/panel/StopItemList.tsx)): permite a inclusão manual seletiva sem inflar o raio circular.
 - **Para o algoritmo de auto-roteirização**: O agrupamento inteligente a pé deve privilegiar a **distância real na calçada (grafo de pedestre)** ou o mesmo segmento viário, em vez de depender apenas de um raio circular euclidiano "cego".
 
 ---
@@ -129,7 +129,7 @@ Este é um limite clássico da geometria euclidiana (o círculo):
 ### 6.1 Do Ponto Inicial até a Parada 1 a Linha Ficou Reta (Sem Malha de Rua)
 No mapa da rota completa, a linha do carro azul (início) até a Parada 1 (na orla) cortou quarteirões em linha reta diagonal.
 
-**Causa raiz no código ([src/hooks/useRoadGraph.ts](../../src/hooks/useRoadGraph.ts)):**
+**Causa raiz no código ([src/hooks/useRoadGraph.ts](../../../src/hooks/useRoadGraph.ts)):**
 ```typescript
 const bbox = bboxFromPoints(points, BBOX_MARGIN_METERS);
 ```
@@ -139,7 +139,7 @@ const bbox = bboxFromPoints(points, BBOX_MARGIN_METERS);
 - **Ajuste futuro**: `bboxFromPoints` deve incluir `startPoint ? [startPoint, ...points] : points`.
 
 ### 6.2 O App Continua Exibindo "Roteiro em construção" a 100% e Não Permite Exportar
-- O rótulo *"Roteiro em construção"* no cabeçalho do painel ([src/components/map/panel/RoteiroOverviewSection.tsx](../../src/components/map/panel/RoteiroOverviewSection.tsx)) é estático (`SECTION_PROGRESS`).
+- O rótulo *"Roteiro em construção"* no cabeçalho do painel ([src/components/map/panel/RoteiroOverviewSection.tsx](../../../src/components/map/panel/RoteiroOverviewSection.tsx)) é estático (`SECTION_PROGRESS`).
 - A transição para execução e navegação em tempo real faz parte do requisito **`RF-009`** (ainda no backlog).
 - A exportação e importação de rotas em JSON faz parte do requisito **`RF-013`** (ainda no backlog).
 - **Extração imediata**: Como a rota fica salva no `IndexedDB` local (`routeStorage`), os dados dessa rota de 56 paradas estão preservados no navegador e podem ser exportados via console ou script para servir de **gabarito de ouro** nos testes unitários do motor de auto-roteirização.
@@ -149,7 +149,7 @@ O entregador questionou: *"será que tem informações que aparecem na tela mas 
 
 **Resposta arquitetural:**
 - O JSON armazena propositalmente apenas a **verdade primária**: as coordenadas do veículo (`vehicleStop`), a lista de entregas (`pointIds`), a ordem e as configurações de velocidade/tempo de entrega (`config`).
-- Todas as métricas visíveis na tela (quilômetros totais, tempo estimado de ~3h10min, metragem do circuito a pé de cada parada) são calculadas **dinamicamente e sob demanda** pelas funções de estimativa ([src/utils/routing/estimates.ts](../../src/utils/routing/estimates.ts)).
+- Todas as métricas visíveis na tela (quilômetros totais, tempo estimado de ~3h10min, metragem do circuito a pé de cada parada) são calculadas **dinamicamente e sob demanda** pelas funções de estimativa ([src/utils/routing/estimates.ts](../../../src/utils/routing/estimates.ts)).
 - Isso garante que os dados nunca fiquem obsoletos nem entrem em contradição caso o grafo viário seja atualizado ou caso as velocidades configuradas mudem. O JSON é 100% suficiente.
 
 ---

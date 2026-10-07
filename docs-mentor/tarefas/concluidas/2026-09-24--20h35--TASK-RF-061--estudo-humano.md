@@ -1,6 +1,6 @@
 # TASK-RF-061 · Preservar domínio de paradas e roteiro exportado do app como receita de referência
 
-Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c1-dominio-importacao.md`
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/c1-dominio-importacao.md`
 
 ## 1. Visão Geral e Fronteira
 

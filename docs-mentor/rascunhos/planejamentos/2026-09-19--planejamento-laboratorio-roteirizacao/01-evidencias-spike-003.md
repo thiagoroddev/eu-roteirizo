@@ -2,7 +2,7 @@
 
 ## Fontes efetivamente examinadas
 
-- Relatório solicitado: `docs-mentor/rascunhos/2026-09-19--relatorio-metodologia-comparativo-spike-003.md`.
+- Relatório solicitado: `docs-mentor/rascunhos/analises/2026-09-19--relatorio-metodologia-comparativo-spike-003.md`.
 - Árvore atual: main em `ced73cd64af187fa0cde25896ac04f83cf8d67d9`.
 - Ramo local consultado com `git show`, sem checkout: `wip/spike-003` em `77cbd3c34f7a53689b6c6bb8d94c16cdcf7fb77f`.
 - Nesse ramo: `docs-mentor/tarefas/abertas/TASK-SPIKE-003.json` e `__utilidades-back-office__/auto-roteirizacao/fundamentalExperiment.ts`.

@@ -18,7 +18,7 @@ Para este repositório, a classificação inicial é projeto pessoal em protóti
 - `.mentor/scripts/cmd-tarefa.ts` e `.mentor/scripts/cobertura-incremental.ts`: aplicar a mesma decisão no fechamento e no ref enviado, sem retroagir a tarefas sem a marca de revisão incremental.
 - `.mentor/scripts/cmd-hooks.ts` e `.mentor/scripts/cmd-doctor.ts`: evitar suíte global e bloqueio por contagem em protótipo pessoal, mantendo avisos e riscos concretos.
 - `.mentor/esquemas/contexto.json`, `docs-mentor/contexto.json`, `.mentor/nucleo.md`, `.mentor/processos/` e `.mentor/guia/00-indice.md`: declarar e explicar as dimensões e a regra efetiva.
-- `docs-mentor/rascunhos/auditoria-incremental-do-mentor.md`, `docs-mentor/melhorias-do-pacote.md` e teste direcionado: registrar a decisão vigente e proteger a política local.
+- `docs-mentor/rascunhos/mentor/2026-09-23--auditoria-incremental-do-mentor.md`, `docs-mentor/melhorias-do-pacote.md` e teste direcionado: registrar a decisão vigente e proteger a política local.
 
 Critérios: protótipo pessoal público ou privado segue com aviso na rotina; migração ou persistência com dado pessoal atual exige revisão e evidência pertinente; produto em operação mantém gates declarados; contexto legado permanece estrito; AUD antigas não geram nova REV; a melhoria do Mentor continua dispensada dos gates do produto. Não há dependência nova. A política local é proporcional porque decide exigências no fluxo existente, sem segundo auditor ou serviço externo.
 

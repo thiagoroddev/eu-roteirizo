@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { agora, caminhos, diasDesde, existe, lerTexto, listar, relativo } from './arquivos.ts'
 import { tetos } from './cmd-verificar.ts'
-import { rascunhosParados } from './cmd-anotar.ts'
+import { rascunhosForaDaEstrutura, rascunhosParados } from './cmd-anotar.ts'
 import { pontosDeEntrada } from './entrada.ts'
 import { analisadoresSemIgnorar } from './instalar.mjs'
 import {
@@ -393,6 +393,10 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const parados = rascunhosParados()
   if (parados.length) {
     linhas.push({ estado: 'atencao', texto: `${parados.length} rascunho(s) sem destino ha mais de 60 dias: ${parados.map((r) => r.arquivo).join(', ')}` })
+  }
+  const foraDaEstrutura = rascunhosForaDaEstrutura(`${caminhos().docs}/rascunhos`)
+  if (foraDaEstrutura.length) {
+    linhas.push({ estado: 'atencao', texto: `${foraDaEstrutura.length} item(ns) fora das pastas de rascunho (processos/rascunho.md): ${foraDaEstrutura.join(', ')}. Mova para a pasta do tipo` })
   }
 
   // Fase inicial sem nenhum rascunho: comecou-se a construir antes de entender.

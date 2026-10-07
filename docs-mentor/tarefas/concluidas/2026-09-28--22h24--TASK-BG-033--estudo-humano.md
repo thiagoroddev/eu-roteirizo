@@ -93,7 +93,7 @@ Obrigatória, por ser tela. Antes de liberar, smoke da IA no modo que o mantened
 
 ## Interrupção solicitada pelo mantenedor (28/09)
 
-Sessão encerrada a pedido, por limite de tokens, para continuar em outra IA. Testes da fatia escritos e vermelho registrado pelo CLI (`TASK-BG-033-testes-1790639925525.log`, 15 falhas nos testes novos); implementação não iniciada. Ponto de retomada, contratos exatos esperados pelos testes e próximos passos em `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg033.md`. A tarefa segue em execução no CLI, sem fechamento, commit ou push.
+Sessão encerrada a pedido, por limite de tokens, para continuar em outra IA. Testes da fatia escritos e vermelho registrado pelo CLI (`TASK-BG-033-testes-1790639925525.log`, 15 falhas nos testes novos); implementação não iniciada. Ponto de retomada, contratos exatos esperados pelos testes e próximos passos em `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg033.md`. A tarefa segue em execução no CLI, sem fechamento, commit ou push.
 
 
 ## Retomada e implementação (28/09)

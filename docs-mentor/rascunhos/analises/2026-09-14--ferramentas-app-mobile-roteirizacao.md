@@ -1,8 +1,8 @@
 # Ferramentas para um app mobile que aplique o plano enxuto do motor de rotas
 
 Status: levantamento pedido pelo humano em 14/09/26, **sem amarras de stack e sem a limitação de funcionar
-offline**. Complementa o [plano enxuto](./2026-09-13--plano-enxuto-motor-de-rotas.md) e a
-[regra da parada sem busca de vagas](./regra-parada-do-veiculo-sem-busca-de-vagas.md). Não autoriza
+offline**. Complementa o [plano enxuto](../planejamentos/2026-09-13--plano-enxuto-motor-de-rotas.md) e a
+[regra da parada sem busca de vagas](../decisoes/2026-09-14--regra-parada-do-veiculo-sem-busca-de-vagas.md). Não autoriza
 implementação.
 
 **Direção decidida pelo humano (seção 8):** o cálculo roda primeiro **no celular**. O servidor das seções 6 e 7 é o

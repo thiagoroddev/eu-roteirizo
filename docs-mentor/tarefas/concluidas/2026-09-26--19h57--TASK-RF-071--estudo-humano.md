@@ -1,9 +1,9 @@
 # TASK-RF-071 · Integrar editor de fórmulas e controles executáveis de agrupamento
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f-interface.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/f-interface.md`
 Contexto e Diretrizes Complementares:
-- `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/08-receitas-formulas-e-avaliacao.md`
-- `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
+- `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/08-receitas-formulas-e-avaliacao.md`
+- `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
 
 ---
 

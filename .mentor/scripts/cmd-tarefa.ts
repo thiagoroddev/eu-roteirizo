@@ -28,7 +28,7 @@ import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
 import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
-import { conferirVaga, identidadeDoWorktree, liberar, listarReservas, pastaDePosse, registroIniciado, reservar } from './posse-de-execucao.ts'
+import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
 
 /**
@@ -192,12 +192,6 @@ function ocuparVaga(id: string, operacao: OperacaoDePosse): void {
 }
 
 /** Chamada depois de gravar a tarefa fora de execucao. Reserva de outro worktree nao e' tocada. */
-function possuiVagaNesteWorktree(): boolean {
-  const identidade = identidadeDoWorktree(caminhos().raiz)
-  if (!identidade || !registroIniciado(pastaDePosse(identidade))) return true
-  return listarReservas(pastaDePosse(identidade)).some((r) => r.worktree === identidade.gitDir)
-}
-
 export function liberarVaga(id: string): void {
   const resultado = liberar(caminhos().raiz, id)
   if (resultado === 'de-outro-worktree') {
@@ -255,7 +249,7 @@ export function nova(flags: Flags): void {
     if (ramoAtual && ramoAtual !== 'main' && ramoAtual !== 'master' && !ramoAtual.startsWith('plan/')) {
       const emExecucao = carregarTarefas().some((x) => x.estado === 'em-execucao')
       // A copia em-execucao pode ser velha (chegou por merge); o aviso vale so' com a reserva viva neste worktree.
-      if (emExecucao && !flags['fatia-de'] && possuiVagaNesteWorktree()) {
+      if (emExecucao && !flags['fatia-de'] && temPosseNesteWorktree(caminhos().raiz)) {
         console.warn(
           '! Aviso de planejamento: ha tarefa em execucao neste ramo. Planejamento independente deve ser criado a partir da main em ramo plan/<data>-<tema> (via worktree ou apos merge) para nao ficar preso neste ramo (processos/entrega.md).',
         )

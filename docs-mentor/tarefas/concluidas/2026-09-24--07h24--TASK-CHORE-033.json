@@ -39,7 +39,7 @@
       ".mentor/processos/inicializacao.md - classificação na inicialização",
       ".mentor/guia/00-indice.md - separar exposição e perfil de processo",
       "docs-mentor/contexto.json - classificar este protótipo pessoal",
-      "docs-mentor/rascunhos/auditoria-incremental-do-mentor.md - registrar a Fatia 3 vigente",
+      "docs-mentor/rascunhos/mentor/2026-09-23--auditoria-incremental-do-mentor.md - registrar a Fatia 3 vigente",
       "docs-mentor/melhorias-do-pacote.md - documentar correção local",
       "docs-mentor/melhorias-do-pacote.test.ts - cenários mínimos da política",
       "docs-mentor/patches-do-pacote.json - registrar assinaturas locais para levar ao pacote"

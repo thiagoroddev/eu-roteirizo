@@ -34,7 +34,7 @@ const owned = [
   '__utilidades-back-office__/auto-roteirizacao/prepareGraph.ts',
   '__utilidades-back-office__/auto-roteirizacao/anchors.arnes.ts',
   '__utilidades-back-office__/auto-roteirizacao/vitest.corpus.config.ts',
-  'docs-mentor/rascunhos/2026-09-07--analise-raciocinio-entregador-ancora-vs-ml.md',
+  'docs-mentor/rascunhos/analises/2026-09-07--analise-raciocinio-entregador-ancora-vs-ml.md',
   'docs-mentor/requisitos/implementados.md',
   ...['029', '030', '031', '032', '034'].map(n => `docs-mentor/tarefas/abertas/TASK-RF-${n}.json`),
   'docs-mentor/tarefas/abertas/TASK-TEST-004.json',

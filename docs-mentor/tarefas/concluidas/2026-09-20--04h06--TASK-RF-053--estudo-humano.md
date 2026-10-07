@@ -1,12 +1,12 @@
 # TASK-RF-053 · Aba e bancada visual do laboratorio de roteirizacao
 
-Plano de referencia: docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao
+Plano de referencia: docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao
 
 ## Planejamento
 
 # Plano de Implementação · Fatia E: Aba e Bancada Visual do Laboratório de Roteirização (TASK-RF-053)
 
-Este documento detalha o planejamento técnico minucioso da **Fatia E** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta `TASK-RF-053`.
+Este documento detalha o planejamento técnico minucioso da **Fatia E** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta `TASK-RF-053`.
 
 > [!IMPORTANT]
 > **Regra de Execução**: Nenhum código desta fatia será implementado antes da autorização expressa deste plano pelo usuário (**Portão 1**), mantendo o processo de planejamento individual minucioso por fatia e estrito isolamento do código de produção em `src/`.

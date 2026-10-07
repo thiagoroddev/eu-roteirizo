@@ -47,7 +47,7 @@ O conjunto destes documentos constitui o plano técnico integral. Quando cada fa
 
 Pedido: planejar suporte a agrupamento nas fórmulas, rótulos em português e botão `?` explicativo em cada receita, usando o planejamento anterior e os materiais reais, com postura ativa de mentor.
 
-Origem: planejamento em `docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao/`; tarefas concluídas TASK-RF-049 a TASK-RF-058, consultadas pelos registros JSON e pelo código; quatro imagens fornecidas; planilha, JSON humano e dossiês informados.
+Origem: planejamento em `docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao/`; tarefas concluídas TASK-RF-049 a TASK-RF-058, consultadas pelos registros JSON e pelo código; quatro imagens fornecidas; planilha, JSON humano e dossiês informados.
 
 As tarefas anteriores apontam para RF-34, mas seus registros têm `fatia_de: null`. Antes de criar as novas tarefas, reconciliar o vínculo formal: continuação conceitual do épico não prova que exista um pai formal correspondente. O CLI deverá gerar os IDs, sem inventar subnumeração. Conferir se RF-34, voltado à autorroteirização do produto, cobre a bancada experimental; ampliar rastreabilidade ou criar requisito específico somente após aprovação.
 

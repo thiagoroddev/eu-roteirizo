@@ -18,7 +18,7 @@ Preparar contratos e controles para agrupamento inicial, final, raio e limite de
 4. [Interface e fluxo de investigação](04-interface-e-fluxos.md): controles, componentes e estados.
 5. [Fatias de execução e validação](05-execucao-e-validacao.md): arquivos previstos, dependências, critérios e entrega.
 
-Os documentos são complementares. O relatório de origem é [o comparativo solicitado](../2026-09-19--relatorio-metodologia-comparativo-spike-003.md). Não o sobrescrever nem tratar suas recomendações como instruções de implementação automática.
+Os documentos são complementares. O relatório de origem é [o comparativo solicitado](../../analises/2026-09-19--relatorio-metodologia-comparativo-spike-003.md). Não o sobrescrever nem tratar suas recomendações como instruções de implementação automática.
 
 ## Resultado esperado
 

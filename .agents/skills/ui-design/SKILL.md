@@ -60,7 +60,7 @@ Documente a estrutura dos componentes mapeados antes de codificar:
 ```markdown
 # Mapeamento de UI · Tela de Exportação de Relatórios
 
-Fonte visual: `docs-mentor/rascunhos/prototipos/tela-exportar.png` (ou link Figma / código legado)
+Fonte visual: `docs-mentor/rascunhos/design/tela-exportar.png` (ou link Figma / código legado)
 
 ## 1. Reuso e Primitivas
 - **Primitivas existentes:** `Button`, `Table`, `Badge`, `Select`.

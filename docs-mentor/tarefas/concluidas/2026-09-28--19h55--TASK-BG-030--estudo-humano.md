@@ -171,7 +171,7 @@ Pedido explícito do mantenedor: avisar quando o fluxo completo estiver pronto p
 
 ## Interrupção solicitada pelo mantenedor
 
-Sessão encerrada a pedido para continuação em outra IA. Implementação parcial não commitada; não liberada para teste manual. Ponto de retomada e pendências reais em docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg030.md. A tarefa permanece em execução no CLI, sem fechamento, commit ou push.
+Sessão encerrada a pedido para continuação em outra IA. Implementação parcial não commitada; não liberada para teste manual. Ponto de retomada e pendências reais em docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/retomada-bg030.md. A tarefa permanece em execução no CLI, sem fechamento, commit ou push.
 
 ## Retomada em 28/09
 

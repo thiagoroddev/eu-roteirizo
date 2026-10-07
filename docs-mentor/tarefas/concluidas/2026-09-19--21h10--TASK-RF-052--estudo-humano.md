@@ -4,7 +4,7 @@
 
 # Plano de Implementação · Fatia D: Executor Repetível, Persistência Isolada e Runner do Laboratório (TASK-RF-052)
 
-Este documento detalha o planejamento técnico minucioso da **Fatia D** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta `TASK-RF-052`.
+Este documento detalha o planejamento técnico minucioso da **Fatia D** do Laboratório de Roteirização Experimental (`routing-lab`), conforme especificado em `docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao/` e formalizado na tarefa aberta `TASK-RF-052`.
 
 > [!IMPORTANT]
 > **Regra de Execução**: Nenhum código desta fatia será implementado antes da autorização expressa deste plano pelo usuário, mantendo o processo de planejamento individual minucioso por fatia e estrito isolamento do código de produção em `src/`.

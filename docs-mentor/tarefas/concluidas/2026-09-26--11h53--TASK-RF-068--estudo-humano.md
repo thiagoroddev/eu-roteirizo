@@ -1,6 +1,6 @@
 # TASK-RF-068 · Persistir pacotes configurações e resultados versionados do laboratório
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e1-persistencia.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e1-persistencia.md`
 
 ---
 

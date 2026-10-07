@@ -40,7 +40,7 @@ a distancia exibida e a do tracado, e app e laboratorio medem a caminhada da mes
   feita depois da `TASK-BG-049`, porque a identidade do endereco muda o que o log e o dossie mostram.
 - `TASK-BG-049` (regra unica de endereco no app, no Original e no laboratorio): desvinculada do epico,
   segue na reserva. O plano refeito para o Portao 1 esta em
-  `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`, ainda nao aprovado.
+  `docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`, ainda nao aprovado.
   A revisao desse rascunho (o que o codigo confirma, a divergencia com a decisao do Original de 05/10/26 e
   a proposta de dividir o escopo) ficou registrada em `plano.riscos` da tarefa.
 - `TASK-BG-047` e `TASK-BG-048` nasceram durante o epico, mas nunca foram fatias. Seguem na reserva sem

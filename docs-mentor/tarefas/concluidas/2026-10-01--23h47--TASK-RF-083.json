@@ -29,7 +29,7 @@
   "commit_base": "4c10d4370cb3b1740ecfa1f608adfed60c5728fc",
   "concluida_em": "01/10/26 23:47",
   "plano": {
-    "pedido_original": "Planejamento da Próxima Tarefa (TASK-RF-083): Plano técnico reescrito e vinculado em docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md para o Portão 1, cobrindo: Controles para todas as costing_options viárias e pedestres do Valhalla (top_speed, maneuver_penalty, traffic_signal_penalty, use_highways, service_penalty, etc.); Interface gráfica dedicada com ícones de ajuda explicativos (CircleHelp / popover igual a FormulaHelp); Adaptação dos cards de comparação e expansão do Dossiê Analítico para documentar todas as variáveis usadas no cálculo; Decisão por tempo real nas receitas individuais; tome contexto para planejar.",
+    "pedido_original": "Planejamento da Próxima Tarefa (TASK-RF-083): Plano técnico reescrito e vinculado em docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md para o Portão 1, cobrindo: Controles para todas as costing_options viárias e pedestres do Valhalla (top_speed, maneuver_penalty, traffic_signal_penalty, use_highways, service_penalty, etc.); Interface gráfica dedicada com ícones de ajuda explicativos (CircleHelp / popover igual a FormulaHelp); Adaptação dos cards de comparação e expansão do Dossiê Analítico para documentar todas as variáveis usadas no cálculo; Decisão por tempo real nas receitas individuais; tome contexto para planejar.",
     "solucao_sugerida": "Estender OperationalAssumptions com ValhallaAdvancedOptions, implementar ValhallaConfigModal com CircleHelp didático, repassar costing_options para as chamadas HTTP do Valhalla no Worker e CLI, atualizar cards de comparação e Dossiê Analítico, e suportar decisão por tempo real nas receitas individuais.",
     "problema_canonico": "Configurable Costing Options with Contextual Help and Transparent Audit Reporting for Routing Engines",
     "alternativas_profissionais": [
@@ -283,7 +283,7 @@
   "cancelamento_motivo": null,
   "narrativa": "2026-10-01--23h47--TASK-RF-083--estudo-humano.md",
   "plano_ref": {
-    "arquivo": "docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-penalizacao-semaforos.md",
     "sha256": "9aaefaab39f4a0eb19c0135ea9fe40ade3d5a8f1daf9631278799231d1583d88",
     "secao": null
   }

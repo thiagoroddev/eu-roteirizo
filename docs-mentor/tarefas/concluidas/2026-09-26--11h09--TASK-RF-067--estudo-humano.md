@@ -1,6 +1,6 @@
 # TASK-RF-067 · Refinar sequências dirigidas de paradas pelo objetivo comum
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d2b-refinadores.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d2b-refinadores.md`
 
 ---
 

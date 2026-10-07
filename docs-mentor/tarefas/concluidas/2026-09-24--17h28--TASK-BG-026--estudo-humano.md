@@ -1,6 +1,6 @@
 # TASK-BG-026 · Separar validade, cobertura e elegibilidade das tentativas
 
-Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1b-validade.md`
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1b-validade.md`
 
 # Plano Técnico · TASK-BG-026 · Fatia B1b
 ## Separar validade, cobertura e elegibilidade das tentativas
@@ -8,7 +8,7 @@ Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-lab
 > **Fatia de Épico**: `TASK-RF-059` (Laboratório de Roteirização Experimental)  
 > **Tipo**: `BG` | **Cerimônia**: `Strict` | **Esforço**: Humano `M` / IA `G`  
 > **Depende de**: `TASK-BG-025` (Fatia B1a — Proveniência dos caminhos e estimativas)  
-> **Referência**: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1b-validade.md`
+> **Referência**: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b1b-validade.md`
 
 ---
 

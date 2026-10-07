@@ -3,7 +3,7 @@
 ## Plano tecnico (Portao 1)
 
 Fatia F1 do epico `TASK-BG-049`. Plano do epico, ondas F1-F4b e decisoes em
-`docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`.
+`docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`.
 
 ### Objetivo
 

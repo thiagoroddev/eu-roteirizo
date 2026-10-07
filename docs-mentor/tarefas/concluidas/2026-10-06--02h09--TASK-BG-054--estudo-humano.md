@@ -3,7 +3,7 @@
 ## Plano tecnico (Portao 1)
 
 **Pedido:** "autorizado a prosseguir" (06/10/26): planejar a F2b do epico BG-049. Desenho de origem: tabela de
-ondas e matriz de testes de `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`;
+ondas e matriz de testes de `docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`;
 contratos das fatias anteriores: `normalizeAddressImport` (F1), `migrateAddressRoute` e `saveMigratedRoteiro` (F2a,
 ADR-011).
 

@@ -107,7 +107,7 @@ A direção do épico se mantém: comparar sob uma régua comum e preservar refe
 
 ## Execução autorizada e descobertas
 
-O mantenedor respondeu “autorizado” ao plano e à divisão H2b. O CLI iniciou RF-073 e criou TASK-RF-080 na reserva, vinculada a `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2b-estudos-persistidos.md`. O texto de planejamento acima permanece integral como registro da proposta aprovada; sua indicação de Portão 1 pendente é histórica. Portão 2 e publicação ainda não foram autorizados.
+O mantenedor respondeu “autorizado” ao plano e à divisão H2b. O CLI iniciou RF-073 e criou TASK-RF-080 na reserva, vinculada a `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/h2b-estudos-persistidos.md`. O texto de planejamento acima permanece integral como registro da proposta aprovada; sua indicação de Portão 1 pendente é histórica. Portão 2 e publicação ainda não foram autorizados.
 
 Criado pelo CLI o requisito específico RF-67 para esta entrega; origem RF-64 e composição no épico TASK-RF-059 foram preservadas. A lista de requisitos da tarefa aponta para RF-67; o vínculo inverso no catálogo e sua promoção serão escritos pelo CLI somente ao finalizar, após autorização. Isso evita apresentar o fechamento de uma fatia como entrega integral do requisito abrangente. O catálogo já marcava RF-64 como implementado antes desta execução; essa marca histórica não é evidência de conclusão do épico.
 

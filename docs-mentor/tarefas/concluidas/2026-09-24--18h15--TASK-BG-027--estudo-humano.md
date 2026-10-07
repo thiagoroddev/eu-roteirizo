@@ -1,6 +1,6 @@
 # TASK-BG-027 · Reconciliar relatórios com o snapshot executado
 
-Plano de referencia: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b2-relatorios.md`
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/b2-relatorios.md`
 
 ## 1. Visão Geral e Fronteira
 

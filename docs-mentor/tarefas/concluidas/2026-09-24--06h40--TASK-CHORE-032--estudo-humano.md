@@ -2,7 +2,7 @@
 
 ## Plano técnico integral aprovado no Portão 1
 
-A próxima fatia deve fazer a revisão incremental **valer no fluxo de entrega**. Hoje é possível criar uma `REV`, mas fechar a tarefa ainda não exige uma revisão válida (`.mentor/scripts/cmd-tarefa.ts`), e o pre-push não confere sua cobertura (`.mentor/scripts/cmd-hooks.ts`). Esse é o escopo da Fatia 2 previsto no rascunho (`docs-mentor/rascunhos/auditoria-incremental-do-mentor.md`).
+A próxima fatia deve fazer a revisão incremental **valer no fluxo de entrega**. Hoje é possível criar uma `REV`, mas fechar a tarefa ainda não exige uma revisão válida (`.mentor/scripts/cmd-tarefa.ts`), e o pre-push não confere sua cobertura (`.mentor/scripts/cmd-hooks.ts`). Esse é o escopo da Fatia 2 previsto no rascunho (`docs-mentor/rascunhos/mentor/2026-09-23--auditoria-incremental-do-mentor.md`).
 
 **Plano da Fatia 2 — revisão válida antes da entrega**
 

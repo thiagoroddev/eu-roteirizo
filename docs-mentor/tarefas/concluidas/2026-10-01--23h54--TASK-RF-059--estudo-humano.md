@@ -3,7 +3,7 @@
 > **Requisito:** RF-64  
 > **Tipo:** Épico Coordenador (Agregador de Engenharia)  
 > **Cerimônia:** Strict · **Esforço:** G (Humano) / XG (IA)  
-> **Origem / Rascunhos:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/`
+> **Origem / Rascunhos:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/`
 
 ---
 

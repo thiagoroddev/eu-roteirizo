@@ -12,7 +12,7 @@ Status: rascunho do novo direcionamento. Regras de produto consolidadas da conve
 - **Circulação:** respeitar mão única, conexões e conversões do grafo. Ausência de caminho deve aparecer como pendência, não como rota em linha reta válida.
 - **Configuração inicial dos testes:** `r60` para busca em torno dos fundamentos; `c120` para o circuito fechado entre parada e fundamentos. Informar separadamente a caminhada completa até as entregas.
 
-Regra de estacionamento detalhada na [nota específica](./regra-parada-do-veiculo-sem-busca-de-vagas.md).
+Regra de estacionamento detalhada na [nota específica](../decisoes/2026-09-14--regra-parada-do-veiculo-sem-busca-de-vagas.md).
 
 ## 2. Tecnologias escolhidas para a proposta
 

@@ -29,7 +29,7 @@
     "criterios_aceite": [],
     "impacto": null,
     "riscos": [
-      "Recorte B extraido do rascunho da TASK-BG-049 em docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md; nenhum plano de execucao aprovado. Preservar acesso individual a cada endereco, lista completa e tratamento explicito de densidade, sem alterar coordenadas operacionais ou fundir paradas do Original.",
+      "Recorte B extraido do rascunho da TASK-BG-049 em docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md; nenhum plano de execucao aprovado. Preservar acesso individual a cada endereco, lista completa e tratamento explicito de densidade, sem alterar coordenadas operacionais ou fundir paradas do Original.",
       "XG: dividir layout, interacao e integracao antes de executar. O desenho pode usar fixtures; integrar enderecos canonicos requer o contrato do nucleo e a adaptacao de cada modo. Validaçao humana de UI/gestos obrigatoria antes de fechar.",
       "Respeitar ADR-008/ADR-009 e a decisao de 05/10/26 sobre o pino expandido do Original (pino da ocorrencia com aviso de divergencia). Dados pessoais de fontes reais nao entram em fixtures, logs ou commits. Cadastro sem autorizacao de commit nesta sessao."
     ],

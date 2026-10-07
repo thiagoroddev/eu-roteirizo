@@ -2,7 +2,7 @@
 
 > **Tipo:** Requisito Funcional (RF)  
 > **Cerimônia:** Standard · **Esforço:** M (Humano) / G (IA)  
-> **Origem / Requisitos:** `RF-69` · `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j3-romaneio-de-teste.md`  
+> **Origem / Requisitos:** `RF-69` · `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/j3-romaneio-de-teste.md`  
 > **Artefato de Referência:** Pedido do operador: "Exporar o editado, e poder criar novos pontos onde eu quiser, sem ter relação com o romaneio importado, num botão nov 'criar romaneio' no mesmo card. ou um ou outro, não pode ter mais de um romaneio em uso. Ou cria ou importa. Exportar Planilha só aparece quandou houver sido criado ou editado romaneio. ao tentar salvar romaenio criado, é baixado antes disso a malha para verificar que os pontos estão atendidos corretamente."
 
 ---

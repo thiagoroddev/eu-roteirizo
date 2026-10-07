@@ -106,3 +106,64 @@ Os movimentos usam `git mv`, que preserva o historico.
 - **Avaliacao:** planejamento baixo (geral, medio); execucao moderada pelo acoplamento das 99 referencias (geral,
   medio). Esforco P/M. Independente das outras fatias; divide `cmd-doctor.ts` com a F2, em funcoes diferentes.
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+**Comportamento observado:**
+
+- `docs-mentor/rascunhos/` passou a ter só `LEIA-ME.md` e sete pastas: `analises`, `anexos`, `decisoes`, `design`,
+  `ideias`, `mentor` e `planejamentos`. `negocio` e `outros` nascem quando houver o que pôr. Foram 29 itens movidos com
+  `git mv`, conforme a tabela do plano. Os 5 sem data e os 2 com hífen simples ganharam o nome `<data>--<slug>`.
+- A reescrita mexeu em 15 links relativos (entre rascunhos e de rascunho para o código) e em 122 citações por
+  caminho, em tarefas abertas e concluídas, auditorias, `aprendizados.md`, `melhorias-do-pacote.md`, `contexto.json`
+  e `.mentor-saidas`. Nenhum arquivo cita mais um caminho antigo (C052-3).
+- Os planos vinculados da TASK-RF-080 e da TASK-RF-081 (`plano_ref` dentro de
+  `planejamentos/2026-09-22--agrupamento-formulas-laboratorio/`) continuam válidos (`resolverPlano`: revisão válida).
+- O rascunho de outra sessão ainda sem commit (`2026-10-06--analise-prontidao-lab-testes-em-massa-e-cenarios-json.md`)
+  não foi movido. Ele existe só na pasta principal, e o `doctor` vai apontá-lo como solto na raiz até ir para
+  `analises/`.
+
+**Armadilhas e aprendizados:**
+
+- A primeira versão do script recalculava todo link relativo do repositório e tirava a barra final de link para
+  pasta (`./tarefas/` virou `./tarefas`), mexendo em `docs/`, `README.md` e `romaneios/README.md` sem motivo. Corrigido:
+  só recalcula quando o arquivo ou o alvo foi movido e preserva a barra final. A reescrita foi refeita a partir do
+  conteúdo do último commit, sem tocar no que esta tarefa mudou no mentor.
+- A tabela de pastas repetida no processo e no LEIA-ME estourou o teto de `processos/rascunho.md` (5.623 de 4.800). Em
+  vez de pedir exceção, a tabela ficou só no LEIA-ME, gerado da mesma lista.
+- A tarefa não conta como melhoria exclusiva do mentor: as cópias geradas da skill `ui-design` e o
+  `.mentor-saidas/rf030-stage.mjs` ficam fora de `.mentor/` (falha do pacote já anotada na CHORE-050). Valem as regras
+  normais.
+
+**Revisão de task (CHORE-050/051, primeiro uso numa tarefa que toca código fora do mentor):** registrada com 5
+arquivos e 1 observação, descartada com motivo: as funções de rascunho no módulo do `anotar`. O ESLint conferiu o
+`.mentor-saidas/rf030-stage.mjs` sem violação; os 4 do `.mentor/` ficaram "não conferidos".
+
+**Gates:**
+
+- Vermelho antes do verde por mutação: com `rascunhosForaDaEstrutura` filtrando tudo (`.filter(() => false)`), o gate
+  `testes --esperando-vermelho` falhou com saída 1, pego pelo C052-2. Restaurado, o gate `testes` passou (saída 0, 37,3 s).
+- `npx vitest run docs-mentor/melhorias-do-pacote.test.ts`: 29 de 29.
+- `node mentor.mjs verificar`: APROVADO.
+
+**Correção pedida na validação (06/10/26):** o mantenedor rodou `anotar --tipo pesquisas` e a saída mostrou o aviso
+"há tarefa em execução neste ramo" **antes** da recusa do tipo. Esse aviso também contava o `em-execucao` dos JSON, o
+mesmo critério que a CHORE-049 trocou pela posse. Corrigido: o tipo é conferido antes de qualquer aviso, e o aviso só
+aparece com posse viva neste worktree. A função `temPosseNesteWorktree` foi para o módulo de posse, e o `task nova` e
+o `anotar` usam a mesma (C052-4). Depois da correção, o mesmo comando mostra só a recusa. A revisão de task foi
+registrada de novo (7 arquivos) e o gate `testes` passou (saída 0, 37,6 s); 30 de 30 nos testes de melhorias.
+
+```json mentor:memoria
+{
+  "resultado": "Rascunhos em pastas por tipo (analises, planejamentos, ideias, decisoes, design, negocio, mentor, anexos, outros), lista unica em PASTAS_DE_RASCUNHO usada por anotar --tipo, LEIA-ME gerado e aviso do doctor; os 29 rascunhos existentes movidos com git mv, 15 links relativos e 122 citacoes reescritos, planos vinculados validos.",
+  "aprendizados": [
+    "Mover documento exige recalcular link relativo pela posicao antiga e pela nova; recalcular so quando o arquivo ou o alvo mudou, e preservar a barra final, evita mudanca em arquivo que nao tem nada com a mudanca",
+    "Reescrita em massa refeita a partir do conteudo do ultimo commit (git show HEAD:) e mais segura que desfazer o resultado de uma versao errada",
+    "Tabela repetida em dois documentos estoura teto; gerar de uma lista so e citar"
+  ],
+  "limites_conhecidos": [
+    "A pasta legada docs/rascunhos/ ficou fora, por decisao do plano",
+    "Rascunho de outra sessao sem commit fica solto ate ser movido para analises/"
+  ]
+}
+```

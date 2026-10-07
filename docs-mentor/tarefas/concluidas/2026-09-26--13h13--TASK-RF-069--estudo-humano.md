@@ -1,6 +1,6 @@
 # TASK-RF-069 · Executar receitas configuráveis com paridade entre Worker e CLI
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2a-execucao.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/e2a-execucao.md`
 
 ## 1. Contexto e Problema de Engenharia
 Nas fatias anteriores, entregamos a partição de paradas e circuitos pedestres (D1 / `TASK-RF-065`), os construtores heurísticos orientados pelo objetivo efetivo (D2a / `TASK-RF-066`), os refinadores locais dirigidos (D2b / `TASK-RF-067`) e a persistência versionada de pacotes offline e armazenamento isolado (E1 / `TASK-RF-068`).

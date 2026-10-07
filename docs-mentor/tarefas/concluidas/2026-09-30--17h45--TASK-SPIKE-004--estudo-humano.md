@@ -1,6 +1,6 @@
 # TASK-SPIKE-004 · Testar a viabilidade do Valhalla no PC como provedor de rotas e matriz do laboratório
 
-Plano de referencia: docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-spike-valhalla.md
+Plano de referencia: docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/i1-spike-valhalla.md
 
 ## Ajuste aprovado no início da execução (30/09/26)
 

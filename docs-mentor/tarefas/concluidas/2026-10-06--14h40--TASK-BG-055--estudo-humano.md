@@ -3,7 +3,7 @@
 ## Plano tecnico (Portao 1)
 
 **Pedido:** "pode iniciar a proxima" (06/10/26): F3 do epico BG-049. Desenho de origem: ondas e matriz de testes de
-`docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`. Contratos usados:
+`docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`. Contratos usados:
 `normalizeAddressImport` (F1), `migrateAddressRoute` (F2a), regra de atendimento por endereco (F1/F2b).
 
 **O que muda no laboratorio** (app e Original nao mudam):

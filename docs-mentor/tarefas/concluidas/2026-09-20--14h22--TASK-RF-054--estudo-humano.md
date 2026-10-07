@@ -113,7 +113,7 @@ A inclusão do Navegador Passo a Passo, da Lista Completa de Paradas e do CLI la
 
 --
 
-Plano de referencia: docs-mentor/rascunhos/2026-09-19--planejamento-laboratorio-roteirizacao
+Plano de referencia: docs-mentor/rascunhos/planejamentos/2026-09-19--planejamento-laboratorio-roteirizacao
 
 ## Planejamento e Escopo
 A Fatia F entrega a explicabilidade estruturada e interativa do laboratorio:

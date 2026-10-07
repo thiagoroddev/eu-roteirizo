@@ -3,7 +3,7 @@
 ## Plano tecnico (Portao 1)
 
 **Pedido:** "sim" (06/10/26): F4a do epico BG-049. Decisao de origem (mantenedor, 05/10/26, no rascunho
-`docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`, secao "Original e igualdade entre
+`docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`, secao "Original e igualdade entre
 os modos"): o Original conserva as paradas da planilha; ao expandir, o endereco aparece no **pino da propria
 ocorrencia**, com aviso de divergencia (texto e distancia) quando difere do pino canonico do roteiro e do laboratorio.
 

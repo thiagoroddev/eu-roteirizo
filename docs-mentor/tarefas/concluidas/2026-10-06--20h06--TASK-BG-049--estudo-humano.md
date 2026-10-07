@@ -1,7 +1,7 @@
 # TASK-BG-049 · Regra única de endereço no app (roteiro e Original) e no laboratório
 
 > Coordenadora do épico. O plano em ondas vive em
-> `docs-mentor/rascunhos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`; cada fatia tem a própria
+> `docs-mentor/rascunhos/planejamentos/2026-10-05--bg-049-importacao-unica-e-enderecos-visiveis.md`; cada fatia tem a própria
 > narrativa (estudo humano) em `docs-mentor/tarefas/concluidas/`.
 
 ## Objetivo
@@ -45,7 +45,7 @@ sessões trabalhando em paralelo.
 - **Fora do épico, registrado:**
   - TASK-BG-058 (pino na rua errada pela malha OSM), **cancelada** depois da medicao: em 1685 enderecos, pino em outra
     rua de verdade em cerca de 2 a 4 (0,1% a 0,2%); abaixo de 50 m a checagem confunde predio de esquina com erro
-    (`docs-mentor/rascunhos/2026-10-06--bg-058-pino-na-rua-errada.md`). Abreviacao e erro de digitacao no logradouro
+    (`docs-mentor/rascunhos/planejamentos/2026-10-06--bg-058-pino-na-rua-errada.md`). Abreviacao e erro de digitacao no logradouro
     ficam sem tarefa, por decisao do mantenedor;
   - TASK-BG-059 (lista detalhada das linhas sem localização), adiada da F4b;
   - rascunho do multirão de UI (tipo e cor dos pacotes ainda pela classificação antiga, popups e marcadores do

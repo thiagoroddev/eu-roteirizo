@@ -1,6 +1,6 @@
 # TASK-RF-065 · Compor agrupamento inicial configurável com as receitas
 
-Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md`
+Plano de referência: `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md`
 
 ---
 
@@ -12,7 +12,7 @@ Plano de referência: `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-la
 - **Fatia de:** `TASK-RF-059` (19/19 do Épico de Agrupamento, Fórmulas e Bancada Visual / Código Editorial D1)
 - **Cerimônia:** Strict
 - **Pré-requisitos:** `TASK-RF-074` (Fatia C3 concluída)
-- **Plano de Referência:** `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md` e documento de arquitetura `docs-mentor/rascunhos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
+- **Plano de Referência:** `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/fatias/d1-agrupador.md` e documento de arquitetura `docs-mentor/rascunhos/planejamentos/2026-09-22--agrupamento-formulas-laboratorio/09-caminhada-obrigatoria-e-adaptacao.md`
 
 ---
 

@@ -1852,8 +1852,8 @@ index 88fc82f..c2a2cda 100644
 | `__utilidades-back-office__/auto-roteirizacao/README.md` | 12 | — |
 | `docs-mentor/contexto.json` | 12 | vista gerada |
 | `docs-mentor/invariantes.json` | 11 | — |
-| `docs-mentor/rascunhos/2026-09-13--plano-enxuto-motor-de-rotas.md` | 98 | nota |
-| `docs-mentor/rascunhos/regra-parada-do-veiculo-sem-busca-de-vagas.md` | 33 | nota |
+| `docs-mentor/rascunhos/planejamentos/2026-09-13--plano-enxuto-motor-de-rotas.md` | 98 | nota |
+| `docs-mentor/rascunhos/decisoes/2026-09-14--regra-parada-do-veiculo-sem-busca-de-vagas.md` | 33 | nota |
 | `docs-mentor/requisitos/implementados.md` | 1 | vista gerada |
 | `docs-mentor/requisitos/requisitos.json` | 30 | — |
 | `docs-mentor/tarefas/abertas/TASK-BG-022.json` | 44 | registro do mentor |
