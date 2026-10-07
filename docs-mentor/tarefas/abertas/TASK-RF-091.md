@@ -48,3 +48,31 @@ Para o mantenedor modelar depois o raciocinio dele em codigo, o motor precisa de
 evento aconteceu ao longo da rota (semaforo, conversao, retorno, com o tempo e a distancia acumulados no
 momento do evento e o trecho em que ocorreu), e nao so as contagens e os totais por trecho que o
 `timeBreakdown` da TASK-SPIKE-006 entrega hoje.
+
+## Escopo de auditoria do motor por tempo (pedido do mantenedor, 07/10/26, depois da TASK-BG-019)
+
+Visto no romaneio de teste de 10 paradas (`romaneio-teste-tempo-10-paradas.xlsx`, rodadas
+`run_2026-10-07T23-45-53-309Z` por tempo, `...23-48-03-716Z` A\* e `...23-48-29-690Z` Valhalla). Tudo numa
+tarefa so:
+
+1. **Card "Resultados da Rodada"** (so no A\* por tempo): tempo do veiculo aberto por tipo (deslocamento,
+   semaforos, conversoes a direita, a esquerda, retornos), com quantidade e segundos; aviso "rodada sem
+   semaforos" quando a Overpass falhar, com quantos semaforos foram carregados.
+2. **Decomposicao por receita, "Copiar Log" e dossie:** as mesmas parcelas por receita e os totais; na tabela
+   de trechos do dossie (secao 6), colunas por trecho; a tabela de custos usada (velocidade por classe,
+   segundos de conversao, retorno e semaforo), marcada como estimativa.
+3. **Inspecao de trecho:** tempo do trecho aberto nas parcelas e a linha do tempo dos eventos na ordem (ver
+   secao "Linha do tempo dos eventos" acima).
+4. **Explicabilidade em segundos** quando o motor decide por tempo. Caso real: passo 7 do vizinho mais
+   proximo escolheu `stop_10` (418 m, 34 s) e nao `stop_9` (339 m, 37 s), e o texto diz "preterido para
+   otimizar o percurso global", quando o motivo foi 3 s a menos.
+5. **Protecao a parte:** a penalidade de 110 graus e a de via fechada para carro (TASK-BG-019) nao entram no
+   tempo; mostrar separado "manobras evitadas pela protecao".
+6. **Calibracao:** a velocidade da bancada (45 km/h no teste) vira a da via residencial do motor por tempo e
+   e multiplicada pelas classes: avenida primaria 72 km/h, trunk 90 km/h. A tabela do motor por tempo precisa
+   ser independente da velocidade do A\* normal, ou ter teto. Junto, o peso da protecao (1500 m viram 216 s
+   a 25 km/h e compram mais desvio em avenida rapida: +1,2 km e +47 s no 19-11-2025).
+
+Por tras de tudo: levar `timeBreakdown` (e os eventos com posicao) do provedor ate o `RouteLeg` em
+`core/evaluate.ts` e `core/evaluateGrouped.ts`, somar por tentativa e exibir; hoje o dado se perde ai.
+A dependencia da TASK-BG-019 esta cumprida (concluida em 07/10/26).
