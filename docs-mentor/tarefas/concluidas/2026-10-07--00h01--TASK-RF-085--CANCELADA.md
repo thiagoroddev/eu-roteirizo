@@ -112,3 +112,45 @@ Além disso, visualmente, o operador não vê com clareza em qual via o veículo
    - O tracado de percurso deve passar por esses icones de veiculo na rua para gerar a numeracao/parada.
 3. **Pausa:**
    - Tarefa pausada a pedido do operador (limite semanal de tokens restante: 3%).
+
+## Cancelamento e aprendizados para a próxima tentativa (07/10/26)
+
+**Decisão do mantenedor:** cancelar a tarefa, apagar o ramo `task/TASK-RF-085` e tentar de novo em outra oportunidade,
+começando da `main` atual.
+
+**O que foi feito (só no ramo apagado, commit `87f8508`):**
+
+- Alvos de travessia unificados (`GestureAnchorTarget`, `deriveUnifiedAnchorTargets`): paradas agrupadas e endereços
+  livres sob o mesmo id canônico (`stop_${point.id}`).
+- Ponto viário de cada endereço livre desenhado no overlay de gestos (Canvas 2D), com tracejado da base do pino até a
+  rua (círculo âmbar com borda branca).
+- O traçado de percurso cria, sob demanda, paradas unitárias para os endereços livres que cruza e numera tudo na ordem
+  do traço. Desfazer o rabisco e limpar o percurso dissolvem só as paradas que o traço criou.
+- Os quatro gates passaram antes da pausa (1664 testes). Na retomada, o ramo recebeu 21 commits da `main` (BG-049,
+  CHORE-047): os tipos passaram, e o lint só falhou por formatação dos testes do mentor, que era um defeito da `main`.
+
+**Aprendizados quanto ao objetivo** (numerar entregas individuais pelo traçado, sem obrigar a agrupar antes):
+
+1. **O conceito visual vem antes da interação.** O feedback do mantenedor mudou o modelo, não um detalhe:
+   - **"Agrupar"** junta os endereços com cor própria, uma âncora de veículo compartilhada e bordas por tipo (verde
+     residencial, azul comercial, cinza indefinido). Não vira o quadrado de parada.
+   - **"Criar parada"** é o que gera o quadrado, com 1 ou mais endereços.
+   - Cada pino nasce com uma âncora filha na rua (círculo pequeno com carro), ligada à base por tracejado vermelho. Ela
+     some quando o endereço entra num grupo, e o grupo passa a ter a âncora única dele.
+   - O traçado de percurso passa pelas âncoras com carro.
+
+   A implementação tinha seguido outro desenho (ponto âmbar e parada criada direto pelo traço), e o retrabalho seria
+   grande. **Na próxima vez:** aprovar primeiro o conceito visual (skill `ui-design`: estados, ícones, cores e o que
+   aparece e some), de preferência em protótipo, e só depois codificar o traçado.
+2. **Fatiar.** O objetivo tem três partes que se validam separadas: (a) o conceito visual de grupo e de parada, (b) as
+   âncoras individuais na rua, (c) o traçado que numera. A tentativa juntou as três numa tarefa e esbarrou no limite
+   semanal de tokens no meio.
+3. **Partir da `main` atual.** A BG-049 mudou a identidade dos endereços (`addressId`, pino canônico) e o `MapPage.tsx`.
+   A âncora individual deve nascer do endereço canônico da BG-049, não do `DeliveryPoint` antigo. O ramo apagado era
+   anterior a isso.
+4. **Ligações com o resto do plano:** os itens 7a e 7b do multirão de UI (popups e ícones de âncora diferentes entre
+   parada agrupada e individual) são o mesmo problema no laboratório. A ergonomia dos gestos da TASK-SPIKE-005 está no
+   ramo `codex/manual-route-gesture-spike`, ainda fora da `main`.
+5. **Aprendizados técnicos que continuam valendo:** manter o id do alvo igual ao id canônico que o reducer gera evita
+   tradução entre a geometria da tela e o construtor de rotas. Um overlay em Canvas 2D atualizado por quadro aguenta
+   dezenas de endereços sem pesar no DOM do Leaflet.

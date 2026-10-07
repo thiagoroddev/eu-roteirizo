@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Pontos viarios visiveis por endereco com tracado a base do pino e deteccao de percurso para numeracao agrupada ou individual",
   "fatia_de": null,
-  "estado": "pausada",
+  "estado": "cancelada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "06/10/26 16:56",
   "iniciada_em": "06/10/26 17:18",
   "commit_base": "8a5b620",
-  "concluida_em": null,
+  "concluida_em": "07/10/26 00:01",
   "plano": {
     "muda": [
       "src/types/routing.ts — extensao da tipagem para alvos viarios de travessia (GestureAnchorTarget).",
@@ -174,8 +174,8 @@
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
-  "cancelamento_motivo": null,
-  "narrativa": null,
+  "cancelamento_motivo": "Cancelada pelo mantenedor em 07/10/26 para nova tentativa em outra oportunidade: o feedback de UX mudou o conceito visual (agrupar x criar parada, ancora individual com carro na rua) e a implementacao do ramo seguia outro desenho. O que foi feito e os aprendizados estao na narrativa; o ramo task/TASK-RF-085 foi apagado.",
+  "narrativa": "2026-10-07--00h01--TASK-RF-085--CANCELADA.md",
   "pausas": [
     {
       "pausada_em": "06/10/26 18:33",

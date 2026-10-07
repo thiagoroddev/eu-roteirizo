@@ -122,3 +122,10 @@ Não foram executados gates de produto nem implementados testes nesta discussão
 - [Android: desenho de baixa latência](https://developer.android.com/develop/ui/views/touch-and-input/stylus-input/advanced-stylus-features)
 - [Flutter: arquitetura](https://docs.flutter.dev/resources/architectural-overview)
 - [React Native: threads](https://reactnative.dev/architecture/threading-model)
+
+## Tentativa TASK-RF-085 (cancelada em 07/10/26)
+
+A TASK-RF-085 (pontos viários por endereço e traçado que numera endereços individuais) foi cancelada, e o ramo dela
+apagado, para nova tentativa a partir da `main`. O que foi feito e os aprendizados estão na narrativa cancelada da
+tarefa, em `docs-mentor/tarefas/concluidas/`. Em resumo: aprovar primeiro o conceito visual de grupo e de parada (e as
+âncoras com carro na rua), depois fatiar em conceito, âncoras e traçado, partindo da identidade de endereço da BG-049.
