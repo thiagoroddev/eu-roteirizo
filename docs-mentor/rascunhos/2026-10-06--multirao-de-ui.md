@@ -71,6 +71,26 @@ estado desabilitado). O multirão é a correção do que já existe; a regra evi
 10. **Componentes fora do padrão no app normal**: o caso de 03/10/26 (botões nativos no lugar de `<Button>`) e os que
     o inventário encontrar.
 
+## Medição (06/10/26, a partir do inventário da revisão de task)
+
+O inventário de reuso da TASK-CHORE-050 listou 102 arquivos. Isso **não** é sinal de desvio: só 44 são componentes
+(7 em `src/components/ui/` e 37 de domínio), e o resto são `utils`, `services` e `hooks`. Componente de domínio fora
+de `ui/` é a convenção do shadcn: `ui/` guarda as primitivas, e o que as compõe mora fora. Os sinais que medem desvio
+de verdade, contados com `git grep` (sem testes):
+
+| Sinal | App (`src/`) | Laboratório (`routing-lab/`) |
+|---|---|---|
+| Elemento nativo (`<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`) fora de `ui/` | 2 arquivos: `RouteProgressCard.tsx` e `StopItem.tsx` (o `<input type="file">` do `FileUploader.tsx` é legítimo) | **11 arquivos, 25 ocorrências** |
+| Uso das primitivas de `ui/` (`Button`) | 18 arquivos | 2 arquivos |
+| Cor solta (hex ou paleta fixa, como `bg-red-500`) em vez de token (ADR-006) | **11 arquivos** | **17 arquivos** |
+
+Leitura: no app, as primitivas são usadas e o desvio que sobra é **cor solta**. No laboratório, o desvio é amplo:
+elementos nativos no lugar das primitivas e cor solta. Arquivos do laboratório com elemento nativo:
+`LaboratoryPage.tsx`, `ComparisonTable.tsx`, `ExperimentHistoryModal.tsx`, `FormulaEditorModal.tsx`,
+`LaboratoryMap.tsx`, `LegInspector.tsx`, `RecipeEditorModal.tsx`, `RunControls.tsx`, `ScenarioMapEditor.tsx`,
+`StepNavigator.tsx` e `ValhallaConfigModal.tsx`. A busca é por padrão de texto: o inventário do multirão confere caso
+a caso.
+
 ## Tarefas abertas que já tratam de parte disto
 
 | Tarefa | Relação |
