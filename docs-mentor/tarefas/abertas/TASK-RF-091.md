@@ -34,3 +34,10 @@ calculo (feito) e mostrar os tempos penalizados reais nos cards de comparacao.
 **Limites que continuam (decidir se entram):** segundos por evento sao estimativas sem calibracao; a
 malha descarta `maxspeed`; so veiculo e so A\* (caminhada e Valhalla sem o modelo); a velocidade da via
 secundaria (~35 km/h na Visconde de Piraja) foi questionada e nao respondida.
+
+## Dependencia da TASK-BG-019 (anotado em 07/10/26)
+
+O A\* por tempo cobra uma curva de 118 graus com ~7,5 s, onde o A\* atual soma 1500 m (contorno da
+TASK-BG-013 para conversoes proibidas). Sem as restricoes de conversao do OSM, o motor por tempo pode
+fazer conversoes proibidas, e parte do ganho de 8% medido na TASK-SPIKE-006 pode vir delas: nao da para
+separar sem as restricoes. Promover o motor so depois da TASK-BG-019.
