@@ -386,6 +386,20 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
     }
   });
 
+  it("C053-1: escopo da revisao ignora arquivo apagado (remocao em massa nao estoura o buffer do diff)", () => {
+    const grande = "x".repeat(1024 * 1024) + "\n";
+    const arquivos: Record<string, string> = { "src/a.ts": "export const a = 1\n" };
+    for (let i = 0; i < 70; i++) arquivos[`saidas/relatorio-${i}.ts`] = grande;
+    const r = repositorio(arquivos);
+    try {
+      for (let i = 0; i < 70; i++) rmSync(join(r.raiz, `saidas/relatorio-${i}.ts`));
+      escrever(r.raiz, "src/a.ts", "export const a = 1\nexport const b = 2\n");
+      expect(escopoDaTarefa(r.raiz, r.base)).toEqual([{ caminho: "src/a.ts", novo: false, linhas: [[2, 2]] }]);
+    } finally {
+      r.limpar();
+    }
+  }, 60_000);
+
   it("C050-2: filtro de mensagens do eslint json pelas linhas adicionadas", () => {
     const raiz = "/projeto";
     const escopo = [

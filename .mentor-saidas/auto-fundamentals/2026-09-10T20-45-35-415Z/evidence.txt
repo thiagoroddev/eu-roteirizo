@@ -1,7 +1,0 @@
-Command: npm run test:auto-fundamentals
-Report: .mentor-saidas/auto-fundamentals/2026-09-10T20-45-35-415Z/report.json
-Report SHA256: c3e296b9ee5201136fc3f5f9bb06f416549b968cc1d0321d7bbb6ab4d9166398
-Corpus SHA256: c1d05ceca571074dec11051df5c531c115ded0df8a5dffba635a85d5fd7471a8
-Status: complete-within-model
-Cases: 20/20; solutions: 480/480; artifacts: 480
-Network was forbidden by the harness; only frozen local snapshots were used.

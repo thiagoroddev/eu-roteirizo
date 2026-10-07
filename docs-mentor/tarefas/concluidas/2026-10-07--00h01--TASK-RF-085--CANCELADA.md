@@ -149,8 +149,9 @@ começando da `main` atual.
    A âncora individual deve nascer do endereço canônico da BG-049, não do `DeliveryPoint` antigo. O ramo apagado era
    anterior a isso.
 4. **Ligações com o resto do plano:** os itens 7a e 7b do multirão de UI (popups e ícones de âncora diferentes entre
-   parada agrupada e individual) são o mesmo problema no laboratório. A ergonomia dos gestos da TASK-SPIKE-005 está no
-   ramo `codex/manual-route-gesture-spike`, ainda fora da `main`.
+   parada agrupada e individual) são o mesmo problema no laboratório. A ergonomia dos gestos da TASK-SPIKE-005 foi
+   descartada em 07/10/26 com o ramo do Codex; o rascunho da parada sem numeração imediata foi guardado em
+   `docs-mentor/rascunhos/ideias/`.
 5. **Aprendizados técnicos que continuam valendo:** manter o id do alvo igual ao id canônico que o reducer gera evita
    tradução entre a geometria da tela e o construtor de rotas. Um overlay em Canvas 2D atualizado por quadro aguenta
    dezenas de endereços sem pesar no DOM do Leaflet.

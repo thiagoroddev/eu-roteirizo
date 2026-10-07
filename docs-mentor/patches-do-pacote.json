@@ -122,10 +122,10 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "6fbe9b53ce184b40",
-      "tarefa_ref": "TASK-CHORE-051",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
-      "registrado_em": "06/10/26 22:35"
+      "digest_local": "3fc481c749edfe3e",
+      "tarefa_ref": "TASK-CHORE-053",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C053-1",
+      "registrado_em": "07/10/26 00:26"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",

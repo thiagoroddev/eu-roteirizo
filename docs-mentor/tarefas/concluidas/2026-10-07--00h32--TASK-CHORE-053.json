@@ -1,0 +1,218 @@
+{
+  "id": "TASK-CHORE-053",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Higiene depois do descarte da TASK-SPIKE-005: zerar .mentor-saidas mantendo a pasta versionada (dado real e nome ou CPF), registrar a decisao no contexto, reservar o numero SPIKE-005 e guardar o rascunho de ideia que so existia no ramo descartado",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Higiene de repositorio e configuracao do projeto, sem requisito do produto",
+  "criada_em": "07/10/26 00:19",
+  "iniciada_em": "07/10/26 00:19",
+  "commit_base": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+  "concluida_em": "07/10/26 00:32",
+  "plano": {
+    "muda": [
+      ".mentor-saidas/** - todo o conteudo removido (944 arquivos rastreados, 710 MB, mais o que nao era rastreado); a pasta continua no git com um LEIA-ME.md que registra a decisao",
+      ".gitignore - sai a linha .mentor-saidas/ (a pasta passa a ser versionada normalmente, sem git add -f)",
+      "docs-mentor/contexto.json - laboratorio.saidas fica vazio com nota da decisao (saida versionada; dado real = nome ou CPF, que nunca entra); offsets_de_id.SPIKE = 5 para o numero da TASK-SPIKE-005 descartada nao voltar",
+      "docs-mentor/rascunhos/ideias/2026-10-06--criacao-de-parada-sem-numeracao-imediata-no-fluxo-manual.md - rascunho de ideia que so existia no ramo descartado, guardado sem mudanca",
+      "docs-mentor/tarefas/concluidas/*TASK-RF-085--CANCELADA.md - a linha que citava o ramo do Codex passa a dizer que ele foi descartado",
+      "docs-mentor/melhorias-do-pacote.md - anotacao para o pacote: o doctor assume saida do laboratorio sempre fora do git e nao tem como declarar que o projeto versiona",
+      ".mentor/scripts/cmd-revisar.ts - escopoDaTarefa usa --diff-filter=d: o finalizar desta tarefa caiu porque o git diff -U0 dos 710 MB apagados estourou o buffer de 64 MB. Acrescentado na execucao, com teste C053-1 e entrada em melhorias-do-pacote.md",
+      "docs-mentor/melhorias-do-pacote.test.ts - teste C053-1",
+      "__utilidades-back-office__/routing-lab/node/legacyReportImport.ts e legacyReportImport.test.ts - removidos por decisao do mantenedor (07/10/26, opcao 3): o leitor de rodadas legadas do spike so era usado pelo proprio teste, que lia uma rodada real de .mentor-saidas/auto-fundamentals e quebrou com a pasta zerada",
+      "__utilidades-back-office__/routing-lab/node/legacyReportImport.test.ts - removido junto com o modulo"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": ".mentor-saidas/ so tem o LEIA-ME.md, rastreado, e nao esta mais no .gitignore",
+        "teste": "nao se aplica: conferencia por git ls-files .mentor-saidas e git check-ignore, com a saida no Desfecho"
+      },
+      {
+        "texto": "O doctor nao avisa mais saida do laboratorio exposta nem tarefa concluida so em branch nao mergeada",
+        "teste": "nao se aplica: saida do node mentor.mjs doctor no Desfecho"
+      },
+      {
+        "texto": "O proximo ID de SPIKE e o 006",
+        "teste": "nao se aplica: proximoIdDeTarefa(\"SPIKE\") rodado no Desfecho"
+      },
+      {
+        "texto": "Nenhum link quebrado depois da remocao",
+        "teste": "nao se aplica: node mentor.mjs verificar no Desfecho"
+      },
+      {
+        "texto": "O escopo da revisao ignora arquivo apagado, e a remocao em massa nao derruba o finalizar",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C053-1: escopo da revisao ignora arquivo apagado (remocao em massa nao estoura o buffer do diff)"
+      }
+    ],
+    "impacto": "So configuracao do repositorio e saidas de experimento. Nenhum codigo do produto muda. O historico do git continua com os 710 MB (reescrever historico e outra decisao).",
+    "riscos": [
+      "Saida citada por tarefa concluida deixa de existir no disco: fica no historico do git; links conferidos pelo verificar",
+      "A pasta versionada pode receber dado real no futuro: o LEIA-ME diz que nome e CPF nunca entram"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram zerar as saidas e mantelas versionadas, e descartar a SPIKE-005; proponho so isso e o que o descarte deixou solto (numero do ID, rascunho e citacao do ramo), sem mexer no doctor do mentor, que fica anotado para o pacote.",
+    "pedido_original": "a task-spike 005 pode descartar. 2-dado real e nome ou cpf. O mentor saidas/ pode ser limpo e zerado agora, mas permance sendo versionado.",
+    "problema_canonico": "sem nome canonico (higiene de repositorio)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "O historico do git continua com os 710 MB das saidas; so reescrever o historico tiraria, e isso e destrutivo e fica fora daqui.",
+      "o_que_existe_pronto_80_porcento": "git rm, contexto.offsets_de_id"
+    },
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "porque_nao_automatizado": "Higiene de repositorio: a prova e o estado do git e do doctor, registrado no Desfecho",
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    }
+  },
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor autorizou o fechamento em 07/10/26 com base no estado registrado no Desfecho: .mentor-saidas so com LEIA-ME e nao ignorada, doctor sem os avisos, proximo SPIKE e o 006, verificar aprovado",
+      "executado_em": "07/10/26 00:25",
+      "commit_execucao": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+      "arvore_hash": "2a1fe967378a63dd7f9c76951291210e3ca2ac97",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "07/10/26 00:27",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-chore-053\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:297902) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "07/10/26 00:31",
+      "commit_execucao": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+      "arvore_hash": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-053-testes-1791343900052.log",
+      "chave_cache": "72229ac8b332d3a10aa8bedb7501578b762a0fe215bee822b7388e59eca68091",
+      "digest_insumos": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 00:30",
+      "commit_execucao": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+      "arvore_hash": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-053-tipos-1791343839635.log",
+      "chave_cache": "55cc623dd42aa860c9193c980ef3308944ab93ed96d2aa568d0ab45dd197a257",
+      "digest_insumos": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 00:31",
+      "commit_execucao": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+      "arvore_hash": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-053-lint-1791343861349.log",
+      "chave_cache": "0999f3a05d0bcfde9f202c57082d9ad5f3befb625328ca2d9ca2d0a1c4cd111b",
+      "digest_insumos": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 00:31",
+      "commit_execucao": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+      "arvore_hash": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-053-build-1791343915213.log",
+      "chave_cache": "0e22238e7127e61107717937938907e3f444a927b1d0bbff8944ab4d4f939984",
+      "digest_insumos": "96ca30f7c8d0b3dab42882f9814735230133368f",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 00:25",
+  "validacao_motivo": "Mantenedor autorizou o fechamento em 07/10/26 com base no estado registrado no Desfecho: .mentor-saidas so com LEIA-ME e nao ignorada, doctor sem os avisos, proximo SPIKE e o 006, verificar aprovado",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--00h32--TASK-CHORE-053--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/10/26 00:32",
+    "commit_base": "fe0d8774963d72022d02f8c2a60daeb7cafd81c9",
+    "digest_do_codigo": "5d2ffc6c006018defb6a3218ab076caaa5186d55f72b2584089a4f50a44db78d",
+    "duracao_ms": 856,
+    "linhas_adicionadas": 2,
+    "arquivos": [
+      ".mentor/scripts/cmd-revisar.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor/scripts/cmd-revisar.ts"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "A unica mudanca de codigo e o --diff-filter=d em cmd-revisar.ts (escopoDaTarefa) e o teste C053-1; o resto sao remocoes (saidas do laboratorio, legacyReportImport) e configuracao. RNF-20/21 nao se aplicam.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": ".mentor-saidas/ zerada e versionada (fora do .gitignore, com LEIA-ME da decisao), laboratorio.saidas vazio com nota, numero SPIKE-005 reservado por offset e o rascunho da ideia do ramo descartado guardado.",
+    "aprendizados": [
+      "Descartar um ramo apaga tambem o registro das tarefas que so existiam nele: o numero precisa de offset para nao voltar",
+      "Neste projeto dado real e nome ou CPF de destinatario; endereco, coordenada e rastreio podem ir ao git",
+      "Teste que le saida de experimento quebra quando a saida e limpa: saida e descartavel, teste precisa de fixture propria"
+    ],
+    "limites_conhecidos": [
+      "O historico do git ainda guarda as saidas antigas (710 MB)",
+      "O doctor do pacote nao aceita saida versionada declarada; a pasta saiu de laboratorio.saidas"
+    ]
+  }
+}

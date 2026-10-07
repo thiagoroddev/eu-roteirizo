@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Diff da revisão de task sem os arquivos apagados (TASK-CHORE-053)
+
+- **Estado:** aplicada aqui em 07/10/26 na TASK-CHORE-053, sobre o pacote v0.16.0.
+- **Caso real:** a TASK-CHORE-053 apagou 944 arquivos de `.mentor-saidas/` (710 MB). No `task finalizar`, a checagem da revisão de task (`estadoDaRevisao` → `escopoDaTarefa`) rodou `git diff -U0` desde o início da tarefa, a saída passou do buffer de 64 MB e o comando caiu sem mensagem (`git diff ...: ` com stderr vazio).
+- **O que mudou:** `escopoDaTarefa` passa `--diff-filter=d`. Arquivo apagado não tem linha adicionada, então nada some do escopo da revisão.
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts`.
+- **Teste:** "C053-1" em `docs-mentor/melhorias-do-pacote.test.ts`: apaga 70 arquivos de 1 MB num repositório temporário e confere que o escopo só tem o arquivo alterado.
+- **No pacote:** levar junto com a CHORE-050. Vale considerar que a falha do `git()` em `cmd-revisar.ts` mostre o erro do `spawnSync` (ENOBUFS) quando o stderr vier vazio.
+
 ### Rascunhos organizados por tipo (TASK-CHORE-052)
 
 - **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-052 (F5 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
@@ -378,3 +387,5 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **06/10/26 15:21** · req nova --criterios separa por '|' sem escape: um criterio com '|' no texto vira dois, calado. Caso real em 06/10/26 no Eu Roteirizo: a RNF-21 tinha 'ids canonicos de endereco (addr:rua|numero)' e gravou o criterio partido em 'addr:rua' e 'numero) contam como endereco'; corrigido a mao no requisitos.json. Sugestao: aceitar --criterio repetido (um por flag) ou um separador que nao aparece em texto, e avisar quando um criterio termina com parentese ou colchete aberto.
 
 - **06/10/26 22:09** · escopoExclusivoDoMentor (cobertura-incremental.ts) nao reconhece as copias das skills geradas por mentor gerar (.claude/skills/ e .agents/skills/, inclusive .mentor-skills.json) como escopo do mentor: tarefa que so muda .mentor/skills/ perde a dispensa de melhoria do mentor e passa a exigir gate de testes e validacao manual do produto. Visto na TASK-CHORE-050 (06/10/26)
+
+- **07/10/26 00:20** · doctor (saidasVersionadas, laboratorio.ts) trata toda saida declarada em laboratorio.saidas como algo que deve ficar fora do git; projeto que decide versionar as saidas (aqui: dado real e so nome ou CPF, que nunca entra) nao tem como declarar isso e precisou tirar a pasta de laboratorio.saidas. Sugestao: campo laboratorio.saidas_versionadas com motivo. Visto na TASK-CHORE-053 (07/10/26)

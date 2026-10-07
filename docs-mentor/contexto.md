@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 175 · **Padrao do pacote:** 25 · **Em aberto:** 18
+**Respondido por voce:** 175 · **Padrao do pacote:** 25 · **Em aberto:** 19
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -157,7 +157,6 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `revisao_de_task.rnf.RNF-16.pacotes`: 1 item(s)
 - `revisao_de_task.rnf.RNF-17.arquivos`: 4 item(s)
 - `laboratorio.caminhos`: 1 item(s)
-- `laboratorio.saidas`: 1 item(s)
 - `laboratorio.chaves`: 2 item(s)
 - `laboratorio.artefatos_importaveis`: 2 item(s)
 - `versionamento.ramo_principal`: main
@@ -184,6 +183,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `offsets_de_id.CHORE`: 11
 - `offsets_de_id.TEST`: 3
 - `offsets_de_id.BG`: 10
+- `offsets_de_id.SPIKE`: 5
 25 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
 Valem enquanto ninguem decidir outra coisa.
 

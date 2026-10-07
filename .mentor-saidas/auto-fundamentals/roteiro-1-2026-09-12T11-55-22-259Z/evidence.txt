@@ -1,7 +1,0 @@
-Command (PowerShell): $env:FUNDAMENTAL_CASE = "1"; npm run test:auto-fundamentals
-Report: .mentor-saidas/auto-fundamentals/roteiro-1-2026-09-12T11-55-22-259Z/report.json
-Report SHA256: c0533693c9a92f0232b6e23e2565f2498c550efcdd3c567c1b691925f3e93d43
-Corpus SHA256: c1d05ceca571074dec11051df5c531c115ded0df8a5dffba635a85d5fd7471a8
-Status: completed
-Attempts: 153/153; winner JSONs: 3/3
-Network was forbidden by the harness; only frozen local snapshots were used.

@@ -90,5 +90,4 @@ __utilidades-back-office__/auto-roteirizacao/.cache/
 # Valhalla local do laboratório (TASK-SPIKE-004): ambiente Python, recorte OSM e ladrilhos, nunca no git
 __utilidades-back-office__/valhalla/.local/
 
-# Logs e saidas temporarias do mentor
-.mentor-saidas/
+# .mentor-saidas/ e versionada (TASK-CHORE-053): sem nome nem CPF, ver .mentor-saidas/LEIA-ME.md
