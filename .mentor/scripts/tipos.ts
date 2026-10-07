@@ -519,6 +519,8 @@ export interface Ferramenta {
   dispensa_motivo?: string | null
   adotada_em: string | null
   adr: string | null
+  /** Quando a revisao de task carrega o padrao: pacote importado (aceita sufixo *) ou glob de arquivo tocado. */
+  sinais?: { pacotes?: string[]; arquivos?: string[] } | null
 }
 
 export interface Contexto {

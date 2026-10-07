@@ -384,7 +384,8 @@
       "versao": null,
       "padrao": null,
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": { "pacotes": [], "arquivos": [] }
     }
   ],
   "gates": {
@@ -415,6 +416,11 @@
     "nomes_de_arquivo": null,
     "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/",
     "onde_ficam_as_adrs": null
+  },
+  "revisao_de_task": {
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (task revisar). lint_json: comando de lint com saida JSON do ESLint (ex.: npx eslint -f json); so as mensagens em linha adicionada contam. inventario: globs do que ja existe, para a pergunta de reuso. ferramentas[].sinais (pacotes importados e globs de arquivo) dizem quando carregar o padrao de cada ferramenta.",
+    "lint_json": null,
+    "inventario": []
   },
   "contagens": {
     "_gerado_por_script": true,

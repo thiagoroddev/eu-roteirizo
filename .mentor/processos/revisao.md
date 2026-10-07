@@ -10,6 +10,8 @@ Revisão julga **a mudança e seus critérios**, nunca quem escreveu. Um parecer
 
 Somente tarefa criada após a ativação e cuja política contextual classifique a mudança como exigindo REV, antes do portão 2. Protótipo pessoal dispensa REV rotineira; segurança, autorização, migração e persistência com dado pessoal atual continuam sensíveis. O rótulo Light não altera a avaliação de risco. Tarefas anteriores continuam no legado, sem transição ou revisão retroativa.
 
+Fora da REV, toda tarefa Standard ou Strict passa pela **revisão de task** antes do Portão 2: `node mentor.mjs task revisar <ID>` monta a revisão leve do código que a tarefa criou e alterou (lint só nas linhas novas, habilidades e padrões de stack do que foi tocado, RNF do projeto e o que falta criar), e a skill `revisao` diz como responder no modo leve.
+
 Melhoria exclusiva do próprio Mentor, limitada a `.mentor/` e seus registros não normativos em `docs-mentor/`, não entra nessa exigência. O fluxo REV serve para avaliar mudanças do produto; aplicar o mesmo rito ao mecanismo de auditoria cria recursão de processo. Mudança mista com código ou requisito normativo do produto segue a regra normal.
 
 ## Dimensões
@@ -36,6 +38,16 @@ este processo.
 | integridade das salvaguardas | `.mentor/`, hook, gate, executor, auditoria, revisão | A mudança mantém a regra e a evidência verificável ou abre um caminho de bypass? | `.mentor/guia/04-processo.md` · `.mentor/guia/10-qualidade.md` |
 | segurança e privacidade | autenticação, token, segredo, permissão, log, dado pessoal | Há segredo ou dado pessoal exposto, ou permissão além do necessário? | `.mentor/guia/09-seguranca.md` |
 | corretude do escopo | nenhuma das áreas acima | O diff atende aos critérios sem introduzir saída observável contraditória? | `.mentor/guia/07-codigo.md` |
+
+A revisão de task (`task revisar`) carrega também a habilidade de cada área tocada, além das que o plano declarou:
+
+| Habilidade | Carregada quando a mudança toca |
+|---|---|
+| `ui-design` | componente, tela, página ou estilo (`.tsx`, `.jsx`, `.css`, `.html`) |
+| `test-design` | teste (`*.test.*`, `*.spec.*`) |
+| `data-modeling` | armazenamento, IndexedDB, esquema ou migração |
+| `github-ci` | esteira (`.github/workflows/`) |
+| `contratos-de-api` | API, handler ou rota de servidor |
 
 <!-- mentor:areas-de-revisao:fim -->
 

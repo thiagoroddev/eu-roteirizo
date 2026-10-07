@@ -9,7 +9,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
 import { descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
@@ -17,6 +17,9 @@ import type { Plano } from "../.mentor/scripts/tipos.ts";
 import {
   diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar,
 } from "../.mentor/scripts/posse-de-execucao.ts";
+import { escopoDaTarefa, filtrarLintPorLinhas, pacotesImportados, revisar, selecionarCarga } from "../.mentor/scripts/cmd-revisar.ts";
+import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
+import type { Ferramenta, Requisito } from "../.mentor/scripts/tipos.ts";
 
 function mentor(...args: string[]): { status: number; saida: string } {
   const res = spawnSync("node", ["mentor.mjs", ...args], {
@@ -303,6 +306,160 @@ describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionado
       expect(() => exigirVaga("TASK-A", "iniciar")).not.toThrow();
       expect(existsSync(join(wt, "docs-mentor"))).toBe(true);
     } finally {
+      if (antes === undefined) delete process.env["MENTOR_RAIZ"];
+      else process.env["MENTOR_RAIZ"] = antes;
+      r.limpar();
+    }
+  });
+});
+
+describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
+  const ambienteGit = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const g = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ambienteGit });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const escrever = (raiz: string, caminho: string, texto: string) => {
+    mkdirSync(join(raiz, caminho, ".."), { recursive: true });
+    writeFileSync(join(raiz, caminho), texto);
+  };
+
+  /** Repositorio com um commit base; devolve a raiz e o hash. */
+  function repositorio(arquivos: Record<string, string>) {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-050-"));
+    for (const [caminho, texto] of Object.entries(arquivos)) escrever(raiz, caminho, texto);
+    g(raiz, "init", "-q", "-b", "main");
+    g(raiz, "add", "-A");
+    g(raiz, "commit", "-q", "-m", "base");
+    return { raiz, base: g(raiz, "rev-parse", "HEAD"), limpar: () => rmSync(raiz, { recursive: true, force: true }) };
+  }
+
+  const skills = Object.fromEntries(["revisao", "ui-design", "test-design", "data-modeling"].map((n) => [`.mentor/skills/${n}/SKILL.md`, `# ${n}\n`]));
+  const ferramenta = (nome: string, padrao: string | null, sinais: Ferramenta["sinais"], dispensa: string | null = null): Ferramenta =>
+    ({ nome, papel: null, versao: null, padrao, dispensa_motivo: dispensa, adotada_em: null, adr: null, sinais });
+  const ferramentas = [
+    ferramenta("React", "docs-mentor/padroes-de-stack/react.md", { pacotes: ["react", "react-dom"], arquivos: ["**/*.tsx"] }),
+    ferramenta("Tailwind", "docs-mentor/padroes-de-stack/tailwind.md", { arquivos: ["**/*.tsx", "**/*.css"] }),
+    ferramenta("Leaflet", null, { pacotes: ["leaflet", "react-leaflet"] }, "uso padrao"),
+    ferramenta("Vitest", null, { pacotes: ["vitest", "@testing-library/*"] }, "uso padrao"),
+  ];
+  const pacoteJson = JSON.stringify({ dependencies: { react: "1", leaflet: "1", axios: "1" }, devDependencies: { vitest: "1" } });
+
+  it("C050-1: escopo do diff da tarefa num repositorio git temporario", () => {
+    const r = repositorio({ "src/a.ts": "export const a = 1\n", "README.md": "x\n", "docs-mentor/notas.ts": "x\n" });
+    try {
+      escrever(r.raiz, "src/a.ts", "export const a = 1\nexport const b = 2\nexport const c = 3\n");
+      escrever(r.raiz, "src/novo.tsx", "export const N = () => null\n");
+      escrever(r.raiz, "README.md", "y\n");
+      escrever(r.raiz, "docs-mentor/notas.ts", "y\n");
+      escrever(r.raiz, ".claude/skills/revisao/gerado.ts", "y\n");
+      const escopo = escopoDaTarefa(r.raiz, r.base);
+      expect(escopo).toEqual([
+        { caminho: "src/a.ts", novo: false, linhas: [[2, 3]] },
+        { caminho: "src/novo.tsx", novo: true, linhas: [[1, 1]] },
+      ]);
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C050-2: filtro de mensagens do eslint json pelas linhas adicionadas", () => {
+    const raiz = "/projeto";
+    const escopo = [
+      { caminho: "src/a.ts", novo: false, linhas: [[10, 12]] as Array<[number, number]> },
+      { caminho: ".mentor/x.ts", novo: false, linhas: [[1, 5]] as Array<[number, number]> },
+    ];
+    const saida = JSON.stringify([
+      { filePath: "/projeto/src/a.ts", messages: [
+        { ruleId: "no-console", message: "legado", line: 3 },
+        { ruleId: "no-unused-vars", message: "nova", line: 11 },
+      ] },
+      { filePath: "/projeto/.mentor/x.ts", messages: [{ ruleId: null, message: "File ignored because of a matching ignore pattern." }] },
+      { filePath: "/projeto/src/fora.ts", messages: [{ ruleId: "x", message: "fora do escopo", line: 1 }] },
+    ]);
+    expect(filtrarLintPorLinhas(saida, escopo, raiz)).toEqual({
+      violacoes: [{ arquivo: "src/a.ts", linha: 11, regra: "no-unused-vars", mensagem: "nova" }],
+      naoConferidos: [{ arquivo: ".mentor/x.ts", motivo: "File ignored because of a matching ignore pattern." }],
+    });
+  });
+
+  it("C050-3: selecao de habilidades e padroes pelas areas e ferramentas tocadas", () => {
+    const r = repositorio({ ...skills, "package.json": pacoteJson });
+    try {
+      const carga = (caminho: string, texto = "") => {
+        escrever(r.raiz, caminho, texto);
+        return selecionarCarga(r.raiz, [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, ferramentas, []);
+      };
+      const tela = carga("src/components/Mapa.tsx", 'import { useState } from "react"\n');
+      expect(tela.habilidades.map((h) => h.nome)).toEqual(["revisao", "ui-design"]);
+      expect(tela.padroes.map((p) => [p.nome, p.motivo])).toEqual([["React", "importa react"], ["Tailwind", "tocou src/components/Mapa.tsx"]]);
+      expect(carga("src/utils/x.test.ts", 'import { it } from "vitest"\n').habilidades.map((h) => h.nome)).toEqual(["revisao", "test-design"]);
+      expect(carga("src/services/routeStorage.ts").habilidades.map((h) => h.nome)).toEqual(["revisao", "data-modeling"]);
+      expect(carga("src/utils/math.ts").habilidades.map((h) => h.nome)).toEqual(["revisao"]);
+      expect(readFileSync(join(process.cwd(), ".mentor/processos/revisao.md"), "utf8")).toContain(tabelaDasAreasDeRevisao());
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C050-4: habilidades do plano somadas as da area", () => {
+    const r = repositorio({ ...skills, "package.json": pacoteJson, "src/Tela.tsx": "" });
+    try {
+      const plano = { habilidades: { execucao: [{ nome: "ui-design", motivo: "x" }, { nome: "test-design", motivo: "y" }] } };
+      const carga = selecionarCarga(r.raiz, [{ caminho: "src/Tela.tsx", novo: true, linhas: [[1, 1]] }], { plano: plano as never }, [], []);
+      expect(carga.habilidades.map((h) => h.nome)).toEqual(["revisao", "ui-design", "test-design"]);
+      expect(carga.habilidades.find((h) => h.nome === "ui-design")!.motivo).toBe("tocou src/Tela.tsx; declarada no plano");
+      expect(carga.sugestoes).toEqual([]);
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C050-5: o que falta vira sugestao de criacao com o comando", () => {
+    const r = repositorio({ ...skills, "package.json": pacoteJson });
+    try {
+      escrever(r.raiz, "src/mapa.ts", 'import L from "leaflet"\nimport axios from "axios"\nimport { x } from "./local"\nimport fs from "node:fs"\n');
+      const plano = { habilidades: { execucao: [{ nome: "inexistente", motivo: "z" }] } };
+      const carga = selecionarCarga(r.raiz, [{ caminho: "src/mapa.ts", novo: true, linhas: [[1, 4]] }], { plano: plano as never }, ferramentas, []);
+      expect(carga.sugestoes).toEqual([
+        'habilidade "inexistente" (declarada no plano) nao existe em .mentor/skills/ nem em docs-mentor/skills/: crie docs-mentor/skills/inexistente/SKILL.md',
+        'ferramenta "Leaflet" (importa leaflet) sem padrao escrito (dispensa declarada: uso padrao): node mentor.mjs stack "Leaflet"',
+        'pacote "axios" importado nos arquivos tocados sem ferramenta em contexto.ferramentas que o cubra: declare a ferramenta (sinais.pacotes) e escreva o padrao (node mentor.mjs stack <nome>)',
+      ]);
+      expect(pacotesImportados('import a from "@radix-ui/react-dialog/x"\nconst b = require("lodash/fp")\nimport "@/alias"')).toEqual(["@radix-ui/react-dialog", "lodash"]);
+    } finally {
+      r.limpar();
+    }
+  });
+
+  it("C050-6: RNF vigentes no pacote da revisao e camada mecanica nao declarada", () => {
+    const requisitos = [
+      { id: "RNF-1", tipo: "RNF", enunciado: "logs", status: "pendente" },
+      { id: "RNF-2", tipo: "RNF", enunciado: "velho", status: "cancelado" },
+      { id: "RF-1", tipo: "RF", enunciado: "tela", status: "implementado" },
+    ];
+    const r = repositorio({
+      "src/a.ts": "export const a = 1\n",
+      "docs-mentor/contexto.json": JSON.stringify({ ferramentas: [], limites: { em_execucao: 1, ciclo_tarefas: 12 } }),
+      "docs-mentor/requisitos/requisitos.json": JSON.stringify(requisitos),
+      "docs-mentor/tarefas/concluidas/.gitkeep": "",
+    });
+    const antes = process.env["MENTOR_RAIZ"];
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      escrever(r.raiz, "docs-mentor/tarefas/abertas/TASK-X.json", JSON.stringify({ id: "TASK-X", commit_base: r.base, plano: {} }));
+      escrever(r.raiz, "src/a.ts", "export const a = 1\nexport const b = 2\n");
+      process.env["MENTOR_RAIZ"] = r.raiz;
+      expect(selecionarCarga(r.raiz, [], {} as never, [], requisitos as Requisito[]).rnf).toEqual([{ id: "RNF-1", enunciado: "logs" }]);
+      expect(revisar("TASK-X")).toBe(0);
+      const saida = log.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(saida).toContain("Nao declarada: contexto.revisao_de_task.lint_json ausente");
+      expect(saida).toContain("- RNF-1: logs");
+      expect(saida).not.toContain("RNF-2");
+      expect(saida).toContain("`src/a.ts`: linhas 2");
+    } finally {
+      log.mockRestore();
       if (antes === undefined) delete process.env["MENTOR_RAIZ"];
       else process.env["MENTOR_RAIZ"] = antes;
       r.limpar();

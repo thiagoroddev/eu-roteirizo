@@ -140,3 +140,62 @@ como evidencia e a trava do `finalizar` ficaram na F4, TASK-CHORE-051, para esta
 - **Avaliacao:** planejamento moderado (incerteza: onde vivem as boas praticas; geral, medio); execucao moderada
   (acoplamento; geral, medio). Esforco M/M.
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+**Comportamento observado:**
+
+- `node mentor.mjs task revisar TASK-CHORE-050`, rodado na própria tarefa, listou 5 arquivos de código com as faixas
+  de linhas novas. Também mostrou:
+  - as habilidades `revisao` e `test-design`, ambas do plano (nenhum arquivo tocado é de interface, teste ou
+    armazenamento);
+  - a sugestão `node mentor.mjs stack "TypeScript"`, porque o TypeScript foi tocado e não tem padrão escrito (a TASK-DOC-012 resolve);
+  - os 5 RNF do projeto, quem usa as exports alteradas e o inventário de reuso.
+- A camada mecânica com `npx eslint -f json` mostrou os 5 arquivos como **não conferidos**: o ESLint do projeto
+  ignora `.mentor/`. A primeira versão dizia "nenhuma violação", um verde que não conferiu nada. Corrigido na
+  execução.
+
+**Revisão leve da própria tarefa (modo leve, sem registro, que é a F4):**
+
+1. *Observação* · `cmd-revisar.ts`, `rodarLint`: o comando de lint vai ao shell com os caminhos entre aspas. Um
+   caminho com `$` ou crase seria expandido. Os caminhos vêm do git do próprio repositório. Destino: descartado por
+   ora, com esse motivo.
+2. *Observação* · `cmd-revisar.ts`, `revisar()`: monta e imprime o texto na mesma função (cerca de 80 linhas). Separar
+   `montarPacote` deixaria a saída testável sem espionar o console. Destino: fazer na F4, que mexe no mesmo arquivo.
+3. *Observação* · tarefas do mentor não têm camada mecânica (o lint ignora `.mentor/`). Destino: aceito; o
+   relatório diz que não conferiu.
+
+**Armadilhas e aprendizados:**
+
+- Arquivo ignorado pelo ESLint vem sem linha: filtrar só por faixa de linha transformava "ignorado" em "sem
+  violação".
+- Arquivo novo terminado em quebra de linha contava uma linha a mais. Pego pelo C050-1.
+- As cópias geradas das skills (`.claude/skills/`, `.agents/skills/`) entravam no escopo como código. Excluídas.
+- A tabela do `revisao.md` só é gerada pelo `mentor manifesto`, que também reescreve o `manifesto.json` (a base dos
+  patches). Ela foi gerada aqui pela própria função `tabelaDasAreasDeRevisao`, e o C050-3 prende as duas.
+- **A tarefa não conta como melhoria exclusiva do mentor:** o `mentor gerar` copia a skill `revisao` para
+  `.claude/skills/` e `.agents/skills/`, e `escopoExclusivoDoMentor` não reconhece essas cópias. Anotado para o pacote
+  (`mentor anotar --sobre pacote`). Nesta tarefa valem as regras normais (gate de testes e validação manual).
+
+**Gates:**
+
+- Vermelho antes do verde por mutação: com o filtro de faixa desligado (`true || naFaixa(...)`), o gate
+  `testes --esperando-vermelho` falhou com saída 1, pego pelo C050-2. Restaurado, o gate `testes` passou (saída 0, 38,9 s).
+- `npx vitest run docs-mentor/melhorias-do-pacote.test.ts`: 21 de 21.
+- `node mentor.mjs verificar`: APROVADO.
+
+```json mentor:memoria
+{
+  "resultado": "task revisar monta a revisao leve do codigo da tarefa: escopo no diff desde commit_base (sem docs, .md e copias geradas de skills), lint so nas linhas novas com os arquivos nao conferidos explicitos, habilidades da area tocada (HABILIDADES_DE_REVISAO) e do plano, padroes de stack pelas ferramentas tocadas (contexto.ferramentas[].sinais), sugestao de criar o que falta, RNF vigentes, quem usa o que mudou e inventario de reuso; modo leve na skill revisao.",
+  "aprendizados": [
+    "Arquivo ignorado pelo lint vem sem linha: tratar como nao conferido, nunca como sem violacao",
+    "A tabela gerada de processos/revisao.md so sai do mentor manifesto, que reescreve o manifesto.json; em projeto, gerar pela funcao",
+    "escopoExclusivoDoMentor nao reconhece as copias geradas das skills: tarefa que muda skill do mentor perde a dispensa"
+  ],
+  "limites_conhecidos": [
+    "O ESLint do projeto ignora .mentor/: tarefa do mentor fica sem camada mecanica",
+    "Sem padroes de React e TypeScript (TASK-DOC-012), a revisao de front sugere criar em vez de carregar",
+    "Os achados ainda nao sao gravados nem travam o fechamento (TASK-CHORE-051)"
+  ]
+}
+```

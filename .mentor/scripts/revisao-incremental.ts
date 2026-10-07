@@ -158,6 +158,45 @@ export function perguntasPorRisco(arquivos: string[], diff = '', riscos: string[
   return regras
 }
 
+/**
+ * Habilidade do mentor que a revisao carrega quando a mudanca toca a area (TASK-CHORE-050).
+ * Boas praticas de ferramenta nao moram aqui: sao do projeto, em padroes-de-stack/.
+ */
+export interface HabilidadeDeRevisao {
+  habilidade: string
+  /** Para quem le a tabela: quando ela e' carregada. */
+  quando: string
+  caminho: (arquivo: string) => boolean
+}
+
+export const HABILIDADES_DE_REVISAO: HabilidadeDeRevisao[] = [
+  {
+    habilidade: 'ui-design',
+    quando: 'componente, tela, página ou estilo (`.tsx`, `.jsx`, `.css`, `.html`)',
+    caminho: (p) => /\.(tsx|jsx|css|scss|html)$/.test(p) || /(^|\/)(components?|pages?)\//.test(p),
+  },
+  {
+    habilidade: 'test-design',
+    quando: 'teste (`*.test.*`, `*.spec.*`)',
+    caminho: (p) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(p),
+  },
+  {
+    habilidade: 'data-modeling',
+    quando: 'armazenamento, IndexedDB, esquema ou migração',
+    caminho: (p) => /indexeddb|storage|database|migrat|schema/i.test(p),
+  },
+  {
+    habilidade: 'github-ci',
+    quando: 'esteira (`.github/workflows/`)',
+    caminho: (p) => p.startsWith('.github/workflows/'),
+  },
+  {
+    habilidade: 'contratos-de-api',
+    quando: 'API, handler ou rota de servidor',
+    caminho: (p) => /(^|\/)(api|handlers?|server)\//.test(p),
+  },
+]
+
 export const MARCA_AREAS_INICIO = '<!-- mentor:areas-de-revisao:inicio -->'
 export const MARCA_AREAS_FIM = '<!-- mentor:areas-de-revisao:fim -->'
 
@@ -173,6 +212,12 @@ export function tabelaDasAreasDeRevisao(): string {
     '|---|---|---|---|',
     ...AREAS_DE_REVISAO.map(linha),
     linha(AREA_PADRAO_DE_REVISAO),
+    '',
+    'A revisão de task (`task revisar`) carrega também a habilidade de cada área tocada, além das que o plano declarou:',
+    '',
+    '| Habilidade | Carregada quando a mudança toca |',
+    '|---|---|',
+    ...HABILIDADES_DE_REVISAO.map((h) => `| \`${h.habilidade}\` | ${h.quando} |`),
     '',
     MARCA_AREAS_FIM,
   ].join('\n')

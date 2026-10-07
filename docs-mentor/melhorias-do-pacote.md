@@ -32,6 +32,20 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Revisão de task: comando e pacote (TASK-CHORE-050)
+
+- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-050 (F3 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Caso real:** entre a auditoria pelo guia (pesada, ignorada pelo custo) e a REV (dossiê por área e parecer formal), nada conferia em toda tarefa se o código novo seguia as convenções e as boas práticas do que foi tocado. O rascunho do multirão de UI (06/10/26) lista dezenas de desvios que entraram assim, tarefa a tarefa. O mantenedor pediu uma revisão leve só do código da tarefa, que carregue as habilidades e os padrões do que foi tocado e sugira criar o que buscar e não encontrar.
+- **O que mudou:**
+  1. `cmd-revisar.ts` (novo), `task revisar <ID>`: escopo = diff de `commit_base` até a árvore atual (inclui não commitado e arquivo novo; exclui `docs-mentor/`, `.md` e as cópias geradas das skills), com as faixas de linhas adicionadas.
+  2. Camada mecânica: `contexto.revisao_de_task.lint_json` nos arquivos tocados; só conta mensagem em linha adicionada. Arquivo que o lint ignora aparece como "não conferido", nunca como "sem violação". Sem declaração: "não declarada".
+  3. O que carregar: a habilidade de cada área tocada (`HABILIDADES_DE_REVISAO`, tabela nova em `revisao-incremental.ts`, gerada em `processos/revisao.md`), as habilidades do plano e o padrão de stack de cada ferramenta tocada (`contexto.ferramentas[].sinais`: pacote importado ou glob de arquivo), mais os RNF vigentes.
+  4. Buscado e não encontrado vira sugestão com o comando: ferramenta sem padrão (`mentor stack`), pacote importado sem ferramenta declarada, habilidade do plano inexistente.
+  5. O pacote traz também quem usa os exports alterados e o inventário de reuso (`revisao_de_task.inventario`). A skill `revisao` ganhou "Modo leve: revisão de task" (roteiro, no máximo 5 achados com problema concreto, YAGNI conta como achado).
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts` (novo), `.mentor/scripts/revisao-incremental.ts`, `.mentor/scripts/cli.ts`, `.mentor/scripts/tipos.ts`, `.mentor/esquemas/contexto.json`, `.mentor/skills/revisao/SKILL.md`, `.mentor/processos/revisao.md`.
+- **Testes:** "C050-1" a "C050-6" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-050". O C050-3 também confere que a tabela do `revisao.md` é a que `tabelaDasAreasDeRevisao()` gera.
+- **No pacote:** levar o comando, a tabela e o modo leve. A tabela do `revisao.md` foi gerada aqui pela função, sem rodar `mentor manifesto` (que reescreveria o `manifesto.json` e a base dos patches); no pacote, o `manifesto` a gera. O registro dos achados e a trava do `finalizar` são a TASK-CHORE-051.
+
 ### Posse da vaga de execução fora dos arquivos versionados (TASK-CHORE-049)
 
 - **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-049 (F2 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
@@ -336,3 +350,5 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **05/10/26 23:30** · Indice gerado concluidas/0-indice.md tem teto de texto e cresce uma linha por tarefa concluida, entao o verificar reprova de tempos em tempos sem ninguem ter escrito nada. Caso real em 05/10/26 no Eu Roteirizo: o fechamento da TASK-CHORE-044 levou o indice a 27816 caracteres (111% do teto 25000 da excecao em docs-mentor/tetos.json) e quebrou o teste de integridade no CI; o projeto subiu o teto para 40000. Sugestao: vista com o aviso 'Gerado por node mentor.mjs gerar' sai da familia teto, ou o indice passa a paginar (por ano ou por bloco de 100 tarefas), ou fica mais compacto (uma linha curta por tarefa, sem o titulo inteiro).
 
 - **06/10/26 15:21** · req nova --criterios separa por '|' sem escape: um criterio com '|' no texto vira dois, calado. Caso real em 06/10/26 no Eu Roteirizo: a RNF-21 tinha 'ids canonicos de endereco (addr:rua|numero)' e gravou o criterio partido em 'addr:rua' e 'numero) contam como endereco'; corrigido a mao no requisitos.json. Sugestao: aceitar --criterio repetido (um por flag) ou um separador que nao aparece em texto, e avisar quando um criterio termina com parentese ou colchete aberto.
+
+- **06/10/26 22:09** · escopoExclusivoDoMentor (cobertura-incremental.ts) nao reconhece as copias das skills geradas por mentor gerar (.claude/skills/ e .agents/skills/, inclusive .mentor-skills.json) como escopo do mentor: tarefa que so muda .mentor/skills/ perde a dispensa de melhoria do mentor e passa a exigir gate de testes e validacao manual do produto. Visto na TASK-CHORE-050 (06/10/26)

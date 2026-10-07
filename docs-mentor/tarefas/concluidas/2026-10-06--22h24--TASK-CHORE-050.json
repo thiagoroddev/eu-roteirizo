@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Revisao de task, comando e pacote: task revisar com escopo no diff da tarefa, camada mecanica so nas linhas adicionadas e carregamento das habilidades do mentor e dos padroes de stack das areas e ferramentas que a tarefa tocou",
   "fatia_de": "TASK-CHORE-047",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,15 +17,15 @@
     "TASK-CHORE-049"
   ],
   "ordem_motivo": "F2 e F3 alteram cmd-tarefa.ts (iniciar, retomar, pausar, finalizar) e cli.ts; em sequencia para nao conflitar. F1 so toca o nucleo e os processos e e independente",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Melhoria do proprio mentor (revisao antes do Portao 2); a conferencia de RNF le os requisitos do projeto sem altera-los",
   "criada_em": "06/10/26 20:24",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "06/10/26 22:03",
+  "commit_base": "91bf3827f798de89bb74694c21bc51c3c7884943",
+  "concluida_em": "06/10/26 22:24",
   "plano": {
     "versao": 2,
     "muda": [
@@ -36,7 +36,8 @@
       ".mentor/skills/revisao/SKILL.md - secao \"Modo leve: revisao de task\": carregar o que o pacote lista (habilidades e padroes das areas tocadas, nada alem), roteiro fixo, achado so com problema concreto no codigo da tarefa, no maximo 5, sem guia e sem documentacao de produto, e que nao substitui a REV",
       ".mentor/processos/revisao.md - uma linha sobre a revisao de task e a tabela gerada de habilidades por area",
       "docs-mentor/contexto.json - revisao_de_task (lint_json com o eslint do projeto; inventario: src/components/ui, src/components, src/utils, src/services) e sinais das ferramentas declaradas (React: react, react-dom e *.tsx; TypeScript: *.ts/*.tsx; Tailwind + shadcn: *.tsx/*.css; Leaflet: leaflet, react-leaflet; idb: idb; Vitest + Testing Library: vitest, @testing-library/*; React Router; vite-plugin-pwa; SheetJS)",
-      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C050 e patches"
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C050 e patches",
+      ".claude/skills/revisao/SKILL.md, .agents/skills/revisao/SKILL.md, .claude/skills/.mentor-skills.json e .agents/skills/.mentor-skills.json - copias da skill revisao geradas por node mentor.mjs gerar (nunca editadas a mao). Acrescentado na execucao"
     ],
     "criterios_aceite": [
       {
@@ -208,19 +209,71 @@
         "perfil_modelo": "geral",
         "effort": "medio"
       }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Comando task revisar com escopo no diff, lint so nas linhas novas (e o que nao foi conferido), habilidades e padroes do que foi tocado, sugestao de criar o que falta, RNF, quem usa o que mudou e inventario de reuso; modo leve na skill revisao",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O ESLint do projeto ignora .mentor/: em tarefa do mentor a camada mecanica nao confere nada, e o relatorio precisa dizer isso. F4 (CHORE-051) grava os achados e deve aproveitar para separar a montagem do texto (montarPacote) da impressao",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato com F4 (campo revisao_de_task na tarefa, lido pelo finalizar) nao mudou; cmd-revisar.ts existe e e onde o --registrar entra"
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "06/10/26 22:10",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-chore-050\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:208234) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "06/10/26 22:24",
+      "commit_execucao": "91bf3827f798de89bb74694c21bc51c3c7884943",
+      "arvore_hash": "ab586033c1bd2951cd5d33f2d1a86547c346cfe9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-050-testes-1791336278384.log",
+      "chave_cache": "6ce0292fd79c4f5079328e5b592b3dd07a2ff961f33856edae743a7d02b8e8a6",
+      "digest_insumos": "ab586033c1bd2951cd5d33f2d1a86547c346cfe9",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor rodou node mentor.mjs task revisar TASK-CHORE-050 no worktree em 06/10/26, colou a saida (5 arquivos do .mentor nao conferidos pelo lint, habilidades revisao e test-design, sugestao stack TypeScript, RNF e inventario) e autorizou o fechamento",
+      "executado_em": "06/10/26 22:23",
+      "commit_execucao": "91bf3827f798de89bb74694c21bc51c3c7884943",
+      "arvore_hash": "ab586033c1bd2951cd5d33f2d1a86547c346cfe9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "06/10/26 22:23",
+  "validacao_motivo": "Mantenedor rodou node mentor.mjs task revisar TASK-CHORE-050 no worktree em 06/10/26, colou a saida (5 arquivos do .mentor nao conferidos pelo lint, habilidades revisao e test-design, sugestao stack TypeScript, RNF e inventario) e autorizou o fechamento",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
-  "plano_do_epico": null
+  "narrativa": "2026-10-06--22h24--TASK-CHORE-050--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "task revisar monta a revisao leve do codigo da tarefa: escopo no diff desde commit_base (sem docs, .md e copias geradas de skills), lint so nas linhas novas com os arquivos nao conferidos explicitos, habilidades da area tocada (HABILIDADES_DE_REVISAO) e do plano, padroes de stack pelas ferramentas tocadas (contexto.ferramentas[].sinais), sugestao de criar o que falta, RNF vigentes, quem usa o que mudou e inventario de reuso; modo leve na skill revisao.",
+    "aprendizados": [
+      "Arquivo ignorado pelo lint vem sem linha: tratar como nao conferido, nunca como sem violacao",
+      "A tabela gerada de processos/revisao.md so sai do mentor manifesto, que reescreve o manifesto.json; em projeto, gerar pela funcao",
+      "escopoExclusivoDoMentor nao reconhece as copias geradas das skills: tarefa que muda skill do mentor perde a dispensa"
+    ],
+    "limites_conhecidos": [
+      "O ESLint do projeto ignora .mentor/: tarefa do mentor fica sem camada mecanica",
+      "Sem padroes de React e TypeScript (TASK-DOC-012), a revisao de front sugere criar em vez de carregar",
+      "Os achados ainda nao sao gravados nem travam o fechamento (TASK-CHORE-051)"
+    ]
+  }
 }

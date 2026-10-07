@@ -478,7 +478,17 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "react",
+          "react-dom"
+        ],
+        "arquivos": [
+          "**/*.tsx",
+          "**/*.jsx"
+        ]
+      }
     },
     {
       "nome": "Vite",
@@ -487,7 +497,17 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "vite",
+          "@vitejs/*",
+          "@tailwindcss/vite"
+        ],
+        "arquivos": [
+          "vite.config.ts"
+        ]
+      }
     },
     {
       "nome": "TypeScript",
@@ -496,7 +516,16 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "typescript"
+        ],
+        "arquivos": [
+          "**/*.ts",
+          "**/*.tsx"
+        ]
+      }
     },
     {
       "nome": "React Router",
@@ -505,7 +534,14 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": "2026-07-05",
-      "adr": "ADR-003"
+      "adr": "ADR-003",
+      "sinais": {
+        "pacotes": [
+          "react-router-dom",
+          "react-router"
+        ],
+        "arquivos": []
+      }
     },
     {
       "nome": "Tailwind + shadcn/Radix",
@@ -514,7 +550,23 @@
       "padrao": "docs-mentor/padroes-de-stack/tailwind.md",
       "dispensa_motivo": null,
       "adotada_em": "2026-06-24",
-      "adr": "ADR-004"
+      "adr": "ADR-004",
+      "sinais": {
+        "pacotes": [
+          "tailwindcss",
+          "tailwind-merge",
+          "class-variance-authority",
+          "clsx",
+          "@radix-ui/*",
+          "vaul",
+          "lucide-react",
+          "tw-animate-css"
+        ],
+        "arquivos": [
+          "**/*.tsx",
+          "**/*.css"
+        ]
+      }
     },
     {
       "nome": "Leaflet/react-leaflet",
@@ -523,7 +575,14 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": "ADR-008"
+      "adr": "ADR-008",
+      "sinais": {
+        "pacotes": [
+          "leaflet",
+          "react-leaflet"
+        ],
+        "arquivos": []
+      }
     },
     {
       "nome": "SheetJS xlsx",
@@ -532,7 +591,13 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "xlsx"
+        ],
+        "arquivos": []
+      }
     },
     {
       "nome": "idb",
@@ -541,7 +606,14 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": "2026-07-05",
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "idb",
+          "fake-indexeddb"
+        ],
+        "arquivos": []
+      }
     },
     {
       "nome": "Vitest + Testing Library",
@@ -550,7 +622,18 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "vitest",
+          "@testing-library/*",
+          "jsdom"
+        ],
+        "arquivos": [
+          "**/*.test.ts",
+          "**/*.test.tsx"
+        ]
+      }
     },
     {
       "nome": "ESLint + Prettier",
@@ -559,7 +642,21 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "eslint",
+          "@eslint/*",
+          "eslint-plugin-*",
+          "eslint-config-*",
+          "typescript-eslint",
+          "globals",
+          "prettier"
+        ],
+        "arquivos": [
+          "eslint.config.js"
+        ]
+      }
     },
     {
       "nome": "vite-plugin-pwa",
@@ -568,7 +665,14 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via package.json/vite",
       "adotada_em": null,
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "vite-plugin-pwa",
+          "workbox-*"
+        ],
+        "arquivos": []
+      }
     },
     {
       "nome": "Cloudflare Pages/Workers",
@@ -577,7 +681,16 @@
       "padrao": null,
       "dispensa_motivo": "Uso padrao configurado via wrangler e infra/cloudflare-tile-worker; ver ADR-007",
       "adotada_em": null,
-      "adr": "ADR-007"
+      "adr": "ADR-007",
+      "sinais": {
+        "pacotes": [
+          "wrangler",
+          "@cloudflare/*"
+        ],
+        "arquivos": [
+          "infra/cloudflare-tile-worker/**"
+        ]
+      }
     },
     {
       "nome": "OpenStreetMap/Overpass",
@@ -595,7 +708,13 @@
       "padrao": null,
       "dispensa_motivo": "Ferramenta de processo, nao de build: o padrao de uso sao os proprios .mentor/ e docs-mentor/",
       "adotada_em": "2026-09-01",
-      "adr": null
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "mentor-agent"
+        ],
+        "arquivos": []
+      }
     }
   ],
   "gates": {
@@ -626,12 +745,23 @@
     "nomes_de_arquivo": "src em ingles/kebab/camel conforme padrao existente; docs em portugues.",
     "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/"
   },
+  "revisao_de_task": {
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (node mentor.mjs task revisar <ID>, TASK-CHORE-050). lint_json roda nos arquivos tocados e so as mensagens em linha adicionada contam; inventario lista o que ja existe para a pergunta de reuso.",
+    "lint_json": "npx eslint -f json",
+    "inventario": [
+      "src/components/ui/**",
+      "src/components/**",
+      "src/utils/**",
+      "src/services/**",
+      "src/hooks/**"
+    ]
+  },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 128,
-    "tarefas_abertas": 42,
+    "tarefas_concluidas": 129,
+    "tarefas_abertas": 41,
     "tarefas_no_ciclo": 1,
-    "tarefas_na_reserva": 41,
+    "tarefas_na_reserva": 40,
     "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,

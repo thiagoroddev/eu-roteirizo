@@ -27,3 +27,29 @@ substitui o processo; pode complementar, depois.
 - Não abra tarefa a partir de achado: quem decide o destino é o humano (`auditar resolver`).
 - Não aprove o próprio código como se fosse revisão independente: em tarefa que exige `REV`, o
   parecer vem de sessão nova, pelo `auditar preparar --tarefa`.
+
+## Modo leve: revisão de task
+
+Antes do Portão 2, em tarefa Standard ou Strict, rode `node mentor.mjs task revisar <ID>`. É a revisão do
+código que a tarefa criou e alterou, sem documentação de produto, sem guia e sem parecer formal. Não substitui a
+`REV` quando ela for exigida: quem revisa é a mesma sessão que escreveu.
+
+1. **Carregue só o que o pacote lista:** as habilidades das áreas tocadas e as do plano, e o padrão de stack de
+   cada ferramenta tocada. Nada além.
+2. **O que falta é achado:** se o pacote diz que buscou e não encontrou (padrão de ferramenta, ferramenta não
+   declarada, habilidade citada no plano), sugira criar, com o comando que ele dá.
+3. **Responda o roteiro sobre o diff:**
+   - **reuso:** já existe componente, função ou tipo que faz isso (inventário do pacote)?
+   - **boas práticas** das habilidades e dos padrões carregados;
+   - **SOLID e coesão:** responsabilidade única; abstração só onde há troca real;
+   - **padrões de projeto:** algum resolveria um problema presente no diff? E padrão aplicado sem o problema
+     existir (YAGNI) também é achado;
+   - **acoplamento e duplicação;**
+   - **legibilidade e testabilidade;**
+   - **erros e bordas:** vazio, falha, entrada inesperada;
+   - **RNF do projeto** listados no pacote, como logs e dado pessoal.
+4. **No máximo 5 achados,** cada um com nível (Bloqueante, Recomendação ou Observação), arquivo e linha, o
+   problema concreto **no código desta tarefa**, a sugestão e o destino (corrigir na tarefa, dívida, tarefa nova
+   ou descartar com motivo). "Poderia usar o padrão X" sem problema nomeado não é achado.
+5. **Declare o que não deu para conferir:** arquivo que o lint não conferiu, área sem habilidade.
+

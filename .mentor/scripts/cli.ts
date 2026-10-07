@@ -15,6 +15,7 @@ import { prontoParaMerge } from './cmd-merge.ts'
 import { relatorioDeCampo } from './cmd-campo.ts'
 import { gerarManifesto, instalar } from './cmd-pacote.ts'
 import { anotar } from './cmd-anotar.ts'
+import { revisar } from './cmd-revisar.ts'
 import { liberarManualmente, migrar as migrarPosse, relatarPosse } from './posse-de-execucao.ts'
 import { caminhos } from './arquivos.ts'
 import { contextoIncremental, preparar as prepararAuditoria, registrar as registrarAuditoria, relatar as relatarAuditorias, resolver as resolverPendencia } from './cmd-auditar.ts'
@@ -68,6 +69,8 @@ mentor <comando>
                                        registra evidencia em criterio do plano (n comeca em 0)
   task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>] [--secao <id>]
                                        vincula plano a tarefa sem copiar narrativa
+  task revisar <ID>                    revisao leve do codigo da tarefa antes do portao 2: lint nas linhas
+                                       novas, habilidades e padroes do que foi tocado, RNF e o que falta criar
   task finalizar <ID>                  fecha, vincula requisito, regenera as vistas
        [--artefatos-locais "a;b"]      dados nao rastreados no laboratorio, fora da tarefa e do commit
        [--motivo-artefatos-locais "..."] justificativa obrigatoria da exclusao explicita
@@ -295,6 +298,7 @@ function principal(argv: string[]): number {
         if (!liberar && (!Number.isInteger(posicao) || posicao < 1)) throw new Error('Use: mentor task fila <ID> <posicao> | mentor task fila <ID> --soltar')
         fila(id, posicao, liberar); return 0
       }
+      if (sub === 'revisar') return revisar(id)
       if (sub === 'finalizar') { finalizar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'gates') {
         return executarGatesDaTarefa(id, flags)
