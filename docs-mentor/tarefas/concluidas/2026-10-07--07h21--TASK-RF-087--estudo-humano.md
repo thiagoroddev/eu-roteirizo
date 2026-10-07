@@ -67,3 +67,66 @@ Para evitar qualquer conflito com outras IAs trabalhando em paralelo no projeto 
 - Formatação de tempo e distância de `routing-lab/core/`.
 
 <!-- mentor:plano:fim -->
+
+## Plano Detalhado de Engenharia · Fatia 1
+
+### 1. Arquivos Tocados (`plano.muda`)
+- `__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx`:
+  - Importar `Button` de `../../../../src/components/ui/button`.
+  - Substituir todos os 15 elementos `<button>` nativos por `<Button>` com variantes apropriadas (`variant="outline"`, `variant="ghost"`, `variant="default"`, `size="sm"` / `size="icon"`).
+  - Reestruturar o cabeçalho da inspeção de parada (`focusedStop`) para eliminar o estouro do botão "Ver Trecho":
+    - Linha superior: título da parada ("Inspeção da Parada #N/Total") e botões de ação à direita ("Ver Trecho" e fechar).
+    - Sub-barra de navegação: "Endereço #A/B" com botões de navegação `<` e `>`.
+  - No modo compacto (pílula) e expandido de trecho veicular, migrar botões para `<Button>`.
+- `__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx`:
+  - Adicionar testes verificando ausência de quebras, correta emissão de eventos e renderização dos botões shadcn.
+
+### 2. Critérios de Aceite Verificáveis
+1. `npm test -- __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx` (suíte 100% verde).
+2. `! grep -n '<button' __utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx` (nenhuma tag `<button>` nativa remanescente).
+3. `npm run typecheck` (zero erros de tipagem).
+4. `npm run lint` (zero violações de lint).
+
+### 3. Decisões Arquiteturais e Reuso
+- **ADR-004**: Uso obrigatório dos componentes primitivos shadcn/ui.
+- **ADR-006**: Cores mapeadas para tokens semânticos do tema (`border-border`, `bg-card`, `text-foreground`, etc.).
+- **Reuso**: `src/components/ui/button.tsx` (`Button`), ícones `lucide-react`.
+
+### 4. Proporcionalidade e Avaliação
+- Escopo limitado estritamente a 1 componente do laboratório e sua suíte de testes.
+- Carga: `P` (2 arquivos). Complexidade: `Baixa`. Dimensão dominante: `validacao_discriminatoria`.
+
+## Desfecho e Validação Real
+
+A migração de botões e o ajuste de layout do painel de inspeção de trechos e paradas (`LegInspector`) foram concluídos com sucesso.
+
+### 1. Comportamento Observado e Entregas
+- **15 botões nativos migrados:** Todos os elementos `<button>` nativos em `LegInspector.tsx` foram convertidos para a primitiva `<Button>` do design system (`src/components/ui/button.tsx`), aplicando variantes semânticas (`outline`, `ghost`, `default`, tamanhos `sm` e `icon`) e tokens de tema (`text-foreground`, `border-border`, etc.).
+- **Estouro de layout eliminado:** O cabeçalho da inspeção de parada foi reestruturado em duas linhas lógicas:
+  - A linha superior acomoda o título da parada e os botões de ação à direita ("Ver Trecho" e botão fechar), garantindo espaço horizontal e eliminando o vazamento lateral do botão "Ver Trecho".
+  - A sub-barra acomoda a navegação entre endereços da parada ("Endereço #A/B" com botões acessíveis `<` e `>`).
+- **Suíte de testes enriquecida:** Adicionados cenários em `LegInspector.test.tsx` cobrindo acionamento das ações de cabeçalho e navegação nos modos contraído e expandido (13 testes passando).
+
+### 2. Armadilhas e Aprendizados de Ambiente
+- **Contratos de texto no DOM:** Manter a interpolação `Endereço #{idx}/{total}` dentro do mesmo elemento de texto garante retrocompatibilidade com buscas `getByText` do Testing Library e leitura contínua por leitores de tela.
+- **Tipagem de modelo:** O domínio do laboratório define `LabStopKind` como `"singleton" | "grouped"`, exigindo coerência em mocks e contratos de teste.
+
+### 3. Resultado dos Gates
+- **tipos:** APROVADO (`tsc -b`, código 0).
+- **lint:** APROVADO (`eslint .`, código 0, formatado com Prettier).
+- **testes:** APROVADO (suíte de testes completa, código 0).
+- **build:** APROVADO (geração de artefatos de produção sem erros, código 0).
+
+```json mentor:memoria
+{
+  "resultado": "15 botões nativos substituídos por Button shadcn em LegInspector.tsx, vazamento de layout do botão Ver Trecho resolvido com reorganização em duas linhas do cabeçalho e suíte de testes ampliada com 100% de aprovação nos gates",
+  "aprendizados": [
+    "Dividir o cabeçalho de inspeção em título/ações no topo e sub-barra para paginação de endereços resolve o estouro em larguras restritas (max-w-sm) sem perder densidade de informação",
+    "LabStopKind utiliza 'singleton' para paradas individuais no modelo de dados do laboratório"
+  ],
+  "limites_conhecidos": [
+    "A sincronização do enquadramento/zoom no mapa Leaflet ao trocar de endereço via setas do LegInspector será conectada na Fatia 3 (TASK-RF-089) através dos callbacks onPrevAddress e onNextAddress"
+  ]
+}
+```
+

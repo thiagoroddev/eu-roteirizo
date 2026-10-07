@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, ArrowRight, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 
@@ -140,56 +141,69 @@ export const LegInspector = ({
 
     return (
       <div className="p-3 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-2xl text-xs space-y-2.5 select-none max-w-sm w-full animate-in fade-in duration-150">
-        {/* Cabeçalho com Navegação de Endereços < > */}
-        <div className="flex items-center justify-between border-b border-border pb-1.5">
-          <div className="flex items-center gap-1.5 font-semibold text-foreground">
-            <MapPin className="h-4 w-4 text-orange-500 shrink-0" aria-hidden="true" />
-            <span className="text-xs font-semibold text-foreground whitespace-nowrap">
-              Inspeção da Parada #{stopIndex + 1}/{totalStops}
-            </span>
-            <div className="flex items-center gap-1 ml-1">
-              <button
+        {/* Cabeçalho com Título, Ações e Navegação de Endereços */}
+        <div className="border-b border-border pb-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 font-semibold text-foreground min-w-0">
+              <MapPin className="h-4 w-4 text-orange-500 shrink-0" aria-hidden="true" />
+              <span className="text-xs font-semibold text-foreground truncate">
+                Inspeção da Parada #{stopIndex + 1}/{totalStops}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {onClearFocusedStop && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onClearFocusedStop}
+                  className="h-6 px-2 text-[10px] font-semibold text-primary"
+                  title="Voltar para a navegação de trechos veiculares entre paradas"
+                >
+                  Ver Trecho
+                </Button>
+              )}
+              {onClose && (
+                <Button type="button" variant="ghost" size="icon" onClick={onClose} className="h-6 w-6 text-muted-foreground hover:text-foreground" aria-label="Fechar inspeção">
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Navegação entre endereços da parada */}
+          <div className="flex items-center justify-between bg-muted/30 px-2 py-1 rounded text-[11px]">
+            <span className="text-muted-foreground font-medium">Navegação:</span>
+            <div className="flex items-center gap-1">
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 onClick={onPrevAddress}
                 disabled={!hasPrevAddr}
                 aria-label="Endereço anterior"
                 title="Endereço anterior na parada"
-                className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+                className="h-5 w-5 rounded"
               >
                 <ChevronLeft className="h-3 w-3" />
-              </button>
-              <span className="font-mono text-xs px-0.5 whitespace-nowrap">
+              </Button>
+              <span className="font-mono text-xs px-1 whitespace-nowrap text-foreground font-medium">
                 Endereço #{activeAddrIdx + 1}/{totalAddr}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 onClick={onNextAddress}
                 disabled={!hasNextAddr}
                 aria-label="Próximo endereço"
                 title="Próximo endereço na parada"
-                className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+                className="h-5 w-5 rounded"
               >
                 <ChevronRight className="h-3 w-3" />
-              </button>
+              </Button>
             </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {onClearFocusedStop && (
-              <button
-                type="button"
-                onClick={onClearFocusedStop}
-                className="px-2 py-0.5 rounded border border-border bg-background hover:bg-muted text-primary text-[10px] font-semibold transition-colors cursor-pointer"
-                title="Voltar para a navegação de trechos veiculares entre paradas"
-              >
-                Ver Trecho
-              </button>
-            )}
-            {onClose && (
-              <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted cursor-pointer" aria-label="Fechar inspeção">
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
           </div>
         </div>
 
@@ -345,29 +359,15 @@ export const LegInspector = ({
       <div className="p-1.5 px-2.5 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-xl flex items-center gap-2 text-xs select-none">
         {/* Controles de Navegação < Trecho X/Y > */}
         <div className="flex items-center gap-0.5">
-          <button
-            type="button"
-            onClick={onPrevLeg}
-            disabled={!hasPrev}
-            aria-label="Trecho anterior"
-            title="Navegar para o trecho anterior"
-            className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
-          >
+          <Button type="button" variant="outline" size="icon" onClick={onPrevLeg} disabled={!hasPrev} aria-label="Trecho anterior" title="Navegar para o trecho anterior" className="h-6 w-6 rounded">
             <ChevronLeft className="h-3.5 w-3.5" />
-          </button>
+          </Button>
           <span className="font-semibold text-foreground text-[11px] whitespace-nowrap px-1 font-mono">
             #{legIndex + 1}/{total}
           </span>
-          <button
-            type="button"
-            onClick={onNextLeg}
-            disabled={!hasNext}
-            aria-label="Próximo trecho"
-            title="Navegar para o próximo trecho"
-            className="p-1 rounded border border-border bg-background hover:bg-muted text-foreground disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
-          >
+          <Button type="button" variant="outline" size="icon" onClick={onNextLeg} disabled={!hasNext} aria-label="Próximo trecho" title="Navegar para o próximo trecho" className="h-6 w-6 rounded">
             <ChevronRight className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         </div>
 
         {/* Resumo De ➔ Para */}
@@ -386,29 +386,33 @@ export const LegInspector = ({
         {/* Botão de Inspecionar Endereços da Parada, Expansão e Fechar */}
         <div className="flex items-center gap-1 border-l border-border pl-1.5 ml-auto">
           {onInspectStopAddresses && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onInspectStopAddresses}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 h-6 px-1.5 border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-medium"
               title="Inspecionar endereços a pé desta parada"
             >
               <MapPin className="h-3 w-3" />
               <span>Endereços</span>
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setIsExpanded(true)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer text-[10px] font-medium"
+            className="inline-flex items-center gap-1 h-6 px-2 text-foreground text-[10px] font-medium"
             title="Expandir detalhes técnicos do trecho"
           >
             <span>Detalhes</span>
             <ChevronUp className="h-3 w-3" />
-          </button>
+          </Button>
           {onClose && (
-            <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted cursor-pointer" aria-label="Fechar inspeção">
+            <Button type="button" variant="ghost" size="icon" onClick={onClose} className="h-6 w-6 text-muted-foreground hover:text-foreground" aria-label="Fechar inspeção">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -423,35 +427,23 @@ export const LegInspector = ({
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
           <Info className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={onPrevLeg}
-              disabled={!hasPrev}
-              aria-label="Trecho anterior"
-              title="Trecho anterior"
-              className="p-0.5 rounded border border-border bg-background hover:bg-muted disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-            >
+            <Button type="button" variant="outline" size="icon" onClick={onPrevLeg} disabled={!hasPrev} aria-label="Trecho anterior" title="Trecho anterior" className="h-6 w-6 rounded">
               <ChevronLeft className="h-3 w-3" />
-            </button>
+            </Button>
             <span className="font-mono text-xs">
               Trecho #{legIndex + 1}/{total}
             </span>
-            <button
-              type="button"
-              onClick={onNextLeg}
-              disabled={!hasNext}
-              aria-label="Próximo trecho"
-              title="Próximo trecho"
-              className="p-0.5 rounded border border-border bg-background hover:bg-muted disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-            >
+            <Button type="button" variant="outline" size="icon" onClick={onNextLeg} disabled={!hasNext} aria-label="Próximo trecho" title="Próximo trecho" className="h-6 w-6 rounded">
               <ChevronRight className="h-3 w-3" />
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={async () => {
               const text = generateLegInspectionReport(leg, legIndex);
               const ok = await copyToClipboard(text);
@@ -460,27 +452,29 @@ export const LegInspector = ({
                 setTimeout(() => setIsCopied(false), 2000);
               }
             }}
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer text-[10px]"
+            className="inline-flex items-center gap-1 h-6 px-1.5 text-foreground text-[10px]"
             title="Copiar dados deste trecho em Markdown para IA"
           >
             {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
             <span>{isCopied ? "Copiado!" : "Copiar"}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setIsExpanded(false)}
-            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer text-[10px]"
+            className="inline-flex items-center gap-0.5 h-6 px-1.5 text-foreground text-[10px]"
             title="Recolher para modo compacto"
           >
             <span>Recolher</span>
             <ChevronDown className="h-3 w-3" />
-          </button>
+          </Button>
 
           {onClose && (
-            <button type="button" onClick={onClose} className="rounded p-0.5 text-muted-foreground hover:bg-muted cursor-pointer" aria-label="Fechar inspeção">
+            <Button type="button" variant="ghost" size="icon" onClick={onClose} className="h-6 w-6 text-muted-foreground hover:text-foreground" aria-label="Fechar inspeção">
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -494,14 +488,16 @@ export const LegInspector = ({
 
       {/* Botão de Ação Rápida para Inspecionar Endereços da Parada de Destino (se for parada agrupada) */}
       {onInspectStopAddresses && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onInspectStopAddresses}
-          className="w-full py-1.5 px-2.5 rounded border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          className="w-full h-8 border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-semibold text-xs flex items-center justify-center gap-1.5"
         >
           <MapPin className="h-3.5 w-3.5 text-orange-500" />
           <span>Inspecionar Endereços desta Parada a Pé</span>
-        </button>
+        </Button>
       )}
 
       {/* Grid de Métricas Principais */}
