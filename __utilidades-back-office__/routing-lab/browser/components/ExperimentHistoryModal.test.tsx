@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ExperimentHistoryModal } from "./ExperimentHistoryModal";
-import { formatScenarioDisplayName, extractShortAtCode, extractManifestNeighborhood, isManifestEdited } from "../historyHelpers";
+import { formatScenarioDisplayName, extractShortAtCode, extractManifestNeighborhood, isManifestEdited, getRoutingEngineLabel, sortRunsNewestFirst } from "../historyHelpers";
 import type { LabRunManifest } from "../../core/manifest";
 import { PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
 import { createIndividualScenario } from "../../core/scenario";
@@ -85,6 +85,27 @@ describe("ExperimentHistoryModal helpers", () => {
     };
     expect(isManifestEdited(editedRun as LabRunManifest)).toBe(true);
   });
+
+  it("ordena cópia por data decrescente, desempata por id e deixa datas inválidas no fim", () => {
+    const runs = [
+      { runId: "b", createdAt: "2026-10-01T10:00:00Z" },
+      { runId: "z", createdAt: "data-inválida" },
+      { runId: "a", createdAt: "2026-10-02T10:00:00Z" },
+      { runId: "c", createdAt: "2026-10-01T10:00:00Z" },
+    ] as LabRunManifest[];
+    const originalOrder = runs.map((run) => run.runId);
+
+    expect(sortRunsNewestFirst(runs).map((run) => run.runId)).toEqual(["a", "b", "c", "z"]);
+    expect(runs.map((run) => run.runId)).toEqual(originalOrder);
+  });
+
+  it("identifica apenas fingerprints conhecidos e usa fallback neutro", () => {
+    expect(getRoutingEngineLabel("valhalla:local")).toBe("Valhalla (Local)");
+    expect(getRoutingEngineLabel("synthetic_geodesic_v1")).toBe("Geodésico (Sintético)");
+    expect(getRoutingEngineLabel("a".repeat(64))).toBe("Local (A*)");
+    expect(getRoutingEngineLabel("rg1")).toBe("não identificado");
+    expect(getRoutingEngineLabel(undefined)).toBe("não identificado");
+  });
 });
 
 describe("ExperimentHistoryModal component", () => {
@@ -96,7 +117,7 @@ describe("ExperimentHistoryModal component", () => {
       scenarioName: "Romaneio: 19-11-2025 (51 paradas, 65 pacotes)",
       deliveryCount: 51,
       packageCount: 65,
-      roadGraphFingerprint: "rg1",
+      roadGraphFingerprint: "valhalla:local",
       endpoints: { start: { kind: "free" }, end: { kind: "free" } },
       formula: PRESET_VEHICLE_DISTANCE,
       status: "completed",
@@ -118,7 +139,7 @@ describe("ExperimentHistoryModal component", () => {
       scenarioName: "Romaneio: 19-11-2025 (51 paradas, 65 pacotes) (Editado - 17 paradas)",
       deliveryCount: 17,
       packageCount: 23,
-      roadGraphFingerprint: "rg2",
+      roadGraphFingerprint: "a".repeat(64),
       endpoints: { start: { kind: "free" }, end: { kind: "free" } },
       formula: PRESET_VEHICLE_DISTANCE,
       status: "completed",
@@ -196,6 +217,21 @@ describe("ExperimentHistoryModal component", () => {
     expect(screen.queryByText(/51 paradas/i)).toBeNull();
   });
 
+  it("mostra primeiro a rodada mais nova, identifica o motor e preserva a ordem no filtro", () => {
+    const savedRuns = [...mockRuns];
+    render(
+      <ExperimentHistoryModal isOpen={true} savedRuns={savedRuns} isLoading={false} onClose={vi.fn()} onLoadRun={vi.fn()} onDeleteRun={vi.fn()} onExportRun={vi.fn()} onImportPackage={vi.fn()} />
+    );
+
+    const cards = screen.getAllByTestId(/^history-card-/);
+    expect(cards.map((card) => card.getAttribute("data-testid"))).toEqual(["history-card-run_edited_002", "history-card-run_orig_001"]);
+    expect(screen.getAllByTestId("badge-engine").map((badge) => badge.textContent)).toEqual(["Motor: Local (A*)", "Motor: Valhalla (Local)"]);
+    expect(savedRuns.map((run) => run.runId)).toEqual(["run_orig_001", "run_edited_002"]);
+
+    fireEvent.change(screen.getByPlaceholderText(/Filtrar por nome/i), { target: { value: "19-11-2025" } });
+    expect(screen.getAllByTestId(/^history-card-/).map((card) => card.getAttribute("data-testid"))).toEqual(["history-card-run_edited_002", "history-card-run_orig_001"]);
+  });
+
   it("dispara callbacks de abrir, exportar e excluir", () => {
     const handleLoadRun = vi.fn();
     const handleDeleteRun = vi.fn();
@@ -217,15 +253,15 @@ describe("ExperimentHistoryModal component", () => {
 
     const openButtons = screen.getAllByRole("button", { name: /Abrir/i });
     fireEvent.click(openButtons[0]);
-    expect(handleLoadRun).toHaveBeenCalledWith(mockRuns[0]);
+    expect(handleLoadRun).toHaveBeenCalledWith(mockRuns[1]);
     expect(handleClose).toHaveBeenCalled();
 
-    const exportBtn = screen.getByLabelText(`Exportar rodada ${mockRuns[0].runId}`);
+    const exportBtn = screen.getByLabelText(`Exportar rodada ${mockRuns[1].runId}`);
     fireEvent.click(exportBtn);
-    expect(handleExportRun).toHaveBeenCalledWith(mockRuns[0]);
+    expect(handleExportRun).toHaveBeenCalledWith(mockRuns[1]);
 
-    const deleteBtn = screen.getByLabelText(`Excluir rodada ${mockRuns[0].runId}`);
+    const deleteBtn = screen.getByLabelText(`Excluir rodada ${mockRuns[1].runId}`);
     fireEvent.click(deleteBtn);
-    expect(handleDeleteRun).toHaveBeenCalledWith(mockRuns[0].runId);
+    expect(handleDeleteRun).toHaveBeenCalledWith(mockRuns[1].runId);
   });
 });

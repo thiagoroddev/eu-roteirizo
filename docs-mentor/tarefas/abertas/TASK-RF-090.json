@@ -1,0 +1,58 @@
+{
+  "id": "TASK-RF-090",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "StepNavigator: migrar botões de passos para Button shadcn e tokens de tema",
+  "fatia_de": "TASK-RF-086",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:59",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md",
+    "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363"
+    }
+  }
+}

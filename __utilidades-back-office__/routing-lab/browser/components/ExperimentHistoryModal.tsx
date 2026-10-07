@@ -14,6 +14,7 @@ import { useState, useMemo } from "react";
 import type { LabRunManifest } from "../../core/manifest";
 import { LAB_LABELS } from "../labels";
 import { History, X, Trash2, Download, Upload, CheckCircle2, FolderOpen, Search, Scissors, MapPin, Package, Navigation } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export interface ExperimentHistoryModalProps {
   readonly isOpen: boolean;
@@ -26,7 +27,7 @@ export interface ExperimentHistoryModalProps {
   readonly onImportPackage: (file: File) => void;
 }
 
-import { isManifestEdited, formatScenarioDisplayName, extractShortAtCode, extractManifestNeighborhood } from "../historyHelpers";
+import { isManifestEdited, formatScenarioDisplayName, extractShortAtCode, extractManifestNeighborhood, getRoutingEngineLabel, sortRunsNewestFirst } from "../historyHelpers";
 
 export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, onLoadRun, onDeleteRun, onExportRun, onImportPackage }: ExperimentHistoryModalProps) => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -39,10 +40,11 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
   };
 
   const filteredRuns = useMemo(() => {
+    const sortedRuns = sortRunsNewestFirst(savedRuns);
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return savedRuns;
+    if (!term) return sortedRuns;
 
-    return savedRuns.filter((run) => {
+    return sortedRuns.filter((run) => {
       const displayTitle = formatScenarioDisplayName(run.scenarioName).toLowerCase();
       const rawTitle = run.scenarioName.toLowerCase();
       const runId = run.runId.toLowerCase();
@@ -153,6 +155,10 @@ export const ExperimentHistoryModal = ({ isOpen, savedRuns, isLoading, onClose, 
                           AT: {shortAt}
                         </span>
                       )}
+
+                      <Badge data-testid="badge-engine" variant="outline" className="px-1.5 py-0.5 text-[10px]">
+                        Motor: {getRoutingEngineLabel(run.roadGraphFingerprint)}
+                      </Badge>
 
                       {/* Bairro */}
                       {neighborhood && (

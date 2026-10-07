@@ -1,0 +1,294 @@
+{
+  "id": "TASK-BG-060",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Histórico do laboratório: ordenar experimentos do mais recente ao mais antigo e identificar o motor usado",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 06:03",
+  "iniciada_em": "07/10/26 06:05",
+  "commit_base": "c404e805af16c7601d2ac87c22f63f984759e634",
+  "concluida_em": "07/10/26 07:42",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/historyHelpers.ts — adicionar ordenação pura por data e resolução do rótulo do motor a partir da identificação já persistida no manifesto, com fallback explícito para motor não identificado.",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx — ordenar cópia das rodadas por createdAt decrescente antes de filtrar/renderizar e mostrar badge independente para o motor, distinto do AT e da fórmula.",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx — cobrir ordenação, empates/datas inválidas, ordem após filtro, rótulos dos motores atuais e fallback sem identificação."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O histórico mostra os experimentos mais recentes primeiro, usando createdAt, sem mutar a lista recebida nem alterar a ordem persistida.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx > ordena por createdAt decrescente sem mutar savedRuns"
+      },
+      {
+        "texto": "Empates preservam uma ordem determinística e datas inválidas ficam depois das datas válidas; a busca filtra a lista mantendo a ordem cronológica resultante.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx > mantém ordem determinística em empate, data inválida e filtro"
+      },
+      {
+        "texto": "Cada cartão identifica o motor usado em badge próprio, separado do código AT; valores conhecidos de Valhalla, A* local e modo sintético recebem rótulos corretos, e valor ausente/desconhecido não é apresentado como motor conhecido.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx > identifica o motor e não confunde AT com motor"
+      }
+    ],
+    "pedido_original": "faz a tarefa que mexe no historico do lab. os ultimos esperimentos ficam no final tem que ser o contrario. E precisa ter marcador que mostra qual foi o motor usado.",
+    "solucao_sugerida": "Ordenar a lista visível por data mais recente primeiro e acrescentar um marcador legível com o motor da rodada.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Ordenar uma cópia na camada de apresentação, pelo createdAt do manifesto, antes do filtro do modal.",
+        "pegaria_o_caso": "Sim. Corrige a ordem vista pelo usuário sem mudar persistência nem outros consumidores de savedRuns; preservar a cópia evita mutação compartilhada.",
+        "custo": "Ordenação O(n log n) no modal, sem dependências ou migração."
+      },
+      {
+        "pratica": "Ordenar o resultado no repositório IndexedDB ou no carregamento de useLabStorage.",
+        "pegaria_o_caso": "Sim, mas muda a ordem para todos os consumidores do histórico, não apenas o modal solicitado.",
+        "custo": "Escopo mais amplo em armazenamento/hook e testes; não há benefício atual que justifique alterar o contrato."
+      },
+      {
+        "pratica": "Exibir o motor pelo roadGraphFingerprint já persistido, reconhecendo os identificadores vigentes e usando fallback neutro para valores desconhecidos.",
+        "pegaria_o_caso": "Sim para os motores registrados hoje: o Valhalla usa o identificador valhalla:local, o A* local usa o fingerprint da malha e o modo sintético usa seu sentinela. O classificador também reconhece o identificador do A* por tempo quando este for gravado no fingerprint.",
+        "custo": "Pequeno e retrocompatível; exige teste dos valores legados e fallback para não inferir um motor quando o identificador não for reconhecido."
+      },
+      {
+        "pratica": "Adicionar um campo routingEngine explícito ao manifesto e preenchê-lo no Worker.",
+        "pegaria_o_caso": "Sim e é o contrato mais explícito caso o fingerprint deixe de distinguir os motores.",
+        "custo": "Altera criação e persistência de manifesto, compatibilidade com dados antigos e o Worker que está sendo alterado pela SPIKE-006; custo e risco maiores que a correção localizada solicitada."
+      }
+    ],
+    "problema_canonico": "Ordenação cronológica descendente de coleção na apresentação e identificação da proveniência do motor; sem nome canônico de algoritmo de domínio.",
+    "discordancia": {
+      "o_que_faria_diferente": "Usaria primeiro os metadados já persistidos e ordenaria somente a projeção do histórico. Só adicionaria campo ao manifesto se os identificadores atuais deixarem de distinguir os motores.",
+      "o_que_preocupa": "roadGraphFingerprint é um identificador técnico, não um rótulo de UI. O código deve reconhecer apenas formatos conhecidos e mostrar 'Motor não identificado' para qualquer outro valor, evitando atribuição falsa em dados importados ou motores futuros.",
+      "o_que_existe_pronto_80_porcento": "O próprio manifesto já persiste createdAt e roadGraphFingerprint; o modal já tem filtros e cartões; o projeto tem a primitiva shadcn Badge. Nenhuma biblioteca externa é necessária."
+    },
+    "impacto": "Somente a apresentação do histórico do laboratório. A lista persistida e os dados das rodadas não mudam; o ranking, os cálculos e a ordem das paradas não mudam.",
+    "riscos": [
+      "Manifestos antigos ou pacotes importados podem conter identificador de motor ausente ou não reconhecido; mostrar fallback neutro, sem adivinhar.",
+      "createdAt malformado pode produzir comparação instável se não for tratado explicitamente; colocar datas inválidas depois das válidas e cobrir empates em teste.",
+      "Um motor futuro pode usar novo formato de roadGraphFingerprint; o badge deve preferir 'Motor não identificado' até o mapeamento ser atualizado."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram inverter a ordem e identificar o motor nos cartões; proponho duas funções puras reutilizando os metadados e a primitiva visual existentes, porque isso corrige apenas a lista do histórico e evita migração, nova dependência ou mudança no fluxo de execução.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "porque_nao_automatizado": "A ordenação e a resolução do badge serão cobertas por testes automatizados; a leitura visual do badge e a navegação do modal precisam de smoke manual conforme o gate de UI do projeto.",
+      "roteiro": "Abrir o laboratório e o Histórico de Experimentos com rodadas de datas diferentes e motores mistos. Confirmar que a mais nova fica no topo; que os badges dizem A* local ou Valhalla e ficam separados do badge AT; filtrar por nome e confirmar que a ordem recente-primeiro permanece; abrir um registro antigo/desconhecido e confirmar o fallback neutro.",
+      "artefato": null,
+      "casos": null
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": null,
+      "itens": [
+        {
+          "adr": "ADR-001",
+          "aplicacao": "Helpers e nomes de código em inglês; textos dos badges em português, conforme UI_LABELS/idioma do projeto.",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-004",
+          "aplicacao": "Reutilizar a primitiva Badge de src/components/ui/badge.tsx e os tokens existentes; não criar estilo ou componente visual paralelo.",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "LabRunManifest.createdAt e roadGraphFingerprint: origem persistida para data e identificação do motor.",
+        "__utilidades-back-office__/routing-lab/browser/historyHelpers.ts: módulo puro já responsável por normalização e extração de metadados do histórico.",
+        "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx: cartões, filtros e estados de carregamento/vazio já existentes.",
+        "src/components/ui/badge.tsx: primitiva de badge do design system."
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Planejamento individual com alternativas, reuso, escopo e critérios verificáveis.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Adicionar o marcador no cartão usando a primitiva visual existente e preservar os estados do modal.",
+          "origem": ".mentor/skills/ui-design"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Provar a ordenação, empates, legado e distinção entre AT e motor com testes determinísticos.",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "É necessário confirmar o formato dos identificadores persistidos e tratar manifestos antigos/importados sem rotular um motor incorretamente.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Mudança localizada no helper e modal do histórico, com testes de apresentação e sem mudança no contrato de armazenamento.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 07:50",
+      "commit_execucao": "3be4ae1a3a0ae6df00bf62964463c8325f48d0cf",
+      "arvore_hash": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-060-tipos-1791370214573.log",
+      "chave_cache": "e85ab42deeab7b057cf57486189dedd65fb8b93ee0ab192db74404b148ba284a",
+      "digest_insumos": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 07:50",
+      "commit_execucao": "3be4ae1a3a0ae6df00bf62964463c8325f48d0cf",
+      "arvore_hash": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-060-lint-1791370235664.log",
+      "chave_cache": "642faf0b82d8bc071f69eead7c42c5fc97c69934769a21a5d1fa5b3390d1dd04",
+      "digest_insumos": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg060-historico-lab/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:528305) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "07/10/26 07:51",
+      "commit_execucao": "3be4ae1a3a0ae6df00bf62964463c8325f48d0cf",
+      "arvore_hash": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-060-testes-1791370274842.log",
+      "chave_cache": "0c2e50e923ca5b17e40b7e8f181555d02a2dafb7622247b2b6c8ca989e3b3d48",
+      "digest_insumos": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "vermelho_dispensado": {
+        "dispensado_em": "07/10/26 07:41",
+        "motivo": "Prova por mutação: inverter temporariamente a comparação para return timeA - timeB fez falhar o teste 'ordena cópia por data decrescente, desempata por id e deixa datas inválidas no fim' (npm run test -- __utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx); a fonte foi restaurada e o gate completo npm run test passou verde na árvore final."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 07:51",
+      "commit_execucao": "3be4ae1a3a0ae6df00bf62964463c8325f48d0cf",
+      "arvore_hash": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-060-build-1791370289583.log",
+      "chave_cache": "d039e529b8be36a3e57baeb937a96dec1bdcc613a231363d8a92727280cbecca",
+      "digest_insumos": "1c5aa1e582010726fd6928e14c3a49b7d310a698",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Smoke visual no histórico: confirmei ordem da data mais recente ao início da lista, filtro mantendo ordem e badges separados do AT. Após correção, o registro sem fingerprint aparece como Motor: não identificado, sem repetição do rótulo.",
+      "executado_em": "07/10/26 07:30",
+      "commit_execucao": "c404e805af16c7601d2ac87c22f63f984759e634",
+      "arvore_hash": "9b7bc6e3fd49f4e301966699a31cf26450a04eed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 07:30",
+  "validacao_motivo": "Smoke visual no histórico: confirmei ordem da data mais recente ao início da lista, filtro mantendo ordem e badges separados do AT. Após correção, o registro sem fingerprint aparece como Motor: não identificado, sem repetição do rótulo.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--07h42--TASK-BG-060--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "07/10/26 07:33",
+    "commit_base": "c404e805af16c7601d2ac87c22f63f984759e634",
+    "digest_do_codigo": "489a67e2febd7bddff9ac9f1f130d3b9334709277ac6fd9ce5db72db11463a81",
+    "duracao_ms": 1712,
+    "linhas_adicionadas": 75,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ExperimentHistoryModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/historyHelpers.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisei os três arquivos de código da tarefa contra os critérios de aceite. A ordenação copia a entrada, usa createdAt decrescente, ordena datas inválidas ao fim e desempata pelo runId; o modal ordena antes do filtro e reutiliza Badge. Conferi também os estados preservados, o fallback de identificador desconhecido, os testes, os padrões ui-design/test-design/Tailwind, LGPD e RNF-21. Não houve alteração de persistência, cálculos ou I/O nesta tarefa.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/historyHelpers.ts",
+        "linha": 26,
+        "problema": "A classificação de fingerprint desconhecido retorna o rótulo neutro sem registrar evento. A RNF-21 prevê log estruturado em fluxos que caem em fallback; a infraestrutura central de logs ainda está planejada.",
+        "sugestao": "Ao executar a migração de logs do laboratório em TASK-RNF-001, inclua este caso em um ponto que registre a ocorrência uma vez, sem emitir um log em cada renderização do cartão, e cubra-o com teste.",
+        "destino": "tarefa",
+        "motivo": null
+      }
+    ]
+  }
+}

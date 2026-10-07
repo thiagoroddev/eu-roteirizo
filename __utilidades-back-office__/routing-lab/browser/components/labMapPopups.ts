@@ -1,0 +1,294 @@
+/**
+ * browser/components/labMapPopups.ts - Módulo desacoplado de popups, marcadores e tratamento
+ * de endereços para o mapa do laboratório de roteirização (TASK-RF-088).
+ *
+ * Centraliza e padroniza a formatação de tooltips e popups para Leaflet, garantindo paridade
+ * de informações entre paradas individuais e agrupadas, desmembramento de tempo de atendimento
+ * e sanitização de IDs crus.
+ */
+
+import L from "leaflet";
+import type { NormalizedDelivery, OperationalAssumptions } from "../../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
+import { escapeHtml } from "../../../../src/utils/escapeHtml";
+
+export interface WalkTotalsLike {
+  readonly totalMeters: number;
+  readonly networkMeters: number;
+  readonly finalLegMeters: number;
+  readonly walkingSeconds: number;
+}
+
+export interface DeliveryServiceBreakdown {
+  readonly serviceSeconds: number;
+  readonly baseSeconds: number;
+  readonly extraPackageSeconds: number;
+  readonly extraPackagesCount: number;
+  readonly unitCount?: number;
+}
+
+export interface AnchorTooltipParams {
+  readonly seqNumber: number;
+  readonly isGrouped: boolean;
+  readonly addressCount: number;
+  readonly packageCount: number;
+  readonly walkHtml?: string;
+  readonly serviceTimeHtml: string;
+  readonly overheadSeconds: number;
+  readonly totalStopSeconds: number;
+  readonly radiusMeters?: number;
+  readonly radiusLabel?: string;
+  readonly maxDistAnchorMeters?: number;
+  readonly isCollapsible?: boolean;
+}
+
+export interface AnchorIconOptions {
+  readonly seqNumber?: number;
+  readonly isGrouped?: boolean;
+  readonly size?: number;
+  readonly title?: string;
+}
+
+const LOWERCASE_WORDS = new Set(["de", "da", "do", "das", "dos", "e"]);
+
+const toTitleCase = (text: string): string => {
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, idx) => {
+      const lower = word.toLowerCase();
+      if (idx > 0 && LOWERCASE_WORDS.has(lower)) {
+        return lower;
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+};
+
+/**
+ * Formata distância em metros ou quilômetros de maneira legível.
+ */
+export const formatDist = (meters?: number): string => {
+  if (meters === undefined || isNaN(meters)) return "—";
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+};
+
+/**
+ * Formata duração em segundos para s, min ou h min.
+ */
+export const formatDuration = (seconds?: number): string => {
+  if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
+  const mins = Math.round(seconds / 60);
+  if (seconds < 60) return `${Math.round(seconds)}s`;
+  return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
+};
+
+/**
+ * Gera HTML padrão com totais de caminhada (rede + trecho final).
+ */
+export const walkTotalsHtml = (walk: WalkTotalsLike): string =>
+  `🚶 Caminhada total (rede + trecho final): <strong>${formatDist(walk.totalMeters)}</strong><br/>` +
+  `&nbsp;&nbsp;&nbsp;Pela rede: <strong>${formatDist(walk.networkMeters)}</strong> · Trecho final (pino ↔ rua): <strong>${formatDist(walk.finalLegMeters)}</strong><br/>` +
+  `⏱️ Tempo a pé: <strong>${formatDuration(walk.walkingSeconds)}</strong><br/>`;
+
+/**
+ * Sanitiza identificadores e notas de endereços brutos gerados durante importação
+ * (como `addr?:...`, `stop_addr?:...`, `addr:...|...`, `addr!:...`),
+ * convertendo para uma apresentação limpa e legível.
+ */
+export const formatFriendlyAddress = (rawAddressOrId?: string | null): string => {
+  if (!rawAddressOrId || !rawAddressOrId.trim()) return "—";
+
+  const trimmed = rawAddressOrId.trim();
+
+  // Remove prefixo stop_ se presente para análise
+  const withoutStop = trimmed.startsWith("stop_") ? trimmed.slice(5) : trimmed;
+
+  // 1. Não confirmado: addr?:<texto>@<coord> ou addr?:<texto>
+  if (withoutStop.startsWith("addr?:")) {
+    const afterPrefix = withoutStop.slice(6);
+    const atIdx = afterPrefix.indexOf("@");
+    const addressText = atIdx >= 0 ? afterPrefix.slice(0, atIdx) : afterPrefix;
+    return toTitleCase(addressText.trim());
+  }
+
+  // 2. Confirmado: addr:<logradouro>|<numero>
+  if (withoutStop.startsWith("addr:")) {
+    const pipeIdx = withoutStop.indexOf("|");
+    if (pipeIdx >= 0) {
+      const street = withoutStop.slice(5, pipeIdx).trim();
+      const number = withoutStop.slice(pipeIdx + 1).trim();
+      return `${toTitleCase(street)}, ${number}`;
+    }
+  }
+
+  // 3. Não identificado: addr!:<indice>
+  if (withoutStop.startsWith("addr!:")) {
+    const index = withoutStop.slice(6).trim();
+    return `Endereço #${index}`;
+  }
+
+  return trimmed;
+};
+
+/**
+ * Calcula o detalhamento do tempo de serviço (base + pacotes adicionais).
+ */
+export const computeDeliveryServiceBreakdown = (delivery: NormalizedDelivery, assumptions?: OperationalAssumptions): DeliveryServiceBreakdown => {
+  const effectiveAssumptions = assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
+  const packages = delivery.packages ?? [];
+  const pkgCount = Math.max(1, packages.length);
+
+  if (effectiveAssumptions.serviceTimeModel === "legacy_constant") {
+    return {
+      serviceSeconds: effectiveAssumptions.baseDeliverySeconds,
+      baseSeconds: effectiveAssumptions.baseDeliverySeconds,
+      extraPackageSeconds: 0,
+      extraPackagesCount: 0,
+      unitCount: 1,
+    };
+  }
+
+  if (effectiveAssumptions.serviceTimeModel === "per_point_and_package") {
+    const extraPackageSeconds = packages.length * effectiveAssumptions.additionalPackageSeconds;
+    return {
+      serviceSeconds: effectiveAssumptions.baseDeliverySeconds + extraPackageSeconds,
+      baseSeconds: effectiveAssumptions.baseDeliverySeconds,
+      extraPackageSeconds,
+      extraPackagesCount: packages.length,
+      unitCount: 1,
+    };
+  }
+
+  const unitKeys = new Set<string>();
+  for (const pkg of packages) {
+    if (pkg.deliveryUnitKey) {
+      unitKeys.add(pkg.deliveryUnitKey);
+    }
+  }
+
+  const unitCount = unitKeys.size > 0 ? unitKeys.size : 1;
+  const extraPackagesCount = Math.max(0, pkgCount - unitCount);
+  const baseSeconds = unitCount * effectiveAssumptions.baseDeliverySeconds;
+  const extraPackageSeconds = extraPackagesCount * effectiveAssumptions.additionalPackageSeconds;
+  const serviceSeconds = baseSeconds + extraPackageSeconds;
+
+  return {
+    serviceSeconds,
+    baseSeconds,
+    extraPackageSeconds,
+    extraPackagesCount,
+    unitCount,
+  };
+};
+
+/**
+ * Calcula o detalhamento consolidado para múltiplas entregas (ex: parada agrupada).
+ */
+export const computeDeliveriesServiceBreakdown = (deliveries: readonly NormalizedDelivery[], assumptions?: OperationalAssumptions): DeliveryServiceBreakdown => {
+  let totalService = 0;
+  let totalBase = 0;
+  let totalExtraSeconds = 0;
+  let totalExtraCount = 0;
+  let totalUnits = 0;
+
+  for (const delivery of deliveries) {
+    const bd = computeDeliveryServiceBreakdown(delivery, assumptions);
+    totalService += bd.serviceSeconds;
+    totalBase += bd.baseSeconds;
+    totalExtraSeconds += bd.extraPackageSeconds;
+    totalExtraCount += bd.extraPackagesCount;
+    totalUnits += bd.unitCount ?? 1;
+  }
+
+  return {
+    serviceSeconds: totalService,
+    baseSeconds: totalBase,
+    extraPackageSeconds: totalExtraSeconds,
+    extraPackagesCount: totalExtraCount,
+    unitCount: totalUnits,
+  };
+};
+
+/**
+ * Renderiza o HTML do tempo de entrega com detalhamento de base e adicionais por pacotes.
+ */
+export const renderDeliveryServiceTimeHtml = (target: NormalizedDelivery | readonly NormalizedDelivery[] | DeliveryServiceBreakdown, assumptions?: OperationalAssumptions): string => {
+  const breakdown: DeliveryServiceBreakdown = Array.isArray(target)
+    ? computeDeliveriesServiceBreakdown(target, assumptions)
+    : "serviceSeconds" in target && "baseSeconds" in target
+      ? (target as DeliveryServiceBreakdown)
+      : computeDeliveryServiceBreakdown(target as NormalizedDelivery, assumptions);
+
+  const totalStr = formatDuration(breakdown.serviceSeconds);
+  const baseStr = formatDuration(breakdown.baseSeconds);
+
+  if (breakdown.extraPackagesCount > 0 && breakdown.extraPackageSeconds > 0) {
+    const extraLabel = breakdown.extraPackagesCount === 1 ? "1 pacote adicional" : `${breakdown.extraPackagesCount} pacotes adicionais`;
+    const extraTimeStr = formatDuration(breakdown.extraPackageSeconds);
+    return `⏱️ Tempo de entrega: <strong>${totalStr}</strong> (base: ${baseStr} + ${extraLabel}: ${extraTimeStr})`;
+  }
+
+  return `⏱️ Tempo de entrega: <strong>${totalStr}</strong> (base: ${baseStr})`;
+};
+
+/**
+ * Constrói o HTML padronizado para tooltips de âncoras viárias (veículo estacionado).
+ * Mantém paridade de detalhe entre paradas individuais e agrupadas.
+ */
+export const buildAnchorTooltipHtml = (params: AnchorTooltipParams): string => {
+  const badgeColor = params.isGrouped ? "#ea580c" : "#3b82f6";
+  const badgeLabel = params.isGrouped ? "AGRUPADA" : "INDIVIDUAL";
+  const addressLabel = params.addressCount === 1 ? "1 endereço" : `${params.addressCount} endereços`;
+  const packageLabel = params.packageCount === 1 ? "1 pacote" : `${params.packageCount} pacotes`;
+  const overheadStr = formatDuration(params.overheadSeconds);
+  const totalStr = formatDuration(params.totalStopSeconds);
+
+  let html = `<strong>🚗 Âncora Viária · Parada #${escapeHtml(String(params.seqNumber))}</strong> <span style="background: ${badgeColor}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${badgeLabel}</span><br/>`;
+  html += `Veículo estacionado na via · <strong>${addressLabel} a pé</strong> (📦 ${packageLabel})<br/>`;
+
+  if (params.walkHtml) {
+    html += params.walkHtml;
+  }
+
+  html += `${params.serviceTimeHtml}<br/>`;
+  html += `🛑 Tempo de parada (veículo): <strong>${overheadStr}</strong><br/>`;
+  html += `⏳ Tempo total na parada: <strong>${totalStr}</strong><br/>`;
+
+  if (params.radiusMeters !== undefined) {
+    const rLabel = params.radiusLabel ?? "Raio de agrupamento";
+    html += `🎯 ${escapeHtml(rLabel)}: <strong>${params.radiusMeters} m</strong><br/>`;
+  }
+
+  if (params.maxDistAnchorMeters !== undefined) {
+    html += `📏 Distância de caminhada da mais distante da âncora: <strong>${formatDist(params.maxDistAnchorMeters)}</strong><br/>`;
+  }
+
+  if (params.isCollapsible) {
+    html += `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para recolher parada</span>`;
+  } else {
+    html += `<span style="color: #64748b; font-size: 10px;">Âncora do veículo na via pública</span>`;
+  }
+
+  return html;
+};
+
+/**
+ * Cria o ícone padronizado para âncoras viárias no Leaflet (círculo com emoji de carro).
+ */
+export const createAnchorIcon = (options?: AnchorIconOptions): L.DivIcon => {
+  const size = options?.size ?? 24;
+  const half = Math.round(size / 2);
+  const titleAttr = options?.title ? ` title="${escapeHtml(options.title)}"` : options?.seqNumber !== undefined ? ` title="Âncora do veículo da Parada #${escapeHtml(String(options.seqNumber))}"` : "";
+
+  const fontSize = size >= 28 ? "13px" : size >= 24 ? "12px" : "10px";
+
+  const html = `<div style="background-color: #ea580c; color: #ffffff; width: ${size}px; height: ${size}px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 0 0 2px #ea580c, 0 2px 6px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: ${fontSize}; cursor: pointer;"${titleAttr}>🚗</div>`;
+
+  return L.divIcon({
+    className: "routing-lab-stop-anchor-pin",
+    html,
+    iconSize: [size, size],
+    iconAnchor: [half, half],
+  });
+};
