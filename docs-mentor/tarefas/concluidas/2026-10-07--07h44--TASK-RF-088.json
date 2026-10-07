@@ -1,0 +1,271 @@
+{
+  "id": "TASK-RF-088",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus",
+  "fatia_de": "TASK-RF-086",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:59",
+  "iniciada_em": "07/10/26 07:30",
+  "commit_base": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+  "concluida_em": "07/10/26 07:44",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Formatador amigável de endereço sanitiza IDs crus com prefixo addr?:",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > formatFriendlyAddress",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t formatFriendlyAddress",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts (20 tests | 14 skipped) 6ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t formatFriendlyAddress",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-0-1791369595615.log",
+          "executado_em": "07/10/26 07:39"
+        }
+      },
+      {
+        "texto": "Tempo de entrega desmembrado exibe base e tempo adicional por pacotes",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > renderDeliveryServiceTimeHtml",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t renderDeliveryServiceTimeHtml",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts (20 tests | 17 skipped) 5ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t renderDeliveryServiceTimeHtml",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-1-1791369604503.log",
+          "executado_em": "07/10/26 07:40"
+        }
+      },
+      {
+        "texto": "Popup da âncora unificado exibe totais da parada para paradas agrupadas e individuais",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > buildAnchorTooltipHtml",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t buildAnchorTooltipHtml",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts (20 tests | 18 skipped) 5ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t buildAnchorTooltipHtml",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-2-1791369609889.log",
+          "executado_em": "07/10/26 07:40"
+        }
+      },
+      {
+        "texto": "Ícone da âncora viária padronizado para todas as paradas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > createAnchorIcon",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t createAnchorIcon",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts (20 tests | 18 skipped) 5ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts -t createAnchorIcon",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-3-1791369626010.log",
+          "executado_em": "07/10/26 07:40"
+        }
+      },
+      {
+        "texto": "Tipagem completa sem erros no projeto",
+        "teste": "npm run typecheck",
+        "evidencia": {
+          "comando": "npm run typecheck",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-4-1791369640656.log",
+          "executado_em": "07/10/26 07:40"
+        }
+      },
+      {
+        "texto": "Conformidade total com regras ESLint sem avisos",
+        "teste": "npm run lint",
+        "evidencia": {
+          "comando": "npm run lint",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-criterio-5-1791369671490.log",
+          "executado_em": "07/10/26 07:41"
+        }
+      }
+    ],
+    "impacto": "Módulo isolado com geradores de popups, ícones e tratamento de endereços para o mapa do laboratório, unificando apresentação de paradas individuais e agrupadas",
+    "riscos": [
+      "Variações de strings de teste em componentes que consumirem este módulo na fatia seguinte"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Módulo novo isolado e desacoplado, sem alterar contratos ou arquivos existentes nesta etapa",
+    "decisoes_aplicaveis": [
+      "ADR-004",
+      "ADR-006"
+    ],
+    "reuso": {
+      "existentes": [
+        "routing-lab/core/evaluateGrouped.ts",
+        "src/utils/escapeHtml.ts",
+        "src/utils/markers/markerColors.ts"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts"
+      ]
+    },
+    "habilidades": {
+      "execucao": [
+        "ui-design",
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil_modelo": "economico",
+      "effort": "baixo"
+    },
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Módulo isolado labMapPopups com padronização de popups de âncoras/paradas, desmembramento de tempo adicional, tratamento de IDs crus de endereço e ícone unificado",
+      "porque": "Centraliza e unifica as informações entre paradas individuais e agrupadas do laboratório, fornecendo o módulo que a Fatia 3 (LaboratoryMap) consumirá"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 07:41",
+      "commit_execucao": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+      "arvore_hash": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-tipos-1791369698151.log",
+      "chave_cache": "b8c4fee4cf649cb2b1984c393ed150f54833db43adb4fe530aec768d6402b4d3",
+      "digest_insumos": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 07:42",
+      "commit_execucao": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+      "arvore_hash": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-lint-1791369722412.log",
+      "chave_cache": "0a2fa691f345eb38b82fb9e9b9115f6ee2469d92838a4f351641f6141c9a6e57",
+      "digest_insumos": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088\n\n ✓ src/__tests__/utils/routing/builder.test.ts (53 tests) 34ms\n... [4214 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-088/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "07/10/26 07:42",
+      "commit_execucao": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+      "arvore_hash": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-testes-1791369768821.log",
+      "chave_cache": "ab406997b43422c1cabe95ae7bc9b4e117ae1ae5afbe012185f7cae9fdd14104",
+      "digest_insumos": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 07:43",
+      "commit_execucao": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+      "arvore_hash": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-088-build-1791369785793.log",
+      "chave_cache": "1501b425d0036653cca017744ab1c4b3864af7d9e135ff56308eac230092ea1e",
+      "digest_insumos": "a642633d60fb7baa28825e1f881d7d333af72529",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--07h44--TASK-RF-088--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md",
+    "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363"
+    }
+  },
+  "revisao_de_task": {
+    "em": "07/10/26 07:43",
+    "commit_base": "fd7a8fc537de8f0e5ccaec8d5c31b4b74ab663e2",
+    "digest_do_codigo": "1307db0165755956552cd58957fe8689be9c346d7cfec128a913421b0bf60906",
+    "duracao_ms": 1422,
+    "linhas_adicionadas": 519,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:undefined"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "labMapPopups.ts e labMapPopups.test.ts: módulo desacoplado de popups, marcadores unificados, discriminação de tempo de entrega e tratamento de endereços sanitizados",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Módulo labMapPopups.ts e suíte labMapPopups.test.ts criados com 20 testes unitários verdes, unificando apresentação de popups, desmembramento de tempo de atendimento e ícone de âncora viária",
+    "aprendizados": [
+      "Identificadores addr?: com coordenadas anexadas via @ são higienizados preservando o nome legível em Title Case",
+      "L.divIcon constrói instâncias limpas em jsdom sem necessidade de renderizar container de mapa Leaflet",
+      "Manter o módulo desacoplado permite consumo direto por LaboratoryMap.tsx na Fatia 3 sem introduzir acoplamentos circulares"
+    ],
+    "limites_conhecidos": [
+      "A substituição das funções inline de LaboratoryMap.tsx pelos geradores de labMapPopups.ts é escopo exclusivo da Fatia 3 (TASK-RF-089)"
+    ]
+  }
+}
