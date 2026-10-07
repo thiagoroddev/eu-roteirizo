@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { caminhoCorrespondeDeclaracao, caminhos } from './arquivos.ts'
+import { agora, caminhoCorrespondeDeclaracao, caminhos, escreverJson, lerJson } from './arquivos.ts'
 import { arquivoEhCodigo } from './cmd-hooks.ts'
-import { HABILIDADES_DE_REVISAO } from './revisao-incremental.ts'
+import { HABILIDADES_DE_REVISAO, hashSha256 } from './revisao-incremental.ts'
+import type { PerfilDeProcesso } from './politica-rigor.ts'
 import { carregarContexto, carregarRequisitos, carregarTarefas } from './vistas.ts'
-import type { Ferramenta, Requisito, Tarefa } from './tipos.ts'
+import type { AchadoDaRevisao, Contexto, Ferramenta, Requisito, RevisaoDeTask, Tarefa } from './tipos.ts'
 
 /**
  * Revisao de task (TASK-CHORE-050): revisao leve so' do codigo que a tarefa criou e alterou,
@@ -37,13 +38,20 @@ export interface ItemDeCarga {
 export interface CargaDaRevisao {
   habilidades: ItemDeCarga[]
   padroes: ItemDeCarga[]
-  rnf: Array<{ id: string; enunciado: string }>
+  rnf: Array<{ id: string; enunciado: string; motivo?: string }>
   /** O que a revisao buscou e nao encontrou, com o comando para criar. */
   sugestoes: string[]
 }
 
 
-interface ConfiguracaoDaRevisao { lint_json?: string | null; inventario?: string[] }
+type SinaisDeTocado = { pacotes?: string[]; arquivos?: string[] }
+
+interface ConfiguracaoDaRevisao {
+  lint_json?: string | null
+  inventario?: string[]
+  /** RNF com sinais so' entram quando a tarefa toca a area deles; RNF sem entrada entra sempre. */
+  rnf?: Record<string, SinaisDeTocado>
+}
 
 function git(raiz: string, args: string[]): string {
   const r = spawnSync('git', args, { cwd: raiz, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -171,6 +179,7 @@ export function selecionarCarga(
   tarefa: Pick<Tarefa, 'plano'>,
   ferramentas: Ferramenta[],
   requisitos: Requisito[],
+  sinaisDosRnf: Record<string, SinaisDeTocado> = {},
 ): CargaDaRevisao {
   const sugestoes: string[] = []
   const habilidades = new Map<string, ItemDeCarga>()
@@ -193,12 +202,16 @@ export function selecionarCarga(
   const textos = new Map(escopo.map((a) => [a.caminho, existsSync(join(raiz, a.caminho)) ? readFileSync(join(raiz, a.caminho), 'utf8') : '']))
   const importados = new Set([...textos.values()].flatMap(pacotesImportados))
   const padroes: ItemDeCarga[] = []
-  for (const f of ferramentas) {
-    const sinais = f.sinais ?? {}
+  /** Por que os sinais casam com o que a tarefa tocou, ou null. */
+  const tocadoPor = (sinais: SinaisDeTocado): string | null => {
     const porPacote = [...importados].find((p) => cobrePacote(sinais.pacotes ?? [], p))
+    if (porPacote) return `importa ${porPacote}`
     const porArquivo = escopo.find((a) => caminhoCorrespondeDeclaracao(a.caminho, sinais.arquivos ?? []))
-    if (!porPacote && !porArquivo) continue
-    const motivo = porPacote ? `importa ${porPacote}` : `tocou ${porArquivo!.caminho}`
+    return porArquivo ? `tocou ${porArquivo.caminho}` : null
+  }
+  for (const f of ferramentas) {
+    const motivo = tocadoPor(f.sinais ?? {})
+    if (!motivo) continue
     if (f.padrao) {
       padroes.push({ nome: f.nome, caminho: f.padrao, motivo })
     } else {
@@ -215,9 +228,13 @@ export function selecionarCarga(
     }
   }
 
-  const rnf = requisitos
-    .filter((r) => r.tipo === 'RNF' && r.status !== 'cancelado')
-    .map((r) => ({ id: r.id, enunciado: r.enunciado }))
+  const rnf: CargaDaRevisao['rnf'] = []
+  for (const r of requisitos.filter((x) => x.tipo === 'RNF' && x.status !== 'cancelado')) {
+    const sinais = sinaisDosRnf[r.id]
+    if (!sinais) { rnf.push({ id: r.id, enunciado: r.enunciado }); continue }
+    const motivo = tocadoPor(sinais)
+    if (motivo) rnf.push({ id: r.id, enunciado: r.enunciado, motivo })
+  }
   return { habilidades: [...habilidades.values()], padroes, rnf, sugestoes }
 }
 
@@ -239,10 +256,22 @@ function quemUsaOQueMudou(raiz: string, escopo: ArquivoTocado[]): Array<{ nome: 
   return usos
 }
 
+
 function inventario(raiz: string, globs: string[]): string[] {
   if (!globs.length) return []
   return git(raiz, ['ls-files']).split('\n')
     .filter((p) => p && caminhoCorrespondeDeclaracao(p, globs) && !/\.(test|spec)\.[cm]?[jt]sx?$/.test(p))
+}
+
+/** Uma linha por pasta, so' o nome de cada arquivo: cem arquivos cabem em poucas linhas. */
+export function inventarioAgrupado(arquivos: string[]): string[] {
+  const porPasta = new Map<string, string[]>()
+  for (const a of arquivos) {
+    const i = a.lastIndexOf('/')
+    const pasta = i < 0 ? '.' : a.slice(0, i)
+    porPasta.set(pasta, [...(porPasta.get(pasta) ?? []), a.slice(i + 1).replace(/\.[cm]?[jt]sx?$/, '')])
+  }
+  return [...porPasta].sort(([a], [b]) => a.localeCompare(b)).map(([pasta, nomes]) => `- ${pasta}/: ${nomes.join(', ')}`)
 }
 
 const LIMITE_DA_LISTA = 60
@@ -258,34 +287,53 @@ function rodarLint(raiz: string, comando: string, escopo: ArquivoTocado[]): Resu
   return { ...filtrarLintPorLinhas(saida, escopo, raiz), erro: null }
 }
 
-export function revisar(id: string): number {
-  const raiz = caminhos().raiz
-  const tarefa = carregarTarefas().find((t) => t.id === id)
-  if (!tarefa) throw new Error(`Tarefa ${id} nao encontrada.`)
-  if (!tarefa.commit_base) throw new Error(`${id} nao tem commit_base: a revisao recorta o diff a partir do inicio da tarefa (task iniciar).`)
+/** O codigo revisado, por caminho e conteudo: mudou depois do registro, a revisao venceu. */
+export function digestDoCodigo(raiz: string, escopo: ArquivoTocado[]): string {
+  return hashSha256(escopo.map((a) => {
+    const arquivo = join(raiz, a.caminho)
+    return `${a.caminho}\n${existsSync(arquivo) ? readFileSync(arquivo, 'utf8') : ''}`
+  }).join('\0'))
+}
+
+export interface PacoteDaRevisao {
+  texto: string
+  escopo: ArquivoTocado[]
+  carga: CargaDaRevisao | null
+  mecanica: RevisaoDeTask['mecanica']
+  linhasAdicionadas: number
+  duracaoMs: number
+}
+
+/** Monta o pacote da revisao sem imprimir: o texto e os dados que o registro guarda. */
+export function montarPacote(raiz: string, tarefa: Tarefa, ctx: Contexto, requisitos: Requisito[]): PacoteDaRevisao {
+  if (!tarefa.commit_base) throw new Error(`${tarefa.id} nao tem commit_base: a revisao recorta o diff a partir do inicio da tarefa (task iniciar).`)
   const inicio = Date.now()
-  const ctx = carregarContexto()
   const config = ((ctx as unknown as Record<string, unknown>)['revisao_de_task'] ?? {}) as ConfiguracaoDaRevisao
   const escopo = escopoDaTarefa(raiz, tarefa.commit_base)
-  const saida: string[] = [`# Revisao de task · ${id}`, '', `Escopo: codigo criado e alterado desde ${tarefa.commit_base.slice(0, 7)}, sem docs-mentor/ e sem .md.`, '']
+  const base = tarefa.commit_base.slice(0, 7)
+  const saida: string[] = [`# Revisao de task · ${tarefa.id}`, '', `Escopo: codigo criado e alterado desde ${base}, sem docs-mentor/ e sem .md.`, '']
+  const mecanica: RevisaoDeTask['mecanica'] = { declarada: Boolean(config.lint_json), violacoes: 0, nao_conferidos: [], erro: null }
   if (!escopo.length) {
-    console.log([...saida, 'Nenhum codigo no escopo: nada a revisar.'].join('\n'))
-    return 0
+    saida.push('Nenhum codigo no escopo: nada a revisar.')
+    return { texto: saida.join('\n'), escopo, carga: null, mecanica, linhasAdicionadas: 0, duracaoMs: Date.now() - inicio }
   }
-  const linhasNovas = escopo.reduce((n, a) => n + a.linhas.reduce((m, [i, f]) => m + f - i + 1, 0), 0)
-  saida.push(`## Arquivos (${escopo.length}, ${linhasNovas} linhas adicionadas)`, '')
+  const linhasAdicionadas = escopo.reduce((n, a) => n + a.linhas.reduce((m, [i, f]) => m + f - i + 1, 0), 0)
+  saida.push(`## Arquivos (${escopo.length}, ${linhasAdicionadas} linhas adicionadas)`, '')
   for (const a of escopo) saida.push(`- \`${a.caminho}\`${a.novo ? ' (novo)' : ''}: linhas ${a.linhas.map(([i, f]) => (i === f ? `${i}` : `${i}-${f}`)).join(', ')}`)
-  saida.push('', `Diff: git diff ${tarefa.commit_base.slice(0, 7)} -- <arquivo> (arquivo novo: leia inteiro).`, '')
+  saida.push('', `Diff: git diff ${base} -- <arquivo> (arquivo novo: leia inteiro).`, '')
 
   saida.push('## Camada mecanica (lint so nas linhas adicionadas)', '')
   if (!config.lint_json) {
     saida.push('Nao declarada: contexto.revisao_de_task.lint_json ausente. Nada foi conferido por regra.')
   } else {
     const lint = rodarLint(raiz, config.lint_json, escopo)
+    mecanica.erro = lint.erro
+    mecanica.violacoes = lint.violacoes.length
+    mecanica.nao_conferidos = [...new Set(lint.naoConferidos.map((n) => n.arquivo))]
     if (lint.erro) {
       saida.push(`O comando nao devolveu JSON (${config.lint_json}): ${lint.erro}`)
     } else {
-      const conferidos = escopo.length - new Set(lint.naoConferidos.map((n) => n.arquivo)).size
+      const conferidos = escopo.length - mecanica.nao_conferidos.length
       if (conferidos === 0) saida.push(`Nenhum arquivo do escopo foi conferido pelo lint (${config.lint_json}).`)
       else if (!lint.violacoes.length) saida.push(`Nenhuma violacao em linha adicionada nos ${conferidos} arquivo(s) conferido(s) (${config.lint_json}).`)
       for (const v of lint.violacoes) saida.push(`- \`${v.arquivo}:${v.linha}\` ${v.regra ?? '(sem regra)'}: ${v.mensagem}`)
@@ -293,7 +341,7 @@ export function revisar(id: string): number {
     }
   }
 
-  const carga = selecionarCarga(raiz, escopo, tarefa, ctx.ferramentas ?? [], carregarRequisitos() as Requisito[])
+  const carga = selecionarCarga(raiz, escopo, tarefa, ctx.ferramentas ?? [], requisitos, config.rnf ?? {})
   saida.push('', '## Carregue antes de revisar (so o que a tarefa tocou)', '')
   for (const h of carga.habilidades) saida.push(`- habilidade \`${h.nome}\`${h.caminho ? `: ${h.caminho}` : ' (nao encontrada)'} · ${h.motivo}`)
   for (const p of carga.padroes) saida.push(`- padrao de ${p.nome}: ${p.caminho} · ${p.motivo}`)
@@ -303,7 +351,7 @@ export function revisar(id: string): number {
   }
   if (carga.rnf.length) {
     saida.push('', '## Requisitos nao funcionais do projeto (conferir no codigo da tarefa)', '')
-    for (const r of carga.rnf) saida.push(`- ${r.id}: ${r.enunciado}`)
+    for (const r of carga.rnf) saida.push(`- ${r.id}${r.motivo ? ` (${r.motivo})` : ''}: ${r.enunciado}`)
   }
   const usos = quemUsaOQueMudou(raiz, escopo)
   if (usos.length) {
@@ -312,17 +360,113 @@ export function revisar(id: string): number {
   }
   const reuso = inventario(raiz, config.inventario ?? [])
   if (reuso.length) {
-    saida.push('', '## Inventario de reuso (contexto.revisao_de_task.inventario)', '')
-    saida.push(resumirLista(reuso).join(' · '))
+    saida.push('', `## Inventario de reuso (${reuso.length} arquivos de contexto.revisao_de_task.inventario)`, '')
+    saida.push(...inventarioAgrupado(reuso))
   }
   saida.push(
     '',
     '## Roteiro',
     '',
     'Siga "Modo leve: revisao de task" em .mentor/skills/revisao/SKILL.md: no maximo 5 achados, cada um com problema concreto no codigo desta tarefa.',
-    '',
-    `(montado em ${Date.now() - inicio} ms)`,
+    `Registre com: node mentor.mjs task revisar ${tarefa.id} --registrar <arquivo.json> ({ "escopo_examinado": "...", "achados": [...] }).`,
   )
-  console.log(saida.join('\n'))
+  const duracaoMs = Date.now() - inicio
+  saida.push('', `(montado em ${duracaoMs} ms)`)
+  return { texto: saida.join('\n'), escopo, carga, mecanica, linhasAdicionadas, duracaoMs }
+}
+
+export const NIVEIS_DE_ACHADO: AchadoDaRevisao['nivel'][] = ['bloqueante', 'recomendacao', 'observacao']
+export const DESTINOS_DE_ACHADO_DA_REVISAO: AchadoDaRevisao['destino'][] = ['corrigir', 'divida', 'tarefa', 'descartar']
+const LIMITE_DE_ACHADOS = 5
+
+const textoPreenchido = (v: unknown) => typeof v === 'string' && v.trim().length > 0
+
+/** O que impede gravar a revisao. Lista vazia: pode gravar. */
+export function problemasDoRegistro(entrada: unknown): string[] {
+  const e = entrada as { achados?: unknown } | null
+  if (!e || !Array.isArray(e.achados)) return ['o registro precisa de "achados" (lista, pode ser vazia)']
+  const problemas: string[] = []
+  if (e.achados.length > LIMITE_DE_ACHADOS) problemas.push(`${e.achados.length} achados: o modo leve aceita no maximo ${LIMITE_DE_ACHADOS}, os mais relevantes`)
+  e.achados.forEach((bruto, i) => {
+    const a = (bruto ?? {}) as Record<string, unknown>
+    if (!NIVEIS_DE_ACHADO.includes(a['nivel'] as never)) problemas.push(`achado ${i + 1}: nivel deve ser ${NIVEIS_DE_ACHADO.join(', ')}`)
+    for (const campo of ['arquivo', 'problema', 'sugestao']) {
+      if (!textoPreenchido(a[campo])) problemas.push(`achado ${i + 1}: "${campo}" vazio`)
+    }
+    if (a['linha'] !== undefined && a['linha'] !== null && !Number.isInteger(a['linha'])) problemas.push(`achado ${i + 1}: "linha" deve ser numero ou null`)
+    if (!DESTINOS_DE_ACHADO_DA_REVISAO.includes(a['destino'] as never)) problemas.push(`achado ${i + 1}: destino deve ser ${DESTINOS_DE_ACHADO_DA_REVISAO.join(', ')}`)
+    if (a['destino'] === 'descartar' && !textoPreenchido(a['motivo'])) problemas.push(`achado ${i + 1}: descartar exige "motivo"`)
+  })
+  return problemas
+}
+
+/** Grava a revisao na tarefa como evidencia, presa ao codigo revisado pelo digest. */
+export function registrarRevisao(raiz: string, tarefa: Tarefa, ctx: Contexto, requisitos: Requisito[], entrada: unknown, caminhoDaTarefa: string): RevisaoDeTask {
+  const problemas = problemasDoRegistro(entrada)
+  if (problemas.length) throw new Error(`Revisao nao registrada:\n  - ${problemas.join('\n  - ')}`)
+  const pacote = montarPacote(raiz, tarefa, ctx, requisitos)
+  const e = entrada as { escopo_examinado?: string | null; achados: AchadoDaRevisao[] }
+  const revisao: RevisaoDeTask = {
+    em: agora().log,
+    commit_base: tarefa.commit_base!,
+    digest_do_codigo: digestDoCodigo(raiz, pacote.escopo),
+    duracao_ms: pacote.duracaoMs,
+    linhas_adicionadas: pacote.linhasAdicionadas,
+    arquivos: pacote.escopo.map((a) => a.caminho),
+    carregado: [
+      ...(pacote.carga?.habilidades ?? []).map((h) => `habilidade:${h.nome}`),
+      ...(pacote.carga?.padroes ?? []).map((p) => `padrao:${p.nome}`),
+    ],
+    mecanica: pacote.mecanica,
+    escopo_examinado: textoPreenchido(e.escopo_examinado) ? e.escopo_examinado! : null,
+    achados: e.achados.map((a) => ({ ...a, linha: a.linha ?? null, motivo: a.motivo ?? null })),
+  }
+  escreverJson(caminhoDaTarefa, { ...lerJson<Tarefa>(caminhoDaTarefa), revisao_de_task: revisao })
+  return revisao
+}
+
+export interface EstadoDaRevisao {
+  situacao: 'sem-codigo' | 'ausente' | 'vencida' | 'atual'
+  /** Bloqueante com destino "corrigir" e o codigo igual ao revisado: nao foi corrigido. */
+  bloqueantes: AchadoDaRevisao[]
+}
+
+export function estadoDaRevisao(raiz: string, tarefa: Tarefa): EstadoDaRevisao {
+  const escopo = tarefa.commit_base ? escopoDaTarefa(raiz, tarefa.commit_base) : []
+  if (!escopo.length) return { situacao: 'sem-codigo', bloqueantes: [] }
+  const revisao = tarefa.revisao_de_task
+  if (!revisao) return { situacao: 'ausente', bloqueantes: [] }
+  if (revisao.digest_do_codigo !== digestDoCodigo(raiz, escopo)) return { situacao: 'vencida', bloqueantes: [] }
+  return { situacao: 'atual', bloqueantes: revisao.achados.filter((a) => a.nivel === 'bloqueante' && a.destino === 'corrigir') }
+}
+
+export function revisar(id: string, flags: { registrar?: string } = {}): number {
+  const c = caminhos()
+  const tarefa = carregarTarefas().find((t) => t.id === id)
+  if (!tarefa) throw new Error(`Tarefa ${id} nao encontrada.`)
+  const ctx = carregarContexto()
+  const requisitos = carregarRequisitos() as Requisito[]
+  if (flags.registrar) {
+    const caminhoDaTarefa = join(c.abertas, `${id}.json`)
+    if (!existsSync(caminhoDaTarefa)) throw new Error(`${id} nao esta aberta: a revisao se registra antes do fechamento.`)
+    const revisao = registrarRevisao(c.raiz, tarefa, ctx, requisitos, JSON.parse(readFileSync(flags.registrar, 'utf8')), caminhoDaTarefa)
+    const porNivel = NIVEIS_DE_ACHADO.map((n) => `${revisao.achados.filter((a) => a.nivel === n).length} ${n}`).join(', ')
+    console.log(`Revisao de ${id} registrada: ${revisao.arquivos.length} arquivo(s), ${revisao.achados.length} achado(s) (${porNivel}).`)
+    return 0
+  }
+  console.log(montarPacote(c.raiz, tarefa, ctx, requisitos).texto)
   return 0
+}
+
+/**
+ * O que a revisao cobra no fechamento. Ausente ou vencida: aviso, e impedimento so' no perfil
+ * estrito. Bloqueante a corrigir com o codigo igual ao revisado: impedimento em qualquer perfil.
+ */
+export function faltasDaRevisao(id: string, estado: EstadoDaRevisao, perfil: PerfilDeProcesso): { impedimentos: string[]; avisos: string[] } {
+  const faltas: string[] = []
+  if (estado.situacao === 'ausente') faltas.push(`revisao de task ausente: rode node mentor.mjs task revisar ${id} e registre com --registrar`)
+  if (estado.situacao === 'vencida') faltas.push(`revisao de task vencida: o codigo mudou depois do registro. Rode de novo: node mentor.mjs task revisar ${id}`)
+  const bloqueantes = estado.bloqueantes.map((b) =>
+    `achado bloqueante da revisao a corrigir, e o codigo continua o revisado: ${b.arquivo}${b.linha ? `:${b.linha}` : ''} ${b.problema}`)
+  return perfil === 'estrito' ? { impedimentos: [...faltas, ...bloqueantes], avisos: [] } : { impedimentos: bloqueantes, avisos: faltas }
 }

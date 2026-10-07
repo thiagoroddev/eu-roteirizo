@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Revisao de task, registro e trava: task revisar --registrar grava ate 5 achados com o digest do diff como evidencia, e o finalizar avisa em prototipo e barra em estrito sem revisao ou com revisao vencida",
   "fatia_de": "TASK-CHORE-047",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,15 +17,15 @@
     "TASK-CHORE-050"
   ],
   "ordem_motivo": "Grava os achados que o task revisar da CHORE-050 produz e altera o finalizar em cmd-tarefa.ts depois da CHORE-049",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": "Melhoria do proprio mentor (evidencia da revisao e trava do finalizar), sem requisito do produto",
   "criada_em": "06/10/26 20:40",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "06/10/26 22:31",
+  "commit_base": "2a03b66546d2be387e2fe5d4dbaa32b0c04e0424",
+  "concluida_em": "06/10/26 22:44",
   "plano": {
     "versao": 2,
     "muda": [
@@ -33,19 +33,32 @@
       ".mentor/scripts/cmd-tarefa.ts - finalizar: tarefa Standard/Strict que toca codigo do produto sem revisao_de_task ou com revisao vencida (digest mudou) avisa em perfil prototipo e barra em perfil estrito (politica-rigor.ts); achado bloqueante sem destino barra nos dois; Light e melhoria exclusiva do mentor dispensadas",
       ".mentor/scripts/tipos.ts e .mentor/esquemas/tarefa.json - campo revisao_de_task",
       ".mentor/processos/tarefa.md - uma linha: revisao de task antes do Portao 2 em Standard e Strict",
-      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C051 e patches"
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts e docs-mentor/patches-do-pacote.json - registro, testes C051 e patches",
+      ".mentor/scripts/cmd-revisar.ts (revisao do plano, 06/10/26) - montarPacote separa a montagem do texto da impressao; RNF com sinais em contexto.revisao_de_task.rnf so aparecem quando a tarefa toca a area deles (RNF sem entrada aparece sempre); inventario de reuso agrupado por pasta, so os nomes; faltasDaRevisao decide aviso x impedimento por perfil e o finalizar so a chama",
+      ".mentor/esquemas/contexto.json - revisao_de_task.rnf",
+      "docs-mentor/contexto.json - sinais do RNF-15 (roteamento), RNF-16 (empacotamento TWA) e RNF-17 (cobranca); RNF-20 e RNF-21 sem sinais",
+      ".mentor/processos/revisao.md - uma linha: os achados se gravam com --registrar",
+      ".mentor/scripts/cli.ts - task revisar repassa as flags (--registrar) e a ajuda mostra a opcao. Acrescentado na execucao"
     ],
     "criterios_aceite": [
       {
         "texto": "--registrar recusa mais de 5 achados, nivel invalido e achado sem arquivo, problema ou destino, e grava a revisao com o digest do diff",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-1: validacao do registro da revisao"
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-1: validacao do registro da revisao; C051-2: revisao gravada presa ao codigo e estado atual, vencida, ausente e sem codigo"
       },
       {
         "texto": "finalizar sem revisao ou com revisao vencida avisa em prototipo e barra em estrito; achado bloqueante sem destino barra; Light e melhoria do mentor dispensadas",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-2: trava do finalizar por perfil"
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-3: trava do finalizar por perfil"
+      },
+      {
+        "texto": "RNF com sinais aparece so quando a tarefa toca a area dele; sem entrada, sempre",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-4: RNF com sinais so aparece quando a tarefa toca a area dele"
+      },
+      {
+        "texto": "Inventario de reuso agrupado por pasta, so os nomes",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C051-5: inventario agrupado por pasta, so os nomes"
       }
     ],
-    "pedido_original": "Rascunho 2026-10-06--revisao-de-task.md: revisao leve so do codigo criado e alterado, sem docs, antes de fechar; mais abrangente que lint (SOLID, padroes de projeto); conferir os RNF, comecando pelos logs (RNF-21). Em 06/10/26: \"CHORE-047 - epico, pra essas 3 questoes\"",
+    "pedido_original": "Rascunho 2026-10-06--revisao-de-task.md: revisao leve so do codigo criado e alterado, sem docs, antes de fechar; mais abrangente que lint (SOLID, padroes de projeto); conferir os RNF, comecando pelos logs (RNF-21). Em 06/10/26: \"CHORE-047 - epico, pra essas 3 questoes\". Revisao do plano aprovada em 06/10/26 (\"1-ok 2-ok\"): RNF com sinais e inventario mais curto; e separar montarPacote, achado da revisao da CHORE-050",
     "solucao_sugerida": "Gravar a revisao como evidencia na tarefa (como um gate) e avisar ou barrar o fechamento por perfil",
     "alternativas_profissionais": [
       {
@@ -148,18 +161,90 @@
         "perfil_modelo": "geral",
         "effort": "medio"
       }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "task revisar --registrar grava ate 5 achados presos ao codigo pelo digest; o finalizar avisa (barra no estrito) sem revisao ou com revisao vencida e barra bloqueante a corrigir com o codigo igual; RNF por sinais; inventario agrupado; montarPacote separado",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "A revisao de task fecha o circuito (montar, registrar, cobrar) sem mexer na REV. Falta a F5 (CHORE-052, rascunhos), independente",
+      "a_direcao_se_mantem": true,
+      "porque": "O contrato (campo revisao_de_task lido pelo finalizar) foi o planejado; os ajustes aprovados ficaram dentro de cmd-revisar.ts e do contexto"
     }
   },
   "gates": {},
   "achados": [],
   "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-10-06--22h44--TASK-CHORE-051--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "06/10/26 22:36",
+    "commit_base": "2a03b66546d2be387e2fe5d4dbaa32b0c04e0424",
+    "digest_do_codigo": "7b4a85dff06340cdc69c561cee96f9321bbdd7f346046b12ef6564560b853fe4",
+    "duracao_ms": 3067,
+    "linhas_adicionadas": 221,
+    "arquivos": [
+      ".mentor/esquemas/contexto.json",
+      ".mentor/esquemas/tarefa.json",
+      ".mentor/scripts/cli.ts",
+      ".mentor/scripts/cmd-revisar.ts",
+      ".mentor/scripts/cmd-tarefa.ts",
+      ".mentor/scripts/tipos.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor/esquemas/contexto.json",
+        ".mentor/esquemas/tarefa.json",
+        ".mentor/scripts/cli.ts",
+        ".mentor/scripts/cmd-revisar.ts",
+        ".mentor/scripts/cmd-tarefa.ts",
+        ".mentor/scripts/tipos.ts"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Os 6 arquivos do pacote, com a skill revisao (modo leve) e test-design. RNF-21 e RNF-20 nao se aplicam: e codigo do CLI do mentor, que escreve no console por desenho e nao toca dado pessoal. Lint nao conferiu nenhum arquivo (o ESLint do projeto ignora .mentor/).",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 413,
+        "problema": "registrarRevisao remonta o pacote inteiro, inclusive o lint, so para ter o escopo e o digest: cerca de 3 s a mais por registro",
+        "sugestao": "Calcular escopo e digest sem rodar o lint",
+        "destino": "descartar",
+        "motivo": "Remontar garante que a evidencia descreve o codigo no momento do registro; o custo e de segundos e o registro e raro"
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": ".mentor/scripts/cmd-revisar.ts",
+        "linha": 400,
+        "problema": "problemasDoRegistro aceita linha 0 ou negativa como numero valido",
+        "sugestao": "Exigir inteiro maior que zero",
+        "destino": "descartar",
+        "motivo": "A linha e informativa para quem le; nada calcula com ela"
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "A revisao de task fecha o circuito: task revisar --registrar grava ate 5 achados presos ao codigo pelo digest, e o finalizar avisa (barra no estrito) sem revisao ou com revisao vencida e barra bloqueante a corrigir com o codigo igual. RNF com sinais so aparecem quando a tarefa toca a area deles; inventario agrupado por pasta; montarPacote separado da impressao.",
+    "aprendizados": [
+      "A evidencia de revisao precisa ficar presa ao conteudo revisado (digest), senao a revisao velha vale para codigo novo",
+      "RNF que vale para todo codigo (logs, dado pessoal) fica sem sinais; RNF de area (TWA, cobranca, roteamento) ganha sinais para nao virar ruido",
+      "Decisao do fechamento em funcao pura (faltasDaRevisao) e testavel sem montar um finalizar inteiro"
+    ],
+    "limites_conhecidos": [
+      "Perfil enxuto so avisa: a revisao nao e obrigatoria neste projeto",
+      "A revisao e feita pela mesma sessao que escreveu o codigo; nao substitui a REV",
+      "Os sinais dos RNF sao globs de caminho: area tocada sem caminho tipico nao e detectada"
+    ]
+  }
 }

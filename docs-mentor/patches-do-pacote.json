@@ -14,10 +14,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.16.0",
       "digest_base": "9c67d37d3c3271e1",
-      "digest_local": "d16c689543d26a37",
-      "tarefa_ref": "TASK-CHORE-049",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049",
-      "registrado_em": "06/10/26 21:20"
+      "digest_local": "1652c846858cac95",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -50,10 +50,10 @@
       "arquivo": "processos/tarefa.md",
       "versao_base": "0.16.0",
       "digest_base": "ff8582c88b11216a",
-      "digest_local": "ca80db7ea43c7eb2",
-      "tarefa_ref": "TASK-CHORE-048",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-048",
-      "registrado_em": "06/10/26 21:10"
+      "digest_local": "fd946d7330650e0b",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "tetos.json",
@@ -95,19 +95,19 @@
       "arquivo": "scripts/cli.ts",
       "versao_base": "0.16.0",
       "digest_base": "cb0c071e83ff3a93",
-      "digest_local": "c1f20829cdcfa251",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "f03f6e0a47559ced",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "esquemas/contexto.json",
       "versao_base": "0.16.0",
       "digest_base": "6a08c3b851d076cd",
-      "digest_local": "a3a5f6a9c4c3d430",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "5d70e44581105554",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "processos/trabalho-paralelo.md",
@@ -122,10 +122,10 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "94d0120d2cb16599",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:09"
+      "digest_local": "6fbe9b53ce184b40",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
@@ -140,10 +140,10 @@
       "arquivo": "scripts/tipos.ts",
       "versao_base": "0.16.0",
       "digest_base": "3e8a42fda15bddda",
-      "digest_local": "170c519dfe2dc1ea",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "e444034a748d949d",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     },
     {
       "arquivo": "skills/revisao/SKILL.md",
@@ -158,10 +158,19 @@
       "arquivo": "processos/revisao.md",
       "versao_base": "0.16.0",
       "digest_base": "6c8d11bbcd9d336a",
-      "digest_local": "e5d1112005d454fc",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "85939dc264bc6bf5",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
+    },
+    {
+      "arquivo": "esquemas/tarefa.json",
+      "versao_base": "0.16.0",
+      "digest_base": "6ce22aac6256a305",
+      "digest_local": "338dbac2c86d1a6b",
+      "tarefa_ref": "TASK-CHORE-051",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
+      "registrado_em": "06/10/26 22:35"
     }
   ]
 }

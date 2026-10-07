@@ -418,9 +418,10 @@
     "onde_ficam_as_adrs": null
   },
   "revisao_de_task": {
-    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (task revisar). lint_json: comando de lint com saida JSON do ESLint (ex.: npx eslint -f json); so as mensagens em linha adicionada contam. inventario: globs do que ja existe, para a pergunta de reuso. ferramentas[].sinais (pacotes importados e globs de arquivo) dizem quando carregar o padrao de cada ferramenta.",
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (task revisar). lint_json: comando de lint com saida JSON do ESLint (ex.: npx eslint -f json); so as mensagens em linha adicionada contam. inventario: globs do que ja existe, para a pergunta de reuso. rnf: { \"RNF-X\": { pacotes, arquivos } } faz o RNF aparecer so quando a tarefa toca a area dele; RNF sem entrada aparece sempre. ferramentas[].sinais (pacotes importados e globs de arquivo) dizem quando carregar o padrao de cada ferramenta.",
     "lint_json": null,
-    "inventario": []
+    "inventario": [],
+    "rnf": {}
   },
   "contagens": {
     "_gerado_por_script": true,

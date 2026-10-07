@@ -746,7 +746,7 @@
     "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/"
   },
   "revisao_de_task": {
-    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (node mentor.mjs task revisar <ID>, TASK-CHORE-050). lint_json roda nos arquivos tocados e so as mensagens em linha adicionada contam; inventario lista o que ja existe para a pergunta de reuso.",
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (node mentor.mjs task revisar <ID>, TASK-CHORE-050). lint_json roda nos arquivos tocados e so as mensagens em linha adicionada contam; inventario lista o que ja existe para a pergunta de reuso. rnf: RNF-20 (LGPD) e RNF-21 (logs) ficam sem sinais e aparecem sempre; RNF-15, 16 e 17 so quando a tarefa toca roteamento, empacotamento TWA ou cobranca.",
     "lint_json": "npx eslint -f json",
     "inventario": [
       "src/components/ui/**",
@@ -754,14 +754,42 @@
       "src/utils/**",
       "src/services/**",
       "src/hooks/**"
-    ]
+    ],
+    "rnf": {
+      "RNF-15": {
+        "arquivos": [
+          "src/utils/routing/**",
+          "src/workers/**"
+        ]
+      },
+      "RNF-16": {
+        "arquivos": [
+          "public/manifest.json",
+          "public/.well-known/**",
+          "vite.config.ts",
+          "twa/**",
+          "android/**"
+        ],
+        "pacotes": [
+          "vite-plugin-pwa"
+        ]
+      },
+      "RNF-17": {
+        "arquivos": [
+          "**/*billing*",
+          "**/*Billing*",
+          "**/*entitlement*",
+          "**/*premium*"
+        ]
+      }
+    }
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 129,
-    "tarefas_abertas": 41,
+    "tarefas_concluidas": 130,
+    "tarefas_abertas": 40,
     "tarefas_no_ciclo": 1,
-    "tarefas_na_reserva": 40,
+    "tarefas_na_reserva": 39,
     "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,

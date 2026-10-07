@@ -69,7 +69,7 @@ mentor <comando>
                                        registra evidencia em criterio do plano (n comeca em 0)
   task vincular-plano <ID> [<PLANO-ID> | --arquivo <path>] [--secao <id>]
                                        vincula plano a tarefa sem copiar narrativa
-  task revisar <ID>                    revisao leve do codigo da tarefa antes do portao 2: lint nas linhas
+  task revisar <ID> [--registrar <json>] revisao leve do codigo da tarefa antes do portao 2: lint nas linhas
                                        novas, habilidades e padroes do que foi tocado, RNF e o que falta criar
   task finalizar <ID>                  fecha, vincula requisito, regenera as vistas
        [--artefatos-locais "a;b"]      dados nao rastreados no laboratorio, fora da tarefa e do commit
@@ -298,7 +298,7 @@ function principal(argv: string[]): number {
         if (!liberar && (!Number.isInteger(posicao) || posicao < 1)) throw new Error('Use: mentor task fila <ID> <posicao> | mentor task fila <ID> --soltar')
         fila(id, posicao, liberar); return 0
       }
-      if (sub === 'revisar') return revisar(id)
+      if (sub === 'revisar') return revisar(id, flags)
       if (sub === 'finalizar') { finalizar(id, flags); return process.exitCode === 1 ? 1 : 0 }
       if (sub === 'gates') {
         return executarGatesDaTarefa(id, flags)

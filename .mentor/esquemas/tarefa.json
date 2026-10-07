@@ -15,11 +15,14 @@
       "gates.*.saida",
       "ordem",
       "fila",
-      "validado_em"
+      "validado_em",
+      "revisao_de_task"
     ]
   },
   "id": null,
   "revisao_incremental_requerida": false,
+  "revisao_de_task": null,
+  "revisao_de_task_nota": "Gravado por 'task revisar <ID> --registrar <json>' (TASK-CHORE-051): { em, commit_base, digest_do_codigo, duracao_ms, linhas_adicionadas, arquivos, carregado, mecanica, escopo_examinado, achados[<=5] { nivel: bloqueante|recomendacao|observacao, arquivo, linha, problema, sugestao, destino: corrigir|divida|tarefa|descartar, motivo } }. O finalizar avisa (barra no perfil estrito) sem revisao ou com revisao vencida; bloqueante a corrigir com o codigo igual barra sempre.",
   "tipo": null,
   "tipos_possiveis": [
     "RF",

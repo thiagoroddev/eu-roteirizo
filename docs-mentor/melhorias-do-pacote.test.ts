@@ -17,9 +17,12 @@ import type { Plano } from "../.mentor/scripts/tipos.ts";
 import {
   diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar,
 } from "../.mentor/scripts/posse-de-execucao.ts";
-import { escopoDaTarefa, filtrarLintPorLinhas, pacotesImportados, revisar, selecionarCarga } from "../.mentor/scripts/cmd-revisar.ts";
+import {
+  escopoDaTarefa, estadoDaRevisao, faltasDaRevisao, filtrarLintPorLinhas, inventarioAgrupado, pacotesImportados, problemasDoRegistro,
+  registrarRevisao, revisar, selecionarCarga,
+} from "../.mentor/scripts/cmd-revisar.ts";
 import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
-import type { Ferramenta, Requisito } from "../.mentor/scripts/tipos.ts";
+import type { Contexto, Ferramenta, Requisito, Tarefa } from "../.mentor/scripts/tipos.ts";
 
 function mentor(...args: string[]): { status: number; saida: string } {
   const res = spawnSync("node", ["mentor.mjs", ...args], {
@@ -464,5 +467,113 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
       else process.env["MENTOR_RAIZ"] = antes;
       r.limpar();
     }
+  });
+});
+
+describe("TASK-CHORE-051: revisao de task, registro e trava do fechamento", () => {
+  const ambienteGit = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const g = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8", env: ambienteGit });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const achado = (extra: Record<string, unknown> = {}) => ({
+    nivel: "recomendacao", arquivo: "src/a.ts", linha: 2, problema: "duplica formatTime", sugestao: "reusar formatTime", destino: "corrigir", ...extra,
+  });
+
+  it("C051-1: validacao do registro da revisao", () => {
+    expect(problemasDoRegistro({ achados: [] })).toEqual([]);
+    expect(problemasDoRegistro({ achados: [achado(), achado({ nivel: "bloqueante", linha: null })] })).toEqual([]);
+    expect(problemasDoRegistro({})).toEqual(['o registro precisa de "achados" (lista, pode ser vazia)']);
+    expect(problemasDoRegistro({ achados: Array.from({ length: 6 }, () => achado()) })[0]).toContain("no maximo 5");
+    expect(problemasDoRegistro({ achados: [achado({ nivel: "bloqueia" })] })).toEqual(["achado 1: nivel deve ser bloqueante, recomendacao, observacao"]);
+    expect(problemasDoRegistro({ achados: [achado({ problema: " " })] })).toEqual(['achado 1: "problema" vazio']);
+    expect(problemasDoRegistro({ achados: [achado({ linha: "2" })] })).toEqual(['achado 1: "linha" deve ser numero ou null']);
+    expect(problemasDoRegistro({ achados: [achado({ destino: "depois" })] })).toEqual(["achado 1: destino deve ser corrigir, divida, tarefa, descartar"]);
+    expect(problemasDoRegistro({ achados: [achado({ destino: "descartar" })] })).toEqual(['achado 1: descartar exige "motivo"']);
+    expect(problemasDoRegistro({ achados: [achado({ destino: "descartar", motivo: "fora do escopo" })] })).toEqual([]);
+  });
+
+  it("C051-2: revisao gravada presa ao codigo e estado atual, vencida, ausente e sem codigo", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-051-"));
+    try {
+      mkdirSync(join(raiz, "src"));
+      writeFileSync(join(raiz, "src/a.ts"), "export const a = 1\n");
+      g(raiz, "init", "-q", "-b", "main");
+      g(raiz, "add", "-A");
+      g(raiz, "commit", "-q", "-m", "base");
+      const base = g(raiz, "rev-parse", "HEAD");
+      const ctx = { ferramentas: [] } as unknown as Contexto;
+      mkdirSync(join(raiz, "docs-mentor"));
+      const caminho = join(raiz, "docs-mentor", "TASK-X.json");
+      const tarefa = { id: "TASK-X", commit_base: base, plano: {} } as unknown as Tarefa;
+      writeFileSync(caminho, JSON.stringify(tarefa));
+
+      expect(estadoDaRevisao(raiz, tarefa).situacao).toBe("sem-codigo");
+      writeFileSync(join(raiz, "src/a.ts"), "export const a = 1\nexport const b = 2\n");
+      expect(estadoDaRevisao(raiz, tarefa).situacao).toBe("ausente");
+
+      expect(() => registrarRevisao(raiz, tarefa, ctx, [], { achados: [achado({ nivel: "x" })] }, caminho)).toThrow(/nao registrada/);
+      const revisao = registrarRevisao(raiz, tarefa, ctx, [], {
+        escopo_examinado: "src/a.ts inteiro",
+        achados: [achado({ nivel: "bloqueante" }), achado({ destino: "divida" })],
+      }, caminho);
+      const gravada = JSON.parse(readFileSync(caminho, "utf8")) as Tarefa;
+      expect(gravada.revisao_de_task!.digest_do_codigo).toBe(revisao.digest_do_codigo);
+      expect(gravada.revisao_de_task!.arquivos).toEqual(["src/a.ts"]);
+      expect(gravada.revisao_de_task!.linhas_adicionadas).toBe(1);
+      expect(gravada.revisao_de_task!.mecanica.declarada).toBe(false);
+
+      const atual = estadoDaRevisao(raiz, gravada);
+      expect(atual.situacao).toBe("atual");
+      expect(atual.bloqueantes.map((b) => b.nivel)).toEqual(["bloqueante"]);
+
+      writeFileSync(join(raiz, "src/a.ts"), "export const a = 1\nexport const b = 3\n");
+      expect(estadoDaRevisao(raiz, gravada)).toEqual({ situacao: "vencida", bloqueantes: [] });
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it("C051-3: trava do finalizar por perfil", () => {
+    const bloqueante = { ...achado({ nivel: "bloqueante" }) } as never;
+    expect(faltasDaRevisao("TASK-X", { situacao: "ausente", bloqueantes: [] }, "enxuto")).toEqual({
+      impedimentos: [], avisos: ["revisao de task ausente: rode node mentor.mjs task revisar TASK-X e registre com --registrar"],
+    });
+    expect(faltasDaRevisao("TASK-X", { situacao: "vencida", bloqueantes: [] }, "estrito").impedimentos[0]).toContain("vencida");
+    expect(faltasDaRevisao("TASK-X", { situacao: "atual", bloqueantes: [bloqueante] }, "enxuto").impedimentos)
+      .toEqual(["achado bloqueante da revisao a corrigir, e o codigo continua o revisado: src/a.ts:2 duplica formatTime"]);
+    expect(faltasDaRevisao("TASK-X", { situacao: "sem-codigo", bloqueantes: [] }, "estrito")).toEqual({ impedimentos: [], avisos: [] });
+    const fonte = readFileSync(join(process.cwd(), ".mentor/scripts/cmd-tarefa.ts"), "utf8");
+    expect(fonte).toContain("faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)");
+  });
+
+  it("C051-4: RNF com sinais so aparece quando a tarefa toca a area dele", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-051-"));
+    try {
+      const requisitos = [
+        { id: "RNF-A", tipo: "RNF", enunciado: "logs", status: "pendente" },
+        { id: "RNF-B", tipo: "RNF", enunciado: "billing", status: "pendente" },
+        { id: "RNF-C", tipo: "RNF", enunciado: "rota rapida", status: "pendente" },
+      ] as Requisito[];
+      const sinais = { "RNF-B": { arquivos: ["**/*billing*"] }, "RNF-C": { arquivos: ["src/utils/routing/**"] } };
+      const tocado = (caminho: string) =>
+        selecionarCarga(raiz, [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], requisitos, sinais).rnf;
+      expect(tocado("src/pages/Tela.tsx")).toEqual([{ id: "RNF-A", enunciado: "logs" }]);
+      expect(tocado("src/utils/routing/aStar.ts")).toEqual([
+        { id: "RNF-A", enunciado: "logs" },
+        { id: "RNF-C", enunciado: "rota rapida", motivo: "tocou src/utils/routing/aStar.ts" },
+      ]);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it("C051-5: inventario agrupado por pasta, so os nomes", () => {
+    expect(inventarioAgrupado(["src/components/ui/button.tsx", "src/components/ui/card.tsx", "src/hooks/useTheme.ts", "raiz.ts"])).toEqual([
+      "- ./: raiz",
+      "- src/components/ui/: button, card",
+      "- src/hooks/: useTheme",
+    ]);
   });
 });

@@ -27,6 +27,7 @@ import { politicaDaTarefa } from './politica-rigor.ts'
 import { origemNaoResolve } from './cmd-fila.ts'
 import { extrairMemoriaOperacional, incorporarPlanoNaNarrativa } from './narrativa.ts'
 import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
+import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
 import { conferirVaga, identidadeDoWorktree, liberar, listarReservas, pastaDePosse, registroIniciado, reservar } from './posse-de-execucao.ts'
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
 
@@ -1134,6 +1135,14 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
   const politica = politicaDaTarefa(ctx, tarefa, tarefa.commit_base ? nomesAlteradosLocais(c.raiz, tarefa.commit_base) : [])
+
+  // Revisao de task (TASK-CHORE-051): Standard e Strict que tocam codigo do produto. Ausente ou
+  // vencida avisa, e barra so' no perfil estrito; bloqueante a corrigir com o codigo igual barra sempre.
+  if (!melhoriaDoMentor && tarefa.cerimonia !== 'Light' && tarefa.commit_base) {
+    const { impedimentos: daRevisao, avisos } = faltasDaRevisao(id, estadoDaRevisao(c.raiz, tarefa), politica.perfil)
+    impedimentos.push(...daRevisao)
+    for (const a of avisos) console.warn(`! Aviso: ${a}`)
+  }
 
   if (tarefa.estado !== 'em-execucao') impedimentos.push(`estado e "${tarefa.estado}", nao "em-execucao"`)
 

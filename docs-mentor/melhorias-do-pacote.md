@@ -32,6 +32,19 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Revisão de task: registro, trava do fechamento, RNF por sinais (TASK-CHORE-051)
+
+- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-051 (F4 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Caso real:** a CHORE-050 montava a revisão, mas os achados sumiam com a conversa e o fechamento não sabia se houve revisão. No uso, o mantenedor viu RNFs sem relação com a tarefa (TWA, Play Billing) em toda revisão e um inventário de 102 arquivos, e pediu os dois ajustes.
+- **O que mudou:**
+  1. `task revisar <ID> --registrar <json>`: no máximo 5 achados, nível `bloqueante`, `recomendacao` ou `observacao`, arquivo, problema, sugestão e destino (`corrigir`, `divida`, `tarefa` ou `descartar`, este com motivo). Grava `tarefa.revisao_de_task` com o digest do código revisado, as linhas adicionadas, o que foi carregado e a camada mecânica.
+  2. `task finalizar`, em tarefa Standard ou Strict que toca código fora do mentor: sem revisão ou com revisão vencida (o código mudou depois do registro), avisa e só barra no perfil `estrito`. Achado bloqueante com destino `corrigir` e o código igual ao revisado barra em qualquer perfil. A decisão é a função pura `faltasDaRevisao`.
+  3. `contexto.revisao_de_task.rnf`: RNF com sinais (pacotes ou globs) só aparece quando a tarefa toca a área dele; RNF sem entrada aparece sempre.
+  4. Inventário de reuso agrupado por pasta, só os nomes. `montarPacote` separa a montagem do texto da impressão.
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cli.ts`, `.mentor/scripts/tipos.ts`, `.mentor/esquemas/tarefa.json`, `.mentor/esquemas/contexto.json`, `.mentor/processos/tarefa.md`, `.mentor/processos/revisao.md`.
+- **Testes:** "C051-1" a "C051-5" em `docs-mentor/melhorias-do-pacote.test.ts`, no bloco "TASK-CHORE-051".
+- **No pacote:** levar junto com a CHORE-050. O `patches-do-pacote.json` guarda uma tarefa por arquivo: `cmd-tarefa.ts`, `cli.ts`, `tipos.ts`, `esquemas/contexto.json` e `processos/revisao.md` passaram a apontar para esta tarefa, embora tragam também as correções da 044, 049 e 050.
+
 ### Revisão de task: comando e pacote (TASK-CHORE-050)
 
 - **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-050 (F3 do épico TASK-CHORE-047), sobre o pacote v0.16.0.

@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 171 · **Padrao do pacote:** 25 · **Em aberto:** 18
+**Respondido por voce:** 175 · **Padrao do pacote:** 25 · **Em aberto:** 18
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -152,6 +152,10 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `convencoes.nomes_de_arquivo`: src em ingles/kebab/camel conforme padrao existente; docs em portugues.
 - `revisao_de_task.lint_json`: npx eslint -f json
 - `revisao_de_task.inventario`: 5 item(s)
+- `revisao_de_task.rnf.RNF-15.arquivos`: 2 item(s)
+- `revisao_de_task.rnf.RNF-16.arquivos`: 5 item(s)
+- `revisao_de_task.rnf.RNF-16.pacotes`: 1 item(s)
+- `revisao_de_task.rnf.RNF-17.arquivos`: 4 item(s)
 - `laboratorio.caminhos`: 1 item(s)
 - `laboratorio.saidas`: 1 item(s)
 - `laboratorio.chaves`: 2 item(s)
