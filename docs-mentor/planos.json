@@ -6,5 +6,21 @@
     "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
     "secao": null,
     "registrado_em": "07/10/26"
+  },
+  {
+    "id": "PLAN-2026-10-07--receita-ortools-co",
+    "titulo": "Épico: Receita OR-Tools para comparação de sequenciamento",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--receita-ortools-comparativo",
+    "sha256": "4844557ad37b4f487e91f3367ee281d7e73befd359c6a340d749dc792dbec556",
+    "secao": null,
+    "registrado_em": "07/10/26",
+    "manifesto": {
+      "README.md": "4844557ad37b4f487e91f3367ee281d7e73befd359c6a340d749dc792dbec556",
+      "fatias/README.md": "6d4153d6d2ed9a0afafc71be84bf0c91b68de1123158e8ff6671ace45da9f800",
+      "fatias/a-spike-contrato-e-ponte-local.md": "88fa7396d0c8bd920ba1f8435adb827e17f23a8e6cbb83e7c3cf961aa02602cb",
+      "fatias/b-adaptador-python-ortools.md": "afb5075627419bec5d8c6ab19c2cdba7f65c89d0538c5f8cab94f89c0193541c",
+      "fatias/c-receita-async-no-laboratorio.md": "a9292b7c6c2b5a818fafd2270ec73bff3359a9b938c273b3ce6d1337248c5166",
+      "fatias/d-benchmark-e-validacao.md": "2f2201c88697e1086f60d706124e4936bd6b233116e6ca2dc67473aaecec28af"
+    }
   }
 ]
