@@ -1,0 +1,260 @@
+{
+  "id": "TASK-RF-087",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço",
+  "fatia_de": "TASK-RF-086",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:59",
+  "iniciada_em": "07/10/26 06:03",
+  "commit_base": "2ba678512e156477bec14b69e03af7097208cdfb",
+  "concluida_em": "07/10/26 07:21",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "15 botões nativos substituídos por Button shadcn sem regressão visual ou funcional",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > LegInspector - botões shadcn e layout (TASK-RF-087)",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "13 tests passed (13)",
+          "log_ref": null,
+          "executado_em": "07/10/26 06:16"
+        }
+      },
+      {
+        "texto": "Eliminação completa de elementos <button> nativos em LegInspector.tsx",
+        "teste": "grep -n '<button' __utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "0 ocorrencias de <button nativo encontradas",
+          "log_ref": null,
+          "executado_em": "07/10/26 06:16"
+        }
+      },
+      {
+        "texto": "Tipagem completa sem erros no projeto",
+        "teste": "npm run typecheck",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "tsc -b exit code 0",
+          "log_ref": null,
+          "executado_em": "07/10/26 06:16"
+        }
+      },
+      {
+        "texto": "Conformidade total de estilo e regras ESLint sem avisos",
+        "teste": "npm run lint",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "eslint exit code 0",
+          "log_ref": null,
+          "executado_em": "07/10/26 06:16"
+        }
+      }
+    ],
+    "impacto": "Substitui 15 botões nativos por Button shadcn, corrige vazamento de layout do botão Ver Trecho e organiza a navegação de endereços da parada",
+    "riscos": [
+      "Regressão em classes visuais ou quebra de acessibilidade em testes existentes"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Mudança pontual e cirúrgica limitada a 1 componente de UI e seu teste unitário, sem alteração de contratos ou dependências externas",
+    "decisoes_aplicaveis": [
+      "ADR-004",
+      "ADR-006"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/ui/button.tsx",
+        "lucide-react"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "ui-design",
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil_modelo": "economico",
+      "effort": "baixo"
+    },
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Substituição de 15 botões nativos por Button shadcn e eliminação de estouro de layout do botão Ver Trecho no LegInspector",
+      "porque": "Padroniza os controles visuais do card de inspeção conforme ADR-004 e ADR-006 e prepara os callbacks para navegação entre endereços"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 06:14",
+      "commit_execucao": "2ba678512e156477bec14b69e03af7097208cdfb",
+      "arvore_hash": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-087-tipos-1791364483414.log",
+      "chave_cache": "2609780d86687e95678c22b71b2fdecca369ce70b7a3bb67e683339e2828475e",
+      "digest_insumos": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 06:15",
+      "commit_execucao": "2ba678512e156477bec14b69e03af7097208cdfb",
+      "arvore_hash": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-087-lint-1791364505074.log",
+      "chave_cache": "9e57faa0ef9412afbe10857e631227277d862f37c4e7bd377d3900882d45eeb0",
+      "digest_insumos": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-087\n\n ✓ src/__tests__/utils/routing/builder.test.ts (53 tests) 27ms\n... [4197 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-087/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-087/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-087/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "07/10/26 06:15",
+      "commit_execucao": "2ba678512e156477bec14b69e03af7097208cdfb",
+      "arvore_hash": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-087-testes-1791364546422.log",
+      "chave_cache": "fe7dd3c9128bb2a8170f6ba336404f1e95f1b3e6b43fd9d2c84c3c30804f7565",
+      "digest_insumos": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 06:16",
+      "commit_execucao": "2ba678512e156477bec14b69e03af7097208cdfb",
+      "arvore_hash": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-087-build-1791364562122.log",
+      "chave_cache": "55a451e9a3acd35a01740644860fad3ed961a2c1f42641f5dfbbb6c9ba7e8ab2",
+      "digest_insumos": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validacao manual realizada no laboratório: layout do botão Ver Trecho alinhado sem estouro e 15 botões shadcn funcionais no LegInspector.",
+      "executado_em": "07/10/26 07:21",
+      "commit_execucao": "2ba678512e156477bec14b69e03af7097208cdfb",
+      "arvore_hash": "69b740abad3eac7c9d8239b223fe1f448b4e3255",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 07:21",
+  "validacao_motivo": "Validacao manual realizada no laboratório: layout do botão Ver Trecho alinhado sem estouro e 15 botões shadcn funcionais no LegInspector.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--07h21--TASK-RF-087--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md",
+    "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363"
+    }
+  },
+  "revisao_de_task": {
+    "em": "07/10/26 06:17",
+    "commit_base": "2ba678512e156477bec14b69e03af7097208cdfb",
+    "digest_do_codigo": "29b5ce23108c8b79e243382c026363940faa515f800dda1426bfa0bee6c5c438",
+    "duracao_ms": 1771,
+    "linhas_adicionadas": 159,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:undefined",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "LegInspector.tsx e LegInspector.test.tsx: migracao de 15 botoes para Button shadcn e ajuste de layout no cabecalho",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "15 botões nativos substituídos por Button shadcn em LegInspector.tsx, vazamento de layout do botão Ver Trecho resolvido com reorganização em duas linhas do cabeçalho e suíte de testes ampliada com 100% de aprovação nos gates",
+    "aprendizados": [
+      "Dividir o cabeçalho de inspeção em título/ações no topo e sub-barra para paginação de endereços resolve o estouro em larguras restritas (max-w-sm) sem perder densidade de informação",
+      "LabStopKind utiliza 'singleton' para paradas individuais no modelo de dados do laboratório"
+    ],
+    "limites_conhecidos": [
+      "A sincronização do enquadramento/zoom no mapa Leaflet ao trocar de endereço via setas do LegInspector será conectada na Fatia 3 (TASK-RF-089) através dos callbacks onPrevAddress e onNextAddress"
+    ]
+  }
+}

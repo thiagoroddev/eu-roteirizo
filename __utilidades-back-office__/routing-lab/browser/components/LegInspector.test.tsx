@@ -296,3 +296,78 @@ describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () =>
     expect(screen.queryByText(/Caminhada da âncora ao endereço/i)).toBeNull();
   });
 });
+
+describe("LegInspector - botões shadcn e layout (TASK-RF-087)", () => {
+  const baseLeg: RouteLeg = {
+    fromDeliveryId: "del_1",
+    toDeliveryId: "del_2",
+    vehiclePathCoordinates: [
+      { lat: -23.55, lng: -46.63 },
+      { lat: -23.56, lng: -46.64 },
+    ],
+    vehicleDistanceMeters: 1500,
+    vehicleDurationSeconds: 180,
+    walkDistanceMeters: 0,
+    status: "connected",
+    streetNames: ["Rua das Flores"],
+  };
+
+  it("aciona Ver Trecho e Fechar no cabeçalho da inspeção de parada", () => {
+    const onClear = vi.fn();
+    const onClose = vi.fn();
+    const mockStop = {
+      id: "stop_1",
+      anchor: { position: { lat: -23.55, lng: -46.63 } },
+      deliveryIds: ["del_1"],
+      packageCount: 1,
+      kind: "singleton" as const,
+    };
+
+    render(
+      <LegInspector
+        leg={baseLeg}
+        legIndex={0}
+        totalLegs={1}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 0,
+          totalStops: 1,
+          walkDistanceMeters: 0,
+          walkDurationSeconds: 0,
+        }}
+        onClearFocusedStop={onClear}
+        onClose={onClose}
+      />
+    );
+
+    const verTrechoBtn = screen.getByRole("button", { name: /ver trecho/i });
+    expect(verTrechoBtn).toBeDefined();
+    fireEvent.click(verTrechoBtn);
+    expect(onClear).toHaveBeenCalledTimes(1);
+
+    const closeBtn = screen.getByRole("button", { name: /fechar inspeção/i });
+    expect(closeBtn).toBeDefined();
+    fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("aciona onInspectStopAddresses nos modos contraído e expandido", () => {
+    const onInspect = vi.fn();
+    render(<LegInspector leg={baseLeg} legIndex={0} totalLegs={2} onInspectStopAddresses={onInspect} />);
+
+    // No modo contraído
+    const compactInspectBtn = screen.getByRole("button", { name: /endereços/i });
+    expect(compactInspectBtn).toBeDefined();
+    fireEvent.click(compactInspectBtn);
+    expect(onInspect).toHaveBeenCalledTimes(1);
+
+    // Expande
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+
+    // No modo expandido
+    const expandedInspectBtn = screen.getByRole("button", { name: /inspecionar endereços desta parada a pé/i });
+    expect(expandedInspectBtn).toBeDefined();
+    fireEvent.click(expandedInspectBtn);
+    expect(onInspect).toHaveBeenCalledTimes(2);
+  });
+});
