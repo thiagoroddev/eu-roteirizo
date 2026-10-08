@@ -104,3 +104,53 @@ Antes de executar, transformar uma fatia por vez em tarefa formal pelo Mentor, r
 - [D · Comparação](fatias/d-benchmark-e-validacao.md)
 
 <!-- mentor:plano:fim -->
+
+## Estudo de Engenharia da Fatia A (Spike)
+
+### Pergunta Central e Hipótese
+- **Pergunta:** Como estruturar a ponte entre o laboratório (Web Worker no navegador e CLI no Node.js) e o runtime Python do Google OR-Tools para executar o sequenciamento combinatório sem travar a interface e preservando paridade de execução?
+- **Hipótese:** Um protocolo JSON estrito e versionado consumido via endpoint HTTP local leve (`http://127.0.0.1:5050`) atende tanto o Web Worker do navegador (via `fetch` assíncrono nativo) quanto o CLI do Node.js, com detecção rápida de serviço offline e sem invocar subprocessos inacessíveis na sandbox do navegador.
+
+### Escopo e Arquivos da Fatia
+1. `__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts`:
+   - Schemas e interfaces TypeScript (`OrtoolsSolveRequest`, `OrtoolsSolveResponse`, `OrtoolsSolverStatus`).
+   - Contrato discriminatório: diferenciação entre `SUCCESS` (viável via metaheurística), `TIMEOUT` (tempo limite esgotado) e `INFEASIBLE`.
+2. `__utilidades-back-office__/routing-lab/spikes/ortools/fixtures/syntheticMatrix.ts`:
+   - Matriz sintética dirigida assimétrica 4x4 e 5x5, com início fixo, término aberto (dummy end) e término fixo, livre de qualquer dado pessoal ou dependência de mapa.
+3. `__utilidades-back-office__/routing-lab/spikes/ortools/spike_solver.py`:
+   - Script exploratório comprovando a resolução de matriz dirigida usando `pywrapcp`, callbacks inteiros escalados, dummy node para TSP aberto e metaheurística `GUIDED_LOCAL_SEARCH`.
+4. `__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts`:
+   - Teste automatizado em Vitest validando a integridade dos contratos, paridade de índices de nós e validação de rota assimétrica.
+5. `__utilidades-back-office__/routing-lab/spikes/ortools/README.md`:
+   - Parecer técnico com recomendação arquitetural da ponte, ciclo de vida do serviço local, tolerância a falhas e subsídio para as Fatias B e C.
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Real Observado
+- Os contratos tipados foram formalizados em `__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts` com validação de invariantes (matriz quadrada, valores finitos e não-negativos, identificadores únicos e limites de índice).
+- A fixture sintética assimétrica em `__utilidades-back-office__/routing-lab/spikes/ortools/fixtures/syntheticMatrix.ts` provou a sensibilidade do algoritmo à direção: a rota ótima D -> A -> B -> C custa 450, enquanto a ordem invertida custa 2300.
+- A execução do solver Python em `__utilidades-back-office__/routing-lab/spikes/ortools/spike_solver.py` via virtualenv local resolveu o TSP aberto exatamente na sequência esperada `['depot', 'delivery_A', 'delivery_B', 'delivery_C']` com custo veicular de 450.0 e duração de busca de ~2s com Guided Local Search.
+- Todos os 6 testes unitários em `__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts` passaram com sucesso via Vitest.
+
+### 2. Armadilhas Técnicas e Peculiaridades de Ambiente
+- **Mapeamento de Status:** No protótipo original (`valhalla-teste`), qualquer rota retornada recebia o rótulo `OPTIMAL`. O OR-Tools retorna `routing.status() == 1` (`ROUTING_SUCCESS`), que significa que uma solução viável respeitando as restrições foi encontrada, mas Guided Local Search é uma metaheurística e não emite prova formal de gap zero. O spike corrigiu isso, adotando `SUCCESS` / `ROUTING_SUCCESS` sem falso ótimo.
+- **Escalamento de Custos:** A API do OR-Tools em C++/Python opera com inteiros para avaliação de arco (`int64`). Para matrizes com valores decimais de tempo ou distância, é indispensável multiplicar por um fator de escala (ex.: 100) no callback de trânsito e reescalar no resultado, evitando perda de precisão ou truncamento prematuro.
+- **Paridade Web Worker vs CLI:** O Web Worker não pode invocar `child_process`. Portanto, a ponte local via HTTP REST (`http://127.0.0.1:5050`) é a única que atende simultaneamente o navegador e o CLI sem duplicar o código do adaptador.
+
+### 3. Memória Operacional Estruturada
+```json mentor:memoria
+{
+  "resultado": "Spike concluido com sucesso, comprovando a integracao de OR-Tools em matriz dirigida assimetrica e definindo a ponte via servico local HTTP.",
+  "aprendizados": [
+    "OR-Tools exige custos inteiros escalados no callback para nao truncar decimais",
+    "Dummy node com custo zero em todas as origens modela perfeitamente TSP aberto com termino livre",
+    "Status ROUTING_SUCCESS nao equivale a prova formal de otimo matematico",
+    "Ponte HTTP local garante paridade entre Web Worker do browser e CLI"
+  ],
+  "limites_conhecidos": [
+    "Execucao depende do servico local Python/ortools estar ativo na porta local para que a receita responda na UI"
+  ]
+}
+```
+
+
