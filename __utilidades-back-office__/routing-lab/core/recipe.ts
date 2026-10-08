@@ -64,6 +64,8 @@ export interface RecipeSnapshot {
 export interface Recipe {
   readonly id: string;
   readonly name: string;
+  /** Nome curto para cabeçalhos estreitos, como as colunas do comparativo (TASK-BG-067). */
+  readonly shortName?: string;
   readonly description: string;
   readonly revision: number;
   readonly capabilities: RecipeCapabilities;

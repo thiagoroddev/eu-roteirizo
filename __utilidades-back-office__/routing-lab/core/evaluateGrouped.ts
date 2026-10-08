@@ -80,6 +80,51 @@ export const computeDeliveryServiceSeconds = (delivery: NormalizedDelivery, assu
   return { serviceSeconds, unitCount };
 };
 
+/** Decomposição do atendimento de um conjunto de entregas: `baseCount × baseSeconds + extraCount × extraSeconds`. */
+export interface DeliveryServiceSummary {
+  readonly serviceTimeModel: OperationalAssumptions["serviceTimeModel"];
+  /** Unidades de entrega (perfil do app) ou pontos (demais modelos). */
+  readonly baseCount: number;
+  readonly baseSeconds: number;
+  /** Pacotes além da unidade (perfil do app), todos os pacotes (por ponto e pacote) ou 0 (constante). */
+  readonly extraCount: number;
+  readonly extraSeconds: number;
+  readonly totalSeconds: number;
+}
+
+/**
+ * Soma o atendimento das entregas pela mesma regra de `computeDeliveryServiceSeconds` e devolve as parcelas
+ * (TASK-BG-067). Depende só das entregas e das premissas, não da receita: é igual em todas as receitas que
+ * cobrem o mesmo universo.
+ */
+export const summarizeDeliveryService = (deliveries: readonly NormalizedDelivery[], assumptions: OperationalAssumptions): DeliveryServiceSummary => {
+  let baseCount = 0;
+  let extraCount = 0;
+  let totalSeconds = 0;
+  for (const delivery of deliveries) {
+    const { serviceSeconds, unitCount } = computeDeliveryServiceSeconds(delivery, assumptions);
+    const packages = delivery.packages?.length ?? 0;
+    totalSeconds += serviceSeconds;
+    if (assumptions.serviceTimeModel === "legacy_constant") {
+      baseCount += 1;
+    } else if (assumptions.serviceTimeModel === "per_point_and_package") {
+      baseCount += 1;
+      extraCount += packages;
+    } else {
+      baseCount += unitCount;
+      extraCount += Math.max(0, Math.max(1, packages) - unitCount);
+    }
+  }
+  return {
+    serviceTimeModel: assumptions.serviceTimeModel,
+    baseCount,
+    baseSeconds: assumptions.baseDeliverySeconds,
+    extraCount,
+    extraSeconds: assumptions.serviceTimeModel === "legacy_constant" ? 0 : assumptions.additionalPackageSeconds,
+    totalSeconds,
+  };
+};
+
 /**
  * Avalia uma partição de paradas agrupadas sobre um cenário.
  *

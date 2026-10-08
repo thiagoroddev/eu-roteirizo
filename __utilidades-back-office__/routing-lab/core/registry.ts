@@ -172,6 +172,7 @@ export class LabRegistry {
     this.recipes.set("imported-order-individual", {
       id: "imported-order-individual",
       name: "Ordem Original de Importação",
+      shortName: "Ordem original",
       description: "Linha de base neutra que preserva a sequência original de importação do cenário.",
       revision: 1,
       capabilities: {
@@ -186,6 +187,7 @@ export class LabRegistry {
     this.recipes.set("spike003-individual-reference", {
       id: "spike003-individual-reference",
       name: "Referência SPIKE-003 (Histórica)",
+      shortName: "SPIKE-003 hist.",
       description: "Heurística multi-start com NN, inserção e 2-opt recuperada fielmente da rodada histórica.",
       revision: 1,
       capabilities: {
@@ -215,6 +217,7 @@ export class LabRegistry {
     this.recipes.set("spike003-individual-lab-v1", {
       id: "spike003-individual-lab-v1",
       name: "SPIKE-003 Adaptada para o Lab (v1)",
+      shortName: "SPIKE-003",
       description: "Variante do algoritmo composto da SPIKE-003 adaptada para operar sobre a matriz viária dirigida.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -226,6 +229,7 @@ export class LabRegistry {
     this.recipes.set("nearest-neighbor-road-v1", {
       id: "nearest-neighbor-road-v1",
       name: "Vizinho Mais Próximo (Nearest Neighbor)",
+      shortName: "Vizinho",
       description: "Heurística construtora que seleciona iterativamente a entrega não visitada mais próxima.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -237,6 +241,7 @@ export class LabRegistry {
     this.recipes.set("cheapest-insertion-road-v1", {
       id: "cheapest-insertion-road-v1",
       name: "Inserção Mais Econômica (Cheapest Insertion)",
+      shortName: "Inserção",
       description: "Heurística construtora que insere cada entrega na posição de menor custo adicional na rota.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -248,6 +253,7 @@ export class LabRegistry {
     this.recipes.set("two-opt-directed-v1", {
       id: "two-opt-directed-v1",
       name: "2-opt Dirigido (com Construtor NN)",
+      shortName: "2-opt",
       description: "Constrói a rota via Nearest Neighbor e aplica busca local 2-opt com reavaliação dirigida.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -275,6 +281,7 @@ export class LabRegistry {
     this.recipes.set("relocate-v1", {
       id: "relocate-v1",
       name: "Relocate / Or-opt 1 (com Construtor NN)",
+      shortName: "Relocate",
       description: "Constrói a rota via Nearest Neighbor e aplica busca local de realocação de entregas.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -302,6 +309,7 @@ export class LabRegistry {
     this.recipes.set("imported-order-grouped", {
       id: "imported-order-grouped",
       name: "Ordem Original de Importação (Paradas)",
+      shortName: "Ordem original",
       description: "Linha de base neutra sobre paradas que deriva a ordem pelo menor índice original de importação dos membros.",
       revision: 1,
       groupingMode: "adapted",
@@ -345,6 +353,7 @@ export class LabRegistry {
     this.recipes.set("nearest-neighbor-grouped-v1", {
       id: "nearest-neighbor-grouped-v1",
       name: "Vizinho Mais Próximo sobre Paradas",
+      shortName: "Vizinho",
       description: "Heurística construtora sobre paradas orientada pelo objetivo efetivo da receita.",
       revision: 1,
       groupingMode: "adapted",
@@ -391,6 +400,7 @@ export class LabRegistry {
     this.recipes.set("cheapest-insertion-grouped-v1", {
       id: "cheapest-insertion-grouped-v1",
       name: "Inserção Mais Econômica sobre Paradas",
+      shortName: "Inserção",
       description: "Heurística construtora de inserção sobre paradas minimizando o delta marginal do objetivo efetivo.",
       revision: 1,
       groupingMode: "adapted",
@@ -434,6 +444,7 @@ export class LabRegistry {
     this.recipes.set("two-opt-grouped-v1", {
       id: "two-opt-grouped-v1",
       name: "2-opt Dirigido sobre Paradas",
+      shortName: "2-opt",
       description: "Constrói a rota via Nearest Neighbor e aplica busca local 2-opt dirigida com reavaliação de arcos invertidos sobre paradas.",
       revision: 1,
       groupingMode: "adapted",
@@ -492,6 +503,7 @@ export class LabRegistry {
     this.recipes.set("relocate-grouped-v1", {
       id: "relocate-grouped-v1",
       name: "Relocate / Or-opt 1 sobre Paradas",
+      shortName: "Relocate",
       description: "Constrói a rota via Nearest Neighbor e aplica busca local de realocação de paradas sem inversão viária.",
       revision: 1,
       groupingMode: "adapted",
@@ -550,6 +562,7 @@ export class LabRegistry {
     this.recipes.set("spike-grouped-lab-v1", {
       id: "spike-grouped-lab-v1",
       name: "SPIKE Adaptada para Paradas (v1)",
+      shortName: "SPIKE",
       description: "Heurística composta multi-start com NN, Relocate e 2-opt dirigida sobre paradas com objetivo efetivo.",
       revision: 1,
       groupingMode: "adapted",
@@ -596,6 +609,7 @@ export class LabRegistry {
     this.recipes.set("ortools-individual-v1", {
       id: "ortools-individual-v1",
       name: "Google OR-Tools (Individual)",
+      shortName: "OR-Tools",
       description: "Metaheurística Guided Local Search com busca combinatória global sobre a matriz dirigida de entregas.",
       revision: 1,
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
@@ -615,6 +629,7 @@ export class LabRegistry {
     this.recipes.set("ortools-grouped-v1", {
       id: "ortools-grouped-v1",
       name: "Google OR-Tools (Paradas Agrupadas)",
+      shortName: "OR-Tools",
       description: "Metaheurística Guided Local Search sobre âncoras veiculares de paradas com tempos de atendimento.",
       revision: 1,
       groupingMode: "adapted",

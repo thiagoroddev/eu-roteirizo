@@ -25,7 +25,7 @@ import { stopWalkTotals } from "../core/walkBreakdown";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { StepDecisionTrace, CandidateEvaluation } from "../core/trace";
 import { computeHaversineMeters } from "../core/trace";
-import { computeDeliveryServiceSeconds } from "../core/evaluateGrouped";
+import { computeDeliveryServiceSeconds, summarizeDeliveryService } from "../core/evaluateGrouped";
 import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
@@ -1151,6 +1151,12 @@ export const LaboratoryPage = () => {
     return labRunner.manifest?.groupingConfig ?? groupingConfig;
   }, [labRunner.manifest?.groupingConfig, groupingConfig]);
 
+  // Atendimento do romaneio executado, com as premissas gravadas na rodada (TASK-BG-067).
+  const executedServiceSummary = useMemo(
+    () => summarizeDeliveryService(activeExecutedScenario.deliveries, { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...(labRunner.manifest?.assumptions ?? assumptions) }),
+    [activeExecutedScenario.deliveries, labRunner.manifest?.assumptions, assumptions]
+  );
+
   const vehicleLegLabels = useMemo(() => {
     if (!activeLeg || !focusedAttempt) return { fromLabel: undefined, toLabel: undefined };
 
@@ -1753,6 +1759,7 @@ export const LaboratoryPage = () => {
             scenarioDeliveryCount={activeExecutedScenario?.deliveries.length}
             routingEngine={routingEngine}
             assumptions={assumptions}
+            serviceSummary={executedServiceSummary}
           />
         </div>
 
