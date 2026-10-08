@@ -3,7 +3,7 @@
  * para auditoria, inspeção matemática e consumo direto por modelos de IA (sem necessidade de prints).
  */
 
-import type { LabRunAttempt, LabRunManifest } from "./manifest";
+import { resolveRunRoutingEngine, type LabRunAttempt, type LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import {
   DEFAULT_OPERATIONAL_ASSUMPTIONS,
@@ -586,16 +586,8 @@ export function generateFullLabReport(params: LabReportParams): string {
 
   const focusedAttempt = (focusedAttemptId ? attempts.find((a) => a.attemptId === focusedAttemptId) : undefined) ?? attempts.find((a) => a.status === "completed") ?? attempts[0];
 
-  const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
-  const effectiveEngine =
-    params.routingEngine ??
-    (manifest?.roadGraphFingerprint === "valhalla:local" || hasValhallaEvidence
-      ? "valhalla"
-      : manifest?.roadGraphFingerprint === "synthetic_geodesic_v1"
-        ? "synthetic"
-        : manifest?.roadGraphFingerprint?.endsWith(":time")
-          ? "local-time"
-          : "local");
+  // Motor da rodada pela evidência gravada; a seleção da tela só vale sem evidência (TASK-BG-069).
+  const effectiveEngine = resolveRunRoutingEngine({ roadGraphFingerprint: manifest?.roadGraphFingerprint, attempts, selected: params.routingEngine });
 
   const nowIso = new Date().toISOString();
   const runId = params.manifest?.runId ?? `manual_${nowIso.replace(/[:.]/g, "-")}`;
@@ -663,7 +655,9 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
     lines.push("", "### Parâmetros efetivos e origem", "");
     for (const parameter of provenance.parameterSources) lines.push(`- ${parameter.key}: ${parameter.value} (${parameter.source === "app" ? "JSON do app" : "laboratório"}).`);
-    lines.push(`- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : effectiveEngine === "local-time" ? "A* por tempo (protótipo)" : "Local (A*)"} (configuração da rodada).`);
+    lines.push(
+      `- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : effectiveEngine === "local-time" ? "A* por tempo (protótipo)" : effectiveEngine === "synthetic" ? "Geodésico (Sintético)" : "Local (A*)"} (configuração da rodada).`
+    );
     lines.push("", "### Perfil exportado pelo app · informativo", "");
     if (!provenance.appConfig) lines.push("Perfil original indisponível no arquivo legado.");
     const original = {

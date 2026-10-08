@@ -1760,6 +1760,7 @@ export const LaboratoryPage = () => {
             routingEngine={routingEngine}
             assumptions={assumptions}
             serviceSummary={executedServiceSummary}
+            runRoadGraphFingerprint={labRunner.manifest?.roadGraphFingerprint}
           />
         </div>
 

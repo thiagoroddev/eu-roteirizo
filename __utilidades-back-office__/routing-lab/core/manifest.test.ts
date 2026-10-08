@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sha256, computeScenarioFingerprint, computeEndpointsFingerprint, createLabRunManifest } from "./manifest";
+import { sha256, computeScenarioFingerprint, computeEndpointsFingerprint, createLabRunManifest, resolveRunRoutingEngine } from "./manifest";
 import { createIndividualScenario } from "./scenario";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
 
@@ -206,5 +206,21 @@ describe("core/manifest.ts - Manifesto e Hashes Determinísticos", () => {
 
     expect(hashNoStops).not.toBe(hashStops1);
     expect(hashStops1).not.toBe(hashStops2);
+  });
+
+  describe("resolveRunRoutingEngine (TASK-BG-069)", () => {
+    const attemptWith = (legs: unknown[]) => ({ attemptId: "a", legs }) as never;
+    it("lê o motor gravado no fingerprint antes da seleção da tela", () => {
+      expect(resolveRunRoutingEngine({ roadGraphFingerprint: "abc:time", selected: "local" })).toBe("local-time");
+      expect(resolveRunRoutingEngine({ roadGraphFingerprint: "valhalla:local", selected: "local-time" })).toBe("valhalla");
+      expect(resolveRunRoutingEngine({ roadGraphFingerprint: "synthetic_geodesic_v1", selected: "valhalla" })).toBe("synthetic");
+      expect(resolveRunRoutingEngine({ roadGraphFingerprint: "abc", selected: "local-time" })).toBe("local");
+    });
+    it("sem fingerprint usa a prova dos trechos e, sem prova, a seleção ou o fallback", () => {
+      expect(resolveRunRoutingEngine({ attempts: [attemptWith([{ evidence: { providerId: "valhalla" } }])], selected: "local" })).toBe("valhalla");
+      expect(resolveRunRoutingEngine({ attempts: [attemptWith([{ timeBreakdown: {} }])], selected: "local" })).toBe("local-time");
+      expect(resolveRunRoutingEngine({ selected: "local-time" })).toBe("local-time");
+      expect(resolveRunRoutingEngine({ fallback: "synthetic" })).toBe("synthetic");
+    });
   });
 });

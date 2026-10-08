@@ -897,4 +897,11 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     // a tabela de trechos nao mostra mais o id cru de entrega
     expect(report).not.toContain("`del_1`");
   });
+
+  it("o motor do dossie vem da rodada, nao da selecao atual da tela (TASK-BG-069)", () => {
+    const manifest = { runId: "run_bg069", roadGraphFingerprint: "abc:time", attempts: [], endpoints: mockScenario.endpoints, formula: PRESET_MODELED_TIME } as never;
+    const report = generateFullLabReport({ manifest, scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local" });
+    expect(report).toContain("- **Motor de Roteamento**: **A* por tempo (protótipo)**");
+    expect(report).not.toContain("**Local (A*)**");
+  });
 });

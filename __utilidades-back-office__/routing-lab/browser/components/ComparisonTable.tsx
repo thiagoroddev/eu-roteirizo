@@ -7,7 +7,7 @@
  */
 
 import { Fragment, useState, useMemo } from "react";
-import type { LabRunAttempt } from "../../core/manifest";
+import { resolveRunRoutingEngine, type LabRunAttempt } from "../../core/manifest";
 import type { FormulaDefinition } from "../../formulas/definition";
 import type { RoutingEngineId, OperationalAssumptions } from "../../core/types";
 import { LAB_LABELS } from "../labels";
@@ -38,6 +38,8 @@ export interface ComparisonTableProps {
   readonly assumptions?: Partial<OperationalAssumptions>;
   /** Atendimento do romaneio da rodada (`N × base + M × adicional`), para detalhar a linha Entrega (TASK-BG-067). */
   readonly serviceSummary?: DeliveryServiceSummary;
+  /** Fingerprint da malha gravado no manifesto da rodada; codifica o motor usado (TASK-BG-069). */
+  readonly runRoadGraphFingerprint?: string;
 }
 
 function ReferenceCards({ reference, selected, onSelect }: { reference: ReferenceRunAttempt; selected: boolean; onSelect: () => void }) {
@@ -172,6 +174,7 @@ export const ComparisonTable = ({
   routingEngine,
   assumptions,
   serviceSummary,
+  runRoadGraphFingerprint,
 }: ComparisonTableProps) => {
   const [baselineAttemptId, setBaselineAttemptId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabCategory>("all");
@@ -181,21 +184,13 @@ export const ComparisonTable = ({
 
   const reference = attempts.find(isReferenceAttempt);
   const withoutRoadGraph = attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph);
-  const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
-  // O motor vem primeiro da evidência da rodada (o manifesto não grava o motor e a seleção da tela pode ter
-  // mudado depois): trecho do Valhalla => Valhalla; trecho com parcelas de tempo => A* por tempo.
-  const hasTimeEvidence = attempts.some((a) => a.legs?.some((l) => l.timeBreakdown));
-  const effectiveEngine: EffectiveEngine = hasValhallaEvidence
-    ? "valhalla"
-    : hasTimeEvidence
-      ? "local-time"
-      : routingEngine === "valhalla"
-        ? "valhalla"
-        : routingEngine === "local-time"
-          ? "local-time"
-          : routingEngine === "local" || !withoutRoadGraph
-            ? "local"
-            : "synthetic";
+  // Motor da rodada pela evidência gravada (fingerprint e trechos); a seleção da tela só vale sem evidência (TASK-BG-069).
+  const effectiveEngine: EffectiveEngine = resolveRunRoutingEngine({
+    roadGraphFingerprint: runRoadGraphFingerprint,
+    attempts,
+    selected: routingEngine,
+    fallback: withoutRoadGraph ? "synthetic" : "local",
+  });
   const engine = ENGINE_INFO[effectiveEngine];
 
   // Categorização das tentativas
