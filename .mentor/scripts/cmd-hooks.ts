@@ -57,7 +57,9 @@ export function arquivoEhCodigo(arquivo: string): boolean {
   if (
     norm.startsWith('docs-mentor/') ||
     norm.startsWith('docs/') ||
-    norm.startsWith('.obsidian/')
+    norm.startsWith('.obsidian/') ||
+    norm === 'node_modules' ||
+    norm.startsWith('node_modules/')
   ) {
     return false
   }

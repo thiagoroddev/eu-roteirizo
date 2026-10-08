@@ -112,6 +112,7 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
         `Google OR-Tools v${response.solverVersion} [${response.rawStatusName}]`,
         ...response.diagnostics,
         `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
   }
@@ -220,6 +221,7 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
         `Google OR-Tools (Paradas) v${response.solverVersion} [${response.rawStatusName}]`,
         ...response.diagnostics,
         `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
   }

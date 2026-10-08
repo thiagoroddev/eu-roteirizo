@@ -74,6 +74,7 @@
 | 08/10/26 02:14 | [`TASK-BG-061`](./2026-10-08--02h14--TASK-BG-061--estudo-humano.md) | BG | Laboratorio: dossie com distancia total de veiculo + caminhada correta, trechos identificados pela parada e limite violado por receita | - | concluida | nao_requer |
 | 08/10/26 02:18 | [`TASK-BG-064`](./2026-10-08--02h18--TASK-BG-064--estudo-humano.md) | BG | Laboratório: comparar trechos inspecionados no Google Maps | - | concluida | aprovado |
 | 08/10/26 04:22 | [`TASK-RF-092`](./2026-10-08--04h22--TASK-RF-092--estudo-humano.md) | RF | Receita assíncrona OR-Tools no laboratório e catálogo | - | concluida | nao_requer |
+| 08/10/26 05:32 | [`TASK-RF-093`](./2026-10-08--05h32--TASK-RF-093--estudo-humano.md) | RF | Benchmark comparativo e validação de qualidade OR-Tools | - | concluida | nao_requer |
 | 10/09/26 16:33 | [`TASK-RF-030`](./2026-09-10--16h33--TASK-RF-030.md) | RF | Gerar ancoras livres e cobertura de entregas dentro do raio | 1/6 de TASK-RF-029 | concluida | aprovado |
 | 11/09/26 03:11 | [`TASK-SPIKE-002`](./2026-09-11--03h11--TASK-SPIKE-002.md) | SPIKE | Validar roteiros por pontos fundamentais e circuito de agrupamento configuravel | - | concluida | aprovado |
 | 11/09/26 06:04 | [`TASK-BG-014`](./2026-09-11--06h04--TASK-BG-014.md) | BG | Sumario e painel do mapa mostram distancia e tempo diferentes para o mesmo roteiro | - | concluida | aprovado |

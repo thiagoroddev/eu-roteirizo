@@ -43,6 +43,7 @@
     "test:lab": "vitest run __utilidades-back-office__/routing-lab/",
     "lab:run": "npx tsx __utilidades-back-office__/routing-lab/node/run.ts",
     "lab:explain": "npx tsx __utilidades-back-office__/routing-lab/node/explain.ts",
+    "lab:benchmark-ortools": "npx tsx __utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
     "dev:lab": "vite --mode laboratory",
     "build:lab": "vite build --mode laboratory"
   },
