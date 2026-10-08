@@ -452,7 +452,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
                 networkMeters: segment.distanceMeters,
                 finalLegMeters,
                 totalMeters,
-                walkingSeconds: segment.durationSeconds + finalLegMeters / (assumptions.walkingSpeedMps || 1),
+                walkingSeconds: segment.durationSeconds + finalLegMeters / (assumptions.walkingSpeedMps || DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps),
                 networkProven: addressProven,
               });
             }

@@ -1,0 +1,224 @@
+{
+  "id": "TASK-BG-071",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: achados da revisao leve da TASK-BG-068 (ordem da secao de caminhada, velocidade padrao, texto do mapa)",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 19:40",
+  "iniciada_em": "08/10/26 19:40",
+  "commit_base": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+  "concluida_em": "08/10/26 19:49",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - secao 'Caminhada da ancora ate cada endereco' ordena pela routeSequence gravada (nao pelos digitos do rotulo); texto troca 'No mapa, so o 1o e o ultimo...' por frase sobre o circuito a pe, que continua verdadeira depois da BG-070",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - tempo do trecho final cai na velocidade a pe padrao do laboratorio (DEFAULT_OPERATIONAL_ASSUMPTIONS) em vez de 1 m/s quando a velocidade vem 0",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - ordem da secao segue a rota mesmo com a evidencia fora de ordem"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A secao lista as paradas na ordem da rota, independente da ordem da evidencia e do texto do rotulo",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > as paradas seguem a ordem da rota, nao a ordem da evidencia (TASK-BG-071)"
+      },
+      {
+        "texto": "Tempo do trecho final usa a velocidade padrao do laboratorio quando a velocidade a pe vem 0",
+        "teste": "nao se aplica: as premissas ja chegam mescladas com o padrao (runner.ts:166); o caminho so ativa com velocidade 0 explicita, e a troca e de uma constante por outra do proprio projeto"
+      },
+      {
+        "texto": "O texto do dossie nao afirma nada sobre o mapa que a BG-070 vai tornar falso",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > o dossie lista a distancia de cada endereco ate a ancora por parada (cabecalho da secao inalterado)"
+      }
+    ],
+    "pedido_original": "Mantenedor, 08/10/26, depois da revisao leve da TASK-BG-068: 'vc vai resolver os achados light da task anterior'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (correcoes de qualidade apontadas em revisao de codigo)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada: as tres correcoes sao as sugestoes da propria revisao.",
+      "o_que_preocupa": "Nada relevante; o achado 3 foi resolvido agora com texto neutro em vez de esperar a BG-070, porque a frase nova vale antes e depois dela.",
+      "o_que_existe_pronto_80_porcento": "routeSequence do proprio attempt e DEFAULT_OPERATIONAL_ASSUMPTIONS, ja importado no runner."
+    },
+    "impacto": "Ordem e uma frase da secao de caminhada do dossie; tempo do trecho final so no caso de velocidade 0. Sem mudanca de esquema, score, elegibilidade ou UI.",
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram resolver os 3 achados leves da BG-068; proponho 3 trocas pontuais + 1 teste de ordem. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR aplicavel.",
+    "reuso": {
+      "existentes": [
+        "LabRunAttempt.routeSequence",
+        "DEFAULT_OPERATIONAL_ASSUMPTIONS"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "teste de ordem da secao do dossie",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "economico",
+      "effort": "baixo",
+      "justificativa": "Tres correcoes localizadas com causa e solucao ja demonstradas na revisao."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Copiar o dossie de uma rodada agrupada: a secao de caminhada segue Parada #1, #2, ... e a frase de abertura fala do circuito a pe.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Os achados da revisao leve da BG-068 resolvidos.",
+      "a_direcao_se_mantem": true,
+      "porque": "Corrige a fatia BG-068 do mesmo epico; nada muda na direcao."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 19:42",
+      "commit_execucao": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+      "arvore_hash": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-071-tipos-1791499355973.log",
+      "chave_cache": "370fdaaea8a47cb9b52bfd8453960c84231283318b81b9abe706dc13b1f2382f",
+      "digest_insumos": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 19:42",
+      "commit_execucao": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+      "arvore_hash": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-071-lint-1791499378660.log",
+      "chave_cache": "b5da545c294ff20ae66cda21f3dae3701ed73ee804f238de1d3000660c113cbf",
+      "digest_insumos": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-071\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1318266) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 19:43",
+      "commit_execucao": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+      "arvore_hash": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-071-testes-1791499420377.log",
+      "chave_cache": "e6456b07c1f6076a217db210fc5bd05e8c1a0fb5daefa98ac16648f86e8f650c",
+      "digest_insumos": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 19:43",
+      "commit_execucao": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+      "arvore_hash": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-071-build-1791499436100.log",
+      "chave_cache": "9568884ae55cc394bcbbea3ff05e81d0203c509eac8036be0f122a6a212c2329",
+      "digest_insumos": "d8c421280816e94bca8831a7c5ead28c3dc23dd0",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--19h49--TASK-BG-071--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "08/10/26 19:44",
+    "commit_base": "eb2acc5c4e0dd52a1093787f8fafdc1e37c66f11",
+    "digest_do_codigo": "57d521e0777c483b79c025116d58f1e6daf6ebf946f0f68230e31d44c630b29b",
+    "duracao_ms": 1949,
+    "linhas_adicionadas": 35,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff completo dos 3 arquivos (35 linhas). Reuso: routeSequence e DEFAULT_OPERATIONAL_ASSUMPTIONS ja existentes. Bordas: parada fora da sequencia vai para o fim (ordenacao estavel); velocidade 0 cai no padrao. RNF-20: nenhum dado novo gravado ou exposto. RNF-21: sem I/O ou fallback novo; o laboratorio nao tem modulo de log (lacuna anterior, descartada na revisao da BG-068). Nada encontrado.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Achados da revisao leve da BG-068 resolvidos: secao de caminhada ordenada pela rota, velocidade padrao do laboratorio no trecho final, frase do dossie sem afirmacao sobre o mapa.",
+    "aprendizados": [
+      "task revisar --registrar so aceita tarefa aberta: a revisao leve tem de rodar antes do Portao 2; achado de tarefa fechada vira tarefa nova.",
+      "plano.habilidades e lista de objetos { nome, motivo, origem }; lista de strings passa calada pela validacao e a revisao imprime 'undefined'."
+    ],
+    "limites_conhecidos": []
+  }
+}

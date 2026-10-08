@@ -581,8 +581,8 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
 
 /**
  * Caminhada da âncora até cada endereço, pela rede + trecho final (TASK-BG-068): é a distância que o limite
- * "Distância máxima a pé da parada" confere. No mapa só o 1º e o último endereço do circuito coincidem com um
- * trecho a pé (os que encostam na âncora); os do meio só aparecem aqui.
+ * "Distância máxima a pé da parada" confere. O circuito a pé só passa por ela no 1º e no último endereço (os que
+ * encostam na âncora); a dos outros é medida à parte.
  */
 function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): string[] {
   const evidence = (attempt.constraintEvidence ?? []).filter((item) => (item.addresses?.length ?? 0) > 0);
@@ -598,12 +598,17 @@ function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): 
       "",
     ];
   }
-  const position = (stopId: string) => Number((rotulos.get(stopId) ?? "").replace(/\D/g, "")) || Number.MAX_SAFE_INTEGER;
+  // Ordem da rota, pela sequência gravada (TASK-BG-071): o texto do rótulo não é fonte de posição.
+  const sequence = attempt.routeSequence ?? [];
+  const position = (stopId: string) => {
+    const index = sequence.indexOf(stopId);
+    return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
+  };
   const out: string[] = [];
   out.push("### Caminhada da âncora até cada endereço (pela rede + trecho final)");
   out.push("");
   out.push(
-    `Distância que o limite "Distância máxima a pé da parada"${limit !== undefined ? ` (${fmtDist(limit)})` : ""} confere. No mapa, só o 1º e o último endereço do circuito coincidem com um trecho a pé.`
+    `Distância que o limite "Distância máxima a pé da parada"${limit !== undefined ? ` (${fmtDist(limit)})` : ""} confere, sempre medida a partir da âncora. O circuito a pé só passa por ela no 1º e no último endereço.`
   );
   out.push("");
   for (const item of [...evidence].sort((a, b) => position(a.stopId) - position(b.stopId))) {

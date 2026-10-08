@@ -967,6 +967,31 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
       expect(report).toContain("  - Rua Visconde de Pirajá, 150: **50 m** (rede 20 m + trecho final 30 m) · 36 s");
     });
 
+    it("as paradas seguem a ordem da rota, não a ordem da evidência (TASK-BG-071)", () => {
+      const base = evidenceAttempt();
+      const [stopA] = base.stops!;
+      const [evidenceA] = base.constraintEvidence!;
+      const attempt = {
+        ...base,
+        routeSequence: ["stop_b", "stop_a"],
+        stops: [stopA, { ...stopA, id: "stop_b", deliveryIds: ["del_3"], packageCount: 1, kind: "singleton" as const }],
+        constraintEvidence: [
+          evidenceA,
+          {
+            stopId: "stop_b",
+            maxWalkFromAnchorMeters: 12,
+            networkProven: true,
+            addresses: [{ deliveryId: "del_3", label: "Rua Redentor, 191", networkMeters: 0, finalLegMeters: 12, totalMeters: 12, walkingSeconds: 9, networkProven: true }],
+          },
+        ],
+      };
+      const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });
+      const first = report.indexOf("- **Parada #1** · maior: 12 m");
+      const second = report.indexOf("- **Parada #2** · maior: 230 m");
+      expect(first).toBeGreaterThan(-1);
+      expect(second).toBeGreaterThan(first);
+    });
+
     it("rodada agrupada sem a medida por endereço diz por quê", () => {
       const attempt = { ...evidenceAttempt(), constraintEvidence: undefined };
       const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });
