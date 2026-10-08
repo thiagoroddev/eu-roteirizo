@@ -27,12 +27,14 @@ Nada que o script escreve é digitado ou conferido pela IA.
 
 | | Critério |
 |---|---|
-| **P** | 1-2 arquivos, baixo contexto, sem mudança arquitetural |
-| **M** | 2-5 arquivos, contexto moderado, impacto local |
-| **G** | 5-12 arquivos, alto contexto, risco relevante, exige revisão |
-| **XG** | 12+ arquivos, muitas decisões, risco de estourar contexto |
+| **P** | 1-2 arquivos mantidos manualmente, baixo contexto, sem mudança arquitetural |
+| **M** | 3-5 arquivos mantidos manualmente, contexto moderado, impacto local |
+| **G** | 6-11 arquivos mantidos manualmente, contexto alto ou risco relevante, exige revisão |
+| **XG** | 12 ou mais arquivos mantidos manualmente, muitas decisões, ou risco de estourar contexto |
 
-⚠️ **XG é sinal de divisão obrigatória.** Não avance: quebre antes de executar.
+As faixas são estimativas de volume e não substituem a avaliação das quatro dimensões de complexidade. **Conte arquivos que exigem edição e decisão humanas.** Arquivos gerados (como cópias e índices) e registros atualizados automaticamente não aumentam essa contagem quando podem ser regenerados de fontes declaradas. Mesmo assim, todos os caminhos alterados continuam declarados em `plano.muda`, entram na revisão do diff e precisam da verificação de geração correspondente.
+
+⚠️ **XG exige reavaliar a divisão antes de executar.** Divida quando houver entregas ou validações que possam ser concluídas separadamente, sem quebrar contratos ou criar integração falsa. Quantidade de arquivos, sozinha, não obriga a divisão. Se a mudança for coesa e inseparável, mantenha-a numa tarefa e justifique a decisão e a validação conjunta no plano. Reavalie se o escopo crescer durante a execução.
 
 ## Origem: o campo que não aceita vazio
 

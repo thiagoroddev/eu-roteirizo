@@ -27,8 +27,14 @@ Antes de desenhar arquivos, comandos ou fatias, execute a sequência de descober
 4. **Inventarie Reuso Antes de Criar Novos Artefatos:**
    - Identifique componentes, funções, modelos, esquemas ou contratos já existentes que cobrem parte da necessidade.
    - Declare novos artefatos apenas quando indispensáveis, justificando localização e motivo em `plano.reuso`.
-5. **Selecione Habilidades de Execução:**
-   - Mapeie explicitamente quais habilidades especializadas (`ui-design`, `test-design`, `data-modeling`, `contratos-de-api`, etc.) devem ser carregadas e exercidas durante a execução, registrando-as em `plano.habilidades.execucao`.
+5. **Analise a cobertura de competências:**
+   - Derive as competências necessárias da tarefa e consulte as skills disponíveis; carregue em detalhe apenas as candidatas pertinentes.
+   - Para cada competência, decida se há cobertura suficiente por skill existente, padrão de stack, processo, adaptação necessária ou lacuna.
+   - Registre skills selecionadas com nome, motivo e origem em `plano.habilidades`. Registre padrões e processos reutilizados em `plano.reuso.existentes`; registre artefatos novos e sua justificativa em `plano.reuso.novos`.
+   - Prefira adaptar uma skill canônica quando ela cobre parte da necessidade. Crie outra apenas para competência durável e reutilizável, com escopo e gatilho distinguíveis; conhecimento de ferramenta pertence ao padrão de stack e regras de fluxo pertencem ao processo ou guia.
+   - Se nenhuma skill for necessária, ou se uma lacuna não justificar artefato durável, registre o motivo. Pondere recorrência, gatilho, custo de manutenção e carga de contexto.
+
+O método completo para esse mapa de cobertura, incluindo onde registrar cada decisão, está em **`.mentor/processos/planejamento.md`**, seção 3.
 
 ---
 
@@ -68,4 +74,3 @@ Quando um épico ou conjunto de tarefas envolver múltiplas sessões ou agentes 
 - Distribua tarefas por independência e capacidade necessária, sem criar papéis fixos ou permanentes por modelo: agentes são substituíveis e o histórico é preservado na tarefa.
 
 Para detalhes completos sobre formato de arquivos, ciclo em ondas e preservação de memória operacional, consulte **`.mentor/processos/planejamento.md`**.
-

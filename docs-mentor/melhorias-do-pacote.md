@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Análise de lacunas de habilidades no planejamento (TASK-CHORE-056)
+
+- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-056, sobre o pacote v0.16.0.
+- **Caso real:** em 08/10/26, ao revisar o escopo do projeto, suas tarefas e ferramentas, o mantenedor perguntou se os planejamentos analisam quais habilidades são necessárias e se identificam e criam as habilidades ausentes. A skill de planejamento só pedia selecionar habilidades especializadas; não exigia verificar cobertura, considerar padrões de stack e processos, nem justificar adaptações ou skills novas. A skill de revisão sugeria criar o que faltava sem distinguir ausência pertinente de irrelevante.
+- **O que mudou:** o processo e a skill de planejamento agora mapeiam cada competência necessária à cobertura por skill, padrão de stack ou processo; distinguem cobertura parcial e lacuna; e dão critérios para adaptar ou criar artefato durável, com escopo, gatilho, recorrência e manutenção registrados no plano. A skill de revisão trata lacuna como achado somente quando a mudança exige aquela cobertura, registra o que não pôde ser conferido e indica destinos sem criar ou editar skills durante a revisão. O processo de tarefa usa faixas de arquivos mantidos sem sobreposição, declara e verifica saídas geradas fora da contagem, e exige decidir divisão pela independência de entregas e validações, com justificativa para uma tarefa coesa que permaneça XG.
+- **Arquivos:** `.mentor/processos/planejamento.md`, `.mentor/processos/tarefa.md`, `.mentor/skills/planejamento/SKILL.md`, `.mentor/skills/revisao/SKILL.md`.
+- **Testes:** C056-1 a C056-4 em `docs-mentor/melhorias-do-pacote.test.ts`: mapeamento de cobertura e destino de artefatos, limite de pertinência na revisão, igualdade das cópias geradas e vínculo entre relatório/teste/patch, faixas não sobrepostas e decisão de divisão por independência.
+- **No pacote:** levar as três alterações normativas; remover esta entrada e seus testes quando a versão do Mentor trouxer a correção.
+
 ### Escopo do `finalizar` depois de integrar a `main` no ramo da tarefa (TASK-RF-091)
 
 - **Estado:** aplicada aqui em 08/10/26 na TASK-RF-091, sobre o pacote v0.16.0.

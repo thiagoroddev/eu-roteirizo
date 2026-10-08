@@ -52,4 +52,4 @@ código que a tarefa criou e alterou, sem documentação de produto, sem guia e 
    problema concreto **no código desta tarefa**, a sugestão e o destino (corrigir na tarefa, dívida, tarefa nova
    ou descartar com motivo). "Poderia usar o padrão X" sem problema nomeado não é achado.
 5. **Declare o que não deu para conferir:** arquivo que o lint não conferiu, área sem habilidade.
-
+6. **Trate lacunas de cobertura com contexto:** competência ou padrão ausente só é achado quando a mudança exige aquela cobertura. Indique o que a ausência impediu de conferir e sugira o destino: adaptar uma skill, criar uma skill, registrar padrão de stack ou aceitar a ausência com motivo. Não crie nem altere a skill durante a revisão. Ausência fora da área tocada não é achado.

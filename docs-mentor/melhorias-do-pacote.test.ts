@@ -753,6 +753,94 @@ describe("TASK-CHORE-052: rascunhos organizados por tipo", () => {
   });
 });
 
+describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+  const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+
+  it("C056-1: planejamento mapeia competências para skills, padrões/processos ou lacunas", () => {
+    const processo = ler(".mentor/processos/planejamento.md");
+    const skill = ler(".mentor/skills/planejamento/SKILL.md");
+    const secao = processo.slice(processo.indexOf("## 3. Descoberta Obrigatória e Mérito Técnico"), processo.indexOf("## 4. Classificação Multidimensional"));
+
+    for (const texto of [
+      "Inventário e cobertura de habilidades",
+      "skill existente",
+      "padrão de stack",
+      "processo",
+      "cobertura suficiente",
+      "lacuna",
+      "plano.habilidades",
+      "plano.reuso",
+      "recorrência",
+      "gatilho",
+      "manutenção",
+    ]) {
+      expect(normalizar(secao)).toContain(normalizar(texto));
+    }
+    expect(normalizar(skill)).toContain("analise a cobertura de competencias");
+    expect(normalizar(skill)).toContain("skill existente, padrao de stack, processo");
+    expect(normalizar(skill)).toContain("duravel");
+    expect(normalizar(skill)).toContain("gatilho");
+    expect(normalizar(skill)).toContain("manutencao");
+  });
+
+  it("C056-2: revisão só aponta lacuna pertinente e recomenda destino sem criar skill", () => {
+    const skill = ler(".mentor/skills/revisao/SKILL.md");
+    const modoLeve = skill.slice(skill.indexOf("## Modo leve: revisão de task"));
+
+    expect(normalizar(modoLeve)).toContain("competencia ou padrao ausente so e achado quando a mudanca exige aquela cobertura");
+    expect(normalizar(modoLeve)).toContain("indique o que a ausencia impediu de conferir");
+    expect(normalizar(modoLeve)).toContain("sugira o destino: adaptar uma skill, criar uma skill, registrar padrao de stack ou aceitar a ausencia com motivo");
+    expect(normalizar(modoLeve)).toContain("nao crie nem altere a skill durante a revisao");
+    expect(normalizar(modoLeve)).toContain("ausencia fora da area tocada nao e achado");
+  });
+
+  it("C056-3: fontes, cópias geradas e registro de patch permanecem ligados ao caso", () => {
+    const indiceAgents = JSON.parse(ler(".agents/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    const indiceClaude = JSON.parse(ler(".claude/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    for (const nome of ["planejamento", "revisao"]) {
+      const fonte = ler(`.mentor/skills/${nome}/SKILL.md`);
+      expect(ler(`.agents/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(ler(`.claude/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(indiceAgents.copias[nome]).toEqual(indiceClaude.copias[nome]);
+      expect(indiceAgents.copias[nome]?.fonte).toBe(`.mentor/skills/${nome}`);
+      expect(indiceAgents.copias[nome]?.hash).toMatch(/^[a-f0-9]{64}$/);
+    }
+
+    const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
+    for (const arquivo of ["skills/planejamento/SKILL.md", "processos/planejamento.md", "skills/revisao/SKILL.md", "processos/tarefa.md"]) {
+      expect(patches.patches).toContainEqual(expect.objectContaining({
+        arquivo,
+        tarefa_ref: "TASK-CHORE-056",
+        evidencia_teste: expect.stringContaining("C056"),
+      }));
+    }
+
+    const registro = ler("docs-mentor/melhorias-do-pacote.md");
+    expect(registro).toContain("### Análise de lacunas de habilidades no planejamento (TASK-CHORE-056)");
+    expect(registro).toContain("em 08/10/26, ao revisar o escopo do projeto, suas tarefas e ferramentas");
+    expect(registro).toContain("C056-1 a C056-4");
+  });
+
+  it("C056-4: esforço conta arquivos mantidos e divisão depende de entregas independentes", () => {
+    const processo = normalizar(ler(".mentor/processos/tarefa.md"));
+    const faixas = [...processo.matchAll(/^\|\s*\*\*(p|m|g|xg)\*\*\s*\|\s*(\d+)\s*(?:-|a)\s*(\d+)/gm)]
+      .map(([, nivel, minimo, maximo]) => ({ nivel, minimo: Number(minimo), maximo: Number(maximo) }));
+
+    expect(faixas).toEqual([
+      { nivel: "p", minimo: 1, maximo: 2 },
+      { nivel: "m", minimo: 3, maximo: 5 },
+      { nivel: "g", minimo: 6, maximo: 11 },
+    ]);
+    expect(processo).toContain("**xg** | 12 ou mais arquivos mantidos manualmente");
+    expect(processo).toContain("arquivos gerados (como copias e indices) e registros atualizados automaticamente nao aumentam essa contagem");
+    expect(processo).toContain("continuam declarados em plano.muda, entram na revisao do diff");
+    expect(processo).toContain("**xg exige reavaliar a divisao antes de executar.**");
+    expect(processo).toContain("divida quando houver entregas ou validacoes que possam ser concluidas separadamente");
+    expect(processo).toContain("se a mudanca for coesa e inseparavel, mantenha-a numa tarefa e justifique a decisao e a validacao conjunta no plano");
+  });
+});
+
 describe("TASK-RF-091: escopo do finalizar depois de integrar o ramo principal", () => {
   const g = (cwd: string, ...args: string[]) => {
     const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" });

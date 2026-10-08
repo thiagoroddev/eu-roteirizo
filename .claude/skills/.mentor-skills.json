@@ -1,6 +1,10 @@
 {
   "_leia": "Gerado pelo mentor-agent. As pastas listadas aqui sao copias das skills do pacote (.mentor/skills) e do projeto (docs-mentor/skills), com o hash de cada uma. Pasta fora desta lista nao e do mentor e nunca e tocada. Edite a fonte, nao a copia, e rode `node mentor.mjs gerar`.",
   "copias": {
+    "consistencia-do-projeto": {
+      "fonte": "docs-mentor/skills/consistencia-do-projeto",
+      "hash": "3aa4f0a62a85930ea96208cf837b44e61b54b9eb8faa96a3d0c8547273d8dd5c"
+    },
     "contratos-de-api": {
       "fonte": ".mentor/skills/contratos-de-api",
       "hash": "12a981bdf4d429b4bb394aa9fb59b076bb4dec4bbd9e1adfa2c58fce6bbfd8b4"
@@ -19,11 +23,11 @@
     },
     "planejamento": {
       "fonte": ".mentor/skills/planejamento",
-      "hash": "9642439d79ce30d61513a7ccf52675ec1a4d81285a45a66030a90471a1ef38dc"
+      "hash": "e9c84065b89aa58bbd13e3c0bc8cdff7d81e5a1dde7c9176f5629702f8cd4dea"
     },
     "revisao": {
       "fonte": ".mentor/skills/revisao",
-      "hash": "0d90012049a089dd9a525223c8ed1dc2cfe90ac4933833ab01aadd31162b61e1"
+      "hash": "b8ab83d3e5bc2b5df4e45775e1a9c84fd8b52d058f9b91da64be4a795b2d4162"
     },
     "spike-e-investigacao": {
       "fonte": ".mentor/skills/spike-e-investigacao",

@@ -56,7 +56,14 @@ Antes de formalizar o plano, cumpra a rotina de descoberta:
 2. **Contexto e Padrões de Stack:** inspecione `docs-mentor/contexto.json` e os padrões específicos em `docs-mentor/padroes-de-stack/<ferramenta>.md`. Se um padrão para a ferramenta tocada não existir, criá-lo é parte da tarefa.
 3. **Consistência Arquitetural (ADRs):** inspecione a habilidade gerada `consistencia-do-projeto` (ou as ADRs na pasta resolvida pelo contexto). Registre em `plano.decisoes_aplicaveis` as diretrizes cumpridas ou o motivo formal de ausência.
 4. **Inventário de Reuso:** antes de propor código ou componentes novos, liste em `plano.reuso.existentes` o que já existe no projeto e pode ser reutilizado. Para cada artefato novo em `plano.reuso.novos`, justifique a localização e a necessidade concreta.
-5. **Habilidades Especializadas:** identifique quais competências devem ser acionadas durante a execução (`ui-design`, `test-design`, `data-modeling`, `contratos-de-api`, etc.) e registre-as em `plano.habilidades.execucao`.
+5. **Inventário e cobertura de habilidades:** derive as competências necessárias do escopo, das tecnologias, do domínio, dos riscos e da validação; consulte as habilidades disponíveis e carregue em detalhe apenas as candidatas pertinentes. Para cada competência necessária, avalie se há cobertura suficiente e registre a decisão:
+   - **Skill existente:** se orienta uma prática reutilizável necessária, selecione-a e registre nome, motivo e origem em `plano.habilidades.planejamento` ou `plano.habilidades.execucao`.
+   - **Padrão de stack ou processo existente:** se a orientação específica da ferramenta ou do fluxo já cobre a competência, cite o arquivo e a cobertura em `plano.reuso.existentes`; não duplique isso como skill.
+   - **Cobertura parcial:** prefira adaptar a fonte canônica existente se a mudança melhorar seu escopo ou seus gatilhos sem misturar domínios distintos. Registre a adaptação no plano.
+   - **Lacuna:** proponha uma skill nova apenas quando a competência for durável e reutilizável, tiver gatilho distinguível e não couber numa habilidade existente. Conhecimento específico de ferramenta vai para `docs-mentor/padroes-de-stack/`; regra de fluxo vai para `processos/` ou `guia/`; orientação de uso único permanece no plano da tarefa. Para qualquer artefato novo, registre nome, localização e motivo em `plano.reuso.novos`.
+   - Se nenhuma skill for necessária ou se a lacuna não justificar artefato durável, registre o motivo em `plano.habilidades`/`plano.reuso`, sem criar skill por padrão. A decisão deve considerar recorrência, gatilho, manutenção e o custo de carregar mais instruções.
+
+   O resultado é um mapa verificável entre competência e cobertura: skill existente, padrão de stack, processo, adaptação ou lacuna justificada. O inventário deve ser proporcional à tarefa; não exige carregar todas as skills do repositório.
 
 ---
 

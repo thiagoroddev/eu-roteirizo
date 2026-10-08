@@ -50,10 +50,10 @@
       "arquivo": "processos/tarefa.md",
       "versao_base": "0.16.0",
       "digest_base": "ff8582c88b11216a",
-      "digest_local": "fd946d7330650e0b",
-      "tarefa_ref": "TASK-CHORE-051",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
-      "registrado_em": "06/10/26 22:35"
+      "digest_local": "9d1148bf57c9f263",
+      "tarefa_ref": "TASK-CHORE-056",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C056-4",
+      "registrado_em": "08/10/26 17:31"
     },
     {
       "arquivo": "tetos.json",
@@ -149,10 +149,10 @@
       "arquivo": "skills/revisao/SKILL.md",
       "versao_base": "0.16.0",
       "digest_base": "4be36781b907d3a9",
-      "digest_local": "483ca4afbc486e11",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "46444d516a000e61",
+      "tarefa_ref": "TASK-CHORE-056",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C056-2",
+      "registrado_em": "08/10/26 17:20"
     },
     {
       "arquivo": "processos/revisao.md",
@@ -216,6 +216,24 @@
       "tarefa_ref": "TASK-RF-093",
       "evidencia_teste": null,
       "registrado_em": "08/10/26 05:09"
+    },
+    {
+      "arquivo": "processos/planejamento.md",
+      "versao_base": "0.16.0",
+      "digest_base": "79f43fa420ee50ae",
+      "digest_local": "9815a81d6b5287be",
+      "tarefa_ref": "TASK-CHORE-056",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C056-1",
+      "registrado_em": "08/10/26 17:20"
+    },
+    {
+      "arquivo": "skills/planejamento/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": "8c4d7e700458b909",
+      "digest_local": "6ad0da9b03686b23",
+      "tarefa_ref": "TASK-CHORE-056",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C056-1",
+      "registrado_em": "08/10/26 17:20"
     }
   ]
 }
