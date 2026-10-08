@@ -918,11 +918,12 @@
       "TASK-BG-050",
       "TASK-BG-036",
       "TASK-RF-087",
-      "TASK-RF-088"
+      "TASK-RF-088",
+      "TASK-RF-089"
     ],
     "adr": null,
     "criado_em": "22/09/26 15:05",
-    "implementado_em": "07/10/26 07:44",
+    "implementado_em": "07/10/26 23:13",
     "pendente_de_validacao": false
   },
   {

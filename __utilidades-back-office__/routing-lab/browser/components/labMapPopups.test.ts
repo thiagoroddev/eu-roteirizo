@@ -2,7 +2,17 @@ import { describe, it, expect } from "vitest";
 import L from "leaflet";
 import type { NormalizedDelivery, OperationalAssumptions } from "../../core/types";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
-import { formatFriendlyAddress, renderDeliveryServiceTimeHtml, buildAnchorTooltipHtml, createAnchorIcon, formatDist, formatDuration } from "./labMapPopups";
+import {
+  formatFriendlyAddress,
+  renderDeliveryServiceTimeHtml,
+  buildAnchorTooltipHtml,
+  buildAddressPinTooltipHtml,
+  buildWalkLegTooltipHtml,
+  buildAccessLineTooltipHtml,
+  createAnchorIcon,
+  formatDist,
+  formatDuration,
+} from "./labMapPopups";
 
 describe("labMapPopups", () => {
   describe("formatDist", () => {
@@ -170,7 +180,7 @@ describe("labMapPopups", () => {
         totalStopSeconds: 240,
       });
 
-      expect(html).toContain("🚗 Âncora Viária · Parada #5");
+      expect(html).toContain("🚗 Âncora Viária #5");
       expect(html).toContain("INDIVIDUAL");
       expect(html).toContain("1 endereço a pé");
       expect(html).toContain("1 pacote");
@@ -196,7 +206,7 @@ describe("labMapPopups", () => {
         isCollapsible: true,
       });
 
-      expect(html).toContain("🚗 Âncora Viária · Parada #8");
+      expect(html).toContain("🚗 Âncora Viária #8");
       expect(html).toContain("AGRUPADA");
       expect(html).toContain("3 endereços a pé");
       expect(html).toContain("5 pacotes");
@@ -220,6 +230,105 @@ describe("labMapPopups", () => {
       const icon = createAnchorIcon({ seqNumber: 7, size: 28 });
       expect(icon.options.iconSize).toEqual([28, 28]);
       expect(icon.options.iconAnchor).toEqual([14, 14]);
+    });
+  });
+
+  describe("buildAddressPinTooltipHtml", () => {
+    it("renderiza tooltip de endereço individual focado no ponto de entrega sem métricas do veículo", () => {
+      const html = buildAddressPinTooltipHtml({
+        seqNumber: 26,
+        isGrouped: false,
+        locationTypeLabel: "Indefinido",
+        locationTypeColor: "#334155",
+        formattedAddress: "Rua Visconde de Pirajá, 495",
+        packagesHtml: "📦 Pacotes: <strong>1</strong>",
+        serviceTimeHtml: "⏱️ Tempo de entrega: <strong>2 min</strong> (base: 2 min)",
+        distanceToAnchorMeters: 28,
+        walkTimeToAnchorSeconds: 28,
+      });
+
+      expect(html).toContain("📍 Endereço · Parada #26");
+      expect(html).toContain("Rua Visconde de Pirajá, 495");
+      expect(html).toContain("Pacotes: <strong>1</strong>");
+      expect(html).toContain("Tempo de entrega: <strong>2 min</strong>");
+      expect(html).toContain("Acesso até a âncora (veículo): <strong>28 m</strong>");
+      // Não deve ter métricas da parada do veículo (elimina a inversão!)
+      expect(html).not.toContain("Tempo de parada (veículo)");
+      expect(html).not.toContain("Tempo total na parada");
+      expect(html).not.toContain("Caminhada total (rede + trecho final)");
+    });
+
+    it("renderiza membro de parada agrupada com posição ordinal limpa", () => {
+      const html = buildAddressPinTooltipHtml({
+        seqNumber: 28,
+        isGrouped: true,
+        memberIndex: 1,
+        memberTotal: 2,
+        locationTypeLabel: "Comercial",
+        locationTypeColor: "#2563eb",
+        formattedAddress: "Rua Prudente de Morais, 1597, Rjcc",
+        packagesHtml: "📦 Pacotes: <strong>2</strong>",
+        serviceTimeHtml: "⏱️ Tempo de entrega: <strong>3 min</strong>",
+        distanceToAnchorMeters: 8,
+      });
+
+      expect(html).toContain("📍 Endereço 2/2 · Parada #28");
+      expect(html).toContain("Rua Prudente de Morais, 1597, Rjcc");
+      expect(html).not.toContain("addr:prudente de morais|1597");
+      expect(html).toContain("Acesso até a âncora (veículo): <strong>8 m</strong>");
+    });
+  });
+
+  describe("buildWalkLegTooltipHtml", () => {
+    it("renderiza perna de ida a pé com totais e decomposição de partes", () => {
+      const html = buildWalkLegTooltipHtml({
+        legIndex: 1,
+        totalLegs: 5,
+        fromLabel: "Endereço 1",
+        toLabel: "Endereço 2",
+        totalMeters: 86,
+        totalSeconds: 60,
+        networkMeters: 51,
+        networkSeconds: 36,
+        finalLegFromMeters: 30,
+        finalLegFromSeconds: 21,
+        finalLegToMeters: 5,
+        finalLegToSeconds: 3,
+        isNetwork: true,
+        streetNames: ["Rua Visconde de Pirajá"],
+        stopSeqNumber: 19,
+        stopTotalMeters: 247,
+        stopTotalSeconds: 180,
+      });
+
+      expect(html).toContain("🚶 Caminhada a Pé · Trecho 2/5 (IDA)");
+      expect(html).toContain("De: Endereço 1");
+      expect(html).toContain("Para: Endereço 2");
+      expect(html).toContain("Distância total do trecho: <strong>86 m</strong>");
+      expect(html).toContain("Tempo total do trecho: <strong>1 min</strong>");
+      expect(html).toContain("• Saída (pino ➔ rua): <strong>30 m</strong> (21s)");
+      expect(html).toContain("• Pela rede: <strong>51 m</strong> (36s)");
+      expect(html).toContain("• Chegada (rua ➔ pino): <strong>5 m</strong> (3s)");
+      expect(html).toContain("Vias a pé: <strong>Rua Visconde de Pirajá</strong>");
+      expect(html).toContain("Total circular: 247 m (3 min) no ícone da âncora");
+      // Não deve ter menção a ida e volta
+      expect(html).not.toContain("ida e volta");
+    });
+  });
+
+  describe("buildAccessLineTooltipHtml", () => {
+    it("renderiza acesso individual simples sem menção de ida e volta duplicada", () => {
+      const html = buildAccessLineTooltipHtml({
+        addressLabel: "Endereço 1 (Rua Barão)",
+        stopSeqNumber: 5,
+        accessMeters: 30,
+        accessSeconds: 21,
+      });
+
+      expect(html).toContain("Trecho final a pé (meio-fio ➔ endereço)");
+      expect(html).toContain("Endereço 1 (Rua Barão) · Parada #5");
+      expect(html).toContain("Distância (linha reta): <strong>30 m</strong> · Tempo: <strong>21s</strong>");
+      expect(html).not.toContain("ida e volta");
     });
   });
 });

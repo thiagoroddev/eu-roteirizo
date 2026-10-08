@@ -15,6 +15,7 @@ import {
   type ComparisonScopeMode,
   type OperationalAssumptions,
   type NormalizedDelivery,
+  type LabStop,
 } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
@@ -56,6 +57,7 @@ import { ValhallaConfigModal } from "./components/ValhallaConfigModal";
 import { RunControls } from "./components/RunControls";
 import { LaboratoryMap } from "./components/LaboratoryMap";
 import { LegInspector, type StopInspectionInfo } from "./components/LegInspector";
+import { formatFriendlyAddress } from "./components/labMapPopups";
 import { ComparisonTable } from "./components/ComparisonTable";
 import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
@@ -183,9 +185,24 @@ export const LaboratoryPage = () => {
   const [showFullRoute, setShowFullRoute] = useState<boolean>(true);
   const [showStepRoute, setShowStepRoute] = useState<boolean>(true);
   const [showWalkCircuits, setShowWalkCircuits] = useState<boolean>(true);
-  const [showRoadDiscarded, setShowRoadDiscarded] = useState<boolean>(true);
-  const [showStraightDiscarded, setShowStraightDiscarded] = useState<boolean>(true);
+  const [showActiveWalkLeg, setShowActiveWalkLeg] = useState<boolean>(true);
+  const [showRoadDiscarded, setShowRoadDiscarded] = useState<boolean>(false);
+  const [showStraightDiscarded, setShowStraightDiscarded] = useState<boolean>(false);
   const [pinNumberingMode, setPinNumberingMode] = useState<"route" | "original">("route");
+  const [intentionalLegNavigationTrigger, setIntentionalLegNavigationTrigger] = useState<number>(0);
+  const [expandedStopIds, setExpandedStopIds] = useState<ReadonlySet<string>>(new Set());
+
+  const handleToggleExpandStop = useCallback((stopId: string) => {
+    setExpandedStopIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(stopId)) {
+        next.delete(stopId);
+      } else {
+        next.add(stopId);
+      }
+      return next;
+    });
+  }, []);
 
   // 4. Persistência Isolada
   const { savedRuns, isLoading: isLoadingHistory, isQuotaExceeded, persistRun, removeRun } = useLabStorage();
@@ -968,6 +985,7 @@ export const LaboratoryPage = () => {
       const prevIdx = activeLegIndex - 1;
       setSelectedLegIndex(prevIdx);
       setCurrentStepIndex(prevIdx + 1);
+      setIntentionalLegNavigationTrigger((prev) => prev + 1);
     }
   }, [activeLegIndex]);
 
@@ -976,6 +994,7 @@ export const LaboratoryPage = () => {
       const nextIdx = activeLegIndex + 1;
       setSelectedLegIndex(nextIdx);
       setCurrentStepIndex(nextIdx + 1);
+      setIntentionalLegNavigationTrigger((prev) => prev + 1);
     }
   }, [activeLegIndex, totalLegs]);
 
@@ -984,27 +1003,70 @@ export const LaboratoryPage = () => {
   const [focusedAddressIndex, setFocusedAddressIndex] = useState<number>(0);
 
   const destStopForLeg = useMemo(() => {
-    if (!activeLeg?.toDeliveryId || !focusedAttempt?.stops) return null;
-    return focusedAttempt.stops.find((s) => s.id === activeLeg.toDeliveryId && s.deliveryIds.length > 1) ?? null;
+    const toId = activeLeg?.toDeliveryId;
+    if (!toId || !focusedAttempt?.stops) return null;
+    return focusedAttempt.stops.find((s) => s.id === toId || s.deliveryIds.includes(toId)) ?? null;
   }, [activeLeg, focusedAttempt]);
 
   const focusedStopInfo = useMemo<StopInspectionInfo | null>(() => {
     if (!focusedStopId || !focusedAttempt?.stops) return null;
-    const stopIndex = focusedAttempt.stops.findIndex((s) => s.id === focusedStopId);
-    if (stopIndex === -1) return null;
-    const stop = focusedAttempt.stops[stopIndex];
-    const totalAddresses = stop.deliveryIds.length;
-    const addrIdx = Math.min(Math.max(0, focusedAddressIndex), Math.max(0, totalAddresses - 1));
-    const activeDelId = stop.deliveryIds[addrIdx];
-    const activeDelivery = scenario.deliveries.find((d) => d.id === activeDelId);
+    const rawStopIndex = focusedAttempt.stops.findIndex((s) => s.id === focusedStopId);
+    if (rawStopIndex === -1) return null;
+    const stop = focusedAttempt.stops[rawStopIndex];
 
-    // Identifica nós de origem e destino da perna pedestre
-    const fromLabel = addrIdx === 0 ? "🚗 Âncora (Veículo Estacionado)" : `📍 Endereço ${addrIdx} (#${stop.deliveryIds[addrIdx - 1]?.replace("del_", "")})`;
-    const toLabel = `📍 Endereço ${addrIdx + 1} (#${activeDelId?.replace("del_", "")})`;
+    const routeOrder = focusedAttempt.routeSequence
+      ? focusedAttempt.routeSequence.indexOf(stop.id) !== -1
+        ? focusedAttempt.routeSequence.indexOf(stop.id) + 1
+        : focusedAttempt.routeSequence.indexOf(stop.deliveryIds[0]) !== -1
+          ? focusedAttempt.routeSequence.indexOf(stop.deliveryIds[0]) + 1
+          : undefined
+      : undefined;
+    const stopSeqNumber = routeOrder ?? stop.importedSequence ?? rawStopIndex + 1;
 
-    // Coordenadas para cálculo do salto pedestre
-    const prevCoord = addrIdx === 0 ? stop.anchor.position : (scenario.deliveries.find((d) => d.id === stop.deliveryIds[addrIdx - 1])?.coordinate ?? stop.anchor.position);
-    const destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
+    const totalWalkLegs = stop.deliveryIds.length + 1;
+    const addrIdx = Math.min(Math.max(0, focusedAddressIndex), Math.max(0, totalWalkLegs - 1));
+
+    const isReturnLeg = addrIdx === stop.deliveryIds.length;
+    const activeDelId = !isReturnLeg ? stop.deliveryIds[addrIdx] : undefined;
+    const activeDelivery = activeDelId ? scenario.deliveries.find((d) => d.id === activeDelId) : undefined;
+    const prevDelId = addrIdx > 0 ? stop.deliveryIds[addrIdx - 1] : undefined;
+    const prevDelivery = prevDelId ? scenario.deliveries.find((d) => d.id === prevDelId) : undefined;
+
+    // Identifica nós de origem e destino da perna pedestre com endereços formatados sem cortes
+    const formatDeliveryAddress = (del?: NormalizedDelivery | null): string => {
+      if (!del) return "";
+      const raw = del.packages.find((p) => p.addressRaw)?.addressRaw ?? del.notes ?? del.pointId ?? "";
+      return formatFriendlyAddress(raw);
+    };
+
+    const anchorAddressRaw = stop.anchor.streetName ?? stop.notes ?? "Âncora";
+    const anchorFriendly = formatFriendlyAddress(anchorAddressRaw);
+
+    let fromLabel: string;
+    let toLabel: string;
+    let prevCoord: { lat: number; lng: number };
+    let destCoord: { lat: number; lng: number };
+
+    if (addrIdx === 0) {
+      fromLabel = `🚗 Âncora (Veículo): ${anchorFriendly}`;
+      const toFriendly = activeDelivery ? formatDeliveryAddress(activeDelivery) : `Endereço 1`;
+      toLabel = `📍 Endereço 1 (#${activeDelId?.replace("del_", "")}): ${toFriendly}`;
+      prevCoord = stop.anchor.position;
+      destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
+    } else if (!isReturnLeg) {
+      const fromFriendly = prevDelivery ? formatDeliveryAddress(prevDelivery) : `Endereço ${addrIdx}`;
+      fromLabel = `📍 Endereço ${addrIdx} (#${prevDelId?.replace("del_", "")}): ${fromFriendly}`;
+      const toFriendly = activeDelivery ? formatDeliveryAddress(activeDelivery) : `Endereço ${addrIdx + 1}`;
+      toLabel = `📍 Endereço ${addrIdx + 1} (#${activeDelId?.replace("del_", "")}): ${toFriendly}`;
+      prevCoord = prevDelivery?.coordinate ?? stop.anchor.position;
+      destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
+    } else {
+      const fromFriendly = prevDelivery ? formatDeliveryAddress(prevDelivery) : `Endereço ${stop.deliveryIds.length}`;
+      fromLabel = `📍 Endereço ${stop.deliveryIds.length} (#${prevDelId?.replace("del_", "")}): ${fromFriendly}`;
+      toLabel = `🚗 Âncora (Retorno ao Veículo): ${anchorFriendly}`;
+      prevCoord = prevDelivery?.coordinate ?? stop.anchor.position;
+      destCoord = stop.anchor.position;
+    }
 
     // Métricas da parada e segmento pedestre ativo
     const stopMetric = focusedAttempt.stopMetrics?.find((m) => m.stopId === stop.id);
@@ -1044,10 +1106,10 @@ export const LaboratoryPage = () => {
 
     return {
       stop,
-      stopIndex,
+      stopIndex: stopSeqNumber - 1,
       totalStops: focusedAttempt.stops.length,
       activeAddressIndex: addrIdx,
-      totalAddresses,
+      totalAddresses: totalWalkLegs,
       activeDelivery,
       legFrom: fromLabel,
       legTo: toLabel,
@@ -1085,6 +1147,67 @@ export const LaboratoryPage = () => {
     return labRunner.manifest?.groupingConfig ?? groupingConfig;
   }, [labRunner.manifest?.groupingConfig, groupingConfig]);
 
+  const vehicleLegLabels = useMemo(() => {
+    if (!activeLeg || !focusedAttempt) return { fromLabel: undefined, toLabel: undefined };
+
+    const formatStopOrDelivery = (id: string | null): string => {
+      if (!id) return "Partida / Retorno";
+      if (id === "start-external") return "Partida 🚗";
+
+      // 1. Parada agrupada ou singleton associada
+      const stop = focusedAttempt.stops?.find((s) => s.id === id || s.deliveryIds.includes(id));
+      if (stop) {
+        let routeOrder: number | undefined = undefined;
+        if (focusedAttempt.routeSequence && focusedAttempt.routeSequence.length > 0) {
+          const stopIdx = focusedAttempt.routeSequence.indexOf(stop.id);
+          if (stopIdx !== -1) {
+            routeOrder = stopIdx + 1;
+          } else {
+            const memberIdx = focusedAttempt.routeSequence.findIndex((seqId) => stop.deliveryIds.includes(seqId));
+            if (memberIdx !== -1) {
+              routeOrder = memberIdx + 1;
+            }
+          }
+        }
+        const fallbackOrder = focusedAttempt.stops ? focusedAttempt.stops.indexOf(stop) + 1 : undefined;
+        const seqNum = routeOrder ?? fallbackOrder ?? stop.importedSequence ?? 1;
+
+        const targetDel =
+          activeExecutedScenario.deliveries.find((d) => d.id === id) ??
+          activeExecutedScenario.deliveries.find((d) => d.id === stop.deliveryIds[0]) ??
+          scenario.deliveries.find((d) => d.id === id) ??
+          scenario.deliveries.find((d) => d.id === stop.deliveryIds[0]);
+        const friendlyAddr = formatFriendlyAddress(targetDel?.notes || targetDel?.pointId || stop.anchor.streetName || stop.notes || "");
+        return `Parada #${seqNum} — ${friendlyAddr}`;
+      }
+
+      // 2. Entrega avulsa
+      const del = activeExecutedScenario.deliveries.find((d) => d.id === id) ?? scenario.deliveries.find((d) => d.id === id);
+      if (del) {
+        let routeOrder: number | undefined = undefined;
+        if (focusedAttempt.routeSequence && focusedAttempt.routeSequence.length > 0) {
+          const delIdx = focusedAttempt.routeSequence.indexOf(del.id);
+          if (delIdx !== -1) {
+            routeOrder = delIdx + 1;
+          }
+        }
+        const seqNum = routeOrder ?? del.importedSequence ?? 1;
+        const friendlyAddr = formatFriendlyAddress(del.notes || del.pointId || del.id);
+        return `Parada #${seqNum} — ${friendlyAddr}`;
+      }
+
+      return formatFriendlyAddress(id.replace("del_", ""));
+    };
+
+    const isStartOrigin = !activeLeg.fromDeliveryId || activeLeg.fromDeliveryId === "start-external";
+    const fromLabel = isStartOrigin ? "Partida 🚗" : formatStopOrDelivery(activeLeg.fromDeliveryId);
+
+    const isReturnDest = !activeLeg.toDeliveryId;
+    const toLabel = isReturnDest ? "Retorno 🏁" : formatStopOrDelivery(activeLeg.toDeliveryId);
+
+    return { fromLabel, toLabel };
+  }, [activeLeg, focusedAttempt, activeExecutedScenario.deliveries, scenario.deliveries]);
+
   const activeTraces = useMemo<readonly StepDecisionTrace[] | undefined>(() => {
     if (!focusedAttempt) return undefined;
     // Se o attempt tiver decisionTrace completo coincidindo com as pernas da rota
@@ -1100,13 +1223,29 @@ export const LaboratoryPage = () => {
       const deliveryMap = new Map(activeExecutedScenario.deliveries.map((d) => [d.id, d]));
       const stopMap = new Map(focusedAttempt.stops?.map((s) => [s.id, s]) ?? []);
 
+      const getStopOrdinal = (s: LabStop): number => {
+        if (focusedAttempt.routeSequence && focusedAttempt.routeSequence.length > 0) {
+          const sIdx = focusedAttempt.routeSequence.indexOf(s.id);
+          if (sIdx !== -1) return sIdx + 1;
+          const mIdx = focusedAttempt.routeSequence.findIndex((seqId) => s.deliveryIds.includes(seqId));
+          if (mIdx !== -1) return mIdx + 1;
+        }
+        if (focusedAttempt.stops) {
+          const sIdx = focusedAttempt.stops.indexOf(s);
+          if (sIdx !== -1) return sIdx + 1;
+        }
+        return s.importedSequence ?? 1;
+      };
+
       return focusedAttempt.legs.map((leg, idx) => {
         const fromId = leg.fromDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : "origin");
         const toId = leg.toDeliveryId ?? (activeExecutedEndpoints.start.kind === "externalCoordinate" ? "start-external" : `stop_${idx + 1}`);
         const fromDel = leg.fromDeliveryId ? deliveryMap.get(leg.fromDeliveryId) : undefined;
         const toDel = leg.toDeliveryId ? deliveryMap.get(leg.toDeliveryId) : undefined;
-        const fromStop = leg.fromDeliveryId ? (stopMap.get(leg.fromDeliveryId) ?? focusedAttempt.stops?.find((s) => s.deliveryIds.includes(leg.fromDeliveryId!))) : undefined;
-        const toStop = leg.toDeliveryId ? (stopMap.get(leg.toDeliveryId) ?? focusedAttempt.stops?.find((s) => s.deliveryIds.includes(leg.toDeliveryId!))) : undefined;
+        const fromStop = leg.fromDeliveryId
+          ? (stopMap.get(leg.fromDeliveryId) ?? focusedAttempt.stops?.find((s) => s.id === leg.fromDeliveryId || s.deliveryIds.includes(leg.fromDeliveryId!)))
+          : undefined;
+        const toStop = leg.toDeliveryId ? (stopMap.get(leg.toDeliveryId) ?? focusedAttempt.stops?.find((s) => s.id === leg.toDeliveryId || s.deliveryIds.includes(leg.toDeliveryId!))) : undefined;
         const legDist = leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0);
         const legDur = leg.vehicleDurationSeconds;
         cumDist += legDist;
@@ -1114,12 +1253,16 @@ export const LaboratoryPage = () => {
 
         const isReturnHop = leg.toDeliveryId === null;
         const returnTargetName = activeExecutedEndpoints.start.kind === "externalCoordinate" ? "Retorno ao Veículo / Base 🏁" : "Ponto de Partida Inicial 🚩";
+
+        const fromStopNum = fromStop ? getStopOrdinal(fromStop) : undefined;
+        const toStopNum = toStop ? getStopOrdinal(toStop) : undefined;
+
         const fromLabel = fromDel
           ? (fromDel.pointId ?? fromDel.id.replace("del_", ""))
           : fromStop
             ? fromStop.deliveryIds.length > 1
-              ? `Parada Agrupada (${fromStop.deliveryIds.length} endereços)`
-              : `Parada #${fromStop.id.replace("stop_", "")}`
+              ? `Parada Agrupada #${fromStopNum} (${fromStop.deliveryIds.length} endereços)`
+              : `Parada #${fromStopNum}`
             : activeExecutedEndpoints.start.kind === "externalCoordinate"
               ? "Ponto de Partida do Veículo 🚗"
               : fromId.replace("del_", "");
@@ -1129,8 +1272,8 @@ export const LaboratoryPage = () => {
             ? (toDel.pointId ?? toDel.id.replace("del_", ""))
             : toStop
               ? toStop.deliveryIds.length > 1
-                ? `Parada Agrupada (${toStop.deliveryIds.length} endereços)`
-                : `Parada #${toStop.id.replace("stop_", "")}`
+                ? `Parada Agrupada #${toStopNum} (${toStop.deliveryIds.length} endereços)`
+                : `Parada #${toStopNum}`
               : toId.replace("del_", "");
 
         const fromCoord =
@@ -1147,7 +1290,7 @@ export const LaboratoryPage = () => {
 
         const candidate: CandidateEvaluation = {
           deliveryId: toId,
-          pointId: toDel?.pointId ?? (toStop ? `Parada #${toStop.id.replace("stop_", "")}` : isReturnHop ? "Veículo / Base 🚗" : undefined),
+          pointId: toDel?.pointId ?? (toStop ? `Parada #${toStopNum}` : isReturnHop ? "Veículo / Base 🚗" : undefined),
           coordinate: toCoord,
           notes: toDel?.notes ?? toStop?.notes,
           distanceMeters: leg.vehicleDistanceMeters,
@@ -1163,6 +1306,8 @@ export const LaboratoryPage = () => {
         };
 
         const distStr = legDist >= 1000 ? `${(legDist / 1000).toFixed(2)} km` : `${Math.round(legDist)} m`;
+        const cleanFromLabel = fromLabel.startsWith("Parada #") || fromLabel.startsWith("Ponto de Partida") ? fromLabel : `Parada #${fromLabel}`;
+        const cleanToLabel = toLabel.startsWith("Parada #") || toLabel.startsWith("Retorno") ? toLabel : `Parada #${toLabel}`;
 
         return {
           kind: "reconstructed_sequence",
@@ -1171,10 +1316,10 @@ export const LaboratoryPage = () => {
           chosenDeliveryId: toId,
           candidatesEvaluated: [candidate],
           rationale: isReturnHop
-            ? `Passo Final #${idx + 1}: Retorno de Parada #${fromLabel} ➔ ${toLabel} (${distStr}).`
+            ? `Passo Final #${idx + 1}: Retorno de ${cleanFromLabel} ➔ ${toLabel} (${distStr}).`
             : idx === 0 && activeExecutedEndpoints.start.kind === "externalCoordinate"
-              ? `Passo #1: Deslocamento inicial de ${fromLabel} ➔ Parada #${toLabel} (${distStr}).`
-              : `Trecho #${idx + 1}: De Parada #${fromLabel} ➔ Para Parada #${toLabel} (${distStr}).`,
+              ? `Passo #1: Deslocamento inicial de ${fromLabel} ➔ ${cleanToLabel} (${distStr}).`
+              : `Trecho #${idx + 1}: De ${cleanFromLabel} ➔ Para ${cleanToLabel} (${distStr}).`,
           cumulativeDistanceMeters: cumDist,
           cumulativeDurationSeconds: cumDur,
         };
@@ -1390,10 +1535,14 @@ export const LaboratoryPage = () => {
               onTogglePinNumberingMode={setPinNumberingMode}
               showFullRoute={showFullRoute}
               showStepRoute={showStepRoute}
+              showActiveWalkLeg={showActiveWalkLeg}
               showWalkCircuits={showWalkCircuits}
               showRoadDiscarded={showRoadDiscarded}
               showStraightDiscarded={showStraightDiscarded}
               showDiscardedCandidates={showDiscardedCandidates}
+              expandedStopIds={expandedStopIds}
+              onToggleExpandStop={handleToggleExpandStop}
+              intentionalLegNavigationTrigger={intentionalLegNavigationTrigger}
               isPickingStartCoordinate={isPickingStartCoordinate}
               onCancelPickStartCoordinate={() => setIsPickingStartCoordinate(false)}
               onSelectLeg={handleSelectLeg}
@@ -1482,6 +1631,8 @@ export const LaboratoryPage = () => {
                   onPrevAddress={() => setFocusedAddressIndex((i) => Math.max(0, i - 1))}
                   onNextAddress={() => setFocusedAddressIndex((i) => (focusedStopInfo ? Math.min((focusedStopInfo.totalAddresses ?? 1) - 1, i + 1) : i))}
                   onClearFocusedStop={() => setFocusedStopId(null)}
+                  isStopExpanded={focusedStopInfo ? expandedStopIds.has(focusedStopInfo.stop.id) : false}
+                  onToggleExpandStop={handleToggleExpandStop}
                   onInspectStopAddresses={
                     destStopForLeg
                       ? () => {
@@ -1491,6 +1642,8 @@ export const LaboratoryPage = () => {
                         }
                       : undefined
                   }
+                  fromLabelOverride={vehicleLegLabels.fromLabel}
+                  toLabelOverride={vehicleLegLabels.toLabel}
                   onClose={() => setIsInspectorDismissed(true)}
                 />
               </div>
@@ -1504,7 +1657,7 @@ export const LaboratoryPage = () => {
               >
                 <span>
                   {focusedStopInfo
-                    ? `🔍 Inspeção da Parada #${focusedStopInfo.stopIndex + 1} (${(focusedStopInfo.activeAddressIndex ?? 0) + 1}/${focusedStopInfo.totalAddresses ?? 1})`
+                    ? `🔍 Trecho a Pé #${(focusedStopInfo.activeAddressIndex ?? 0) + 1}/${focusedStopInfo.totalAddresses ?? 1} (Parada #${focusedStopInfo.stopIndex + 1})`
                     : `🔍 Navegar Trecho #${activeLegIndex! + 1}/${totalLegs}`}
                 </span>
               </button>
@@ -1560,13 +1713,25 @@ export const LaboratoryPage = () => {
             <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
+                checked={showActiveWalkLeg}
+                onChange={(e) => setShowActiveWalkLeg(e.target.checked)}
+                className="rounded border-input text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+              />
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-0.5 bg-emerald-500 inline-block rounded-full" />
+                <span className="text-foreground">Trecho a pé ativo (verde)</span>
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
                 checked={showWalkCircuits}
                 onChange={(e) => setShowWalkCircuits(e.target.checked)}
                 className="rounded border-input text-orange-500 focus:ring-orange-500 h-3.5 w-3.5"
               />
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-0.5 bg-orange-500 inline-block border-b border-dashed border-orange-500" />
-                <span className="text-foreground">Circuitos a pé (pontilhado laranja)</span>
+                <span className="text-foreground">Circuitos a pé completos (laranja)</span>
               </span>
             </label>
           </div>

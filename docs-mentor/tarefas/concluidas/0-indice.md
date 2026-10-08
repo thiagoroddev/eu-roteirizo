@@ -56,6 +56,7 @@
 | 07/10/26 07:21 | [`TASK-RF-087`](./2026-10-07--07h21--TASK-RF-087--estudo-humano.md) | RF | LegInspector: substituir botões por Button shadcn, corrigir vazamento de layout e preparar foco de endereço | 1/4 de TASK-RF-086 | concluida | aprovado |
 | 07/10/26 07:42 | [`TASK-BG-060`](./2026-10-07--07h42--TASK-BG-060--estudo-humano.md) | BG | Histórico do laboratório: ordenar experimentos do mais recente ao mais antigo e identificar o motor usado | - | concluida | aprovado |
 | 07/10/26 07:44 | [`TASK-RF-088`](./2026-10-07--07h44--TASK-RF-088--estudo-humano.md) | RF | labMapPopups: módulo isolado de popups e marcadores unificados com dados completos e sem IDs crus | 2/4 de TASK-RF-086 | concluida | nao_requer |
+| 07/10/26 23:13 | [`TASK-RF-089`](./2026-10-07--23h13--TASK-RF-089--estudo-humano.md) | RF | LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado | 3/4 de TASK-RF-086 | concluida | aprovado |
 | 08/09/26 08:04 | [`TASK-BG-012`](./2026-09-08--08h04--TASK-BG-012.md) | BG | Corrigir conectividade de alcas viarias e regras de mao unica no grafo OSM | - | concluida | aprovado |
 | 08/09/26 08:54 | [`TASK-RF-035`](./2026-09-08--08h54--TASK-RF-035.md) | RF | Permitir insercao de parada em posicao arbitraria e reordenacao no rascunho | - | concluida | aprovado |
 | 08/09/26 10:08 | [`TASK-RF-036`](./2026-09-08--10h08--TASK-RF-036.md) | RF | Recomecar rascunho no cabecalho, foco na ultima parada ao deletar e rotulo Deletar parada | - | concluida | aprovado |

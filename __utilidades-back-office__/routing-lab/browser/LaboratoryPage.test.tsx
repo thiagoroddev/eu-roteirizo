@@ -1120,4 +1120,117 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(screen.getByText(/0 entregas, 0 pacotes/i)).toBeDefined();
     expect(screen.getByText("Nenhum romaneio ativo")).toBeDefined();
   });
+
+  it("exibe no card de inspeção veicular a numeração ordinal correta das paradas da rota ativa (Parada #1 e #2) em vez do ID bruto de agrupamento (stop_7, stop_44)", () => {
+    const mockScenario = {
+      ...DEFAULT_DEMO_SCENARIO,
+      deliveries: [
+        {
+          id: "del_7",
+          pointId: "P7",
+          coordinate: { lat: -22.98, lng: -43.2 },
+          notes: "Rua Maria Quitéria, 74",
+          packages: [{ id: "pkg_1" }, { id: "pkg_2" }],
+          importedSequence: 7,
+        },
+        {
+          id: "del_44",
+          pointId: "P44",
+          coordinate: { lat: -22.985, lng: -43.205 },
+          notes: "Rua Visconde de Pirajá, 110",
+          packages: [{ id: "pkg_3" }],
+          importedSequence: 44,
+        },
+      ],
+    };
+
+    const stopA = {
+      id: "stop_7",
+      anchor: { position: { lat: -22.98, lng: -43.2 }, streetName: "Rua Maria Quitéria" },
+      deliveryIds: ["del_7"],
+      packageCount: 2,
+      kind: "singleton" as const,
+      importedSequence: 7,
+    };
+
+    const stopB = {
+      id: "stop_44",
+      anchor: { position: { lat: -22.985, lng: -43.205 }, streetName: "Rua Visconde de Pirajá" },
+      deliveryIds: ["del_44"],
+      packageCount: 1,
+      kind: "singleton" as const,
+      importedSequence: 44,
+    };
+
+    const mockAttempt: LabRunAttempt = {
+      attemptId: "att_recipe_1",
+      recipeId: "rec_1",
+      recipeName: "Receita Teste",
+      recipeVersion: "1.0",
+      status: "completed",
+      validity: "valid",
+      routeSequence: ["stop_7", "stop_44"],
+      stops: [stopB, stopA],
+      legs: [
+        {
+          fromDeliveryId: null,
+          toDeliveryId: "del_7",
+          vehiclePathCoordinates: [{ lat: -22.98, lng: -43.2 }],
+          vehicleDistanceMeters: 500,
+          vehicleDurationSeconds: 60,
+          walkDistanceMeters: 0,
+          status: "connected",
+          streetNames: ["Rua Maria Quitéria"],
+        },
+        {
+          fromDeliveryId: "del_7",
+          toDeliveryId: "del_44",
+          vehiclePathCoordinates: [{ lat: -22.985, lng: -43.205 }],
+          vehicleDistanceMeters: 800,
+          vehicleDurationSeconds: 120,
+          walkDistanceMeters: 0,
+          status: "connected",
+          streetNames: ["Rua Visconde de Pirajá"],
+        },
+      ],
+      operationsUsed: 10,
+      stepsUsed: 2,
+      durationMs: 50,
+    };
+
+    mockLabRunnerOverride = {
+      status: "completed",
+      manifest: {
+        runId: "run_test_ordinal",
+        createdAt: new Date().toISOString(),
+        scenarioFingerprint: "fingerprint_1",
+        scenarioName: "Cenário Teste Ordinal",
+        deliveryCount: 2,
+        packageCount: 3,
+        scenario: mockScenario,
+        endpoints: { start: { kind: "externalCoordinate", externalCoordinate: { lat: -22.97, lng: -43.19 } }, end: { kind: "free" } },
+        formula: PRESET_MODELED_TIME,
+        attempts: [mockAttempt],
+        winningAttemptId: "att_recipe_1",
+      },
+      completedAttempts: [mockAttempt],
+    };
+
+    render(<LaboratoryPage />);
+
+    // Trecho #1/2: De Partida 🚗 para a 1ª parada
+    // Deve exibir Parada #1 e NÃO Parada #7!
+    expect(screen.getByText("Partida 🚗")).toBeDefined();
+    expect(screen.getByText(/Parada #1 — Rua Maria Quitéria/i)).toBeDefined();
+    expect(screen.queryByText(/Parada #7/i)).toBeNull();
+
+    // Navega para o Trecho #2/2
+    const nextBtn = screen.getByRole("button", { name: /próximo trecho/i });
+    fireEvent.click(nextBtn);
+
+    // No trecho #2/2: De Parada #1 para Parada #2 (e NÃO Parada #44)!
+    expect(screen.getByText(/Parada #1 — Rua Maria Quitéria/i)).toBeDefined();
+    expect(screen.getByText(/Parada #2 — Rua Visconde de Pirajá/i)).toBeDefined();
+    expect(screen.queryByText(/Parada #44/i)).toBeNull();
+  });
 });

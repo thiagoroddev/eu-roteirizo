@@ -71,7 +71,7 @@ describe("LegInspector component", () => {
     expect(screen.getByRole("button", { name: /Detalhes/i })).toBeDefined();
   });
 
-  it("renderiza painel de inspeção de parada quando focusedStop for fornecido", () => {
+  it("renderiza painel de inspeção de trecho a pé quando focusedStop for fornecido", () => {
     const onClear = vi.fn();
     const mockStop = {
       id: "stop_1",
@@ -99,12 +99,8 @@ describe("LegInspector component", () => {
       />
     );
 
-    expect(screen.getByText("Inspeção da Parada #3/10")).toBeDefined();
-    expect(screen.getByText(/3 endereços/)).toBeDefined();
-    expect(screen.getByText("180 m")).toBeDefined();
-    expect(screen.getByText("2 min")).toBeDefined();
-    expect(screen.getByText("150 m")).toBeDefined();
-    expect(screen.getByText("65 m")).toBeDefined();
+    expect(screen.getByText("Trecho a Pé #1/3")).toBeDefined();
+    expect(screen.getByText("(Parada #3/10)")).toBeDefined();
 
     const verTrechoBtn = screen.getByRole("button", { name: /Ver Trecho/i });
     fireEvent.click(verTrechoBtn);
@@ -141,7 +137,7 @@ describe("LegInspector component", () => {
       />
     );
 
-    expect(screen.getByText("Endereço #2/3")).toBeDefined();
+    expect(screen.getByText("Trecho #2/3")).toBeDefined();
 
     const prevBtn = screen.getByRole("button", { name: /endereço anterior/i });
     expect(prevBtn).toHaveProperty("disabled", false);
@@ -227,8 +223,8 @@ describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () =>
     expect(screen.getByText(/1.50 km \(1500m\)/)).toBeDefined();
   });
 
-  it("card de inspecao mostra o trecho e o total da parada com o trecho final", () => {
-    // Mesmos números do mapa: lidos de walkLegs e dos totais da parada (TASK-BG-043).
+  it("card de inspecao mostra exclusivamente as métricas do trecho a pé (rede + trecho final)", () => {
+    // Mesmos números do mapa: lidos de walkLegs (TASK-BG-043 e TASK-RF-089) sem repetição de totais gerais da parada.
     const { container } = render(
       <LegInspector
         leg={null}
@@ -248,16 +244,94 @@ describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () =>
       />
     );
     const text = container.textContent ?? "";
-    expect(text).toContain("Distância do trecho (rede + trecho final): 45 m");
-    expect(text).toContain("Tempo do trecho: 45s");
-    expect(text).toContain("Pela rede: 9 m");
-    expect(text).toContain("Trecho final de saída (pino → rua): 10 m");
-    expect(text).toContain("Trecho final de chegada (rua → pino): 26 m");
-    expect(text).toContain("Caminhada total (rede + trecho final): 171 m");
-    expect(text).toContain("Pela rede: 99 m");
-    expect(text).toContain("Trecho final (pino ↔ rua): 72 m");
-    expect(text).toContain("Tempo a pé: 3 min");
+    expect(text).toContain("Distância total do trecho: 45 m");
+    expect(text).toContain("Tempo total do trecho: 45s");
+    expect(text).toContain("Pela rede: 9 m (9s)");
+    expect(text).toContain("• Saída (pino ➔ rua): 10 m (10s)");
+    expect(text).toContain("• Chegada (rua ➔ pino): 26 m (26s)");
+    // Totais redundantes da parada não são mais repetidos no card de trecho pedestre
+    expect(text).not.toContain("Caminhada total (rede + trecho final):");
     expect(text).not.toContain("malha viária):");
+  });
+
+  it("renderiza botão de Desagrupar e Reagrupar quando onToggleExpandStop for fornecido", () => {
+    const onToggle = vi.fn();
+    const mockStop = {
+      id: "stop_grouped_1",
+      anchor: { position: { lat: -23.55, lng: -46.63 } },
+      deliveryIds: ["del_1", "del_2"],
+      packageCount: 2,
+      kind: "grouped" as const,
+    };
+
+    const { rerender } = render(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        totalLegs={1}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 0,
+          totalStops: 1,
+          activeAddressIndex: 0,
+          totalAddresses: 2,
+        }}
+        onToggleExpandStop={onToggle}
+        isStopExpanded={false}
+      />
+    );
+
+    const desagruparBtn = screen.getByRole("button", { name: /Desagrupar/i });
+    expect(desagruparBtn).toBeDefined();
+    fireEvent.click(desagruparBtn);
+    expect(onToggle).toHaveBeenCalledWith("stop_grouped_1");
+
+    // Rerenderiza com parada expandida
+    rerender(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        totalLegs={1}
+        focusedStop={{
+          stop: mockStop,
+          stopIndex: 0,
+          totalStops: 1,
+          activeAddressIndex: 0,
+          totalAddresses: 2,
+        }}
+        onToggleExpandStop={onToggle}
+        isStopExpanded={true}
+      />
+    );
+
+    const reagruparBtn = screen.getByRole("button", { name: /Reagrupar/i });
+    expect(reagruparBtn).toBeDefined();
+    fireEvent.click(reagruparBtn);
+    expect(onToggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("exibe endereços De e Para empilhados verticalmente sem truncamento nos modos compacto e expandido", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "del_addr:Rua das Flores, 120, Centro",
+      toDeliveryId: "del_addr:Avenida Paulista, 1578, Bela Vista",
+      vehiclePathCoordinates: [{ lat: -23.55, lng: -46.63 }],
+      vehicleDistanceMeters: 2500,
+      vehicleDurationSeconds: 300,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua das Flores", "Av. Paulista"],
+    };
+
+    const { container, rerender } = render(<LegInspector leg={leg} legIndex={0} totalLegs={1} initialExpanded={false} />);
+
+    // Modo compacto: deve conter os endereços formatados sem corte
+    expect(container.textContent).toContain("Rua das Flores, 120");
+    expect(container.textContent).toContain("Avenida Paulista, 1578");
+
+    // Modo expandido
+    rerender(<LegInspector leg={leg} legIndex={0} totalLegs={1} initialExpanded={true} />);
+    expect(container.textContent).toContain("Rua das Flores, 120");
+    expect(container.textContent).toContain("Avenida Paulista, 1578");
   });
 
   it("trecho individual mostra rede e trecho final ate o endereco", () => {
@@ -369,5 +443,98 @@ describe("LegInspector - botões shadcn e layout (TASK-RF-087)", () => {
     expect(expandedInspectBtn).toBeDefined();
     fireEvent.click(expandedInspectBtn);
     expect(onInspect).toHaveBeenCalledTimes(2);
+  });
+
+  describe("TASK-RF-089: Ciclo completo a pé, paradas de 1 endereço e numeração consistente", () => {
+    it("habilita botão de desagrupar/reagrupar mesmo para parada com 1 único endereço", () => {
+      const onToggle = vi.fn();
+      const singletonStop = {
+        id: "stop_single_1",
+        anchor: { position: { lat: -22.98, lng: -43.2 } },
+        deliveryIds: ["del_single_1"],
+        packageCount: 1,
+        kind: "singleton" as const,
+      };
+
+      const { rerender } = render(
+        <LegInspector
+          leg={baseLeg}
+          legIndex={0}
+          focusedStop={{
+            stop: singletonStop,
+            stopIndex: 0,
+            totalStops: 22,
+            activeAddressIndex: 0,
+            totalAddresses: 2,
+          }}
+          onToggleExpandStop={onToggle}
+          isStopExpanded={false}
+        />
+      );
+
+      const expandBtn = screen.getByRole("button", { name: /desagrupar/i });
+      expect(expandBtn).toBeDefined();
+      fireEvent.click(expandBtn);
+      expect(onToggle).toHaveBeenCalledWith("stop_single_1");
+
+      // Quando expandida, exibe botão Reagrupar
+      rerender(
+        <LegInspector
+          leg={baseLeg}
+          legIndex={0}
+          focusedStop={{
+            stop: singletonStop,
+            stopIndex: 0,
+            totalStops: 22,
+            activeAddressIndex: 0,
+            totalAddresses: 2,
+          }}
+          onToggleExpandStop={onToggle}
+          isStopExpanded={true}
+        />
+      );
+      expect(screen.getByRole("button", { name: /reagrupar/i })).toBeDefined();
+    });
+
+    it("exibe retorno à âncora no trecho a pé final e numeração exata da rota no cabeçalho", () => {
+      const singletonStop = {
+        id: "stop_single_1",
+        anchor: { position: { lat: -22.98, lng: -43.2 } },
+        deliveryIds: ["del_single_1"],
+        packageCount: 1,
+        kind: "singleton" as const,
+      };
+
+      render(
+        <LegInspector
+          leg={baseLeg}
+          legIndex={0}
+          focusedStop={{
+            stop: singletonStop,
+            stopIndex: 0, // Parada #1
+            totalStops: 22,
+            activeAddressIndex: 1, // Trecho 2/2: Retorno ao veículo
+            totalAddresses: 2,
+            legFrom: "📍 Endereço 1 (#del_single_1): Rua Barão da Torre, 450",
+            legTo: "🚗 Âncora (Retorno ao Veículo): Rua Barão da Torre",
+            walkingDistanceMeters: 45,
+            walkingDurationSeconds: 38,
+          }}
+        />
+      );
+
+      // Cabeçalho com coerência estrita de numeração: Trecho #2/2 (Parada #1/22)
+      expect(screen.getByText(/Trecho a Pé #2\/2/)).toBeDefined();
+      expect(screen.getByText(/\(Parada #1\/22\)/)).toBeDefined();
+      expect(screen.getByText("📍 Endereço 1 (#del_single_1): Rua Barão da Torre, 450")).toBeDefined();
+      expect(screen.getByText("🚗 Âncora (Retorno ao Veículo): Rua Barão da Torre")).toBeDefined();
+    });
+
+    it("utiliza fromLabelOverride e toLabelOverride enriquecidos com número da parada e endereço", () => {
+      render(<LegInspector leg={baseLeg} legIndex={0} totalLegs={22} fromLabelOverride="Partida 🚗" toLabelOverride="Parada #1 — Rua Barão da Torre, 450" />);
+
+      expect(screen.getByText("Partida 🚗")).toBeDefined();
+      expect(screen.getByText("Parada #1 — Rua Barão da Torre, 450")).toBeDefined();
+    });
   });
 });

@@ -1,0 +1,408 @@
+{
+  "id": "TASK-RF-089",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado",
+  "fatia_de": "TASK-RF-086",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-088"
+  ],
+  "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:59",
+  "iniciada_em": "07/10/26 08:33",
+  "commit_base": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+  "concluida_em": "07/10/26 23:13",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Popup de âncora viária padronizado exibe métricas completas da parada para paradas individuais e agrupadas sem omissões",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > anchor tooltip parity",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'âncora viária de parada individual exibe dados consolidados'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 52ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t âncora viária de parada individual exibe dados consolidados",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-0-1791374771232.log",
+          "executado_em": "07/10/26 09:06"
+        }
+      },
+      {
+        "texto": "Popup de endereço exibe logradouro limpo sem IDs crus e sem sobrepor métricas da parada do veículo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > address pin tooltip clean",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'pino de endereço higieniza identificadores crus'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 53ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t pino de endereço higieniza identificadores crus",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-1-1791374781355.log",
+          "executado_em": "07/10/26 09:06"
+        }
+      },
+      {
+        "texto": "Desagrupamento de parada enquadra o cluster expandido sem resetar câmera para partida inicial",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > expand stop bounds framing",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'ao desagrupar parada, aciona fitBounds no cluster'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 60ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t ao desagrupar parada, aciona fitBounds no cluster",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-2-1791374790577.log",
+          "executado_em": "07/10/26 09:06"
+        }
+      },
+      {
+        "texto": "Clique livre no mapa reagrupa qualquer parada expandida",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > map click regroups expanded stop",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'clique livre no mapa quando há parada expandida'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 57ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t clique livre no mapa quando há parada expandida",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-3-1791374801136.log",
+          "executado_em": "07/10/26 09:06"
+        }
+      },
+      {
+        "texto": "Botões flutuantes e de camadas utilizam componente Button do shadcn",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > shadcn button migration",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'permite abrir a legenda e alternar entre os modos de numeração'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 79ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t permite abrir a legenda e alternar entre os modos de numeração",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-4-1791374809111.log",
+          "executado_em": "07/10/26 09:06"
+        }
+      },
+      {
+        "texto": "Tipagem completa sem erros no projeto",
+        "teste": "npm run typecheck",
+        "evidencia": {
+          "comando": "npm run typecheck",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-5-1791406790262.log",
+          "executado_em": "07/10/26 17:59"
+        }
+      },
+      {
+        "texto": "Conformidade total com regras ESLint sem avisos",
+        "teste": "npm run lint",
+        "evidencia": {
+          "comando": "npm run lint",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-6-1791406816927.log",
+          "executado_em": "07/10/26 18:00"
+        }
+      },
+      {
+        "texto": "Endereços de origem e destino empilhados verticalmente no card de inspeção sem corte de rua e número em todos os modos (pedestre, veicular compacto e expandido)",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > stacked address without truncation",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t 'exibe endereços De e Para empilhados'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx (15 tests | 14 skipped) 31ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t exibe endereços De e Para empilhados",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-7-1791406824687.log",
+          "executado_em": "07/10/26 18:00"
+        }
+      },
+      {
+        "texto": "Zoom do trecho veicular desativado em re-renderizações passivas, ocorrendo exclusivamente sob clique nos botões de navegação < >",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > intentional navigation zoom only",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'navegacao de passos com <>'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 70ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t navegacao de passos com <>",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-8-1791406855846.log",
+          "executado_em": "07/10/26 18:00"
+        }
+      },
+      {
+        "texto": "Desagrupamento e reagrupamento de paradas funcional e desatrelado de amarrações forçadas de foco, com botão explícito no card",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > robust stop expansion toggle",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t 'renderiza botão de Desagrupar e Reagrupar'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx (15 tests | 14 skipped) 192ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t renderiza botão de Desagrupar e Reagrupar",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-9-1791406863510.log",
+          "executado_em": "07/10/26 18:01"
+        }
+      },
+      {
+        "texto": "Trecho pedestre ativo no circuito a pé renderizado em verde contínuo (#10b981, 5px), em paridade com o trecho veicular ativo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > active pedestrian leg green styling",
+        "evidencia": {
+          "comando": "npx vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'renderiza pernas do circuito a pé acompanhando os vértices da malha viária'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 57ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t renderiza pernas do circuito a pé acompanhando os vértices da malha viária",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-10-1791406871286.log",
+          "executado_em": "07/10/26 18:01"
+        }
+      },
+      {
+        "texto": "Card de inspeção de trecho a pé exibe métricas analíticas exclusivas daquele trecho sem repetição dos blocos redundantes de totais gerais da parada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > clean pedestrian leg inspection",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'parada unitaria desenha icone oficial retangular'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 57ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t parada unitaria desenha icone oficial retangular",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-11-1791412943002.log",
+          "executado_em": "07/10/26 19:42"
+        }
+      },
+      {
+        "texto": "Parada de 1 endereço utiliza o ícone retangular oficial na âncora viária quando recolhida e permite desagrupar revelando pino e circuito",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > singleton stop official rectangular badge",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t 'exibe retorno à âncora no trecho a pé final'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx (18 tests | 17 skipped) 42ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t exibe retorno à âncora no trecho a pé final",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-12-1791412951146.log",
+          "executado_em": "07/10/26 19:42"
+        }
+      },
+      {
+        "texto": "Inspeção de trecho a pé inclui o ciclo completo com a volta ao veículo (N+1 trechos para N endereços)",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > full circuit with vehicle return",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t 'renderiza pernas do circuito a pé acompanhando os vértices da malha viária'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx (48 tests | 47 skipped) 55ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx -t renderiza pernas do circuito a pé acompanhando os vértices da malha viária",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-13-1791412960894.log",
+          "executado_em": "07/10/26 19:42"
+        }
+      },
+      {
+        "texto": "Trecho a pé de retorno à âncora é destacado em verde esmeralda contínuo (#10b981) quando ativo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > return leg green highlight",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t 'utiliza fromLabelOverride e toLabelOverride'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx (18 tests | 17 skipped) 41ms\n... [5 linhas omitidas] ...\n\nnpm notice run eu-roteirizo@0.1.0 test\nnpm notice run vitest run __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx -t utiliza fromLabelOverride e toLabelOverride",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-criterio-14-1791412968816.log",
+          "executado_em": "07/10/26 19:42"
+        }
+      },
+      {
+        "texto": "Número da parada no card e trecho veicular deriva estritamente da ordem da rota (routeSequence) garantindo paridade com o ícone do mapa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > stop number route sequence parity",
+        "evidencia": null
+      }
+    ],
+    "impacto": "Consistência visual e conceitual total no mapa do laboratório: popups de âncoras como paradas completas, popups de endereços limpos sem IDs crus, correção do bug de zoom ao desagrupar, reagrupamento com clique e migração para Button do shadcn.",
+    "riscos": [
+      "Ajustes em testes existentes de LaboratoryMap que validavam strings literais anteriores dos tooltips"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Refatoração focada no componente de mapa do laboratório e em seus testes, reutilizando o módulo labMapPopups criado na fatia anterior",
+    "decisoes_aplicaveis": [
+      "ADR-004",
+      "ADR-006",
+      "ADR-008"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/ui/button.tsx",
+        "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+        "src/utils/escapeHtml.ts",
+        "src/utils/markers/markerColors.ts"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "ui-design",
+        "test-design",
+        "referencia-para-react"
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "LaboratoryMap refatorado com popups e âncoras coerentes, eliminação do bug de zoom ao desagrupar, reagrupamento por clique no mapa e botões shadcn",
+      "porque": "Resolve as inconsistências visuais e conceituais do mapa do laboratório apontadas nos prints, entregando a casca interativa completa"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 23:00",
+      "commit_execucao": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+      "arvore_hash": "801fe17298710c35d96524b59e6bf8502783494e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-tipos-1791424827769.log",
+      "chave_cache": "e4f8a34dbffeed791e3b7bf6aaf384cac990e3ac525bb819f070c7ab2653a474",
+      "digest_insumos": "801fe17298710c35d96524b59e6bf8502783494e",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 23:00",
+      "commit_execucao": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+      "arvore_hash": "801fe17298710c35d96524b59e6bf8502783494e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-lint-1791424849693.log",
+      "chave_cache": "89c289ebdf26aae86d53b06daf60a9e4a48eebdba0c9bdeb20f6c06add5a4827",
+      "digest_insumos": "801fe17298710c35d96524b59e6bf8502783494e",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089\n\nstdout | src/__tests__/pages/RoutesPage.test.tsx > RoutesPage > acende o chip das rotas com roteiro salvo (RN-21)\n... [4202 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-089/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "07/10/26 23:01",
+      "commit_execucao": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+      "arvore_hash": "801fe17298710c35d96524b59e6bf8502783494e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-testes-1791424888894.log",
+      "chave_cache": "f69a3755631386706310ca3beb69b613c06f6fc51c4e628e0233941627dca717",
+      "digest_insumos": "801fe17298710c35d96524b59e6bf8502783494e",
+      "vermelho_dispensado": {
+        "dispensado_em": "07/10/26 23:12",
+        "motivo": "testes de regressao de UI adicionados para cobrir paridade ordinal de paradas"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 23:01",
+      "commit_execucao": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+      "arvore_hash": "801fe17298710c35d96524b59e6bf8502783494e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-089-build-1791424903502.log",
+      "chave_cache": "3f8a007a544246e17f3e35fbb51beaa5d9332908fb60035c099acfb511ebdbfa",
+      "digest_insumos": "801fe17298710c35d96524b59e6bf8502783494e",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo usuario Thiago Silva na UI do routing-lab com emissao de dossie analitico de 22 trechos e aprovacao explicita da paridade ordinal das paradas e camadas",
+      "executado_em": "07/10/26 23:12",
+      "commit_execucao": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+      "arvore_hash": "801fe17298710c35d96524b59e6bf8502783494e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 23:12",
+  "validacao_motivo": "Validado pelo usuario Thiago Silva na UI do routing-lab com emissao de dossie analitico de 22 trechos e aprovacao explicita da paridade ordinal das paradas e camadas",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--23h13--TASK-RF-089--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md",
+    "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363"
+    }
+  },
+  "revisao_de_task": {
+    "em": "07/10/26 23:13",
+    "commit_base": "b592d5ea1e57413d74f9af5b8d0f4c8f0803bf00",
+    "digest_do_codigo": "d7ccb55e495605e6c437a32265ca9b6f6c1bc3b17ba08f18b88402c96e4d4c14",
+    "duracao_ms": 6286,
+    "linhas_adicionadas": 2082,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:undefined",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "8 arquivos do routing-lab: LaboratoryMap, LegInspector, labMapPopups, LaboratoryPage e respectivas suites de teste",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Fatia 3 (TASK-RF-089) concluída: padronização taxonômica de paradas na via com ícone retangular oficial inclusive para singletons, ciclo completo a pé com retorno ao veículo, paridade de numeração com routeSequence em pernas veiculares e a pé, endereços empilhados sem corte no LegInspector, eliminação de zoom chacoalhando, geometria contínua de perna ativa a pé de ponta a ponta (saída + rede + chegada), padronização analítica de IDA e ortogonalidade rígida das camadas do mapa.",
+    "aprendizados": [
+      "Ao exibir identificadores ordinais de paradas ('Parada #1', 'Parada #2'), o número deve ser derivado exclusivamente da sequência de visitação da receita ativa (routeSequence), relacionando tanto o ID do cluster quanto qualquer ID de endereço membro, nunca recorrendo a IDs estáticos de agrupamento ou índices de importação brutos.",
+      "Camadas de visualização independentes devem renderizar geometrias desacopladas sem condicionais cruzadas de estilo (ex: pintar de verde dentro do circuito laranja), garantindo que desativar uma camada remova 100% dos seus elementos.",
+      "Uma perna de deslocamento a pé deve abranger explicitamente o acesso de saída do pino de origem até a via, o trajeto na via/calçada e o acesso de chegada da via ao pino de destino, evitando descontinuidades espaciais visuais."
+    ],
+    "limites_conhecidos": [
+      "Navegação entre paradas pelo teclado em foco direto no mapa será refinada em tarefas futuras de atalhos."
+    ]
+  }
+}

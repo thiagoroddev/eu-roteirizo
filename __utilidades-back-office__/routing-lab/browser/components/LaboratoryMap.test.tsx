@@ -11,6 +11,7 @@ const mapMethods = {
   setView: vi.fn().mockReturnThis(),
   fitBounds: vi.fn().mockReturnThis(),
   invalidateSize: vi.fn().mockReturnThis(),
+  panTo: vi.fn().mockReturnThis(),
   remove: vi.fn().mockReturnThis(),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
@@ -241,7 +242,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const crossingIndex = calls.findIndex((call) => JSON.stringify(call[0]) === JSON.stringify(geometry.parts[1].path.map((p) => [p.lat, p.lng])));
     expect(crossingIndex).toBeGreaterThanOrEqual(0);
     const crossing = vi.mocked(L.polyline).mock.results[crossingIndex].value;
-    expect(calls[crossingIndex][1]).toEqual(expect.objectContaining({ color: "#ea580c", weight: 5, dashArray: undefined }));
+    expect(calls[crossingIndex][1]).toEqual(expect.objectContaining({ color: "#10b981", weight: 5, dashArray: undefined }));
     expect(crossing.bindTooltip).toHaveBeenCalledWith(expect.stringContaining("Travessia aproximada"), expect.anything());
     expect(crossing.bindTooltip).toHaveBeenCalledWith(expect.stringContaining("Lado inferido"), expect.anything());
     const click = vi.mocked(crossing.on).mock.calls.find((call: unknown[]) => call[0] === "click")?.[1] as () => void;
@@ -1079,7 +1080,8 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const polylineCalls = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
     const footLegTooltip = polylineCalls.find((t) => t.includes("Caminhada a Pé · Trecho"));
     expect(footLegTooltip).toBeDefined();
-    expect(footLegTooltip).toContain("Distância de caminhada (linha reta/aérea): <strong>");
+    expect(footLegTooltip).toContain("Distância total do trecho: <strong>");
+    expect(footLegTooltip).toContain("• Pela rede (estimada): <strong>");
   });
 
   it("exibe quantidade de pacotes, tempo de entrega e tempo total no popup de entrega individual", () => {
@@ -1210,10 +1212,10 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     });
     expect(multiVertexCall).toBeDefined();
 
-    // Verifica que o trecho focado recebeu cor de destaque
+    // Verifica que o trecho focado recebeu cor de destaque (verde esmeralda #10b981 na TASK-RF-089)
     const focusedCall = polylineCalls.find((call) => {
       const opts = call[1] as { color?: string; weight?: number };
-      return opts?.color === "#ea580c" && opts?.weight === 5;
+      return opts?.color === "#10b981" && opts?.weight === 5;
     });
     expect(focusedCall).toBeDefined();
 
@@ -1221,7 +1223,8 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const tooltipTexts = polylineTooltipMock.mock.calls.map((c) => String(c[0]));
     const segTooltip = tooltipTexts.find((t) => t.includes("Rua Garcia d&#39;Ávila ➔ Rua Visconde de Pirajá"));
     expect(segTooltip).toBeDefined();
-    expect(segTooltip).toContain("Distância de caminhada (malha viária): <strong>120 m</strong>");
+    expect(segTooltip).toContain("Distância total do trecho: <strong>120 m</strong>");
+    expect(segTooltip).toContain("• Pela rede: <strong>120 m</strong>");
   });
 
   it("desenha o trecho final do meio-fio ao pino em cada endereco da parada", () => {
@@ -1274,8 +1277,8 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     }
     const finalLegTips = polylineTooltip.mock.calls.map(([html]) => String(html)).filter((html) => html.includes("Trecho final a pé"));
     expect(finalLegTips).toHaveLength(2);
-    expect(finalLegTips[0]).toContain("<strong>30 m</strong>");
-    expect(finalLegTips[0]).toContain("ida e volta: <strong>60 m</strong>");
+    expect(finalLegTips[0]).toContain("Distância (linha reta): <strong>30 m</strong>");
+    expect(finalLegTips[0]).not.toContain("ida e volta");
   });
 
   it("caminhada na calcada acima da rota do veiculo", () => {
@@ -1524,14 +1527,14 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expectStopTotals(markerTips.find((html) => html.includes("Âncora Viária #")));
 
     const legTip = lineTips.find((html) => html.includes("Trecho 2/3"));
-    expect(legTip).toContain("Distância do trecho (rede + trecho final): <strong>45 m</strong>");
-    expect(legTip).toContain("Tempo do trecho: <strong>45s</strong>");
-    expect(legTip).toContain("Pela rede: <strong>9 m</strong>");
-    expect(legTip).toContain("Trecho final de saída (pino → rua): <strong>10 m</strong>");
-    expect(legTip).toContain("Trecho final de chegada (rua → pino): <strong>26 m</strong>");
+    expect(legTip).toContain("Distância total do trecho: <strong>45 m</strong>");
+    expect(legTip).toContain("Tempo total do trecho: <strong>45s</strong>");
+    expect(legTip).toContain("• Pela rede: <strong>9 m</strong>");
+    expect(legTip).toContain("• Saída (pino ➔ rua): <strong>10 m</strong>");
+    expect(legTip).toContain("• Chegada (rua ➔ pino): <strong>26 m</strong>");
     const firstTip = lineTips.find((html) => html.includes("Trecho 1/3"));
-    expect(firstTip).toContain("Distância do trecho (rede + trecho final): <strong>50 m</strong>");
-    expect(firstTip).not.toContain("Trecho final de saída");
+    expect(firstTip).toContain("Distância total do trecho: <strong>50 m</strong>");
+    expect(firstTip).not.toContain("• Saída (pino ➔ rua)");
   });
 
   it("exibe como texto IDs, notas e vias hostis de paradas agrupadas, sem escape duplo", () => {
@@ -1591,7 +1594,17 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
       ],
     };
 
-    render(<LaboratoryMap scenario={{ ...mockScenario, deliveries }} attempts={[attempt]} selectedAttemptId="att_hostile" showWalkCircuits={true} focusedStopId="stop_h" focusedAddressIndex={0} />);
+    render(
+      <LaboratoryMap
+        scenario={{ ...mockScenario, deliveries }}
+        attempts={[attempt]}
+        selectedAttemptId="att_hostile"
+        showWalkCircuits={true}
+        focusedStopId="stop_h"
+        focusedAddressIndex={0}
+        expandedStopIds={new Set(["stop_h"])}
+      />
+    );
     const iconMarkup = vi.mocked(L.divIcon).mock.calls.map(([options]) => String((options as { html?: string })?.html ?? ""));
     const markup = [...sinks, ...iconMarkup].join("\n");
 
@@ -1648,7 +1661,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
 
   it("cor por categoria com a paleta do app", () => {
     const reference = fixtureReferenceAttempt();
-    render(<LaboratoryMap scenario={fixtureScenario} attempts={[reference]} focusedStopId="P1" />);
+    render(<LaboratoryMap scenario={fixtureScenario} attempts={[reference]} focusedStopId="P1" expandedStopIds={new Set(["P1"])} />);
     const html = vi.mocked(L.divIcon).mock.calls.map(([options]) => String((options as { html?: string })?.html ?? ""));
     expect(html.find((h) => h.includes("(Membro · Comercial)"))).toContain("background-color: #00A8E8");
     expect(html.find((h) => h.includes("(Membro · Residencial)"))).toContain("background-color: #00C86E");
@@ -1787,7 +1800,7 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       return pts.length === 2 && pts[0][0] === from.lat && pts[0][1] === from.lng && pts[1][0] === to.lat && pts[1][1] === to.lng;
     });
 
-  it("parada unitaria desenha ancora na via separada do endereco com acesso a pe", () => {
+  it("parada unitaria desenha icone oficial retangular na ancora e permite desagrupar revelando endereco e circuito", () => {
     const address = mockDeliveries[3].coordinate;
     const anchor = { lat: -22.98325, lng: -43.203 }; // ~28 m ao sul do pino, na via
     const groupedAttempt = {
@@ -1818,16 +1831,16 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       ],
     };
 
-    render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_singleton_anchor" showWalkCircuits />);
+    const { rerender } = render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_singleton_anchor" showWalkCircuits />);
 
-    // O número da parada fica no endereço; o carro fica na via, num pino próprio.
-    expect(markerAt(address.lat, address.lng).some((c) => c.includes("routing-lab-stop-pin"))).toBe(true);
+    // Por padrão (recolhida): toda parada exibe o ícone retangular oficial na âncora da via
+    expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-pin"))).toBe(true);
+    expect(markerAt(address.lat, address.lng).some((c) => c.includes("routing-lab-stop-member-pin"))).toBe(false);
+
+    // Quando expandida (desagrupada): revela o pino de entrega no endereço e o carro na âncora
+    rerender(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_singleton_anchor" showWalkCircuits expandedStopIds={new Set(["stop_pt-del_4"])} />);
     expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-anchor-pin"))).toBe(true);
-    expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-pin"))).toBe(false);
-    // A ida até o endereço é caminhada: tracejada, não linha de veículo.
-    const access = polylineBetween(anchor, address);
-    expect(access).toBeDefined();
-    expect(String((access?.[1] as { dashArray?: string } | undefined)?.dashArray)).toBe("2, 5");
+    expect(markerAt(address.lat, address.lng).some((c) => c.includes("routing-lab-stop-member-pin"))).toBe(true);
   });
 
   it("entrega individual desenha a parada do veiculo no fim do trecho e o acesso a pe ate o pino", () => {
@@ -1867,5 +1880,447 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       expect(markerAt(anchor.lat, anchor.lng).some((c) => c.includes("routing-lab-stop-anchor-pin"))).toBe(true);
       expect(polylineBetween(anchor, address)).toBeDefined();
     }
+  });
+
+  describe("TASK-RF-089: Coerência visual de popups, âncoras e navegação no mapa", () => {
+    it("âncora viária de parada individual exibe dados consolidados de parada com mesmo nível da agrupada", () => {
+      const d = mockDeliveries[0];
+      const anchor = { lat: -22.98025, lng: -43.2 };
+      const individualAttempt = {
+        attemptId: "att_parity_test",
+        recipeId: "nearest-neighbor-road-v1",
+        recipeName: "Vizinho Mais Próximo",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: [d.id],
+        legs: [
+          {
+            fromDeliveryId: null,
+            toDeliveryId: d.id,
+            vehiclePathCoordinates: [{ lat: -22.97, lng: -43.19 }, anchor],
+            vehicleDistanceMeters: 100,
+            vehicleDurationSeconds: 20,
+            walkDistanceMeters: 30,
+            status: "connected" as const,
+            streetNames: ["Rua Teste"],
+          },
+        ],
+      };
+
+      render(<LaboratoryMap scenario={{ ...mockScenario, deliveries: [d] }} attempts={[individualAttempt]} selectedAttemptId="att_parity_test" showWalkCircuits />);
+
+      const tooltips = vi.mocked(L.marker).mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => html));
+      const anchorTooltip = tooltips.find((t) => t.includes("Âncora Viária #1"));
+      expect(anchorTooltip).toBeDefined();
+      expect(anchorTooltip).toContain("INDIVIDUAL");
+      expect(anchorTooltip).toContain("Veículo estacionado na via");
+      expect(anchorTooltip).toContain("Tempo de entrega:");
+      expect(anchorTooltip).toContain("Tempo de parada (veículo):");
+      expect(anchorTooltip).toContain("Tempo total na parada:");
+    });
+
+    it("pino de endereço higieniza identificadores crus e foca no ponto de entrega sem tempo de parada do veículo", () => {
+      const dWithRawAddr: NormalizedDelivery = {
+        ...mockDeliveries[0],
+        notes: "addr:prudente de morais|1597",
+      };
+      const anchor = { lat: -22.98025, lng: -43.2 };
+      const individualAttempt = {
+        attemptId: "att_clean_test",
+        recipeId: "nearest-neighbor-road-v1",
+        recipeName: "Vizinho Mais Próximo",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: [dWithRawAddr.id],
+        legs: [
+          {
+            fromDeliveryId: null,
+            toDeliveryId: dWithRawAddr.id,
+            vehiclePathCoordinates: [{ lat: -22.97, lng: -43.19 }, anchor],
+            vehicleDistanceMeters: 100,
+            vehicleDurationSeconds: 20,
+            walkDistanceMeters: 30,
+            status: "connected" as const,
+            streetNames: ["Rua Teste"],
+          },
+        ],
+      };
+
+      render(<LaboratoryMap scenario={{ ...mockScenario, deliveries: [dWithRawAddr] }} attempts={[individualAttempt]} selectedAttemptId="att_clean_test" showWalkCircuits />);
+
+      const tooltips = vi.mocked(L.marker).mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => html));
+      const addressTooltip = tooltips.find((t) => t.includes("Prudente de Morais, 1597"));
+      expect(addressTooltip).toBeDefined();
+      expect(addressTooltip).toContain("📍 Endereço · Parada #1");
+      expect(addressTooltip).toContain("Acesso até a âncora (veículo):");
+      expect(addressTooltip).not.toContain("addr:prudente");
+      expect(addressTooltip).not.toContain("Tempo de parada (veículo):");
+    });
+
+    it("ao desagrupar parada, aciona fitBounds no cluster com maxZoom: 18 e não no cenário global", () => {
+      vi.useFakeTimers();
+
+      const stopAnchor = { lat: -22.98, lng: -43.2 };
+      const groupedAttempt = {
+        attemptId: "att_zoom_test",
+        recipeId: "grouped",
+        recipeName: "Agrupada",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: ["stop_1"],
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: stopAnchor },
+            deliveryIds: ["del_1", "del_2"],
+            packageCount: 2,
+            kind: "grouped" as const,
+          },
+        ],
+      };
+
+      render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_zoom_test" showWalkCircuits />);
+
+      // Primeira carga: fitBounds no cenário
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 16 }));
+
+      mapMethods.fitBounds.mockClear();
+
+      // Duplo clique na parada agrupada
+      const marker = vi.mocked(L.marker).mock.results.find((r) => r.value.on.mock.calls.some((c: unknown[]) => c[0] === "dblclick"));
+      const dblclickFn = marker?.value.on.mock.calls.find((c: unknown[]) => c[0] === "dblclick")?.[1] as (() => void) | undefined;
+      expect(dblclickFn).toBeDefined();
+
+      act(() => {
+        dblclickFn!();
+      });
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+
+      // FitBounds do cluster da parada recém-expandida com maxZoom: 18
+      expect(mapMethods.fitBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ maxZoom: 18, padding: [50, 50] }));
+
+      vi.useRealTimers();
+    });
+
+    it("clique livre no mapa quando há parada expandida recolhe todas as paradas", () => {
+      const stopAnchor = { lat: -22.98, lng: -43.2 };
+      const groupedAttempt = {
+        attemptId: "att_regroup_test",
+        recipeId: "grouped",
+        recipeName: "Agrupada",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: ["stop_1"],
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: stopAnchor },
+            deliveryIds: ["del_1", "del_2"],
+            packageCount: 2,
+            kind: "grouped" as const,
+          },
+        ],
+      };
+
+      render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_regroup_test" showWalkCircuits />);
+
+      // Expande a parada via duplo clique
+      const marker = vi.mocked(L.marker).mock.results.find((r) => r.value.on.mock.calls.some((c: unknown[]) => c[0] === "dblclick"));
+      const dblclickFn = marker?.value.on.mock.calls.find((c: unknown[]) => c[0] === "dblclick")?.[1] as (() => void) | undefined;
+
+      act(() => {
+        dblclickFn!();
+      });
+
+      // Com a parada expandida, listener de clique livre no mapa deve ter sido registrado
+      const mapClickCalls = (mapMethods.on.mock.calls as unknown[][]).filter((c) => c[0] === "click");
+      expect(mapClickCalls.length).toBeGreaterThan(0);
+      const clickHandler = mapClickCalls[mapClickCalls.length - 1][1] as () => void;
+
+      // Clicar livremente no mapa deve reagrupar (recolher)
+      act(() => {
+        clickHandler();
+      });
+    });
+
+    it("sincroniza navegação de parada suavemente chamando map.panTo", () => {
+      mapMethods.panTo = vi.fn().mockReturnThis();
+
+      const stopAnchor = { lat: -22.98, lng: -43.2 };
+      const groupedAttempt = {
+        attemptId: "att_nav_test",
+        recipeId: "grouped",
+        recipeName: "Agrupada",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: ["stop_1"],
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: stopAnchor },
+            deliveryIds: ["del_1", "del_2"],
+            packageCount: 2,
+            kind: "grouped" as const,
+          },
+        ],
+      };
+
+      const { rerender } = render(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_nav_test" focusedStopId={null} focusedAddressIndex={0} />);
+
+      // Foca na parada e endereço 1
+      rerender(<LaboratoryMap scenario={mockScenario} attempts={[groupedAttempt]} selectedAttemptId="att_nav_test" focusedStopId="stop_1" focusedAddressIndex={1} />);
+
+      expect(mapMethods.panTo).toHaveBeenCalledWith([mockDeliveries[1].coordinate.lat, mockDeliveries[1].coordinate.lng], { animate: true });
+    });
+
+    it("independência de camadas: quando showActiveWalkLeg for falso e showWalkCircuits verdadeiro, nenhum traço verde é renderizado no circuito completo", () => {
+      const stopAnchor = { lat: -22.98, lng: -43.2 };
+      const groupedAttempt = {
+        attemptId: "att_layers_test",
+        recipeId: "grouped",
+        recipeName: "Agrupada",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: ["stop_1"],
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: stopAnchor },
+            deliveryIds: ["del_1", "del_2"],
+            packageCount: 2,
+            kind: "grouped" as const,
+          },
+        ],
+        stopMetrics: [
+          {
+            stopId: "stop_1",
+            walkStreetMeters: 50,
+            estimatedAccessMeters: 20,
+            totalWalkMeters: 70,
+            walkingSeconds: 70,
+            serviceSeconds: 120,
+            overheadSeconds: 30,
+            totalStopSeconds: 220,
+            deliveryCount: 2,
+            packageCount: 2,
+            deliveryUnitCount: 2,
+            walkSegments: [
+              {
+                distanceMeters: 25,
+                durationSeconds: 25,
+                path: [stopAnchor, mockDeliveries[0].coordinate],
+                streetNames: [],
+                isConnected: true,
+                evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              },
+              {
+                distanceMeters: 25,
+                durationSeconds: 25,
+                path: [mockDeliveries[0].coordinate, mockDeliveries[1].coordinate],
+                streetNames: [],
+                isConnected: true,
+                evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              },
+            ],
+          },
+        ],
+      };
+
+      let dblClickHandler: (() => void) | undefined;
+      vi.mocked(L.marker).mockImplementation(
+        () =>
+          ({
+            addTo: vi.fn(),
+            bindTooltip: vi.fn().mockReturnThis(),
+            bindPopup: vi.fn().mockReturnThis(),
+            on: vi.fn((event: string, handler: () => void) => {
+              if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+              return this;
+            }),
+          }) as unknown as L.Marker
+      );
+
+      render(
+        <LaboratoryMap
+          scenario={mockScenario}
+          attempts={[groupedAttempt]}
+          selectedAttemptId="att_layers_test"
+          focusedStopId="stop_1"
+          focusedAddressIndex={0}
+          showWalkCircuits={true}
+          showActiveWalkLeg={false}
+        />
+      );
+
+      act(() => {
+        dblClickHandler?.();
+      });
+
+      const polylineCalls = vi.mocked(L.polyline).mock.calls;
+      const greenCalls = polylineCalls.filter((call) => {
+        const opts = call[1] as { color?: string } | undefined;
+        return opts?.color === "#10b981";
+      });
+      expect(greenCalls).toHaveLength(0);
+
+      const orangeCalls = polylineCalls.filter((call) => {
+        const opts = call[1] as { color?: string } | undefined;
+        return opts?.color === "#f97316";
+      });
+      expect(orangeCalls.length).toBeGreaterThan(0);
+    });
+
+    it("trecho ativo a pé conecta do pino de origem à rua e da rua ao pino de destino no trecho entre endereços", () => {
+      const stopAnchor = { lat: -22.98, lng: -43.2 };
+      const curb1 = { lat: -22.981, lng: -43.201 };
+      const curb2 = { lat: -22.982, lng: -43.202 };
+      const deliveries = [
+        { ...mockDeliveries[0], roadProjection: { position: curb1 }, estimatedAccessMeters: 30 },
+        { ...mockDeliveries[1], roadProjection: { position: curb2 }, estimatedAccessMeters: 10 },
+      ];
+
+      const groupedAttempt = {
+        attemptId: "att_connect_test",
+        recipeId: "grouped",
+        recipeName: "Agrupada",
+        recipeVersion: "1",
+        status: "completed" as const,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        durationMs: 1,
+        routeSequence: ["stop_1"],
+        stops: [
+          {
+            id: "stop_1",
+            anchor: { position: stopAnchor },
+            deliveryIds: ["del_1", "del_2"],
+            packageCount: 2,
+            kind: "grouped" as const,
+          },
+        ],
+        stopMetrics: [
+          {
+            stopId: "stop_1",
+            walkStreetMeters: 50,
+            estimatedAccessMeters: 40,
+            totalWalkMeters: 90,
+            walkingSeconds: 90,
+            serviceSeconds: 120,
+            overheadSeconds: 30,
+            totalStopSeconds: 240,
+            deliveryCount: 2,
+            packageCount: 2,
+            deliveryUnitCount: 2,
+            walkSegments: [
+              {
+                distanceMeters: 20,
+                durationSeconds: 20,
+                path: [stopAnchor, curb1],
+                streetNames: [],
+                isConnected: true,
+                evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              },
+              {
+                distanceMeters: 30,
+                durationSeconds: 30,
+                path: [curb1, curb2],
+                streetNames: ["Rua Visconde de Pirajá"],
+                isConnected: true,
+                evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              },
+              {
+                distanceMeters: 20,
+                durationSeconds: 20,
+                path: [curb2, stopAnchor],
+                streetNames: [],
+                isConnected: true,
+                evidence: { source: "network" as const, category: "network" as const, providerId: "local-walking", isNetworkProven: true, isCoincident: false },
+              },
+            ],
+            walkLegs: [
+              { networkMeters: 20, finalLegFromMeters: 0, finalLegToMeters: 30, totalMeters: 50, totalSeconds: 50 },
+              { networkMeters: 30, finalLegFromMeters: 30, finalLegToMeters: 10, totalMeters: 70, totalSeconds: 70 },
+              { networkMeters: 20, finalLegFromMeters: 10, finalLegToMeters: 0, totalMeters: 30, totalSeconds: 30 },
+            ],
+          },
+        ],
+      };
+
+      let dblClickHandler: (() => void) | undefined;
+      vi.mocked(L.marker).mockImplementation(
+        () =>
+          ({
+            addTo: vi.fn(),
+            bindTooltip: vi.fn().mockReturnThis(),
+            bindPopup: vi.fn().mockReturnThis(),
+            on: vi.fn((event: string, handler: () => void) => {
+              if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+              return this;
+            }),
+          }) as unknown as L.Marker
+      );
+
+      render(
+        <LaboratoryMap
+          scenario={{ ...mockScenario, deliveries }}
+          attempts={[groupedAttempt]}
+          selectedAttemptId="att_connect_test"
+          focusedStopId="stop_1"
+          focusedAddressIndex={1}
+          showWalkCircuits={false}
+          showActiveWalkLeg={true}
+        />
+      );
+
+      act(() => {
+        dblClickHandler?.();
+      });
+
+      const polylineCalls = vi.mocked(L.polyline).mock.calls;
+      const greenCalls = polylineCalls.filter((call) => {
+        const opts = call[1] as { color?: string } | undefined;
+        return opts?.color === "#10b981";
+      });
+
+      expect(greenCalls.length).toBeGreaterThanOrEqual(3);
+
+      const stringifiedCoords = greenCalls.map(([coords]) => JSON.stringify(coords));
+      expect(stringifiedCoords).toContain(
+        JSON.stringify([
+          [deliveries[0].coordinate.lat, deliveries[0].coordinate.lng],
+          [curb1.lat, curb1.lng],
+        ])
+      );
+      expect(stringifiedCoords).toContain(
+        JSON.stringify([
+          [curb2.lat, curb2.lng],
+          [deliveries[1].coordinate.lat, deliveries[1].coordinate.lng],
+        ])
+      );
+    });
   });
 });

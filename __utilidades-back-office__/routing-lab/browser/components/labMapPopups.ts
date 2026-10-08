@@ -244,7 +244,7 @@ export const buildAnchorTooltipHtml = (params: AnchorTooltipParams): string => {
   const overheadStr = formatDuration(params.overheadSeconds);
   const totalStr = formatDuration(params.totalStopSeconds);
 
-  let html = `<strong>🚗 Âncora Viária · Parada #${escapeHtml(String(params.seqNumber))}</strong> <span style="background: ${badgeColor}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${badgeLabel}</span><br/>`;
+  let html = `<strong>🚗 Âncora Viária #${escapeHtml(String(params.seqNumber))}</strong> <span style="background: ${badgeColor}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 10px; font-weight: bold;">${badgeLabel}</span><br/>`;
   html += `Veículo estacionado na via · <strong>${addressLabel} a pé</strong> (📦 ${packageLabel})<br/>`;
 
   if (params.walkHtml) {
@@ -291,4 +291,138 @@ export const createAnchorIcon = (options?: AnchorIconOptions): L.DivIcon => {
     iconSize: [size, size],
     iconAnchor: [half, half],
   });
+};
+
+export interface AddressPinTooltipParams {
+  readonly seqNumber: number;
+  readonly isGrouped: boolean;
+  readonly memberIndex?: number;
+  readonly memberTotal?: number;
+  readonly locationTypeLabel: string;
+  readonly locationTypeColor: string;
+  readonly formattedAddress: string;
+  readonly notes?: string;
+  readonly packagesHtml: string;
+  readonly serviceTimeHtml: string;
+  readonly distanceToAnchorMeters?: number;
+  readonly walkTimeToAnchorSeconds?: number;
+  readonly isFocused?: boolean;
+}
+
+/**
+ * Constrói o HTML padronizado para tooltips de pinos de endereços (focado no ponto de entrega).
+ * Não inclui métricas da parada do veículo para eliminar a inversão conceitual.
+ */
+export const buildAddressPinTooltipHtml = (params: AddressPinTooltipParams): string => {
+  const memberLabel =
+    params.isGrouped && params.memberIndex !== undefined && params.memberTotal !== undefined
+      ? `Endereço ${params.memberIndex + 1}/${params.memberTotal} · Parada #${escapeHtml(String(params.seqNumber))}`
+      : `Endereço · Parada #${escapeHtml(String(params.seqNumber))}`;
+
+  let html = `<strong>📍 ${memberLabel}</strong> <span style="background: ${params.locationTypeColor}; color: white; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold;">${escapeHtml(params.locationTypeLabel.toUpperCase())}</span><br/>`;
+
+  html += `<strong>${escapeHtml(params.formattedAddress)}</strong><br/>`;
+
+  if (params.notes && params.notes.trim() && params.notes.trim() !== params.formattedAddress.trim() && !params.notes.includes("addr?:") && !params.notes.includes("addr:")) {
+    html += `<span style="color: #64748b; font-size: 11px;">Notas: ${escapeHtml(params.notes.trim())}</span><br/>`;
+  }
+
+  html += `${params.packagesHtml}<br/>`;
+  html += `${params.serviceTimeHtml}<br/>`;
+
+  if (params.distanceToAnchorMeters !== undefined) {
+    const distStr = formatDist(params.distanceToAnchorMeters);
+    const timeStr = params.walkTimeToAnchorSeconds !== undefined ? ` · ⏱️ tempo a pé: <strong>${formatDuration(params.walkTimeToAnchorSeconds)}</strong>` : "";
+    html += `📏 Acesso até a âncora (veículo): <strong>${distStr}</strong>${timeStr}<br/>`;
+  }
+
+  html += `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel</span>`;
+
+  return html;
+};
+
+export interface WalkLegTooltipParams {
+  readonly legIndex: number;
+  readonly totalLegs: number;
+  readonly fromLabel: string;
+  readonly toLabel: string;
+  readonly totalMeters: number;
+  readonly totalSeconds: number;
+  readonly networkMeters: number;
+  readonly networkSeconds: number;
+  readonly finalLegFromMeters?: number;
+  readonly finalLegFromSeconds?: number;
+  readonly finalLegToMeters?: number;
+  readonly finalLegToSeconds?: number;
+  readonly isNetwork?: boolean;
+  readonly streetNames?: readonly string[];
+  readonly stopSeqNumber: number;
+  readonly stopTotalMeters?: number;
+  readonly stopTotalSeconds?: number;
+}
+
+/**
+ * Constrói o HTML padronizado para tooltips e popups de trechos de caminhada a pé (perna de IDA).
+ * Unifica e padroniza a exibição entre o traço da rua e os traços de acesso (pino ↔ rua),
+ * garantindo consistência com o card de inspeção (LegInspector).
+ */
+export const buildWalkLegTooltipHtml = (params: WalkLegTooltipParams): string => {
+  const distTotalStr = formatDist(params.totalMeters);
+  const timeTotalStr = formatDuration(params.totalSeconds);
+  const networkDistStr = formatDist(params.networkMeters);
+  const networkTimeStr = formatDuration(params.networkSeconds);
+
+  let html = `<strong>🚶 Caminhada a Pé · Trecho ${params.legIndex + 1}/${params.totalLegs} (IDA)</strong><br/>`;
+  html += `De: ${escapeHtml(params.fromLabel)}<br/>`;
+  html += `Para: ${escapeHtml(params.toLabel)}<br/>`;
+  html += `Distância total do trecho: <strong>${distTotalStr}</strong><br/>`;
+  html += `Tempo total do trecho: <strong>${timeTotalStr}</strong><br/>`;
+
+  html += `<div style="font-size: 11px; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(0,0,0,0.15);">`;
+  if (params.finalLegFromMeters && params.finalLegFromMeters > 0) {
+    const fromDistStr = formatDist(params.finalLegFromMeters);
+    const fromTimeStr = formatDuration(params.finalLegFromSeconds ?? 0);
+    html += `• Saída (pino ➔ rua): <strong>${fromDistStr}</strong> (${fromTimeStr})<br/>`;
+  }
+  html += `• Pela rede${params.isNetwork ? "" : " (estimada)"}: <strong>${networkDistStr}</strong> (${networkTimeStr})<br/>`;
+  if (params.finalLegToMeters && params.finalLegToMeters > 0) {
+    const toDistStr = formatDist(params.finalLegToMeters);
+    const toTimeStr = formatDuration(params.finalLegToSeconds ?? 0);
+    html += `• Chegada (rua ➔ pino): <strong>${toDistStr}</strong> (${toTimeStr})<br/>`;
+  }
+  html += `</div>`;
+
+  if (params.streetNames && params.streetNames.length > 0) {
+    html += `🛣️ Vias a pé: <strong>${escapeHtml(params.streetNames.join(" ➔ "))}</strong><br/>`;
+  }
+
+  if (params.stopTotalMeters !== undefined && params.stopTotalSeconds !== undefined) {
+    const stopDistStr = formatDist(params.stopTotalMeters);
+    const stopTimeStr = formatDuration(params.stopTotalSeconds);
+    html += `<span style="color: #64748b; font-size: 10px;">Parada #${escapeHtml(String(params.stopSeqNumber))} · Total circular: ${stopDistStr} (${stopTimeStr}) no ícone da âncora</span>`;
+  }
+
+  return html;
+};
+
+export interface AccessLineTooltipParams {
+  readonly addressLabel: string;
+  readonly stopSeqNumber: number;
+  readonly accessMeters: number;
+  readonly accessSeconds: number;
+}
+
+/**
+ * Constrói o HTML para o traço de acesso isolado no circuito completo quando inativo.
+ */
+export const buildAccessLineTooltipHtml = (params: AccessLineTooltipParams): string => {
+  const distStr = formatDist(params.accessMeters);
+  const timeStr = formatDuration(params.accessSeconds);
+
+  let html = `<strong>Trecho final a pé (meio-fio ➔ endereço)</strong><br/>`;
+  html += `${escapeHtml(params.addressLabel)} · Parada #${escapeHtml(String(params.stopSeqNumber))}<br/>`;
+  html += `Distância (linha reta): <strong>${distStr}</strong> · Tempo: <strong>${timeStr}</strong><br/>`;
+  html += `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar o trecho a pé</span>`;
+
+  return html;
 };
