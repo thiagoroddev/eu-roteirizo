@@ -1,6 +1,10 @@
 {
   "_leia": "Gerado pelo mentor-agent. As pastas listadas aqui sao copias das skills do pacote (.mentor/skills) e do projeto (docs-mentor/skills), com o hash de cada uma. Pasta fora desta lista nao e do mentor e nunca e tocada. Edite a fonte, nao a copia, e rode `node mentor.mjs gerar`.",
   "copias": {
+    "avaliacao-algoritmos-de-rota": {
+      "fonte": ".mentor/skills/avaliacao-algoritmos-de-rota",
+      "hash": "ccce9370e4e43ed8e1ef54a2c78de0e9f1dc7455cc395ceb8dc3d38f5d334e50"
+    },
     "consistencia-do-projeto": {
       "fonte": "docs-mentor/skills/consistencia-do-projeto",
       "hash": "3aa4f0a62a85930ea96208cf837b44e61b54b9eb8faa96a3d0c8547273d8dd5c"
@@ -28,6 +32,10 @@
     "revisao": {
       "fonte": ".mentor/skills/revisao",
       "hash": "b8ab83d3e5bc2b5df4e45775e1a9c84fd8b52d058f9b91da64be4a795b2d4162"
+    },
+    "roteirizacao-geoespacial": {
+      "fonte": ".mentor/skills/roteirizacao-geoespacial",
+      "hash": "0eb636425acc8dbd5be50816800bb280da54527f187919c3960bddc375e766c8"
     },
     "spike-e-investigacao": {
       "fonte": ".mentor/skills/spike-e-investigacao",
