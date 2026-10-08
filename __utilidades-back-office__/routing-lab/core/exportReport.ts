@@ -79,6 +79,52 @@ function fmtDur(seconds?: number | null): string {
 }
 
 /**
+ * Mapa id -> "Parada #N" (posicao na rota) para unificar a numeracao no dossie inteiro (TASK-BG-065).
+ * Cobre o id da parada (stop_gX / stop_addr) e, quando ha, cada entrega membro (del_...) e seu pointId,
+ * para que a Secao 4 (sequencia), a 5 (explicabilidade) e a 6 (trechos) usem a mesma numeracao do card.
+ */
+function construirRotulosDeParada(routeSequence: readonly string[] | undefined, stops: readonly LabStop[] | undefined, deliveries: Scenario["deliveries"]): Map<string, string> {
+  const rotulo = new Map<string, string>();
+  if (!routeSequence) return rotulo;
+  const stopMap = new Map((stops ?? []).map((s) => [s.id, s]));
+  const delMap = new Map(deliveries.map((d) => [d.id, d]));
+  routeSequence.forEach((nodeId, idx) => {
+    const label = `Parada #${idx + 1}`;
+    rotulo.set(nodeId, label);
+    const stop = stopMap.get(nodeId);
+    const membros = stop ? stop.deliveryIds : [nodeId, nodeId.replace("del_", "")];
+    for (const delId of membros) {
+      rotulo.set(delId, label);
+      const del = delMap.get(delId);
+      if (del?.pointId) rotulo.set(del.pointId, label);
+    }
+  });
+  return rotulo;
+}
+
+/**
+ * Troca ids de parada por "Parada #N" num texto livre (a rationale e cozida com os ids em core/trace.ts).
+ * Ids distintos (com ":" / "_" / letras) sao trocados livres; chaves puramente numericas (pointId)
+ * so sao trocadas quando precedidas de "Parada " / "Parada #", para nao corromper numeros como "90m".
+ * Remove o prefixo "Parada " / "Parada #" ja presente, para nao gerar "Parada Parada #N". As chaves
+ * sao processadas da mais longa para a mais curta, evitando colisao de substring (ex.: stop_g1 vs stop_g11).
+ */
+function aplicarRotulosEmTexto(texto: string, rotulos: Map<string, string>): string {
+  let saida = texto;
+  const chaves = [...rotulos.keys()].sort((a, b) => b.length - a.length);
+  for (const chave of chaves) {
+    const label = rotulos.get(chave)!;
+    const numero = label.replace(/^Parada #?/, "");
+    saida = saida.split(`Parada #${chave}`).join(`Parada #${numero}`);
+    saida = saida.split(`Parada ${chave}`).join(`Parada #${numero}`);
+    if (!/^\d+$/.test(chave)) {
+      saida = saida.split(chave).join(label);
+    }
+  }
+  return saida;
+}
+
+/**
  * Gera a tabela comparativa isolada (Markdown).
  */
 export function generateComparisonReport(attempts: readonly LabRunAttempt[], formula: FormulaDefinition): string {
@@ -418,10 +464,14 @@ export function generateSequenceReport(
 /**
  * Gera a explicabilidade passo a passo detalhada (Markdown).
  */
-export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], recipeName?: string): string {
+export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], recipeName?: string, rotulos?: Map<string, string>): string {
   if (!traces || traces.length === 0) {
     return "_Nenhuma trilha de explicabilidade algorítmica disponível para esta rota._";
   }
+
+  // Numeracao unica de parada: resolve um id para "Parada #N" (posicao na rota), com fallback ao id cru
+  // quando nao e uma parada (ex.: start-external, return-base) ou nao ha mapa (TASK-BG-065).
+  const rotular = (id: string | null | undefined): string => (id == null ? "Partida 🚗" : (rotulos?.get(id) ?? id));
 
   const lines: string[] = [];
   lines.push(`### Explicabilidade Algorítmica Passo a Passo${recipeName ? ` (${recipeName})` : ""}`);
@@ -430,8 +480,9 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
   lines.push("");
 
   traces.forEach((trace) => {
-    lines.push(`#### Passo #${trace.stepIndex}: De \`${trace.fromDeliveryId}\` ➔ Para \`${trace.chosenDeliveryId}\``);
-    lines.push(`- **Justificativa Algorítmica**: ${trace.rationale}`);
+    lines.push(`#### Passo #${trace.stepIndex}: De \`${rotular(trace.fromDeliveryId)}\` ➔ Para \`${rotular(trace.chosenDeliveryId)}\``);
+    const rationale = rotulos ? aplicarRotulosEmTexto(trace.rationale, rotulos) : trace.rationale;
+    lines.push(`- **Justificativa Algorítmica**: ${rationale}`);
     lines.push(`- **Progresso Acumulado**: ${fmtDist(trace.cumulativeDistanceMeters)} · ${fmtDur(trace.cumulativeDurationSeconds)}`);
 
     if (trace.candidatesEvaluated && trace.candidatesEvaluated.length > 0) {
@@ -454,8 +505,13 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
               : "-";
         const costStr = c.cost !== undefined ? c.cost.toFixed(1) : "-";
 
+        // Candidato identificado por "Parada #N" (posicao na rota), com o rotulo do endereco entre
+        // parenteses quando ha; fallback ao id cru se a parada nao resolver no mapa (TASK-BG-065).
+        const pos = rotulos?.get(c.deliveryId) ?? (c.pointId ? rotulos?.get(c.pointId) : undefined);
+        const candLabel = pos ? (c.pointId ? `${pos} (${c.pointId})` : pos) : (c.pointId ?? c.deliveryId);
+
         lines.push(
-          `| ${c.rank} | \`${c.pointId ?? c.deliveryId}\` | ${fmtDist(c.distanceMeters)} | ${fmtDist(c.straightLineDistanceMeters)} | ${detour} | ${fmtDur(c.durationSeconds)} | ${costStr} | ${deltaStr} | ${veredito} | ${c.reason ?? "-"} |`
+          `| ${c.rank} | \`${candLabel}\` | ${fmtDist(c.distanceMeters)} | ${fmtDist(c.straightLineDistanceMeters)} | ${detour} | ${fmtDur(c.durationSeconds)} | ${costStr} | ${deltaStr} | ${veredito} | ${c.reason ?? "-"} |`
         );
       });
       lines.push("");
@@ -799,12 +855,24 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints, focusedAttempt.stops, focusedAttempt.metrics));
     lines.push("");
 
+    // Numeracao unica de parada no dossie inteiro: mesmo mapa para a explicabilidade (Secao 5) e a
+    // relacao de trechos (Secao 6) que a sequencia (Secao 4) e o card usam (TASK-BG-065).
+    const rotulosDeParada = construirRotulosDeParada(focusedAttempt.routeSequence, focusedAttempt.stops, scenario.deliveries);
+    const entregaPorId = new Map(scenario.deliveries.map((d) => [d.id, d]));
+    const rotularTrecho = (id: string): string => {
+      const pos = rotulosDeParada.get(id);
+      const del = entregaPorId.get(id);
+      const endereco = del?.notes || del?.pointId;
+      if (pos && endereco) return `${pos} · ${endereco}`;
+      return pos ?? id;
+    };
+
     // 5. Explicabilidade Algorítmica Passo a Passo
     const tracesToUse = activeTraces ?? focusedAttempt.decisionTrace;
     if (tracesToUse && tracesToUse.length > 0) {
       lines.push("## 5. Explicabilidade Algorítmica Passo a Passo");
       lines.push("");
-      lines.push(generateStepTraceReport(tracesToUse, focusedAttempt.recipeName));
+      lines.push(generateStepTraceReport(tracesToUse, focusedAttempt.recipeName, rotulosDeParada));
       lines.push("");
     }
 
@@ -817,8 +885,8 @@ export function generateFullLabReport(params: LabReportParams): string {
       lines.push(`|---|---|---|---|---|---|---|---|${withTime ? "---|---|" : ""}`);
 
       focusedAttempt.legs.forEach((leg, idx) => {
-        const fromName = leg.fromDeliveryId ?? "Ponto de Partida 🚗";
-        const toName = leg.toDeliveryId ?? "Retorno à Base 🏁";
+        const fromName = leg.fromDeliveryId ? rotularTrecho(leg.fromDeliveryId) : "Ponto de Partida 🚗";
+        const toName = leg.toDeliveryId ? rotularTrecho(leg.toDeliveryId) : "Retorno à Base 🏁";
         const distStr = fmtDist(leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0));
         const durStr = fmtDur(leg.vehicleDurationSeconds);
         const polyPoints = leg.vehiclePathCoordinates.length;

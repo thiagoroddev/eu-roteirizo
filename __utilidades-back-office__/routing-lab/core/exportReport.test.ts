@@ -829,4 +829,72 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("Parada #2: caminhada total 350 m > limite 200 m");
     expect(report).not.toContain("Parada #1: caminhada total");
   });
+
+  it("explicabilidade numera paradas por posicao na rota (TASK-BG-065)", () => {
+    const rotulos = new Map<string, string>([
+      ["stop_g2", "Parada #1"],
+      ["stop_addr:x|10", "Parada #2"],
+    ]);
+    const traces = [
+      {
+        stepIndex: 2,
+        fromDeliveryId: "stop_g2",
+        chosenDeliveryId: "stop_addr:x|10",
+        rationale: "Partindo de stop_g2. Seguiu para Parada stop_addr:x|10 (30 s, 90m).",
+        candidatesEvaluated: [
+          { deliveryId: "stop_addr:x|10", distanceMeters: 90, durationSeconds: 30, cost: 30, chosen: true, rank: 1 },
+          { deliveryId: "stop_g2", distanceMeters: 200, durationSeconds: 60, cost: 60, chosen: false, rank: 2 },
+        ],
+        cumulativeDistanceMeters: 90,
+        cumulativeDurationSeconds: 30,
+      },
+    ];
+
+    const report = generateStepTraceReport(traces as never, "Receita X", rotulos);
+
+    // cabecalho e tabela de candidatos por "Parada #N", sem id cru
+    expect(report).toContain("De `Parada #1` ➔ Para `Parada #2`");
+    expect(report).toContain("| `Parada #2` |");
+    expect(report).toContain("| `Parada #1` |");
+    expect(report).not.toContain("stop_g2");
+    expect(report).not.toContain("stop_addr:x|10");
+  });
+
+  it("rationale usa Parada #N sem duplicar prefixo (TASK-BG-065)", () => {
+    const rotulos = new Map<string, string>([
+      ["stop_g2", "Parada #1"],
+      ["stop_addr:x|10", "Parada #2"],
+    ]);
+    const traces = [
+      {
+        stepIndex: 2,
+        fromDeliveryId: "stop_g2",
+        chosenDeliveryId: "stop_addr:x|10",
+        rationale: "Partindo de stop_g2. Seguiu para Parada stop_addr:x|10 (30 s, 90m). Esta era também a opção não visitada mais rápida.",
+        candidatesEvaluated: [],
+        cumulativeDistanceMeters: 90,
+        cumulativeDurationSeconds: 30,
+      },
+    ];
+
+    const report = generateStepTraceReport(traces as never, "Receita X", rotulos);
+
+    expect(report).toContain("Partindo de Parada #1. Seguiu para Parada #2 (30 s, 90m)");
+    expect(report).not.toContain("Parada Parada");
+    expect(report).not.toContain("Parada #Parada");
+    expect(report).not.toContain("stop_addr:x|10");
+    // a guarda numerica nao corrompe distancias como "90m"
+    expect(report).toContain("90m");
+  });
+
+  it("secao 6 anota Parada #N com endereco (TASK-BG-065)", () => {
+    const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: mockAttempts, focusedAttemptId: "att_nn" });
+
+    expect(report).toContain("Relação de Trechos Viários e Vias Percorridas");
+    expect(report).toContain("Parada #1 · Rua Visconde de Pirajá, 150");
+    expect(report).toContain("Parada #2 · Rua Garcia D'Ávila, 80");
+    expect(report).toContain("Parada #3 · Rua Aníbal de Mendonça, 40");
+    // a tabela de trechos nao mostra mais o id cru de entrega
+    expect(report).not.toContain("`del_1`");
+  });
 });

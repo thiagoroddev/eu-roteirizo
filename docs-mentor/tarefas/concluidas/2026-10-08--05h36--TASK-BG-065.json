@@ -1,0 +1,192 @@
+{
+  "id": "TASK-BG-065",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: numeracao unica de parada no dossie inteiro (explicabilidade e relacao de trechos viarios)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 02:15",
+  "iniciada_em": "08/10/26 02:20",
+  "commit_base": "fd84968f8b7162a253f96dc604c754fd46d1f838",
+  "concluida_em": "08/10/26 05:36",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - generateFullLabReport monta um mapa id->'Parada #N' (posicao na rota) a partir de focusedAttempt.routeSequence + stops + scenario.deliveries (stopId, cada deliveryId membro e pointId -> N) e passa aos consumidores; generateStepTraceReport (Secao 5) usa o mapa no cabecalho De/Para, na tabela de candidatos e na substituicao dirigida de origem/escolhido na rationale (sem duplicar 'Parada'); a tabela inline da Secao 6 anota De/Para como 'Parada #N · <endereco>' (anota, nao substitui)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - caracterizacao previa e casos novos: Secao 5 cabecalho/candidatos por Parada #N; rationale sem id cru e sem 'Parada Parada'; Secao 6 com 'Parada #N · endereco'"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Na Explicabilidade (Secao 5), cabecalho do passo e tabela de candidatos identificam a parada por 'Parada #<posicao na rota>', a mesma numeracao da Secao 4 e do card, sem ids crus (stop_g, stop_addr, del_)",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > explicabilidade numera paradas por posicao na rota"
+      },
+      {
+        "texto": "A rationale em prosa da Secao 5 troca origem e escolhido por 'Parada #N' sem deixar id cru e sem gerar 'Parada Parada #N'/'Parada #Parada #N'",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > rationale usa Parada #N sem duplicar prefixo"
+      },
+      {
+        "texto": "Na Relacao de Trechos Viarios (Secao 6), De/Para aparecem como 'Parada #N · <endereco>', preservando o endereco; Partida e Retorno intactos",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > secao 6 anota Parada #N com endereco"
+      }
+    ],
+    "pedido_original": "Separado da TASK-BG-061 em 08/10/26: 'deixa o item 2 completo pra outra task'. O item 2 completo e o ex-item 5 da TASK-BG-039 (numeracao unica de parada); o mantenedor observou que descartou coisas achando que eram fora do dossie, mas as Secoes 5 (Explicabilidade) e 6 (Relacao de Trechos Viarios) sao parte do dossie, entao a numeracao unica e para fazer. Plano apresentado e aprovado ('aprovado') em 08/10/26.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (consistencia de identificadores/numeracao entre secoes de um relatorio)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; conserto de apresentacao com os dados ja disponiveis no relatorio.",
+      "o_que_preocupa": "A substituicao na prosa da rationale pode duplicar 'Parada'; mitigado por ser dirigida a 2 ids conhecidos por passo + teste.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma lib externa; routeSequence/stops/deliveries e a numeracao idx+1 ja existem no projeto."
+    },
+    "impacto": "Apenas o texto do dossie Markdown (Secoes 5 e 6 em core/exportReport.ts) e seu teste. Nao toca core/trace.ts (motor), elegibilidade nem score.",
+    "riscos": [
+      "Substituicao na prosa da rationale pode gerar 'Parada Parada #N'; mitigada por ser dirigida a origem/escolhido conhecidos e remover o prefixo duplicado, com teste.",
+      "Id de leg (Secao 6) que nao resolva no mapa (entrega fora de parada): fallback mantem o comportamento atual naquele campo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram numeracao unica no dossie; proponho um mapa id->Parada #N + ajustes em duas secoes do mesmo arquivo de relatorio + testes, sem artefato novo, sem tocar motor/elegibilidade. Y e do tamanho de X.",
+    "decisoes_aplicaveis": "Nenhum ADR de relatorio no projeto. Segue as convencoes de exportReport.ts e a numeracao de parada por posicao (idx+1) ja usada na Secao 4 (TASK-BG-061) e no card RouteDetailsList.",
+    "reuso": {
+      "existentes": [
+        "focusedAttempt.routeSequence / stops / scenario.deliveries",
+        "numeracao idx+1 por posicao (Secao 4 e card RouteDetailsList)",
+        "fmtDist / fmtDur",
+        "AttemptEligibility/StopMetrics (nao alterados)"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "profundidade_raciocinio",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "O mapa delivery->parada e a limpeza da prosa (sem duplicar 'Parada') exigem raciocinio; acoplamento baixo (1 arquivo de producao + 1 de teste), incerteza baixa (dados ja existem), validacao deterministica por teste."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Smoke consultivo: gerar o dossie de um romaneio e conferir (1) a Explicabilidade com Parada #N no cabecalho, candidatos e rationale; (2) a Relacao de Trechos Viarios com 'Parada #N · endereco'.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 02:34",
+      "commit_execucao": "fd84968f8b7162a253f96dc604c754fd46d1f838",
+      "arvore_hash": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-065-tipos-1791437660847.log",
+      "chave_cache": "5cb69c448941fe931454d1ac27635c4832e37fe4e0ede1c53c8faaf485451244",
+      "digest_insumos": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 02:34",
+      "commit_execucao": "fd84968f8b7162a253f96dc604c754fd46d1f838",
+      "arvore_hash": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-065-lint-1791437683239.log",
+      "chave_cache": "cc752e65da601a19a8c69db9d7bdbd6aa45d806828e520da1fa145042c10d045",
+      "digest_insumos": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-065\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1019098) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 02:35",
+      "commit_execucao": "fd84968f8b7162a253f96dc604c754fd46d1f838",
+      "arvore_hash": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-065-testes-1791437724008.log",
+      "chave_cache": "24de2823333a57c7315a43dcc7f8385cd2f67efd4c2641cd43f8d6e73448c9b9",
+      "digest_insumos": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 02:35",
+      "commit_execucao": "fd84968f8b7162a253f96dc604c754fd46d1f838",
+      "arvore_hash": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-065-build-1791437739415.log",
+      "chave_cache": "bba89c8c478f378041b79b6caa8f2dfce36bccccf3d638dba161f8b33c8a985e",
+      "digest_insumos": "1c6c27f60f44bd67e25a1b32c50eb8e261c1d76e",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--05h36--TASK-BG-065--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Numeracao unica de parada estendida ao dossie inteiro em core/exportReport.ts: um mapa id->'Parada #N' (posicao na rota) alimenta a Explicabilidade (Secao 5: cabecalho, candidatos e rationale) e a Relacao de Trechos Viarios (Secao 6: 'Parada #N · endereco'), igual a Secao 4 e ao card, sem tocar o motor (core/trace.ts).",
+    "aprendizados": [
+      "A numeracao unificada pertence a camada do relatorio (generateFullLabReport), unica com o routeSequence final; o motor nao sabe a posicao final dos candidatos durante a busca.",
+      "A rationale e cozida com 'pointId ?? id' e varia entre builders; limpar a prosa exige guarda numerica (so trocar chave numerica apos 'Parada '/'Parada #') e processar da chave mais longa para a mais curta, senao corrompe numeros como '90m' e colide stop_g1/stop_g11."
+    ],
+    "limites_conhecidos": [
+      "A Secao 6 anota a posicao mas mantem o nivel de entrega do leg; trechos internos de um mesmo grupo repetem o mesmo 'Parada #N' (por decisao, para nao perder o endereco).",
+      "Ids que nao resolvem no mapa (ex.: start-external, return-base, entrega fora de parada) caem no fallback e mantem o texto atual naquele campo."
+    ]
+  }
+}
