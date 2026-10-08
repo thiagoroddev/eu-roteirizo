@@ -14,7 +14,6 @@
 | `TASK-BG-059` | Lista detalhada das linhas sem localizacao (endereco como escrito, rastreio e motivo: sem coordenada, invalida, fora da area), com os quatro estados, acessivel pelo aviso no mapa (Original e Meu roteiro), no Sumario e no laboratorio; adiada da F4b (TASK-BG-057) da BG-049 porque o caso nunca ocorreu nos 32 romaneios conhecidos | - | BG | importante | P/M | titulo-autossuficiente |
 | `TASK-BG-062` | Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades) | - | BG | importante | G/M | RF-71,RF-64 |
 | `TASK-BG-063` | Laboratorio: penalidades do Valhalla mostradas so com o que entra na conta (semaforo e travessia sem efeito, manobra so na escolha do caminho) | - | BG | importante | M/M | RF-71,RF-64 |
-| `TASK-BG-064` | Laboratório: abrir o trecho a pé inspecionado no Google Maps para comparar rotas | - | BG | importante | P/P | titulo-autossuficiente |
 | `TASK-BG-065` | Laboratorio: numeracao unica de parada no dossie inteiro (explicabilidade e relacao de trechos viarios) | - | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
@@ -40,6 +39,7 @@
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | - | RF | importante | M/G | RF-64 |
 | `TASK-RF-081` | Identificar a troca de fórmula e desenhar o raio das paradas no mapa do laboratório | - | RF | importante | P/P | RF-68 |
+| `TASK-RF-093` | Benchmark comparativo e validação de qualidade OR-Tools | - | RF | importante | M/M | titulo-autossuficiente |
 | `TASK-RNF-001` | Logs estruturados com pino (RNF-21): ADR da adocao (confirmar redact no build de navegador, uso no Worker do Cloudflare e peso no PWA), modulo src/utils/logger.ts com categorias e serializadores sem dado pessoal, ESLint no-console com catraca, migracao dos fluxos de importacao, armazenamento, migracao de endereco e laboratorio, e fim do log do nome do arquivo do romaneio (useRouteUploader) | - | RNF | importante | M/G | RNF-21 |
 | `TASK-TEST-002` | Testar zoom minimo do mapa para detalhe de rua a pe | - | TEST | importante | P/M | RNF-15 |
 | `TASK-TEST-004` | Validar o motor com corpus sintetico e romaneios reais locais | 6/6 de TASK-RF-029 | TEST | importante | M/G | RF-34 |
