@@ -1,0 +1,169 @@
+{
+  "id": "TASK-BG-064",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: abrir o trecho a pé inspecionado no Google Maps para comparar rotas",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 01:26",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - passar ao painel focado as coordenadas prevCoord e destCoord já calculadas para o trecho pedestre selecionado, cobrindo saída da âncora, transições entre endereços e retorno à âncora",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - adicionar ação acessível Comparar no Google Maps ao painel de inspeção pedestre, montando uma URL Maps Directions com origem, destino e travelmode=walking e abrindo em nova aba",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - cobrir presença e destino do link, modo caminhada, codificação das coordenadas e uso do par de pontos recebido pelo trecho ativo"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O painel de inspeção pedestre oferece a ação Comparar no Google Maps e abre uma URL de direções com api=1, origem e destino explícitos e travelmode=walking.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > link Google Maps para trecho pedestre"
+      },
+      {
+        "texto": "O link usa as coordenadas do trecho atualmente focado, incluindo os trechos de saída da âncora, entre endereços e de retorno; navegar para outro trecho altera os endpoints usados.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > atualiza endpoints Google Maps com o trecho pedestre focado"
+      },
+      {
+        "texto": "O link abre em outra aba com atributos seguros e mantém a ação navegável por teclado e identificada para tecnologia assistiva.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > link Google Maps acessível e externo"
+      }
+    ],
+    "pedido_original": "Planeja uma tarefa, para o card 'inspeção de trecho' do lab ter um botão que leva pro Google que mostra o trajeto, para poder comparar rapidamente. Referência: link de direções a pé no Google Maps e captura do card no laboratório.",
+    "solucao_sugerida": "Adicionar ao painel de inspeção a pé um botão que abre no Google Maps o trecho atualmente selecionado.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Google Maps URLs de direções (api=1) com origem/destino por coordenadas e modo caminhada",
+        "pegaria_o_caso": "Sim. Abre a rota no produto Google Maps no navegador ou aplicativo e permite comparar visualmente o trecho selecionado.",
+        "custo": "Baixo: montar uma URL no cliente; sem chave ou dependência adicional. As coordenadas só são enviadas quando o usuário aciona o link."
+      },
+      {
+        "pratica": "Google Maps Directions API ou Routes API para buscar e renderizar a rota dentro do laboratório",
+        "pegaria_o_caso": "Sim, mas excede o pedido: traria a rota para dentro da tela em vez de abrir o comparador externo.",
+        "custo": "Alto para este caso: chave, configuração de faturamento e integração com serviço externo; cria tratamento de dados e dependência de rede no laboratório."
+      },
+      {
+        "pratica": "Esquema geo ou deep link específico de aplicativo móvel",
+        "pegaria_o_caso": "Parcialmente: pode abrir um aplicativo instalado, mas não oferece o mesmo comportamento universal para navegador desktop e celular.",
+        "custo": "Baixo inicialmente, com variações de plataforma e fallback a manter; menos previsível que uma URL universal de direções."
+      }
+    ],
+    "problema_canonico": "Deep link para navegação externa com origem e destino explícitos",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar à URL universal do Google Maps: a comparação deve abrir o trajeto externo, sem inserir um segundo motor de rotas na interface do laboratório.",
+      "o_que_preocupa": "As coordenadas exatas do trecho serão compartilhadas com o Google após o clique; o traçado e as métricas do Google podem diferir porque provêm de outra malha e outro algoritmo.",
+      "o_que_existe_pronto_80_porcento": "O componente LegInspector já mostra o trecho ativo e LaboratoryPage já calcula prevCoord e destCoord; o Maps URLs fornece o formato de direções externo. O helper mapsDirectionsUrl do produto recebe só destino e não atende aos endpoints e ao modo caminhada do laboratório."
+    },
+    "impacto": "Somente a inspeção de trechos pedestres no laboratório de back-office. O botão transfere os dois pontos ao Google Maps por ação explícita do usuário. Não altera cálculo, rota exibida, dados persistidos nem o aplicativo público.",
+    "riscos": [
+      "O Google pode escolher um trajeto diferente do laboratório por usar grafo, cobertura e regras próprios.",
+      "Abrir o link compartilha com o Google as coordenadas de origem e destino do trecho selecionado.",
+      "O endpoint precisa acompanhar o trecho ativo, inclusive a perna final de volta à âncora; usar o endereço da entrega em todos os casos geraria uma comparação errada no retorno."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram um botão para comparar o trecho inspecionado no Google Maps; proponho um deep link de direções no painel pedestre, reutilizando as coordenadas já calculadas, em três arquivos locais com testes. O tamanho acompanha o pedido porque não cria API, dependência, algoritmo ou fluxo de navegação próprio.",
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Não há ADR registrada na pasta administrativa resolvida; aplica-se a arquitetura declarada no contexto.",
+      "itens": [
+        {
+          "adr": "Contexto de arquitetura",
+          "diretriz": "Roteamento do laboratório permanece local sobre OSM; links Google Maps/Waze são abertos por ação do usuário.",
+          "aplicacao": "O laboratório apenas abre as direções externas para comparação; não consulta API de rotas nem usa o resultado externo nos cálculos.",
+          "excecoes": null
+        },
+        {
+          "adr": "ADR-004 conforme arquitetura declarada",
+          "diretriz": "Controles visuais reutilizam Button do shadcn/ui.",
+          "aplicacao": "Usar Button existente como link externo, preservando estilo e acessibilidade.",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - painel pedestre e apresentação do trecho focado",
+        "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - coordenadas prevCoord e destCoord do trecho pedestre focado",
+        "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - suíte do painel",
+        "src/components/ui/button.tsx - primitiva visual Button",
+        "src/utils/markers/roteiroModels.ts: mapsDirectionsUrl - referência existente, mas inadequada para reuso direto porque omite origem e modo de viagem"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": "O link será construído no fluxo do laboratório porque o helper atual de produção não aceita origem nem modo de viagem; não é necessário criar um módulo só para esta URL local."
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Descoberta de contratos do laboratório, reuso e escopo proporcional.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Adicionar ação ao painel existente, cuidando de semântica, teclado e foco.",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Cobrir endpoints, modo, destino externo e seleção do trecho com testes determinísticos sem rede.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "A URL universal de direções e as coordenadas disponíveis resolvem o fluxo; a única premissa validável é a abertura de Maps em navegador/aplicativo conforme plataforma.",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "A implementação é local; testes verificam URL, acessibilidade e troca do endpoint, e a abertura visual final depende de uma conferência manual no navegador.",
+        "perfil_modelo": "economico",
+        "effort": "baixo"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados_e_validacao_manual_consultiva",
+      "meio": "passos",
+      "o_teste_cobre": "A suíte do LegInspector valida composição da URL, coordenadas atuais, modo caminhada e semântica do link sem acessar a rede.",
+      "por_que_nao_basta": "O teste automatizado não confirma a experiência real ao abrir Maps no navegador ou aplicativo instalado.",
+      "porque_nao_automatizado": "A navegação sai do laboratório e depende da plataforma e do estado de sessão do Google Maps.",
+      "roteiro": "No laboratório, selecione um trecho entre âncora e endereço, use Comparar no Google Maps e confira a origem, destino e rota a pé. Repita num trecho entre dois endereços e no retorno à âncora; avance e volte na navegação para verificar que o link acompanha cada trecho.",
+      "artefato": null,
+      "casos": null
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}

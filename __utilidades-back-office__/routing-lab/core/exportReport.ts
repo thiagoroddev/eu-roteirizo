@@ -14,6 +14,7 @@ import {
   type OperationalAssumptions,
   type LabStop,
   type RoutingEngineId,
+  type CanonicalRouteMetrics,
 } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "./grouping";
@@ -236,6 +237,40 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         }
       }
 
+      // 2.1 Qual limite a receita violou e em qual parada (TASK-BG-061, item 3).
+      // A elegibilidade (core/eligibility.ts) dá o veredito e os motivos em nível de rota; aqui o
+      // dossiê re-deriva a atribuição por parada a partir de stopMetrics vs os limites da rodada,
+      // sem tocar o motor de elegibilidade. Só para receitas candidatas: a referência humana é
+      // "apenas visual" de propósito e não é uma violação de limite.
+      if (att.eligibility && !att.eligibility.isEligible && att.comparisonRole !== "reference") {
+        lines.push(`  - **Elegibilidade**: ❌ não disputa o ranking (perfil ${att.eligibility.profile}):`);
+        for (const reason of att.eligibility.reasons) {
+          lines.push(`    - Motivo: ${reason}`);
+        }
+        const limits = att.comparisonContext?.limits;
+        if (limits && att.stopMetrics && att.stopMetrics.length > 0) {
+          const sequence = att.routeSequence ?? [];
+          const violacoes: string[] = [];
+          att.stopMetrics.forEach((stop, stopIdx) => {
+            const seqPos = sequence.indexOf(stop.stopId);
+            const pos = seqPos >= 0 ? seqPos + 1 : stopIdx + 1;
+            if (limits.maxTotalWalkMeters !== undefined && stop.totalWalkMeters > limits.maxTotalWalkMeters) {
+              violacoes.push(`Parada #${pos}: caminhada total ${fmtDist(stop.totalWalkMeters)} > limite ${fmtDist(limits.maxTotalWalkMeters)}`);
+            }
+            if (limits.maxLoopStreetMeters !== undefined && stop.deliveryCount > 1 && stop.totalWalkMeters > limits.maxLoopStreetMeters) {
+              violacoes.push(`Parada #${pos}: circuito a pé ${fmtDist(stop.totalWalkMeters)} > limite ${fmtDist(limits.maxLoopStreetMeters)}`);
+            }
+            if (limits.maxPackagesPerStop !== undefined && stop.packageCount > limits.maxPackagesPerStop) {
+              violacoes.push(`Parada #${pos}: ${stop.packageCount} pacotes > limite ${limits.maxPackagesPerStop}`);
+            }
+          });
+          if (violacoes.length > 0) {
+            lines.push(`    - Limites estourados por parada:`);
+            for (const violacao of violacoes) lines.push(`      - ${violacao}`);
+          }
+        }
+      }
+
       // 3. Contribuição de cada termo sob a régua de avaliação comum da bancada
       lines.push(`  - **Decomposição sob a Régua Comum da Bancada (${formula.name})**:`);
       att.scoreBreakdown?.terms.forEach((term) => {
@@ -254,7 +289,14 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
 /**
  * Gera a tabela da sequência completa de paradas do itinerário (Markdown).
  */
-export function generateSequenceReport(scenario: Scenario, routeSequence?: readonly string[], legs?: readonly RouteLeg[], endpoints?: ScenarioEndpoints, stops?: readonly LabStop[]): string {
+export function generateSequenceReport(
+  scenario: Scenario,
+  routeSequence?: readonly string[],
+  legs?: readonly RouteLeg[],
+  endpoints?: ScenarioEndpoints,
+  stops?: readonly LabStop[],
+  metrics?: CanonicalRouteMetrics
+): string {
   if (!routeSequence || routeSequence.length === 0) {
     return "_Nenhuma rota disponível para listagem._";
   }
@@ -310,7 +352,9 @@ export function generateSequenceReport(scenario: Scenario, routeSequence?: reado
     cumDur += legDur;
 
     let typeStr = "📦 Entrega";
-    let label = del?.pointId ?? nodeId.replace("del_", "");
+    // Identidade do trecho pela posição na rota, igual ao card "Sequência Completa de Paradas"
+    // (RouteDetailsList usa idx + 1), em vez do id interno del_pt_/stop_ (TASK-BG-061, item 2).
+    const label = `Parada #${idx + 1}`;
     let address = del?.notes || "Parada de entrega";
     let coordStr = del ? `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\`` : "N/D";
     let pkgCount: number | string = del?.packages?.length ?? 1;
@@ -321,17 +365,14 @@ export function generateSequenceReport(scenario: Scenario, routeSequence?: reado
 
       if (stop.deliveryIds.length > 1) {
         typeStr = "🚶📦 Parada Agrupada";
-        label = stop.notes || `Parada #${stepNumber} (${stop.deliveryIds.length} endereços)`;
         address = `${stop.deliveryIds.length} endereços a pé (📦 ${stop.packageCount} pacotes)${stop.anchor.streetName ? ` · Âncora: ${stop.anchor.streetName}` : ""}`;
       } else {
         typeStr = "📦 Parada";
         const memberDel = deliveryMap.get(stop.deliveryIds[0]) ?? del;
-        label = memberDel?.pointId ?? stop.id.replace("stop_", "");
-        address = memberDel?.notes || (stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : "Parada de entrega");
+        address = memberDel?.notes || (memberDel?.pointId ? `Ponto ${memberDel.pointId}` : stop.anchor.streetName ? `Âncora: ${stop.anchor.streetName}` : "Parada de entrega");
       }
     } else if (del) {
-      label = del.pointId ?? nodeId.replace("del_", "");
-      address = del.notes || "Parada de entrega";
+      address = del.notes || (del.pointId ? `Ponto ${del.pointId}` : "Parada de entrega");
       coordStr = `\`${del.coordinate.lat.toFixed(6)}, ${del.coordinate.lng.toFixed(6)}\``;
       pkgCount = del.packages.length;
     }
@@ -360,7 +401,14 @@ export function generateSequenceReport(scenario: Scenario, routeSequence?: reado
   }
 
   lines.push("");
-  lines.push(`- **Distância Total Percorrida (veículo + caminhada) (malha viária)**: ${fmtDist(cumDist)}`);
+  // A tabela acima acumula os trechos do veículo entre paradas; a caminhada acontece dentro das
+  // paradas (circuito a pé + trecho final) e vem do agregado canônico, não dos trechos do veículo.
+  // Por isso o total soma a distância do veículo com routeWalkMeters(metrics) (TASK-BG-061, item 1).
+  const vehicleTotalMeters = metrics?.vehicleDistanceMeters ?? cumDist;
+  const walkTotalMeters = routeWalkMeters(metrics);
+  const grandTotalMeters = vehicleTotalMeters + (walkTotalMeters ?? 0);
+  const breakdownTotal = walkTotalMeters !== undefined ? ` (veículo ${fmtDist(vehicleTotalMeters)} + caminhada ${fmtDist(walkTotalMeters)})` : "";
+  lines.push(`- **Distância Total Percorrida (veículo + caminhada) (malha viária)**: ${fmtDist(grandTotalMeters)}${breakdownTotal}`);
   lines.push(`- **Tempo Total em Deslocamento**: ${fmtDur(cumDur)}`);
   lines.push("");
 
@@ -748,7 +796,7 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Score**: \`${scoreVal}\``);
     lines.push(`- **Total de Trechos Viários (Legs)**: ${focusedAttempt.legs?.length ?? 0}`);
     lines.push("");
-    lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints, focusedAttempt.stops));
+    lines.push(generateSequenceReport(scenario, focusedAttempt.routeSequence, focusedAttempt.legs, activeEndpoints, focusedAttempt.stops, focusedAttempt.metrics));
     lines.push("");
 
     // 5. Explicabilidade Algorítmica Passo a Passo
