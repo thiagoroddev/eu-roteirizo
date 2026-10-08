@@ -1,0 +1,202 @@
+{
+  "id": "TASK-BG-068",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: caminhada pela rede por endereco capturada no motor (item 9)",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-069"
+  ],
+  "ordem_motivo": "Ordem pedida pelo mantenedor (08/10/26): a BG-069 corrige o rotulo do motor no dossie/card antes; as duas tocam o dossie (core/exportReport.ts) e o resultado da rodada.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 06:02",
+  "iniciada_em": "08/10/26 18:25",
+  "commit_base": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+  "concluida_em": "08/10/26 19:18",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/manifest.ts - AnchorWalkEvidence (deliveryId, rotulo, rede, trecho final, total, tempo a pe, prova de rede) e campo opcional addresses em constraintEvidence (Expand; manifestos antigos validos)",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - guarda a medida de cada endereco ate a ancora (ja calculada) alem do maximo usado pela elegibilidade",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie: subsecao 'Caminhada da ancora ate cada endereco (pela rede)' na Secao 4, por parada (Parada #N); bloco de limites estourados por receita (BG-061) ganha o limite de distancia maxima a pe da parada por endereco",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - evidencia por endereco coerente com o maximo",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - subsecao por endereco e atribuicao do limite de 200 m"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A rodada agrupada guarda, para cada endereco, a distancia pela rede + trecho final ate a ancora e o tempo a pe; o maximo continua igual ao que a elegibilidade usa",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > evidencia por endereco"
+      },
+      {
+        "texto": "O dossie lista essa distancia por endereco em cada parada (numeracao Parada #N)",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > caminhada da ancora por endereco"
+      },
+      {
+        "texto": "Receita inelegivel pelo limite de distancia maxima a pe da parada mostra qual endereco de qual parada estourou e por quanto",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > limite de 200 m por endereco"
+      }
+    ],
+    "pedido_original": "Escopo fechado com o mantenedor em 08/10/26: motor guarda a distancia pela rede de cada endereco ate a ancora (hoje so o maximo); dossie lista e atribui o limite de 200 m. Popup do mapa fica na TASK-BG-070. 'pode iniciar. autorizado'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (preservar a evidencia por item em vez de so o agregado usado na verificacao)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: o runner ja mede o valor por endereco; so descarta.",
+      "o_que_preocupa": "Rotulo do endereco gravado na evidencia duplica um dado que ja esta no cenario do manifesto; aceito porque o Copiar Log nao recebe o cenario.",
+      "o_que_existe_pronto_80_porcento": "A propria medicao do runner (walkingProvider.findWalkingSegment) e a numeracao Parada #N do dossie (BG-065)."
+    },
+    "impacto": "Resultado da rodada (campo opcional na evidencia de restricao) e texto do dossie/log. Nao muda a elegibilidade, o score, a medicao nem o custo (a medicao ja acontece com o limite padrao de 200 m).",
+    "riscos": [
+      "Sem o limite maxWalkFromStopMeters configurado o runner nao mede (comportamento atual); nesse caso o dossie nao lista e diz por que."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o dado por endereco no motor e no dossie; proponho 1 campo opcional na evidencia + a gravacao no laco que ja existe + 1 subsecao do dossie + 1 linha no bloco de limites. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR. Expand-Contract: campo novo opcional, nada removido. Numeracao Parada #N da BG-065.",
+    "reuso": {
+      "existentes": [
+        "walkingProvider.findWalkingSegment (medicao ja feita)",
+        "construirRotulosDeParada (BG-065)",
+        "bloco de limites estourados (BG-061)"
+      ],
+      "novos": [
+        "AnchorWalkEvidence"
+      ]
+    },
+    "habilidades": {
+      "execucao": [
+        "test-design",
+        "data-modeling"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "M",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Dado ja medido; muda forma do resultado (opcional) e dois pontos do dossie."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Copiar o dossie de uma rodada agrupada: conferir a lista por endereco de uma parada com 3+ enderecos contra o trecho a pe do mapa (1o e ultimo endereco batem com o circuito).",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "A distancia pela rede de cada endereco ate a ancora guardada na rodada e mostrada no dossie, com o limite de 200 m atribuido; base da BG-070 (popups).",
+      "a_direcao_se_mantem": true,
+      "porque": "Mesma direcao do epico: o que o calculo usa aparece separado."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 18:30",
+      "commit_execucao": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+      "arvore_hash": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-068-tipos-1791495024880.log",
+      "chave_cache": "5d401ecac6ff76f82d75538fe691dcafc91dcbd13829ade52ef42af710a61577",
+      "digest_insumos": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 18:30",
+      "commit_execucao": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+      "arvore_hash": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-068-lint-1791495047339.log",
+      "chave_cache": "5cb5e3f4919e825983229e08cb13214e46f76bd5e4c1544c74c9db4a682d78f3",
+      "digest_insumos": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-068\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1290356) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 18:31",
+      "commit_execucao": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+      "arvore_hash": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-068-testes-1791495087537.log",
+      "chave_cache": "084e835c242fe5d0d7854d4ded2ab62f4cd01a678d83ed21300e7d7d871f2b41",
+      "digest_insumos": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 18:31",
+      "commit_execucao": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+      "arvore_hash": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-068-build-1791495102480.log",
+      "chave_cache": "725fc2eee5d6ddcfa0d949c7b576d97b38506eec70f20fcae1b6e1e01236c24d",
+      "digest_insumos": "16eed37bb0d7a719d14932c9bc5e8ec90fe5c61b",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--19h18--TASK-BG-068--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "A rodada agrupada passa a guardar, por endereco, a distancia pela rede + trecho final ate a ancora e o tempo a pe (ConstraintEvidence.addresses, opcional); o dossie lista por parada e atribui o limite de distancia maxima a pe da parada ao endereco que estourou.",
+    "aprendizados": [
+      "O runner ja media anchor -> cada endereco para a elegibilidade e descartava tudo menos o maximo; preservar a evidencia por item custou so gravar o que ja existia.",
+      "No mapa, so o 1o e o ultimo endereco do circuito coincidem com essa distancia; os do meio dependem deste dado (base da BG-070)."
+    ],
+    "limites_conhecidos": [
+      "So mede com maxWalkFromStopMeters configurado (padrao 200 m); rodadas antigas nao tem o dado e o dossie diz por que."
+    ]
+  }
+}

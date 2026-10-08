@@ -980,6 +980,16 @@ describe("core/runner.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     const grouped = manifest.attempts[1];
     expect(grouped.constraintEvidence).toHaveLength(2);
     for (const evidence of grouped.constraintEvidence ?? []) expect(evidence.maxWalkFromAnchorMeters).toBeGreaterThanOrEqual(29);
+    // Cada endereço fica guardado (TASK-BG-068): o maior deles é o máximo que a elegibilidade usa.
+    for (const evidence of grouped.constraintEvidence ?? []) {
+      expect(evidence.addresses?.length).toBeGreaterThan(0);
+      expect(Math.max(...evidence.addresses!.map((a) => a.totalMeters))).toBeCloseTo(evidence.maxWalkFromAnchorMeters, 6);
+      for (const address of evidence.addresses!) {
+        expect(address.totalMeters).toBeCloseTo(address.networkMeters + address.finalLegMeters, 6);
+        expect(address.walkingSeconds).toBeGreaterThan(0);
+        expect(address.label).toBeTruthy();
+      }
+    }
   });
 });
 
