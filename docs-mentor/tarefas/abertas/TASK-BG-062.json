@@ -43,5 +43,20 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "plano_do_epico": {
+    "objetivo": "Tudo o que entra no calculo aparece separado no card de comparacao (Resultados da Rodada) e no log/dossie do laboratorio, com um formato de tempo unico. O Score permanece; a coluna Status sai (vira marca ao lado do nome).",
+    "problema_canonico": "sem nome canonico (consistencia e transparencia entre uma UI e o relatorio que a espelha)",
+    "estado_da_arte": null,
+    "hipotese": null,
+    "sinal_de_desvio": null,
+    "contrato_entre_fatias": {
+      "forma": "formatador de duracao unico, assinatura (seconds?: number|null)=>string, com arredondamento correto; exportado de um modulo core e consumido pelo card, pelo log/dossie e pelas views (StepNavigator, LegInspector, labMapPopups)",
+      "tipo": "codigo",
+      "onde_vive": "core/ (novo modulo de formatacao de duracao)",
+      "fatia_que_cria": "TASK-BG-066"
+    },
+    "restricoes_reavaliadas": [],
+    "revisoes": []
+  }
 }
