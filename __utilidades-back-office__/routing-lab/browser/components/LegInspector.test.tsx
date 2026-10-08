@@ -561,3 +561,159 @@ describe("LegInspector - parcelas do motor por tempo (TASK-RF-091)", () => {
     expect(screen.queryByTestId("leg-time-breakdown")).toBeNull();
   });
 });
+
+describe("LegInspector - comparação pedestre no Google Maps (TASK-BG-064)", () => {
+  const stop = {
+    id: "stop_1",
+    anchor: { position: { lat: -22.9595544, lng: -43.2017207 } },
+    deliveryIds: ["del_1", "del_2"],
+    packageCount: 2,
+    kind: "grouped" as const,
+  };
+
+  it("abre direções a pé com os endpoints do trecho focado", () => {
+    render(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        focusedStop={{
+          stop,
+          stopIndex: 0,
+          totalStops: 1,
+          legFromCoordinate: { lat: -22.9595544, lng: -43.2017207 },
+          legToCoordinate: { lat: -22.95961, lng: -43.2014009 },
+        }}
+      />
+    );
+
+    const link = screen.getByRole("link", { name: /comparar no google maps/i });
+    const url = new URL((link as HTMLAnchorElement).href);
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(url.searchParams.get("origin")).toBe("-22.9595544,-43.2017207");
+    expect(url.searchParams.get("destination")).toBe("-22.95961,-43.2014009");
+    expect(url.searchParams.get("travelmode")).toBe("walking");
+  });
+
+  it("atualiza a URL quando o trecho ativo muda, incluindo o retorno à âncora", () => {
+    const { rerender } = render(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        focusedStop={{
+          stop,
+          stopIndex: 0,
+          totalStops: 1,
+          activeAddressIndex: 0,
+          totalAddresses: 3,
+          legFromCoordinate: { lat: -22.9595544, lng: -43.2017207 },
+          legToCoordinate: { lat: -22.95961, lng: -43.2014009 },
+        }}
+      />
+    );
+
+    const link = screen.getByRole("link", { name: /comparar no google maps/i }) as HTMLAnchorElement;
+    expect(new URL(link.href).searchParams.get("origin")).toBe("-22.9595544,-43.2017207");
+
+    rerender(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        focusedStop={{
+          stop,
+          stopIndex: 0,
+          totalStops: 1,
+          activeAddressIndex: 2,
+          totalAddresses: 3,
+          legFromCoordinate: { lat: -22.95961, lng: -43.2014009 },
+          legToCoordinate: { lat: -22.9595544, lng: -43.2017207 },
+        }}
+      />
+    );
+
+    const returnUrl = new URL((screen.getByRole("link", { name: /comparar no google maps/i }) as HTMLAnchorElement).href);
+    expect(returnUrl.searchParams.get("origin")).toBe("-22.95961,-43.2014009");
+    expect(returnUrl.searchParams.get("destination")).toBe("-22.9595544,-43.2017207");
+  });
+
+  it("expõe um link externo seguro e identificado para acessibilidade", () => {
+    render(
+      <LegInspector
+        leg={null}
+        legIndex={null}
+        focusedStop={{
+          stop,
+          stopIndex: 0,
+          totalStops: 1,
+          legFromCoordinate: { lat: -22.9595544, lng: -43.2017207 },
+          legToCoordinate: { lat: -22.95961, lng: -43.2014009 },
+        }}
+      />
+    );
+
+    const link = screen.getByRole("link", { name: "Comparar no Google Maps" }) as HTMLAnchorElement;
+    expect(link.target).toBe("_blank");
+    expect(link.rel).toContain("noopener");
+    expect(link.rel).toContain("noreferrer");
+    expect(link.textContent).toContain("Comparar no Google Maps");
+  });
+});
+
+describe("LegInspector - comparação veicular no Google Maps (TASK-BG-064)", () => {
+  const baseLeg: RouteLeg = {
+    fromDeliveryId: "del_from",
+    toDeliveryId: "del_to",
+    vehiclePathCoordinates: [
+      { lat: -23.55, lng: -46.63 },
+      { lat: -23.56, lng: -46.64 },
+    ],
+    vehicleDistanceMeters: 1500,
+    vehicleDurationSeconds: 180,
+    walkDistanceMeters: 0,
+    status: "connected",
+    streetNames: ["Rua das Flores"],
+  };
+  const from = { lat: -22.9595544, lng: -43.2017207 };
+  const via = { lat: -22.9597, lng: -43.2016 };
+  const to = { lat: -22.95961, lng: -43.2014009 };
+
+  it("abre direções de veículo com os extremos do traçado ativo", () => {
+    render(<LegInspector leg={{ ...baseLeg, vehiclePathCoordinates: [from, via, to] }} legIndex={0} totalLegs={2} initialExpanded />);
+
+    const link = screen.getByRole("link", { name: /comparar no google maps/i }) as HTMLAnchorElement;
+    const url = new URL(link.href);
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(url.searchParams.get("origin")).toBe(`${from.lat},${from.lng}`);
+    expect(url.searchParams.get("destination")).toBe(`${to.lat},${to.lng}`);
+    expect(url.searchParams.get("travelmode")).toBe("driving");
+  });
+
+  it("atualiza os endpoints do link quando muda a perna veicular", () => {
+    const { rerender } = render(<LegInspector leg={baseLeg} legIndex={0} totalLegs={2} initialExpanded />);
+    const link = screen.getByRole("link", { name: /comparar no google maps/i }) as HTMLAnchorElement;
+    expect(new URL(link.href).searchParams.get("origin")).toBe("-23.55,-46.63");
+    expect(new URL(link.href).searchParams.get("destination")).toBe("-23.56,-46.64");
+
+    rerender(<LegInspector leg={{ ...baseLeg, vehiclePathCoordinates: [from, to] }} legIndex={1} totalLegs={2} initialExpanded />);
+    const updatedUrl = new URL((screen.getByRole("link", { name: /comparar no google maps/i }) as HTMLAnchorElement).href);
+    expect(updatedUrl.searchParams.get("origin")).toBe(`${from.lat},${from.lng}`);
+    expect(updatedUrl.searchParams.get("destination")).toBe(`${to.lat},${to.lng}`);
+  });
+
+  it("omite o link quando o traçado não contém dois endpoints", () => {
+    const { rerender } = render(<LegInspector leg={{ ...baseLeg, vehiclePathCoordinates: [] }} legIndex={0} initialExpanded />);
+    expect(screen.queryByRole("link", { name: /comparar no google maps/i })).toBeNull();
+
+    rerender(<LegInspector leg={{ ...baseLeg, vehiclePathCoordinates: [from] }} legIndex={0} initialExpanded />);
+    expect(screen.queryByRole("link", { name: /comparar no google maps/i })).toBeNull();
+  });
+
+  it("abre em nova aba com atributos externos seguros", () => {
+    render(<LegInspector leg={baseLeg} legIndex={0} initialExpanded />);
+    const link = screen.getByRole("link", { name: "Comparar no Google Maps" }) as HTMLAnchorElement;
+    expect(link.target).toBe("_blank");
+    expect(link.rel).toContain("noopener");
+    expect(link.rel).toContain("noreferrer");
+  });
+});

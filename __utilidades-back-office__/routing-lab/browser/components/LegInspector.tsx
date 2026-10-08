@@ -6,9 +6,9 @@
  */
 
 import { useState } from "react";
-import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown } from "../../core/types";
+import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
-import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin } from "lucide-react";
+import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
@@ -26,6 +26,8 @@ export interface StopInspectionInfo {
   readonly activeDelivery?: NormalizedDelivery;
   readonly legFrom?: string;
   readonly legTo?: string;
+  readonly legFromCoordinate?: Coordinate;
+  readonly legToCoordinate?: Coordinate;
   readonly walkingDistanceMeters?: number;
   readonly walkingDurationSeconds?: number;
   readonly isWalkingStreet?: boolean;
@@ -85,6 +87,16 @@ const formatEstimatedMinutes = (seconds?: number): string => {
   return `${mins} min`;
 };
 
+const googleMapsDirectionsUrl = (origin: Coordinate, destination: Coordinate, travelMode: "walking" | "driving"): string => {
+  const params = new URLSearchParams({
+    api: "1",
+    origin: `${origin.lat},${origin.lng}`,
+    destination: `${destination.lat},${destination.lng}`,
+    travelmode: travelMode,
+  });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+};
+
 const formatNodeLabel = (id?: string | null): string => {
   if (!id) return "Partida / Retorno";
   if (id === "start-external") return "Partida 🚗";
@@ -126,6 +138,8 @@ export const LegInspector = ({
       totalAddresses,
       legFrom,
       legTo,
+      legFromCoordinate,
+      legToCoordinate,
       walkingDistanceMeters,
       walkingDurationSeconds,
       isWalkingStreet = true,
@@ -237,6 +251,15 @@ export const LegInspector = ({
           </div>
         )}
 
+        {legFromCoordinate && legToCoordinate && (
+          <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
+            <a href={googleMapsDirectionsUrl(legFromCoordinate, legToCoordinate, "walking")} target="_blank" rel="noopener noreferrer" title="Abrir trajeto a pé no Google Maps em uma nova aba">
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <span>Comparar no Google Maps</span>
+            </a>
+          </Button>
+        )}
+
         {/* Métricas do Trecho a Pé do Endereço Focal: como a conta usou, rede + trecho final (TASK-BG-043) */}
         <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
           {walkLeg ? (
@@ -305,6 +328,8 @@ export const LegInspector = ({
   const fromLabel = fromLabelOverride ?? (leg.fromDeliveryId ? formatNodeLabel(leg.fromDeliveryId) : "Partida 🚗");
   const toLabel = toLabelOverride ?? (leg.toDeliveryId ? formatNodeLabel(leg.toDeliveryId) : "Retorno 🏁");
   const isEstimated = leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected";
+  const vehicleFromCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[0] : undefined;
+  const vehicleToCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1] : undefined;
 
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
   if (!isExpanded) {
@@ -446,6 +471,20 @@ export const LegInspector = ({
           <span className="font-medium break-words">{toLabel}</span>
         </div>
       </div>
+
+      {vehicleFromCoordinate && vehicleToCoordinate && (
+        <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
+          <a
+            href={googleMapsDirectionsUrl(vehicleFromCoordinate, vehicleToCoordinate, "driving")}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abrir trajeto de veículo no Google Maps em uma nova aba"
+          >
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <span>Comparar no Google Maps</span>
+          </a>
+        </Button>
+      )}
 
       {/* Botão de Ação Rápida para Inspecionar Endereços da Parada de Destino (se for parada agrupada) */}
       {onInspectStopAddresses && (
