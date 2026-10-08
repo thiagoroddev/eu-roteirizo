@@ -136,7 +136,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `operacao.observabilidade.metrica`: graphDiagnostics registra area, tempo, KB, nos/arestas e fonte rede/cache/erro.
 - `operacao.alvos.tempo_de_resposta`: A* bairro ~150ms; Overpass medido e ainda risco antes de PMTiles.
 - `operacao.teto_de_custo_mensal`: Produto mira assinatura baixa; serverless escolhido para custo fixo minimo.
-- `ferramentas`: 14 item(s)
+- `ferramentas`: 15 item(s)
 - `gates.tipos.comando`: npm run typecheck
 - `gates.tipos.declarado_em`: 2026-09-01
 - `gates.lint.comando`: npm run lint

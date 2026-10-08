@@ -1,0 +1,235 @@
+{
+  "id": "TASK-CHORE-054",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Adaptador de servico local Python OR-Tools e padrao de stack",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 00:58",
+  "iniciada_em": "08/10/26 00:59",
+  "commit_base": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+  "concluida_em": "08/10/26 01:12",
+  "plano": {
+    "muda": [
+      "docs-mentor/padroes-de-stack/python-ortools.md - NOVO: convencao de stack do OR-Tools, runtime Python 3.10+, ortools 9.15+, servidor HTTP leve padrao sem dependencias extras",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py - NOVO: servidor HTTP leve local implementando endpoints /health e /solve com http.server nativo e pywrapcp",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts - NOVO: cliente TypeScript para consumo do servico local pelo laboratorio, com health check e tratamento gracioso de offline",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts - NOVO: testes automatizados em Vitest validando o cliente, comportamento offline e integracao deterministica",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-054.md - ATUALIZAR: documentacao da tarefa, estudo de engenharia e desfecho"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Padrao de stack docs-mentor/padroes-de-stack/python-ortools.md documenta runtime, versao, arquitetura sem frameworks pesados e decisoes tomadas.",
+        "teste": "node mentor.mjs verificar"
+      },
+      {
+        "texto": "Servidor local em Python responde GET /health com status e versao, e POST /solve executando a busca sobre o contrato de OrtoolsSolveRequest.",
+        "teste": "npx vitest run __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts"
+      },
+      {
+        "texto": "Cliente TypeScript consome POST /solve e GET /health com deteccao graciosa de servico indisponivel/offline.",
+        "teste": "npx vitest run __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts"
+      },
+      {
+        "texto": "Servidor opera sem frameworks externos (Flask/FastAPI/Uvicorn), exigindo apenas Python padrao e ortools.",
+        "teste": "inspecao estrita de imports em ortoolsServer.py"
+      }
+    ],
+    "impacto": "Restrito a __utilidades-back-office__/routing-lab/providers/ e docs-mentor/padroes-de-stack/. Nao afeta o codigo de producao do app Eu Roteirizo nem altera os motores ou receitas existentes do laboratorio. Prepara a infraestrutura para a integracao da Fatia C.",
+    "riscos": [
+      "Conflito de porta caso 5050 esteja ocupada. Mitigado por suporte a parametro --port no servidor e URL customizavel no cliente.",
+      "Servico nao iniciado pelo operador. Mitigado por deteccao passiva e feedback claro sem travamento da aplicacao."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o empacotamento do adaptador da Fatia B. O servico leve sobre http.server tem ~200 linhas sem a sobrecarga de frameworks externos. Tamanho proporcional para servir a bancada de testes.",
+    "decisoes_aplicaveis": "ADR-002, ADR-005, parecer tecnico do spike TASK-SPIKE-007 (servico local HTTP para paridade Browser Worker / CLI).",
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts (OrtoolsSolveRequest, OrtoolsSolveResponse)",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/fixtures/syntheticMatrix.ts (fixture sintetica)",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike_solver.py (logica de dummy node e callbacks)"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py (servidor isolado de backend do lab)",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts (cliente HTTP para o lab)"
+      ]
+    },
+    "habilidades": {
+      "planejamento": "planejamento",
+      "execucao": [
+        "contratos-de-api",
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "carga": "M",
+      "complexidade": "Alta",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "avancado",
+      "effort": "alto",
+      "justificativa": "Acoplamento entre processo de runtime Python e cliente TypeScript do laboratorio com tratamento de rede local e CORS."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 01:08",
+      "commit_execucao": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+      "arvore_hash": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-054-tipos-1791432487118.log",
+      "chave_cache": "587a24afe2393361579d0e8f7fe783bcd03a15207bbc7f2c72601f3e0647b4ae",
+      "digest_insumos": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 01:08",
+      "commit_execucao": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+      "arvore_hash": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-054-lint-1791432509439.log",
+      "chave_cache": "9fe96da3610be96c6be336774829c4cf860cf52d41df1e8564fa831c7d7fe835",
+      "digest_insumos": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-054\n\n ✓ src/__tests__/utils/routing/builder.test.ts (53 tests) 25ms\n... [4212 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-054/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-054/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-054/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "08/10/26 01:09",
+      "commit_execucao": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+      "arvore_hash": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-054-testes-1791432549891.log",
+      "chave_cache": "195076808e2bcc4c46a51837587340bc203f6f7dbe905d2846911fdad89beeec",
+      "digest_insumos": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 01:09",
+      "commit_execucao": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+      "arvore_hash": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-054-build-1791432564795.log",
+      "chave_cache": "ff7562726d6c2915137863165e74fdfe049e85a47b8681d6c1f39268b144a8d3",
+      "digest_insumos": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Executado npx vitest run providers/ortoolsClient.test.ts com 5 testes aprovados em 1.8s cobrindo fallback offline e integracao HTTP real.",
+      "executado_em": "08/10/26 01:11",
+      "commit_execucao": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+      "arvore_hash": "06bb074663f39fa6997cede19c7b6e1b9b1dc12a",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "08/10/26 01:11",
+  "validacao_motivo": "Executado npx vitest run providers/ortoolsClient.test.ts com 5 testes aprovados em 1.8s cobrindo fallback offline e integracao HTTP real.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--01h12--TASK-CHORE-054--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--receita-ortools-comparativo",
+    "sha256": "fa23eb430d687812aa65da53bf9d6f0b4d2dececd208c4b742d69e99eec37110",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--receita-ortools-comparativo/README.md": "fa23eb430d687812aa65da53bf9d6f0b4d2dececd208c4b742d69e99eec37110"
+    }
+  },
+  "revisao_de_task": {
+    "em": "08/10/26 01:09",
+    "commit_base": "1128871751f23c51c0b72eaf65e5b1d2e6f8f1ca",
+    "digest_do_codigo": "798b4270b211dcb2f75662995baf809e6cfbfe5ec5f2f4009fccc0dc4c184dae",
+    "duracao_ms": 1345,
+    "linhas_adicionadas": 528,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "scratch-revisao.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:undefined"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+        "scratch-revisao.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Padrao de stack python-ortools, ortoolsServer.py com http.server nativo e ortoolsClient.ts com testes automatizados Vitest.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Fatia B concluida com sucesso. Padrao de stack python-ortools estabelecido e servidor/cliente HTTP local implementados com testes automatizados passando.",
+    "aprendizados": [
+      "http.server nativo da standard library e suficiente e veloz para o servico local de testes",
+      "Preflight OPTIONS e indispensavel para permitir requisicoes fetch diretas a partir da UI no navegador",
+      "Health check rapido com timeout curto permite a UI saber se o servico esta ativo sem engasgar o carregamento"
+    ],
+    "limites_conhecidos": [
+      "O servidor escuta por padrao em 127.0.0.1:5050; outra aplicacao ocupando a porta exige passar argumento --port"
+    ]
+  }
+}

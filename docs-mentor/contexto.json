@@ -715,6 +715,14 @@
         ],
         "arquivos": []
       }
+    },
+    {
+      "nome": "python-ortools",
+      "papel": null,
+      "versao": null,
+      "padrao": "docs-mentor/padroes-de-stack/python-ortools.md",
+      "adotada_em": "08/10/26 00:59",
+      "adr": null
     }
   ],
   "gates": {
@@ -786,10 +794,10 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 144,
-    "tarefas_abertas": 35,
+    "tarefas_concluidas": 145,
+    "tarefas_abertas": 34,
     "tarefas_no_ciclo": 0,
-    "tarefas_na_reserva": 35,
+    "tarefas_na_reserva": 34,
     "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,

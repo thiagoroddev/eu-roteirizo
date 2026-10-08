@@ -104,3 +104,51 @@ Antes de executar, transformar uma fatia por vez em tarefa formal pelo Mentor, r
 - [D · Comparação](fatias/d-benchmark-e-validacao.md)
 
 <!-- mentor:plano:fim -->
+
+## Estudo de Engenharia da Fatia B (Adaptador e Padrão de Stack)
+
+### 1. Objetivo e Escopo
+Empacotar o adaptador do Google OR-Tools como um serviço HTTP local leve, determinístico e autossuficiente para atender o laboratório:
+1. `docs-mentor/padroes-de-stack/python-ortools.md`:
+   - Fixar padrão de stack: Python 3.10+, Google OR-Tools 9.15+.
+   - Arquitetura de servidor HTTP sem frameworks externos adicionais (usa `http.server` nativo da standard library).
+   - O que não usamos: Flask, FastAPI, Uvicorn, dependências de OSRM ou parsing de mapas no adaptador.
+2. `__utilidades-back-office__/routing-lab/providers/ortoolsServer.py`:
+   - Servidor local HTTP escutando na porta 5050 (configurável via `--port`).
+   - `GET /health`: verificação de disponibilidade, runtime e versão do OR-Tools com CORS local.
+   - `POST /solve`: processamento da matriz dirigida com `pywrapcp`, dummy node para rota aberta e retorno no schema `OrtoolsSolveResponse`.
+3. `__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts`:
+   - Cliente TypeScript para consumo pelo Web Worker do laboratório e pelo CLI.
+   - `checkOrtoolsServiceHealth()` com timeout ultrarrápido (200ms) para não atrasar a UI.
+   - `solveWithOrtoolsService()` para envio do payload e recebimento da rota otimizada.
+4. `__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts`:
+   - Testes automatizados Vitest validando cliente, servidor e comportamento offline.
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Real Observado
+- O padrão de stack foi formalizado e validado em `docs-mentor/padroes-de-stack/python-ortools.md`, definindo Python 3.10+, ortools 9.15+, arquitetura sobre `http.server` nativo e decisões de exclusão (sem Flask/FastAPI no laboratório).
+- O servidor Python local `__utilidades-back-office__/routing-lab/providers/ortoolsServer.py` foi implementado e provado funcional em porta configurável (`--port`), respondendo `GET /health` com status de prontidão e `POST /solve` com CORS irrestrito para origens locais (`localhost:5173`).
+- O cliente TypeScript em `__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts` implementa health check rápido (250ms) e envio assíncrono com validação defensiva e captura de falhas de conexão, devolvendo status `FAILED` e diagnóstico claro para o usuário sem quebrar o fluxo da UI nem disparar exceções não tratadas.
+- A suíte de testes em `__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts` passou integralmente no Vitest (5 testes em 1.8s), cobrindo fallback de serviço offline, rejeição de payload malformado e integração real HTTP com o servidor Python.
+
+### 2. Armadilhas Técnicas e Peculiaridades de Ambiente
+- **Dependências Zero de Web Server:** O uso do `http.server` nativo da biblioteca padrão do Python eliminou a necessidade de instalar frameworks pesados como Flask ou FastAPI/Uvicorn, tornando o setup extremamente limpo: o operador só precisa ter o pacote `ortools` instalado no ambiente virtual.
+- **Preflight CORS:** Como o laboratório no navegador roda em portas como 5173 ou 4173 e o servidor Python escuta em 5050, o navegador emite requisições `OPTIONS` preflight antes do `POST /solve`. O `ortoolsServer.py` atende requisições `OPTIONS` respondendo HTTP 204 com os cabeçalhos `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods` e `Access-Control-Allow-Headers`, evitando bloqueios de segurança do navegador.
+
+### 3. Memória Operacional Estruturada
+```json mentor:memoria
+{
+  "resultado": "Fatia B concluida com sucesso. Padrao de stack python-ortools estabelecido e servidor/cliente HTTP local implementados com testes automatizados passando.",
+  "aprendizados": [
+    "http.server nativo da standard library e suficiente e veloz para o servico local de testes",
+    "Preflight OPTIONS e indispensavel para permitir requisicoes fetch diretas a partir da UI no navegador",
+    "Health check rapido com timeout curto permite a UI saber se o servico esta ativo sem engasgar o carregamento"
+  ],
+  "limites_conhecidos": [
+    "O servidor escuta por padrao em 127.0.0.1:5050; outra aplicacao ocupando a porta exige passar argumento --port"
+  ]
+}
+```
+
+
