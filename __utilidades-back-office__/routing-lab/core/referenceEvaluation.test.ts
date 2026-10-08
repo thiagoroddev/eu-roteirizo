@@ -135,6 +135,18 @@ describe("core/referenceEvaluation.ts - roteiro humano avaliado pelo motor do la
     expect(Math.abs(m.totalModeledTimeSeconds - app.timeTotalMin * 60)).toBeLessThan(5);
   });
 
+  it("referência grava a caminhada da âncora até cada endereço, como as receitas (TASK-BG-070)", () => {
+    const attempt = evaluate();
+    expect(attempt.constraintEvidence?.map((e) => e.stopId)).toEqual(["z-primeira", "a-segunda"]);
+    const first = attempt.constraintEvidence![0];
+    expect(first.addresses?.map((a) => a.deliveryId)).toEqual([d2, d1]);
+    for (const address of first.addresses!) {
+      expect(address.totalMeters).toBeCloseTo(address.networkMeters + address.finalLegMeters, 6);
+      expect(address.walkingSeconds).toBeGreaterThan(0);
+    }
+    expect(first.maxWalkFromAnchorMeters).toBeCloseTo(Math.max(...first.addresses!.map((a) => a.totalMeters)), 6);
+  });
+
   it("referência parcial vira tentativa incompleta com diagnóstico, sem lançar nem fabricar entregas", () => {
     const partial = evaluate({ reference: reference([humanStops[0], { ...humanStops[1], deliveryIds: ["unresolved_ponto-x"] }]) });
     expect(partial.status).toBe("completed");

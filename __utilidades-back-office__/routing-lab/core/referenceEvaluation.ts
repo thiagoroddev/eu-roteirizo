@@ -19,6 +19,7 @@ import { evaluateGroupedSolution } from "./evaluateGrouped";
 import { evaluateFormula } from "../formulas/evaluate";
 import { areAttemptsComparable, evaluateAttemptEligibility } from "./eligibility";
 import { validateEndpoints } from "./endpoints";
+import { measureAnchorWalk } from "./walkBreakdown";
 
 export const HUMAN_REFERENCE_RECIPE_ID = "human-reference";
 
@@ -277,6 +278,7 @@ export function evaluateReferenceAttempt(input: ReferenceEvaluationInput): Refer
     return notEvaluated("incompatible", "O término fixo da bancada não é o último endereço do roteiro humano.");
   }
 
+  const deliveriesById = new Map(input.scenario.deliveries.map((d) => [d.id, d]));
   let evaluation: ReturnType<typeof evaluateGroupedSolution>;
   try {
     evaluation = evaluateGroupedSolution(input.scenario, resolved.stops, input.roadProvider, input.walkingProvider, { endpoints, assumptions });
@@ -296,6 +298,8 @@ export function evaluateReferenceAttempt(input: ReferenceEvaluationInput): Refer
     scoreBreakdown: formulaResult,
     legs: evaluation.legs,
     stopMetrics: evaluation.stopMetrics,
+    // A pé da âncora até cada endereço, pela mesma medida das receitas: o mapa e o dossiê mostram (TASK-BG-070).
+    constraintEvidence: resolved.stops.map((stop) => measureAnchorWalk(stop, deliveriesById, input.walkingProvider, assumptions.walkingSpeedMps)),
     durationMs: Date.now() - startedAt,
   });
 }

@@ -7,6 +7,7 @@ import {
   renderDeliveryServiceTimeHtml,
   buildAnchorTooltipHtml,
   buildAddressPinTooltipHtml,
+  buildAnchorDistanceHtml,
   buildWalkLegTooltipHtml,
   buildAccessLineTooltipHtml,
   createAnchorIcon,
@@ -203,6 +204,8 @@ describe("labMapPopups", () => {
         radiusMeters: 100,
         radiusLabel: "Raio de agrupamento configurado",
         maxDistAnchorMeters: 45,
+        maxWalkFromAnchorMeters: 62,
+        walkLimitMeters: 200,
         isCollapsible: true,
       });
 
@@ -211,7 +214,9 @@ describe("labMapPopups", () => {
       expect(html).toContain("3 endereços a pé");
       expect(html).toContain("5 pacotes");
       expect(html).toContain("Raio de agrupamento configurado: <strong>100 m</strong>");
-      expect(html).toContain("Distância de caminhada da mais distante da âncora: <strong>45 m</strong>");
+      // As duas leituras do mais distante, cada uma com o seu rótulo (TASK-BG-070).
+      expect(html).toContain("Endereço mais distante a pé da âncora (rede + trecho final): <strong>62 m</strong> · limite a pé 200 m");
+      expect(html).toContain("Endereço mais distante em linha aérea da âncora: <strong>45 m</strong>");
       expect(html).toContain("Duplo-clique para recolher parada");
     });
   });
@@ -243,15 +248,15 @@ describe("labMapPopups", () => {
         formattedAddress: "Rua Visconde de Pirajá, 495",
         packagesHtml: "📦 Pacotes: <strong>1</strong>",
         serviceTimeHtml: "⏱️ Tempo de entrega: <strong>2 min</strong> (base: 2 min)",
-        distanceToAnchorMeters: 28,
-        walkTimeToAnchorSeconds: 28,
+        anchorDistance: { walk: { totalMeters: 42, networkMeters: 12, finalLegMeters: 30, walkingSeconds: 30 }, airMeters: 33, target: "veículo" },
       });
 
       expect(html).toContain("📍 Endereço · Parada #26");
       expect(html).toContain("Rua Visconde de Pirajá, 495");
       expect(html).toContain("Pacotes: <strong>1</strong>");
       expect(html).toContain("Tempo de entrega: <strong>2 min</strong>");
-      expect(html).toContain("Acesso até a âncora (veículo): <strong>28 m</strong>");
+      expect(html).toContain("🚶 A pé até o veículo: <strong>42 m</strong> (rede 12 m + trecho final 30 m) · ⏱️ <strong>30 s</strong>");
+      expect(html).toContain("📏 Linha aérea até o veículo: <strong>33 m</strong>");
       // Não deve ter métricas da parada do veículo (elimina a inversão!)
       expect(html).not.toContain("Tempo de parada (veículo)");
       expect(html).not.toContain("Tempo total na parada");
@@ -269,13 +274,31 @@ describe("labMapPopups", () => {
         formattedAddress: "Rua Prudente de Morais, 1597, Rjcc",
         packagesHtml: "📦 Pacotes: <strong>2</strong>",
         serviceTimeHtml: "⏱️ Tempo de entrega: <strong>3 min</strong>",
-        distanceToAnchorMeters: 8,
+        anchorDistance: { airMeters: 8, radiusMeters: 150 },
       });
 
       expect(html).toContain("📍 Endereço 2/2 · Parada #28");
       expect(html).toContain("Rua Prudente de Morais, 1597, Rjcc");
       expect(html).not.toContain("addr:prudente de morais|1597");
-      expect(html).toContain("Acesso até a âncora (veículo): <strong>8 m</strong>");
+      // Rodada sem a medida pela rede: diz que não mediu; a linha aérea fica, rotulada (TASK-BG-070).
+      expect(html).toContain('🚶 A pé até a âncora: <span style="color: #64748b;">sem medida pela rede nesta rodada</span>');
+      expect(html).toContain("📏 Linha aérea até a âncora: <strong>8 m</strong> · raio 150 m");
+      expect(html).not.toContain("Acesso até a âncora");
+    });
+
+    it("avisa quando a caminhada passa do limite a pé ou a linha aérea sai do raio (TASK-BG-070)", () => {
+      const html = buildAnchorDistanceHtml({ walk: { totalMeters: 230, networkMeters: 200, finalLegMeters: 30, walkingSeconds: 166 }, airMeters: 160, walkLimitMeters: 200, radiusMeters: 150 });
+      expect(html).toContain("🚶 A pé até a âncora: <strong>230 m</strong> (rede 200 m + trecho final 30 m) · ⏱️ <strong>2min 46s</strong> · ⚠️ acima do limite a pé de 200 m");
+      expect(html).toContain("📏 Linha aérea até a âncora: <strong>160 m</strong> · ⚠️ fora do raio de 150 m");
+    });
+
+    it("marca a caminhada estimada e não mostra distância infinita (TASK-BG-070)", () => {
+      const estimated = buildAnchorDistanceHtml({ walk: { totalMeters: 50, networkMeters: 20, finalLegMeters: 30, walkingSeconds: 36, networkProven: false } });
+      expect(estimated).toContain("<strong>50 m</strong> (rede 20 m + trecho final 30 m) · ⏱️ <strong>36 s</strong> · estimado (sem prova de rede)");
+      const unreachable = buildAnchorDistanceHtml({ walk: { totalMeters: Infinity, networkMeters: Infinity, finalLegMeters: 30, walkingSeconds: Infinity, networkProven: false }, airMeters: 40 });
+      expect(unreachable).toContain("sem caminho pela rede até o endereço");
+      expect(unreachable).not.toContain("Infinity");
+      expect(unreachable).toContain("📏 Linha aérea até a âncora: <strong>40 m</strong>");
     });
   });
 

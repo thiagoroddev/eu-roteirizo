@@ -17,7 +17,7 @@ import type { LabRunAttempt } from "../../core/manifest";
 import type { StepDecisionTrace } from "../../core/trace";
 import type { GroupingConfig } from "../../core/grouping";
 import { computeHaversineMeters } from "../../core/trace";
-import { countedFinalLegMeters, stopWalkTotals, type WalkTotals } from "../../core/walkBreakdown";
+import { anchorEvidenceFor, anchorWalkFor, countedFinalLegMeters, stopWalkTotals, type WalkTotals } from "../../core/walkBreakdown";
 import { pointDominantType } from "../../../../src/utils/markers/roteiroModels";
 import { roteiroColorForLocationType, ROTEIRO_TYPE_COLORS } from "../../../../src/utils/markers/markerColors";
 import { ICON_KEYS } from "../../../../src/constants";
@@ -34,6 +34,8 @@ import {
   renderDeliveryServiceTimeHtml,
   buildAnchorTooltipHtml,
   buildAddressPinTooltipHtml,
+  buildAnchorDistanceHtml,
+  buildFarthestFromAnchorHtml,
   buildWalkLegTooltipHtml,
   buildAccessLineTooltipHtml,
   createAnchorIcon,
@@ -782,6 +784,9 @@ export const LaboratoryMap = ({
         // Distâncias dos membros em relação à âncora
         const distancesToAnchor = memberDeliveries.map((del) => computeHaversineMeters(stop.anchor.position, del.coordinate));
         const maxDistToAnchor = distancesToAnchor.length > 0 ? Math.max(...distancesToAnchor) : 0;
+        // A pé da âncora até cada endereço, como a conta e o limite a pé usam (TASK-BG-070); a linha aérea confere o raio.
+        const anchorEvidence = anchorEvidenceFor(activeAttempt, stop.id);
+        const walkLimitMeters = isGrouped ? (activeAttempt?.comparisonContext?.limits?.maxWalkFromStopMeters ?? groupingConfig?.maxWalkFromStopMeters) : undefined;
 
         // Métricas da parada (se calculadas na execução ativa)
         const stopMetric = activeAttempt?.stopMetrics?.find((m) => m.stopId === stop.id);
@@ -820,7 +825,6 @@ export const LaboratoryMap = ({
         const serviceTimeStr = formatDuration(stopServiceSeconds);
         const overheadTimeStr = formatDuration(stopOverheadSeconds);
         const totalStopTimeStr = formatDuration(totalStopSeconds);
-        const maxDistAnchorStr = formatDist(maxDistToAnchor);
         const stopWalkHtml = stopWalk
           ? walkTotalsHtml(stopWalk)
           : `🚶 Caminhada estimada (linha reta/aérea, sem rodada): <strong>${distWalkStr}</strong><br/>⏱️ Tempo a pé: <strong>${timeWalkStr}</strong><br/>`;
@@ -852,8 +856,8 @@ export const LaboratoryMap = ({
           const titlePrefix = isGrouped ? `<strong>Parada Agrupada #${escapeHtml(String(seqNumber))}</strong>` : `<strong>Parada #${escapeHtml(String(seqNumber))}</strong>`;
 
           const distToAnchorLabel = isGrouped
-            ? `📏 Distância de caminhada da mais distante da âncora (linha reta/aérea): <strong>${maxDistAnchorStr}</strong>`
-            : `📏 Distância de caminhada da âncora ao endereço: <strong>${maxDistAnchorStr}</strong>`;
+            ? buildFarthestFromAnchorHtml({ maxWalkMeters: anchorEvidence?.maxWalkFromAnchorMeters, maxAirMeters: maxDistToAnchor, walkLimitMeters })
+            : buildAnchorDistanceHtml({ walk: memberDeliveries[0] ? anchorWalkFor(activeAttempt, memberDeliveries[0].id) : undefined, airMeters: maxDistToAnchor });
 
           const tooltipContent =
             `${titlePrefix} ${typeBadge} ${statusBadge}${cleanStopAddress}<br/>` +
@@ -864,7 +868,7 @@ export const LaboratoryMap = ({
             `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
             (isGrouped ? `🎯 ${radiusLabel}: <strong>${radiusMeters} m</strong><br/>` : "") +
             distToAnchorLabel +
-            `${stop.notes ? `<br/>${escapeHtml(String(stop.notes))}` : ""}<br/>` +
+            (stop.notes ? `${escapeHtml(String(stop.notes))}<br/>` : "") +
             `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para desagrupar</span>`;
 
           marker.bindTooltip(tooltipContent, { direction: "top", offset: [0, -10] });
@@ -907,6 +911,8 @@ export const LaboratoryMap = ({
             radiusMeters,
             radiusLabel,
             maxDistAnchorMeters: maxDistToAnchor,
+            maxWalkFromAnchorMeters: anchorEvidence?.maxWalkFromAnchorMeters,
+            walkLimitMeters,
             isCollapsible: true,
           });
 
@@ -939,7 +945,9 @@ export const LaboratoryMap = ({
 
             const memLatlng: [number, number] = [del.coordinate.lat, del.coordinate.lng];
             bounds.extend(memLatlng);
-            const delLabel = `📍 Endereço ${memIdx + 1} (#${del.pointId ?? del.importedSequence})`;
+            // Sem o identificador cru (addr:...|...): o endereço legível vem do próprio endereço (TASK-BG-070).
+            const cleanAddress = formatFriendlyAddress(del.notes || del.pointId || del.id);
+            const delLabel = `📍 Endereço ${memIdx + 1}: ${cleanAddress}`;
             circuitNodes.push({ coord: memLatlng, label: delLabel });
 
             // Cores do membro individual: verde residencial ou azul comercial + anel laranja de pertencimento ao grupo
@@ -950,15 +958,13 @@ export const LaboratoryMap = ({
 
             const memberIcon = L.divIcon({
               className: `routing-lab-stop-member-pin ${isMemFocused ? "routing-lab-member-focused" : ""}`,
-              html: `<div style="background-color: ${memberBg}; color: ${deliveryColor(del).numberInk ?? "#ffffff"}; width: ${isMemFocused ? "26px" : "22px"}; height: ${isMemFocused ? "26px" : "22px"}; border-radius: 50%; border: ${isMemFocused ? "3px" : "2px"} solid #ffffff; box-shadow: 0 0 0 ${isMemFocused ? "4px #f97316" : "3px #f97316"}, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: ${isMemFocused ? "12px" : "10px"}; font-weight: 800; cursor: pointer;" title="Endereço #${escapeHtml(String(del.pointId ?? del.importedSequence))} (Membro · ${deliveryType})">${memIdx + 1}</div>`,
+              html: `<div style="background-color: ${memberBg}; color: ${deliveryColor(del).numberInk ?? "#ffffff"}; width: ${isMemFocused ? "26px" : "22px"}; height: ${isMemFocused ? "26px" : "22px"}; border-radius: 50%; border: ${isMemFocused ? "3px" : "2px"} solid #ffffff; box-shadow: 0 0 0 ${isMemFocused ? "4px #f97316" : "3px #f97316"}, 0 2px 8px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: ${isMemFocused ? "12px" : "10px"}; font-weight: 800; cursor: pointer;" title="Endereço ${memIdx + 1} · ${escapeHtml(cleanAddress)} (Membro · ${deliveryType})">${memIdx + 1}</div>`,
               iconSize: [isMemFocused ? 26 : 22, isMemFocused ? 26 : 22],
               iconAnchor: [isMemFocused ? 13 : 11, isMemFocused ? 13 : 11],
             });
 
             const memMarker = L.marker(memLatlng, { icon: memberIcon, zIndexOffset: isMemFocused ? 800 : 500 });
-            const cleanAddress = formatFriendlyAddress(del.notes || del.pointId || del.id);
             const memServiceTimeHtml = renderDeliveryServiceTimeHtml(del, effectiveAssumptions);
-            const memWalkSeconds = Math.round(distToAnchor / (effectiveAssumptions.walkingSpeedMps || 1.0));
 
             const memTooltip = buildAddressPinTooltipHtml({
               seqNumber,
@@ -971,8 +977,7 @@ export const LaboratoryMap = ({
               notes: del.notes,
               packagesHtml: addressPackagesHtml(del),
               serviceTimeHtml: memServiceTimeHtml,
-              distanceToAnchorMeters: distToAnchor,
-              walkTimeToAnchorSeconds: memWalkSeconds,
+              anchorDistance: { walk: anchorWalkFor(activeAttempt, del.id), airMeters: distToAnchor, walkLimitMeters, radiusMeters },
               isFocused: isMemFocused,
             });
 
@@ -1364,8 +1369,19 @@ export const LaboratoryMap = ({
 
         const cleanAddress = formatFriendlyAddress(delivery.notes || delivery.pointId || delivery.id);
         const vehicleStop = vehicleStops.get(delivery.id);
-        const distToAnchor = vehicleStop ? computeHaversineMeters(vehicleStop, delivery.coordinate) : undefined;
-        const walkSecondsToAnchor = distToAnchor !== undefined ? Math.round(distToAnchor / (effectiveAssumptions.walkingSpeedMps || 1.0)) : undefined;
+        // Individual: o veículo para em frente ao endereço; a pé = rede até o ponto em frente (em geral 0) + trecho
+        // final só de ida, e a linha aérea do veículo ao pino (TASK-BG-070).
+        const airToVehicle = vehicleStop ? computeHaversineMeters(vehicleStop, delivery.coordinate) : undefined;
+        const networkToVehicle = anchorWalkByDelivery.get(delivery.id) ?? 0;
+        const finalLegToVehicle = (executedDeliveries.get(delivery.id) ?? delivery).estimatedAccessMeters ?? 0;
+        const walkToVehicle = vehicleStop
+          ? {
+              networkMeters: networkToVehicle,
+              finalLegMeters: finalLegToVehicle,
+              totalMeters: networkToVehicle + finalLegToVehicle,
+              walkingSeconds: (networkToVehicle + finalLegToVehicle) / (effectiveAssumptions.walkingSpeedMps || DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps),
+            }
+          : undefined;
 
         const hasVehicleLegs = !!(activeAttempt?.legs && activeAttempt.legs.length > 0);
         let tooltipContent: string;
@@ -1380,8 +1396,7 @@ export const LaboratoryMap = ({
               notes: delivery.notes,
               packagesHtml: addressPackagesHtml(delivery),
               serviceTimeHtml: renderDeliveryServiceTimeHtml(delivery, effectiveAssumptions),
-              distanceToAnchorMeters: distToAnchor && distToAnchor > 1 ? distToAnchor : undefined,
-              walkTimeToAnchorSeconds: distToAnchor && distToAnchor > 1 ? walkSecondsToAnchor : undefined,
+              anchorDistance: vehicleStop ? { walk: walkToVehicle, airMeters: airToVehicle, target: "veículo" } : undefined,
             }) +
             startActionHint +
             lastStopHint;
@@ -1859,6 +1874,7 @@ export const LaboratoryMap = ({
     showStraightDiscarded,
     groupingConfig?.maxWalkingRadiusMeters,
     groupingConfig?.searchRadiusMeters,
+    groupingConfig?.maxWalkFromStopMeters,
     focusedAddressIndex,
     focusedStopId,
     onFocusStop,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStopWalkLegs, countedFinalLegMeters } from "./walkBreakdown";
+import { anchorEvidenceFor, anchorWalkFor, buildStopWalkLegs, countedFinalLegMeters, measureAnchorWalk } from "./walkBreakdown";
 import type { NormalizedDelivery } from "./types";
 
 const member = (id: string, accessMeters: number): NormalizedDelivery => ({
@@ -40,5 +40,37 @@ describe("walkBreakdown.ts - caminhada por trecho da parada (TASK-BG-043)", () =
 
   it("devolve vazio quando a rede nao tem um trecho por perna do circuito", () => {
     expect(buildStopWalkLegs([], [member("A", 10)], { walkingSpeedMps: 1, accessPolicy: "round_trip" })).toEqual([]);
+  });
+});
+
+describe("walkBreakdown.ts - caminhada da âncora até cada endereço (TASK-BG-068/070)", () => {
+  // Rede fixa: 12 m até o ponto em frente a qualquer endereço; o tempo do motor (10 s) não entra, vale distância / velocidade.
+  const walker = {
+    findWalkingSegment: () => ({ distanceMeters: 12, durationSeconds: 10, path: [], streetNames: [], isConnected: true, evidence: { source: "network", category: "network", isNetworkProven: true } }),
+  } as unknown as Parameters<typeof measureAnchorWalk>[2];
+  const stop = { id: "stop_1", anchor: { position: { lat: -22.98, lng: -43.2 } }, deliveryIds: ["A", "B", "fantasma"] };
+  const byId = new Map([member("A", 30), member("B", 4)].map((d) => [d.id, d]));
+
+  it("mede cada endereço pela rede + trecho final e guarda o maior", () => {
+    let calls = 0;
+    const evidence = measureAnchorWalk(stop, byId, walker, 2, () => calls++);
+    expect(calls).toBe(3);
+    expect(evidence.addresses?.map((a) => [a.deliveryId, a.networkMeters, a.finalLegMeters, a.totalMeters, a.walkingSeconds])).toEqual([
+      ["A", 12, 30, 42, 21],
+      ["B", 12, 4, 16, 8],
+    ]);
+    expect(evidence.maxWalkFromAnchorMeters).toBe(42);
+    // Endereço que não está no cenário: não mede e não comprova a rede.
+    expect(evidence.networkProven).toBe(false);
+  });
+
+  it("acha a medida de um endereço e a evidência da parada na tentativa", () => {
+    const attempt = { constraintEvidence: [measureAnchorWalk(stop, byId, walker, 2), { stopId: "antiga", maxWalkFromAnchorMeters: 5, networkProven: true }] };
+    expect(anchorWalkFor(attempt, "B")?.totalMeters).toBe(16);
+    expect(anchorWalkFor(attempt, "fantasma")).toBeUndefined();
+    expect(anchorWalkFor(undefined, "B")).toBeUndefined();
+    expect(anchorEvidenceFor(attempt, "stop_1")?.maxWalkFromAnchorMeters).toBe(42);
+    // Rodada anterior à medida por endereço: sem evidência utilizável.
+    expect(anchorEvidenceFor(attempt, "antiga")).toBeUndefined();
   });
 });

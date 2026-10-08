@@ -1,0 +1,308 @@
+{
+  "id": "TASK-BG-070",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: popup de todo endereco com a distancia pela rede ate a ancora e rotulo da linha reta",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [
+    "TASK-BG-068"
+  ],
+  "ordem_motivo": "consome a distancia pela rede por endereco que a TASK-BG-068 passa a guardar no resultado da rodada",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 18:21",
+  "iniciada_em": "08/10/26 19:50",
+  "commit_base": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+  "concluida_em": "08/10/26 20:35",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.ts - measureAnchorWalk (medida ancora -> cada endereco pela rede + trecho final, extraida do runner) e anchorWalkFor (busca a medida de um endereco no attempt)",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - usa measureAnchorWalk no lugar do laco inline (mesmo resultado, mesmo consumo de orcamento)",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.ts - a referencia humana tambem grava constraintEvidence com a medida por endereco",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts - buildAnchorDistanceHtml / buildFarthestFromAnchorHtml: 'A pe ate a ancora' (rede + trecho final, contra o limite a pe) e 'Linha aerea ate a ancora' (contra o raio), cada uma rotulada; popup da ancora com as duas leituras do mais distante",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - membro de parada expandida, parada recolhida (singleton e agrupada), ancora expandida e endereco do modo individual usam a medida pela rede",
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.test.ts - measureAnchorWalk e anchorWalkFor",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts - referencia com medida por endereco",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts - rotulos novos e fallback de linha reta",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - popups do mapa com a medida da rodada",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - rotulos do painel 'Trecho a Pe' sem o identificador cru (addr:...), com o endereco legivel (pedido do mantenedor na validacao)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Todo icone de endereco (membro de parada agrupada, parada de 1 endereco, modo individual) mostra a distancia pela rede + trecho final ate a ancora/veiculo e o tempo a pe, iguais aos do dossie",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > popups dos enderecos mostram a pe (rede + trecho final) e linha aerea ate a ancora (TASK-BG-070)"
+      },
+      {
+        "texto": "Todo popup de endereco mostra tambem a linha aerea (uma linha unica) rotulada como linha aerea; sem medida pela rede, diz 'sem medida pela rede nesta rodada'; nunca 'Acesso ate a ancora' sem qualificacao",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > renderiza membro de parada agrupada com posicao ordinal limpa"
+      },
+      {
+        "texto": "Avisa quando a caminhada passa do limite a pe ou a linha aerea sai do raio",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts > avisa quando a caminhada passa do limite a pe ou a linha aerea sai do raio (TASK-BG-070)"
+      },
+      {
+        "texto": "A maior distancia da parada (parada recolhida e ancora expandida) vem da medida pela rede quando existe",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > popups dos enderecos mostram a pe (rede + trecho final) e linha aerea ate a ancora (TASK-BG-070)"
+      },
+      {
+        "texto": "A referencia humana grava a medida por endereco, como as receitas",
+        "teste": "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts > referencia grava a caminhada da ancora ate cada endereco, como as receitas (TASK-BG-070)"
+      },
+      {
+        "texto": "Extrair a medida nao muda o resultado do runner",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > testes da TASK-BG-068 sem alteracao"
+      }
+    ],
+    "pedido_original": "Mantenedor, 08/10/26: 'vai ter tarefa pra corrigir o rotulo e mostrar esse dado extra em todo icone de endereco'; 'pode seguir para a proxima'. No Portao 1: 'nao va quebrar o que ja ok... o pop up deve mostrar esse valor em todo endereco, e tb a distancia em linha reta direta (uma unica linha, rotulada como linha aerea), a linha aerea ajuda a saber se esta no raio da ancora, as duas da caminhada a saber se esta dentro do limite de caminhada.'",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (fonte unica de verdade para uma metrica exibida em varios lugares)",
+    "discordancia": {
+      "o_que_faria_diferente": "Propus tirar a linha reta quando houvesse a medida pela rede; o mantenedor decidiu manter as duas porque respondem perguntas diferentes (aerea: raio da ancora; a pe: limite de caminhada). Cada uma passa a ter rotulo proprio e o limite/raio ao lado.",
+      "o_que_preocupa": "A referencia passa a ter constraintEvidence: a elegibilidade informativa dela (perfil estrito, fora do ranking) deixa de dizer 'nao comprovado' e passa a dizer o resultado real do limite de 200 m.",
+      "o_que_existe_pronto_80_porcento": "A medida do runner (TASK-BG-068), o fallback de linha reta ja rotulado no trecho final (labMapPopups 'Distancia (linha reta)') e anchorWalkByDelivery do modo individual."
+    },
+    "impacto": "Texto dos popups do mapa; resultado da referencia humana ganha constraintEvidence (opcional, ja existente no tipo). Sem mudanca de score, ranking ou medida das receitas.",
+    "riscos": [
+      "Valhalla: a medida da referencia usa o mesmo cache que as receitas (prepareWalkingCircuits ja roda para as paradas da referencia); par fora do cache cai no fallback, como nas receitas, e aparece como estimado.",
+      "Popups de rodadas antigas (sem a medida) mostram a linha reta rotulada."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o dado pela rede em todo icone de endereco e o rotulo certo; proponho 1 funcao extraida (reuso entre runner e referencia), 1 busca, e a troca nos 4 lugares do mapa que hoje calculam linha reta. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR aplicavel. Expand: constraintEvidence ja e opcional; nada removido do manifesto.",
+    "reuso": {
+      "existentes": [
+        "laco de medida da TASK-BG-068 (runner.ts)",
+        "walkTarget",
+        "anchorWalkByDelivery e countedFinalLegMeters do modo individual",
+        "formatDist / formatDuration"
+      ],
+      "novos": [
+        "measureAnchorWalk",
+        "anchorWalkFor"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "texto e hierarquia dos popups do mapa",
+          "origem": ".mentor/skills/ui-design"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "testes dos popups e da medida extraida",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Toca runner, referencia e 4 pontos do mapa; a medida ja existe e so muda de lugar."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar o romaneio 06-07-2026 agrupado: expandir a parada #21 da Insercao e passar o mouse nos 4 enderecos (42 m, 44 m, 62 m, 14 m como no dossie); conferir uma parada de 1 endereco recolhida, o mapa da referencia (Minha rota) e uma receita individual.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "O mapa mostra a mesma distancia a pe ate a ancora que a conta e o dossie usam, em todo icone de endereco.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mesma direcao do epico: o que aparece e o que a rodada calculou."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 20:30",
+      "commit_execucao": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+      "arvore_hash": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-070-tipos-1791502224349.log",
+      "chave_cache": "6ab40d22928318d0484765f9799bdd483d7abb4a1e7351b4482dcdfaf14147e6",
+      "digest_insumos": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 20:30",
+      "commit_execucao": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+      "arvore_hash": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-070-lint-1791502247572.log",
+      "chave_cache": "538903585955bfc8f656f55076a079ac163325738741e1124f3c2bc18f685eba",
+      "digest_insumos": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-070\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1358446) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 20:31",
+      "commit_execucao": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+      "arvore_hash": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-070-testes-1791502289912.log",
+      "chave_cache": "9aa774e256a88295a6d669286044a7bd8c192ef669e7a3d7eb34b82c06b494c9",
+      "digest_insumos": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 20:31",
+      "commit_execucao": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+      "arvore_hash": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-070-build-1791502306256.log",
+      "chave_cache": "62218d1939c58f6e7dba51957796d5c544e9dbbe11a4b80175699ded37af4fb2",
+      "digest_insumos": "bc5ce30a28cffe281d7fe54ba0262abc331f66ae",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--20h35--TASK-BG-070--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "08/10/26 20:32",
+    "commit_base": "d7ee59ab7841387a36ce6a83c97422e18423a048",
+    "digest_do_codigo": "fe6e7c39df1672c5a42f532f604495b04cb7381d6c5df5570507d8661985ed25",
+    "duracao_ms": 6271,
+    "linhas_adicionadas": 334,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.test.ts",
+      "__utilidades-back-office__/routing-lab/core/walkBreakdown.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff dos 9 arquivos (303 linhas): medida extraida (walkBreakdown), runner, referencia, popups e mapa, testes. Reuso: medida da BG-068, walkTarget, anchorWalkByDelivery. Bordas: rodada sem medida, endereco sem prova de rede, endereco inalcancavel, parada de 1 endereco, modo individual. RNF-20: nenhum dado novo exposto (o rotulo ja estava no cenario). RNF-21: sem I/O novo; o laboratorio nao tem modulo de log (lacuna anterior). Achados 1-3 corrigidos nesta tarefa antes do registro, com teste. Revisao refeita depois das duas correcoes pedidas na validacao (tempo a pe = distancia / velocidade, como a conta; rotulos sem identificador cru no hover do pino, no circuito e no painel do trecho).",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+        "linha": 84,
+        "problema": "O popup nao marcava a caminhada estimada (endereco sem prova de rede), enquanto o dossie marca 'estimado': mesmo numero com status diferente nos dois lugares.",
+        "sugestao": "Ler networkProven da medida e acrescentar 'estimado (sem prova de rede)'. Corrigido, com teste.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+        "linha": 80,
+        "problema": "Endereco sem caminho pela rede (Valhalla sem provedor de reserva devolve Infinity) apareceria como 'Infinity km' no popup.",
+        "sugestao": "Mostrar 'sem caminho pela rede ate o endereco' quando o total nao e finito. Corrigido, com teste.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+        "linha": 67,
+        "problema": "O texto do limite a pe estava duplicado em buildAnchorDistanceHtml e buildFarthestFromAnchorHtml.",
+        "sugestao": "Extrair walkLimitSuffix. Corrigido.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+        "linha": 1055,
+        "problema": "Os rotulos do painel do trecho sem o identificador cru nao tem teste automatizado proprio (o LegInspector.test recebe o rotulo pronto); a cobertura e a validacao manual e o teste equivalente do mapa.",
+        "sugestao": "Aceitar: a montagem e um template de uma linha; um teste da pagina inteira custaria mais que o risco. Conferir na validacao manual (painel 'Trecho a Pe').",
+        "destino": "descartar",
+        "motivo": "custo de um teste da LaboratoryPage desproporcional a um template de texto; coberto pela validacao manual"
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Todo icone de endereco no mapa mostra a caminhada ate a ancora/veiculo pela rede + trecho final (a mesma do dossie e da conta) e a linha aerea rotulada, com limite a pe e raio ao lado; a referencia humana passa a ter a medida por endereco.",
+    "aprendizados": [
+      "Linha aerea e caminhada respondem perguntas diferentes (raio x limite a pe): o mantenedor quer as duas, cada uma com rotulo proprio, nao uma no lugar da outra.",
+      "Havia 4 pontos do mapa com linha reta ate a ancora, nao 2: parada recolhida (inclusive a de 1 endereco), ancora expandida, membro e endereco do modo individual.",
+      "Tempo a pe exibido segue a conta da parada (distancia / velocidade), nao a duracao do motor: misturar as duas fontes deu 1 s de diferenca entre popup e painel."
+    ],
+    "limites_conhecidos": [
+      "Rodadas gravadas antes da TASK-BG-068 mostram 'sem medida pela rede nesta rodada' no lugar da caminhada.",
+      "No Valhalla, par ancora -> endereco fora do cache cai no provedor de reserva e aparece como estimado no dossie."
+    ]
+  }
+}

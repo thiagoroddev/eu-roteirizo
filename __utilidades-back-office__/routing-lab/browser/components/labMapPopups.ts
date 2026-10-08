@@ -42,9 +42,66 @@ export interface AnchorTooltipParams {
   readonly totalStopSeconds: number;
   readonly radiusMeters?: number;
   readonly radiusLabel?: string;
+  /** Maior linha aérea âncora -> endereço da parada (confere o raio). */
   readonly maxDistAnchorMeters?: number;
+  /** Maior caminhada âncora -> endereço pela rede + trecho final (confere o limite a pé), quando a rodada mediu. */
+  readonly maxWalkFromAnchorMeters?: number;
+  readonly walkLimitMeters?: number;
   readonly isCollapsible?: boolean;
 }
+
+/** Distância de um endereço até a âncora (ou o veículo, no modo individual), nas duas leituras (TASK-BG-070). */
+export interface AnchorDistanceParams {
+  /** Rede até o ponto em frente ao endereço + trecho final até o pino: o que a conta e o limite a pé usam. */
+  readonly walk?: WalkTotalsLike & { readonly networkProven?: boolean };
+  /** Linha aérea única âncora -> pino: o que o raio da âncora confere. */
+  readonly airMeters?: number;
+  readonly target?: "âncora" | "veículo";
+  readonly walkLimitMeters?: number;
+  readonly radiusMeters?: number;
+}
+
+const NO_NETWORK_MEASURE = `<span style="color: #64748b;">sem medida pela rede nesta rodada</span>`;
+
+/** Limite a pé ao lado da caminhada, com aviso quando estoura. */
+const walkLimitSuffix = (meters: number, limit: number | undefined): string =>
+  limit === undefined ? "" : meters > limit ? ` · ⚠️ acima do limite a pé de ${formatDist(limit)}` : ` · limite a pé ${formatDist(limit)}`;
+
+/**
+ * As duas leituras da distância até a âncora, cada uma com o seu rótulo (TASK-BG-070): a pé (soma das duas linhas,
+ * pino -> meio-fio e meio-fio -> âncora pela rede), que confere o limite de caminhada, e a linha aérea, que confere
+ * o raio. Sem medida pela rede, diz que não há medida em vez de mostrar outra distância no lugar.
+ */
+export const buildAnchorDistanceHtml = (params: AnchorDistanceParams): string => {
+  const to = params.target === "veículo" ? "o veículo" : "a âncora";
+  const walk = params.walk;
+  let html = `🚶 A pé até ${to}: `;
+  if (!walk) html += NO_NETWORK_MEASURE;
+  else if (!Number.isFinite(walk.totalMeters)) html += `<span style="color: #64748b;">sem caminho pela rede até o endereço</span>`;
+  else
+    html +=
+      `<strong>${formatDist(walk.totalMeters)}</strong> (rede ${formatDist(walk.networkMeters)} + trecho final ${formatDist(walk.finalLegMeters)}) · ⏱️ <strong>${formatDuration(walk.walkingSeconds)}</strong>` +
+      `${walk.networkProven === false ? " · estimado (sem prova de rede)" : ""}${walkLimitSuffix(walk.totalMeters, params.walkLimitMeters)}`;
+  html += "<br/>";
+  if (params.airMeters !== undefined) {
+    const radius =
+      params.radiusMeters === undefined ? "" : params.airMeters > params.radiusMeters ? ` · ⚠️ fora do raio de ${formatDist(params.radiusMeters)}` : ` · raio ${formatDist(params.radiusMeters)}`;
+    html += `📏 Linha aérea até ${to}: <strong>${formatDist(params.airMeters)}</strong>${radius}<br/>`;
+  }
+  return html;
+};
+
+/** O endereço mais distante da âncora nas duas leituras: a pé (limite de caminhada) e linha aérea (raio). */
+export const buildFarthestFromAnchorHtml = (params: { readonly maxWalkMeters?: number; readonly maxAirMeters?: number; readonly walkLimitMeters?: number }): string => {
+  let html =
+    params.maxWalkMeters === undefined
+      ? `🚶 Endereço mais distante a pé da âncora: ${NO_NETWORK_MEASURE}<br/>`
+      : `🚶 Endereço mais distante a pé da âncora (rede + trecho final): <strong>${formatDist(params.maxWalkMeters)}</strong>${walkLimitSuffix(params.maxWalkMeters, params.walkLimitMeters)}<br/>`;
+  if (params.maxAirMeters !== undefined) {
+    html += `📏 Endereço mais distante em linha aérea da âncora: <strong>${formatDist(params.maxAirMeters)}</strong><br/>`;
+  }
+  return html;
+};
 
 export interface AnchorIconOptions {
   readonly seqNumber?: number;
@@ -254,9 +311,7 @@ export const buildAnchorTooltipHtml = (params: AnchorTooltipParams): string => {
     html += `🎯 ${escapeHtml(rLabel)}: <strong>${params.radiusMeters} m</strong><br/>`;
   }
 
-  if (params.maxDistAnchorMeters !== undefined) {
-    html += `📏 Distância de caminhada da mais distante da âncora: <strong>${formatDist(params.maxDistAnchorMeters)}</strong><br/>`;
-  }
+  html += buildFarthestFromAnchorHtml({ maxWalkMeters: params.maxWalkFromAnchorMeters, maxAirMeters: params.maxDistAnchorMeters, walkLimitMeters: params.walkLimitMeters });
 
   if (params.isCollapsible) {
     html += `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Duplo-clique para recolher parada</span>`;
@@ -298,8 +353,8 @@ export interface AddressPinTooltipParams {
   readonly notes?: string;
   readonly packagesHtml: string;
   readonly serviceTimeHtml: string;
-  readonly distanceToAnchorMeters?: number;
-  readonly walkTimeToAnchorSeconds?: number;
+  /** Até a âncora (ou o veículo): a pé pela rede + trecho final e linha aérea (TASK-BG-070). */
+  readonly anchorDistance?: AnchorDistanceParams;
   readonly isFocused?: boolean;
 }
 
@@ -324,10 +379,8 @@ export const buildAddressPinTooltipHtml = (params: AddressPinTooltipParams): str
   html += `${params.packagesHtml}<br/>`;
   html += `${params.serviceTimeHtml}<br/>`;
 
-  if (params.distanceToAnchorMeters !== undefined) {
-    const distStr = formatDist(params.distanceToAnchorMeters);
-    const timeStr = params.walkTimeToAnchorSeconds !== undefined ? ` · ⏱️ tempo a pé: <strong>${formatDuration(params.walkTimeToAnchorSeconds)}</strong>` : "";
-    html += `📏 Acesso até a âncora (veículo): <strong>${distStr}</strong>${timeStr}<br/>`;
+  if (params.anchorDistance) {
+    html += buildAnchorDistanceHtml(params.anchorDistance);
   }
 
   html += `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel</span>`;

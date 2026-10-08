@@ -1052,19 +1052,19 @@ export const LaboratoryPage = () => {
     if (addrIdx === 0) {
       fromLabel = `🚗 Âncora (Veículo): ${anchorFriendly}`;
       const toFriendly = activeDelivery ? formatDeliveryAddress(activeDelivery) : `Endereço 1`;
-      toLabel = `📍 Endereço 1 (#${activeDelId?.replace("del_", "")}): ${toFriendly}`;
+      toLabel = `📍 Endereço 1: ${toFriendly}`;
       prevCoord = stop.anchor.position;
       destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
     } else if (!isReturnLeg) {
       const fromFriendly = prevDelivery ? formatDeliveryAddress(prevDelivery) : `Endereço ${addrIdx}`;
-      fromLabel = `📍 Endereço ${addrIdx} (#${prevDelId?.replace("del_", "")}): ${fromFriendly}`;
+      fromLabel = `📍 Endereço ${addrIdx}: ${fromFriendly}`;
       const toFriendly = activeDelivery ? formatDeliveryAddress(activeDelivery) : `Endereço ${addrIdx + 1}`;
-      toLabel = `📍 Endereço ${addrIdx + 1} (#${activeDelId?.replace("del_", "")}): ${toFriendly}`;
+      toLabel = `📍 Endereço ${addrIdx + 1}: ${toFriendly}`;
       prevCoord = prevDelivery?.coordinate ?? stop.anchor.position;
       destCoord = activeDelivery?.coordinate ?? stop.anchor.position;
     } else {
       const fromFriendly = prevDelivery ? formatDeliveryAddress(prevDelivery) : `Endereço ${stop.deliveryIds.length}`;
-      fromLabel = `📍 Endereço ${stop.deliveryIds.length} (#${prevDelId?.replace("del_", "")}): ${fromFriendly}`;
+      fromLabel = `📍 Endereço ${stop.deliveryIds.length}: ${fromFriendly}`;
       toLabel = `🚗 Âncora (Retorno ao Veículo): ${anchorFriendly}`;
       prevCoord = prevDelivery?.coordinate ?? stop.anchor.position;
       destCoord = stop.anchor.position;

@@ -1017,7 +1017,9 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(groupedStopTooltip).toContain("Tempo de parada (veículo):");
     expect(groupedStopTooltip).toContain("Tempo total na parada:");
     expect(groupedStopTooltip).toContain("Raio de agrupamento configurado: <strong>180 m</strong>");
-    expect(groupedStopTooltip).toContain("Distância de caminhada da mais distante da âncora (linha reta/aérea):");
+    // Sem a medida por endereço na rodada: diz que não mediu e mostra a linha aérea rotulada (TASK-BG-070).
+    expect(groupedStopTooltip).toContain('Endereço mais distante a pé da âncora: <span style="color: #64748b;">sem medida pela rede nesta rodada</span>');
+    expect(groupedStopTooltip).toContain("Endereço mais distante em linha aérea da âncora: <strong>151 m</strong>");
   });
 
   it("renderiza pernas do circuito a pe com tooltips individuais por trecho ao desagrupar parada", () => {
@@ -1279,6 +1281,86 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(finalLegTips).toHaveLength(2);
     expect(finalLegTips[0]).toContain("Distância (linha reta): <strong>30 m</strong>");
     expect(finalLegTips[0]).not.toContain("ida e volta");
+  });
+
+  it("popups dos enderecos mostram a pe (rede + trecho final) e linha aerea ate a ancora (TASK-BG-070)", () => {
+    let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
+    vi.mocked(L.marker).mockImplementation(
+      () =>
+        ({
+          addTo: vi.fn(),
+          bindTooltip: vi.fn().mockReturnThis(),
+          bindPopup: vi.fn().mockReturnThis(),
+          on: vi.fn((event: string, handler: (e: { stopPropagation: () => void }) => void) => {
+            if (event === "dblclick" && !dblClickHandler) dblClickHandler = handler;
+            return this;
+          }),
+        }) as unknown as L.Marker
+    );
+    vi.mocked(L.polyline).mockImplementation(
+      () => ({ addTo: vi.fn(), on: vi.fn().mockReturnThis(), bindTooltip: vi.fn().mockReturnThis(), bindPopup: vi.fn().mockReturnThis() }) as unknown as L.Polyline
+    );
+
+    const curbOf = (d: NormalizedDelivery) => ({ lat: d.coordinate.lat - 0.00027, lng: d.coordinate.lng });
+    const deliveries = mockDeliveries.slice(0, 2).map((d) => ({ ...d, roadProjection: { position: curbOf(d) }, estimatedAccessMeters: 30 }));
+    const attempt = {
+      attemptId: "att_anchor_walk",
+      recipeId: "spike-stop-v1",
+      recipeName: "SPIKE",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      routeSequence: ["stop_1"],
+      stops: [{ id: "stop_1", anchor: { position: curbOf(deliveries[0]) }, deliveryIds: ["del_1", "del_2"], packageCount: 2, kind: "grouped" as const, importedSequence: 1 }],
+      comparisonContext: {
+        version: 1 as const,
+        runId: "run",
+        protocolFingerprint: "p",
+        formulaFingerprint: "f",
+        deliveries: [],
+        limits: { enabled: true, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 200 },
+      },
+      constraintEvidence: [
+        {
+          stopId: "stop_1",
+          maxWalkFromAnchorMeters: 62,
+          networkProven: true,
+          addresses: [
+            { deliveryId: "del_1", label: "A", networkMeters: 0, finalLegMeters: 30, totalMeters: 30, walkingSeconds: 22, networkProven: true },
+            { deliveryId: "del_2", label: "B", networkMeters: 32, finalLegMeters: 30, totalMeters: 62, walkingSeconds: 45, networkProven: true },
+          ],
+        },
+      ],
+    };
+
+    render(<LaboratoryMap scenario={{ ...mockScenario, deliveries, importedOrder: ["del_1", "del_2"] }} attempts={[attempt]} selectedAttemptId="att_anchor_walk" showWalkCircuits={true} />);
+    const collapsed = vi.mocked(L.marker).mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => String(html)));
+    const stopTip = collapsed.find((t) => t.includes("Parada Agrupada #1"));
+    expect(stopTip).toContain("Endereço mais distante a pé da âncora (rede + trecho final): <strong>62 m</strong> · limite a pé 200 m");
+    expect(stopTip).toContain("Endereço mais distante em linha aérea da âncora:");
+
+    act(() => {
+      dblClickHandler!({ stopPropagation: vi.fn() });
+    });
+    const tooltips = vi.mocked(L.marker).mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => String(html)));
+    // Endereço do meio do circuito também: a soma das duas linhas (rede até o meio-fio + trecho final ao pino).
+    const member = tooltips.find((t) => t.includes("Endereço 2/2"));
+    expect(member).toContain("🚶 A pé até a âncora: <strong>62 m</strong> (rede 32 m + trecho final 30 m) · ⏱️ <strong>45 s</strong> · limite a pé 200 m");
+    expect(member).toMatch(/📏 Linha aérea até a âncora: <strong>\d+ m<\/strong> · raio 150 m/);
+    expect(member).not.toContain("Acesso até a âncora");
+    // O hover do pino e os rótulos do circuito usam o endereço legível, não o identificador cru (TASK-BG-070).
+    const memberIcons = vi
+      .mocked(L.divIcon)
+      .mock.calls.map(([opts]) => String(opts?.html ?? ""))
+      .filter((html) => html.includes("(Membro ·"));
+    expect(memberIcons.length).toBeGreaterThan(0);
+    for (const html of memberIcons) expect(html).toMatch(/title="Endereço \d · /);
+    for (const delivery of deliveries) expect(memberIcons.join("")).not.toContain(`#${delivery.pointId}`);
+    const anchorTip = tooltips.find((t) => t.includes("Âncora Viária #1"));
+    expect(anchorTip).toContain("Endereço mais distante a pé da âncora (rede + trecho final): <strong>62 m</strong> · limite a pé 200 m");
+    expect(anchorTip).toContain("Endereço mais distante em linha aérea da âncora:");
   });
 
   it("caminhada na calcada acima da rota do veiculo", () => {
@@ -1610,7 +1692,8 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
 
     expect(markup).not.toContain("<img");
     expect(markup).not.toContain("a&<b>");
-    expect(markup).toContain("a&amp;&lt;b&gt;");
+    // O identificador cru não aparece mais no hover nem no circuito: o rótulo usa o endereço legível (TASK-BG-070).
+    expect(markup).not.toContain("a&amp;&lt;b&gt;");
     expect(markup).toContain("Loja &amp; Cia");
     expect(markup).not.toContain("&amp;amp;");
     expect(markup).not.toContain("&amp;lt;");
@@ -1958,7 +2041,10 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       const addressTooltip = tooltips.find((t) => t.includes("Prudente de Morais, 1597"));
       expect(addressTooltip).toBeDefined();
       expect(addressTooltip).toContain("📍 Endereço · Parada #1");
-      expect(addressTooltip).toContain("Acesso até a âncora (veículo):");
+      // Individual: a pé = rede até o ponto em frente + trecho final, e a linha aérea do veículo ao pino (TASK-BG-070).
+      expect(addressTooltip).toContain("🚶 A pé até o veículo: <strong>35 m</strong> (rede 30 m + trecho final 5 m)");
+      expect(addressTooltip).toContain("📏 Linha aérea até o veículo: <strong>28 m</strong>");
+      expect(addressTooltip).not.toContain("Acesso até a âncora");
       expect(addressTooltip).not.toContain("addr:prudente");
       expect(addressTooltip).not.toContain("Tempo de parada (veículo):");
     });
