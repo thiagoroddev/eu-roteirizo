@@ -12,3 +12,8 @@ com o custo de manobra rotulado como "escolha do caminho, fora do tempo", e tira
 semaforo e travessia. Travessias a pe contadas pelo desenho da calcada (TASK-BG-041).
 
 Relacionado: o A\* por tempo (TASK-RF-091) ja conta semaforos e conversoes que entram de fato no tempo.
+
+## Investigar antes (mantenedor, 08/10/26)
+
+Antes de implementar, e preciso descobrir se e **possivel**: saber o que, quando e por que cada penalidade entrou no calculo do Valhalla, para mostrar nos comparativos com **dado real**, sem estimativa. No A* por tempo isso foi possivel porque o motor e nosso (versao modificada que registra cada evento; TASK-RF-091). O Valhalla e um servico externo: so da para mostrar o que ele expuser. Hipotese a testar (nao verificada): a API `trace_attributes` do Valhalla local devolve atributos por no/cruzamento (tempo/custo de transicao, marca de semaforo) que permitiriam atribuir a penalidade ao cruzamento. Saidas: sim -> implementa; parcial -> mostra so o real e marca o resto como indisponivel; nao -> descarta.
+
