@@ -206,8 +206,9 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
 
     const report = generateComparisonReport([attemptWithMetrics], mockFormula);
     // Duração total deve formatar 480s (8 min), não apenas os 100s (1min 40s) de condução veicular
-    expect(report).toContain("8 min");
-    expect(report).not.toContain("1min 40s");
+    // A linha do total soma todas as parcelas (480 s), não só o veículo (100 s, que tem linha própria).
+    expect(report).toContain("| Total da rota | 8 min |");
+    expect(report).toContain("| Veículo | 1min 40s |");
   });
 
   it("dossie mostra a distancia a pe com o trecho final", () => {
@@ -247,8 +248,7 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     };
 
     const report = generateComparisonReport([attempt], mockFormula);
-    expect(report).toContain("| Distância a Pé (rede + trecho final) |");
-    expect(report).toContain("| 420 m |");
+    expect(report).toContain("| A pé (rede + trecho final) | 420 m |");
     expect(report).toContain("Distância de Caminhada (rede + trecho final): **420 m** (pela rede 300 m + trecho final 120 m; tempo a pé: 7 min)");
     expect(report).not.toContain("Distância a Pé (malha viária)");
   });
@@ -896,5 +896,12 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("Parada #3 · Rua Aníbal de Mendonça, 40");
     // a tabela de trechos nao mostra mais o id cru de entrega
     expect(report).not.toContain("`del_1`");
+  });
+
+  it("o motor do dossie vem da rodada, nao da selecao atual da tela (TASK-BG-069)", () => {
+    const manifest = { runId: "run_bg069", roadGraphFingerprint: "abc:time", attempts: [], endpoints: mockScenario.endpoints, formula: PRESET_MODELED_TIME } as never;
+    const report = generateFullLabReport({ manifest, scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local" });
+    expect(report).toContain("- **Motor de Roteamento**: **A* por tempo (protótipo)**");
+    expect(report).not.toContain("**Local (A*)**");
   });
 });

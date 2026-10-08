@@ -3,7 +3,7 @@
  * para auditoria, inspeção matemática e consumo direto por modelos de IA (sem necessidade de prints).
  */
 
-import type { LabRunAttempt, LabRunManifest } from "./manifest";
+import { resolveRunRoutingEngine, type LabRunAttempt, type LabRunManifest } from "./manifest";
 import type { FormulaDefinition } from "../formulas/definition";
 import {
   DEFAULT_OPERATIONAL_ASSUMPTIONS,
@@ -18,11 +18,13 @@ import {
 } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "./grouping";
-import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
+import { computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
 import { formatDuration } from "./formatDuration";
+import { buildComparisonMatrix, COMPARISON_SECTIONS, type ComparisonMatrix, type ComparisonRuler } from "./comparisonColumns";
+import { summarizeDeliveryService, type DeliveryServiceSummary } from "./evaluateGrouped";
 import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "./timeAudit";
 import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { describeGroupingStrategy } from "../grouping/strategies";
@@ -114,7 +116,75 @@ function aplicarRotulosEmTexto(texto: string, rotulos: Map<string, string>): str
 /**
  * Gera a tabela comparativa isolada (Markdown).
  */
-export function generateComparisonReport(attempts: readonly LabRunAttempt[], formula: FormulaDefinition): string {
+export interface ComparisonReportOptions {
+  readonly ruler?: ComparisonRuler;
+  readonly baselineAttemptId?: string | null;
+  readonly serviceSummary?: DeliveryServiceSummary;
+  /** Motor de roteamento da rodada, como o card mostra no cabeçalho. */
+  readonly engineLabel?: string;
+}
+
+/**
+ * Tabela transposta do comparativo (TASK-BG-067): o mesmo modelo do card "Resultados da Rodada". Markdown não
+ * tem célula mesclada, então as linhas iguais nas receitas viram a lista "Iguais" acima da tabela.
+ */
+function comparisonMatrixMarkdown(matrix: ComparisonMatrix, scoreText: (attempt: LabRunAttempt) => string): string[] {
+  const { columns, rows } = matrix;
+  const head = (i: number) => {
+    const c = columns[i]!;
+    if (c.isReference) return `Ref · ${c.shortName}`;
+    return c.rank ? `${c.rank}º ${c.shortName}${c.isTie ? " (empate)" : ""}` : `— ${c.shortName}`;
+  };
+  const refIndex = columns.findIndex((c) => c.isReference);
+  const equal: string[] = [];
+  const table: string[] = [];
+  table.push(`| Métrica | ${columns.map((_, i) => head(i)).join(" | ")} |`);
+  table.push(`|---|${columns.map(() => "---").join("|")}|`);
+  const modality = (attempt: LabRunAttempt) => {
+    const category = categorizeAttempt(attempt);
+    return category === "grouped" ? "🚶📦 Agrupada" : category === "reference" ? "👤 Referência" : "🚗 Individual";
+  };
+  table.push(`| Modalidade | ${columns.map((c) => modality(c.attempt)).join(" | ")} |`);
+  for (const section of COMPARISON_SECTIONS) {
+    const sectionRows = rows.filter((row) => row.section === section.id);
+    for (const row of sectionRows.filter((r) => r.merge !== null)) {
+      const merge = row.merge!;
+      const value = `${merge.text}${merge.detail ? ` (${merge.detail})` : ""}`;
+      const label = `${row.label}${row.hint ? ` ${row.hint}` : ""}`;
+      if (merge.scope === "all") {
+        equal.push(`${label}: ${value} em todas (${merge.count})`);
+      } else {
+        const covered = refIndex >= merge.start && refIndex < merge.start + merge.span;
+        const ref = refIndex >= 0 && !covered ? row.cells[refIndex]! : undefined;
+        equal.push(`${label}: ${value} nas ${merge.count} receitas${ref ? ` (referência: ${ref.text}${ref.detail ? ` · ${ref.detail}` : ""})` : ""}`);
+      }
+    }
+    const varying = sectionRows.filter((r) => r.merge === null);
+    if (varying.length === 0) continue;
+    table.push(`| **${section.label}** |${columns.map(() => " ").join("|")}|`);
+    for (const row of varying) {
+      const label = `${row.level === "parcel" ? "· " : ""}${row.label}${row.hint ? ` ${row.hint}` : ""}`;
+      const cells = row.cells.map((cell, i) => {
+        const text = `${row.id === "score" ? scoreText(columns[i]!.attempt) : cell.text}${cell.detail ? ` · ${cell.detail}` : ""}`;
+        return cell.best ? `**${text}**` : text;
+      });
+      table.push(`| ${label} | ${cells.join(" | ")} |`);
+    }
+  }
+  const out: string[] = [];
+  if (equal.length > 0) {
+    out.push("**Iguais nas receitas exibidas** (fora da tabela):");
+    for (const item of equal) out.push(`- ${item}`);
+    out.push("");
+  }
+  out.push(...table);
+  out.push("");
+  out.push("Em negrito: melhor valor da linha entre as receitas (a referência não concorre).");
+  out.push(`Nomes: ${columns.map((c, i) => `${head(i)} = ${c.fullName}`).join("; ")}.`);
+  return out;
+}
+
+export function generateComparisonReport(attempts: readonly LabRunAttempt[], formula: FormulaDefinition, options?: ComparisonReportOptions): string {
   if (!attempts || attempts.length === 0) {
     return "_Nenhuma tentativa registrada nesta rodada._";
   }
@@ -126,6 +196,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   if (formula.description) {
     lines.push(`  - _Descrição_: ${formula.description}`);
   }
+  if (options?.engineLabel) lines.push(`- **Motor de Roteamento**: ${options.engineLabel}`);
   lines.push("");
 
   lines.push("Melhor desta rodada, sob este protocolo; sem promoção automática. Referências apenas visuais.");
@@ -163,60 +234,15 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
   }
 
-  lines.push("| # | Receita | Modalidade | Status | Score experimental | Paradas | Distância Veículo (malha viária) | Distância a Pé (rede + trecho final) | Duração Total | Tempo CPU | Operações |");
-  lines.push("|---|---|---|---|---|---|---|---|---|---|---|");
-
-  // Classifica e ordena usando elegibilidade comum (isolando incompletas/inválidas do topo)
-  const ranking = rankLabAttempts(attempts, { profile: "strict" });
-  const sorted = [...ranking.rankedEligible, ...ranking.ineligible];
-  for (const att of ranking.ineligible.filter((attempt) => !isReferenceAttempt(attempt))) lines.splice(lines.length - 2, 0, `${att.recipeName}: ${evaluateAttemptEligibility(att).reasons.join("; ")}`);
-  const ranks = comparisonRanks(attempts);
-  const eligibleSet = new Set(ranking.rankedEligible.map((a) => a.attemptId));
-
-  sorted.forEach((att) => {
-    const isEligible = eligibleSet.has(att.attemptId);
-    const rank = isEligible && ranks.has(att.attemptId) ? `${ranks.get(att.attemptId)}º${isComparisonTie(att, attempts) ? " (empate)" : ""}` : "-";
-    const category = categorizeAttempt(att);
-
-    const categoryText = category === "grouped" ? "🚶📦 Agrupada" : category === "reference" ? "👤 Referência" : "🚗 Individual";
-    const stopCount = att.metrics?.stopCount ?? att.stops?.length ?? (category === "grouped" ? "-" : (att.routeSequence?.length ?? "-"));
-
-    const statusText =
-      att.validity === "incomplete"
-        ? "⚠️ Incompleta"
-        : att.validity === "invalid"
-          ? "❌ Inválida"
-          : att.status === "completed"
-            ? "✅ Concluída"
-            : att.status === "budget-exhausted"
-              ? "⏱️ Orçamento Esgotado"
-              : att.status === "incompatible"
-                ? "⚠️ Incompatível"
-                : att.status === "cancelled"
-                  ? "❌ Cancelada"
-                  : att.status;
-
-    const scoreText = att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D";
-    const distVeic = fmtDist(att.metrics?.vehicleDistanceMeters);
-    const distPe = fmtDist(routeWalkMeters(att.metrics));
-    const totalTimeSeconds =
-      att.metrics?.totalModeledTimeSeconds ??
-      (att.metrics
-        ? (att.metrics.vehicleTravelSeconds ?? 0) + (att.metrics.walkingSeconds ?? 0) + (att.metrics.serviceSeconds ?? 0) + (att.metrics.stopOverheadSeconds ?? 0) + (att.metrics.waitSeconds ?? 0)
-        : undefined);
-    const durTotal = fmtDur(totalTimeSeconds);
-    const cpuMs = `${att.durationMs.toFixed(0)} ms`;
-    const ops = `${att.operationsUsed} ops (${att.stepsUsed} passos)`;
-
-    const recipeVersionSuffix = att.recipeVersion ? `(v${att.recipeVersion})` : "";
-    const recipeDisplay =
-      recipeVersionSuffix && !att.recipeName.includes(recipeVersionSuffix) && !att.recipeName.toLowerCase().includes(`v${att.recipeVersion}`.toLowerCase())
-        ? `${att.recipeName} ${recipeVersionSuffix}`
-        : att.recipeName;
-
-    lines.push(`| ${rank} | **${recipeDisplay}** | ${categoryText} | ${statusText} | \`${scoreText}\` | ${stopCount} | ${distVeic} | ${distPe} | ${durTotal} | ${cpuMs} | ${ops} |`);
-  });
-
+  // Matriz transposta: o mesmo modelo do card (TASK-BG-067).
+  const matrix = buildComparisonMatrix(attempts, { formula, ruler: options?.ruler, baselineAttemptId: options?.baselineAttemptId, serviceSummary: options?.serviceSummary });
+  const sorted = matrix.columns.map((column) => column.attempt);
+  for (const column of matrix.columns.filter((c) => c.rank === null && !isReferenceAttempt(c.attempt))) {
+    lines.push(`${column.attempt.recipeName}: ${evaluateAttemptEligibility(column.attempt).reasons.join("; ")}`);
+  }
+  const scoreText = (att: LabRunAttempt) =>
+    `\`${att.scoreBreakdown !== undefined ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : att.score !== undefined ? att.score.toFixed(2) : "N/D"}\``;
+  lines.push(...comparisonMatrixMarkdown(matrix, scoreText));
   lines.push("");
 
   // Detalhes da decomposição da fórmula para as tentativas concluídas
@@ -259,8 +285,16 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         lines.push(
           `    - Distância de Caminhada (rede + trecho final): **${fmtDist(routeWalkMeters(att.metrics))}** (pela rede ${fmtDist(att.metrics.walkStreetMeters)} + trecho final ${fmtDist(att.metrics.estimatedAccessMeters)}; tempo a pé: ${fmtDur(att.metrics.walkingSeconds)})`
         );
-        lines.push(`    - Tempo de Atendimento: **${fmtDur(att.metrics.serviceSeconds)}**`);
-        lines.push(`    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} paradas)`);
+        const summary = options?.serviceSummary;
+        const serviceParts =
+          summary && summary.baseCount > 0 && Math.abs(att.metrics.serviceSeconds - summary.totalSeconds) < 0.5
+            ? ` (${summary.baseCount} × ${fmtDur(summary.baseSeconds)}${summary.extraCount > 0 && summary.extraSeconds > 0 ? ` + ${summary.extraCount} extras × ${fmtDur(summary.extraSeconds)}` : ""})`
+            : "";
+        lines.push(`    - Tempo de Atendimento (entrega): **${fmtDur(att.metrics.serviceSeconds)}**${serviceParts}`);
+        const perStop = att.metrics.stopCount > 0 ? Math.round(att.metrics.stopOverheadSeconds / att.metrics.stopCount) : 0;
+        lines.push(
+          `    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} ${att.metrics.stopCount === 1 ? "parada" : "paradas"} × ${perStop} s; cobrado pelo laboratório, o app não cobra)`
+        );
         // Motor A* por tempo: o tempo do veiculo aberto por tipo (TASK-RF-091).
         const parcels = sumTimeBreakdown(att.legs ?? []);
         if (parcels) {
@@ -552,16 +586,8 @@ export function generateFullLabReport(params: LabReportParams): string {
 
   const focusedAttempt = (focusedAttemptId ? attempts.find((a) => a.attemptId === focusedAttemptId) : undefined) ?? attempts.find((a) => a.status === "completed") ?? attempts[0];
 
-  const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
-  const effectiveEngine =
-    params.routingEngine ??
-    (manifest?.roadGraphFingerprint === "valhalla:local" || hasValhallaEvidence
-      ? "valhalla"
-      : manifest?.roadGraphFingerprint === "synthetic_geodesic_v1"
-        ? "synthetic"
-        : manifest?.roadGraphFingerprint?.endsWith(":time")
-          ? "local-time"
-          : "local");
+  // Motor da rodada pela evidência gravada; a seleção da tela só vale sem evidência (TASK-BG-069).
+  const effectiveEngine = resolveRunRoutingEngine({ roadGraphFingerprint: manifest?.roadGraphFingerprint, attempts, selected: params.routingEngine });
 
   const nowIso = new Date().toISOString();
   const runId = params.manifest?.runId ?? `manual_${nowIso.replace(/[:.]/g, "-")}`;
@@ -629,7 +655,9 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (!provenance.coverage.isComplete) lines.push("- Roteiro parcial: deltas indisponíveis.");
     lines.push("", "### Parâmetros efetivos e origem", "");
     for (const parameter of provenance.parameterSources) lines.push(`- ${parameter.key}: ${parameter.value} (${parameter.source === "app" ? "JSON do app" : "laboratório"}).`);
-    lines.push(`- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : effectiveEngine === "local-time" ? "A* por tempo (protótipo)" : "Local (A*)"} (configuração da rodada).`);
+    lines.push(
+      `- routingEngine: ${effectiveEngine === "valhalla" ? "Valhalla (Local)" : effectiveEngine === "local-time" ? "A* por tempo (protótipo)" : effectiveEngine === "synthetic" ? "Geodésico (Sintético)" : "Local (A*)"} (configuração da rodada).`
+    );
     lines.push("", "### Perfil exportado pelo app · informativo", "");
     if (!provenance.appConfig) lines.push("Perfil original indisponível no arquivo legado.");
     const original = {
@@ -823,7 +851,8 @@ export function generateFullLabReport(params: LabReportParams): string {
   // 3. Resultados Comparativos das Tentativas
   lines.push("## 3. Resultados Comparativos das Receitas");
   lines.push("");
-  lines.push(generateComparisonReport(attempts, formula));
+  const serviceSummary = summarizeDeliveryService(scenario.deliveries, { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...(assumptions ?? {}) });
+  lines.push(generateComparisonReport(attempts, formula, { serviceSummary }));
   lines.push("");
 
   // 4. Detalhes da Rota em Foco (Vencedora ou Selecionada)

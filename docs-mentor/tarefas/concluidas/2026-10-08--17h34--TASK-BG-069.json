@@ -1,0 +1,192 @@
+{
+  "id": "TASK-BG-069",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: motor de roteamento do dossie e do card pela evidencia da rodada, nao pela selecao da tela",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 17:28",
+  "iniciada_em": "08/10/26 17:29",
+  "commit_base": "bab3810355749fae91c2f04f7f603a81b69edada",
+  "concluida_em": "08/10/26 17:34",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/manifest.ts - resolveRunRoutingEngine: motor da rodada pela evidencia (roadGraphFingerprint gravado; trechos Valhalla; trechos com timeBreakdown), selecao da tela so como fallback",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie usa o resolvedor (evidencia antes da selecao) nos metadados e na secao da referencia; rotulo da referencia cobre o geodesico",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - card usa o mesmo resolvedor, com o fingerprint da rodada",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - passa o roadGraphFingerprint do manifesto ao card",
+      "__utilidades-back-office__/routing-lab/core/manifest.test.ts - casos do resolvedor",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - dossie com manifesto A* por tempo e selecao 'local' mostra A* por tempo"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O dossie mostra o motor com que a rodada rodou (pelo roadGraphFingerprint gravado e pelos trechos), mesmo que a selecao da tela tenha mudado depois",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > motor do dossie vem da rodada"
+      },
+      {
+        "texto": "Card e dossie usam o mesmo resolvedor; sem evidencia, vale a selecao da tela",
+        "teste": "__utilidades-back-office__/routing-lab/core/manifest.test.ts > resolveRunRoutingEngine"
+      }
+    ],
+    "pedido_original": "Mantenedor, 08/10/26: 'o campo Motor de Roteamento do dossie completo ainda mostra o motor selecionado na tela, resolva isso numa task antes da 68', 'dentro do epico'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (fonte de verdade de metadado: dado gravado da execucao vs estado atual da UI)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: o manifesto ja grava o motor no roadGraphFingerprint; basta ler a evidencia antes da selecao.",
+      "o_que_preocupa": "Rodadas antigas sem fingerprint caem na selecao da tela (comportamento atual); nao ha como reconstruir melhor sem evidencia.",
+      "o_que_existe_pronto_80_porcento": "A inferencia pelo fingerprint ja existia no dossie, so em ordem errada."
+    },
+    "impacto": "Rotulo do motor no dossie completo e no cabecalho do card. Nao muda esquema do manifesto, motor, score nem ranking.",
+    "riscos": [
+      "Rodada sem fingerprint e sem trechos (vazia ou antiga) usa a selecao da tela, como hoje."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o rotulo do motor certo no dossie; proponho 1 funcao em core/manifest.ts usada pelo dossie e pelo card (que tinha a propria inferencia). Sem esquema novo. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR aplicavel. Mantem o formato do roadGraphFingerprint existente (valhalla:local, sufixo :time, synthetic_geodesic_v1).",
+    "reuso": {
+      "existentes": [
+        "roadGraphFingerprint do manifesto",
+        "evidence.providerId / timeBreakdown dos trechos",
+        "ENGINE_INFO do card"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "economico",
+      "effort": "baixo",
+      "justificativa": "Correcao localizada com causa demonstrada; dois consumidores de uma funcao."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar com A* por tempo, trocar o motor da tela para Local e copiar o dossie: metadados devem dizer A* por tempo.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Rotulo do motor da rodada correto no dossie e no card, por um resolvedor unico.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mesma direcao do epico (o que aparece no card e no log e o que a rodada calculou)."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 17:31",
+      "commit_execucao": "bab3810355749fae91c2f04f7f603a81b69edada",
+      "arvore_hash": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-069-tipos-1791491496163.log",
+      "chave_cache": "2d7a8e5521b2ee2bf2e62a9b3a60ba87050703db6bdbf69bba86aa14d509b19e",
+      "digest_insumos": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 17:31",
+      "commit_execucao": "bab3810355749fae91c2f04f7f603a81b69edada",
+      "arvore_hash": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-069-lint-1791491518800.log",
+      "chave_cache": "e483b69f2a7801f56a4f53ecdb11b8368b2d99d5b3e5ad47878cbb77a0fd8e2f",
+      "digest_insumos": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-069\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1253604) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 17:32",
+      "commit_execucao": "bab3810355749fae91c2f04f7f603a81b69edada",
+      "arvore_hash": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-069-testes-1791491561090.log",
+      "chave_cache": "877a729f6ecf201fe73a03ee1dc162f3519c6ddcedc726e5159e8d6c4180116d",
+      "digest_insumos": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 17:32",
+      "commit_execucao": "bab3810355749fae91c2f04f7f603a81b69edada",
+      "arvore_hash": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-069-build-1791491576497.log",
+      "chave_cache": "6264d161be355e784cfef3852fada6e862edf119859080d0de7c557df84f9ac8",
+      "digest_insumos": "af9fca08c83903e1cc1c960631951c5e3a7525fd",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--17h34--TASK-BG-069--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Motor de roteamento do dossie completo e do card passa a vir da rodada (roadGraphFingerprint gravado e prova dos trechos) por um resolvedor unico em core/manifest.ts; a selecao atual da tela so vale sem evidencia.",
+    "aprendizados": [
+      "O manifesto ja codifica o motor no roadGraphFingerprint (valhalla:local, sufixo :time, synthetic_geodesic_v1, hash = Local A*); metadado de execucao deve vir do que a rodada gravou, nao do estado atual da UI."
+    ],
+    "limites_conhecidos": [
+      "Rodada antiga sem fingerprint e sem trechos cai na selecao da tela."
+    ]
+  }
+}

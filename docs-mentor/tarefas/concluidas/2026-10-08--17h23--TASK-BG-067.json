@@ -1,0 +1,236 @@
+{
+  "id": "TASK-BG-067",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: card Resultados da Rodada e log com parcelas separadas e sem coluna Status",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-066"
+  ],
+  "ordem_motivo": "a fatia B (card e log) consome o formatador unico criado na fatia A",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 06:02",
+  "iniciada_em": "08/10/26 07:10",
+  "commit_base": "24880aa3f35de29c4f2ca32a0a5dafa5776e8eff",
+  "concluida_em": "08/10/26 17:23",
+  "plano": {
+    "muda": [
+      "src/components/ui/table.tsx - NOVO: primitiva shadcn Table (new-york), ausente no projeto",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts - NOVO: modelo de linhas do comparativo (secao, rotulo, valor, formato, e-total, regra de igual, melhor valor) + ordem das colunas (referencia primeiro, ranking, inelegiveis) + nome curto; consumido pelo card e pelo log",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts - NOVO: ordem, mescla de iguais, verde (empates, sem referencia), nome curto",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - campo opcional shortName em Recipe",
+      "__utilidades-back-office__/routing-lab/core/registry.ts - shortName curado nas 15 receitas",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - summarizeDeliveryService(entregas, premissas) reaproveitando computeDeliveryServiceSeconds",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - tabela transposta (receitas em colunas, referencia sempre a esquerda com fundo lilas, 1o colocado em seguida com destaque, secoes de linha, iguais mesclados, verde no melhor de cada total, coluna de metricas fixa, linha de Acoes, legenda), shadcn Table/Badge/Button",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - reescrita para o layout em colunas",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - calcula o resumo de entrega (premissas do manifesto da rodada) e passa ao card",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - generateComparisonReport (Copiar Log) transposto pelo mesmo modelo: so linhas que variam, linha 'Iguais em todas', legenda nome curto -> completo; decomposicao com entrega N x base + M x adicional e parada; dossie passa o resumo",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - log transposto, iguais e legenda"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O card mostra as receitas em colunas (referencia sempre na 1a coluna com fundo lilas e fora do ranking; 1o colocado em seguida com destaque) e as metricas em linhas agrupadas por secao",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > layout transposto"
+      },
+      {
+        "texto": "Linhas de contexto com o mesmo valor exibido em todas as receitas viram uma celula mesclada 'igual nas N'; com uma receita so, nada e mesclado",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > mescla de iguais"
+      },
+      {
+        "texto": "O menor valor de cada linha de total fica verde entre as receitas (empates todos verdes; referencia nao concorre; parcelas e linhas mescladas sem verde)",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > melhor valor"
+      },
+      {
+        "texto": "Entrega mostra N x base + M x adicional quando fecha com o serviceSeconds da rodada; parada mostra paradas x tempo; semaforos, conversoes e retornos em linhas proprias",
+        "teste": "__utilidades-back-office__/routing-lab/core/comparisonColumns.test.ts > parcelas"
+      },
+      {
+        "texto": "O Copiar Log segue o card: tabela transposta so com linhas que variam, linha 'Iguais em todas' e legenda de nomes curtos",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > log transposto"
+      }
+    ],
+    "pedido_original": "Fatia B do epico BG-062 (itens 10, 2 e apresentacao do 9). O mantenedor pediu replanejar visual e estrutura do card por largura; propos inverter (receitas nas colunas, nome curto com nome completo ao passar o mouse ou clicar, linhas extensas rolando para baixo), verde em todo total, 1o colocado a esquerda com destaque, referencia sempre a esquerda com fundo diferente e sem disputar ranking, seguindo o padrao do projeto (React, shadcn, Tailwind). Referencia visual colada (HTML) usada so como visual.",
+    "solucao_sugerida": "Tabela transposta: receitas em colunas com nome curto, metricas em linhas.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Tabela larga com cabecalho em dois niveis e faixa de iguais (proposta inicial)",
+        "pegaria_o_caso": "Parcialmente: reduz a largura nas abas homogeneas, mas cresce de lado a cada parcela nova do item 9",
+        "custo": "Igual; descartada em favor da transposta"
+      },
+      {
+        "pratica": "Matriz de comparacao (entidades em colunas, atributos em linhas), padrao de comparadores de produto",
+        "pegaria_o_caso": "Sim: poucas receitas e muitas metricas que crescem; rotulos longos cabem; iguais mesclam na linha",
+        "custo": "Reescrita maior dos testes do card (acham receita por linha)"
+      }
+    ],
+    "problema_canonico": "Matriz de comparacao (comparison matrix / spec table)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a transposta e o padrao certo para poucas entidades e muitos atributos.",
+      "o_que_preocupa": "Com muitas receitas (catalogo tem 15 + referencia) a largura volta; mitigado por coluna de metricas fixa, nome curto e abas.",
+      "o_que_existe_pronto_80_porcento": "Primitiva Table do shadcn; regra de atendimento computeDeliveryServiceSeconds; nenhuma lib externa."
+    },
+    "impacto": "Card Resultados da Rodada (browser), log/dossie (core/exportReport), registro de receitas (shortName), helper de atendimento. Nao toca motor, score, elegibilidade nem ranking.",
+    "riscos": [
+      "Muitas receitas voltam a alargar o card; coluna de metricas sticky e nome curto mitigam.",
+      "Premissas alteradas apos a rodada: o detalhe N x base + M x adicional so aparece se fechar com o serviceSeconds; senao, so o total.",
+      "Receitas clonadas tem outro id: nome curto busca por recipeId, depois templateId, depois corte do nome."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram card e log transpostos com iguais e verde; proponho 1 primitiva shadcn (Table, codigo copiado), 1 modelo de linhas em core consumido pelo card e pelo log, shortName no registro e 1 helper de atendimento. O modelo unico existe porque sem ele a regra de iguais/verde e os rotulos seriam escritos duas vezes e divergiriam (licao dos 5 formatadores da fatia A).",
+    "decisoes_aplicaveis": "Contrato do epico BG-062: consome core/formatDuration.ts (fatia A). Decisao vigente: referencia humana nao disputa ranking (core/eligibility.ts) - mantida. Sem ADR de UI.",
+    "reuso": {
+      "existentes": [
+        "core/formatDuration.ts",
+        "computeDeliveryServiceSeconds",
+        "sumTimeBreakdown (parcelas do A*)",
+        "rankLabAttempts / comparisonRanks / isComparisonTie",
+        "Badge, Button (src/components/ui)",
+        "defaultLabRegistry"
+      ],
+      "novos": [
+        "src/components/ui/table.tsx",
+        "core/comparisonColumns.ts"
+      ]
+    },
+    "habilidades": {
+      "execucao": [
+        "ui-design",
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "G",
+      "tamanho_ia": "G",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "alto",
+      "justificativa": "Redesenho de UI com modelo compartilhado entre card e log; acoplamento card-log e validacao visual dominam; logica simples."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Olhar o card nas abas Todas e Agrupadas: referencia lilas a esquerda, 1o colocado destacado, iguais mesclados, verde nos totais, nome curto alterna no clique; conferir o Copiar Log.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Card Resultados da Rodada transposto e o Copiar Log alinhado, com todas as parcelas do calculo separadas; consome o formatador da fatia A.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direcao do epico (tudo separado no card e no log, formato unico) se mantem; o layout transposto e a forma de cumpri-la sem estourar a largura."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 17:19",
+      "commit_execucao": "24880aa3f35de29c4f2ca32a0a5dafa5776e8eff",
+      "arvore_hash": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-067-tipos-1791490758814.log",
+      "chave_cache": "70611c150205a2048abb3e7ad7fe9a85500fe624d41a14120fd5d834ad2f2532",
+      "digest_insumos": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 17:19",
+      "commit_execucao": "24880aa3f35de29c4f2ca32a0a5dafa5776e8eff",
+      "arvore_hash": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-067-lint-1791490785650.log",
+      "chave_cache": "0bda097cd1f3d10f06ce630b7a555969af9489863e5af2e2b6fa2c8bc7f7abc4",
+      "digest_insumos": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-067\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1237094) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 17:20",
+      "commit_execucao": "24880aa3f35de29c4f2ca32a0a5dafa5776e8eff",
+      "arvore_hash": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-067-testes-1791490825688.log",
+      "chave_cache": "4b8c586d9b3146f4b0e57eec518885a21fea43d345e29a649b5a57d9b6ba1feb",
+      "digest_insumos": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 17:20",
+      "commit_execucao": "24880aa3f35de29c4f2ca32a0a5dafa5776e8eff",
+      "arvore_hash": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-067-build-1791490841668.log",
+      "chave_cache": "b5b44dbaea2855b7e5f65073c76edb9d2f43b9d84c5b50d22794ed50b35f2fec",
+      "digest_insumos": "8b4009c8c486c8a23873e6febc8d9682323d6ff2",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--17h23--TASK-BG-067--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "Card Resultados da Rodada virou matriz de comparacao (receitas nas colunas, metricas em linhas por secao), com referencia/baseline bruta sempre na 1a coluna em lilas e fora do ranking, 1o colocado em seguida destacado, linhas iguais mescladas, verde no menor de cada total e todas as parcelas do calculo separadas (entrega N x base + M x adicional, parada, semaforos, conversoes, retornos). O Copiar Log segue o mesmo modelo (core/comparisonColumns.ts). Primitiva Table do shadcn adicionada; shortName no registro de receitas.",
+    "aprendizados": [
+      "Poucas entidades e muitos atributos crescentes pedem matriz transposta: cresce para baixo, rotulos longos cabem, iguais mesclam na linha.",
+      "Card e log devem consumir um modelo unico; a transposicao do log escondeu modalidade e motivos de inelegibilidade, que so os testes do log revelaram.",
+      "Referencia no laboratorio e a categoria 'reference' (humana e baseline bruta), nao so isReferenceAttempt."
+    ],
+    "limites_conhecidos": [
+      "Com muitas receitas (catalogo de 15 + referencia) o card volta a rolar para o lado; a coluna de metricas e fixa.",
+      "O detalhe da entrega so aparece se as premissas do manifesto fecharem com o serviceSeconds medido; senao so o total.",
+      "Caminhada pela rede por endereco ainda e agregada (fatia C, TASK-BG-068)."
+    ]
+  }
+}

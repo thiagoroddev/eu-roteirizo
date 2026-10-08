@@ -7,6 +7,14 @@ import type { FormulaDefinition } from "../../formulas/definition";
 import { fixtureCandidate, fixtureContext, fixturePartialReference, fixtureReferenceAttempt } from "../__fixtures__/referenceAttempt";
 import { PRESET_MODELED_TIME } from "../../formulas/presets";
 
+// Layout transposto (TASK-BG-067): receitas nas colunas, métricas nas linhas.
+const headerIndex = (attemptId: string) => screen.getAllByRole("columnheader").findIndex((th) => th.getAttribute("data-testid") === `column-${attemptId}`);
+const columnHead = (attemptId: string) => screen.getByTestId(`column-${attemptId}`);
+const cellOf = (rowId: string, attemptId: string): HTMLElement => {
+  const cells = Array.from(screen.getByTestId(`row-${rowId}`).children) as HTMLElement[];
+  return cells[headerIndex(attemptId)]!;
+};
+
 describe("ComparisonTable component", () => {
   it("mostra caminhada em km/h, ancora editada e duracao com transporte de minutos", () => {
     const original = fixtureReferenceAttempt();
@@ -23,7 +31,7 @@ describe("ComparisonTable component", () => {
     expect(within(panel).queryByText(/3h 60min/)).toBeNull();
   });
 
-  it("mostra a referência avaliada como linha própria, base dos deltas e cards com valores avaliados", () => {
+  it("mostra a referência avaliada como primeira coluna, base dos deltas e cards com valores avaliados", () => {
     const reference = fixtureReferenceAttempt();
     const candidate = fixtureCandidate(reference);
     const select = vi.fn();
@@ -38,22 +46,22 @@ describe("ComparisonTable component", () => {
     fireEvent.click(within(panel).getByRole("button", { name: /Ver no mapa/ }));
     expect(select).toHaveBeenCalledWith(reference.attemptId);
 
-    const rows = screen.getAllByRole("row");
-    const referenceRow = rows.find((row) => within(row).queryByText(reference.recipeName))!;
-    expect(within(referenceRow).getByText("Ref")).toBeDefined();
-    expect(within(referenceRow).getByText("BASELINE")).toBeDefined();
-    expect(within(referenceRow).getByText("Fora do ranking · referência avaliada")).toBeDefined();
-    const candidateRow = rows.find((row) => within(row).queryByText(candidate.recipeName))!;
-    expect(within(candidateRow).getByText("+20.0%")).toBeDefined();
+    // A referência fica sempre na primeira coluna, antes do candidato, e não disputa ranking.
+    expect(headerIndex(reference.attemptId)).toBe(1);
+    expect(headerIndex(candidate.attemptId)).toBeGreaterThan(1);
+    const referenceHead = columnHead(reference.attemptId);
+    expect(within(referenceHead).getByText("Ref")).toBeDefined();
+    expect(within(referenceHead).getByText("BASELINE")).toBeDefined();
+    expect(within(referenceHead).getByText("Fora do ranking · referência avaliada")).toBeDefined();
+    expect(cellOf("delta", reference.attemptId).textContent).toBe("base");
+    expect(cellOf("delta", candidate.attemptId).textContent).toContain("+20.0%");
     expect(screen.getByText(/Baseline de comparação:/).textContent).toContain(reference.recipeName);
   });
-
   it("referência parcial não gera delta e rodada sem malha fica identificada", () => {
     const partial = fixtureReferenceAttempt(fixturePartialReference, fixtureContext);
     const candidate = fixtureCandidate(fixtureReferenceAttempt());
     render(<ComparisonTable attempts={[candidate, partial]} formula={PRESET_MODELED_TIME} onSelectAttempt={vi.fn()} />);
-    const candidateRow = screen.getAllByRole("row").find((row) => within(row).queryByText(candidate.recipeName))!;
-    expect(within(candidateRow).queryByText(/%$/)).toBeNull();
+    expect(cellOf("delta", candidate.attemptId).textContent).toBe("—");
     expect(within(screen.getByRole("region", { name: "Referência humana avaliada" })).getByText(/Roteiro parcial/)).toBeDefined();
     expect(screen.getByText(/Rodada sem malha viária/)).toBeDefined();
   });
@@ -326,15 +334,14 @@ describe("ComparisonTable component", () => {
   it("identifica baseline padrão pela receita canônica imported-order-individual concluída", () => {
     render(<ComparisonTable attempts={[attemptNN, attemptBaseline]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    // Header e linha exibem Ordem Original
+    // O indicador de baseline nomeia a Ordem Original; a coluna dela leva o selo BASELINE
     expect(screen.getAllByText("Ordem Original").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("BASELINE")).toBeDefined();
+    expect(within(columnHead("att_baseline")).getByText("BASELINE")).toBeDefined();
 
-    // Delta da baseline é 0.0% e do NN é -20.0%
-    expect(screen.getByText("0.0%")).toBeDefined();
-    expect(screen.getByText("-20.0%")).toBeDefined();
+    // A baseline é a base dos deltas; o NN fica -20.0% contra ela
+    expect(cellOf("delta", "att_baseline").textContent).toBe("base");
+    expect(cellOf("delta", "att_nn").textContent).toContain("-20.0%");
   });
-
   it("baseline ausente não é substituída pela primeira tentativa", () => {
     render(<ComparisonTable attempts={[attemptNN, attemptTwoOpt]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
@@ -353,19 +360,16 @@ describe("ComparisonTable component", () => {
   it("permite definir manualmente outra tentativa como baseline ao clicar em Definir Base", () => {
     render(<ComparisonTable attempts={[attemptNN, attemptTwoOpt]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    // Procura a linha que contém "Vizinho Mais Próximo" e clica no botão "Definir Base" dela
-    const rowNN = screen.getByText("Vizinho Mais Próximo").closest("tr")!;
-    const btnNN = within(rowNN).getByRole("button", { name: /Definir Base/i });
-    fireEvent.click(btnNN);
+    // Botão "Definir base" na linha Ações, na coluna do Vizinho Mais Próximo
+    fireEvent.click(within(cellOf("actions", "att_nn")).getByRole("button", { name: /Definir base/i }));
 
     // Agora Vizinho Mais Próximo vira a baseline
-    expect(screen.getByText("BASELINE")).toBeDefined();
-    expect(screen.getByText("0.0%")).toBeDefined();
+    expect(within(columnHead("att_nn")).getByText("BASELINE")).toBeDefined();
+    expect(cellOf("delta", "att_nn").textContent).toBe("base");
 
     // 2-Opt agora tem delta calculado contra o NN: (750 - 800) / 800 = -6.25% -> -6.3%
-    expect(screen.getByText("-6.3%")).toBeDefined();
+    expect(cellOf("delta", "att_two_opt").textContent).toContain("-6.3%");
   });
-
   it("renderiza cards analíticos no topo: Melhor Individual, Melhor Agrupada e Balanço Multimodal", () => {
     render(<ComparisonTable attempts={[attemptBaseline, attemptNN, attemptTwoOpt, attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} scenarioDeliveryCount={5} />);
 
@@ -387,43 +391,30 @@ describe("ComparisonTable component", () => {
   it("filtra receitas por tabs de modalidades (Individuais, Agrupadas, Referências)", () => {
     render(<ComparisonTable attempts={[attemptBaseline, attemptNN, attemptTwoOpt, attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    // Clica na tab Agrupadas
-    const tabGrouped = screen.getByRole("button", { name: /Agrupadas/i });
-    fireEvent.click(tabGrouped);
+    // Tab Agrupadas: só a coluna da receita agrupada
+    fireEvent.click(screen.getByRole("button", { name: /Agrupadas/i }));
+    expect(screen.queryByTestId("column-att_grouped")).not.toBeNull();
+    expect(screen.queryByTestId("column-att_nn")).toBeNull();
 
-    // Na tabela só deve constar a receita agrupada
-    const tableBody = screen.getByRole("table");
-    expect(within(tableBody).getByText("2-Opt Agrupado")).toBeDefined();
-    expect(within(tableBody).queryByText("Vizinho Mais Próximo")).toBeNull();
+    // Tab Individuais
+    fireEvent.click(screen.getByRole("button", { name: /Individuais/i }));
+    expect(screen.queryByTestId("column-att_two_opt")).not.toBeNull();
+    expect(screen.queryByTestId("column-att_nn")).not.toBeNull();
+    expect(screen.queryByTestId("column-att_grouped")).toBeNull();
 
-    // Clica na tab Individuais
-    const tabIndividual = screen.getByRole("button", { name: /Individuais/i });
-    fireEvent.click(tabIndividual);
-
-    expect(within(tableBody).getByText("2-Opt Refinado")).toBeDefined();
-    expect(within(tableBody).getByText("Vizinho Mais Próximo")).toBeDefined();
-    expect(within(tableBody).queryByText("2-Opt Agrupado")).toBeNull();
-
-    // Clica na tab Referências
-    const tabReference = screen.getByRole("button", { name: /Referências/i });
-    fireEvent.click(tabReference);
-
-    expect(within(tableBody).getByText("Ordem Original")).toBeDefined();
-    expect(within(tableBody).queryByText("Vizinho Mais Próximo")).toBeNull();
+    // Tab Referências
+    fireEvent.click(screen.getByRole("button", { name: /Referências/i }));
+    expect(screen.queryByTestId("column-att_baseline")).not.toBeNull();
+    expect(screen.queryByTestId("column-att_nn")).toBeNull();
   });
-
-  it("ordena receitas do menor score para o maior score com badges de ranking", () => {
+  it("ordena as colunas pelo ranking com o 1º colocado destacado", () => {
     render(<ComparisonTable attempts={[attemptNN, attemptTwoOpt]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    // 2-Opt (score 750) deve vir antes de NN (score 800) e ter o badge 🏆 #1
-    const rows = screen.getAllByRole("row");
-    // row 0 é o thead, row 1 é o 1º colocado (2-Opt), row 2 é o 2º colocado (NN)
-    expect(rows[1].textContent).toContain("2-Opt Refinado");
-    expect(rows[1].textContent).toContain("🏆 #1");
-    expect(rows[2].textContent).toContain("Vizinho Mais Próximo");
-    expect(rows[2].textContent).toContain("#2");
+    // 2-Opt (melhor) vem antes do NN e recebe o selo de 1º colocado
+    expect(headerIndex("att_two_opt")).toBeLessThan(headerIndex("att_nn"));
+    expect(within(columnHead("att_two_opt")).getByText("1º colocado")).toBeDefined();
+    expect(within(columnHead("att_nn")).getByText("2º")).toBeDefined();
   });
-
   it("garante que receitas de referência recebem badge Ref e não disputam troféu #1 com algoritmos", () => {
     // attemptBaseline tem score 1000, mas mesmo se tivesse menor score que attemptNN, não deve receber #1
     const baselineMelhorScore: LabRunAttempt = {
@@ -433,40 +424,25 @@ describe("ComparisonTable component", () => {
 
     render(<ComparisonTable attempts={[baselineMelhorScore, attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    const table = screen.getByRole("table");
-    const rowBaseline = within(table).getByText("Ordem Original").closest("tr")!;
-    const rowNN = within(table).getByText("Vizinho Mais Próximo").closest("tr")!;
+    // Referência na primeira coluna com selo Ref, sem o 1º colocado
+    expect(headerIndex("att_baseline")).toBe(1);
+    expect(within(columnHead("att_baseline")).getByText("Ref")).toBeDefined();
+    expect(within(columnHead("att_baseline")).queryByText("1º colocado")).toBeNull();
 
-    // Baseline tem badge 'Ref' na primeira coluna (#), não #1
-    expect(within(rowBaseline).getByText("Ref")).toBeDefined();
-    expect(within(rowBaseline).queryByText("🏆 #1")).toBeNull();
-
-    // Vizinho Mais Próximo é o algoritmo campeão e recebe 🏆 #1
-    expect(within(rowNN).getByText("🏆 #1")).toBeDefined();
+    // Vizinho Mais Próximo é o algoritmo campeão
+    expect(within(columnHead("att_nn")).getByText("1º colocado")).toBeDefined();
   });
-
-  it("exibe colunas detalhadas de Dist. Total, Tempo Veículo e Tempo a Pé", () => {
+  it("exibe distância total, do veículo e a pé, e os tempos separados em linhas", () => {
     render(<ComparisonTable attempts={[attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
 
-    // Cabeçalhos devem existir
-    expect(screen.getByText(/Dist\. Total/i)).toBeDefined();
-    expect(screen.getByText("Tempo Veículo")).toBeDefined();
-    expect(screen.getByText("Tempo a Pé")).toBeDefined();
-
-    const table = screen.getByRole("table");
-    const row = within(table).getByText("2-Opt Agrupado").closest("tr")!;
     // Dist total: 2200m veículo + 450m a pé = 2650m -> 2.65 km
-    expect(within(row).getByText("2.65 km")).toBeDefined();
-    // Dist veículo: 2200m -> 2.20 km
-    expect(within(row).getByText("2.20 km")).toBeDefined();
-    // Dist a pé: 450m
-    expect(within(row).getByText("450 m")).toBeDefined();
-    // Tempo veículo: 280s -> 4min 40s
-    expect(within(row).getByText("4min 40s")).toBeDefined();
-    // Tempo a pé: 270s -> 4min 30s
-    expect(within(row).getByText("4min 30s")).toBeDefined();
+    expect(cellOf("distance-total", "att_grouped").textContent).toContain("2.65 km");
+    expect(cellOf("distance-vehicle", "att_grouped").textContent).toContain("2.20 km");
+    expect(cellOf("distance-walk", "att_grouped").textContent).toContain("450 m");
+    // Tempo veículo: 280s -> 4min 40s; tempo a pé: 270s -> 4min 30s
+    expect(cellOf("time-vehicle", "att_grouped").textContent).toContain("4min 40s");
+    expect(cellOf("time-walk", "att_grouped").textContent).toContain("4min 30s");
   });
-
   it("exibe badge de motor ativo para Valhalla e Local", () => {
     const { rerender } = render(<ComparisonTable attempts={[attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="valhalla" />);
     expect(screen.getByTestId("engine-badge-valhalla")).toBeDefined();
@@ -508,13 +484,29 @@ describe("ComparisonTable component", () => {
     const comTempo = { ...attemptNN, legs: [timeLegFixture(239, 2), timeLegFixture(239, 1)] };
     const { rerender } = render(<ComparisonTable attempts={[comTempo]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
 
-    const linha = screen.getByTestId("time-breakdown-att_nn");
-    expect(linha.textContent).toContain("🚦 3");
-    expect(linha.textContent).toContain("↰ 2");
-    expect(linha.getAttribute("title")).toContain("Semáforos: 3 (45 s)");
+    // Parcelas do A* por tempo em linhas próprias (TASK-BG-067)
+    expect(cellOf("time-signals", "att_nn").textContent).toContain("3 (45 s)");
+    expect(screen.getByTestId("row-time-turns")).toBeDefined();
+    expect(screen.getByTestId("row-time-uturns")).toBeDefined();
     expect(screen.queryByTestId("no-signals-warning")).toBeNull();
 
     rerender(<ComparisonTable attempts={[{ ...attemptNN, legs: [timeLegFixture(0, 0)] }]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
     expect(screen.getByTestId("no-signals-warning").textContent).toContain("sem semáforos");
+  });
+
+  it("mostra motor e fórmula no cabeçalho do card mesmo fora do Valhalla (TASK-BG-067)", () => {
+    render(<ComparisonTable attempts={[attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
+    expect(screen.getByTestId("engine-badge-local-time").textContent).toContain("A* por tempo");
+    const formulaBadge = screen.getByTestId("formula-badge");
+    expect(formulaBadge.textContent).toContain(mockFormula.name);
+    expect(formulaBadge.textContent).toContain(mockFormula.unit);
+    expect(screen.queryByTestId("valhalla-costing-badge")).toBeNull();
+  });
+
+  it("o motor do cabeçalho vem da evidência da rodada, não da seleção atual da tela", () => {
+    const comTempo = { ...attemptNN, legs: [timeLegFixture(239, 2)] };
+    render(<ComparisonTable attempts={[comTempo]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local" />);
+    expect(screen.getByTestId("engine-badge-local-time").textContent).toContain("A* por tempo");
+    expect(screen.queryByTestId("engine-badge-local")).toBeNull();
   });
 });

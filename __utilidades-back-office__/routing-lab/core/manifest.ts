@@ -6,7 +6,7 @@
  * permitindo comparação justa e auditoria offline.
  */
 
-import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, OperationalAssumptions, RouteLeg, Scenario, ScenarioEndpoints, StopMetrics, TechnicalValidity } from "./types";
+import type { AttemptEligibility, CanonicalRouteMetrics, LabStop, OperationalAssumptions, RouteLeg, RoutingEngineId, Scenario, ScenarioEndpoints, StopMetrics, TechnicalValidity } from "./types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { FormulaEvaluationResult } from "../formulas/evaluate";
 import type { RecipeSnapshot } from "./recipe";
@@ -310,4 +310,29 @@ export function createLabRunManifest(params: {
     attempts: params.attempts ?? [],
     winningAttemptId: params.winningAttemptId ?? null,
   };
+}
+
+/** Motor de uma rodada, inclusive o geodésico de quando não havia malha. */
+export type RunRoutingEngine = RoutingEngineId | "synthetic";
+
+/**
+ * Motor com que a rodada rodou, pela evidência gravada (TASK-BG-069). O manifesto não tem campo de motor, mas o
+ * `roadGraphFingerprint` o codifica no momento da rodada ("valhalla:local", sufixo ":time" no A* por tempo,
+ * "synthetic_geodesic_v1" no geodésico, hash do grafo no Local A*), e os trechos carregam prova (Valhalla,
+ * parcelas de tempo do A* por tempo). A seleção atual da tela só vale quando não há evidência: ela pode ter mudado
+ * depois da rodada.
+ */
+export function resolveRunRoutingEngine(input: {
+  readonly roadGraphFingerprint?: string | null;
+  readonly attempts?: readonly LabRunAttempt[];
+  readonly selected?: RoutingEngineId | null;
+  readonly fallback?: RunRoutingEngine;
+}): RunRoutingEngine {
+  const fingerprint = input.roadGraphFingerprint ?? undefined;
+  const legs = (input.attempts ?? []).flatMap((attempt) => attempt.legs ?? []);
+  if (fingerprint === "valhalla:local" || legs.some((leg) => leg.evidence?.providerId === "valhalla")) return "valhalla";
+  if (fingerprint?.endsWith(":time") || legs.some((leg) => leg.timeBreakdown)) return "local-time";
+  if (fingerprint === "synthetic_geodesic_v1") return "synthetic";
+  if (fingerprint) return "local";
+  return input.selected ?? input.fallback ?? "local";
 }
