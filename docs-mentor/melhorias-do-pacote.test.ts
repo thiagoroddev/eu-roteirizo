@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
+import { problemasDeFormaDoPlano, validarReferenciasDoContrato } from "../.mentor/scripts/cmd-plano.ts";
 import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano } from "../.mentor/scripts/tipos.ts";
@@ -28,7 +28,7 @@ import {
   revisar,
   selecionarCarga,
 } from "../.mentor/scripts/cmd-revisar.ts";
-import { tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
+import { HABILIDADES_DE_REVISAO, tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
 import { anotar, PASTAS_DE_RASCUNHO, rascunhosForaDaEstrutura } from "../.mentor/scripts/cmd-anotar.ts";
 import type { Contexto, Ferramenta, Requisito, Tarefa } from "../.mentor/scripts/tipos.ts";
 
@@ -959,6 +959,113 @@ describe("TASK-CHORE-057: cobertura de persistencia local, algoritmos e contrato
     expect(escopoExclusivoDoMentor([...escopoDeSkillGerada, "src/App.tsx"])).toBe(false);
     expect(escopoExclusivoDoMentor([fonte, ".agents/README.md"])).toBe(false);
   });
+});
+
+describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+
+  it("C059-1: skills novas têm descrição de ativação e cópias/índices sincronizados", () => {
+    const indiceAgents = JSON.parse(ler(".agents/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    const indiceClaude = JSON.parse(ler(".claude/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+
+    for (const nome of ["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]) {
+      const fonte = ler(".mentor/skills/" + nome + "/SKILL.md");
+      expect(fonte).toContain("name: " + nome);
+      expect(fonte).toMatch(/description: .*\b(quando|use|mudan[cç]as|avaliar|revisar)\b/i);
+      expect(ler(".agents/skills/" + nome + "/SKILL.md")).toBe(fonte);
+      expect(ler(".claude/skills/" + nome + "/SKILL.md")).toBe(fonte);
+      expect(indiceAgents.copias[nome]).toEqual(indiceClaude.copias[nome]);
+      expect(indiceAgents.copias[nome]?.fonte).toBe(".mentor/skills/" + nome);
+      expect(indiceAgents.copias[nome]?.hash).toMatch(/^[a-f0-9]{64}$/);
+    }
+  });
+
+  it("C059-2: revisão seleciona skills de domínio por caminhos específicos", () => {
+    const carregar = (caminho: string) => selecionarCarga(process.cwd(), [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], []);
+    const nomes = (caminho: string) => carregar(caminho).habilidades.map((h) => h.nome);
+
+    expect(nomes("src/utils/routing/geo.ts")).toContain("roteirizacao-geoespacial");
+    expect(nomes("src/utils/routing/aStar.ts")).toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
+    expect(nomes("src/__tests__/utils/routing/aStar.test.ts")).toContain("avaliacao-algoritmos-de-rota");
+    expect(nomes("src/__tests__/utils/routing/minHeap.test.ts")).toContain("avaliacao-algoritmos-de-rota");
+    expect(nomes("src/components/RouteTable.tsx")).not.toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
+    expect(ler(".mentor/processos/revisao.md")).toContain(tabelaDasAreasDeRevisao());
+    expect(tabelaDasAreasDeRevisao()).toContain("minHeap");
+    expect(HABILIDADES_DE_REVISAO.map((h) => h.habilidade)).toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
+  });
+
+  it("C059-3: forma canônica passa e strings recebem seção/índice em validação local e referenciada", () => {
+    const canonico = {
+      versao: 2,
+      habilidades: {
+        planejamento: [{ nome: "planejamento", motivo: "necessária para a tarefa", origem: ".mentor/skills/planejamento/SKILL.md" }],
+        execucao: [{ nome: "test-design", motivo: "cobrir a regressão", origem: ".mentor/skills/test-design/SKILL.md" }],
+      },
+    } as unknown as Partial<Plano>;
+    expect(problemasDeFormaDoPlano(canonico, false)).toEqual([]);
+    expect(validarReferenciasDoContrato(canonico, {} as never)).toEqual([]);
+
+    const legado = {
+      versao: 2,
+      habilidades: { planejamento: ["planejamento"], execucao: ["test-design"] },
+    } as unknown as Partial<Plano>;
+    const esperados = [
+      'habilidades.planejamento[0]: use { "nome": "...", "motivo": "...", "origem": "..." }, não string',
+      'habilidades.execucao[0]: use { "nome": "...", "motivo": "...", "origem": "..." }, não string',
+    ];
+    expect(problemasDeFormaDoPlano(legado, false)).toEqual(esperados);
+    expect(validarReferenciasDoContrato(legado, {} as never)).toEqual(esperados);
+
+    const origemInvalida = {
+      versao: 2,
+      habilidades: { execucao: [{ nome: "test-design", motivo: "cobrir a regressão", origem: 42 }] },
+    } as unknown as Partial<Plano>;
+    const problemaDeOrigem = ["habilidades.execucao[0].origem precisa ser uma string quando preenchida"];
+    expect(problemasDeFormaDoPlano(origemInvalida, false)).toEqual(problemaDeOrigem);
+    expect(validarReferenciasDoContrato(origemInvalida, {} as never)).toEqual(problemaDeOrigem);
+  });
+
+  it("C059-4: leitura legada carrega o nome string sem undefined", () => {
+    const carga = selecionarCarga(process.cwd(), [], { plano: { habilidades: { execucao: ["test-design"] } } as never }, [], []);
+
+    expect(carga.habilidades.map((h) => h.nome)).toEqual(["revisao", "test-design"]);
+    expect(carga.habilidades.find((h) => h.nome === "test-design")).toMatchObject({
+      nome: "test-design",
+      caminho: ".mentor/skills/test-design/SKILL.md",
+      motivo: "declarada no plano",
+    });
+    expect(carga.habilidades.map((h) => h.nome)).not.toContain("undefined");
+    expect(carga.sugestoes).toEqual([]);
+  });
+
+  it("C059-5: verificar preserva o histórico e a correção tem registro e patch", () => {
+    const res = mentor("verificar");
+    expect(res.status).toBe(0);
+    expect(res.saida).toContain("APROVADO");
+
+    const registro = ler("docs-mentor/melhorias-do-pacote.md");
+    expect(registro).toContain("TASK-CHORE-059");
+    expect(registro).toContain("habilidade `undefined`");
+
+    const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
+    for (const arquivo of [
+      "skills/roteirizacao-geoespacial/SKILL.md",
+      "skills/avaliacao-algoritmos-de-rota/SKILL.md",
+      "processos/revisao.md",
+      "scripts/revisao-incremental.ts",
+      "scripts/cmd-plano.ts",
+      "scripts/cmd-tarefa.ts",
+      "scripts/cmd-revisar.ts",
+    ]) {
+      expect(patches.patches).toContainEqual(
+        expect.objectContaining({
+          arquivo,
+          tarefa_ref: "TASK-CHORE-059",
+          evidencia_teste: expect.stringContaining("C059"),
+        })
+      );
+    }
+  }, 30_000);
 });
 
 describe("TASK-RF-091: escopo do finalizar depois de integrar o ramo principal", () => {

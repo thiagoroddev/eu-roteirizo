@@ -12,17 +12,15 @@
 | `TASK-BG-048` | Laboratorio no motor Valhalla: opcoes descartadas pela malha viaria (pontilhado roxo) aparecem em linha reta porque a matriz do veiculo nao tem tracado; ValhallaRoadProvider.prepararRotas existe desde a TASK-RF-084 mas nunca e chamado (no A* funciona) | - | BG | importante | P/M | RF-64 |
 | `TASK-BG-051` | Separar marcadores sobrepostos no mapa do roteiro, Original e laboratorio: manter acesso individual a cada endereco, distinguir deslocamento visual do pino real e oferecer lista completa e alternativa para densidade extrema, preservando paradas e escopos de pacotes do Original; planejar em fatias antes de executar | - | BG | importante | M/XG | RF-64 |
 | `TASK-BG-059` | Lista detalhada das linhas sem localizacao (endereco como escrito, rastreio e motivo: sem coordenada, invalida, fora da area), com os quatro estados, acessivel pelo aviso no mapa (Original e Meu roteiro), no Sumario e no laboratorio; adiada da F4b (TASK-BG-057) da BG-049 porque o caso nunca ocorreu nos 32 romaneios conhecidos | - | BG | importante | P/M | titulo-autossuficiente |
-| `TASK-BG-062` | Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades) | epico, 2 fatias | BG | importante | G/M | RF-71,RF-64 |
+| `TASK-BG-062` | Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades) | epico, 1 fatias | BG | importante | G/M | RF-71,RF-64 |
 | `TASK-BG-063` | Laboratorio: penalidades do Valhalla mostradas so com o que entra na conta (semaforo e travessia sem efeito, manobra so na escolha do caminho) | - | BG | importante | M/M | RF-71,RF-64 |
-| `TASK-BG-068` | Laboratorio: caminhada pela rede por endereco capturada no motor (item 9) | 3/5 de TASK-BG-062 | BG | importante | M/M | RF-71,RF-64 |
-| `TASK-BG-070` | Laboratorio: popup de todo endereco com a distancia pela rede ate a ancora e rotulo da linha reta | 5/5 de TASK-BG-062 | BG | importante | P/P | RF-71,RF-64 |
+| `TASK-BG-070` | Laboratorio: popup de todo endereco com a distancia pela rede ate a ancora e rotulo da linha reta | 5/6 de TASK-BG-062 | BG | importante | P/P | RF-71,RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |
 | `TASK-CHORE-046` | Lint com tipos: avaliar typescript-eslint recommendedTypeChecked (promessa sem tratamento, acesso inseguro a JSON) e corrigir ou catracar a leva inicial de avisos | - | CHORE | importante | P/M | titulo-autossuficiente |
-| `TASK-CHORE-055` | Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao | epico, 2 fatias | CHORE | importante | XG/XG | titulo-autossuficiente |
+| `TASK-CHORE-055` | Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao | epico, 1 fatias | CHORE | importante | XG/XG | titulo-autossuficiente |
 | `TASK-CHORE-058` | Criar habilidades gerais de seguranca, privacidade e observabilidade | 3/4 de TASK-CHORE-055 | CHORE | importante | M/M | titulo-autossuficiente |
-| `TASK-CHORE-059` | Adicionar habilidades de roteirizacao geoespacial e avaliacao com gatilhos de revisao | 4/4 de TASK-CHORE-055 | CHORE | importante | M/M | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
 | `TASK-DOC-008` | Resolver divergencia entre UI_LABELS.SUMMARY.VIEW_MAP e texto renderizado | - | DOC | desejavel | P/P | titulo-autossuficiente |

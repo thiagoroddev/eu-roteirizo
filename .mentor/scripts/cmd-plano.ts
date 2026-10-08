@@ -48,6 +48,51 @@ export function problemasDeFormaDoPlano(plano: Partial<Plano>, ehGrande: boolean
     const faltando = campos.filter((campo) => !campoPreenchido(campo, (valor as Record<string, unknown>)[campo]))
     if (faltando.length > 0) problemas.push(`secao "${secao}" incompleta no plano: falta ${faltando.join(', ')}`)
   }
+  problemas.push(...problemasDaFormaDasHabilidades(plano))
+  return problemas
+}
+
+/** Forma dos itens declarados em habilidades, incluindo diagnóstico seguro de dados JSON legados. */
+function problemasDaFormaDasHabilidades(plano: Partial<Plano>): string[] {
+  const valor = (plano as Record<string, unknown>).habilidades
+  if (valor === null || valor === undefined) return []
+  if (typeof valor !== 'object' || Array.isArray(valor)) {
+    return ['secao "habilidades" precisa ser um objeto com listas planejamento e/ou execucao']
+  }
+
+  const habilidades = valor as Record<string, unknown>
+  const problemas: string[] = []
+  for (const fase of ['planejamento', 'execucao'] as const) {
+    const itens = habilidades[fase]
+    if (itens === null || itens === undefined) continue
+    if (!Array.isArray(itens)) {
+      problemas.push('habilidades.' + fase + ' precisa ser uma lista de objetos')
+      continue
+    }
+
+    for (const [indice, item] of itens.entries()) {
+      const prefixo = 'habilidades.' + fase + '[' + indice + ']'
+      if (typeof item === 'string') {
+        problemas.push(prefixo + ': use { "nome": "...", "motivo": "...", "origem": "..." }, não string')
+        continue
+      }
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+        problemas.push(prefixo + ': use um objeto { "nome": "...", "motivo": "...", "origem": "..." }')
+        continue
+      }
+
+      const habilidade = item as Record<string, unknown>
+      if (typeof habilidade.nome !== 'string' || !habilidade.nome.trim()) {
+        problemas.push(prefixo + '.nome precisa ser uma string não vazia')
+      }
+      if (typeof habilidade.motivo !== 'string' || !habilidade.motivo.trim()) {
+        problemas.push(prefixo + '.motivo precisa ser uma string não vazia')
+      }
+      if (habilidade.origem !== null && habilidade.origem !== undefined && typeof habilidade.origem !== 'string') {
+        problemas.push(prefixo + '.origem precisa ser uma string quando preenchida')
+      }
+    }
+  }
   return problemas
 }
 
@@ -156,6 +201,7 @@ function verificarSecaoNoTexto(conteudo: string, secao: string): boolean {
 export function validarReferenciasDoContrato(plano: Partial<Plano> | null | undefined, c: Caminhos): string[] {
   if (!plano) return []
   const diagnosticos: string[] = []
+  diagnosticos.push(...problemasDaFormaDasHabilidades(plano))
 
   // Validação de ADRs citadas em decisoes_aplicaveis
   if (plano.decisoes_aplicaveis) {
@@ -186,16 +232,21 @@ export function validarReferenciasDoContrato(plano: Partial<Plano> | null | unde
   }
 
   // Validação de habilidades citadas em habilidades
-  if (plano.habilidades) {
-    const lista = [
-      ...(plano.habilidades.planejamento ?? []),
-      ...(plano.habilidades.execucao ?? []),
-    ]
-    for (const hab of lista) {
-      if (!hab.nome) continue
+  const valorHabilidades = (plano as Record<string, unknown>).habilidades
+  if (valorHabilidades !== null && typeof valorHabilidades === 'object' && !Array.isArray(valorHabilidades)) {
+    const habilidades = valorHabilidades as Record<string, unknown>
+    const lista = ['planejamento', 'execucao'].flatMap((fase) => {
+      const itens = habilidades[fase]
+      return Array.isArray(itens) ? itens : []
+    })
+    for (const item of lista) {
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) continue
+      const hab = item as Record<string, unknown>
+      if (typeof hab.nome !== 'string') continue
       const nome = hab.nome.trim()
       if (!nome) continue
-      if (!hab.origem || !hab.origem.trim()) {
+      if (hab.origem !== null && hab.origem !== undefined && typeof hab.origem !== 'string') continue
+      if (typeof hab.origem !== 'string' || !hab.origem.trim()) {
         const habBuiltin = join(c.raiz, '.mentor', 'skills', nome, 'SKILL.md')
         const habDoc = join(c.docs, 'skills', nome, 'SKILL.md')
         const existeLocal = existe(habBuiltin) || existe(habDoc)

@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Skills de roteirização e habilidades declaradas em formato inválido (TASK-CHORE-059)
+
+- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-059, sobre o pacote v0.16.0.
+- **Caso real:** em 08/10/26, `task revisar TASK-BG-068` exibiu habilidade `undefined` porque o plano guardava `habilidades.execucao` como lista de strings; o contrato documenta objetos com `nome`, `motivo` e `origem`. A validação local ignorava strings e não alertava tarefas abertas. Outras 14 tarefas concluídas usam o formato antigo; não devem ser revalidadas nem migradas.
+- **O que mudou:** `problemasDeFormaDoPlano` agora aponta seção e índice para strings e outros itens inválidos; `validarReferenciasDoContrato` aplica a mesma regra a planos registrados. O leitor da revisão usa o texto da string histórica, e o finalizador reaproveita o diagnóstico específico sem repetir a antiga mensagem genérica. A verificação continua isentando tarefas concluídas/canceladas. Foram criadas as habilidades `roteirizacao-geoespacial` e `avaliacao-algoritmos-de-rota`, com gatilhos nos módulos, serviços, testes e fixtures pertinentes; uma tabela de rotas sem cálculo não carrega essas skills. O aviso posterior a `task gates` (Problema 2) continua adiado.
+- **Arquivos:** `.mentor/skills/roteirizacao-geoespacial/SKILL.md`, `.mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.mentor/scripts/cmd-plano.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/melhorias-do-pacote.test.ts`.
+- **Testes:** C059-1 a C059-5 em `docs-mentor/melhorias-do-pacote.test.ts`: skills e cópias; gatilhos positivos e negativos; validação local e referenciada; leitura histórica; integridade do relatório, histórico concluído e patches. O conjunto focado falhou antes da implementação nos cinco contratos e passou após a correção. `node mentor.mjs gerar` e `node mentor.mjs verificar` conferem os arquivos derivados.
+- **No pacote:** levar as duas skills, os gatilhos, a validação compartilhada, a leitura legada e o teste. Manter o filtro de tarefas concluídas; não migrar os 14 registros históricos. Resolver o aviso após `task gates` em outra fatia.
+
 ### Análise de lacunas de habilidades no planejamento (TASK-CHORE-056)
 
 - **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-056, sobre o pacote v0.16.0.

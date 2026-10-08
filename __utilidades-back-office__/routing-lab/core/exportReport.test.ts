@@ -904,4 +904,104 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("- **Motor de Roteamento**: **A* por tempo (protótipo)**");
     expect(report).not.toContain("**Local (A*)**");
   });
+
+  describe("caminhada da âncora até cada endereço (TASK-BG-068)", () => {
+    const evidenceAttempt = (): LabRunAttempt =>
+      ({
+        attemptId: "att_anchor",
+        recipeId: "grouped-walk-v1",
+        recipeName: "Agrupada Ancora",
+        recipeVersion: "1.0.0",
+        status: "completed",
+        score: 500,
+        scoreBreakdown: { score: 500, unit: "meters", status: "available", terms: [], constantContribution: 0 },
+        durationMs: 1,
+        operationsUsed: 1,
+        stepsUsed: 1,
+        executionMode: "grouped",
+        routeSequence: ["stop_a"],
+        stops: [{ id: "stop_a", anchor: { position: { lat: -22.9845, lng: -43.2045 } }, deliveryIds: ["del_1", "del_2"], packageCount: 3, kind: "grouped" }],
+        eligibility: { isEligible: false, profile: "strict", reasons: ["Limite de caminhada individual violado ou não comprovado."], hasEstimates: false, isComplete: true, isValid: true },
+        comparisonContext: {
+          version: 1,
+          runId: "run",
+          protocolFingerprint: "p",
+          formulaFingerprint: "f",
+          deliveries: [],
+          limits: { enabled: true, maxWalkingRadiusMeters: 150, maxWalkFromStopMeters: 200 },
+        },
+        stopMetrics: [
+          {
+            stopId: "stop_a",
+            walkStreetMeters: 250,
+            estimatedAccessMeters: 30,
+            totalWalkMeters: 280,
+            walkingSeconds: 200,
+            serviceSeconds: 120,
+            overheadSeconds: 30,
+            totalStopSeconds: 350,
+            deliveryCount: 2,
+            packageCount: 3,
+            deliveryUnitCount: 2,
+          },
+        ],
+        constraintEvidence: [
+          {
+            stopId: "stop_a",
+            maxWalkFromAnchorMeters: 230,
+            networkProven: true,
+            addresses: [
+              { deliveryId: "del_1", label: "Rua Visconde de Pirajá, 150", networkMeters: 20, finalLegMeters: 30, totalMeters: 50, walkingSeconds: 36, networkProven: true },
+              { deliveryId: "del_2", label: "Rua Garcia D'Ávila, 80", networkMeters: 200, finalLegMeters: 30, totalMeters: 230, walkingSeconds: 166, networkProven: true },
+            ],
+          },
+        ],
+      }) as LabRunAttempt;
+
+    it("o dossiê lista a distância de cada endereço até a âncora por parada", () => {
+      const attempt = evidenceAttempt();
+      const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });
+      expect(report).toContain("### Caminhada da âncora até cada endereço (pela rede + trecho final)");
+      expect(report).toContain("- **Parada #1** · maior: 230 m > limite 200 m");
+      expect(report).toContain("  - Rua Garcia D'Ávila, 80: **230 m** (rede 200 m + trecho final 30 m) · 2min 46s");
+      expect(report).toContain("  - Rua Visconde de Pirajá, 150: **50 m** (rede 20 m + trecho final 30 m) · 36 s");
+    });
+
+    it("as paradas seguem a ordem da rota, não a ordem da evidência (TASK-BG-071)", () => {
+      const base = evidenceAttempt();
+      const [stopA] = base.stops!;
+      const [evidenceA] = base.constraintEvidence!;
+      const attempt = {
+        ...base,
+        routeSequence: ["stop_b", "stop_a"],
+        stops: [stopA, { ...stopA, id: "stop_b", deliveryIds: ["del_3"], packageCount: 1, kind: "singleton" as const }],
+        constraintEvidence: [
+          evidenceA,
+          {
+            stopId: "stop_b",
+            maxWalkFromAnchorMeters: 12,
+            networkProven: true,
+            addresses: [{ deliveryId: "del_3", label: "Rua Redentor, 191", networkMeters: 0, finalLegMeters: 12, totalMeters: 12, walkingSeconds: 9, networkProven: true }],
+          },
+        ],
+      };
+      const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });
+      const first = report.indexOf("- **Parada #1** · maior: 12 m");
+      const second = report.indexOf("- **Parada #2** · maior: 230 m");
+      expect(first).toBeGreaterThan(-1);
+      expect(second).toBeGreaterThan(first);
+    });
+
+    it("rodada agrupada sem a medida por endereço diz por quê", () => {
+      const attempt = { ...evidenceAttempt(), constraintEvidence: undefined };
+      const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });
+      expect(report).toContain("Sem medida por endereço: rodada gravada antes de a medida por endereço existir");
+    });
+
+    it("a receita inelegível aponta o endereço que estourou o limite de distância a pé da parada", () => {
+      const report = generateComparisonReport([evidenceAttempt()], mockFormula);
+      expect(report).toContain("Parada #1: Rua Garcia D'Ávila, 80 a 230 m da âncora pela rede > limite 200 m");
+      expect(report).not.toContain("Rua Visconde de Pirajá, 150 a 50 m da âncora");
+    });
+  });
 });

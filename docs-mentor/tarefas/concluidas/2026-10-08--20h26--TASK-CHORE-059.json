@@ -1,0 +1,249 @@
+{
+  "id": "TASK-CHORE-059",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Adicionar habilidades de roteirizacao geoespacial e avaliacao com gatilhos de revisao",
+  "fatia_de": "TASK-CHORE-055",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-CHORE-056"
+  ],
+  "ordem_motivo": "A fatia 1 define o criterio reutilizavel para decidir entre habilidade existente, padrao de stack e habilidade nova; as outras aplicam esse criterio a capacidades gerais e ao dominio do projeto.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 17:07",
+  "iniciada_em": "08/10/26 20:02",
+  "commit_base": "c5e44452b6590577a065f462d04c89247933d06d",
+  "concluida_em": "08/10/26 20:26",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      ".mentor/skills/roteirizacao-geoespacial/SKILL.md — nova habilidade para geometria, grafos viários e roteirização geoespacial.",
+      ".mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md — nova habilidade para comparar correção, qualidade e custo dos algoritmos de rota.",
+      ".mentor/scripts/revisao-incremental.ts — registrar gatilhos estreitos das duas habilidades nos caminhos reais do projeto.",
+      ".mentor/scripts/cmd-plano.ts — validar forma de habilidades.planejamento/execucao com diagnóstico de seção e índice; compartilhar a regra com planos registrados.",
+      ".mentor/scripts/cmd-tarefa.ts — remover diagnóstico genérico duplicado dos itens, mantendo os demais requisitos de planos v2.",
+      ".mentor/scripts/cmd-revisar.ts — carregar strings legadas pelo próprio valor sem exibir undefined.",
+      "docs-mentor/melhorias-do-pacote.test.ts — cobrir gatilhos, forma canônica, leitura legada e integridade.",
+      "docs-mentor/melhorias-do-pacote.md — registrar caso real, correção local, arquivos e teste.",
+      ".agents/skills/roteirizacao-geoespacial/SKILL.md — cópia gerada.",
+      ".claude/skills/roteirizacao-geoespacial/SKILL.md — cópia gerada.",
+      ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md — cópia gerada.",
+      ".claude/skills/avaliacao-algoritmos-de-rota/SKILL.md — cópia gerada.",
+      ".agents/skills/.mentor-skills.json — índice gerado.",
+      ".claude/skills/.mentor-skills.json — índice gerado.",
+      ".mentor/processos/revisao.md — tabela gerada com os gatilhos.",
+      "docs-mentor/patches-do-pacote.json — registro gerado das divergências locais."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "As duas habilidades têm gatilhos e fronteiras distintas; cópias e índices gerados correspondem às fontes.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 > C059-1."
+      },
+      {
+        "texto": "Mudanças de geometria/grafo/rota e de algoritmo carregam a habilidade correspondente; tela de rota sem cálculo não carrega skills de domínio.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 > C059-2: selecionarCarga com caminhos positivos/negativos e tabela gerada."
+      },
+      {
+        "texto": "Itens presentes em habilidades.planejamento/execucao são objetos com nome não vazio; strings em plano aberto geram diagnóstico específico com caminho e índice, inclusive em plano registrado.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 > C059-3: problemasDeFormaDoPlano e validarReferenciasDoContrato."
+      },
+      {
+        "texto": "A revisão mostra o valor de uma habilidade histórica em string, sem undefined; tolerância de leitura não torna a string forma válida para tarefa ativa.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 > C059-4: selecionarCarga e validação em separado."
+      },
+      {
+        "texto": "Tarefas concluídas/canceladas permanecem isentas e não são migradas; verificar, registro de pacote e patches locais passam integridade.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 > C059-5: node mentor.mjs verificar e integridade do pacote."
+      }
+    ],
+    "pedido_original": "Em 08/10/26, relatei que task revisar TASK-BG-068 mostrou habilidade undefined para um plano com habilidades.execucao como lista de strings, apesar do contrato esperar objetos { nome, motivo, origem }. Pedi validar a forma em tarefas abertas, isentar concluídas, fazer o leitor tolerar strings históricas, testar e registrar em Corrigidas aqui. Depois pedi: ok altere o epico para incluir o problema 1, o 2 fica pra depois com vc. Autorizei o planejamento desta fatia; implementação depende de aprovação do Portão 1.",
+    "solucao_sugerida": "Manter objetos { nome, motivo, origem } como formato canônico; diagnosticar strings antes do fechamento; ler strings legadas pelo valor sem migrar tarefas concluídas; acrescentar as duas skills de domínio e conectá-las a sinais de revisão. O Problema 2, aviso tardio após task gates, fica adiado.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "JSON Schema com Ajv (MIT), usando type/items/properties/required.",
+        "pegaria_o_caso": "Sim para a forma; compatibilidade histórica e exclusão por estado ainda exigiriam regra própria.",
+        "custo": "Formalizar esquema executável e adicionar dependência para uma validação localizada."
+      },
+      {
+        "pratica": "Zod (MIT), com esquemas runtime tipados e erros granulares.",
+        "pegaria_o_caso": "Sim para a forma; ainda seria necessário manter a política de leitura legada e de estado.",
+        "custo": "Adicionar dependência e duplicar os tipos/verificações locais existentes."
+      },
+      {
+        "pratica": "Helper estreito compartilhado pelo verificar, plano registrado e finalizar, com tolerância só no leitor.",
+        "pegaria_o_caso": "Sim; é a opção recomendada e combina com o validador local já existente.",
+        "custo": "Manter a regra local quando o contrato mudar, coberta pelos testes e registro do pacote."
+      }
+    ],
+    "problema_canonico": "Validação runtime de contratos JSON e leitura compatível de formato legado; seleção de habilidades reutilizáveis por gatilhos de domínio.",
+    "discordancia": {
+      "o_que_faria_diferente": "Centralizar validação e manter a tolerância a strings apenas no leitor. Criar duas skills separadas pois avaliação de algoritmos e raciocínio geoespacial têm gatilhos distintos.",
+      "o_que_preocupa": "Diagnóstico retroativo de tarefas concluídas, mensagem genérica duplicada no finalizador e gatilhos que carreguem skills de algoritmo em mudanças de UI.",
+      "o_que_existe_pronto_80_porcento": "Ajv e Zod validam estruturas gerais, mas não a política de migração seletiva. spike-e-investigacao, test-design e consistencia-do-projeto cobrem experimentos, testes e decisões, não as duas competências de domínio."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Ajv (MIT), validador JSON Schema: https://ajv.js.org/guide/getting-started; licença: https://github.com/ajv-validator/ajv/blob/master/LICENSE.",
+        "Zod (MIT), validação runtime com erros granulares: https://zod.dev/basics; licença: https://github.com/colinhacks/zod/blob/main/packages/zod/package.json.",
+        "Agent Skills / SKILL.md, instruções reutilizáveis com descrição de ativação; formato já usado pelo projeto: https://developers.openai.com/plugins/concepts/skills."
+      ],
+      "motivo_descarte": "Ajv e Zod foram considerados para validação geral, mas não são dependências diretas do projeto e exigiriam manter esquema executável ou uma segunda definição de tipos para um defeito localizado. A política de estado e a leitura legada continuariam customizadas. Adotar SKILL.md sem runtime/plugin externo: o seletor local já faz a descoberta por código.",
+      "o_que_resta_construir": "Helper de validação compartilhado, leitura tolerante no task revisar, duas habilidades de domínio e gatilhos precisos. As alternativas não substituem esses comportamentos; nenhuma semana é economizada neste escopo."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Ajv e Zod fornecem validação runtime geral; Agent Skills oferece formato para instruções. Nenhum cobre transição entre dados ativos e históricos.",
+      "custo_estimado": "Sem nova dependência, licença ou infraestrutura; manutenção de um helper local e duas skills curtas.",
+      "dependencias_ou_infra": "Nenhuma nova; reusar TypeScript, Vitest, mentor gerar, verificar e patch registrar-todos.",
+      "tempo_substituido": "Zero semanas: bibliotecas não substituem leitura histórica, filtro por estado ou autoria das skills."
+    },
+    "impacto": "Somente .mentor/ e registros docs-mentor: catálogo, seleção de habilidades, validação do plano e leitor da revisão. Sem alteração de produto.",
+    "riscos": [
+      "Sem centralizar, o finalizador emitirá diagnóstico duplicado; preservar a exigência de plano v2 ter ao menos uma habilidade.",
+      "Se remover o filtro de estado, verificar pode acusar o legado; teste de integridade cobre o histórico.",
+      "Gatilhos vagos de route podem ativar skills em UI; usar caminhos específicos e teste negativo.",
+      "Tolerar string no leitor não pode validá-la como forma de escrita.",
+      "Skills não devem duplicar ADRs, processos ou padrões de stack."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido foi incluir o Problema 1 no épico. Proponho validação canônica antecipada, leitura legada e testes, junto às duas skills e seus gatilhos já previstos em TASK-CHORE-059. O contrato único liga validação, consumo e seleção da revisão. São oito fontes mantidas (G) e oito saídas listadas; não dividir porque suas provas são complementares. O Problema 2 fica fora.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "XG reavalia divisão conforme arquivos mantidos e independência; saídas geradas não contam no esforço, mas seguem declaradas e verificadas.",
+        "onde_foi_escrita": ".mentor/processos/tarefa.md e docs-mentor/arquitetura/ADR/ADR-012.md",
+        "o_que_elimina_nesta_tarefa": "Contar como decisões independentes cópias, tabelas, índices e registros gerados. Dezesseis caminhos ficam visíveis; oito exigem edição/decisão humana.",
+        "reconfirmada": true,
+        "porque": "ADR-012 segue aplicável. Oito fontes classificam execução G, não XG; validação, leitor e seletor compõem um contrato, sem entregas/validações independentes para divisão."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "TDD com regressões focadas em docs-mentor/melhorias-do-pacote.test.ts; regenerar com node mentor.mjs gerar e conferir node mentor.mjs verificar. Sem gates de produto para melhoria exclusiva do Mentor.",
+      "artefato": null,
+      "casos": "Gatilhos positivos de rota/geometria/algoritmo e negativo em tela sem cálculo; objetos passam e strings em planos ativos recebem caminho/índice, inclusive contrato registrado; leitor mostra o nome string legado sem undefined; tarefas concluídas não são revalidadas nem migradas; cópias e patches locais correspondem às fontes."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Duas habilidades de domínio, gatilhos confiáveis e contrato entre habilidades declaradas e revisão corrigido para tarefas ativas e legado, sem migrar concluídas. Problema 2 permanece fora do épico.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direção aprovada se mantém: CHORE-056 define a análise, CHORE-057/058 cobrem capacidades gerais e segurança/observabilidade, e esta fatia cobre rotas e confiabilidade de seleção."
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Sem ADR de produto aplicável: mudança exclusiva do Mentor. Núcleo §2/§7 isenta gates do produto; a regra de pacote exige correção em .mentor, registro e teste. ADR-012 rege sizing e divisão.",
+      "itens": [
+        {
+          "adr": "ADR-012",
+          "aplicacao": "Oito fontes mantidas classificam execução G; declarar saídas e não dividir sem entregas ou validações independentes.",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/scripts/revisao-incremental.ts: HABILIDADES_DE_REVISAO e gerador da tabela.",
+        ".mentor/scripts/cmd-plano.ts: problemasDeFormaDoPlano e validarReferenciasDoContrato.",
+        ".mentor/scripts/cmd-verificar.ts e cmd-tarefa.ts: filtro de estados e chamada da validação no fechamento.",
+        ".mentor/scripts/cmd-revisar.ts: selecionarCarga/localizarHabilidade.",
+        ".mentor/scripts/tipos.ts: HabilidadeItem representa a forma canônica.",
+        "Skills existentes spike-e-investigacao, test-design e consistencia-do-projeto; usar sem duplicar.",
+        "node mentor.mjs gerar/verificar/patch registrar-todos e docs-mentor/melhorias-do-pacote.test.ts."
+      ],
+      "novos": [
+        {
+          "artefato": "Habilidade para geometria, grafos viários e roteirização geoespacial.",
+          "local": ".mentor/skills/roteirizacao-geoespacial/SKILL.md",
+          "motivo": "Lacuna durável com gatilho distinto nos módulos de geometria/grafo/rota."
+        },
+        {
+          "artefato": "Habilidade para avaliação comparável de algoritmos de roteirização.",
+          "local": ".mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md",
+          "motivo": "Qualidade, correção, custo e baselines têm gatilho mais estreito que a skill geoespacial e não são cobertos pela skill genérica de investigação."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Método obrigatório para inventariar lacunas e detalhar a fatia.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Respeitar decisões e arquitetura locais.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Preservar processo e saída da revisão leve.",
+          "origem": ".mentor/skills/revisao/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Projetar regressões discriminatórias.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Reusar método experimental sem duplicar a orientação.",
+          "origem": ".mentor/skills/spike-e-investigacao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Quatro dimensões (1 baixo, 4 muito alto): incerteza 2, profundidade 2, acoplamento 2, validação discriminatória 2. Escopo aprovado, mas é preciso separar competências, sinais e contrato legado.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Quatro dimensões (1 baixo, 4 muito alto): incerteza 2, profundidade 3, acoplamento 3, validação discriminatória 3. Oito fontes conectam skills, seletor, validação, leitor e testes; casos são determinísticos.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "alto"
+      }
+    },
+    "documentos_herdados": []
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--20h26--TASK-CHORE-059--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "A forma canônica das habilidades é validada antes do fechamento, strings históricas são exibidas pelo valor e as duas habilidades de rota são selecionadas e documentadas pelos gatilhos correspondentes.",
+    "aprendizados": [
+      "O seletor e a tabela gerada precisam refletir o mesmo conjunto de caminhos, incluindo testes de estrutura de prioridade.",
+      "Uma origem de tipo inválido deve parar antes da resolução de arquivo local para evitar exceção e diagnóstico secundário."
+    ],
+    "limites_conhecidos": [
+      "O Problema 2, aviso de revisão ausente após task gates, continua adiado.",
+      "As 14 tarefas concluídas com strings permanecem sem migração; a leitura tolerante evita undefined."
+    ]
+  }
+}

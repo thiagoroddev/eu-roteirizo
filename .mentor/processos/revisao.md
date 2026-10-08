@@ -48,6 +48,8 @@ A revisão de task (`task revisar`) carrega também a habilidade de cada área t
 | `data-modeling` | armazenamento, IndexedDB, esquema ou migração |
 | `github-ci` | esteira (`.github/workflows/`) |
 | `contratos-de-api` | API, handler ou rota de servidor |
+| `roteirizacao-geoespacial` | geometria, grafo viário ou construção de rota (src/utils/routing/, serviços e testes correspondentes) |
+| `avaliacao-algoritmos-de-rota` | algoritmo, estrutura de grafo ou fixture de avaliação (aStar, graph, routePath, autoRouteAnchors, minHeap) |
 
 <!-- mentor:areas-de-revisao:fim -->
 

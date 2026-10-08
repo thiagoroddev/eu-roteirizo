@@ -1363,11 +1363,6 @@ export function finalizar(id: string, flags: Flags = {}): void {
       if (!temPlan && !temExec) {
         impedimentos.push('secao "habilidades" exige itens em planejamento ou execucao')
       }
-      const todasHabs = [...(hab.planejamento ?? []), ...(hab.execucao ?? [])]
-      const habInvalida = todasHabs.some((h) => !h.nome || !h.nome.trim() || !h.motivo || !h.motivo.trim())
-      if (habInvalida) {
-        impedimentos.push('cada item em "habilidades" exige nome e motivo preenchidos')
-      }
     }
 
     // 4. avaliacao

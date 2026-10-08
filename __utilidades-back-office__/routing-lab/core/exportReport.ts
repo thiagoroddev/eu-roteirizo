@@ -331,6 +331,18 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
               violacoes.push(`Parada #${pos}: ${stop.packageCount} pacotes > limite ${limits.maxPackagesPerStop}`);
             }
           });
+          // Distância máxima a pé da parada, por endereço: a evidência da rodada guarda cada um (TASK-BG-068).
+          if (limits.maxWalkFromStopMeters !== undefined) {
+            for (const evidence of att.constraintEvidence ?? []) {
+              const seqPos = sequence.indexOf(evidence.stopId);
+              const pos = seqPos >= 0 ? `#${seqPos + 1}` : evidence.stopId;
+              for (const address of evidence.addresses ?? []) {
+                if (address.totalMeters > limits.maxWalkFromStopMeters) {
+                  violacoes.push(`Parada ${pos}: ${address.label} a ${fmtDist(address.totalMeters)} da âncora pela rede > limite ${fmtDist(limits.maxWalkFromStopMeters)}`);
+                }
+              }
+            }
+          }
           if (violacoes.length > 0) {
             lines.push(`    - Limites estourados por parada:`);
             for (const violacao of violacoes) lines.push(`      - ${violacao}`);
@@ -565,6 +577,52 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
 
   lines.push("");
   return lines.join("\n");
+}
+
+/**
+ * Caminhada da âncora até cada endereço, pela rede + trecho final (TASK-BG-068): é a distância que o limite
+ * "Distância máxima a pé da parada" confere. O circuito a pé só passa por ela no 1º e no último endereço (os que
+ * encostam na âncora); a dos outros é medida à parte.
+ */
+function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): string[] {
+  const evidence = (attempt.constraintEvidence ?? []).filter((item) => (item.addresses?.length ?? 0) > 0);
+  const limit = attempt.comparisonContext?.limits?.maxWalkFromStopMeters;
+  if (evidence.length === 0) {
+    if (attempt.executionMode !== "grouped") return [];
+    return [
+      "### Caminhada da âncora até cada endereço (pela rede + trecho final)",
+      "",
+      limit === undefined
+        ? '_Sem medida por endereço: o limite "Distância máxima a pé da parada" não estava configurado nesta rodada._'
+        : "_Sem medida por endereço: rodada gravada antes de a medida por endereço existir (TASK-BG-068)._",
+      "",
+    ];
+  }
+  // Ordem da rota, pela sequência gravada (TASK-BG-071): o texto do rótulo não é fonte de posição.
+  const sequence = attempt.routeSequence ?? [];
+  const position = (stopId: string) => {
+    const index = sequence.indexOf(stopId);
+    return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
+  };
+  const out: string[] = [];
+  out.push("### Caminhada da âncora até cada endereço (pela rede + trecho final)");
+  out.push("");
+  out.push(
+    `Distância que o limite "Distância máxima a pé da parada"${limit !== undefined ? ` (${fmtDist(limit)})` : ""} confere, sempre medida a partir da âncora. O circuito a pé só passa por ela no 1º e no último endereço.`
+  );
+  out.push("");
+  for (const item of [...evidence].sort((a, b) => position(a.stopId) - position(b.stopId))) {
+    const label = rotulos.get(item.stopId) ?? item.stopId;
+    const limitText = limit === undefined ? "" : item.maxWalkFromAnchorMeters > limit ? ` > limite ${fmtDist(limit)}` : ` (limite ${fmtDist(limit)})`;
+    out.push(`- **${label}** · maior: ${fmtDist(item.maxWalkFromAnchorMeters)}${limitText}${item.networkProven ? "" : " · ⚠️ algum endereço sem prova de rede"}`);
+    for (const address of item.addresses ?? []) {
+      out.push(
+        `  - ${address.label}: **${fmtDist(address.totalMeters)}** (rede ${fmtDist(address.networkMeters)} + trecho final ${fmtDist(address.finalLegMeters)}) · ${fmtDur(address.walkingSeconds)}${address.networkProven ? "" : " · estimado"}`
+      );
+    }
+  }
+  out.push("");
+  return out;
 }
 
 /**
@@ -882,6 +940,7 @@ export function generateFullLabReport(params: LabReportParams): string {
       if (pos && endereco) return `${pos} · ${endereco}`;
       return pos ?? id;
     };
+    lines.push(...anchorWalkLines(focusedAttempt, rotulosDeParada));
 
     // 5. Explicabilidade Algorítmica Passo a Passo
     const tracesToUse = activeTraces ?? focusedAttempt.decisionTrace;

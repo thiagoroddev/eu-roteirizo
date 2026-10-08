@@ -37,6 +37,26 @@ export interface CohortWinners {
   readonly tiedAttemptIds: readonly string[];
 }
 
+/** Caminhada de um endereço até a âncora da parada: pela rede até o ponto em frente a ele + trecho final até o pino (TASK-BG-068). */
+export interface AnchorWalkEvidence {
+  readonly deliveryId: string;
+  /** Endereço legível (notas, pointId ou id), gravado porque o log comparativo não recebe o cenário. */
+  readonly label: string;
+  readonly networkMeters: number;
+  readonly finalLegMeters: number;
+  readonly totalMeters: number;
+  readonly walkingSeconds: number;
+  readonly networkProven: boolean;
+}
+
+/** Evidência do limite de caminhada por parada: o máximo que a elegibilidade usa e, desde a TASK-BG-068, cada endereço. */
+export interface ConstraintEvidence {
+  readonly stopId: string;
+  readonly maxWalkFromAnchorMeters: number;
+  readonly networkProven: boolean;
+  readonly addresses?: readonly AnchorWalkEvidence[];
+}
+
 export interface LabRunAttempt {
   readonly attemptId: string;
   readonly recipeId: string;
@@ -47,7 +67,7 @@ export interface LabRunAttempt {
   readonly comparisonRole?: "candidate" | "reference";
   readonly executionMode?: "individual" | "grouped";
   readonly comparisonContext?: ComparisonContext;
-  readonly constraintEvidence?: readonly { readonly stopId: string; readonly maxWalkFromAnchorMeters: number; readonly networkProven: boolean }[];
+  readonly constraintEvidence?: readonly ConstraintEvidence[];
   readonly validity?: TechnicalValidity;
   readonly validityErrors?: readonly string[];
   readonly eligibility?: AttemptEligibility;

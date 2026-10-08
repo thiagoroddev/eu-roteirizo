@@ -26,7 +26,17 @@ import { createEffectiveObjectiveEvaluator } from "./objective";
 import { buildPreRoutingGroupsAsync } from "../grouping/preRouting";
 import { prepareStopSequenceAdapter, reconstructGroupedSolution } from "./stopAdapter";
 import { BudgetController, type BudgetOptions, BudgetExhaustedError, ExecutionCancelledError } from "./budget";
-import { type ComparisonContext, type LabRunManifest, type LabRunAttempt, type LabRunStatus, createLabRunManifest, canonicalJsonStringify, sha256, computeFormulaFingerprint } from "./manifest";
+import {
+  type AnchorWalkEvidence,
+  type ComparisonContext,
+  type LabRunManifest,
+  type LabRunAttempt,
+  type LabRunStatus,
+  createLabRunManifest,
+  canonicalJsonStringify,
+  sha256,
+  computeFormulaFingerprint,
+} from "./manifest";
 import { validateEndpoints } from "./endpoints";
 import { projectExecutableScenario } from "./scenario";
 import { walkTarget } from "./vehicleAnchor";
@@ -419,6 +429,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
           constraintEvidence = stopAdapter.stops.map((stop) => {
             let maxWalkFromAnchorMeters = 0;
             let networkProven = true;
+            // Cada endereço, não só o maior: o dossiê mostra e atribui o limite por endereço (TASK-BG-068).
+            const addresses: AnchorWalkEvidence[] = [];
             for (const id of stop.deliveryIds) {
               budgetController.checkCancelled();
               budgetController.consumeOperations(1);
@@ -429,10 +441,22 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
               }
               // Até o endereço: pela rede até o ponto em frente a ele, mais o trecho final até o pino (TASK-BG-043).
               const segment = walkingProvider.findWalkingSegment(stop.anchor.position, walkTarget(delivery));
-              maxWalkFromAnchorMeters = Math.max(maxWalkFromAnchorMeters, segment.distanceMeters + (delivery.estimatedAccessMeters ?? 0));
-              networkProven = networkProven && segment.isConnected && segment.evidence.isNetworkProven;
+              const finalLegMeters = delivery.estimatedAccessMeters ?? 0;
+              const totalMeters = segment.distanceMeters + finalLegMeters;
+              const addressProven = segment.isConnected && segment.evidence.isNetworkProven;
+              maxWalkFromAnchorMeters = Math.max(maxWalkFromAnchorMeters, totalMeters);
+              networkProven = networkProven && addressProven;
+              addresses.push({
+                deliveryId: delivery.id,
+                label: delivery.notes || delivery.pointId || delivery.id,
+                networkMeters: segment.distanceMeters,
+                finalLegMeters,
+                totalMeters,
+                walkingSeconds: segment.durationSeconds + finalLegMeters / (assumptions.walkingSpeedMps || DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps),
+                networkProven: addressProven,
+              });
             }
-            return { stopId: stop.id, maxWalkFromAnchorMeters, networkProven };
+            return { stopId: stop.id, maxWalkFromAnchorMeters, networkProven, addresses };
           });
         }
       } else {
