@@ -6,19 +6,41 @@ Status: rascunho de planejamento. A autorização desta sessão cobre a elabora�
 
 O laboratório já compara receitas simples sobre uma matriz viária comum, mas ainda não tem uma referência de busca combinatória mais forte para sequenciar um conjunto fixo de paradas. O objetivo é adicionar OR-Tools como mais uma receita experimental e medir quando ela melhora distância, tempo operacional modelado e demais métricas comuns, sem confundir uma solução melhor com prova de ótimo global.
 
-O primeiro recorte é o problema de sequenciamento de veículo único (TSP aberto ou fechado conforme os endpoints da tentativa), com paradas e âncoras já preparadas. Valhalla continua responsável por produzir tempos e distâncias direcionados da rede; OR-Tools escolhe uma ordem usando a matriz fornecida. O avaliador físico atual reconstrói e valida a solução para que OR-Tools e receitas existentes sejam comparados sob a mesma régua.
+O primeiro recorte é o problema de sequenciamento de veículo único (TSP aberto ou fechado conforme os endpoints da tentativa), com paradas e âncoras já preparadas. O motor de rotas ativo no laboratório (seja Local A*, A* por tempo ou Valhalla) continua responsável por produzir tempos e distâncias direcionados da rede (`DirectedDistanceMatrix`); OR-Tools escolhe uma ordem usando a matriz fornecida, de forma 100% agnóstica de qual motor gerou os custos. O avaliador físico atual reconstrói e valida a solução para que OR-Tools e receitas existentes sejam comparados sob a mesma régua.
 
 O ganho esperado é uma referência comparativa de qualidade: quantificar em quais cenários a busca do OR-Tools vence as construções heurísticas simples e qual orçamento de tempo/custo computacional isso exige. Não se promete superioridade em todos os casos, ótimo global, redução de tempo de atendimento ou mudança da roteirização do app.
 
 ## Evidências e reuso
 
 - `__utilidades-back-office__/routing-lab/core/recipe.ts`: uma receita hoje recebe cenário, matriz dirigida, fórmula, endpoints e orçamento, e `execute` retorna resultado síncrono.
-- `__utilidades-back-office__/routing-lab/core/runner.ts`: constrói matrizes para entregas/paradas, prepara agrupamentos fixos, executa receitas e passa a sequência ao avaliador físico comum.
-- `__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts`: obtém tempos e distâncias da matriz Valhalla (`sources_to_targets`). A nova receita não deve recalcular estrada nem copiar o motor de roteamento.
+- `__utilidades-back-office__/routing-lab/core/runner.ts`: constrói matrizes para entregas/paradas usando o motor de rotas selecionado (`RoadRoutingProvider`), prepara agrupamentos fixos, executa receitas e passa a sequência ao avaliador físico comum.
+- `__utilidades-back-office__/routing-lab/providers/matrix.ts`: contrato de `DirectedDistanceMatrix`. Qualquer um dos 3 motores de rota do laboratório (`Local (A*)`, `A* por tempo` ou `Valhalla (Local)`) alimenta essa matriz. A nova receita consome a matriz pronta e não recalcula estradas.
 - `__utilidades-back-office__/routing-lab/core/objective.ts`: fornece objetivo efetivo da receita, separado da avaliação física final.
-- O protótipo externo `../valhalla-teste/ortools_solver.py` demonstra uma função Python que consome matrizes e resolve sequenciamento aberto; pode orientar a prova de conceito. Seu endpoint, obtenção de grafo/rotas e formatos de importação/exportação não são contratos do laboratório e não devem ser copiados sem revisão.
+- O protótipo externo `../valhalla-teste/` demonstra a viabilidade do solver:
+  - Já consome tanto planilhas brutas de romaneio (.xlsx / .csv da Shopee) quanto JSONs exportados do app Eu Roteirizo (`eu-roteirizo/roteiro/v1`). No laboratório oficial, essa ingestão já é tratada por `scenarioImport.ts`.
+  - Prova o modelo de TSP aberto via dummy node com custo zero em `ortools_solver.py` e parametrização com `first_solution_strategy` e `local_search_metaheuristic` (Guided Local Search).
+  - O protótipo utilizava OSRM/Haversine e seu próprio cálculo de distâncias/tempos; no laboratório oficial, o OR-Tools consumirá estritamente a matriz dirigida assimétrica do motor ativo no laboratório (Local A*, A* por tempo ou Valhalla), garantindo neutralidade e rigor viário.
 - O protótipo classifica qualquer solução encontrada como `OPTIMAL`, inclusive sem evidência de prova de otimalidade. A fatia de investigação deve corrigir essa interpretação: reportar status real do solver, limite atingido e qualidade da solução separadamente.
 - O protótipo contém conjuntos de dados pessoais rastreados. Não copiar valores, arquivos ou fixtures; usar casos sintéticos e dados anonimizados e minimizados.
+
+## Taxonomia e Categorização: Categoria Própria vs Categoria Operacional
+
+O usuário levantou a questão: *"É para ficar como uma das receitas, talvez precise de uma categoria própria, não sei, planeje"*.
+A resposta técnica divide-se em dois níveis distintos:
+
+1. **Categoria Operacional no Motor de Avaliação (`AttemptCategory` em `categorization.ts`):**
+   - No motor de avaliação, existem 3 categorias canônicas: `individual`, `grouped` e `reference`.
+   - O OR-Tools **não deve** criar uma terceira modalidade isolada de tentativa no motor, pois isso quebraria o cálculo de elegibilidade e o dossiê de trade-off (`computeTradeOffDossier`).
+   - O OR-Tools compete operacionalmente como `individual` (quando atua sobre matriz de entregas unitárias) e como `grouped` (quando atua sobre matriz de âncoras de paradas com tempos de serviço modelados). Ambas as modalidades usam o mesmo solver de matriz $N \times N$.
+
+2. **Família / Paradigma no Catálogo de Receitas e UI (`RecipeFamily` / `RecipeCatalog`):**
+   - **SIM, no Catálogo de Receitas é recomendada uma categoria/família própria!**
+   - Famílias no catálogo:
+     - *Heurísticas Clássicas Construtivas* (Nearest Neighbor, Cheapest Insertion — instantâneas, microssegundos).
+     - *Refinadores Locais* (2-Opt, Relocate — busca local, milissegundos).
+     - *Solvers Combinatoriais / Metaheurísticas* (**Google OR-Tools** — Guided Local Search, Tabu, Simulated Annealing com orçamento de segundos e parâmetros avançados).
+     - *Rotas de Referência* (Romaneio Bruto, App Eu Roteirizo, Spike 003).
+   - Essa categoria própria no catálogo permite explicitar tempos de busca, parâmetros (timeLimitSec, metaheuristic) e indicar visualmente o status da ponte/serviço local (ex.: "Disponível" vs "Serviço local offline").
 
 ## Alternativas profissionais e recomendação
 
@@ -29,14 +51,14 @@ O ganho esperado é uma referência comparativa de qualidade: quantificar em qua
 | Executar Python apenas como subprocesso do CLI | Ponte inicial pequena e fácil de depurar | Browser Worker não pode lançar subprocesso; comparação na UI não teria paridade sem outro executor |
 | Reimplementar solver em TypeScript ou WASM | Poderia manter execução no Worker | Reimplementa/introduz runtime de otimização, aumenta escopo e não reutiliza a biblioteca consolidada |
 
-Recomendação: investigar primeiro a fronteira do executor. Manter a receita como participante do catálogo comum e usar o solver Python/OR-Tools como adaptador local, caso uma ponte segura e testável sirva ao laboratório e ao CLI. Não decidir silenciosamente entre serviço local e subprocesso: a primeira fatia deve comparar as opções e apresentar consequências. Se a UI precisar do mesmo solver, subprocesso somente no CLI não é solução completa.
+Recomendação: investigar primeiro a fronteira do executor. Manter a receita como participante do catálogo comum (sob a família de Solvers Combinatoriais) e usar o solver Python/OR-Tools como adaptador local, caso uma ponte segura e testável sirva ao laboratório e ao CLI. Não decidir silenciosamente entre serviço local e subprocesso: a primeira fatia deve comparar as opções e apresentar consequências. Se a UI precisar do mesmo solver, subprocesso somente no CLI não é solução completa.
 
 ## Contratos comuns e limites de escopo
 
 - Matriz direcionada, com assimetria preservada; custo inacessível segue representação e validação atuais, sem converter ausência em zero.
 - Universo de entregas/paradas invariável: todos os IDs precisam aparecer exatamente uma vez, exceto nós de início/fim que são apenas extremos externos e não contam como entrega.
 - Início/fim seguem as políticas e endpoints do cenário; sequência aberta não deve receber retorno implícito.
-- Primeiro comparativo mantém partição de paradas, âncoras, circuitos a pé, perfil Valhalla, fórmula e critérios de validade constantes entre receitas.
+- Primeiro comparativo mantém partição de paradas, âncoras, circuitos a pé, motor viário selecionado e seu perfil, fórmula e critérios de validade constantes entre receitas.
 - O resultado do solver não substitui métricas físicas. O runner existente recalcula a rota e sua validade.
 - Registrar duração, orçamento, versão do OR-Tools, estratégia/parâmetros e status de busca. `FEASIBLE`/limite atingido pode ser solução válida; não afirmar `OPTIMAL` sem status de prova correspondente.
 - Primeira onda não inclui otimizar agrupamento junto com ordem, mover âncoras, substituir receitas simples, integrar ao app público nem buscar estacionamento.
