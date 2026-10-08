@@ -727,4 +727,106 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("| -118 m |");
     expect(report).not.toContain("+-");
   });
+
+  it("distancia total soma veiculo e caminhada (TASK-BG-061 item 1)", () => {
+    const metrics = {
+      ...mockAttempts[0].metrics!,
+      vehicleDistanceMeters: 7860,
+      walkStreetMeters: 3000,
+      estimatedAccessMeters: 460,
+    };
+
+    const report = generateSequenceReport(mockScenario, ["del_1", "del_2", "del_3"], mockAttempts[0].legs, undefined, undefined, metrics);
+
+    // 7,86 km de veículo + 3,46 km de caminhada (rede 3000 m + trecho final 460 m) = 11,32 km,
+    // com a decomposição explícita, em vez de mostrar só o veículo.
+    expect(report).toContain("Distância Total Percorrida (veículo + caminhada)");
+    expect(report).toContain("11.32 km (veículo 7.86 km + caminhada 3.46 km)");
+  });
+
+  it("trechos numerados pela posicao na rota (TASK-BG-061 item 2)", () => {
+    const report = generateSequenceReport(mockScenario, ["del_1", "del_2", "del_3"], mockAttempts[0].legs);
+
+    expect(report).toContain("`Parada #1`");
+    expect(report).toContain("`Parada #2`");
+    expect(report).toContain("`Parada #3`");
+    // não identifica o trecho pelo id interno del_/pt_
+    expect(report).not.toContain("`del_1`");
+    expect(report).not.toContain("del_pt");
+  });
+
+  it("dossie mostra limite violado e parada por receita (TASK-BG-061 item 3)", () => {
+    const attempt: LabRunAttempt = {
+      attemptId: "att_inelegivel",
+      recipeId: "grouped-walk-v1",
+      recipeName: "Agrupada Caminhada Longa",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      score: 999,
+      scoreBreakdown: {
+        score: 999,
+        unit: "meters",
+        status: "available",
+        terms: [{ metric: "vehicleDistanceMeters", rawValue: 999, weight: 1, enabled: true, contribution: 999, status: "available" }],
+        constantContribution: 0,
+      },
+      durationMs: 10,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      executionMode: "grouped",
+      routeSequence: ["stop_a", "stop_b"],
+      eligibility: {
+        isEligible: false,
+        profile: "strict",
+        reasons: ["Limite de caminhada individual violado ou não comprovado."],
+        hasEstimates: false,
+        isComplete: true,
+        isValid: true,
+      },
+      comparisonContext: {
+        version: 1 as const,
+        runId: "run",
+        protocolFingerprint: "p",
+        formulaFingerprint: "f",
+        deliveries: [],
+        limits: { enabled: true, maxWalkingRadiusMeters: 150, maxTotalWalkMeters: 200 },
+      },
+      stopMetrics: [
+        {
+          stopId: "stop_a",
+          walkStreetMeters: 120,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 120,
+          walkingSeconds: 60,
+          serviceSeconds: 60,
+          overheadSeconds: 10,
+          totalStopSeconds: 130,
+          deliveryCount: 1,
+          packageCount: 1,
+          deliveryUnitCount: 1,
+        },
+        {
+          stopId: "stop_b",
+          walkStreetMeters: 350,
+          estimatedAccessMeters: 0,
+          totalWalkMeters: 350,
+          walkingSeconds: 150,
+          serviceSeconds: 60,
+          overheadSeconds: 10,
+          totalStopSeconds: 220,
+          deliveryCount: 2,
+          packageCount: 2,
+          deliveryUnitCount: 2,
+        },
+      ],
+    };
+
+    const report = generateComparisonReport([attempt], mockFormula);
+
+    expect(report).toContain("Elegibilidade");
+    expect(report).toContain("Motivo: Limite de caminhada individual violado ou não comprovado.");
+    // stop_b (posição 2 na rota) estourou o limite de caminhada total; stop_a (120 m) está dentro.
+    expect(report).toContain("Parada #2: caminhada total 350 m > limite 200 m");
+    expect(report).not.toContain("Parada #1: caminhada total");
+  });
 });

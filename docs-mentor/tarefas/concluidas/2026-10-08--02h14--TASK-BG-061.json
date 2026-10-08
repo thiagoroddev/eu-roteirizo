@@ -1,0 +1,202 @@
+{
+  "id": "TASK-BG-061",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: dossie com distancia total de veiculo + caminhada correta, trechos identificados pela parada e limite violado por receita",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 01:15",
+  "iniciada_em": "08/10/26 01:33",
+  "commit_base": "63cdba4bcb8759973771f8520d0309e9c3b2b66e",
+  "concluida_em": "08/10/26 02:14",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - generateSequenceReport recebe metrics opcional; a linha 'Distancia Total Percorrida (veiculo + caminhada)' passa a somar vehicleDistanceMeters + routeWalkMeters(metrics); o label de cada trecho passa a 'Parada #<posicao na rota>' (mesma numeracao idx+1 do card); a secao por-receita passa a imprimir eligibility.reasons e as paradas (por posicao) que estouraram cada limite, re-derivadas de stopMetrics vs limits; generateFullLabReport passa att.metrics ao generateSequenceReport",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - caracterizacao previa e casos novos: total = veiculo + caminhada; trechos numerados pela posicao na rota; receita inelegivel mostra motivo e parada"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A linha 'Distancia Total Percorrida (veiculo + caminhada)' do dossie soma a distancia do veiculo com a caminhada (rede + trecho final, via routeWalkMeters), batendo com a decomposicao por-receita",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > distancia total soma veiculo e caminhada"
+      },
+      {
+        "texto": "Os trechos da sequencia sao identificados por 'Parada #<posicao na rota>', a mesma numeracao do card 'Sequencia Completa de Paradas', sem ids del_pt_/stop_",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > trechos numerados pela posicao na rota"
+      },
+      {
+        "texto": "Para cada receita inelegivel, o dossie imprime o motivo (eligibility.reasons) e as paradas (por posicao) que estouraram cada limite",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossie mostra limite violado e parada por receita"
+      }
+    ],
+    "pedido_original": "Item 4 da TASK-BG-039 (split de 08/10/26): no dossie do romaneio 06-07-2026.xlsx no A*, a 'Distancia Total Percorrida (veiculo + caminhada)' mostra so o veiculo (7,86 km; com caminhada seriam 11,32 km); trechos identificados por del_pt_ em vez da parada; o dossie nao diz qual limite cada receita violou nem em qual parada. O mantenedor pediu 'iniciar o planejamento da primeira' e, na decisao do item 3, respondeu 'rederivar ok'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (reconciliacao de agregados e atribuicao de violacao de restricao num relatorio)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; o escopo e um conserto de apresentacao do relatorio, com os dados ja disponiveis.",
+      "o_que_preocupa": "Confirmar que routeWalkMeters(metrics) reconcilia com a soma das paradas no cenario agrupado; coberto por teste de reconciliacao.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma lib externa; o helper routeWalkMeters e os dados de elegibilidade/stopMetrics ja existem no projeto."
+    },
+    "impacto": "Apenas o texto do relatorio/dossie Markdown (core/exportReport.ts) e seu teste. Nao toca motor de rota, score, nem o modulo de elegibilidade (core/eligibility.ts).",
+    "riscos": [
+      "No cenario agrupado a soma por-trecho de walkDistanceMeters nao cobre o circuito a pe interno das paradas; mitigado usando o agregado canonico routeWalkMeters(metrics) e teste de reconciliacao.",
+      "A re-derivacao do item 3 depende de 'limits' estar acessivel no ponto do relatorio; se nao estiver, e threado junto com as metricas, dentro do escopo."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram o conserto de 3 defeitos de um dossie; proponho editar funcoes de relatorio ja existentes (generateSequenceReport/generateComparisonReport/generateFullLabReport) mais testes, sem artefato novo, sem tocar motor nem elegibilidade. Y e do tamanho de X.",
+    "decisoes_aplicaveis": "Nenhum ADR de relatorio no projeto (docs-mentor so possui padroes-de-stack python-ortools e tailwind). Segue as convencoes ja presentes em exportReport.ts: helper routeWalkMeters para a caminhada, CanonicalRouteMetrics como fonte canonica e numeracao de parada por posicao (idx+1) identica ao card RouteDetailsList.",
+    "reuso": {
+      "existentes": [
+        "routeWalkMeters (soma rede + trecho final)",
+        "fmtDist / fmtDur",
+        "CanonicalRouteMetrics / StopMetrics",
+        "AttemptEligibility.reasons",
+        "numeracao idx+1 por posicao do card RouteDetailsList.tsx"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "profundidade_raciocinio",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Reconciliar a conta de caminhada e atribuir a violacao de limite por parada exige raciocinio; acoplamento baixo (1 arquivo de producao + 1 de teste), incerteza baixa (os dados ja existem), validacao tratavel por teste deterministico."
+    },
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "XG (12+ arquivos) exige divisao antes de executar (processos/tarefa.md)",
+        "onde_foi_escrita": ".mentor/processos/tarefa.md (e skill planejamento: XG exige divisao antes de executar)",
+        "o_que_elimina_nesta_tarefa": "A divisao ja ocorreu no split da BG-039; esta tarefa toca 1 arquivo de producao + 1 de teste (nao-XG).",
+        "reconfirmada": true,
+        "porque": "Reconfirmada: escopo M, dois arquivos; nenhuma divisao adicional necessaria."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Smoke consultivo: gerar o dossie de um romaneio no A* e conferir (1) a linha de Distancia Total, (2) a numeracao dos trechos por posicao, (3) os motivos/paradas de violacao numa receita inelegivel.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 01:48",
+      "commit_execucao": "63cdba4bcb8759973771f8520d0309e9c3b2b66e",
+      "arvore_hash": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-061-tipos-1791434901542.log",
+      "chave_cache": "3d7beeaceea19f1fbd8c5a7589488bc7d8c73f782857572ab63b89653ccea88a",
+      "digest_insumos": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 01:48",
+      "commit_execucao": "63cdba4bcb8759973771f8520d0309e9c3b2b66e",
+      "arvore_hash": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-061-lint-1791434924762.log",
+      "chave_cache": "eecccc94416e4ce94490b8e7037654d2953e316b4632c0c100ea281acc2d95f3",
+      "digest_insumos": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-061\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:981573) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 01:49",
+      "commit_execucao": "63cdba4bcb8759973771f8520d0309e9c3b2b66e",
+      "arvore_hash": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-061-testes-1791434965651.log",
+      "chave_cache": "51ad2ae388eeabaffd5374ba24cbfd26597925fd6114c9042b12a7a0ac358b0f",
+      "digest_insumos": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 01:49",
+      "commit_execucao": "63cdba4bcb8759973771f8520d0309e9c3b2b66e",
+      "arvore_hash": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-061-build-1791434981411.log",
+      "chave_cache": "6602b94da7c82365fc194a368708b7f0bee181bd59e296dc0847b1b14997e6af",
+      "digest_insumos": "d01b0474149b066bd6d2e758e13dec3253852000",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--02h14--TASK-BG-061--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Dossie do laboratorio corrigido em core/exportReport.ts: a Distancia Total soma veiculo + caminhada (routeWalkMeters) com decomposicao; os trechos da sequencia sao numerados por posicao (Parada #N, igual ao card); e cada receita candidata inelegivel mostra o motivo e a parada que estourou cada limite, re-derivado de stopMetrics vs limits sem tocar o motor de elegibilidade.",
+    "aprendizados": [
+      "A caminhada total nao esta nos legs (walkDistanceMeters exclui acesso final e circuito interno); a fonte canonica e routeWalkMeters(metrics) = walkStreetMeters + estimatedAccessMeters.",
+      "AttemptEligibility.reasons e de nivel de rota; a atribuicao por parada precisa ser re-derivada de stopMetrics vs comparisonContext.limits.",
+      "A tentativa de referencia e inelegivel por design (apenas visual); relatorios que listam motivos de inelegibilidade devem excluir comparisonRole === 'reference'."
+    ],
+    "limites_conhecidos": [
+      "O bloco de elegibilidade por parada so aparece para tentativas 'completed' com scoreBreakdown na secao de decomposicao por receita; receitas que falham antes de pontuar nao entram nessa secao.",
+      "A atribuicao de parada cobre os limites maxTotalWalkMeters, maxLoopStreetMeters e maxPackagesPerStop; maxWalkFromStopMeters nao foi atribuido por parada nesta tarefa."
+    ]
+  }
+}
