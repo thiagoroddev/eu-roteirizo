@@ -204,7 +204,15 @@ export function selecionarCarga(
     const tocou = escopo.find((a) => h.caminho(a.caminho))
     if (tocou) adicionarHabilidade(h.habilidade, `tocou ${tocou.caminho}`, true)
   }
-  for (const h of tarefa.plano?.habilidades?.execucao ?? []) adicionarHabilidade(h.nome, 'declarada no plano', true)
+  const habilidadesDeclaradas = tarefa.plano?.habilidades?.execucao as unknown[] | undefined
+  for (const item of habilidadesDeclaradas ?? []) {
+    const nome = typeof item === 'string'
+      ? item
+      : item !== null && typeof item === 'object' && !Array.isArray(item)
+        ? (item as { nome?: unknown }).nome
+        : undefined
+    if (typeof nome === 'string' && nome.trim()) adicionarHabilidade(nome.trim(), 'declarada no plano', true)
+  }
 
   const textos = new Map(escopo.map((a) => [a.caminho, existsSync(join(raiz, a.caminho)) ? readFileSync(join(raiz, a.caminho), 'utf8') : '']))
   const importados = new Set([...textos.values()].flatMap(pacotesImportados))

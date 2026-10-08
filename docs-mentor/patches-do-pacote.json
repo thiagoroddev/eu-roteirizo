@@ -5,19 +5,19 @@
       "arquivo": "scripts/cmd-plano.ts",
       "versao_base": "0.16.0",
       "digest_base": "e747f77f7181723b",
-      "digest_local": "75f93f0bb4d225f5",
-      "tarefa_ref": "TASK-CHORE-044",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-044",
-      "registrado_em": "05/10/26 22:39"
+      "digest_local": "cf3ada2188efa908",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:21"
     },
     {
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.16.0",
       "digest_base": "9c67d37d3c3271e1",
-      "digest_local": "6410a7cab39cc501",
-      "tarefa_ref": "TASK-RF-091",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-RF-091",
-      "registrado_em": "08/10/26 00:51"
+      "digest_local": "22a61783696f0975",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:19"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -122,19 +122,19 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "cf773f3854c7fc7c",
-      "tarefa_ref": "TASK-CHORE-053",
-      "evidencia_teste": null,
-      "registrado_em": "08/10/26 05:09"
+      "digest_local": "0f7233624def607c",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:19"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
       "versao_base": "0.16.0",
       "digest_base": "d1a5bd83a4ddfb9a",
-      "digest_local": "3eedb8252b1874b6",
-      "tarefa_ref": "TASK-CHORE-050",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050",
-      "registrado_em": "06/10/26 22:08"
+      "digest_local": "30e29199b7be3034",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:23"
     },
     {
       "arquivo": "scripts/tipos.ts",
@@ -158,10 +158,10 @@
       "arquivo": "processos/revisao.md",
       "versao_base": "0.16.0",
       "digest_base": "6c8d11bbcd9d336a",
-      "digest_local": "85939dc264bc6bf5",
-      "tarefa_ref": "TASK-CHORE-051",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-051",
-      "registrado_em": "06/10/26 22:35"
+      "digest_local": "e26aa7efe8df5936",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:23"
     },
     {
       "arquivo": "esquemas/tarefa.json",
@@ -234,6 +234,24 @@
       "tarefa_ref": "TASK-CHORE-056",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C056-1",
       "registrado_em": "08/10/26 17:20"
+    },
+    {
+      "arquivo": "skills/roteirizacao-geoespacial/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "38617e698d741865",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:19"
+    },
+    {
+      "arquivo": "skills/avaliacao-algoritmos-de-rota/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "16fd3d35be3867d7",
+      "tarefa_ref": "TASK-CHORE-059",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
+      "registrado_em": "08/10/26 20:21"
     }
   ]
 }

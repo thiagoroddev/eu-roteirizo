@@ -195,6 +195,22 @@ export const HABILIDADES_DE_REVISAO: HabilidadeDeRevisao[] = [
     quando: 'API, handler ou rota de servidor',
     caminho: (p) => /(^|\/)(api|handlers?|server)\//.test(p),
   },
+  {
+    habilidade: 'roteirizacao-geoespacial',
+    quando: 'geometria, grafo viário ou construção de rota (src/utils/routing/, serviços e testes correspondentes)',
+    caminho: (p) =>
+      p.startsWith('src/utils/routing/') ||
+      p.startsWith('src/__tests__/utils/routing/') ||
+      /^src\/(services|__tests__\/services)\/(addressRoute|graphCache|graphDiagnostics)(\.test)?\.ts$/.test(p),
+  },
+  {
+    habilidade: 'avaliacao-algoritmos-de-rota',
+    quando: 'algoritmo, estrutura de grafo ou fixture de avaliação (aStar, graph, routePath, autoRouteAnchors, minHeap)',
+    caminho: (p) =>
+      /^src\/utils\/routing\/(aStar|graph|routePath|autoRouteAnchors|minHeap)\.ts$/.test(p) ||
+      /^src\/__tests__\/utils\/routing\/(aStar|graph|routePath|autoRouteAnchors|minHeap)\.test\.ts$/.test(p) ||
+      p.startsWith('src/__tests__/utils/routing/__fixtures__/'),
+  },
 ]
 
 export const MARCA_AREAS_INICIO = '<!-- mentor:areas-de-revisao:inicio -->'
