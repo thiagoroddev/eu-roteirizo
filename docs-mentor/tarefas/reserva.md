@@ -8,10 +8,13 @@
 | ID | Titulo | Fatia | Tipo | Valor | Esforco H/IA | Origem |
 |---|---|---|---|---|---|---|
 | `TASK-BG-020` | Sumario carregar a malha viaria com o ponto inicial, igual ao mapa | - | BG | importante | P/P | titulo-autossuficiente |
-| `TASK-BG-039` | Laboratorio: logs dos cards e dossie com a caminhada de cada parada (endereco por endereco, distancia, tempo e vias), totais de veiculo e de caminhada corretos e trechos identificados pela parada | - | BG | importante | M/M | RF-71,RF-64 |
+| `TASK-BG-039` | Laboratorio: vocabulario unico de parada, endereco, entrega e pacote no cabecalho, editor do romaneio, escopo de comparacao, tabela e dossie | - | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-BG-048` | Laboratorio no motor Valhalla: opcoes descartadas pela malha viaria (pontilhado roxo) aparecem em linha reta porque a matriz do veiculo nao tem tracado; ValhallaRoadProvider.prepararRotas existe desde a TASK-RF-084 mas nunca e chamado (no A* funciona) | - | BG | importante | P/M | RF-64 |
 | `TASK-BG-051` | Separar marcadores sobrepostos no mapa do roteiro, Original e laboratorio: manter acesso individual a cada endereco, distinguir deslocamento visual do pino real e oferecer lista completa e alternativa para densidade extrema, preservando paradas e escopos de pacotes do Original; planejar em fatias antes de executar | - | BG | importante | M/XG | RF-64 |
 | `TASK-BG-059` | Lista detalhada das linhas sem localizacao (endereco como escrito, rastreio e motivo: sem coordenada, invalida, fora da area), com os quatro estados, acessivel pelo aviso no mapa (Original e Meu roteiro), no Sumario e no laboratorio; adiada da F4b (TASK-BG-057) da BG-049 porque o caso nunca ocorreu nos 32 romaneios conhecidos | - | BG | importante | P/M | titulo-autossuficiente |
+| `TASK-BG-061` | Laboratorio: dossie com distancia total de veiculo + caminhada correta, trechos identificados pela parada e limite violado por receita | - | BG | importante | M/M | RF-71,RF-64 |
+| `TASK-BG-062` | Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades) | - | BG | importante | G/M | RF-71,RF-64 |
+| `TASK-BG-063` | Laboratorio: penalidades do Valhalla mostradas so com o que entra na conta (semaforo e travessia sem efeito, manobra so na escolha do caminho) | - | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |

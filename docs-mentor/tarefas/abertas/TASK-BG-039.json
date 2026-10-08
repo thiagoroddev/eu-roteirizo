@@ -2,7 +2,7 @@
   "id": "TASK-BG-039",
   "revisao_incremental_requerida": false,
   "tipo": "BG",
-  "titulo": "Laboratorio: logs dos cards e dossie com a caminhada de cada parada (endereco por endereco, distancia, tempo e vias), totais de veiculo e de caminhada corretos e trechos identificados pela parada",
+  "titulo": "Laboratorio: vocabulario unico de parada, endereco, entrega e pacote no cabecalho, editor do romaneio, escopo de comparacao, tabela e dossie",
   "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",

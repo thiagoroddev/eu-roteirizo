@@ -1,6 +1,20 @@
-# TASK-BG-039 · Laboratorio: logs dos cards e dossie com a caminhada de cada parada (endereco por endereco, distancia, tempo e vias), totais de veiculo e de caminhada corretos e trechos identificados pela parada
+# TASK-BG-039 · Laboratorio: vocabulario unico de parada, endereco, entrega e pacote no cabecalho, editor do romaneio, escopo de comparacao, tabela e dossie
 
-## Escopo anotado antes do plano
+## Escopo reduzido ao item 3 (decisao do mantenedor, 08/10/26)
+
+Desta lista, so o **item 3** (vocabulario) continua nesta tarefa. Destino dos outros:
+
+| Item | Destino |
+|---|---|
+| 1 | popups descartados; o dado da caminhada pela rede por endereco vai para a TASK-BG-062 |
+| 2 | TASK-BG-062 (card de comparacao); nos popups do mapa ja esta resolvido |
+| 4 | TASK-BG-061 |
+| 5, 6, 8, 12 | descartados (o sinal do delta do item 6 ja foi corrigido na TASK-RF-091) |
+| 7 | decisao pendente: ir para a TASK-BG-062 ou descartar |
+| 9, 10 | TASK-BG-062 (o Score do card permanece) |
+| 11 | TASK-BG-063 |
+
+## Escopo anotado antes do plano (original, 04/10/26)
 
 Itens que o mantenedor aprovou para esta fatia em 04/10/26, na validacao da TASK-BG-042 (dossie do
 romaneio `06-07-2026.xlsx` no A*). O plano tecnico vem quando a fatia for puxada, depois da TASK-BG-045
