@@ -15,6 +15,7 @@
 | `TASK-BG-062` | Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades) | - | BG | importante | G/M | RF-71,RF-64 |
 | `TASK-BG-063` | Laboratorio: penalidades do Valhalla mostradas so com o que entra na conta (semaforo e travessia sem efeito, manobra so na escolha do caminho) | - | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-BG-064` | Laboratório: abrir o trecho a pé inspecionado no Google Maps para comparar rotas | - | BG | importante | P/P | titulo-autossuficiente |
+| `TASK-BG-065` | Laboratorio: numeracao unica de parada no dossie inteiro (explicabilidade e relacao de trechos viarios) | - | BG | importante | M/M | RF-71,RF-64 |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |
