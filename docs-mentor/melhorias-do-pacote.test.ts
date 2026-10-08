@@ -755,7 +755,11 @@ describe("TASK-CHORE-052: rascunhos organizados por tipo", () => {
 
 describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
   const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
-  const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+  const normalizar = (texto: string) =>
+    texto
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLocaleLowerCase("pt-BR");
 
   it("C056-1: planejamento mapeia competências para skills, padrões/processos ou lacunas", () => {
     const processo = ler(".mentor/processos/planejamento.md");
@@ -809,11 +813,13 @@ describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
 
     const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
     for (const arquivo of ["skills/planejamento/SKILL.md", "processos/planejamento.md", "skills/revisao/SKILL.md", "processos/tarefa.md"]) {
-      expect(patches.patches).toContainEqual(expect.objectContaining({
-        arquivo,
-        tarefa_ref: "TASK-CHORE-056",
-        evidencia_teste: expect.stringContaining("C056"),
-      }));
+      expect(patches.patches).toContainEqual(
+        expect.objectContaining({
+          arquivo,
+          tarefa_ref: "TASK-CHORE-056",
+          evidencia_teste: expect.stringContaining("C056"),
+        })
+      );
     }
 
     const registro = ler("docs-mentor/melhorias-do-pacote.md");
@@ -824,8 +830,7 @@ describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
 
   it("C056-4: esforço conta arquivos mantidos e divisão depende de entregas independentes", () => {
     const processo = normalizar(ler(".mentor/processos/tarefa.md"));
-    const faixas = [...processo.matchAll(/^\|\s*\*\*(p|m|g|xg)\*\*\s*\|\s*(\d+)\s*(?:-|a)\s*(\d+)/gm)]
-      .map(([, nivel, minimo, maximo]) => ({ nivel, minimo: Number(minimo), maximo: Number(maximo) }));
+    const faixas = [...processo.matchAll(/^\|\s*\*\*(p|m|g|xg)\*\*\s*\|\s*(\d+)\s*(?:-|a)\s*(\d+)/gm)].map(([, nivel, minimo, maximo]) => ({ nivel, minimo: Number(minimo), maximo: Number(maximo) }));
 
     expect(faixas).toEqual([
       { nivel: "p", minimo: 1, maximo: 2 },
