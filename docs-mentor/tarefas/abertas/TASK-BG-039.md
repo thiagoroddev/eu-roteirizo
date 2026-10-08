@@ -10,7 +10,7 @@ Desta lista, so o **item 3** (vocabulario) continua nesta tarefa. Destino dos ou
 | 2 | TASK-BG-062 (card de comparacao); nos popups do mapa ja esta resolvido |
 | 4 | TASK-BG-061 |
 | 5, 6, 8, 12 | descartados (o sinal do delta do item 6 ja foi corrigido na TASK-RF-091) |
-| 7 | decisao pendente: ir para a TASK-BG-062 ou descartar |
+| 7 | TASK-BG-062 (formato de tempo unico; decisao do mantenedor, 08/10/26) |
 | 9, 10 | TASK-BG-062 (o Score do card permanece) |
 | 11 | TASK-BG-063 |
 

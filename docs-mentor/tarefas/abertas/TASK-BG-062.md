@@ -2,7 +2,7 @@
 
 ## Escopo anotado antes do plano
 
-Itens 9, 10 e 2 da TASK-BG-039, juntos numa tarefa so por decisao do mantenedor em 08/10/26. O plano tecnico
+Itens 9, 10, 2 e 7 da TASK-BG-039, juntos numa tarefa so por decisao do mantenedor em 08/10/26. O plano tecnico
 vem quando a tarefa for puxada.
 
 1. **Nada do calculo fora do log nem do card** (item 9, pedido de 05/10/26). Cada tempo e distancia aparece
@@ -19,6 +19,11 @@ vem quando a tarefa for puxada.
    um segundo cabecalho "iguais em todas as receitas exibidas" com o que nao muda entre as receitas da aba
    (paradas, caminhada, entrega, parada), no lugar de colunas que repetem o mesmo valor. A tabela comparativa
    do dossie e o "Copiar Log" seguem o card.
+
+4. **Formato de tempo unico** (item 7): o mesmo numero aparece formatado de jeitos diferentes -- card de
+   explicabilidade "Tempo: 3 min" e dossie "2min 44s" (164 s) -- e o formatador do dossie (`fmtDur` em
+   `core/exportReport.ts`) arredonda os segundos separado dos minutos e imprime "2min 60s" (179,6 s). Usar um
+   formato so e corrigir o arredondamento do `fmtDur`.
 
 Referencia de formato: as parcelas do A\* por tempo da TASK-RF-091 (`core/timeAudit.ts`, linha embaixo do
 tempo do veiculo na tabela).
