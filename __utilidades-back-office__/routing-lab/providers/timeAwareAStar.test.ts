@@ -217,6 +217,50 @@ describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
     expect(timeAwareOneToMany(median, 1, new Set([4]), opts()).get(4)?.path).toEqual([1, 2, 3, 7, 6, 5, 4]);
   });
 
+  it("devolve a linha do tempo dos eventos na ordem do caminho", () => {
+    const graph = graphOf(SIGNALS_PTS, SIGNALS_WAYS);
+
+    const result = timeAwareAStar(graph, 1, 4, opts([2, 3]));
+
+    expect(result.events.map((e) => e.kind)).toEqual(["signal", "signal"]);
+    expect(result.events[0].atMeters).toBeCloseTo(75, 0);
+    expect(result.events[1].atMeters).toBeCloseTo(150, 0);
+    expect(result.events[1].atSeconds).toBeGreaterThan(result.events[0].atSeconds);
+    expect(result.events[0].seconds).toBe(DEFAULT_TIME_COSTS.signalSeconds);
+    const eventSeconds = result.events.reduce((t, e) => t + e.seconds, 0);
+    const b = result.breakdown;
+    expect(eventSeconds).toBeCloseTo(b.signals.seconds + b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds, 9);
+  });
+
+  it("registra a conversao com as ruas de chegada e de saida", () => {
+    const graph = graphOf({ 1: [0, -50], 2: [0, 0], 3: [-50, 0], 4: [-50, -100], 5: [70, 0], 6: [70, -100], 8: [0, -150], 91: [0, 40], 92: [-90, 0], 93: [-90, -100], 94: [110, 0], 95: [110, -100] }, [
+      [[1, 2], { oneway: "yes", name: "Rua Sul" }],
+      [[2, 91]],
+      [[2, 3, 4, 8]],
+      [[2, 5, 6, 8], { name: "Rua Leste" }],
+      [[3, 92]],
+      [[4, 93]],
+      [[5, 94]],
+      [[6, 95]],
+    ]);
+
+    const result = timeAwareAStar(graph, 1, 8, opts());
+
+    expect(result.events.filter((e) => e.kind === "right")).toHaveLength(3);
+    expect(result.events[0]).toMatchObject({ kind: "right", fromStreet: "Rua Sul", toStreet: "Rua Leste" });
+  });
+
+  it("conta a protecao paga sem soma-la ao tempo", () => {
+    const deadEnd = graphOf({ 1: [0, 0], 2: [100, 0], 3: [50, -5] }, [[[1, 2], { oneway: "yes" }], [[2, 3]]]);
+
+    const result = timeAwareAStar(deadEnd, 1, 3, opts());
+    const b = result.breakdown;
+
+    expect(b.protections.count).toBe(1);
+    expect(b.protections.seconds).toBeGreaterThan(100);
+    expect(b.travel.seconds + b.straight.seconds + b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds + b.signals.seconds).toBeCloseTo(result.durationSeconds, 9);
+  });
+
   it("devolve sem caminho quando o destino e inalcancavel", () => {
     const graph = graphOf({ 1: [0, 0], 2: [100, 0], 3: [500, 0], 4: [600, 0] }, [[[1, 2]], [[3, 4]]]);
 

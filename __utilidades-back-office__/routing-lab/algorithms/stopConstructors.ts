@@ -15,7 +15,7 @@
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { BudgetOptions } from "../core/budget";
 import type { EffectiveObjectiveEvaluator, StopCostContext } from "../core/objective";
-import { generateSequenceDecisionTraces, type StepDecisionTrace } from "../core/trace";
+import { decisionMetricOf, generateSequenceDecisionTraces, type StepDecisionTrace } from "../core/trace";
 import type { LabStop, NormalizedDelivery, ScenarioEndpoints } from "../core/types";
 
 export interface StopConstructorContext {
@@ -180,7 +180,9 @@ export function runNearestNeighborStops(context: StopConstructorContext, _option
   const result = buildSingleTour(startStopId);
 
   const sequenceTraces =
-    captureDecisionTrace && result.tour.length > 1 ? generateSequenceDecisionTraces(result.tour, deliveries, matrix, "Vizinho mais próximo sobre paradas guiado pelo objetivo", endpoints) : undefined;
+    captureDecisionTrace && result.tour.length > 1
+      ? generateSequenceDecisionTraces(result.tour, deliveries, matrix, "Vizinho mais próximo sobre paradas guiado pelo objetivo", endpoints, decisionMetricOf(objective))
+      : undefined;
 
   return {
     stopSequence: result.tour,
@@ -387,7 +389,10 @@ export function runCheapestInsertionStops(context: StopConstructorContext): Stop
     tour.push(fixedEndStopId);
   }
 
-  const sequenceTraces = captureDecisionTrace && tour.length > 1 ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Inserção marginalmente ótima sobre paradas", endpoints) : undefined;
+  const sequenceTraces =
+    captureDecisionTrace && tour.length > 1
+      ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Inserção marginalmente ótima sobre paradas", endpoints, decisionMetricOf(objective))
+      : undefined;
 
   return {
     stopSequence: tour,

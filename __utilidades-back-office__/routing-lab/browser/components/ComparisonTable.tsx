@@ -15,6 +15,7 @@ import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check
 import { generateComparisonReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 import { routeWalkMeters } from "../../core/walkBreakdown";
+import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "../../core/timeAudit";
 import { rankLabAttempts, comparisonRanks, isComparisonTie, comparisonCohort, computeCohortWinners, canCompareMetrics, evaluateAttemptEligibility } from "../../core/eligibility";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier, type AttemptCategory } from "../../core/categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps, type ReferenceRunAttempt } from "../../core/referenceEvaluation";
@@ -305,6 +306,12 @@ export const ComparisonTable = ({
                 : "Linhas geodésicas com estimativa de desvio urbano"}
         </div>
       </div>
+      {attempts.some((a) => signalsLoadedOf(a.legs ?? []) === 0) && (
+        // A Overpass nao respondeu: o A* por tempo rodou sem espera de semaforo (TASK-RF-091).
+        <p data-testid="no-signals-warning" className="text-xs text-amber-600 dark:text-amber-400">
+          Rodada sem semáforos: a Overpass não respondeu e o tempo do veículo não inclui espera em semáforo. Rode de novo para carregar.
+        </p>
+      )}
       <div className="text-xs space-y-2">
         <p>Melhor desta rodada, sob este protocolo; sem promoção automática. A referência humana serve à comparação; não orienta a construção das receitas.</p>
         <p>Operacional: menor tempo total completo. Experimental: score sob a mesma fórmula de avaliação.</p>
@@ -732,8 +739,19 @@ export const ComparisonTable = ({
                         {fmtDur(metrics?.totalModeledTimeSeconds)}
                       </td>
 
-                      {/* Tempo Veículo */}
-                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDur(metrics?.vehicleTravelSeconds)}</td>
+                      {/* Tempo Veículo (no A* por tempo, aberto por tipo: TASK-RF-091) */}
+                      <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">
+                        {fmtDur(metrics?.vehicleTravelSeconds)}
+                        {(() => {
+                          const parcels = sumTimeBreakdown(attempt.legs ?? []);
+                          if (!parcels) return null;
+                          return (
+                            <div data-testid={`time-breakdown-${attempt.attemptId}`} className="text-[10px] text-muted-foreground/80 whitespace-nowrap" title={timeBreakdownLines(parcels).join(" · ")}>
+                              🚦 {parcels.signals.count} · ↱ {parcels.rightTurns.count} · ↰ {parcels.leftTurns.count} · ↺ {parcels.uTurns.count}
+                            </div>
+                          );
+                        })()}
+                      </td>
 
                       {/* Tempo a Pé */}
                       <td className="py-2.5 px-2 text-right font-mono text-muted-foreground">{fmtDur(metrics?.walkingSeconds)}</td>

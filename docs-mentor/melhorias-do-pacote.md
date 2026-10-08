@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Escopo do `finalizar` depois de integrar a `main` no ramo da tarefa (TASK-RF-091)
+
+- **Estado:** aplicada aqui em 08/10/26 na TASK-RF-091, sobre o pacote v0.16.0.
+- **Caso real:** a TASK-RF-091 começou em `0efa06f`. No worktree dela, a `main` foi integrada com a TASK-RF-089, a TASK-RF-090 e a TASK-RF-086, que mudaram `LaboratoryPage`, `LaboratoryMap` e `StepNavigator`. No `task finalizar`, a checagem AUD-001-B05 rodou `git diff` desde o `commit_base`, recebeu 8 arquivos dessas outras tarefas e mandou declará-los no `plano.muda` da RF-091. Declarar teria registrado um escopo falso. Era o fluxo normal de várias IAs (TASK-CHORE-040), com a `main` integrada antes de fechar.
+- **O que mudou:** a nova função `baseDoEscopoDaTarefa` em `cmd-tarefa.ts`. Num ramo de tarefa, a base do diff passa a ser o merge-base com o ramo principal (`versionamento.ramo_principal`), desde que descenda do `commit_base`. No ramo principal, ou quando o merge-base não serve, continua o `commit_base`. O caminho com pausas não mudou.
+- **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`.
+- **Teste:** "C091-1" em `docs-mentor/melhorias-do-pacote.test.ts`. Monta um repositório com worktree e integra na tarefa um commit de outra tarefa vindo da `main`. Confere que o escopo traz só o arquivo da tarefa, e que na `main` a base continua o início.
+- **No pacote:** levar a função. `escopoDaTarefa` (`cmd-revisar.ts`, revisão de task) também parte do `commit_base` e merece a mesma base.
+
 ### Diff da revisão de task sem os arquivos apagados (TASK-CHORE-053)
 
 - **Estado:** aplicada aqui em 07/10/26 na TASK-CHORE-053, sobre o pacote v0.16.0.

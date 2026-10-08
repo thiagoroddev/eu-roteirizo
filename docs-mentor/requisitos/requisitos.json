@@ -1041,11 +1041,12 @@
       "Parâmetros configuráveis com proveniência"
     ],
     "tarefas": [
-      "TASK-RF-083"
+      "TASK-RF-083",
+      "TASK-RF-091"
     ],
     "adr": null,
     "criado_em": "30/09/26 11:40",
-    "implementado_em": "01/10/26 23:47",
+    "implementado_em": "08/10/26 00:52",
     "pendente_de_validacao": false
   },
   {

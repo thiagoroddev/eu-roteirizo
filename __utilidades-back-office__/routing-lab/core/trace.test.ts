@@ -125,4 +125,21 @@ describe("core/trace.ts - Trilha de Decisão e Explicabilidade", () => {
     expect(observedTrace.rationale).toContain("2-opt aceito");
     expect(observedTrace.candidatesEvaluated).toHaveLength(1);
   });
+
+  it("com metrica de tempo ordena e explica em segundos", () => {
+    // Caso real do mantenedor (romaneio de teste, passo 7): de stop_8, stop_10 a 418 m/34 s foi escolhida
+    // e stop_9 a 339 m/37 s ficou; o texto antigo dizia "preterido para otimizar o percurso global".
+    const deliveries = [{ id: "stop_8" }, { id: "stop_10" }, { id: "stop_9" }];
+    const table: Record<string, [number, number]> = { "stop_8>stop_10": [418, 34], "stop_8>stop_9": [339, 37], "stop_10>stop_9": [908, 96] };
+    const matrix = { getDistance: (a: string, b: string) => table[`${a}>${b}`]?.[0] ?? 1000, getDuration: (a: string, b: string) => table[`${a}>${b}`]?.[1] ?? 100 };
+
+    const [step] = generateSequenceDecisionTraces(["stop_8", "stop_10", "stop_9"], deliveries, matrix, "Vizinho mais próximo", undefined, "duration");
+
+    const [first, second] = step.candidatesEvaluated;
+    expect(first).toMatchObject({ deliveryId: "stop_10", chosen: true, rank: 1, cost: 34, decisionMetric: "duration" });
+    expect(second).toMatchObject({ deliveryId: "stop_9", deltaSeconds: 3 });
+    expect(second.reason).toBe("+3 s em relação à opção escolhida");
+    expect(step.rationale).not.toContain("percurso global");
+    expect(step.rationale).toContain("34 s");
+  });
 });

@@ -24,6 +24,8 @@ import {
   type RouteLeg,
   type Scenario,
   type ScenarioEndpoints,
+  type TimeBreakdown,
+  type TimeEvent,
 } from "./types";
 import { validateRouteIntegrity, type RouteIntegrityResult } from "./validation";
 
@@ -122,6 +124,8 @@ export const evaluateRoute = (
       path: readonly Coordinate[];
       streetNames: readonly string[];
       evidence?: PathEvidence;
+      timeBreakdown?: TimeBreakdown;
+      timeEvents?: readonly TimeEvent[];
     };
 
     if (isMatrix) {
@@ -136,6 +140,8 @@ export const evaluateRoute = (
           path: entry.path,
           streetNames: entry.streetNames,
           evidence: entry.evidence,
+          timeBreakdown: entry.timeBreakdown,
+          timeEvents: entry.timeEvents,
         };
       } catch {
         legData = {
@@ -163,6 +169,8 @@ export const evaluateRoute = (
         path: segment.path,
         streetNames: segment.streetNames,
         evidence: segment.evidence,
+        timeBreakdown: segment.timeBreakdown,
+        timeEvents: segment.timeEvents,
       };
     }
 
@@ -176,6 +184,7 @@ export const evaluateRoute = (
       status: legData.isConnected ? "connected" : "missing",
       streetNames: legData.streetNames,
       evidence: legData.evidence,
+      ...(legData.timeBreakdown ? { timeBreakdown: legData.timeBreakdown, timeEvents: legData.timeEvents } : {}),
     };
 
     legs.push(leg);

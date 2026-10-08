@@ -8,7 +8,7 @@
  * com cache em memória indexado por coordenadas para máxima performance.
  */
 
-import type { Coordinate, PathEvidence } from "../core/types";
+import type { Coordinate, PathEvidence, TimeBreakdown, TimeEvent } from "../core/types";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
 import { BudgetController, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
@@ -26,6 +26,9 @@ export interface MatrixEntry {
   readonly path: readonly Coordinate[];
   readonly streetNames: readonly string[];
   readonly evidence?: PathEvidence;
+  /** Parcelas e eventos do trecho no motor A* por tempo (TASK-RF-091). */
+  readonly timeBreakdown?: TimeBreakdown;
+  readonly timeEvents?: readonly TimeEvent[];
 }
 
 export interface MatrixCachePublisher {
@@ -184,6 +187,7 @@ export const buildDirectedDistanceMatrix = (
         isConnected: segment.isConnected,
         path: segment.path,
         streetNames: segment.streetNames,
+        ...(segment.timeBreakdown ? { timeBreakdown: segment.timeBreakdown, timeEvents: segment.timeEvents } : {}),
         evidence: segment.evidence ?? {
           source: segment.isConnected ? "network" : "unavailable",
           category: segment.isConnected ? "network" : "unavailable",

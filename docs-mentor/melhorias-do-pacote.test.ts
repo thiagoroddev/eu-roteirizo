@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
-import { descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
+import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano } from "../.mentor/scripts/tipos.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
@@ -750,5 +750,41 @@ describe("TASK-CHORE-052: rascunhos organizados por tipo", () => {
     ];
     const busca = spawnSync("git", ["grep", "-n", "-F", ...antigos.flatMap((a) => ["-e", `rascunhos/${a}`]), "--", ".", ":!docs-mentor/melhorias-do-pacote.test.ts"], { encoding: "utf8" });
     expect(busca.stdout).toBe("");
+  });
+});
+
+describe("TASK-RF-091: escopo do finalizar depois de integrar o ramo principal", () => {
+  const g = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const commitar = (raiz: string, arquivo: string, texto: string) => {
+    writeFileSync(join(raiz, arquivo), texto);
+    g(raiz, "add", "-A");
+    g(raiz, "commit", "-q", "-m", arquivo);
+  };
+  const diffDesde = (raiz: string, base: string) => g(raiz, "diff", "--name-only", base).split("\n").filter(Boolean);
+
+  it("C091-1: arquivos de outra tarefa que vieram da main nao entram no escopo; na main vale o inicio", () => {
+    const base = mkdtempSync(join(tmpdir(), "rf-091-"));
+    try {
+      const principal = join(base, "principal");
+      mkdirSync(principal);
+      g(principal, "init", "-q", "-b", "main");
+      commitar(principal, "inicio.ts", "1\n");
+      const inicio = g(principal, "rev-parse", "HEAD");
+      const wt = join(base, "wt");
+      g(principal, "worktree", "add", "-q", wt, "-b", "task/x", "main");
+      commitar(principal, "outra-tarefa.ts", "da main\n");
+      g(wt, "merge", "-q", "--ff-only", "main");
+      writeFileSync(join(wt, "inicio.ts"), "da tarefa\n");
+
+      expect(diffDesde(wt, baseDoEscopoDaTarefa(wt, inicio, "main"))).toEqual(["inicio.ts"]);
+      expect(diffDesde(wt, inicio)).toEqual(["inicio.ts", "outra-tarefa.ts"]);
+      expect(baseDoEscopoDaTarefa(principal, inicio, "main")).toBe(inicio);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

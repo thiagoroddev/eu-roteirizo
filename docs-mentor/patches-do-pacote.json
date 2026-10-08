@@ -14,10 +14,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.16.0",
       "digest_base": "9c67d37d3c3271e1",
-      "digest_local": "8c5cd93062c3e409",
-      "tarefa_ref": "TASK-CHORE-052",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-052",
-      "registrado_em": "06/10/26 23:02"
+      "digest_local": "6410a7cab39cc501",
+      "tarefa_ref": "TASK-RF-091",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-RF-091",
+      "registrado_em": "08/10/26 00:51"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",

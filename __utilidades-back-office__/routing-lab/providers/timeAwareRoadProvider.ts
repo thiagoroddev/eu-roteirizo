@@ -19,8 +19,6 @@ import { DEFAULT_TIME_COSTS, prepareTimeSearch, timeAwareAStar, timeAwareOneToMa
 const coordKey = (c: Coordinate): string => `${c.lat.toFixed(7)},${c.lng.toFixed(7)}`;
 
 export interface TimeAwareRoadProviderOptions {
-  /** Velocidade da via residencial (km/h); as outras classes saem dela. Padrao: a da tabela. */
-  readonly vehicleSpeedKmH?: number;
   /** Ids OSM dos nos com semaforo. Vazio: o motor roda sem semaforos (e diz isso no profileId). */
   readonly signals?: ReadonlySet<NodeId>;
   readonly costs?: Partial<TimeCosts>;
@@ -44,7 +42,8 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
   constructor(graph: RoadGraph | null, options?: TimeAwareRoadProviderOptions) {
     this.graph = graph;
     this.signals = options?.signals ?? new Set();
-    this.costs = { ...DEFAULT_TIME_COSTS, ...options?.costs, ...(options?.vehicleSpeedKmH ? { baseSpeedKmH: options.vehicleSpeedKmH } : {}) };
+    // A velocidade da bancada (A* normal) nao entra: com 45 km/h a avenida ia a 72 km/h (TASK-RF-091).
+    this.costs = { ...DEFAULT_TIME_COSTS, ...options?.costs };
     this.context = graph ? prepareTimeSearch(graph, this.signals, this.costs) : { junctions: new Set(), clusterOf: new Map(), centroids: [] };
     this.fallbackOnUnreachable = options?.fallbackOnUnreachable ?? false;
     const c = this.costs;
@@ -161,6 +160,7 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
       streetNames: Array.from(streetNames),
       isConnected: true,
       timeBreakdown: result.breakdown,
+      timeEvents: result.events,
       evidence: { source: "network", category: "network", providerId: this.providerId, profileId: this.profileId, reason: "osm-graph-time-astar", isNetworkProven: true, isCoincident: false },
     };
   }

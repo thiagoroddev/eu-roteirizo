@@ -128,6 +128,49 @@ export interface RouteLeg {
   readonly status: "connected" | "missing" | "estimatedAccess";
   readonly streetNames: readonly string[];
   readonly evidence?: PathEvidence;
+  /** Parcelas do tempo do veiculo no trecho (so no motor A* por tempo). */
+  readonly timeBreakdown?: TimeBreakdown;
+  /** Eventos que somaram tempo no trecho, na ordem (so no motor A* por tempo). */
+  readonly timeEvents?: readonly TimeEvent[];
+}
+
+/** Quantidade e segundos de um tipo de parcela do tempo do veiculo (motor A* por tempo). */
+export interface TimeComponent {
+  count: number;
+  seconds: number;
+}
+
+/** Parcelas do tempo de um trecho no motor A* por tempo (TASK-SPIKE-006, TASK-RF-091). */
+export interface TimeBreakdown {
+  readonly travel: TimeComponent;
+  /** Cruzamentos atravessados em frente (custo quase zero, contados para a auditoria). */
+  readonly straight: TimeComponent;
+  readonly rightTurns: TimeComponent;
+  readonly leftTurns: TimeComponent;
+  readonly uTurns: TimeComponent;
+  readonly signals: TimeComponent;
+  /**
+   * Protecao contra conversao proibida paga no caminho escolhido (curva acima de 110 graus, via fechada
+   * para carro; TASK-BG-019). Pesa so na escolha do caminho: NAO entra no tempo do trecho.
+   */
+  readonly protections: TimeComponent;
+}
+
+export type TimeEventKind = "signal" | "right" | "left" | "uTurn";
+
+/** Um evento que somou tempo no trecho, na ordem do caminho (linha do tempo da TASK-RF-091). */
+export interface TimeEvent {
+  readonly kind: TimeEventKind;
+  /** Segundos que o evento somou. */
+  readonly seconds: number;
+  /** Metros percorridos no trecho ate o evento. */
+  readonly atMeters: number;
+  /** Segundos decorridos no trecho ate o evento (antes de somar o proprio evento). */
+  readonly atSeconds: number;
+  readonly position: Coordinate;
+  /** Rua de chegada e de saida (conversao) ou rua do semaforo. */
+  readonly fromStreet?: string;
+  readonly toStreet?: string;
 }
 
 export interface CanonicalRouteMetrics {

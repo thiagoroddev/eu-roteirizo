@@ -19,6 +19,7 @@ import { NO_MOTOR_VEHICLE_PENALTY_METERS, turnAngle, U_TURN_MIN_ANGLE, U_TURN_PE
 import type { LatLng } from "../../../src/types/routing";
 import { haversine } from "../../../src/utils/routing/geo";
 import { MinHeap } from "../../../src/utils/routing/minHeap";
+import type { TimeBreakdown, TimeComponent, TimeEvent } from "../core/types";
 
 export interface TimeCosts {
   /** Velocidade da via residencial (km/h); as outras classes saem dela pelos fatores. */
@@ -90,26 +91,16 @@ export interface TimeAwareAStarOptions {
   readonly context?: TimeSearchContext;
 }
 
-export interface TimeComponent {
-  count: number;
-  seconds: number;
-}
-
-export interface TimeBreakdown {
-  readonly travel: TimeComponent;
-  /** Cruzamentos atravessados em frente (custo quase zero, contados para a auditoria). */
-  readonly straight: TimeComponent;
-  readonly rightTurns: TimeComponent;
-  readonly leftTurns: TimeComponent;
-  readonly uTurns: TimeComponent;
-  readonly signals: TimeComponent;
-}
+// Os tipos das parcelas e dos eventos sao do dominio (core/types.ts, TASK-RF-091): o trecho da rota os carrega.
+export type { TimeBreakdown, TimeComponent, TimeEvent } from "../core/types";
 
 export interface TimeAwareAStarResult {
   readonly path: NodeId[] | null;
   readonly distanceMeters: number;
   readonly durationSeconds: number;
   readonly breakdown: TimeBreakdown;
+  /** Eventos que somaram tempo, na ordem do caminho (linha do tempo da TASK-RF-091). */
+  readonly events: TimeEvent[];
 }
 
 type TurnKind = "straight" | "right" | "left" | "uTurn";
@@ -216,6 +207,8 @@ interface Step {
   readonly turn: { seconds: number; kind: TurnKind } | null;
   readonly signalCharged: boolean;
   readonly nextCluster: number | null;
+  /** Protecoes pagas no passo (curva acima de 110 graus, via fechada para carro). */
+  readonly protections: number;
 }
 
 const emptyBreakdown = (): TimeBreakdown => ({
@@ -225,6 +218,7 @@ const emptyBreakdown = (): TimeBreakdown => ({
   leftTurns: { count: 0, seconds: 0 },
   uTurns: { count: 0, seconds: 0 },
   signals: { count: 0, seconds: 0 },
+  protections: { count: 0, seconds: 0 },
 });
 
 /** O que nao depende da busca: cruzamentos e grupos de semaforos, calculados uma vez por malha. */
@@ -239,7 +233,7 @@ export const prepareTimeSearch = (graph: RoadGraph, signals: ReadonlySet<NodeId>
   ...clusterSignals(graph, signals, costs.signalClusterMeters),
 });
 
-const NO_PATH = (): TimeAwareAStarResult => ({ path: null, distanceMeters: Infinity, durationSeconds: Infinity, breakdown: emptyBreakdown() });
+const NO_PATH = (): TimeAwareAStarResult => ({ path: null, distanceMeters: Infinity, durationSeconds: Infinity, breakdown: emptyBreakdown(), events: [] });
 
 /**
  * Busca por tempo de `startId` ate cada no de `goals`. Com `heuristicGoal`, A* guiado por ele (um destino
@@ -286,9 +280,16 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
     const seconds = travelSeconds + (turn?.seconds ?? 0) + (signalCharged ? costs.signalSeconds : 0);
     const metersToSearchSeconds = 1 / speedMps(undefined, costs);
     let searchPenalty = 0;
-    if (fromCoord && curCoord && nextCoord && !edge.isRoundabout && turnAngle(fromCoord, curCoord, nextCoord) > U_TURN_MIN_ANGLE) searchPenalty += U_TURN_PENALTY_METERS * metersToSearchSeconds;
-    if (edge.noMotorVehicle) searchPenalty += NO_MOTOR_VEHICLE_PENALTY_METERS * metersToSearchSeconds;
-    return { seconds, searchPenalty, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster };
+    let protections = 0;
+    if (fromCoord && curCoord && nextCoord && !edge.isRoundabout && turnAngle(fromCoord, curCoord, nextCoord) > U_TURN_MIN_ANGLE) {
+      searchPenalty += U_TURN_PENALTY_METERS * metersToSearchSeconds;
+      protections++;
+    }
+    if (edge.noMotorVehicle) {
+      searchPenalty += NO_MOTOR_VEHICLE_PENALTY_METERS * metersToSearchSeconds;
+      protections++;
+    }
+    return { seconds, searchPenalty, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster, protections };
   };
 
   interface State {
@@ -329,21 +330,45 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
     let distanceMeters = 0;
     let durationSeconds = 0;
     const turnBucket: Record<TurnKind, TimeComponent> = { straight: breakdown.straight, right: breakdown.rightTurns, left: breakdown.leftTurns, uTurn: breakdown.uTurns };
-    for (const s of steps) {
-      distanceMeters += s.meters;
-      durationSeconds += s.seconds;
-      breakdown.travel.count += 1;
-      breakdown.travel.seconds += s.travelSeconds;
+    const events: TimeEvent[] = [];
+    const streetOf = (a: NodeId | undefined, b: NodeId | undefined): string | undefined => (a === undefined || b === undefined ? undefined : adj.get(a)?.find((e) => e.to === b)?.wayName);
+    steps.forEach((s, i) => {
+      // O passo i sai de path[i] para path[i + 1]: a conversao acontece em path[i], o semaforo em path[i + 1].
       if (s.turn) {
         turnBucket[s.turn.kind].count += 1;
         turnBucket[s.turn.kind].seconds += s.turn.seconds;
+        if (s.turn.kind !== "straight") {
+          events.push({
+            kind: s.turn.kind,
+            seconds: s.turn.seconds,
+            atMeters: distanceMeters,
+            atSeconds: durationSeconds,
+            position: coords.get(path[i])!,
+            fromStreet: streetOf(path[i - 1], path[i]),
+            toStreet: streetOf(path[i], path[i + 1]),
+          });
+        }
       }
+      distanceMeters += s.meters;
+      breakdown.travel.count += 1;
+      breakdown.travel.seconds += s.travelSeconds;
       if (s.signalCharged) {
         breakdown.signals.count += 1;
         breakdown.signals.seconds += costs.signalSeconds;
+        events.push({
+          kind: "signal",
+          seconds: costs.signalSeconds,
+          atMeters: distanceMeters,
+          atSeconds: durationSeconds + s.seconds - costs.signalSeconds,
+          position: coords.get(path[i + 1])!,
+          toStreet: streetOf(path[i], path[i + 1]),
+        });
       }
-    }
-    return { path, distanceMeters, durationSeconds, breakdown };
+      breakdown.protections.count += s.protections;
+      breakdown.protections.seconds += s.searchPenalty;
+      durationSeconds += s.seconds;
+    });
+    return { path, distanceMeters, durationSeconds, breakdown, events };
   };
 
   while (open.size > 0 && pending.size > 0) {

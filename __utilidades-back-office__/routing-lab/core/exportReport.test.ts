@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { timeLegFixture } from "./__fixtures__/timeLeg";
 import { generateFullLabReport, generateComparisonReport, generateSequenceReport, generateStepTraceReport, generateLegInspectionReport } from "./exportReport";
 import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
@@ -691,5 +692,39 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("| `auto` | `traffic_signal_penalty` | **35 s** |");
     expect(report).toContain("| `pedestrian` | `step_penalty` | **40 s** |");
     expect(report).toContain("| `pedestrian` | `crossing_penalty` | **18 s** |");
+  });
+
+  it("log e dossie trazem as parcelas do motor por tempo (TASK-RF-091)", () => {
+    const comTempo = mockAttempts.map((a) => ({ ...a, legs: [timeLegFixture(239, 2), timeLegFixture(239, 1)] }));
+
+    const log = generateComparisonReport(comTempo, mockFormula);
+    const dossie = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local-time", attempts: comTempo });
+
+    expect(log).toContain("Parcelas do Tempo do Veículo (A* por tempo)");
+    expect(log).toContain("Semáforos: 3 (45 s)");
+    expect(log).toContain("Proteções pagas: 2 (fora do tempo)");
+    expect(dossie).toContain("Tabela de Custos do A* por Tempo");
+    expect(dossie).toContain("| Semáforos | Conversões |");
+  });
+
+  it("delta da explicabilidade sai com sinal certo, em segundos quando a decisao e por tempo", () => {
+    const trace = {
+      kind: "reconstructed_sequence" as const,
+      stepIndex: 1,
+      fromDeliveryId: "a",
+      chosenDeliveryId: "b",
+      rationale: "r",
+      candidatesEvaluated: [
+        { deliveryId: "b", distanceMeters: 418, durationSeconds: 34, cost: 34, chosen: true, rank: 1, deltaMeters: 0, deltaSeconds: 0, decisionMetric: "duration" as const },
+        { deliveryId: "c", distanceMeters: 339, durationSeconds: 37, cost: 37, chosen: false, rank: 2, deltaMeters: -79, deltaSeconds: 3, decisionMetric: "duration" as const },
+        { deliveryId: "d", distanceMeters: 300, durationSeconds: 50, cost: 300, chosen: false, rank: 3, deltaMeters: -118, decisionMetric: "distance" as const },
+      ],
+    };
+
+    const report = generateStepTraceReport([trace as never]);
+
+    expect(report).toContain("| +3 s |");
+    expect(report).toContain("| -118 m |");
+    expect(report).not.toContain("+-");
   });
 });

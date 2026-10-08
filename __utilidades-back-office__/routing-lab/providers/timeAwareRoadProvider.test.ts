@@ -78,6 +78,30 @@ describe("providers/timeAwareRoadProvider.ts - matriz preparada (um-para-muitos)
   });
 });
 
+describe("providers/timeAwareRoadProvider.ts - auditoria (TASK-RF-091)", () => {
+  it("velocidade da bancada nao altera a tabela do motor por tempo", () => {
+    // Com a bancada a 45 km/h, a avenida ia a 72 km/h no motor por tempo: a tabela propria manda.
+    const provider = new TimeAwareRoadProvider(graph, { signals: new Set(), vehicleSpeedKmH: 45 } as unknown as ConstructorParameters<typeof TimeAwareRoadProvider>[1]);
+
+    expect(provider.profileId).toContain("speed=25");
+  });
+
+  it("trechos da receita carregam parcelas e eventos", () => {
+    const provider = new TimeAwareRoadProvider(graph, { signals: new Set([2, 3, 4]) });
+    const points = [START, at(300, 0), at(0, 400)];
+    provider.preparar(points);
+
+    const matrix = buildDirectedDistanceMatrix(
+      points.map((coordinate, i) => ({ id: `p${i}`, coordinate })),
+      provider
+    );
+    const entry = matrix.getEntry("p0", "p1");
+
+    expect(entry.timeBreakdown?.signals.count).toBe(3);
+    expect(entry.timeEvents?.filter((e) => e.kind === "signal")).toHaveLength(3);
+  });
+});
+
 describe("providers/trafficSignals.ts - semaforos do OSM", () => {
   it("pede semaforo de cruzamento e de faixa de pedestre no retangulo", () => {
     const query = buildTrafficSignalsQuery({ south: -22.99, west: -43.21, north: -22.98, east: -43.19 });

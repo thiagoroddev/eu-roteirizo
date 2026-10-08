@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LegInspector } from "./LegInspector";
+import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
 import type { RouteLeg } from "../../core/types";
 
 describe("LegInspector component", () => {
@@ -536,5 +537,27 @@ describe("LegInspector - botões shadcn e layout (TASK-RF-087)", () => {
       expect(screen.getByText("Partida 🚗")).toBeDefined();
       expect(screen.getByText("Parada #1 — Rua Barão da Torre, 450")).toBeDefined();
     });
+  });
+});
+
+describe("LegInspector - parcelas do motor por tempo (TASK-RF-091)", () => {
+  it("mostra parcelas e linha do tempo do trecho por tempo", () => {
+    render(<LegInspector leg={timeLegFixture()} legIndex={0} totalLegs={1} initialExpanded />);
+
+    const parcelas = screen.getByTestId("leg-time-breakdown");
+    expect(parcelas.textContent).toContain("Semáforos: 2 (30 s)");
+    expect(parcelas.textContent).toContain("Conversões à esquerda: 1 (7 s)");
+    expect(parcelas.textContent).toContain("fora do tempo");
+    const eventos = screen.getAllByTestId("leg-time-event");
+    expect(eventos).toHaveLength(3);
+    expect(eventos[2].textContent).toContain("Conversão à esquerda");
+    expect(eventos[2].textContent).toContain("Avenida Epitácio Pessoa");
+    expect(eventos[2].textContent).toContain("300 m");
+  });
+
+  it("nao mostra parcelas em trecho de outro motor", () => {
+    render(<LegInspector leg={{ ...timeLegFixture(), timeBreakdown: undefined, timeEvents: undefined }} legIndex={0} totalLegs={1} initialExpanded />);
+
+    expect(screen.queryByTestId("leg-time-breakdown")).toBeNull();
   });
 });

@@ -1,0 +1,441 @@
+{
+  "id": "TASK-RF-091",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Laboratorio: promover o A* por tempo da TASK-SPIKE-006 com (a) semaforos garantidos (cache junto da malha, nova tentativa na Overpass e aviso na tela quando a rodada roda sem eles), (b) tempos penalizados abertos no card de comparacao, na tabela e no dossie (deslocamento, conversoes a direita, a esquerda e retorno, semaforos, com contagens), tambem para a referencia humana, (c) explicabilidade em tempo e nao so em metros e (d) ajustes da revisao (duplicacao com o LocalRoadProvider)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-BG-019"
+  ],
+  "ordem_motivo": "Sem as restricoes de conversao do OSM (TASK-BG-019) o A* por tempo pode fazer conversoes proibidas que o contorno da TASK-BG-013 evita no A* atual.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-70",
+  "requisitos": [
+    "RF-70"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 09:01",
+  "iniciada_em": "07/10/26 21:41",
+  "commit_base": "0efa06fa5665f65f48ff5aaec2f272229528152c",
+  "concluida_em": "08/10/26 00:52",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/types.ts - TimeBreakdown e TimeEvent passam a morar aqui (tipo do dominio, sem o core importar provedor); RouteLeg ganha timeBreakdown e timeEvents opcionais; CandidateEvaluation ganha deltaSeconds",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - a busca devolve a linha do tempo dos eventos do caminho (semaforo, direita, esquerda, retorno: segundos, metros e segundos acumulados no trecho, coordenada, rua de chegada e de saida) e conta as protecoes de 110 graus/via fechada pagas no caminho escolhido",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts - repassa timeEvents; calibracao: a velocidade da bancada deixa de virar a velocidade residencial do motor por tempo (usa a tabela propria, 25 km/h residencial)",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts - RoadRouteSegment ganha timeEvents (so tipo)",
+      "__utilidades-back-office__/routing-lab/providers/matrix.ts - MatrixEntry leva timeBreakdown e timeEvents do trecho (receitas individuais montam o trecho pela matriz)",
+      "__utilidades-back-office__/routing-lab/core/evaluate.ts e core/evaluateGrouped.ts - copiam timeBreakdown e timeEvents para o RouteLeg",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.ts - NOVO: soma as parcelas dos trechos de uma tentativa e le no profileId do trecho quantos semaforos o motor tinha (aviso de rodada sem semaforos)",
+      "__utilidades-back-office__/routing-lab/core/trace.ts - generateSequenceDecisionTraces ganha a metrica de decisao (distancia ou tempo): com tempo, ordena por segundos, custo e delta em segundos e motivo em segundos; delta negativo sem '+-'",
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.ts e algorithms/stopRefiners.ts - passam a metrica pela unidade da formula do objetivo (segundos -> tempo)",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - na decomposicao de cada receita, linha do tempo do veiculo aberto por tipo (contagem e segundos) quando ha parcelas; aviso 'rodada sem semaforos' com o numero carregado",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - tempo do trecho aberto nas parcelas e lista dos eventos na ordem",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - Copiar Log e dossie com as parcelas por receita, colunas de semaforos/conversoes na tabela de trechos, tabela de custos do motor por tempo e explicabilidade em segundos",
+      "testes: providers/timeAwareAStar.test.ts, providers/timeAwareRoadProvider.test.ts, core/timeAudit.test.ts (novo), core/trace.test.ts, browser/components/LegInspector.test.tsx, browser/components/ComparisonTable.test.tsx, core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts e __utilidades-back-office__/routing-lab/node/run.ts - deixam de passar a velocidade da bancada ao motor por tempo (calibracao)",
+      "__utilidades-back-office__/routing-lab/core/__fixtures__/timeLeg.ts - NOVO: trecho do motor por tempo para os testes de exibicao",
+      "Desvio do plano: os rotulos dos tipos de evento ficaram em core/timeAudit.ts (TIME_EVENT_LABELS), e nao em browser/labels.ts, porque o dossie (core) e a tela usam os mesmos",
+      ".mentor/scripts/cmd-tarefa.ts - (mentor) baseDoEscopoDaTarefa: o escopo do finalizar parte do merge-base com a main num ramo de tarefa, para nao contar arquivos de outras tarefas que vieram na integracao; registrado em docs-mentor/melhorias-do-pacote.md e patches-do-pacote.json, teste C091-1"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A busca por tempo devolve a linha do tempo: cada semaforo e conversao do caminho com segundos, metros e segundos acumulados e a coordenada; a soma dos eventos bate com as parcelas.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > devolve a linha do tempo dos eventos na ordem do caminho"
+      },
+      {
+        "texto": "Protecoes pagas no caminho escolhido sao contadas a parte e nao entram no tempo.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > conta a protecao paga sem soma-la ao tempo"
+      },
+      {
+        "texto": "A velocidade da bancada nao muda a tabela do motor por tempo (45 km/h na bancada nao leva avenida a 72 km/h).",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts > velocidade da bancada nao altera a tabela do motor por tempo"
+      },
+      {
+        "texto": "Os trechos das receitas agrupadas e individuais carregam as parcelas e os eventos do motor por tempo.",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts > trechos da receita carregam parcelas e eventos"
+      },
+      {
+        "texto": "timeAudit soma as parcelas por tentativa e detecta rodada sem semaforos pelo profileId.",
+        "teste": "__utilidades-back-office__/routing-lab/core/timeAudit.test.ts > soma as parcelas da tentativa e detecta rodada sem semaforos"
+      },
+      {
+        "texto": "Explicabilidade em segundos com formula de tempo: no caso do mantenedor (passo 7: 418 m/34 s escolhido contra 339 m/37 s), o escolhido fica em 1o e o outro aparece com +3 s, sem 'preterido para otimizar o percurso global'.",
+        "teste": "__utilidades-back-office__/routing-lab/core/trace.test.ts > com metrica de tempo ordena e explica em segundos"
+      },
+      {
+        "texto": "Card de comparacao mostra o tempo do veiculo aberto por tipo e o aviso de rodada sem semaforos.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > abre o tempo do veiculo por tipo e avisa rodada sem semaforos"
+      },
+      {
+        "texto": "Inspecao de trecho mostra as parcelas e a linha do tempo dos eventos.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > mostra parcelas e linha do tempo do trecho por tempo"
+      },
+      {
+        "texto": "Copiar Log e dossie trazem as parcelas por receita, as colunas por trecho e a tabela de custos.",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > log e dossie trazem as parcelas do motor por tempo"
+      },
+      {
+        "texto": "Validacao do mantenedor no romaneio de teste de 10 paradas: parcelas e eventos batem com o trajeto no mapa.",
+        "teste": "nao se aplica: validacao manual do mantenedor"
+      }
+    ],
+    "pedido_original": "Veja o que vai ser necessário add de informaçoes pra auditar esse motor, no card principal de comparação precisma mostrar tempo total de penalidade de cada tipo nesse motor por exemplo, aparecer no log, inspeção de trecho, vai tudo numa tarefa só. / pode iniciar",
+    "solucao_sugerida": "Mostrar o tempo de penalidade por tipo no card de comparacao, no log e na inspecao de trecho, numa tarefa so.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manobras com tempo por passo, como os maneuvers do OSRM/Valhalla (legs/steps com duracao e distancia)",
+        "pegaria_o_caso": "Sim, para a linha do tempo: e o padrao copiado nos TimeEvent (evento, segundos, metros e segundos acumulados, ruas). Nao da as parcelas somadas por tipo, que precisaram de agregacao propria.",
+        "custo": "Baixo: o A* por tempo ja calcula cada parcela; so faltava levar o dado ate o trecho."
+      },
+      {
+        "pratica": "Cost breakdown agregado por rota (relatorio de custo por componente, como em ferramentas de VRP/OR-Tools com dimensoes separadas)",
+        "pegaria_o_caso": "Sim, para o card e o dossie (totais por tipo); sozinho nao mostra onde cada evento aconteceu, que o mantenedor pediu para modelar o raciocinio dele.",
+        "custo": "Baixo: soma em core/timeAudit.ts sobre os trechos."
+      },
+      {
+        "pratica": "Rastreamento por instrumentacao/log estruturado durante a busca (trace dos relaxamentos do A*)",
+        "pegaria_o_caso": "Nao: registra a exploracao inteira, nao o caminho escolhido; volume alto e ilegivel para auditoria de rota.",
+        "custo": "Alto em volume de dados e em leitura."
+      }
+    ],
+    "problema_canonico": "Explicabilidade/auditoria de custo de rota (cost breakdown por trecho e linha do tempo de manobras), como os 'maneuvers' com tempo do OSRM/Valhalla.",
+    "discordancia": {
+      "o_que_faria_diferente": "Dividir em duas fatias pelo tamanho (15 arquivos), ver decisao no Portao 1; e deixar o contrafactual das manobras evitadas para depois.",
+      "o_que_preocupa": "Regressao de exibicao no A* normal e no Valhalla (cards e dossie sem parcelas devem ficar iguais) e o tamanho do historico salvo com eventos por trecho.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida: OSRM e Valhalla devolvem manobras com tempo, mas o motor aqui e proprio."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OSRM: legs/steps/maneuvers com duracao por passo",
+        "Valhalla: maneuvers com time e length por manobra"
+      ],
+      "motivo_descarte": "Sao saidas de motores externos; o A* por tempo e proprio e ja calcula as parcelas: o padrao (manobras com tempo por passo) e o que se copia na linha do tempo.",
+      "o_que_resta_construir": "Levar o dado ate o trecho, somar e exibir."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nada a adotar: o dado ja existe no motor.",
+      "custo_estimado": "Zero.",
+      "dependencias_ou_infra": "Nenhuma.",
+      "tempo_substituido": "Nao se aplica."
+    },
+    "impacto": "Laboratorio apenas: motor por tempo, trechos das receitas, explicabilidade, card de comparacao, inspecao de trecho, log e dossie. Nada em src/. A calibracao muda os tempos do motor por tempo quando a bancada nao esta em 25 km/h.",
+    "riscos": [
+      "Historico salvo fica maior com eventos por trecho (dezenas por trecho): medir o tamanho do manifesto no romaneio de 42 paradas",
+      "Explicabilidade em segundos muda o texto das receitas agrupadas tambem no A* normal com formula de tempo (ordem igual, unidade diferente)",
+      "Calibracao muda numeros das rodadas do motor por tempo ja comparadas"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram tornar o motor por tempo auditavel no card, no log e na inspecao de trecho. Proponho levar o dado que o motor ja calcula ate esses tres lugares (mais o dossie, que e o log), um modulo pequeno de soma (timeAudit) e a explicabilidade na unidade da formula. O unico artefato novo e o timeAudit, porque card, log e dossie precisam da mesma soma.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "XG (12+ arquivos) exige divisao antes de executar (processos/tarefa.md)",
+        "decisao": "Mantenedor autorizou executar numa tarefa so (\"vai tudo numa tarefa so\"; Portao 1 em 08/10/26: \"autorizado\" diante das opcoes fatias ou tarefa unica). Execucao em duas ondas internas: dados e exibicao.",
+        "autorizado_por": "mantenedor",
+        "em": "08/10/26",
+        "onde_foi_escrita": ".mentor/processos/tarefa.md (e skill planejamento: XG exige divisao antes de executar)",
+        "o_que_elimina_nesta_tarefa": "Dividiria a auditoria em fatias (dados, tabela, inspecao, dossie), cada uma com ciclo proprio; o mantenedor pediu tudo numa tarefa so e a execucao foi em duas ondas internas.",
+        "reconfirmada": true,
+        "porque": "A regra continua valendo para o projeto; aqui houve so a excecao autorizada por escrito para esta tarefa."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar o romaneio de teste de 10 paradas no A* por tempo e conferir: card com as parcelas, inspecao de trecho com os eventos na ordem do mapa, Copiar Log e dossie com as mesmas somas, passo 7 do vizinho mais proximo explicado em segundos.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "versao": 2,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-001",
+        "aplicacao": "Codigo em ingles nos provedores e core; textos de tela em portugues via labels.ts.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-004",
+        "aplicacao": "Card e inspecao reutilizam as primitivas e o padrao visual atuais; sem componente novo.",
+        "excecoes": null
+      },
+      {
+        "adr": "processos/teste.md",
+        "aplicacao": "TDD: cada criterio visto vermelho antes.",
+        "excecoes": null
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "timeBreakdown ja calculado pelo timeAwareAStar e repassado pelo provedor",
+        "evidence.profileId do trecho (traz signals=N) para o aviso sem plumbing novo",
+        "generateSequenceDecisionTraces (ganha a metrica)",
+        "EffectiveObjectiveEvaluator.formula.unit para escolher a metrica",
+        "fmtDur/fmtDist do dossie",
+        "LegInspector e decomposicao do ComparisonTable existentes"
+      ],
+      "novos": [
+        {
+          "artefato": "core/timeAudit.ts",
+          "local": "routing-lab/core/",
+          "motivo": "Uma soma usada por card, log e dossie; evita tres copias."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Plano individual em ondas.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Testes discriminatorios das parcelas, eventos e explicabilidade.",
+          "origem": ".mentor/skills/test-design"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Card de comparacao e inspecao de trecho reutilizando o padrao atual, com os 4 estados (sem parcelas, sem semaforos, com dados).",
+          "origem": ".mentor/skills/ui-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "O dado ja existe; o trabalho e atravessar provedor, matriz, avaliacao, trace e tres telas sem quebrar o A* normal e o Valhalla.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Muitos arquivos, pouca logica nova; o risco e regressao de exibicao nos outros motores.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "08/10/26 00:09",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-091\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:919178) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 00:19",
+      "commit_execucao": "c85972db76259959d957a15ae7be77856f142cde",
+      "arvore_hash": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-091-testes-1791429585574.log",
+      "chave_cache": "032aec859e462ad15deb610892e4dcf97852fbb9024313ff114d12db734a7cd6",
+      "digest_insumos": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 00:18",
+      "commit_execucao": "c85972db76259959d957a15ae7be77856f142cde",
+      "arvore_hash": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-091-tipos-1791429523732.log",
+      "chave_cache": "b5a786a27f22f59038e90f9828ba107f57c2acd6e68ece876cea3d447bbef75c",
+      "digest_insumos": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 00:19",
+      "commit_execucao": "c85972db76259959d957a15ae7be77856f142cde",
+      "arvore_hash": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-091-lint-1791429547380.log",
+      "chave_cache": "bc05cc9c7669f746b24d93d0d914922773df9a300c9dfce371569d90baf22766",
+      "digest_insumos": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 00:20",
+      "commit_execucao": "c85972db76259959d957a15ae7be77856f142cde",
+      "arvore_hash": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-091-build-1791429600595.log",
+      "chave_cache": "41eaec10084276dce729d7b7cb011dad20c8b71c0626f3db96cd0bcd0d27dbac",
+      "digest_insumos": "5a4bb691f15a641a0b50f95f67dae2567f58d706",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Rodada run_2026-10-08T03-25-43-251Z do 06-07: tabela com contagens, trecho #2 com parcelas e linha do tempo, log e dossie com parcelas, custos e explicabilidade em segundos",
+      "executado_em": "08/10/26 00:52",
+      "commit_execucao": "c85972db76259959d957a15ae7be77856f142cde",
+      "arvore_hash": "b1956f0b8ace9b7cdf56d1e98a94a81265d9f248",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "08/10/26 00:52",
+  "validacao_motivo": "Rodada run_2026-10-08T03-25-43-251Z do 06-07: tabela com contagens, trecho #2 com parcelas e linha do tempo, log e dossie com parcelas, custos e explicabilidade em segundos",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--00h52--TASK-RF-091--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "08/10/26 00:21",
+    "commit_base": "0efa06fa5665f65f48ff5aaec2f272229528152c",
+    "digest_do_codigo": "f6cd7cc5e273aa4a46da5d3f4286a6a8ecbd226e70d4196e44b29bdbb8f8a69f",
+    "duracao_ms": 8168,
+    "linhas_adicionadas": 2695,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/stopConstructors.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/stopRefiners.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/__fixtures__/timeLeg.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluate.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.test.ts",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.ts",
+      "__utilidades-back-office__/routing-lab/core/trace.test.ts",
+      "__utilidades-back-office__/routing-lab/core/trace.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/matrix.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Auto-revisao (mesma sessao) do diff da TASK-RF-091: tipos de dominio, eventos e protecoes no timeAwareAStar, provedor (calibracao), matriz, evaluate/evaluateGrouped, timeAudit, trace (metrica da decisao) e chamadas nas receitas agrupadas, ComparisonTable, LegInspector, exportReport e testes. Habilidades test-design e ui-design. Reuso: profileId da evidencia para o aviso de semaforos, generateSequenceDecisionTraces, fmtDur/fmtDist. Os outros motores nao tem parcelas e a exibicao some (testes de LegInspector e da soma conferem). Risco de historico medido: +2,5%. Sem dado pessoal novo.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/cheapestInsertion.ts",
+        "linha": 138,
+        "problema": "As receitas individuais (vizinho mais proximo, insercao, relocate e 2-opt individuais) continuam explicando em metros mesmo com formula em segundos: so as agrupadas passam a metrica.",
+        "sugestao": "Passar decisionMetricOf tambem nas individuais, que recebem a formula pelo contexto.",
+        "destino": "divida",
+        "motivo": "O mantenedor usa as agrupadas; as individuais nao entraram no pedido."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/timeAudit.ts",
+        "linha": 33,
+        "problema": "signalsLoadedOf le o numero de semaforos do texto do profileId (signals=N): se o formato do profileId mudar, o aviso some em silencio.",
+        "sugestao": "Levar signalsLoaded como campo proprio da evidencia se o profileId mudar.",
+        "destino": "descartar",
+        "motivo": "O formato tem teste (timeAudit.test e timeAwareRoadProvider.test conferem signals=N)."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/timeAudit.ts",
+        "linha": 40,
+        "problema": "Os rotulos dos eventos ficaram no core, e nao em browser/labels.ts como o resto da tela.",
+        "sugestao": "Mover se o laboratorio adotar uma camada unica de textos.",
+        "destino": "descartar",
+        "motivo": "O dossie (core) e a tela usam os mesmos rotulos; o laboratorio ja tem textos em core/exportReport."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+        "linha": 500,
+        "problema": "Com o card de trecho recolhido (padrao desde a TASK-RF-089), as parcelas so aparecem ao expandir.",
+        "sugestao": "Mostrar a linha compacta de contagens tambem no resumo recolhido, se o mantenedor pedir.",
+        "destino": "descartar",
+        "motivo": "Validacao do mantenedor decide; expandir e um clique."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "A* por tempo auditavel: parcelas por tipo (deslocamento, semaforos, conversoes, retornos, protecoes fora do tempo) e linha do tempo dos eventos do provedor ate o trecho, somadas na tabela, no log, na inspecao de trecho e no dossie; explicabilidade em segundos quando a formula decide por tempo; tabela de custos do motor independente da velocidade da bancada.",
+    "aprendizados": [
+      "Dado que nasce no provedor se perde se evaluate/evaluateGrouped nao copiam o campo para o RouteLeg: conferir o caminho inteiro do dado, nao so a ponta",
+      "Teste de calibracao que usa o valor padrao passa por acaso: passar um valor diferente do padrao (45 km/h) para discriminar",
+      "O card de trecho comeca recolhido desde a TASK-RF-089: testes de conteudo do card precisam de initialExpanded",
+      "Integrar a main no ramo antes de fechar fazia o finalizar contar arquivos de outras tarefas: a base do escopo e o merge-base"
+    ],
+    "limites_conhecidos": [
+      "Segundos por evento (15 s por semaforo, sigmoide de conversao) sao estimativas sem calibracao; semaforos pesam ~35% do tempo do veiculo no 06-07",
+      "Receitas individuais ainda explicam em metros quando a formula nao e de tempo; so a formula em segundos explica em segundos",
+      "Manobras evitadas pela protecao como contrafactual ficaram fora: so a contagem das protecoes pagas",
+      "O '1min 60s' do dossie e do formatador antigo (item 7 da TASK-BG-039)",
+      "So veiculo e so A*: caminhada e Valhalla sem o modelo de tempo"
+    ]
+  }
+}

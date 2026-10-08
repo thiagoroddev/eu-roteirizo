@@ -187,7 +187,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
         if (fetched.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${fetched.error}`);
         signals = fetched.ids;
       }
-      const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH, signals });
+      const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals });
       timeProvider.preparar(collectScenarioPoints(scenario));
       roadProvider = timeProvider;
       timeProviderStats = timeProvider.stats;

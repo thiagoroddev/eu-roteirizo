@@ -80,6 +80,22 @@ export function artefatosLocaisForaDaTarefa(candidatos: string[], naoRastreados:
  * @param contrato - Contrato do plano do epico
  * @returns Forma do contrato, com tipo e onde vive quando declarados
  */
+/**
+ * Base do escopo Git da tarefa. Num ramo de tarefa que integrou o ramo principal depois do inicio,
+ * o diff desde `commit_base` traz as mudancas de outras tarefas que vieram no merge. A base passa a
+ * ser o merge-base com o ramo principal, desde que descenda do inicio. No proprio ramo principal (ou
+ * sem merge-base util) continua `commit_base`.
+ */
+export function baseDoEscopoDaTarefa(raiz: string, commitBase: string, ramoPrincipal: string): string {
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' })
+  const ramoAtual = git('rev-parse', '--abbrev-ref', 'HEAD').stdout?.trim()
+  if (!ramoAtual || ramoAtual === ramoPrincipal || ramoAtual === 'HEAD') return commitBase
+  const r = git('merge-base', 'HEAD', ramoPrincipal)
+  const mergeBase = r.status === 0 ? r.stdout.trim() : ''
+  if (!mergeBase) return commitBase
+  return git('merge-base', '--is-ancestor', commitBase, mergeBase).status === 0 ? mergeBase : commitBase
+}
+
 export function descreverContrato(contrato: ContratoEntreFatias): string {
   const forma = contrato.forma?.trim() || contrato.dados_compartilhados?.trim() || '(forma nao declarada)'
   const tipo = contrato.tipo ? ` [${contrato.tipo}]` : ''
@@ -1455,7 +1471,9 @@ export function finalizar(id: string, flags: Flags = {}): void {
         }
       }
     } else {
-      const rDiff = spawnSync('git', ['diff', '--name-only', tarefa.commit_base, '--relative'], {
+      const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
+      const base = baseDoEscopoDaTarefa(caminhos().raiz, tarefa.commit_base, ramoPrincipal)
+      const rDiff = spawnSync('git', ['diff', '--name-only', base, '--relative'], {
         cwd: caminhos().raiz,
         encoding: 'utf8',
       })

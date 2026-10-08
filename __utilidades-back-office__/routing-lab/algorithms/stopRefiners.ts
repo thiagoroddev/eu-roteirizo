@@ -18,7 +18,7 @@
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { BudgetOptions } from "../core/budget";
 import type { EffectiveObjectiveEvaluator, StopCostContext } from "../core/objective";
-import { createObservedDecisionTrace, generateSequenceDecisionTraces, type StepDecisionTrace } from "../core/trace";
+import { createObservedDecisionTrace, decisionMetricOf, generateSequenceDecisionTraces, type StepDecisionTrace } from "../core/trace";
 import type { LabStop, NormalizedDelivery, ScenarioEndpoints } from "../core/types";
 import { runNearestNeighborStops } from "./stopConstructors";
 
@@ -195,7 +195,9 @@ export function runTwoOptStops(initialTour: readonly string[], context: StopRefi
 
   // Gera a trilha final explicativa da rota
   const sequenceTraces =
-    captureDecisionTrace && tour.length > 1 ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Refinamento 2-opt dirigido concluído sobre paradas", endpoints) : undefined;
+    captureDecisionTrace && tour.length > 1
+      ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Refinamento 2-opt dirigido concluído sobre paradas", endpoints, decisionMetricOf(context.objective))
+      : undefined;
 
   return {
     sequence: tour,
@@ -302,7 +304,10 @@ export function runRelocateStops(initialTour: readonly string[], context: StopRe
     if (budgetExhausted) break;
   }
 
-  const sequenceTraces = captureDecisionTrace && tour.length > 1 ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Refinamento Relocate concluído sobre paradas", endpoints) : undefined;
+  const sequenceTraces =
+    captureDecisionTrace && tour.length > 1
+      ? generateSequenceDecisionTraces(tour, deliveries, matrix, "Refinamento Relocate concluído sobre paradas", endpoints, decisionMetricOf(context.objective))
+      : undefined;
 
   return {
     sequence: tour,
@@ -420,7 +425,7 @@ export function runSpikeGroupedLab(context: StopRefinerContext, options?: SpikeG
 
   const sequenceTraces =
     captureDecisionTrace && bestGlobalTour.length > 1
-      ? generateSequenceDecisionTraces(bestGlobalTour, deliveries, matrix, "Composição Multi-Start sobre Paradas (SPIKE Adaptada)", endpoints)
+      ? generateSequenceDecisionTraces(bestGlobalTour, deliveries, matrix, "Composição Multi-Start sobre Paradas (SPIKE Adaptada)", endpoints, decisionMetricOf(context.objective))
       : undefined;
 
   return {

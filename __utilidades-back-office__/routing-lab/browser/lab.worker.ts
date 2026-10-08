@@ -127,7 +127,7 @@ async function createProviders(
     const signals = await fetchTrafficSignals({ south, west, north, east }, { signal });
     if (signals.source === "unavailable") console.warn(`[routing-lab/worker] A* por tempo sem semaforos (Overpass indisponivel): ${signals.error}`);
     else console.info(`[routing-lab/worker] A* por tempo com ${signals.ids.size} nos de semaforo do OSM.`);
-    const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH, signals: signals.ids });
+    const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals: signals.ids });
     if (pointsForValhalla && pointsForValhalla.length > 0) {
       const t0 = performance.now();
       timeProvider.preparar(pointsForValhalla);

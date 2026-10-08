@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
 import { formatFriendlyAddress } from "./labMapPopups";
+import { TIME_EVENT_LABELS, timeBreakdownLines } from "../../core/timeAudit";
 
 export interface StopInspectionInfo {
   readonly stop: LabStop;
@@ -494,6 +495,26 @@ export const LegInspector = ({
           </strong>
         </div>
       </div>
+
+      {/* Motor A* por tempo: parcelas e linha do tempo do trecho (TASK-RF-091) */}
+      {leg.timeBreakdown && (
+        <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded space-y-1">
+          <div data-testid="leg-time-breakdown">
+            <span className="font-medium text-foreground">Tempo do trecho por tipo: </span>
+            <span>{timeBreakdownLines(leg.timeBreakdown).join(" · ")}</span>
+          </div>
+          {leg.timeEvents && leg.timeEvents.length > 0 && (
+            <ol className="list-decimal pl-4 space-y-0.5">
+              {leg.timeEvents.map((event, i) => (
+                <li key={i} data-testid="leg-time-event">
+                  {TIME_EVENT_LABELS[event.kind]} aos {Math.round(event.atMeters)} m ({Math.round(event.atSeconds)} s)
+                  {event.kind === "signal" ? (event.toStreet ? ` · ${event.toStreet}` : "") : ` · ${event.fromStreet ?? "?"} ➔ ${event.toStreet ?? "?"}`} · +{Math.round(event.seconds)} s
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
 
       {/* Nomes das Vias */}
       {leg.streetNames && leg.streetNames.length > 0 && (

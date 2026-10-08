@@ -1,3 +1,4 @@
+import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { ComparisonTable } from "./ComparisonTable";
@@ -501,5 +502,19 @@ describe("ComparisonTable component", () => {
     expect(badge.textContent).toContain("40 km/h");
     expect(badge.textContent).toContain("25s");
     expect(badge.textContent).toContain("8s");
+  });
+
+  it("abre o tempo do veiculo por tipo e avisa rodada sem semaforos (TASK-RF-091)", () => {
+    const comTempo = { ...attemptNN, legs: [timeLegFixture(239, 2), timeLegFixture(239, 1)] };
+    const { rerender } = render(<ComparisonTable attempts={[comTempo]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
+
+    const linha = screen.getByTestId("time-breakdown-att_nn");
+    expect(linha.textContent).toContain("🚦 3");
+    expect(linha.textContent).toContain("↰ 2");
+    expect(linha.getAttribute("title")).toContain("Semáforos: 3 (45 s)");
+    expect(screen.queryByTestId("no-signals-warning")).toBeNull();
+
+    rerender(<ComparisonTable attempts={[{ ...attemptNN, legs: [timeLegFixture(0, 0)] }]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
+    expect(screen.getByTestId("no-signals-warning").textContent).toContain("sem semáforos");
   });
 });

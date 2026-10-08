@@ -21,6 +21,8 @@ import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
+import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "./timeAudit";
+import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { describeGroupingStrategy } from "../grouping/strategies";
 
 export interface LabReportParams {
@@ -225,6 +227,13 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         );
         lines.push(`    - Tempo de Atendimento: **${fmtDur(att.metrics.serviceSeconds)}**`);
         lines.push(`    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} paradas)`);
+        // Motor A* por tempo: o tempo do veiculo aberto por tipo (TASK-RF-091).
+        const parcels = sumTimeBreakdown(att.legs ?? []);
+        if (parcels) {
+          lines.push(`  - **Parcelas do Tempo do Veículo (A* por tempo)**:`);
+          for (const line of timeBreakdownLines(parcels)) lines.push(`    - ${line}`);
+          if (signalsLoadedOf(att.legs ?? []) === 0) lines.push(`    - ⚠️ Rodada sem semáforos: a Overpass não respondeu e o tempo não inclui espera em semáforo.`);
+        }
       }
 
       // 3. Contribuição de cada termo sob a régua de avaliação comum da bancada
@@ -386,7 +395,15 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
         const detour = c.distanceMeters && c.straightLineDistanceMeters && c.straightLineDistanceMeters > 0 ? `${(c.distanceMeters / c.straightLineDistanceMeters).toFixed(2)}x` : "1.00x";
 
         const veredito = c.chosen ? "⭐ **ESCOLHIDO**" : "❌ Descartado";
-        const deltaStr = c.deltaMeters ? `+${fmtDist(c.deltaMeters)}` : "-";
+        // Delta na metrica da decisao, com sinal certo (antes saia "+-79 m"; TASK-RF-091).
+        const deltaStr =
+          c.decisionMetric === "duration" && c.deltaSeconds !== undefined
+            ? Math.round(c.deltaSeconds) === 0
+              ? "-"
+              : `${c.deltaSeconds > 0 ? "+" : "-"}${Math.round(Math.abs(c.deltaSeconds))} s`
+            : c.deltaMeters
+              ? `${c.deltaMeters > 0 ? "+" : "-"}${fmtDist(Math.abs(c.deltaMeters))}`
+              : "-";
         const costStr = c.cost !== undefined ? c.cost.toFixed(1) : "-";
 
         lines.push(
@@ -646,6 +663,21 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push(`- **Provedor**: Sintético / Geodésico Estimado (Haversine com fator de desvio urbano)`);
   }
   lines.push(`- **Política de Roteamento**: Tolerância a descontinuidades urbanas com fallback haversine calibrado (1.35x).`);
+  if (effectiveEngine === "local-time") {
+    // Tabela que o A* por tempo usou (TASK-RF-091); valores estimados, sem calibracao com tempo real.
+    const c = DEFAULT_TIME_COSTS;
+    lines.push("", "#### Tabela de Custos do A* por Tempo (estimativas)", "", "| Item | Valor |", "|---|---|");
+    lines.push(`| Velocidade da via residencial | ${c.baseSpeedKmH} km/h (independe da velocidade da bancada) |`);
+    lines.push(
+      `| Fatores por classe de via | ${Object.entries(c.classSpeedFactors)
+        .map(([k, v]) => `${k} ${(c.baseSpeedKmH * v).toFixed(0)} km/h`)
+        .join(", ")} |`
+    );
+    lines.push(`| Conversão (teto da sigmoide do OSRM) | ${c.turnPenaltySeconds} s; cruzar o fluxo +${c.oncomingTurnSeconds} s |`);
+    lines.push(`| Retorno | ${c.uTurnSeconds} s |`);
+    lines.push(`| Semáforo (espera média) | ${c.signalSeconds} s; semáforos a menos de ${c.signalClusterMeters} m contam um |`);
+    lines.push(`| Proteção (curva acima de 110°, via fechada para carro) | só na escolha do caminho, fora do tempo |`);
+  }
   lines.push("");
 
   // 2.3 Extremos e Circuito
@@ -732,8 +764,9 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (focusedAttempt.legs && focusedAttempt.legs.length > 0) {
       lines.push("## 6. Relação de Trechos Viários e Vias Percorridas");
       lines.push("");
-      lines.push("| Trecho # | De | Para | Distância | Tempo | Vértices Polilinha | Status Viário | Vias Percorridas |");
-      lines.push("|---|---|---|---|---|---|---|---|");
+      const withTime = focusedAttempt.legs.some((leg) => leg.timeBreakdown);
+      lines.push(`| Trecho # | De | Para | Distância | Tempo | Vértices Polilinha | Status Viário | Vias Percorridas |${withTime ? " Semáforos | Conversões |" : ""}`);
+      lines.push(`|---|---|---|---|---|---|---|---|${withTime ? "---|---|" : ""}`);
 
       focusedAttempt.legs.forEach((leg, idx) => {
         const fromName = leg.fromDeliveryId ?? "Ponto de Partida 🚗";
@@ -744,7 +777,13 @@ export function generateFullLabReport(params: LabReportParams): string {
         const statusStr = leg.status === "connected" ? "Conectado" : "Estimado";
         const viasStr = leg.streetNames && leg.streetNames.length > 0 ? leg.streetNames.join(" ➔ ") : "-";
 
-        lines.push(`| ${idx + 1} | \`${fromName}\` | \`${toName}\` | ${distStr} | ${durStr} | ${polyPoints} | ${statusStr} | ${viasStr} |`);
+        const b = leg.timeBreakdown;
+        const timeCols = withTime
+          ? b
+            ? ` ${b.signals.count} (${Math.round(b.signals.seconds)} s) | ↱${b.rightTurns.count} ↰${b.leftTurns.count} ↺${b.uTurns.count} (${Math.round(b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds)} s) |`
+            : " - | - |"
+          : "";
+        lines.push(`| ${idx + 1} | \`${fromName}\` | \`${toName}\` | ${distStr} | ${durStr} | ${polyPoints} | ${statusStr} | ${viasStr} |${timeCols}`);
       });
       lines.push("");
     }

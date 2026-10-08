@@ -7,6 +7,12 @@
 
 import type { ScenarioEndpoints } from "./types";
 
+/** Distância ou tempo: com fórmula em segundos a decisão é por tempo e a explicação também (TASK-RF-091). */
+export type DecisionMetric = "distance" | "duration";
+
+/** Formula em segundos decide por tempo; qualquer outra, por distancia. */
+export const decisionMetricOf = (objective?: { readonly formula?: { readonly unit?: string } }): DecisionMetric => (objective?.formula?.unit === "seconds" ? "duration" : "distance");
+
 export interface CandidateEvaluation {
   /** Identificador da entrega candidata avaliada. */
   readonly deliveryId: string;
@@ -34,6 +40,10 @@ export interface CandidateEvaluation {
   readonly rank: number;
   /** Diferença de distância viária em relação ao candidato escolhido (0 para o escolhido). */
   readonly deltaMeters?: number;
+  /** Diferença de tempo em relação ao candidato escolhido, em segundos (TASK-RF-091). */
+  readonly deltaSeconds?: number;
+  /** Métrica em que o passo é ordenado, custado e explicado: metros ou segundos (TASK-RF-091). */
+  readonly decisionMetric?: DecisionMetric;
   /** Justificativa ou motivo do descarte ou escolha. */
   readonly reason?: string;
 }
@@ -143,9 +153,13 @@ export function generateSequenceDecisionTraces(
     getEntry?: (from: string, to: string) => { path?: readonly { lat: number; lng: number }[]; streetNames?: readonly string[] };
   },
   algorithmNote?: string,
-  endpoints?: ScenarioEndpoints
+  endpoints?: ScenarioEndpoints,
+  metric: DecisionMetric = "distance"
 ): StepDecisionTrace[] {
   if (sequence.length === 0) return [];
+  const byTime = metric === "duration";
+  const keyOf = (c: { dist: number; dur: number }): number => (byTime ? c.dur : c.dist);
+  const secs = (v: number): string => `${Math.round(v)} s`;
 
   const deliveryMap = new Map(deliveries.map((d) => [d.id, d]));
   const traces: StepDecisionTrace[] = [];
@@ -173,12 +187,13 @@ export function generateSequenceDecisionTraces(
         dur: matrix.getDuration("start-external", sId),
       });
     }
-    candidates.sort((a, b) => a.dist - b.dist);
+    candidates.sort((a, b) => keyOf(a) - keyOf(b));
 
     const candidateEvals: CandidateEvaluation[] = candidates.slice(0, 10).map((c, idx) => {
       const d = deliveryMap.get(c.id);
       const isChosen = c.id === firstId;
       const deltaMeters = c.dist - dist;
+      const deltaSeconds = c.dur - dur;
       const straightDist = d?.coordinate ? computeHaversineMeters(startCoord, d.coordinate) : undefined;
       const roadPath = matrix.getEntry ? matrix.getEntry("start-external", c.id)?.path : undefined;
 
@@ -192,11 +207,17 @@ export function generateSequenceDecisionTraces(
         roadPathCoordinates: roadPath,
         metricUsed: "road" as const,
         durationSeconds: c.dur,
-        cost: c.dist,
+        cost: keyOf(c),
         chosen: isChosen,
         rank: idx + 1,
         deltaMeters,
-        reason: isChosen ? "Deslocamento inicial do veículo até a 1ª entrega da rota" : `+${Math.round(deltaMeters)}m em relação à 1ª entrega selecionada`,
+        deltaSeconds,
+        decisionMetric: metric,
+        reason: isChosen
+          ? "Deslocamento inicial do veículo até a 1ª entrega da rota"
+          : byTime
+            ? `${deltaSeconds >= 0 ? "+" : "-"}${secs(Math.abs(deltaSeconds))} em relação à 1ª entrega selecionada`
+            : `${deltaMeters >= 0 ? "+" : "-"}${Math.abs(Math.round(deltaMeters))}m em relação à 1ª entrega selecionada`,
       };
     });
 
@@ -213,7 +234,8 @@ export function generateSequenceDecisionTraces(
         roadPathCoordinates: roadPath,
         metricUsed: "road" as const,
         durationSeconds: dur,
-        cost: dist,
+        cost: byTime ? dur : dist,
+        decisionMetric: metric,
         chosen: true,
         rank: 1,
         deltaMeters: 0,
@@ -254,7 +276,7 @@ export function generateSequenceDecisionTraces(
         dur: matrix.getDuration(fromId, remId),
       });
     }
-    candidates.sort((a, b) => a.dist - b.dist);
+    candidates.sort((a, b) => keyOf(a) - keyOf(b));
 
     const toDel = deliveryMap.get(toId);
     const fromDel = deliveryMap.get(fromId);
@@ -264,6 +286,7 @@ export function generateSequenceDecisionTraces(
       const d = deliveryMap.get(c.id);
       const isChosen = c.id === toId;
       const deltaMeters = c.dist - actualDist;
+      const deltaSeconds = c.dur - actualDur;
       const straightDist = fromDel?.coordinate && d?.coordinate ? computeHaversineMeters(fromDel.coordinate, d.coordinate) : undefined;
       const roadPath = matrix.getEntry ? matrix.getEntry(fromId, c.id)?.path : undefined;
 
@@ -277,15 +300,21 @@ export function generateSequenceDecisionTraces(
         roadPathCoordinates: roadPath,
         metricUsed: "road" as const,
         durationSeconds: c.dur,
-        cost: c.dist,
+        cost: keyOf(c),
         chosen: isChosen,
         rank: idx + 1,
         deltaMeters,
+        deltaSeconds,
+        decisionMetric: metric,
         reason: isChosen
           ? (algorithmNote ?? "Sequência selecionada pela heurística")
-          : deltaMeters < 0
-            ? `${Math.abs(Math.round(deltaMeters))}m mais próximo no arco direto, porém preterido para otimizar o percurso global`
-            : `+${Math.round(deltaMeters)}m em relação à opção escolhida`,
+          : byTime
+            ? deltaSeconds < 0
+              ? `${secs(Math.abs(deltaSeconds))} mais rápido no arco direto, porém preterido para otimizar o percurso global`
+              : `+${secs(deltaSeconds)} em relação à opção escolhida`
+            : deltaMeters < 0
+              ? `${Math.abs(Math.round(deltaMeters))}m mais próximo no arco direto, porém preterido para otimizar o percurso global`
+              : `+${Math.round(deltaMeters)}m em relação à opção escolhida`,
       };
     });
 
@@ -303,7 +332,8 @@ export function generateSequenceDecisionTraces(
         roadPathCoordinates: roadPath,
         metricUsed: "road" as const,
         durationSeconds: actualDur,
-        cost: actualDist,
+        cost: byTime ? actualDur : actualDist,
+        decisionMetric: metric,
         chosen: true,
         rank: candidates.findIndex((c) => c.id === toId) + 1,
         deltaMeters: 0,
@@ -312,13 +342,16 @@ export function generateSequenceDecisionTraces(
     }
 
     const nearestOption = candidates[0];
-    let rationale = `Partindo de ${fromTitle}. Seguiu para Parada ${toDel?.pointId ?? toId} (${actualDist.toFixed(0)}m).`;
+    let rationale = byTime
+      ? `Partindo de ${fromTitle}. Seguiu para Parada ${toDel?.pointId ?? toId} (${secs(actualDur)}, ${actualDist.toFixed(0)}m).`
+      : `Partindo de ${fromTitle}. Seguiu para Parada ${toDel?.pointId ?? toId} (${actualDist.toFixed(0)}m).`;
     if (nearestOption && nearestOption.id !== toId) {
       const nearDel = deliveryMap.get(nearestOption.id);
-      const diff = actualDist - nearestOption.dist;
-      rationale += ` Havia opção mais próxima (${nearDel?.pointId ?? nearestOption.id} a ${nearestOption.dist.toFixed(0)}m, -${diff.toFixed(0)}m), mas a rota global resultou em menor custo total.`;
+      rationale += byTime
+        ? ` Havia opção mais rápida (${nearDel?.pointId ?? nearestOption.id} a ${secs(nearestOption.dur)}, -${secs(actualDur - nearestOption.dur)}), mas a rota global resultou em menor custo total.`
+        : ` Havia opção mais próxima (${nearDel?.pointId ?? nearestOption.id} a ${nearestOption.dist.toFixed(0)}m, -${(actualDist - nearestOption.dist).toFixed(0)}m), mas a rota global resultou em menor custo total.`;
     } else {
-      rationale += ` Esta era também a opção não visitada mais próxima.`;
+      rationale += byTime ? ` Esta era também a opção não visitada mais rápida.` : ` Esta era também a opção não visitada mais próxima.`;
     }
 
     traces.push({
@@ -361,7 +394,8 @@ export function generateSequenceDecisionTraces(
           roadPathCoordinates: roadPath,
           metricUsed: "road" as const,
           durationSeconds: returnDur,
-          cost: returnDist,
+          cost: byTime ? returnDur : returnDist,
+          decisionMetric: metric,
           chosen: true,
           rank: 1,
           deltaMeters: 0,

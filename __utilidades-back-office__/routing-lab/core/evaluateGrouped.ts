@@ -277,6 +277,7 @@ export const evaluateGroupedSolution = (
         status: segment.isConnected ? "connected" : "missing",
         streetNames: segment.streetNames,
         evidence: segment.evidence,
+        ...(segment.timeBreakdown ? { timeBreakdown: segment.timeBreakdown, timeEvents: segment.timeEvents } : {}),
       };
 
       legs.push(leg);
