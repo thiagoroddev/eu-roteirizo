@@ -103,6 +103,7 @@ describe("ExperimentHistoryModal helpers", () => {
     expect(getRoutingEngineLabel("valhalla:local")).toBe("Valhalla (Local)");
     expect(getRoutingEngineLabel("synthetic_geodesic_v1")).toBe("Geodésico (Sintético)");
     expect(getRoutingEngineLabel("a".repeat(64))).toBe("Local (A*)");
+    expect(getRoutingEngineLabel(`${"a".repeat(64)}:time`)).toBe("A* por tempo (protótipo)");
     expect(getRoutingEngineLabel("rg1")).toBe("não identificado");
     expect(getRoutingEngineLabel(undefined)).toBe("não identificado");
   });

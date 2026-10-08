@@ -147,7 +147,8 @@ export interface CanonicalRouteMetrics {
 
 export type ServiceTimeModel = "app_profile" | "per_point_and_package" | "legacy_constant";
 
-export type RoutingEngineId = "local" | "valhalla";
+/** "local-time": A* por tempo, prototipo da TASK-SPIKE-006. */
+export type RoutingEngineId = "local" | "valhalla" | "local-time";
 
 export interface ValhallaAutoOptions {
   /** Velocidade máxima permitida para o veículo em km/h (corta vias de trânsito rápido). */

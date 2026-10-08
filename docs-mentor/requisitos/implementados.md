@@ -30,5 +30,5 @@
 | `RF-66` | RF | Exibir circuitos pedestres sobre calçadas aproximadas com travessias explícitas entre lados e em interseções | importante | TASK-RF-079 |
 | `RF-67` | RF | Comparar tentativas do laboratório por tempo total completo e modalidade com referência visual independente | importante | TASK-RF-073 |
 | `RF-69` | RF | Criar no laboratório romaneios de teste nomeados, exportados como romaneio bruto importável no laboratório e no app normal | importante | TASK-RF-082, TASK-TEST-007 |
-| `RF-70` | RF | Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre | importante | TASK-RF-083, TASK-SPIKE-006, TASK-SPIKE-004 |
+| `RF-70` | RF | Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre | importante | TASK-RF-083, TASK-RF-091, TASK-SPIKE-004, TASK-SPIKE-006 |
 | `RF-71` | RF | Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível | importante | TASK-RF-084, TASK-BG-038, TASK-BG-040, TASK-BG-041, TASK-BG-050, TASK-BG-036, TASK-BG-039 |

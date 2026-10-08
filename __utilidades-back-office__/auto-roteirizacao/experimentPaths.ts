@@ -113,7 +113,7 @@ const matchEndpoints = (graph: RoadGraph, values: PathEndpoint[]): { graph: Road
       adj.set(current.node, [...(adj.get(current.node) ?? []), { ...split.edge, to: next.node, weight: split.edge.weight * (next.t - current.t) }]);
     }
   }
-  return { graph: { coords, adj, ...(graph.isPedestrian ? { isPedestrian: true } : {}) }, nodes };
+  return { graph: { coords, adj, ...(graph.isPedestrian ? { isPedestrian: true } : {}), ...(graph.turnRestrictions ? { turnRestrictions: graph.turnRestrictions } : {}) }, nodes };
 };
 
 const missingPath = (from: LatLng, to: LatLng, reason: EvaluatedPath["reason"]): EvaluatedPath => ({ kind: "missing", from, to, path: [], distanceMeters: Infinity, viaStreets: false, reason });

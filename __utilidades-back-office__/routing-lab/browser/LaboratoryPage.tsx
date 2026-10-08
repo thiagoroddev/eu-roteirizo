@@ -16,6 +16,7 @@ import {
   type OperationalAssumptions,
   type NormalizedDelivery,
   type LabStop,
+  type RoutingEngineId,
 } from "../core/types";
 import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
@@ -126,7 +127,7 @@ export const LaboratoryPage = () => {
   const [roadGraphInfo, setRoadGraphInfo] = useState<string | null>(null);
 
   // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
-  const [routingEngine, setRoutingEngine] = useState<"local" | "valhalla">("local");
+  const [routingEngine, setRoutingEngine] = useState<RoutingEngineId>("local");
   const [valhallaStatus, setValhallaStatus] = useState<"checking" | "online" | "offline">("checking");
 
   // 2. Estado de Fórmulas e Registro de Receitas
@@ -447,7 +448,8 @@ export const LaboratoryPage = () => {
       scenario: projectExecutableScenario(scenario),
       reference: scenario.referenceRoute,
       roadGraph,
-      roadGraphFingerprint: routingEngine === "valhalla" ? "valhalla:local" : roadGraph ? computeRoadGraphFingerprint(roadGraph) : "synthetic_geodesic_v1",
+      roadGraphFingerprint:
+        routingEngine === "valhalla" ? "valhalla:local" : roadGraph ? `${computeRoadGraphFingerprint(roadGraph)}${routingEngine === "local-time" ? ":time" : ""}` : "synthetic_geodesic_v1",
       formula: referenceFormulaRef.current,
       assumptions,
       endpoints,
@@ -873,7 +875,7 @@ export const LaboratoryPage = () => {
       runId,
       scenario: projectExecutableScenario(scenario),
       reference: baseScenario.referenceRoute,
-      roadGraphFingerprint: routingEngine === "valhalla" ? "valhalla:local" : fingerprint,
+      roadGraphFingerprint: routingEngine === "valhalla" ? "valhalla:local" : routingEngine === "local-time" ? `${fingerprint}:time` : fingerprint,
       recipeIds: executableRecipeIds,
       customRecipes: customRecipes.map(createRecipeSnapshot),
       groupingConfig,
@@ -1849,7 +1851,8 @@ export const LaboratoryPage = () => {
 
       <ValhallaConfigModal
         isOpen={isValhallaConfigOpen}
-        routingEngine={routingEngine}
+        // O A* por tempo usa a velocidade do A* local como velocidade da via residencial (TASK-SPIKE-006).
+        routingEngine={routingEngine === "valhalla" ? "valhalla" : "local"}
         assumptions={assumptions}
         onClose={() => setIsValhallaConfigOpen(false)}
         onSave={(nextAssumptions) => {

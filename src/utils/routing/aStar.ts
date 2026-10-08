@@ -13,6 +13,7 @@
  */
 
 import type { NodeId, RoadGraph } from "./graph";
+import { advanceWayRestriction, isTurnAllowed } from "./graph";
 import type { LatLng } from "../../types/routing";
 import { haversine } from "./geo";
 import { MinHeap } from "./minHeap";
@@ -43,11 +44,29 @@ export interface AStarResult {
   distance: number;
 }
 
-/** A frontier entry: a node, its incoming node, and its f-score (g + heuristic). */
+/**
+ * Above this deflection a turn costs `U_TURN_PENALTY_METERS` in the search (TASK-BG-013): the safety net
+ * against forbidden U-turns and hairpins that OSM does not map. TASK-BG-019 tried 150 degrees and it let
+ * a real forbidden hairpin through (Rua Humaita, romaneio 15-12-2025), so it stays at 110. The penalty
+ * only steers the search; the returned distance is the physical one.
+ */
+export const U_TURN_MIN_ANGLE = 110;
+export const U_TURN_PENALTY_METERS = 1500;
+/** Search penalty for an edge OSM closes to cars (TASK-BG-019): used only when nothing else connects. */
+export const NO_MOTOR_VEHICLE_PENALTY_METERS = 1500;
+
+/** A frontier entry: a node, its incoming node, the via-way restriction under way, and its f-score. */
 interface Frontier {
   node: NodeId;
   fromNode: NodeId | null;
+  pending: string | null;
   priority: number;
+}
+
+interface State {
+  node: NodeId;
+  fromNode: NodeId | null;
+  pending: string | null;
 }
 
 /**
@@ -77,13 +96,13 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
     return c ? haversine(c, goal) : 0;
   };
 
-  const stateKey = (node: NodeId, from: NodeId | null): string => `${node}|${from ?? ""}`;
+  const stateKey = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.pending ?? ""}`;
 
-  const gScore = new Map<string, number>([[stateKey(startId, null), 0]]);
-  const cameFrom = new Map<string, { node: NodeId; fromNode: NodeId | null }>();
+  const gScore = new Map<string, number>([[stateKey({ node: startId, fromNode: null, pending: null }), 0]]);
+  const cameFrom = new Map<string, State>();
   const settled = new Set<string>();
   const open = new MinHeap<Frontier>((a, b) => a.priority - b.priority);
-  open.push({ node: startId, fromNode: null, priority: heuristic(startId) });
+  open.push({ node: startId, fromNode: null, pending: null, priority: heuristic(startId) });
 
   let bestEndState: Frontier | null = null;
 
@@ -91,7 +110,7 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
     const current = open.pop();
     if (!current) break;
     const { node, fromNode } = current;
-    const curKey = stateKey(node, fromNode);
+    const curKey = stateKey(current);
     /** Lazy deletion: an outdated duplicate of an already-settled state. */
     if (settled.has(curKey)) continue;
 
@@ -107,7 +126,12 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
 
     for (const edge of adj.get(node) ?? []) {
       const nextNode = edge.to;
-      const nextKey = stateKey(nextNode, node);
+      // Turn forbidden by an OSM restriction (TASK-BG-019): the transition does not exist.
+      if (!isTurnAllowed(graph, fromNode, node, nextNode)) continue;
+      const wayStep = advanceWayRestriction(graph, current.pending, fromNode, node, nextNode);
+      if (!wayStep.allowed) continue;
+      const nextState: State = { node: nextNode, fromNode: node, pending: wayStep.pending };
+      const nextKey = stateKey(nextState);
       if (settled.has(nextKey)) continue;
 
       const nextCoord = coords.get(nextNode);
@@ -117,22 +141,24 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
       if (!graph.isPedestrian) {
         if (fromCoord && curCoord && !edge.isRoundabout) {
           const angle = turnAngle(fromCoord, curCoord, nextCoord);
-          if (angle > 110) {
-            penalty += 1500;
+          if (angle > U_TURN_MIN_ANGLE) {
+            penalty += U_TURN_PENALTY_METERS;
           }
         }
         if (edge.highway === "service" || edge.wayName === "service") {
           penalty += 300;
         }
+        if (edge.noMotorVehicle) {
+          penalty += NO_MOTOR_VEHICLE_PENALTY_METERS;
+        }
       }
 
       const tentative = curG + edge.weight + penalty;
       if (tentative < (gScore.get(nextKey) ?? Infinity)) {
-        cameFrom.set(nextKey, { node, fromNode });
+        cameFrom.set(nextKey, { node, fromNode, pending: current.pending });
         gScore.set(nextKey, tentative);
         open.push({
-          node: nextNode,
-          fromNode: node,
+          ...nextState,
           priority: tentative + heuristic(nextNode),
         });
       }
@@ -142,9 +168,9 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
   if (!bestEndState) return { path: null, distance: Infinity };
 
   const path: NodeId[] = [bestEndState.node];
-  let curr: { node: NodeId; fromNode: NodeId | null } = bestEndState;
+  let curr: State = bestEndState;
   while (curr.fromNode !== null) {
-    const prev = cameFrom.get(stateKey(curr.node, curr.fromNode));
+    const prev = cameFrom.get(stateKey(curr));
     if (!prev) break;
     path.unshift(prev.node);
     curr = prev;

@@ -476,6 +476,12 @@ describe("ComparisonTable component", () => {
     expect(screen.getByText("Local (A*)")).toBeDefined();
   });
 
+  it("exibe badge proprio para o A* por tempo (TASK-SPIKE-006)", () => {
+    render(<ComparisonTable attempts={[attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local-time" />);
+    expect(screen.getByTestId("engine-badge-local-time")).toBeDefined();
+    expect(screen.getByText("A* por tempo")).toBeDefined();
+  });
+
   it("exibe badge de costing options do Valhalla com parâmetros ativos", () => {
     render(
       <ComparisonTable

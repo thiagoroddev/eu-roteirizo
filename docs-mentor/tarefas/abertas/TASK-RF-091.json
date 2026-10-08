@@ -1,8 +1,8 @@
 {
-  "id": "TASK-SPIKE-006",
+  "id": "TASK-RF-091",
   "revisao_incremental_requerida": false,
-  "tipo": "SPIKE",
-  "titulo": "Laboratorio: prototipo de A* por tempo (velocidade por tipo de via, segundos por conversao a direita, a esquerda e retorno, espera por semaforo do OSM) como motor novo do laboratorio, sem tocar o A* do app, decidindo caminho e ordem pelo menor tempo; validado por cenarios com resposta conhecida (oraculo) onde distancia e tempo escolhem diferente. Se der certo, o tempo entra nos resultados com parcelas a mostra; se nao, descarta e nada muda",
+  "tipo": "RF",
+  "titulo": "Laboratorio: promover o A* por tempo da TASK-SPIKE-006 com (a) semaforos garantidos (cache junto da malha, nova tentativa na Overpass e aviso na tela quando a rodada roda sem eles), (b) tempos penalizados abertos no card de comparacao, na tabela e no dossie (deslocamento, conversoes a direita, a esquerda e retorno, semaforos, com contagens), tambem para a referencia humana, (c) explicabilidade em tempo e nao so em metros e (d) ajustes da revisao (duplicacao com o LocalRoadProvider)",
   "fatia_de": null,
   "estado": "aberta",
   "cerimonia": "Standard",
@@ -13,14 +13,18 @@
     "humano": "M",
     "ia": "G"
   },
-  "depende_de": [],
-  "ordem_motivo": null,
+  "depende_de": [
+    "TASK-BG-019"
+  ],
+  "ordem_motivo": "Sem as restricoes de conversao do OSM (TASK-BG-019) o A* por tempo pode fazer conversoes proibidas que o contorno da TASK-BG-013 evita no A* atual.",
   "fila": "reserva",
   "ordem": null,
   "origem": "RF-70",
-  "requisitos": [],
+  "requisitos": [
+    "RF-70"
+  ],
   "sem_requisito_motivo": null,
-  "criada_em": "07/10/26 05:32",
+  "criada_em": "07/10/26 09:01",
   "iniciada_em": null,
   "commit_base": null,
   "concluida_em": null,

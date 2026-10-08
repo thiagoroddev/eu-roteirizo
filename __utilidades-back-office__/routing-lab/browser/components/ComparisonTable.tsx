@@ -144,7 +144,8 @@ export const ComparisonTable = ({
   const reference = attempts.find(isReferenceAttempt);
   const withoutRoadGraph = attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph);
   const hasValhallaEvidence = attempts.some((a) => a.legs?.some((l) => l.evidence?.providerId === "valhalla"));
-  const effectiveEngine: "valhalla" | "local" | "synthetic" = routingEngine === "valhalla" || hasValhallaEvidence ? "valhalla" : routingEngine === "local" || !withoutRoadGraph ? "local" : "synthetic";
+  const effectiveEngine: "valhalla" | "local" | "local-time" | "synthetic" =
+    routingEngine === "valhalla" || hasValhallaEvidence ? "valhalla" : routingEngine === "local-time" ? "local-time" : routingEngine === "local" || !withoutRoadGraph ? "local" : "synthetic";
 
   // Categorização das tentativas
   const categorized = useMemo(() => groupAttemptsByCategory(attempts), [attempts]);
@@ -267,6 +268,15 @@ export const ComparisonTable = ({
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               Valhalla (Local)
             </span>
+          ) : effectiveEngine === "local-time" ? (
+            <span
+              data-testid="engine-badge-local-time"
+              title="Protótipo (TASK-SPIKE-006): tempo com classe da via, conversões e semáforos estimados"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/30"
+            >
+              <span className="h-2 w-2 rounded-full bg-blue-500" />
+              A* por tempo
+            </span>
           ) : effectiveEngine === "local" ? (
             <span
               data-testid="engine-badge-local"
@@ -288,9 +298,11 @@ export const ComparisonTable = ({
         <div className="text-[11px] text-muted-foreground">
           {effectiveEngine === "valhalla"
             ? "Matriz N×N e geometrias multi-stop via serviço local C++ (porta 8002)"
-            : effectiveEngine === "local"
-              ? "Grafo viário OSM e A* executados no navegador / Node.js"
-              : "Linhas geodésicas com estimativa de desvio urbano"}
+            : effectiveEngine === "local-time"
+              ? "Grafo viário OSM, A* por tempo com conversões e semáforos do OSM (valores estimados)"
+              : effectiveEngine === "local"
+                ? "Grafo viário OSM e A* executados no navegador / Node.js"
+                : "Linhas geodésicas com estimativa de desvio urbano"}
         </div>
       </div>
       <div className="text-xs space-y-2">

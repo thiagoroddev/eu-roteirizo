@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { onewayDirection, buildGraph, nearestNode, nodeAt, pathToLatLngs } from "../../../utils/routing/graph";
+import { onewayDirection, buildGraph, nearestNode, nodeAt, pathToLatLngs, isTurnAllowed, isClosedToCars } from "../../../utils/routing/graph";
+import { CROSSING_WAYS, MEDIAN_WAYS, restriction } from "./__fixtures__/turnRestrictionGraphs";
 import type { OsmElement } from "../../../utils/routing/graph";
 import { squareGraph, A, B, C, D, COORDS, W_VERTICAL, W_HORIZONTAL } from "./__fixtures__/syntheticGraph";
 
@@ -141,5 +142,55 @@ describe("pathToLatLngs", () => {
   it("skips ids the graph doesn't know (defensive) and handles empty paths", () => {
     expect(pathToLatLngs(squareGraph, [A, 999, B])).toEqual([COORDS[A], COORDS[B]]);
     expect(pathToLatLngs(squareGraph, [])).toEqual([]);
+  });
+});
+
+describe("turn restrictions (TASK-BG-019)", () => {
+  it("le restricoes de conversao por no e ignora as que nao se aplicam ao carro", () => {
+    const graph = buildGraph([
+      ...CROSSING_WAYS,
+      ...MEDIAN_WAYS,
+      restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20),
+      restriction(2, { "restriction:motorcar": "only_straight_on" }, 40, { type: "node", ref: 4 }, 30),
+      restriction(3, { restriction: "no_right_turn", except: "bicycle;motorcar" }, 10, { type: "node", ref: 2 }, 30),
+      restriction(4, { "restriction:conditional": "no_u_turn @ Mo-Fr 07:00-10:00" }, 100, { type: "way", ref: 300 }, 200),
+      restriction(5, { restriction: "no_u_turn" }, 100, { type: "way", ref: 300 }, 200),
+    ]);
+
+    expect(graph.turnRestrictions?.byNode.get(2)).toEqual([{ fromWay: 10, toWay: 20, only: false }]);
+    expect(graph.turnRestrictions?.byNode.get(4)).toEqual([{ fromWay: 40, toWay: 30, only: true }]);
+    expect(graph.turnRestrictions?.byViaWay.get(300)).toEqual([{ fromWay: 100, viaWay: 300, toWay: 200, only: false }]);
+    expect(graph.adj.get(1)?.[0].wayId).toBe(10);
+  });
+
+  it("isTurnAllowed aplica no_ e only_ na transicao", () => {
+    const no = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20)]);
+    const only = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "only_straight_on" }, 10, { type: "node", ref: 2 }, 30)]);
+
+    expect(isTurnAllowed(no, 1, 2, 3)).toBe(false);
+    expect(isTurnAllowed(no, 1, 2, 4)).toBe(true);
+    expect(isTurnAllowed(only, 1, 2, 3)).toBe(false);
+    expect(isTurnAllowed(only, 1, 2, 4)).toBe(true);
+    expect(isTurnAllowed(no, null, 2, 3)).toBe(true);
+  });
+});
+
+describe("acesso de carro pelas tags do OSM (TASK-BG-019)", () => {
+  it("fecha a via para carro por access, motor_vehicle, motorcar ou vehicle, com a tag especifica vencendo", () => {
+    expect(isClosedToCars({ access: "no" })).toBe(true);
+    expect(isClosedToCars({ access: "private" })).toBe(true);
+    expect(isClosedToCars({ motor_vehicle: "no" })).toBe(true);
+    expect(isClosedToCars({ vehicle: "private" })).toBe(true);
+    expect(isClosedToCars({ access: "no", motor_vehicle: "yes" })).toBe(false);
+    expect(isClosedToCars({ access: "no", motorcar: "destination" })).toBe(false);
+    expect(isClosedToCars({ access: "destination" })).toBe(false);
+    expect(isClosedToCars({})).toBe(false);
+  });
+
+  it("mantem a via na malha e marca as arestas fechadas para carro", () => {
+    const graph = buildGraph([{ type: "way", id: 7, nodes: [1, 2], geometry: [pt(0, 0), pt(0, 0.001)], tags: { highway: "service", motor_vehicle: "no" } }]);
+
+    expect(graph.adj.get(1)?.[0]).toMatchObject({ to: 2, noMotorVehicle: true });
+    expect(graph.adj.get(2)?.[0]).toMatchObject({ to: 1, noMotorVehicle: true });
   });
 });

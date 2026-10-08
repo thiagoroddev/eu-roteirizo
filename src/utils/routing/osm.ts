@@ -153,7 +153,8 @@ interface OverpassResponse {
  */
 export const buildOverpassQuery = (bbox: BBox): string => {
   const { south, west, north, east } = bbox;
-  return `[out:json][timeout:30];way["highway"~"^(${NAVIGABLE_HIGHWAYS})$"](${south},${west},${north},${east});out geom;`;
+  // Turn restrictions (TASK-BG-019): the restriction relations that have one of these ways as a member.
+  return `[out:json][timeout:30];way["highway"~"^(${NAVIGABLE_HIGHWAYS})$"](${south},${west},${north},${east})->.roads;.roads out geom;rel(bw.roads)["type"="restriction"];out body;`;
 };
 
 /**
@@ -280,13 +281,14 @@ export const fetchRoadGraph = async (bbox: BBox, options: FetchRoadGraphOptions 
           Array.isArray(data.elements) &&
           data.elements.every(
             (element) =>
-              element &&
-              element.type === "way" &&
-              Array.isArray(element.nodes) &&
-              Array.isArray(element.geometry) &&
-              element.nodes.length === element.geometry.length &&
-              element.nodes.every(Number.isFinite) &&
-              element.geometry.every((point) => point !== null && Number.isFinite(point.lat) && Number.isFinite(point.lon))
+              (element && element.type === "relation" && Array.isArray(element.members)) ||
+              (element &&
+                element.type === "way" &&
+                Array.isArray(element.nodes) &&
+                Array.isArray(element.geometry) &&
+                element.nodes.length === element.geometry.length &&
+                element.nodes.every(Number.isFinite) &&
+                element.geometry.every((point) => point !== null && Number.isFinite(point.lat) && Number.isFinite(point.lon)))
           )
         ) {
           try {

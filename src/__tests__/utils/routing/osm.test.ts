@@ -127,6 +127,54 @@ describe("bboxAreaKm2", () => {
   });
 });
 
+describe("restricoes de conversao na consulta (TASK-BG-019)", () => {
+  it("pede e aceita relacoes de restricao de conversao", async () => {
+    const query = buildOverpassQuery(IPANEMA);
+    expect(query).toContain('rel(bw.roads)["type"="restriction"]');
+    expect(query).toContain("out body;");
+
+    vi.mocked(fetch).mockResolvedValue(
+      okJson({
+        elements: [
+          {
+            type: "way",
+            id: 10,
+            nodes: [1, 2],
+            geometry: [
+              { lat: -22.985, lon: -43.2 },
+              { lat: -22.984, lon: -43.2 },
+            ],
+            tags: { highway: "residential" },
+          },
+          {
+            type: "way",
+            id: 20,
+            nodes: [2, 3],
+            geometry: [
+              { lat: -22.984, lon: -43.2 },
+              { lat: -22.984, lon: -43.201 },
+            ],
+            tags: { highway: "residential" },
+          },
+          {
+            type: "relation",
+            id: 1,
+            tags: { type: "restriction", restriction: "no_left_turn" },
+            members: [
+              { type: "way", ref: 10, role: "from" },
+              { type: "node", ref: 2, role: "via" },
+              { type: "way", ref: 20, role: "to" },
+            ],
+          },
+        ],
+      })
+    );
+    const { graph } = await buscarGrafo();
+
+    expect(graph?.turnRestrictions?.byNode.get(2)).toEqual([{ fromWay: 10, toWay: 20, only: false }]);
+  });
+});
+
 describe("fetchRoadGraph — medição (TASK-CHORE-006)", () => {
   it("reports area, timing, payload size and graph size on success", async () => {
     vi.mocked(fetch).mockResolvedValue(okJson(oneWayResponse));

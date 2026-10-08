@@ -23,6 +23,7 @@ export function getRoutingEngineLabel(fingerprint: string | undefined): string {
   if (fingerprint === "valhalla:local") return "Valhalla (Local)";
   if (fingerprint === "synthetic_geodesic_v1") return "Geodésico (Sintético)";
   if (fingerprint && /^[a-f\d]{64}$/i.test(fingerprint)) return "Local (A*)";
+  if (fingerprint && /^[a-f\d]{64}:time$/i.test(fingerprint)) return "A* por tempo (protótipo)";
   return "não identificado";
 }
 

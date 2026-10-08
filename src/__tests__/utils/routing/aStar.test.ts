@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aStar, turnAngle } from "../../../utils/routing/aStar";
 import { buildGraph } from "../../../utils/routing/graph";
+import { CROSSING_WAYS, MEDIAN_WAYS, restriction, way } from "./__fixtures__/turnRestrictionGraphs";
 import { squareGraph, SQUARE_WAYS, A, B, C, D, W_VERTICAL, DETOUR_B_TO_A, gridGraph } from "./__fixtures__/syntheticGraph";
 
 describe("aStar", () => {
@@ -155,10 +156,61 @@ describe("turn-aware routing (TASK-BG-013)", () => {
       },
     ]);
 
-    const result = aStar(graph, 1, 5);
-    // Should take the legal block loop [1, 2, 3, 7, 6, 5], avoiding the hairpin cut [1, 2, 4, ...]
-    expect(result.path).toEqual([1, 2, 3, 7, 6, 5]);
+    // TASK-BG-019: o destino e o 4, que o corte em grampo (2 -> 4, ~170 graus) alcanca direto. Antes o
+    // destino era o 5, inalcancavel pelo corte (mao unica 6 -> 5 -> 4): o teste passava sem a regra.
+    const result = aStar(graph, 1, 4);
+    expect(result.path).toEqual([1, 2, 3, 7, 6, 5, 4]);
     expect(result.distance).toBeGreaterThan(0);
+  });
+
+  it("respeita no_left_turn e contorna pela via permitida", () => {
+    const free = buildGraph(CROSSING_WAYS);
+    const restricted = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20)]);
+
+    expect(aStar(free, 1, 3).path).toEqual([1, 2, 3]);
+    expect(aStar(restricted, 1, 3).path).toEqual([1, 2, 4, 5, 3]);
+  });
+
+  it("respeita only_straight_on", () => {
+    const restricted = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "only_straight_on" }, 10, { type: "node", ref: 2 }, 30)]);
+
+    expect(aStar(restricted, 1, 3).path).toEqual([1, 2, 4, 5, 3]);
+  });
+
+  it("respeita no_u_turn com via por via no canteiro", () => {
+    const free = buildGraph(MEDIAN_WAYS);
+    const restricted = buildGraph([...MEDIAN_WAYS, restriction(1, { restriction: "no_u_turn" }, 100, { type: "way", ref: 300 }, 200)]);
+
+    expect(aStar(free, 1, 4).path).toEqual([1, 2, 5, 4]);
+    expect(aStar(restricted, 1, 4).path).toEqual([1, 2, 3, 7, 6, 5, 4]);
+  });
+
+  it("evita retorno em grampo de 135 graus quando ha contorno legal", () => {
+    // Caso real (Rua Humaita 249 -> 282, romaneio 15-12-2025): curva de 135 graus no vertice. Com o
+    // limite em 150 graus (tentado na TASK-BG-019) o A* fazia o grampo; em 110 contorna.
+    const rad = (225 * Math.PI) / 180;
+    const pts = { 1: [0, -100], 2: [0, 0], 3: [60 * Math.sin(rad), 60 * Math.cos(rad)], 4: [0, 100], 5: [-100, 100], 6: [-100, 60 * Math.cos(rad)] } as Record<number, [number, number]>;
+    const graph = buildGraph([way(pts, 1, [1, 2]), way(pts, 2, [2, 3]), way(pts, 3, [2, 4, 5, 6, 3])]);
+
+    expect(aStar(graph, 1, 3).path).toEqual([1, 2, 4, 5, 6, 3]);
+  });
+
+  it("evita via fechada para carro quando ha caminho legal", () => {
+    // O atalho 2 -> 3 e fechado para carro (motor_vehicle=no); o caminho legal e o contorno 2 -> 4 -> 5 -> 3.
+    const pts = { 1: [0, -100], 2: [0, 0], 3: [-60, 0], 4: [0, 150], 5: [-60, 150] } as Record<number, [number, number]>;
+    const graph = buildGraph([way(pts, 1, [1, 2]), way(pts, 2, [2, 3], { motor_vehicle: "no" }), way(pts, 3, [2, 4, 5, 3])]);
+
+    const result = aStar(graph, 1, 3);
+
+    expect(result.path).toEqual([1, 2, 4, 5, 3]);
+    expect(result.distance).toBeCloseTo(100 + 150 + 60 + 150, -1);
+  });
+
+  it("usa via fechada para carro so quando e a unica ligacao", () => {
+    const pts = { 1: [0, -100], 2: [0, 0], 3: [-60, 0] } as Record<number, [number, number]>;
+    const graph = buildGraph([way(pts, 1, [1, 2]), way(pts, 2, [2, 3], { highway: "service", access: "private" })]);
+
+    expect(aStar(graph, 1, 3).path).toEqual([1, 2, 3]);
   });
 
   it("avoids cutting through a service road (gas station) when main road is available", () => {

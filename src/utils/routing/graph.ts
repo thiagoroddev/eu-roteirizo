@@ -35,6 +35,53 @@ export interface Edge {
   highway?: string;
   /** True when the edge is part of a roundabout or circular junction. */
   isRoundabout?: boolean;
+  /** OSM id of the way the edge belongs to; turn restrictions name ways (TASK-BG-019). */
+  wayId?: number;
+  /**
+   * True when OSM closes the way to cars (`access`/`motor_vehicle`/`motorcar`/`vehicle`). The edge stays
+   * in the graph (the pedestrian graph is derived from this one); car searches penalize it (TASK-BG-019).
+   */
+  noMotorVehicle?: boolean;
+}
+
+const CLOSED = new Set(["no", "private"]);
+const OPEN = new Set(["yes", "designated", "permissive", "destination"]);
+
+/** Whether OSM access tags close a way to cars: a specific tag (`motorcar`, `motor_vehicle`, `vehicle`) wins over `access`. */
+export const isClosedToCars = (tags: OsmTags = {}): boolean => {
+  for (const key of ["motorcar", "motor_vehicle", "vehicle"]) {
+    const value = tags[key]?.toLowerCase();
+    if (value && CLOSED.has(value)) return true;
+    if (value && OPEN.has(value)) return false;
+  }
+  return CLOSED.has(tags.access?.toLowerCase() ?? "");
+};
+
+/** A turn restriction whose `via` is a node: at that node, from `fromWay` into `toWay`. */
+export interface NodeTurnRule {
+  fromWay: number;
+  toWay: number;
+  /** `only_*`: from `fromWay`, `toWay` is the ONLY way out. Otherwise (`no_*`) it is the forbidden one. */
+  only: boolean;
+}
+
+/** A turn restriction whose `via` is a single way (e.g. a U-turn through a median connector). */
+export interface WayTurnRule {
+  fromWay: number;
+  viaWay: number;
+  toWay: number;
+  only: boolean;
+}
+
+/**
+ * OSM turn restrictions (relation `type=restriction`) that apply to a car (TASK-BG-019). A forbidden
+ * maneuver is a forbidden TRANSITION between two edges, so it lives beside the adjacency, not in it.
+ */
+export interface TurnRestrictions {
+  /** Rules by via node. */
+  byNode: Map<NodeId, NodeTurnRule[]>;
+  /** Rules by via way id. */
+  byViaWay: Map<number, WayTurnRule[]>;
 }
 
 /** A node together with its id (returned by `nodeAt`; used by map matching, 005.5). */
@@ -50,6 +97,8 @@ export interface RoadGraph {
   adj: Map<NodeId, Edge[]>;
   /** True for pedestrian walking graphs where vehicle turn restrictions do not apply. */
   isPedestrian?: boolean;
+  /** Car turn restrictions read from OSM; absent when the source carried none. */
+  turnRestrictions?: TurnRestrictions;
 }
 
 /**
@@ -76,9 +125,18 @@ export interface OsmGeometryPoint {
   lon: number;
 }
 
-/** A minimal OSM element. `buildGraph` only consumes `way` elements with geometry. */
+/** A member of an OSM relation. */
+export interface OsmMember {
+  type: string;
+  ref: number;
+  role: string;
+}
+
+/** A minimal OSM element: `way` items with geometry, and `relation` items for turn restrictions. */
 export interface OsmElement {
   type: string;
+  id?: number;
+  members?: OsmMember[];
   nodes?: NodeId[];
   geometry?: (OsmGeometryPoint | null)[];
   tags?: OsmTags;
@@ -129,13 +187,15 @@ export const buildGraph = (elements: OsmElement[]): RoadGraph => {
   const coords = new Map<NodeId, LatLng>();
   const adj = new Map<NodeId, Edge[]>();
 
-  const addEdge = (from: NodeId, to: NodeId, weight: number, wayName: string, highway?: string, isRoundabout?: boolean): void => {
+  const addEdge = (from: NodeId, to: NodeId, weight: number, wayName: string, highway?: string, isRoundabout?: boolean, wayId?: number, noMotorVehicle?: boolean): void => {
     const edge: Edge = {
       to,
       weight,
       wayName,
       ...(highway ? { highway } : {}),
       ...(isRoundabout ? { isRoundabout } : {}),
+      ...(wayId !== undefined ? { wayId } : {}),
+      ...(noMotorVehicle ? { noMotorVehicle } : {}),
     };
     const edges = adj.get(from);
     if (edges) edges.push(edge);
@@ -150,6 +210,7 @@ export const buildGraph = (elements: OsmElement[]): RoadGraph => {
     const highway = el.tags?.highway?.toLowerCase();
     const junction = el.tags?.junction?.toLowerCase();
     const isRoundabout = junction === "roundabout" || junction === "circular";
+    const noMotorVehicle = isClosedToCars(el.tags);
 
     for (let i = 0; i < el.nodes.length; i++) {
       const g = el.geometry[i];
@@ -164,12 +225,89 @@ export const buildGraph = (elements: OsmElement[]): RoadGraph => {
       if (!ga || !gb) continue;
 
       const w = haversine({ lat: ga.lat, lng: ga.lon }, { lat: gb.lat, lng: gb.lon });
-      if (dir === "both" || dir === "forward") addEdge(a, b, w, wayName, highway, isRoundabout);
-      if (dir === "both" || dir === "backward") addEdge(b, a, w, wayName, highway, isRoundabout);
+      if (dir === "both" || dir === "forward") addEdge(a, b, w, wayName, highway, isRoundabout, el.id, noMotorVehicle);
+      if (dir === "both" || dir === "backward") addEdge(b, a, w, wayName, highway, isRoundabout, el.id, noMotorVehicle);
     }
   }
 
-  return { coords, adj };
+  const turnRestrictions = readTurnRestrictions(elements);
+  return { coords, adj, ...(turnRestrictions ? { turnRestrictions } : {}) };
+};
+
+/**
+ * Reads car turn restrictions (`restriction`, or `restriction:motorcar` when present) from OSM
+ * relations. Left out: `except` naming motorcar, time-conditional ones (`restriction:conditional`),
+ * and those whose via is more than one way. Returns `undefined` when none applies.
+ */
+export const readTurnRestrictions = (elements: OsmElement[]): TurnRestrictions | undefined => {
+  const byNode = new Map<NodeId, NodeTurnRule[]>();
+  const byViaWay = new Map<number, WayTurnRule[]>();
+  for (const el of elements) {
+    if (el.type !== "relation" || el.tags?.type !== "restriction" || !el.members) continue;
+    const value = (el.tags["restriction:motorcar"] ?? el.tags.restriction ?? "").toLowerCase();
+    const only = value.startsWith("only_");
+    if (!only && !value.startsWith("no_")) continue;
+    if ((el.tags.except ?? "").split(";").some((v) => v.trim().toLowerCase() === "motorcar")) continue;
+    const from = el.members.filter((m) => m.role === "from" && m.type === "way");
+    const to = el.members.filter((m) => m.role === "to" && m.type === "way");
+    const via = el.members.filter((m) => m.role === "via");
+    if (from.length !== 1 || to.length !== 1 || via.length !== 1) continue;
+    if (via[0].type === "node") {
+      const rules = byNode.get(via[0].ref) ?? [];
+      rules.push({ fromWay: from[0].ref, toWay: to[0].ref, only });
+      byNode.set(via[0].ref, rules);
+    } else if (via[0].type === "way") {
+      const rules = byViaWay.get(via[0].ref) ?? [];
+      rules.push({ fromWay: from[0].ref, viaWay: via[0].ref, toWay: to[0].ref, only });
+      byViaWay.set(via[0].ref, rules);
+    }
+  }
+  return byNode.size > 0 || byViaWay.size > 0 ? { byNode, byViaWay } : undefined;
+};
+
+/** OSM way id of the edge `a -> b`, if the graph knows it. */
+const wayOfEdge = (graph: RoadGraph, a: NodeId, b: NodeId): number | undefined => (graph.adj.get(a) ?? []).find((e) => e.to === b)?.wayId;
+
+/**
+ * Whether a car may go `fromNode -> via -> toNode` under the via-node restrictions. With no incoming
+ * edge (start of a search) every turn is allowed. Via-way restrictions need the search state: see
+ * `advanceWayRestriction`.
+ */
+export const isTurnAllowed = (graph: RoadGraph, fromNode: NodeId | null, via: NodeId, toNode: NodeId): boolean => {
+  const rules = graph.turnRestrictions?.byNode.get(via);
+  if (!rules || fromNode === null || graph.isPedestrian) return true;
+  const inWay = wayOfEdge(graph, fromNode, via);
+  const outWay = wayOfEdge(graph, via, toNode);
+  if (inWay === undefined || outWay === undefined) return true;
+  for (const rule of rules) {
+    if (rule.fromWay !== inWay) continue;
+    if (rule.only ? rule.toWay !== outWay : rule.toWay === outWay) return false;
+  }
+  return true;
+};
+
+/**
+ * Via-way restrictions across a step `fromNode -> via -> toNode`. `pending` is the restriction under
+ * way (`"<fromWay>:<viaWay>"`, entered the via way coming from the from way) or `null`. Returns whether
+ * the step is allowed and the pending value after it; a search keeps `pending` in its state.
+ */
+export const advanceWayRestriction = (graph: RoadGraph, pending: string | null, fromNode: NodeId | null, via: NodeId, toNode: NodeId): { allowed: boolean; pending: string | null } => {
+  const byViaWay = graph.turnRestrictions?.byViaWay;
+  if (!byViaWay || byViaWay.size === 0 || graph.isPedestrian) return { allowed: true, pending: null };
+  const outWay = wayOfEdge(graph, via, toNode);
+  const inWay = fromNode === null ? undefined : wayOfEdge(graph, fromNode, via);
+  if (pending !== null) {
+    const [fromWay, viaWay] = pending.split(":").map(Number);
+    if (outWay === viaWay) return { allowed: true, pending };
+    for (const rule of byViaWay.get(viaWay) ?? []) {
+      if (rule.fromWay !== fromWay) continue;
+      if (rule.only ? rule.toWay !== outWay : rule.toWay === outWay) return { allowed: false, pending: null };
+    }
+  }
+  if (inWay !== undefined && outWay !== undefined && inWay !== outWay && (byViaWay.get(outWay) ?? []).some((r) => r.fromWay === inWay)) {
+    return { allowed: true, pending: `${inWay}:${outWay}` };
+  }
+  return { allowed: true, pending: null };
 };
 
 /**
