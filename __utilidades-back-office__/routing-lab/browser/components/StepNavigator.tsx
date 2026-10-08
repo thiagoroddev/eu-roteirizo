@@ -7,6 +7,8 @@
 
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, HelpCircle, CheckCircle2, XCircle, AlertTriangle, Copy, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { StepDecisionTrace } from "../../core/trace";
 import { generateStepTraceReport } from "../../core/exportReport";
 import { copyToClipboard } from "../exportUtils";
@@ -90,19 +92,22 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
           <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold text-foreground">{isReconstructed ? "Sequência Explicada Passo a Passo" : "Explicabilidade Algorítmica Passo a Passo"}</h3>
-            <span
-              className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+            <Badge
+              variant="outline"
+              className={`text-[10px] font-medium ${
                 isReconstructed ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
               }`}
             >
               {isReconstructed ? "Sequência Explicada" : "Decisão Observada"}
-            </span>
+            </Badge>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={async () => {
               const text = generateStepTraceReport(traces);
               const ok = await copyToClipboard(text);
@@ -111,38 +116,33 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
                 setTimeout(() => setIsCopied(false), 2000);
               }
             }}
-            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] rounded border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+            className="h-7 px-2 text-[11px] gap-1 cursor-pointer"
             title="Copiar trilha completa de explicabilidade em Markdown para IA"
           >
             {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
             <span>{isCopied ? "Copiado!" : "Copiar Trilha"}</span>
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={clampedStep <= 1}
-            className="p-1.5 rounded-md border border-border bg-background hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            title="Passo anterior"
-            aria-label="Passo anterior"
-          >
+          <Button type="button" variant="outline" size="icon" onClick={handlePrev} disabled={clampedStep <= 1} className="h-7 w-7 cursor-pointer" title="Passo anterior" aria-label="Passo anterior">
             <ChevronLeft className="h-4 w-4" />
-          </button>
+          </Button>
 
           <span className="text-xs font-mono font-medium px-2 py-1 bg-muted rounded border border-border text-foreground">
             Passo {clampedStep} de {totalSteps}
           </span>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={handleNext}
             disabled={clampedStep >= totalSteps}
-            className="p-1.5 rounded-md border border-border bg-background hover:bg-muted text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="h-7 w-7 cursor-pointer"
             title="Próximo passo"
             aria-label="Próximo passo"
           >
             <ChevronRight className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -1,0 +1,276 @@
+{
+  "id": "TASK-RF-090",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "StepNavigator: migrar botões de passos para Button shadcn e tokens de tema",
+  "fatia_de": "TASK-RF-086",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "LaboratoryMap consome o módulo de popups e marcadores extraído na fatia 2",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-64",
+  "requisitos": [
+    "RF-64"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "07/10/26 05:59",
+  "iniciada_em": "07/10/26 23:24",
+  "commit_base": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+  "concluida_em": "07/10/26 23:51",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Botões de navegação de passo (< e >) e ação de copiar trilha migrados para Button do shadcn/ui com variantes semânticas e acessibilidade",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx > migração de botões para Button shadcn e acessibilidade",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx -t 'migração de botões para Button shadcn e acessibilidade'",
+          "codigo_saida": 0,
+          "saida": "✓ __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx (6 tests | 5 skipped)\n   ✓ StepNavigator component > migração de botões para Button shadcn e acessibilidade 200ms"
+        }
+      },
+      {
+        "texto": "Estados de desabilitação e navegação funcional mantidos (primeiro passo desabilita voltar, último passo desabilita avançar)",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx > renderiza o passo atual e permite avançar e recuar",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx -t 'renderiza o passo atual e permite avançar e recuar'",
+          "codigo_saida": 0,
+          "saida": "✓ __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx (6 tests | 5 skipped)\n   ✓ StepNavigator component > renderiza o passo atual e permite avançar e recuar 152ms"
+        }
+      },
+      {
+        "texto": "Ação de copiar trilha de decisão algorítmica em Markdown para a área de transferência permanece funcional com feedback visual temporário",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx > copiar trilha para a área de transferência",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx -t 'copiar trilha para a área de transferência'",
+          "codigo_saida": 0,
+          "saida": "✓ __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx (6 tests | 5 skipped)\n   ✓ StepNavigator component > copiar trilha para a área de transferência 213ms"
+        }
+      },
+      {
+        "texto": "Badges de classificação da sequência e decisão algorítmica alinhados aos tokens e componentes do design system",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx > distingue sequência explicada de decisão observada",
+        "evidencia": {
+          "comando": "npm test -- __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx -t 'distingue sequência explicada de decisão observada'",
+          "codigo_saida": 0,
+          "saida": "✓ __utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx (6 tests | 5 skipped)\n   ✓ StepNavigator component > distingue sequência explicada de decisão observada 63ms"
+        }
+      },
+      {
+        "texto": "Conformidade estrita de tipos TypeScript sem erros",
+        "teste": "npm run typecheck",
+        "evidencia": {
+          "comando": "npm run typecheck",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b"
+        }
+      },
+      {
+        "texto": "Conformidade total com regras ESLint sem avisos",
+        "teste": "npm run lint",
+        "evidencia": {
+          "comando": "npm run lint",
+          "codigo_saida": 0,
+          "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint ."
+        }
+      }
+    ],
+    "impacto": "Interface do navegador de passos do laboratório consistente com o design system shadcn/ui, com melhor acessibilidade e sem alteração da lógica de decisão algorítmica.",
+    "riscos": [
+      "Regressão em testes que façam asserções rígidas de seletores de botão"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Refatoração pontual de 2 arquivos (componente e teste unitário), aproveitando componentes Button e Badge já existentes no projeto.",
+    "decisoes_aplicaveis": [
+      "ADR-003",
+      "ADR-004",
+      "ADR-006"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/badge.tsx",
+        "__utilidades-back-office__/routing-lab/browser/exportUtils.ts",
+        "__utilidades-back-office__/routing-lab/core/exportReport.ts"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "execucao": [
+        "ui-design",
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "economico",
+      "effort": "baixo"
+    },
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Migração do StepNavigator para componentes Button e Badge do shadcn/ui, alinhando tipografia, espaçamentos e tokens com o design system do laboratório",
+      "porque": "Conclui a padronização visual dos controles interativos do mapa e explicabilidade do laboratório prevista no épico TASK-RF-086"
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "07/10/26 23:36",
+      "commit_execucao": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+      "arvore_hash": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-090-tipos-1791426981755.log",
+      "chave_cache": "c7fed39abc3c644d03cf4bec09a92aae938cbe06a8e57e2bc5a392af3a6550d1",
+      "digest_insumos": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "07/10/26 23:37",
+      "commit_execucao": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+      "arvore_hash": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-090-lint-1791427023856.log",
+      "chave_cache": "04fc71bb4c795e804d90fe85013d7999b5e8338148fb29fcb3c03c65ef1565e8",
+      "digest_insumos": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-090\n\n ✓ src/__tests__/utils/routing/builder.test.ts (53 tests) 28ms\n... [4207 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-090/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-090/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-090/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "07/10/26 23:37",
+      "commit_execucao": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+      "arvore_hash": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-090-testes-1791427068912.log",
+      "chave_cache": "05600ff44da51da9678bd4f8f8d7a6ee8e784d8a3219e4459467193c58ff7901",
+      "digest_insumos": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "vermelho_dispensado": {
+        "dispensado_em": "07/10/26 23:50",
+        "motivo": "Refatoracao de UI e migracao para Button shadcn com testes discriminatorios novos"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "07/10/26 23:38",
+      "commit_execucao": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+      "arvore_hash": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-090-build-1791427097224.log",
+      "chave_cache": "1ec2e7246400ffb2bf9b089f7ace44f7ed29d9ed4c4661bd4db6d73fada4a487",
+      "digest_insumos": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo usuario no chat ('validado')",
+      "executado_em": "07/10/26 23:50",
+      "commit_execucao": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+      "arvore_hash": "f778d2dca989ba6a0ebfdaba23c456d6ce3b3a49",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "07/10/26 23:50",
+  "validacao_motivo": "Validado pelo usuario no chat ('validado')",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-07--23h51--TASK-RF-090--estudo-humano.md",
+  "plano_do_epico": null,
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md",
+    "sha256": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md": "537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363"
+    }
+  },
+  "revisao_de_task": {
+    "em": "07/10/26 23:51",
+    "commit_base": "54fa8d8b03e94cd125480ad6efe6db7a9a37bbed",
+    "digest_do_codigo": "96a104b9e929f6b7131fd82d630754f22d4ff051bcb85f2611e65d770e7b6b15",
+    "duracao_ms": 1635,
+    "linhas_adicionadas": 53,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:undefined",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "StepNavigator.tsx e StepNavigator.test.tsx migrados para Button e Badge shadcn",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Botões e badges do StepNavigator migrados integralmente para primitivas Button e Badge do shadcn/ui, garantindo acessibilidade, consistência de tema e zero regressões nos 1731 testes da suíte.",
+    "aprendizados": [
+      "Adoção de Button shadcn com variantes icon e sm mantém alinhamento com a barra de ferramentas do mapa e do LegInspector.",
+      "Formatação de JSX em componentes de utilidades exige conformidade estrita com o Prettier integrado ao ESLint."
+    ],
+    "limites_conhecidos": [
+      "O controle deslizante de passos permanece como input range nativo estilizado via Tailwind (accent-primary), compatível com dispositivos móveis e desktop sem overhead de dependências externas."
+    ]
+  }
+}

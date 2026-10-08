@@ -36,8 +36,7 @@
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | - | RF | importante | M/G | RF-64 |
 | `TASK-RF-081` | Identificar a troca de fórmula e desenhar o raio das paradas no mapa do laboratório | - | RF | importante | P/P | RF-68 |
-| `TASK-RF-086` | Consistência visual, interação e componentes shadcn no mapa do laboratório | epico, 1 fatias | RF | importante | G/G | RF-64 |
-| `TASK-RF-090` | StepNavigator: migrar botões de passos para Button shadcn e tokens de tema | 4/4 de TASK-RF-086 | RF | importante | M/M | RF-64 |
+| `TASK-RF-086` | Consistência visual, interação e componentes shadcn no mapa do laboratório | - | RF | importante | G/G | RF-64 |
 | `TASK-RF-091` | Laboratorio: promover o A* por tempo da TASK-SPIKE-006 com (a) semaforos garantidos (cache junto da malha, nova tentativa na Overpass e aviso na tela quando a rodada roda sem eles), (b) tempos penalizados abertos no card de comparacao, na tabela e no dossie (deslocamento, conversoes a direita, a esquerda e retorno, semaforos, com contagens), tambem para a referencia humana, (c) explicabilidade em tempo e nao so em metros e (d) ajustes da revisao (duplicacao com o LocalRoadProvider) | - | RF | importante | M/G | RF-70 |
 | `TASK-RNF-001` | Logs estruturados com pino (RNF-21): ADR da adocao (confirmar redact no build de navegador, uso no Worker do Cloudflare e peso no PWA), modulo src/utils/logger.ts com categorias e serializadores sem dado pessoal, ESLint no-console com catraca, migracao dos fluxos de importacao, armazenamento, migracao de endereco e laboratorio, e fim do log do nome do arquivo do romaneio (useRouteUploader) | - | RNF | importante | M/G | RNF-21 |
 | `TASK-TEST-002` | Testar zoom minimo do mapa para detalhe de rua a pe | - | TEST | importante | P/M | RNF-15 |

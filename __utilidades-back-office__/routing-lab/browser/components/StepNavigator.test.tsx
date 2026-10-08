@@ -155,4 +155,39 @@ describe("StepNavigator component", () => {
     expect(screen.getByText(/não representa busca heurística/i)).toBeDefined();
     expect(screen.queryByText(/Opções Avaliadas pelo Algoritmo/i)).toBeNull();
   });
+
+  it("migração de botões para Button shadcn e acessibilidade", () => {
+    const { rerender } = render(<StepNavigator traces={mockTraces} currentStepIndex={1} onStepChange={() => {}} />);
+
+    const prevBtn = screen.getByRole("button", { name: "Passo anterior" });
+    const nextBtn = screen.getByRole("button", { name: "Próximo passo" });
+    const copyBtn = screen.getByRole("button", { name: /copiar trilha/i });
+
+    expect(prevBtn).toBeDefined();
+    expect(nextBtn).toBeDefined();
+    expect(copyBtn).toBeDefined();
+
+    // No primeiro passo, o botão anterior está desabilitado
+    expect(prevBtn).toBeDisabled();
+    expect(nextBtn).not.toBeDisabled();
+
+    // No último passo, o botão próximo está desabilitado
+    rerender(<StepNavigator traces={mockTraces} currentStepIndex={2} onStepChange={() => {}} />);
+    expect(prevBtn).not.toBeDisabled();
+    expect(nextBtn).toBeDisabled();
+  });
+
+  it("copiar trilha para a área de transferência", async () => {
+    const copySpy = vi.spyOn(await import("../exportUtils"), "copyToClipboard").mockResolvedValue(true);
+
+    render(<StepNavigator traces={mockTraces} currentStepIndex={1} onStepChange={() => {}} />);
+
+    const copyBtn = screen.getByRole("button", { name: /copiar trilha/i });
+    fireEvent.click(copyBtn);
+
+    expect(copySpy).toHaveBeenCalled();
+    expect(await screen.findByText("Copiado!")).toBeDefined();
+
+    copySpy.mockRestore();
+  });
 });
