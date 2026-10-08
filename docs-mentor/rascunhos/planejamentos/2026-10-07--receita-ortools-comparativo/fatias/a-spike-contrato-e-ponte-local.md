@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Descobrir se OR-Tools pode participar de uma comparação reproduzível na UI do laboratório e no CLI, mantendo Valhalla como origem da matriz e sem comprometer o roteador público.
+Descobrir se OR-Tools pode participar de uma comparação reproduzível na UI do laboratório e no CLI, recebendo a matriz dirigida do laboratório (independente de qual dos 3 motores de rota a gerou) e sem comprometer o roteador público.
 
 ## Investigações
 

@@ -6,7 +6,7 @@ Demonstrar com casos repetíveis quando a receita OR-Tools melhora a qualidade d
 
 ## Protocolo comparativo
 
-- Fixar cenário, partição/âncoras, matriz Valhalla, endpoints, perfil, fórmula, limites e avaliação física para todas as receitas concorrentes de cada rodada.
+- Fixar cenário, partição/âncoras, matriz dirigida do motor de rotas selecionado (Local A*, A* por tempo ou Valhalla), endpoints, perfil, fórmula, limites e avaliação física para todas as receitas concorrentes de cada rodada.
 - Incluir cenários sintéticos dirigidos com ótimo de referência pequeno conhecido e cenários anonimizados adequados do laboratório; remover identificadores e coordenadas pessoais desnecessárias.
 - Comparar baseline simples existente, como nearest-neighbor e/ou inserção, além de OR-Tools. Não misturar comparações com diferentes agrupamentos ou provedores de estrada.
 - Registrar validade/cobertura, distância/tempo do veículo, demais métricas já calculadas, objetivo comum, duração, limite, estratégia, versão do solver e status. Identificar explicitamente a fronteira entre “melhor que os baselines nestes casos” e “ótimo global”.

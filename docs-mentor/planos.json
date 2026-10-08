@@ -11,16 +11,16 @@
     "id": "PLAN-2026-10-07--receita-ortools-co",
     "titulo": "Épico: Receita OR-Tools para comparação de sequenciamento",
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-07--receita-ortools-comparativo",
-    "sha256": "4844557ad37b4f487e91f3367ee281d7e73befd359c6a340d749dc792dbec556",
+    "sha256": "fa23eb430d687812aa65da53bf9d6f0b4d2dececd208c4b742d69e99eec37110",
     "secao": null,
-    "registrado_em": "07/10/26",
+    "registrado_em": "08/10/26",
     "manifesto": {
-      "README.md": "4844557ad37b4f487e91f3367ee281d7e73befd359c6a340d749dc792dbec556",
+      "README.md": "fa23eb430d687812aa65da53bf9d6f0b4d2dececd208c4b742d69e99eec37110",
       "fatias/README.md": "6d4153d6d2ed9a0afafc71be84bf0c91b68de1123158e8ff6671ace45da9f800",
-      "fatias/a-spike-contrato-e-ponte-local.md": "88fa7396d0c8bd920ba1f8435adb827e17f23a8e6cbb83e7c3cf961aa02602cb",
+      "fatias/a-spike-contrato-e-ponte-local.md": "827fdc2c668f2051ca6fb9b6833e06772f31c0ec58caed3c71394b9355ef294e",
       "fatias/b-adaptador-python-ortools.md": "afb5075627419bec5d8c6ab19c2cdba7f65c89d0538c5f8cab94f89c0193541c",
-      "fatias/c-receita-async-no-laboratorio.md": "a9292b7c6c2b5a818fafd2270ec73bff3359a9b938c273b3ce6d1337248c5166",
-      "fatias/d-benchmark-e-validacao.md": "2f2201c88697e1086f60d706124e4936bd6b233116e6ca2dc67473aaecec28af"
+      "fatias/c-receita-async-no-laboratorio.md": "8839db2ea393d5c8788f56e38ee3e18ed6d22f65d80437bc3e9db4439be13ec2",
+      "fatias/d-benchmark-e-validacao.md": "167c0b6a1daad3e1f863e68101802aff98859eb5625ef6f1d3a3800658993a7e"
     }
   }
 ]
