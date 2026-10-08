@@ -13,6 +13,7 @@ import { runSpikeIndividualLab } from "../algorithms/spikeIndividualLab";
 import { runCheapestInsertionStops, runImportedStopsOrder, runNearestNeighborStops } from "../algorithms/stopConstructors";
 import { runRelocateStops, runSpikeGroupedLab, runTwoOptStops } from "../algorithms/stopRefiners";
 import { runTwoOptDirected } from "../algorithms/twoOptDirected";
+import { runOrtoolsIndividual, runOrtoolsGrouped, type OrtoolsRecipeParameters } from "../algorithms/ortoolsRecipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
@@ -588,6 +589,45 @@ export class LabRegistry {
           decisionTrace: res.decisionTrace,
           diagnostics: res.diagnostics,
         };
+      },
+    });
+
+    // 2.16 Google OR-Tools (Individual - TSP Aberto)
+    this.recipes.set("ortools-individual-v1", {
+      id: "ortools-individual-v1",
+      name: "Google OR-Tools (Individual)",
+      description: "Metaheurística Guided Local Search com busca combinatória global sobre a matriz dirigida de entregas.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {
+        costMetric: "duration",
+        timeLimitSec: 10,
+        firstSolutionStrategy: "PATH_CHEAPEST_ARC",
+        localSearchMetaheuristic: "GUIDED_LOCAL_SEARCH",
+      },
+      execute(this: Recipe | void, ctx: RecipeExecutionContext) {
+        const params = (this && "parameters" in this ? this.parameters : undefined) as OrtoolsRecipeParameters | undefined;
+        return runOrtoolsIndividual(ctx, params);
+      },
+    });
+
+    // 2.17 Google OR-Tools (Paradas Agrupadas)
+    this.recipes.set("ortools-grouped-v1", {
+      id: "ortools-grouped-v1",
+      name: "Google OR-Tools (Paradas Agrupadas)",
+      description: "Metaheurística Guided Local Search sobre âncoras veiculares de paradas com tempos de atendimento.",
+      revision: 1,
+      groupingMode: "adapted",
+      capabilities: ADAPTED_GROUPED_CAPABILITIES,
+      parameters: {
+        costMetric: "duration",
+        timeLimitSec: 10,
+        firstSolutionStrategy: "PATH_CHEAPEST_ARC",
+        localSearchMetaheuristic: "GUIDED_LOCAL_SEARCH",
+      },
+      execute(this: Recipe | void, ctx: RecipeExecutionContext) {
+        const params = (this && "parameters" in this ? this.parameters : undefined) as OrtoolsRecipeParameters | undefined;
+        return runOrtoolsGrouped(ctx, params);
       },
     });
   }

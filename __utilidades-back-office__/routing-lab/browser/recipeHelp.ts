@@ -118,6 +118,28 @@ const EXPLANATIONS: Readonly<Record<string, RecipeExplanation>> = {
     limitations: "Consumo de operações mais elevado proporcionalmente à quantidade de inícios configurados. O tempo modelado é a métrica canônica de comparação operacional.",
     example: "Testa 5 inícios diferentes; cada um passa por Relocate e 2-opt; a rota de menor custo total é eleita vencedora.",
   },
+  "ortools-individual-v1": {
+    steps: [
+      "Mapeia as entregas do cenário e extrai a matriz dirigida de custos veiculares e tempos.",
+      "Constrói uma primeira solução viável usando a estratégia configurada (Path Cheapest Arc ou Automática).",
+      "Executa busca metaheurística guiada (Guided Local Search) com penalização de arcos frequentes para escapar de ótimos locais.",
+      "Retorna a melhor sequência encontrada dentro do limite de tempo configurado.",
+    ],
+    objective: "Minimizar o custo global da rota veicular em segundos de trânsito considerando toda a malha viária dirigida.",
+    limitations: "Requer o runtime do serviço Python OR-Tools rodando localmente (porta 5050). Soluções viáveis não constituem prova de ótimo global absoluto.",
+    example: "Sequencia 50 entregas explorando centenas de vizinhanças combinatoriais sob metaheurística guiada em 10 segundos.",
+  },
+  "ortools-grouped-v1": {
+    steps: [
+      "Agrupa as entregas em paradas veiculares e extrai a matriz dirigida de custos entre âncoras.",
+      "Soma os tempos de atendimento de todos os pacotes em cada parada como custo de serviço.",
+      "Executa busca metaheurística guiada (Guided Local Search) para ordenar as paradas do veículo.",
+      "A bancada reconstrói os circuitos de caminhada de cada parada e avalia a rota na régua física neutra.",
+    ],
+    objective: "Minimizar o tempo global da rota veicular e serviço entre paradas completas na malha de trânsito.",
+    limitations: "Ordena paradas já agrupadas; não altera os membros de cada grupo durante a busca. Requer serviço local Python ativo.",
+    example: "Ordena 15 paradas veiculares garantindo que o trajeto entre âncoras seja otimizado pelo solver combinatorial.",
+  },
 };
 
 const UNKNOWN: RecipeExplanation = {

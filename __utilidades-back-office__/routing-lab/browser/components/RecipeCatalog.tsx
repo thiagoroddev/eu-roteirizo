@@ -2,11 +2,12 @@
  * browser/components/RecipeCatalog.tsx - Catálogo interativo de seleção de receitas com compatibilidade efetiva.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { Recipe } from "../../core/recipe";
 import type { FormulaDefinition } from "../../formulas/definition";
 import { checkRecipeCompatibility } from "../../core/capabilities";
 import { LAB_LABELS, FORMULA_METRIC_LABELS } from "../labels";
+import { checkOrtoolsServiceHealth } from "../../providers/ortoolsClient";
 import { RecipeEditorModal } from "./RecipeEditorModal";
 import { RecipeHelpDialog } from "./RecipeHelpDialog";
 import { Cpu, Settings, Trash2, Plus } from "lucide-react";
@@ -39,6 +40,26 @@ export const RecipeCatalog = ({
   hasPedestrianData = true,
 }: RecipeCatalogProps) => {
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null);
+  const hasOrtoolsRecipe = useMemo(() => {
+    return allRecipes.some((r) => r.id.startsWith("ortools-") || r.templateId?.startsWith("ortools-"));
+  }, [allRecipes]);
+
+  const [ortoolsHealth, setOrtoolsHealth] = useState<{ available: boolean; checking: boolean; version?: string } | null>(() =>
+    allRecipes.some((r) => r.id.startsWith("ortools-") || r.templateId?.startsWith("ortools-")) ? { available: false, checking: true } : null
+  );
+
+  useEffect(() => {
+    if (!hasOrtoolsRecipe) return;
+    let isMounted = true;
+    checkOrtoolsServiceHealth().then((res) => {
+      if (isMounted) {
+        setOrtoolsHealth({ available: res.available, checking: false, version: res.version });
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [hasOrtoolsRecipe]);
 
   // Calcula compatibilidade de cada receita com base no contrato canônico de C3
   const compatibilityMap = useMemo(() => {
@@ -81,6 +102,23 @@ export const RecipeCatalog = ({
           <span className="text-[11px] px-2 py-0.5 rounded font-medium bg-muted text-muted-foreground border border-border">
             Modo: {requestedMode === "grouped" ? "Agrupado (Paradas)" : "Individual"}
           </span>
+          {hasOrtoolsRecipe && ortoolsHealth && (
+            <span
+              className={`text-[11px] px-2 py-0.5 rounded font-medium flex items-center gap-1.5 border ${
+                ortoolsHealth.available
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+              }`}
+              title={ortoolsHealth.available ? `Serviço Python OR-Tools ativo na porta 5050${ortoolsHealth.version ? ` (v${ortoolsHealth.version})` : ""}` : LAB_LABELS.ORTOOLS.STATUS_HINT}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${ortoolsHealth.available ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+              {ortoolsHealth.checking
+                ? LAB_LABELS.ORTOOLS.STATUS_CHECKING
+                : ortoolsHealth.available
+                  ? `${LAB_LABELS.ORTOOLS.STATUS_ONLINE}${ortoolsHealth.version ? ` (v${ortoolsHealth.version})` : ""}`
+                  : LAB_LABELS.ORTOOLS.STATUS_OFFLINE}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -156,6 +194,10 @@ export const RecipeCatalog = ({
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 font-medium">Variante</span>
                     )}
 
+                    {(recipe.id.startsWith("ortools-") || recipe.templateId?.startsWith("ortools-")) && (
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-medium">{LAB_LABELS.ORTOOLS.FAMILY_BADGE}</span>
+                    )}
+
                     {/* Selos de Compatibilidade Efetiva (C3) */}
                     {requestedMode === "grouped" && compat.isCompatible && (
                       <>
@@ -199,6 +241,15 @@ export const RecipeCatalog = ({
                   </div>
 
                   <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{recipe.description}</p>
+
+                  {(recipe.id.startsWith("ortools-") || recipe.templateId?.startsWith("ortools-")) && (
+                    <div className="mt-1 flex items-center gap-1.5 flex-wrap text-[10px] text-muted-foreground font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-muted/60 border border-border/50">Métrica: {recipe.parameters?.costMetric === "distance" ? "Distância" : "Tempo"}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-muted/60 border border-border/50">Limite: {String(recipe.parameters?.timeLimitSec ?? 10)}s</span>
+                      <span className="px-1.5 py-0.5 rounded bg-muted/60 border border-border/50">Busca: {String(recipe.parameters?.localSearchMetaheuristic ?? "GUIDED_LOCAL_SEARCH")}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-muted/60 border border-border/50">Início: {String(recipe.parameters?.firstSolutionStrategy ?? "PATH_CHEAPEST_ARC")}</span>
+                    </div>
+                  )}
 
                   {/* Resumo visual do objetivo e variáveis ativas */}
                   {recipe.objectiveFormula ? (

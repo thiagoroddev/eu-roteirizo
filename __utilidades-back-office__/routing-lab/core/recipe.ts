@@ -15,6 +15,7 @@ import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
 export interface RecipeBudget {
   readonly maxOperations?: number;
   readonly timeoutMs?: number;
+  readonly abortSignal?: AbortSignal;
 }
 
 export interface RecipeExecutionContext {
@@ -76,7 +77,7 @@ export interface Recipe {
   readonly objectiveFormula?: FormulaDefinition;
   /** Identificador do template original imutável do qual a receita foi clonada/originada. */
   readonly templateId?: string;
-  execute(context: RecipeExecutionContext): RecipeExecutionResult;
+  execute(context: RecipeExecutionContext): RecipeExecutionResult | Promise<RecipeExecutionResult>;
 }
 
 /**

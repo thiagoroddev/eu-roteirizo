@@ -249,4 +249,33 @@ describe("RecipeCatalog", () => {
     fireEvent.click(deleteButton);
     expect(onDeleteCustomRecipe).toHaveBeenCalledWith(customRecipe.id);
   });
+
+  it("exibe badge da família OR-Tools, parâmetros de busca e status do serviço local", async () => {
+    const ortoolsIndividual = defaultLabRegistry.getRecipe("ortools-individual-v1")!;
+    const ortoolsGrouped = defaultLabRegistry.getRecipe("ortools-grouped-v1")!;
+
+    render(
+      <RecipeCatalog
+        allRecipes={[ortoolsIndividual, ortoolsGrouped]}
+        selectedRecipeIds={[ortoolsIndividual.id]}
+        onToggleRecipe={vi.fn()}
+        onSelectAll={vi.fn()}
+        onDeselectAll={vi.fn()}
+        onSaveCustomRecipe={vi.fn()}
+        requestedMode="individual"
+      />
+    );
+
+    // Deve exibir o badge da família
+    expect(screen.getAllByText("Solver Combinatorial / OR-Tools")).toHaveLength(2);
+
+    // Deve exibir os parâmetros ativos de tempo limite e busca
+    expect(screen.getAllByText(/Métrica: Tempo/)).toHaveLength(2);
+    expect(screen.getAllByText(/Limite: 10s/)).toHaveLength(2);
+    expect(screen.getAllByText(/Busca: GUIDED_LOCAL_SEARCH/)).toHaveLength(2);
+    expect(screen.getAllByText(/Início: PATH_CHEAPEST_ARC/)).toHaveLength(2);
+
+    // ortools-individual deve estar compatível no modo individual
+    expect(screen.getByText("Google OR-Tools (Individual)")).toBeInTheDocument();
+  });
 });
