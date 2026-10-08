@@ -22,6 +22,7 @@ import { rankLabAttempts, comparisonRanks, isComparisonTie, computeCohortWinners
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
+import { formatDuration } from "./formatDuration";
 import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "./timeAudit";
 import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { describeGroupingStrategy } from "../grouping/strategies";
@@ -61,22 +62,8 @@ function fmtDist(meters?: number | null): string {
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
 }
 
-/** Formata segundos em min ou s */
-function fmtDur(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "N/D";
-  if (!Number.isFinite(seconds)) return "Infinito";
-  if (seconds >= 3600) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.round((seconds % 3600) / 60);
-    return `${h}h ${m}min`;
-  }
-  if (seconds >= 60) {
-    const m = Math.floor(seconds / 60);
-    const s = Math.round(seconds % 60);
-    return s > 0 ? `${m}min ${s}s` : `${m} min`;
-  }
-  return `${Math.round(seconds)} s`;
-}
+/** Duração: o formatador único do laboratório (TASK-BG-066). Alias local para manter os pontos de uso. */
+const fmtDur = formatDuration;
 
 /**
  * Mapa id -> "Parada #N" (posicao na rota) para unificar a numeracao no dossie inteiro (TASK-BG-065).

@@ -34,12 +34,12 @@ describe("labMapPopups", () => {
 
   describe("formatDuration", () => {
     it("formats seconds below 60 as s", () => {
-      expect(formatDuration(45)).toBe("45s");
+      expect(formatDuration(45)).toBe("45 s");
     });
 
     it("formats minutes below 60 as min", () => {
       expect(formatDuration(180)).toBe("3 min");
-      expect(formatDuration(210)).toBe("4 min");
+      expect(formatDuration(210)).toBe("3min 30s");
     });
 
     it("formats hours and minutes when 60 minutes or more", () => {
@@ -163,7 +163,7 @@ describe("labMapPopups", () => {
       // Total = 210s.
       const html = renderDeliveryServiceTimeHtml(delivery, mockAssumptions);
       expect(html).toContain("base: 3 min");
-      expect(html).toContain("1 pacote adicional: 30s");
+      expect(html).toContain("1 pacote adicional: 30 s");
     });
   });
 
@@ -306,9 +306,9 @@ describe("labMapPopups", () => {
       expect(html).toContain("Para: Endereço 2");
       expect(html).toContain("Distância total do trecho: <strong>86 m</strong>");
       expect(html).toContain("Tempo total do trecho: <strong>1 min</strong>");
-      expect(html).toContain("• Saída (pino ➔ rua): <strong>30 m</strong> (21s)");
-      expect(html).toContain("• Pela rede: <strong>51 m</strong> (36s)");
-      expect(html).toContain("• Chegada (rua ➔ pino): <strong>5 m</strong> (3s)");
+      expect(html).toContain("• Saída (pino ➔ rua): <strong>30 m</strong> (21 s)");
+      expect(html).toContain("• Pela rede: <strong>51 m</strong> (36 s)");
+      expect(html).toContain("• Chegada (rua ➔ pino): <strong>5 m</strong> (3 s)");
       expect(html).toContain("Vias a pé: <strong>Rua Visconde de Pirajá</strong>");
       expect(html).toContain("Total circular: 247 m (3 min) no ícone da âncora");
       // Não deve ter menção a ida e volta
@@ -327,7 +327,7 @@ describe("labMapPopups", () => {
 
       expect(html).toContain("Trecho final a pé (meio-fio ➔ endereço)");
       expect(html).toContain("Endereço 1 (Rua Barão) · Parada #5");
-      expect(html).toContain("Distância (linha reta): <strong>30 m</strong> · Tempo: <strong>21s</strong>");
+      expect(html).toContain("Distância (linha reta): <strong>30 m</strong> · Tempo: <strong>21 s</strong>");
       expect(html).not.toContain("ida e volta");
     });
   });

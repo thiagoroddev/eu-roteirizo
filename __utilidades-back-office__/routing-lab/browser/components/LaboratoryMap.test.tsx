@@ -1012,7 +1012,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(groupedStopTooltip).toContain("Caminhada total (rede + trecho final): <strong>150 m</strong>");
     expect(groupedStopTooltip).toContain("Pela rede: <strong>140 m</strong>");
     expect(groupedStopTooltip).toContain("Trecho final (pino ↔ rua): <strong>10 m</strong>");
-    expect(groupedStopTooltip).toContain("Tempo a pé: <strong>3 min</strong>");
+    expect(groupedStopTooltip).toContain("Tempo a pé: <strong>2min 30s</strong>");
     expect(groupedStopTooltip).toContain("Tempo de entrega (todos os endereços):");
     expect(groupedStopTooltip).toContain("Tempo de parada (veículo):");
     expect(groupedStopTooltip).toContain("Tempo total na parada:");
@@ -1515,7 +1515,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
       expect(html).toContain("Caminhada total (rede + trecho final): <strong>171 m</strong>");
       expect(html).toContain("Pela rede: <strong>99 m</strong>");
       expect(html).toContain("Trecho final (pino ↔ rua): <strong>72 m</strong>");
-      expect(html).toContain("Tempo a pé: <strong>3 min</strong>");
+      expect(html).toContain("Tempo a pé: <strong>2min 51s</strong>");
       expect(html).not.toContain("circular (malha viária)");
     };
     // Parada recolhida: o badge já mostra a caminhada total.
@@ -1528,7 +1528,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
 
     const legTip = lineTips.find((html) => html.includes("Trecho 2/3"));
     expect(legTip).toContain("Distância total do trecho: <strong>45 m</strong>");
-    expect(legTip).toContain("Tempo total do trecho: <strong>45s</strong>");
+    expect(legTip).toContain("Tempo total do trecho: <strong>45 s</strong>");
     expect(legTip).toContain("• Pela rede: <strong>9 m</strong>");
     expect(legTip).toContain("• Saída (pino ➔ rua): <strong>10 m</strong>");
     expect(legTip).toContain("• Chegada (rua ➔ pino): <strong>26 m</strong>");

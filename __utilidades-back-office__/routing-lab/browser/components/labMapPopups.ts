@@ -11,6 +11,10 @@ import L from "leaflet";
 import type { NormalizedDelivery, OperationalAssumptions } from "../../core/types";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
 import { escapeHtml } from "../../../../src/utils/escapeHtml";
+import { formatDuration } from "../../core/formatDuration";
+
+// Reexporta o formatador único do laboratório (TASK-BG-066) para os consumidores deste módulo.
+export { formatDuration };
 
 export interface WalkTotalsLike {
   readonly totalMeters: number;
@@ -71,16 +75,6 @@ const toTitleCase = (text: string): string => {
 export const formatDist = (meters?: number): string => {
   if (meters === undefined || isNaN(meters)) return "—";
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
-};
-
-/**
- * Formata duração em segundos para s, min ou h min.
- */
-export const formatDuration = (seconds?: number): string => {
-  if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
-  const mins = Math.round(seconds / 60);
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
 };
 
 /**

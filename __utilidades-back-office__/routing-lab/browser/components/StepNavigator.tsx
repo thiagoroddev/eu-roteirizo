@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { StepDecisionTrace } from "../../core/trace";
 import { generateStepTraceReport } from "../../core/exportReport";
+import { formatDuration } from "../../core/formatDuration";
 import { copyToClipboard } from "../exportUtils";
 
 export interface StepNavigatorProps {
@@ -74,12 +75,6 @@ export const StepNavigator: React.FC<StepNavigatorProps> = ({
   const formatDistance = (meters?: number): string => {
     if (meters === undefined || isNaN(meters)) return "—";
     return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${meters.toFixed(0)} m`;
-  };
-
-  const formatDuration = (seconds?: number): string => {
-    if (seconds === undefined || isNaN(seconds)) return "—";
-    const mins = Math.round(seconds / 60);
-    return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
   };
 
   const isReconstructed = currentTrace?.kind === "reconstructed_sequence";

@@ -246,10 +246,10 @@ describe("LegInspector - caminhada da âncora ao endereço (TASK-BG-035)", () =>
     );
     const text = container.textContent ?? "";
     expect(text).toContain("Distância total do trecho: 45 m");
-    expect(text).toContain("Tempo total do trecho: 45s");
-    expect(text).toContain("Pela rede: 9 m (9s)");
-    expect(text).toContain("• Saída (pino ➔ rua): 10 m (10s)");
-    expect(text).toContain("• Chegada (rua ➔ pino): 26 m (26s)");
+    expect(text).toContain("Tempo total do trecho: 45 s");
+    expect(text).toContain("Pela rede: 9 m (9 s)");
+    expect(text).toContain("• Saída (pino ➔ rua): 10 m (10 s)");
+    expect(text).toContain("• Chegada (rua ➔ pino): 26 m (26 s)");
     // Totais redundantes da parada não são mais repetidos no card de trecho pedestre
     expect(text).not.toContain("Caminhada total (rede + trecho final):");
     expect(text).not.toContain("malha viária):");

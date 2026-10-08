@@ -1,0 +1,205 @@
+{
+  "id": "TASK-BG-066",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: formato de tempo unico (formatador compartilhado e arredondamento correto)",
+  "fatia_de": "TASK-BG-062",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "a fatia B (card e log) consome o formatador unico criado na fatia A",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 06:02",
+  "iniciada_em": "08/10/26 06:04",
+  "commit_base": "496e2b1fa76dc031598eb0e2dba68b01282db8cf",
+  "concluida_em": "08/10/26 06:27",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/formatDuration.ts - NOVO: formatador de duracao unico (seconds?: number|null)=>string, arredondamento correto (decompoe de segundos inteiros; segundo nunca vira 60; hora arredonda para o minuto). <60s '45 s'; 60s-59min '2min 44s' (ou 'N min' quando exato); >=1h '4h 0min'; vazio/nao-finito '—'",
+      "__utilidades-back-office__/routing-lab/core/formatDuration.test.ts - NOVO: casos de borda (45->'45 s', 164->'2min 44s', 179.6->'3 min', 3599.6->'1h 0min', 14370->'4h 0min', 480->'8 min', vazio->'—')",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - remove fmtDur local, importa o unico",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - remove fmtDur local, importa o unico",
+      "__utilidades-back-office__/routing-lab/browser/components/StepNavigator.tsx - remove formatDuration local, importa o unico",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - remove formatDuration local, importa o unico (mantem formatEstimatedMinutes e fmtDist)",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts - passa a reexportar/usar o unico (conferir quem importa formatDuration daqui)",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - ajuste '45s'->'45 s'; conferir labMapPopups.test e StepNavigator.test",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts - ajusta as strings de duracao ao formato canonico (45 s, 3min 30s, (21 s) etc.)",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - ajusta os tooltips do mapa ao formato canonico (2min 30s, 2min 51s, 45 s)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Existe um unico formatador de duracao em core/formatDuration.ts, com arredondamento correto: 179.6s nao imprime '2min 60s' e a hora nao imprime '3h 60min'",
+        "teste": "__utilidades-back-office__/routing-lab/core/formatDuration.test.ts > arredondamento sem 60s nem 60min"
+      },
+      {
+        "texto": "Os 5 pontos (exportReport, ComparisonTable, StepNavigator, LegInspector, labMapPopups) usam o formatador unico; o mesmo numero gera a mesma string no card e no dossie (164s -> '2min 44s' nos dois)",
+        "teste": "__utilidades-back-office__/routing-lab/core/formatDuration.test.ts > formato canonico 2min 44s; suite de componentes verde"
+      },
+      {
+        "texto": "Os testes de componentes afetados pela troca de formato passam apos ajuste (ex.: LegInspector '45 s')",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx"
+      }
+    ],
+    "pedido_original": "Item 7 da TASK-BG-039, trazido para a BG-062 e isolado na fatia A: o mesmo numero aparece formatado de jeitos diferentes (card de explicabilidade '3 min' x dossie '2min 44s', 164 s) e o fmtDur do dossie arredonda os segundos separado dos minutos e imprime '2min 60s' (179,6 s). Usar um formato so e corrigir o arredondamento. Plano aprovado em 08/10/26 ('autorizado'), formato canonico '2min 44s'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (DRY: consolidar formatadores duplicados num unico ponto de verdade)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; o escopo e consolidar 5 copias num formatador unico.",
+      "o_que_preocupa": "A troca de formato muda strings em 3 componentes que mostravam so minutos; mitigado ajustando os testes afetados junto.",
+      "o_que_existe_pronto_80_porcento": "O proprio formato do dossie/ComparisonTable vira o canonico; nenhuma lib externa."
+    },
+    "impacto": "Apresentacao de duracao no laboratorio (dossie + card + views). Nao toca motor, score, nem core/timeAudit.ts (parcelas do A*, referencia de formato).",
+    "riscos": [
+      "Strings de duracao mudam em StepNavigator/LegInspector/labMapPopups (de 'X min' para 'Xmin Ys'); testes afetados ajustados na mesma fatia.",
+      "labMapPopups exporta formatDuration; conferir importadores e reexportar o unico para nao quebrar."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram um formato de tempo so; proponho 1 modulo novo (formatDuration) + 5 pontos apontando pra ele + testes. E o contrato que a fatia B consome. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Contrato do epico TASK-BG-062 (plano_do_epico): formatador unico em core/, consumido por card, log e views. Sem ADR de formatacao. core/timeAudit.ts permanece como referencia de formato das parcelas do A* (TASK-RF-091).",
+    "reuso": {
+      "existentes": [
+        "formato minuto+segundo ja usado em exportReport/ComparisonTable",
+        "core/timeAudit.ts (nao alterado)"
+      ],
+      "novos": [
+        "core/formatDuration.ts"
+      ]
+    },
+    "habilidades": {
+      "execucao": [
+        "test-design"
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "M",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Logica de formatacao simples (baixa complexidade); o cuidado e o acoplamento de 5 pontos de uso + ajuste de testes. Validacao deterministica trivial."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Smoke consultivo: abrir o laboratorio e conferir que o card de explicabilidade e o dossie mostram a mesma duracao no mesmo formato (ex.: 2min 44s).",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "O formatador de duracao unico (core/formatDuration.ts) com arredondamento correto, consumido pelos 5 pontos. E o contrato entre fatias do epico BG-062; a fatia B (card + log) consome este formatador.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direcao do epico (tudo separado no card e no log, com formato unico) se mantem; esta fatia entrega so o formato unico, base das demais."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 06:21",
+      "commit_execucao": "496e2b1fa76dc031598eb0e2dba68b01282db8cf",
+      "arvore_hash": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-066-tipos-1791451271822.log",
+      "chave_cache": "e275dcec9243731e402adb2b63cc6d54b7b277d98f32943b4963312c789d1e59",
+      "digest_insumos": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 06:21",
+      "commit_execucao": "496e2b1fa76dc031598eb0e2dba68b01282db8cf",
+      "arvore_hash": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-066-lint-1791451294112.log",
+      "chave_cache": "911beb6a5550b688c94060c866a83948c8e877eaa98d36d7a5e89a1eac0d10f6",
+      "digest_insumos": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-066\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1102092) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 06:22",
+      "commit_execucao": "496e2b1fa76dc031598eb0e2dba68b01282db8cf",
+      "arvore_hash": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-066-testes-1791451333689.log",
+      "chave_cache": "acff532877367373449e88c333732566604d4ed2d51aeca3d2986aec06bc0de1",
+      "digest_insumos": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 06:22",
+      "commit_execucao": "496e2b1fa76dc031598eb0e2dba68b01282db8cf",
+      "arvore_hash": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-066-build-1791451348570.log",
+      "chave_cache": "c7ec1f07290c03c800439c7b927794265e4d38f3d15ae65f53592f803c4d9d13",
+      "digest_insumos": "00a34764879cb5474a8ea805ad92f9261eee4635",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--06h27--TASK-BG-066--estudo-humano.md",
+  "plano_do_epico": null,
+  "memoria_operacional": {
+    "resultado": "Formatador de duracao unico criado em core/formatDuration.ts (canonico '2min 44s', arredondando de segundos inteiros) e adotado nos 5 pontos do laboratorio (exportReport e ComparisonTable via alias fmtDur; StepNavigator, LegInspector e labMapPopups via import; labMapPopups reexporta). Mata o bug '2min 60s'/'3h 60min' e unifica card, dossie, inspecao e popups do mapa. E o contrato entre fatias do epico BG-062 (fatia A).",
+    "aprendizados": [
+      "O bug '2min 60s' vem de arredondar minuto e segundo em separado; decompor de Math.round(segundos) resolve no minuto e na hora (hora arredonda para o minuto, 14370s->'4h 0min').",
+      "Unificar o formatador muda strings nos consumidores que usavam formato grosseiro (popups do mapa, LegInspector): os testes de componente travam o formato antigo e precisam de ajuste junto."
+    ],
+    "limites_conhecidos": [
+      "fmtDist (distancia) continua duplicado nos mesmos arquivos; fora do escopo do item 7.",
+      "Abaixo de 1h mostra segundos ('2min 44s'); a partir de 1h os segundos caem ('4h 0min'), mantendo o comportamento de escala que ja existia."
+    ]
+  }
+}

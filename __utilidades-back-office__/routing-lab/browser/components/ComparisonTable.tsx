@@ -13,6 +13,7 @@ import type { RoutingEngineId, OperationalAssumptions } from "../../core/types";
 import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles, Package } from "lucide-react";
 import { generateComparisonReport } from "../../core/exportReport";
+import { formatDuration } from "../../core/formatDuration";
 import { copyToClipboard } from "../exportUtils";
 import { routeWalkMeters } from "../../core/walkBreakdown";
 import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "../../core/timeAudit";
@@ -110,22 +111,8 @@ function fmtDist(meters?: number | null): string {
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${meters.toFixed(0)} m`;
 }
 
-function fmtDur(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return "—";
-  if (!Number.isFinite(seconds)) return "—";
-  if (seconds >= 3600) {
-    const totalMinutes = Math.round(seconds / 60);
-    const h = Math.floor(totalMinutes / 60);
-    const m = totalMinutes % 60;
-    return `${h}h ${m}min`;
-  }
-  if (seconds >= 60) {
-    const m = Math.floor(seconds / 60);
-    const s = Math.round(seconds % 60);
-    return s > 0 ? `${m}min ${s}s` : `${m} min`;
-  }
-  return `${Math.round(seconds)} s`;
-}
+// Duração: o formatador único do laboratório (TASK-BG-066). Alias local para manter os pontos de uso.
+const fmtDur = formatDuration;
 
 export const ComparisonTable = ({
   attempts,

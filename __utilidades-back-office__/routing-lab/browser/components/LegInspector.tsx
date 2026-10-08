@@ -11,6 +11,7 @@ import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { generateLegInspectionReport } from "../../core/exportReport";
+import { formatDuration } from "../../core/formatDuration";
 import { copyToClipboard } from "../exportUtils";
 import { formatFriendlyAddress } from "./labMapPopups";
 import { TIME_EVENT_LABELS, timeBreakdownLines } from "../../core/timeAudit";
@@ -69,13 +70,6 @@ export interface LegInspectorProps {
 const formatDist = (meters?: number): string => {
   if (meters === undefined || isNaN(meters)) return "—";
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
-};
-
-const formatDuration = (seconds?: number): string => {
-  if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
-  const mins = Math.round(seconds / 60);
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins} min`;
 };
 
 const formatEstimatedMinutes = (seconds?: number): string => {
