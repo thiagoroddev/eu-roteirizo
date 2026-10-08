@@ -1115,6 +1115,8 @@ export const LaboratoryPage = () => {
       activeDelivery,
       legFrom: fromLabel,
       legTo: toLabel,
+      legFromCoordinate: prevCoord,
+      legToCoordinate: destCoord,
       walkingDistanceMeters: legDist,
       walkingDurationSeconds: legDuration,
       isWalkingStreet: activeSegment ? isNetworkSegment : true,
