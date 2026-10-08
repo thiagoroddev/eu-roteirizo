@@ -60,6 +60,7 @@
 | 07/10/26 20:53 | [`TASK-BG-019`](./2026-10-07--20h53--TASK-BG-019--estudo-humano.md) | BG | Respeitar as restricoes de conversao do OSM (no_* e only_*) no roteamento veicular | - | concluida | aprovado |
 | 07/10/26 23:13 | [`TASK-RF-089`](./2026-10-07--23h13--TASK-RF-089--estudo-humano.md) | RF | LaboratoryMap: botões shadcn, camadas padrão e zoom automático no endereço selecionado | 3/4 de TASK-RF-086 | concluida | aprovado |
 | 07/10/26 23:51 | [`TASK-RF-090`](./2026-10-07--23h51--TASK-RF-090--estudo-humano.md) | RF | StepNavigator: migrar botões de passos para Button shadcn e tokens de tema | 4/4 de TASK-RF-086 | concluida | aprovado |
+| 07/10/26 23:59 | [`TASK-RF-086`](./2026-10-07--23h59--TASK-RF-086--estudo-humano.md) | RF | Consistência visual, interação e componentes shadcn no mapa do laboratório | - | concluida | nao_requer |
 | 08/09/26 08:04 | [`TASK-BG-012`](./2026-09-08--08h04--TASK-BG-012.md) | BG | Corrigir conectividade de alcas viarias e regras de mao unica no grafo OSM | - | concluida | aprovado |
 | 08/09/26 08:54 | [`TASK-RF-035`](./2026-09-08--08h54--TASK-RF-035.md) | RF | Permitir insercao de parada em posicao arbitraria e reordenacao no rascunho | - | concluida | aprovado |
 | 08/09/26 10:08 | [`TASK-RF-036`](./2026-09-08--10h08--TASK-RF-036.md) | RF | Recomecar rascunho no cabecalho, foco na ultima parada ao deletar e rotulo Deletar parada | - | concluida | aprovado |

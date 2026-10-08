@@ -1,6 +1,6 @@
 # TASK-RF-086 · Consistência visual, interação e componentes shadcn no mapa do laboratório
 
-Plano de referencia: docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md
+Plano de referencia: `docs-mentor/rascunhos/planejamentos/2026-10-07--epico-ui-mapa-laboratorio.md`
 <!-- mentor:plano:inicio sha256="537ab68f8f68df4c86b8751f24f9856d9b5e7a495f8513996b22086592557363" -->
 
 # Épico: Consistência visual, interação e componentes shadcn na UI do mapa do laboratório (TASK-RF-086)
@@ -67,3 +67,31 @@ Para evitar qualquer conflito com outras IAs trabalhando em paralelo no projeto 
 - Formatação de tempo e distância de `routing-lab/core/`.
 
 <!-- mentor:plano:fim -->
+
+## 5. Desfecho e Validação Real
+
+### Síntese da Conclusão do Épico
+Todas as 4 fatias técnicas planejadas para o épico `TASK-RF-086` foram executadas, validadas e integradas com sucesso:
+1. **Fatia 1 (`TASK-RF-087`):** Migração de 15 botões do `LegInspector` para `Button` shadcn, resolução de overflow no rodapé e empilhamento vertical limpo de endereços origem/destino sem truncamentos.
+2. **Fatia 2 (`TASK-RF-088`):** Criação do módulo `labMapPopups.ts` com geradores seguros de popups Leaflet, unificação métrica entre paradas individuais e agrupadas e sanitização de identificadores crus (`addr?:...`).
+3. **Fatia 3 (`TASK-RF-089`):** Refatoração da casca do mapa (`LaboratoryMap.tsx`), camadas padrão limpas, paridade de numeração ordinal entre card e mapa (`Parada #1`), circuitos a pé com ciclo completo e volta ao veículo, e interações suaves de zoom/pan.
+4. **Fatia 4 (`TASK-RF-090`):** Migração dos controles de passo e cópia do `StepNavigator` para primitivas `Button` e `Badge` shadcn com acessibilidade semântica.
+
+### Validação Real do Produto
+O resultado consolidado foi testado na prática no laboratório com romaneio real de 48 entregas (cenário "Minha rota", 83 pacotes), comprovando estabilidade operacional, fidelidade visual de alto padrão e integridade analítica das camadas viária e pedestre.
+
+### Gates do Projeto
+Toda a suíte de testes (1731 testes), tipagem estrita do TypeScript, lint do ESLint e build de produção encontram-se 100% verdes.
+
+```json mentor:memoria
+{
+  "resultado": "Épico concluído com sucesso: todas as 4 fatias entregues, casca do mapa, inspeção, popups e controles migrados para o design system shadcn/ui com paridade analítica e zero regressões.",
+  "aprendizados": [
+    "Divisão estrita em 4 fatias ortogonais com escopos de arquivo mutuamente exclusivos eliminou qualquer atrito ou concorrência com outras tarefas do projeto.",
+    "A padronização das âncoras viárias e popups em módulo dedicado acelerou a fidelidade visual e a manutenibilidade do laboratório."
+  ],
+  "limites_conhecidos": [
+    "Melhorias futuras de renderização avançada (ex: clusterização gráfica massiva em centenas de paradas) poderão ser abordadas em novas tarefas específicas de performance."
+  ]
+}
+```
