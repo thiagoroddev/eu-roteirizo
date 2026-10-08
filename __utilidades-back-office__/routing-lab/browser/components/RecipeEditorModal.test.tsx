@@ -419,4 +419,55 @@ describe("RecipeEditorModal", () => {
     expect(screen.queryByText(/Sobreposição dimensional/i)).toBeNull();
     expect(saveBtn).not.toBeDisabled();
   });
+
+  it("renderiza selects especializados de parâmetros para receitas Google OR-Tools e salva variante com parâmetros atualizados", () => {
+    const onSave = vi.fn();
+    const ortoolsRecipe: Recipe = {
+      id: "ortools-individual-v1",
+      name: "Google OR-Tools (Individual)",
+      description: "Metaheurística Guided Local Search",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {
+        costMetric: "duration",
+        timeLimitSec: 10,
+        firstSolutionStrategy: "PATH_CHEAPEST_ARC",
+        localSearchMetaheuristic: "GUIDED_LOCAL_SEARCH",
+      },
+      execute: vi.fn(),
+    };
+
+    render(<RecipeEditorModal isOpen={true} recipe={ortoolsRecipe} onClose={vi.fn()} onSaveCustomRecipe={onSave} />);
+
+    // Verifica que os selects do OR-Tools são renderizados
+    const costMetricSelect = screen.getByLabelText(/Métrica Objetivo/i) as HTMLSelectElement;
+    const timeLimitSelect = screen.getByLabelText(/Tempo Limite do Solver/i) as HTMLSelectElement;
+    const firstSolutionSelect = screen.getByLabelText(/Estratégia Inicial/i) as HTMLSelectElement;
+    const metaheuristicSelect = screen.getByLabelText(/Metaheurística de Busca Local/i) as HTMLSelectElement;
+
+    expect(costMetricSelect).toBeDefined();
+    expect(costMetricSelect.value).toBe("duration");
+    expect(timeLimitSelect.value).toBe("10");
+    expect(firstSolutionSelect.value).toBe("PATH_CHEAPEST_ARC");
+    expect(metaheuristicSelect.value).toBe("GUIDED_LOCAL_SEARCH");
+
+    // Altera valores via select
+    fireEvent.change(costMetricSelect, { target: { value: "distance" } });
+    fireEvent.change(timeLimitSelect, { target: { value: "30" } });
+    fireEvent.change(firstSolutionSelect, { target: { value: "SAVINGS" } });
+    fireEvent.change(metaheuristicSelect, { target: { value: "SIMULATED_ANNEALING" } });
+
+    // Salva variante
+    const saveBtn = screen.getByRole("button", { name: /Salvar Variante/i });
+    fireEvent.click(saveBtn);
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const saved = onSave.mock.calls[0][0];
+    expect(saved.parameters).toEqual({
+      costMetric: "distance",
+      timeLimitSec: 30,
+      firstSolutionStrategy: "SAVINGS",
+      localSearchMetaheuristic: "SIMULATED_ANNEALING",
+    });
+  });
 });

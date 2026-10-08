@@ -167,7 +167,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
   const handleParamChange = (key: string, value: string) => {
     setParameters((prev) => ({
       ...prev,
-      [key]: typeof prev[key] === "number" ? (value === "" ? "" : Number(value)) : value,
+      [key]: key === "timeLimitSec" || typeof prev[key] === "number" ? (value === "" ? "" : Number(value)) : value,
     }));
   };
 
@@ -382,7 +382,98 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
           </div>
 
           {/* Parâmetros Editáveis do Algoritmo */}
-          {Object.keys(parameters).length > 0 && (
+          {activeBaseRecipe.id.startsWith("ortools-") || activeBaseRecipe.templateId?.startsWith("ortools-") || recipe.id.startsWith("ortools-") || recipe.templateId?.startsWith("ortools-") ? (
+            <div className="space-y-3 pt-3 border-t border-border">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-foreground block text-xs">
+                  {labels.PARAMETERS} · {LAB_LABELS.ORTOOLS.FAMILY_BADGE}
+                </span>
+                <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded font-mono">Solver Combinatorial</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-muted/20 p-3 rounded-lg border border-border/70">
+                {/* 1. Métrica Objetivo (Custo no TSP) */}
+                <div className="space-y-1">
+                  <label htmlFor="ortools-param-costMetric" className="block text-[11px] font-medium text-foreground">
+                    {LAB_LABELS.ORTOOLS.CONFIG.COST_METRIC_LABEL}
+                  </label>
+                  <select
+                    id="ortools-param-costMetric"
+                    value={String(parameters.costMetric ?? "duration")}
+                    onChange={(e) => handleParamChange("costMetric", e.target.value)}
+                    className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer font-medium"
+                  >
+                    {LAB_LABELS.ORTOOLS.CONFIG.COST_METRIC_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-muted-foreground">{LAB_LABELS.ORTOOLS.CONFIG.COST_METRIC_HINT}</p>
+                </div>
+
+                {/* 2. Tempo Limite do Solver */}
+                <div className="space-y-1">
+                  <label htmlFor="ortools-param-timeLimitSec" className="block text-[11px] font-medium text-foreground">
+                    {LAB_LABELS.ORTOOLS.CONFIG.TIME_LIMIT_LABEL}
+                  </label>
+                  <select
+                    id="ortools-param-timeLimitSec"
+                    value={String(parameters.timeLimitSec ?? 10)}
+                    onChange={(e) => handleParamChange("timeLimitSec", e.target.value)}
+                    className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer font-medium"
+                  >
+                    {LAB_LABELS.ORTOOLS.CONFIG.TIME_LIMIT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-muted-foreground">{LAB_LABELS.ORTOOLS.CONFIG.TIME_LIMIT_HINT}</p>
+                </div>
+
+                {/* 3. Estratégia Inicial (First Solution) */}
+                <div className="space-y-1">
+                  <label htmlFor="ortools-param-firstSolutionStrategy" className="block text-[11px] font-medium text-foreground">
+                    {LAB_LABELS.ORTOOLS.CONFIG.FIRST_SOLUTION_LABEL}
+                  </label>
+                  <select
+                    id="ortools-param-firstSolutionStrategy"
+                    value={String(parameters.firstSolutionStrategy ?? "PATH_CHEAPEST_ARC")}
+                    onChange={(e) => handleParamChange("firstSolutionStrategy", e.target.value)}
+                    className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer font-medium"
+                  >
+                    {LAB_LABELS.ORTOOLS.CONFIG.FIRST_SOLUTION_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-muted-foreground">{LAB_LABELS.ORTOOLS.CONFIG.FIRST_SOLUTION_HINT}</p>
+                </div>
+
+                {/* 4. Metaheurística de Busca Local */}
+                <div className="space-y-1">
+                  <label htmlFor="ortools-param-localSearchMetaheuristic" className="block text-[11px] font-medium text-foreground">
+                    {LAB_LABELS.ORTOOLS.CONFIG.METAHEURISTIC_LABEL}
+                  </label>
+                  <select
+                    id="ortools-param-localSearchMetaheuristic"
+                    value={String(parameters.localSearchMetaheuristic ?? "GUIDED_LOCAL_SEARCH")}
+                    onChange={(e) => handleParamChange("localSearchMetaheuristic", e.target.value)}
+                    className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer font-medium"
+                  >
+                    {LAB_LABELS.ORTOOLS.CONFIG.METAHEURISTIC_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-muted-foreground">{LAB_LABELS.ORTOOLS.CONFIG.METAHEURISTIC_HINT}</p>
+                </div>
+              </div>
+            </div>
+          ) : Object.keys(parameters).length > 0 ? (
             <div className="space-y-2 pt-3 border-t border-border">
               <span className="font-medium text-foreground block">{labels.PARAMETERS}</span>
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
@@ -402,7 +493,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
                 ))}
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Fórmula Própria de Objetivo Local */}
           <div className="space-y-3 pt-3 border-t border-border">

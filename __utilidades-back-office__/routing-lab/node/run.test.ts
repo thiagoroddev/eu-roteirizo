@@ -337,4 +337,59 @@ describe("node/run.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     cliManifest.scenario!.deliveries.forEach((d, i) => expect(d.roadProjection.position).not.toEqual(scenario.deliveries[i].coordinate));
     expect(cliManifest.attempts[0].metrics).toEqual(workerCompleted.manifest.attempts[0].metrics);
   });
+
+  it("CLI executa ortools-individual-v1 com mock de serviço local", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (typeof url === "string" && url.includes("/solve")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            status: "SUCCESS",
+            rawStatusName: "ROUTING_SUCCESS",
+            sequence: ["del_p1", "del_p2"],
+            orderIndices: [0, 1],
+            vehicleCost: 50,
+            serviceCost: 60,
+            totalCost: 110,
+            solveDurationMs: 15,
+            solverVersion: "9.15.6755",
+            diagnostics: [],
+          }),
+        } as unknown as Response;
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as unknown as Response;
+    });
+
+    try {
+      const scenario = createIndividualScenario({
+        id: "scen_cli_ortools",
+        title: "Cenário OR-Tools CLI",
+        deliveries: [
+          { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+          { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "pkg2" }] },
+        ],
+      });
+      const manifest = await runLabCli({
+        runId: "cli_ortools_test",
+        outputDir: tempDir,
+        scenario,
+        recipeIds: ["ortools-individual-v1"],
+        formula: PRESET_VEHICLE_DISTANCE,
+      });
+
+      expect(manifest.status).toBe("completed");
+      expect(manifest.attempts).toHaveLength(1);
+      const attempt = manifest.attempts[0];
+      expect(attempt.recipeId).toBe("ortools-individual-v1");
+      expect(attempt.status).toBe("completed");
+      if (attempt.validity !== "valid") {
+        console.error("VALIDITY ERRORS:", attempt.validityErrors, "DIAGNOSTICS:", attempt.diagnostics);
+      }
+      expect(attempt.validity).toBe("valid");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

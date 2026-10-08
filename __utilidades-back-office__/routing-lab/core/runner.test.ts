@@ -276,6 +276,43 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(manifest.winningAttemptId).toBe("run_incomplete_test_complete-recipe");
   });
 
+  it("executa receita assíncrona (Promise<RecipeExecutionResult>) e avalia solução na régua neutra", async () => {
+    const asyncRecipe: Recipe = {
+      id: "async-test-recipe",
+      name: "Receita Assíncrona de Teste",
+      description: "Retorna Promise<RecipeExecutionResult> simulando I/O ou solver remoto",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: async (ctx) => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return {
+          sequence: ctx.scenario.deliveries.map((d) => d.id).reverse(),
+          operationsCount: 42,
+          budgetExhausted: false,
+          diagnostics: ["Execução assíncrona concluída com sucesso."],
+        };
+      },
+    };
+
+    const manifest = await executeLabRun({
+      runId: "run_async_test",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_hash_123",
+      recipes: [asyncRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    expect(manifest.status).toBe("completed");
+    expect(manifest.attempts).toHaveLength(1);
+    const attempt = manifest.attempts[0];
+    expect(attempt.status).toBe("completed");
+    expect(attempt.validity).toBe("valid");
+    expect(attempt.operationsUsed).toBe(42);
+    expect(attempt.routeSequence).toEqual(scenario.deliveries.map((d) => d.id).reverse());
+  });
+
   it("registra incompatibilidade de capacidade sem executar algoritmo", async () => {
     let executeCalled = false;
     const incompatibleEndpointRecipe: Recipe = {

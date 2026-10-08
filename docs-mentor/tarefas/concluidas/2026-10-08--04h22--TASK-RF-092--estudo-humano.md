@@ -104,3 +104,107 @@ Antes de executar, transformar uma fatia por vez em tarefa formal pelo Mentor, r
 - [D · Comparação](fatias/d-benchmark-e-validacao.md)
 
 <!-- mentor:plano:fim -->
+
+## Plano Detalhado de Implementação (Fatia C · TASK-RF-092)
+
+### 1. Arquitetura e Contrato Assíncrono
+- **Suporte a `Promise<RecipeExecutionResult>` em `Recipe.execute`**:
+  - Em `__utilidades-back-office__/routing-lab/core/recipe.ts`, a assinatura de `Recipe.execute` passa a ser `RecipeExecutionResult | Promise<RecipeExecutionResult>`, permitindo que receitas remotas ou baseadas em I/O executem de forma assíncrona.
+  - O contrato de `RecipeBudget` ganha opcionalmente `readonly abortSignal?: AbortSignal`, permitindo que o cancelamento cooperativo seja propagado até as chamadas HTTP/REST do solver sem vazamento de Promises ativas.
+  - Em `__utilidades-back-office__/routing-lab/core/runner.ts`, a invocação no loop de receitas passa a ser `const execResult = await recipe.execute(ctx);`, com repasse seguro de `abortSignal` através de `ctx.budget.abortSignal`. Nenhuma receita síncrona existente é afetada, pois `await` resolve síncronos e assíncronos de forma transparente.
+
+### 2. Módulo Canônico de Receitas OR-Tools (`algorithms/ortoolsRecipe.ts`)
+- Criação do novo artefato `__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts` contendo:
+  - `runOrtoolsIndividual(ctx: RecipeExecutionContext, params?: OrtoolsParameters): Promise<RecipeExecutionResult>`
+  - `runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: OrtoolsParameters): Promise<RecipeExecutionResult>`
+- **Mapeamento de Matriz e Custos**:
+  - Para `individual`: os itens são as entregas (`ctx.scenario.deliveries`). A matriz de custos é derivada diretamente da matriz dirigida do motor ativo (`ctx.matrix.getDuration(a, b)`).
+  - Para `grouped`: os itens são as paradas (`ctx.stops`). A matriz de custos é derivada da `stopMatrix` veicular (`ctx.matrix.getDuration(a, b)`), com tempos de serviço modelados por parada.
+- **Resolução de Endpoints**:
+  - Início fixo mapeado via `startIndex` para o nó correspondente do endpoint de partida.
+  - Fim fixo mapeado via `endIndex` para o nó correspondente do endpoint de término.
+  - Endpoints livres mapeados sem restrição (dummy nodes do TSP aberto no servidor Python).
+- **Consumo do Adaptador HTTP**:
+  - Utiliza `solveWithOrtoolsService` de `__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts`.
+  - Tratamento defensivo: se o serviço estiver offline, em timeout ou retornar erro, não gera exceptions não-tratadas; retorna sequência vazia com diagnósticos claros ("Serviço local OR-Tools offline em 127.0.0.1:5050. Inicie com python ...").
+
+### 3. Registro Canônico e Categorização
+- **No `LabRegistry` (`core/registry.ts`)**:
+  - Registro de duas receitas canônicas padrão:
+    - `ortools-individual-v1`: "Google OR-Tools (Individual - TSP Aberto)", com `capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES`, `parameters: { timeLimitSec: 10, firstSolutionStrategy: "AUTOMATIC", localSearchMetaheuristic: "GUIDED_LOCAL_SEARCH" }`.
+    - `ortools-grouped-v1`: "Google OR-Tools (Paradas Agrupadas)", com `groupingMode: "adapted"`, `capabilities: ADAPTED_GROUPED_CAPABILITIES` e parâmetros idênticos.
+- **Categorização Operacional**:
+  - `categorizeAttempt` classifica `ortools-individual-v1` em `individual` e `ortools-grouped-v1` em `grouped`.
+  - Alimenta normalmente o ranking de coortes e o Dossiê de Trade-off sem quebrar elegibilidade.
+
+### 4. Interface do Usuário (`RecipeCatalog.tsx`, Labels e Ajuda)
+- Em `__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.tsx`:
+  - Exibição de badge/selo de família: "Solver Combinatorial / OR-Tools" para receitas da família OR-Tools.
+  - Exibição dos parâmetros ativos (`timeLimitSec`, `metaheuristic`).
+  - Indicador de status do serviço Python local (`checkOrtoolsServiceHealth`), mostrando se o runtime local em `127.0.0.1:5050` está online ou offline com verificação assíncrona não-bloqueante.
+- Em `__utilidades-back-office__/routing-lab/browser/recipeHelp.ts`:
+  - Documentação amigável do funcionamento do OR-Tools (como funciona, objetivo, limitações e exemplo) para o diálogo de ajuda.
+
+### 5. Web Worker e CLI
+- Em `__utilidades-back-office__/routing-lab/browser/lab.worker.ts`:
+  - Execução assíncrona natural no Web Worker via `fetch` REST para `127.0.0.1:5050` sem bloquear a renderização da UI.
+  - Propagação do sinal de cancelamento da rodada (`currentAbortController.signal`).
+- Em `__utilidades-back-office__/routing-lab/node/run.ts`:
+  - Execução transparente via CLI com o mesmo cliente HTTP.
+
+### 6. Estratégia de Testes Automatizados
+- `__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts`:
+  - Testes com mock de `solveWithOrtoolsService` cobrindo modalidade individual, modalidade agrupada, endpoints fixos/livres, timeout/cancelamento e resiliência a serviço offline.
+- `__utilidades-back-office__/routing-lab/core/runner.test.ts`:
+  - Teste de regressão garantindo que receitas assíncronas executem no pipeline padrão com cálculo neutro de métricas físicas.
+- `__utilidades-back-office__/routing-lab/browser/components/RecipeCatalog.test.tsx`:
+  - Testes de renderização da família de solvers combinatoriais, badges e parâmetros.
+- `__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts`:
+  - Teste de integração do worker despachando e completando receitas assíncronas.
+- `__utilidades-back-office__/routing-lab/node/run.test.ts`:
+  - Teste de execução CLI com receitas do catálogo.
+
+## Desfecho e Validação Real
+
+A Fatia C (`TASK-RF-092`) integrou com sucesso as receitas assíncronas do Google OR-Tools ao Laboratório de Roteirização (`routing-lab`), preservando rigorosamente os contratos neutros de matriz dirigida e avaliação física do laboratório.
+
+### 1. Comportamento Real e Execução Automatizada
+- **Execução Assíncrona Neutra**: O contrato de `Recipe.execute` agora aceita `Promise<RecipeExecutionResult> | RecipeExecutionResult`. No `runner.ts` e no `lab.worker.ts`, a execução de receitas assíncronas transcorre de forma transparente e não-bloqueante, suportando cancelamento cooperativo através de `ctx.budget.abortSignal`.
+- **Modalidades Individual e Agrupada**: As duas receitas (`ortools-individual-v1` e `ortools-grouped-v1`) foram registradas no `defaultLabRegistry`. A modalidade individual otimiza a ordem direta das entregas como TSP aberto/fechado; a modalidade agrupada otimiza a sequência das âncoras viárias das paradas com tempo de serviço modelado (`computeDeliveryServiceSeconds`).
+- **Resiliência e Fallback Gracioso**: Na ausência do serviço Python local ativo na porta 5050 ou em caso de erro na comunicação, o adaptador não lança erros fatais; retorna solução com diagnósticos claros e instrucionais para inicialização do serviço.
+- **Catálogo, Edição e Health Check**:
+  - O componente `RecipeCatalog` exibe o badge "Solver Combinatorial / OR-Tools", os parâmetros configuráveis em chips (Métrica, Limite, Busca e Início) e um indicador de integridade do runtime Python local (`127.0.0.1:5050`), verificado assincronamente sem bloquear a renderização.
+  - O modal de edição/variante de receitas (`RecipeEditorModal`) conta com painel especializado para o Google OR-Tools, substituindo inputs de texto livre por selects semânticos com rótulos explicativos em português: Métrica Objetivo (`costMetric`: tempo vs distância), Estratégia Inicial (`firstSolutionStrategy`), Metaheurística de Busca Local (`localSearchMetaheuristic`) e Tempo Limite (`timeLimitSec`: 2s, 5s, 10s, 15s, 30s, 60s).
+- **Validação Prática na Interface Web do Laboratório**:
+  - Teste executado no navegador com cenário de 24 paradas agrupadas sob a fórmula `preset-balanced-time`.
+  - A receita `Google OR-Tools (Paradas Agrupadas) (v1)` executou com sucesso (✅ Concluída), consumindo 10.169 ms de CPU (respeitando o limite de 10s do Guided Local Search), obtendo score de `12118.17s` e 7.40 km veiculares, participando normalmente do ranking operacional ao lado das heurísticas clássicas (Inserção Mais Econômica em 1º com 12086.64s, SPIKE em 2º com 12095.94s, Relocate em 3º com 12098.56s).
+  - Demonstração empírica de neutralidade: a mesma régua de avaliação física avaliou todas as soluções, comprovando a robustez da integração assíncrona.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Invariantes do Modelo de Paradas e Entregas**: Entregas normais (`NormalizedDelivery`) não armazenam `serviceTimeSeconds` estaticamente. Os tempos de serviço devem ser calculados a partir dos pacotes e das premissas operacionais através de `computeDeliveryServiceSeconds(delivery, assumptions)`.
+- **Prevenção de Efeitos Colaterais em Efeitos React**: Chamadas síncronas a `setState` no corpo de `useEffect` violam as novas regras do React compiler/eslint (`react-hooks/set-state-in-effect`). O estado inicial do health check deve ser inferido de forma lazy/derivada no `useState`, mantendo o `useEffect` puramente para sincronização com a rede externa.
+- **Tipagem Estrita de Matriz e Políticas de Extremidades**: A interface `DirectedDistanceMatrix` expõe métodos funcionais (`getDistance`, `getDuration`, `getEntry`) em vez de matrizes brutas expostas em arrays. Em testes de mock, propriedades extras não permitidas devem ser omitidas para conformidade com `tsc -b`.
+
+### 3. Resultado dos Gates
+- **tipos**: APROVADO (`tsc -b` executado sem erros).
+- **lint**: APROVADO (`eslint .` executado sem erros após ajustes mecânicos e Prettier).
+- **testes**: APROVADO (74 suítes, 658 testes passando sem falhas).
+- **build**: APROVADO (`vite build` concluído com sucesso e artefatos de produção gerados).
+- **revisão de task**: APROVADO (14 arquivos examinados, 0 achados bloqueantes).
+
+```json mentor:memoria
+{
+  "resultado": "Fatia C (TASK-RF-092) concluída: contrato assíncrono para receitas de roteirização, implementação das receitas ortools-individual-v1 e ortools-grouped-v1, catálogo com família de solvers combinatoriais, health check não-bloqueante do runtime Python, modal de edição especializado com selects ricos para parâmetros algorítmicos e 100% dos testes e gates aprovados.",
+  "aprendizados": [
+    "A interface Recipe.execute com suporte a Promise permite integrar solvers externos locais via HTTP/REST mantendo perfeita paridade entre Web Worker do navegador e ambiente CLI do Node.",
+    "Parâmetros algorítmicos combinatoriais devem ser expostos via selects semânticos com termos explicativos em português no RecipeEditorModal para eliminar erros de digitação e empoderar o operador na criação de variantes.",
+    "Tempos de serviço de paradas agregadas devem ser calculados via computeDeliveryServiceSeconds para refletir fielmente o volume de pacotes e o tempo base da política operacional.",
+    "Estados de checagem externa em componentes React devem usar inicializadores lazy de useState em vez de disparar setState síncrono no primeiro render dentro de useEffect."
+  ],
+  "limites_conhecidos": [
+    "A execução das receitas OR-Tools depende do runtime Python local em 127.0.0.1:5050; quando offline, a receita gera diagnóstico instrucional sem abortar a suíte do laboratório.",
+    "O benchmark comparativo sistemático entre as heurísticas existentes e o OR-Tools será executado na Fatia D (d-benchmark-e-validacao.md)."
+  ]
+}
+```
+

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultLabRegistry, LabRegistry } from "./registry";
+import type { RecipeExecutionContext } from "./recipe";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { ADAPTED_GROUPED_CAPABILITIES } from "./capabilities";
 
@@ -139,13 +140,55 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
       captureDecisionTrace: true,
     };
 
-    const recipes = defaultLabRegistry.listRecipes();
+    const recipes = defaultLabRegistry.listRecipes().filter((r) => !r.id.startsWith("ortools-"));
     for (const r of recipes) {
-      const res = r.execute(ctx);
+      const res = r.execute(ctx) as import("./recipe").RecipeExecutionResult;
       expect(res.sequence.length).toBe(4);
       expect(res.decisionTrace).toBeDefined();
       expect(res.decisionTrace!.length).toBe(3); // 4 paradas = 3 passos
     }
+  });
+
+  it("receitas OR-Tools estão registradas e executam de forma assíncrona com fallback gracioso", async () => {
+    const ortoolsInd = defaultLabRegistry.getRecipe("ortools-individual-v1")!;
+    const ortoolsGrp = defaultLabRegistry.getRecipe("ortools-grouped-v1")!;
+    expect(ortoolsInd).toBeDefined();
+    expect(ortoolsGrp).toBeDefined();
+    expect(ortoolsInd.capabilities.grouping).toBe("none");
+    expect(ortoolsGrp.capabilities.grouping).toBe("adapted");
+    expect(ortoolsInd.parameters).toEqual({
+      costMetric: "duration",
+      timeLimitSec: 10,
+      firstSolutionStrategy: "PATH_CHEAPEST_ARC",
+      localSearchMetaheuristic: "GUIDED_LOCAL_SEARCH",
+    });
+
+    const ctx = {
+      scenario: {
+        id: "sc-test",
+        revision: 1,
+        title: "Test",
+        importedAt: new Date().toISOString(),
+        deliveries: [],
+        endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+      },
+      matrix: {
+        points: [],
+        durations: [],
+        distances: [],
+        getDistance: () => 0,
+        getDuration: () => 0,
+        isConnected: () => true,
+        getAllEntries: () => new Map(),
+      },
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints: { start: { kind: "free" as const }, end: { kind: "free" as const } },
+    };
+
+    const res = await ortoolsInd.execute(ctx as unknown as RecipeExecutionContext);
+    expect(res).toBeDefined();
+    expect(res.sequence).toEqual([]);
+    expect(Array.isArray(res.diagnostics)).toBe(true);
   });
 
   it("card 3 resolve adaptador somente quando a composição inteira suporta o modo", () => {

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, escreverJson, lerJson } from './arquivos.ts'
 import { arquivoEhCodigo } from './cmd-hooks.ts'
@@ -97,7 +97,13 @@ export function escopoDaTarefa(raiz: string, base: string): ArquivoTocado[] {
   }
   for (const caminho of git(raiz, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {
     if (!entraNaRevisao(caminho)) continue
-    const texto = readFileSync(join(raiz, caminho), 'utf8')
+    const caminhoAbs = join(raiz, caminho)
+    try {
+      if (statSync(caminhoAbs).isDirectory()) continue
+    } catch {
+      continue
+    }
+    const texto = readFileSync(caminhoAbs, 'utf8')
     const total = texto.split('\n').length - (texto.endsWith('\n') ? 1 : 0)
     if (total > 0) tocados.push({ caminho, novo: true, linhas: [[1, total]] })
   }

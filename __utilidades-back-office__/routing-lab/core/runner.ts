@@ -386,6 +386,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         budget: {
           maxOperations: request.budget?.maxOperations,
           timeoutMs: request.budget?.timeoutMs,
+          abortSignal: request.budget?.abortSignal,
         },
         seed: request.seed,
         captureDecisionTrace: request.captureDecisionTrace ?? true,
@@ -393,7 +394,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         stops: isGrouped ? stopAdapter!.stops : undefined,
       };
 
-      const execResult = recipe.execute(ctx);
+      const execResult = await recipe.execute(ctx);
       budgetController.consumeOperations(execResult.operationsCount);
 
       // Avaliação física da solução

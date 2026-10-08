@@ -207,7 +207,61 @@ export const LAB_LABELS = {
     NON_DETERMINISTIC: "Sem garantia de determinismo declarada",
     CUSTOM_NOTICE:
       "Esta variante compartilha o executor da receita base. Os valores registrados não garantem que o executor os aplique; o transporte de receitas personalizadas ao Worker ainda será evoluído.",
-    PARAMETER_LABELS: { multiStart: "Múltiplos pontos de partida", maxOperations: "Limite de operações", timeoutMs: "Tempo limite (ms)" },
+    PARAMETER_LABELS: {
+      multiStart: "Múltiplos pontos de partida",
+      maxOperations: "Limite de operações",
+      timeoutMs: "Tempo limite (ms)",
+      timeLimitSec: "Tempo limite (s)",
+      firstSolutionStrategy: "Estratégia inicial",
+      localSearchMetaheuristic: "Metaheurística local",
+      costMetric: "Métrica de custo",
+    },
+  },
+
+  ORTOOLS: {
+    FAMILY_NAME: "Solvers Combinatoriais / Metaheurísticas",
+    FAMILY_BADGE: "Solver Combinatorial / OR-Tools",
+    STATUS_ONLINE: "Serviço Python: Online",
+    STATUS_OFFLINE: "Serviço Python: Offline (127.0.0.1:5050)",
+    STATUS_CHECKING: "Verificando serviço local...",
+    STATUS_HINT: "Inicie com: python __utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+    CONFIG: {
+      COST_METRIC_LABEL: "Métrica Objetivo (Custo no TSP)",
+      COST_METRIC_HINT: "Grandeza física minimizada nas arestas da busca combinatória.",
+      COST_METRIC_OPTIONS: [
+        { value: "duration", label: "Minimizar Tempo de Trânsito (Recomendado)" },
+        { value: "distance", label: "Minimizar Distância Viária" },
+      ],
+      FIRST_SOLUTION_LABEL: "Estratégia Inicial (First Solution)",
+      FIRST_SOLUTION_HINT: "Heurística construtiva para gerar o roteiro viável base.",
+      FIRST_SOLUTION_OPTIONS: [
+        { value: "PATH_CHEAPEST_ARC", label: "PATH_CHEAPEST_ARC (Arcos Mais Baratos - Padrão)" },
+        { value: "SAVINGS", label: "SAVINGS (Economias de Clarke-Wright)" },
+        { value: "CHRISTOFIDES", label: "CHRISTOFIDES (Garantia Matemática 1.5x)" },
+        { value: "PARALLEL_CHEAPEST_INSERTION", label: "PARALLEL_CHEAPEST_INSERTION" },
+        { value: "LOCAL_CHEAPEST_INSERTION", label: "LOCAL_CHEAPEST_INSERTION" },
+        { value: "AUTOMATIC", label: "AUTOMATIC (Automático)" },
+      ],
+      METAHEURISTIC_LABEL: "Metaheurística de Busca Local",
+      METAHEURISTIC_HINT: "Explora vizinhanças combinatórias para escapar de mínimos locais.",
+      METAHEURISTIC_OPTIONS: [
+        { value: "GUIDED_LOCAL_SEARCH", label: "GUIDED_LOCAL_SEARCH (GLS - Recomendado)" },
+        { value: "SIMULATED_ANNEALING", label: "SIMULATED_ANNEALING (Recozimento Simulado)" },
+        { value: "TABU_SEARCH", label: "TABU_SEARCH (Busca Tabu)" },
+        { value: "GREEDY_DESCENT", label: "GREEDY_DESCENT (Descida Gulosa Rápida)" },
+        { value: "AUTOMATIC", label: "AUTOMATIC (Automático)" },
+      ],
+      TIME_LIMIT_LABEL: "Tempo Limite do Solver (Timeout)",
+      TIME_LIMIT_HINT: "Orçamento de tempo concedido à busca metaheurística do OR-Tools.",
+      TIME_LIMIT_OPTIONS: [
+        { value: "2", label: "2 segundos (Rápido)" },
+        { value: "5", label: "5 segundos" },
+        { value: "10", label: "10 segundos (Recomendado)" },
+        { value: "15", label: "15 segundos" },
+        { value: "30", label: "30 segundos" },
+        { value: "60", label: "60 segundos (Profundo)" },
+      ],
+    },
   },
 
   COMPATIBILITY: {

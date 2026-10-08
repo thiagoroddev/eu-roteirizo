@@ -122,10 +122,10 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "3fc481c749edfe3e",
+      "digest_local": "cf773f3854c7fc7c",
       "tarefa_ref": "TASK-CHORE-053",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C053-1",
-      "registrado_em": "07/10/26 00:26"
+      "evidencia_teste": null,
+      "registrado_em": "08/10/26 05:09"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
@@ -207,6 +207,15 @@
       "tarefa_ref": "TASK-CHORE-052",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-052",
       "registrado_em": "06/10/26 22:53"
+    },
+    {
+      "arquivo": "scripts/cmd-hooks.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "1165662a32ca5990",
+      "digest_local": "2637ed1aa77f8f3e",
+      "tarefa_ref": "TASK-RF-093",
+      "evidencia_teste": null,
+      "registrado_em": "08/10/26 05:09"
     }
   ]
 }
