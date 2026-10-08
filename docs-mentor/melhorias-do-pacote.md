@@ -41,6 +41,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 - **Testes:** C056-1 a C056-4 em `docs-mentor/melhorias-do-pacote.test.ts`: mapeamento de cobertura e destino de artefatos, limite de pertinência na revisão, igualdade das cópias geradas e vínculo entre relatório/teste/patch, faixas não sobrepostas e decisão de divisão por independência.
 - **No pacote:** levar as três alterações normativas; remover esta entrada e seus testes quando a versão do Mentor trouxer a correção.
 
+### Habilidades gerais para persistência local, algoritmos e contratos (TASK-CHORE-057)
+
+- **Estado:** aplicada aqui em 08/10/26, sobre o pacote v0.16.0.
+- **Caso real:** em 08/10/26, a análise do escopo, tarefas e ferramentas do Eu Roteirizo encontrou uma aplicação local-first no navegador com IndexedDB, cálculos e roteamento algorítmico e sem backend. As skills disponíveis cobriam modelagem relacional, testes gerais e API Design-First, mas não orientavam a escolha de armazenamento local, as propriedades de algoritmos nem contratos entre módulos sem HTTP. Ao tentar finalizar a TASK-CHORE-057, o CLI também tratou as cópias de skills geradas em `.agents/` e `.claude/` como mudança de produto, exigindo gates que a política do Mentor dispensa para esse escopo.
+- **O que mudou:** `data-modeling` mantém modelagem relacional e acrescenta critérios condicionais de persistência local, migração, concorrência e recuperação. `test-design` inclui casos discriminatórios, invariantes, oráculos e geração determinística para algoritmos. `contratos-de-api` preserva API Design-First e cobre fronteiras internas, distinguindo tipos estáticos de validação em tempo de execução e sem impor backend ou biblioteca. `escopoExclusivoDoMentor` reconhece cópias e índices gerados de skills somente quando a fonte canônica correspondente também está no diff; diffs mistos e cópias sem fonte continuam fora da dispensa.
+- **Arquivos:** `.mentor/skills/data-modeling/SKILL.md`, `.mentor/skills/test-design/SKILL.md`, `.mentor/skills/contratos-de-api/SKILL.md`, `.mentor/scripts/cobertura-incremental.ts`.
+- **Testes:** C057-1 a C057-5 em `docs-mentor/melhorias-do-pacote.test.ts`: preservação das orientações relacionais e API existentes, decisão contextual para cada lacuna, rejeição de recomendações universais, integridade das cópias/patches/registro e classificação positiva/negativa do escopo Mentor-only.
+- **No pacote:** levar as três adaptações e a correção do classificador; remover esta entrada e C057 quando a versão do Mentor trouxer as mudanças.
+
 ### Escopo do `finalizar` depois de integrar a `main` no ramo da tarefa (TASK-RF-091)
 
 - **Estado:** aplicada aqui em 08/10/26 na TASK-RF-091, sobre o pacote v0.16.0.

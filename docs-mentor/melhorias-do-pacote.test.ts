@@ -14,6 +14,7 @@ import { problemasDeFormaDoPlano } from "../.mentor/scripts/cmd-plano.ts";
 import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano } from "../.mentor/scripts/tipos.ts";
+import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
 import {
   escopoDaTarefa,
@@ -843,6 +844,120 @@ describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
     expect(processo).toContain("**xg exige reavaliar a divisao antes de executar.**");
     expect(processo).toContain("divida quando houver entregas ou validacoes que possam ser concluidas separadamente");
     expect(processo).toContain("se a mudanca for coesa e inseparavel, mantenha-a numa tarefa e justifique a decisao e a validacao conjunta no plano");
+  });
+});
+
+describe("TASK-CHORE-057: cobertura de persistencia local, algoritmos e contratos", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+  const normalizar = (texto: string) =>
+    texto
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLocaleLowerCase("pt-BR");
+
+  it("C057-1: distingue persistencia local-first de persistencia relacional", () => {
+    const skill = normalizar(ler(".mentor/skills/data-modeling/SKILL.md"));
+    const localFirst = skill.slice(skill.indexOf("## 4. persistencia local-first"));
+
+    expect(skill).toContain("## 1. principios de modelagem de banco");
+    expect(skill).toContain("## 2. o padrao expand and contract");
+    expect(localFirst).toContain("quando o sistema depende de persistencia local no navegador");
+    expect(localFirst).toContain("durabilidade");
+    expect(localFirst).toContain("volume");
+    expect(localFirst).toContain("concorrencia");
+    expect(localFirst).toContain("indexeddb");
+    expect(localFirst).toContain("preferencias");
+    expect(localFirst).toContain("transacao");
+    expect(localFirst).toContain("recuperacao");
+    expect(localFirst).not.toContain("use indexeddb para todos os dados");
+    expect(localFirst).not.toContain("toda aplicacao deve persistir no navegador");
+  });
+
+  it("C057-2: orienta testes algoritmicos por propriedades e casos discriminatorios", () => {
+    const skill = normalizar(ler(".mentor/skills/test-design/SKILL.md"));
+    const algoritmos = skill.slice(skill.indexOf("## 8. testes de algoritmos"));
+
+    expect(algoritmos).toContain("invariantes");
+    expect(algoritmos).toContain("limites do dominio");
+    expect(algoritmos).toContain("empates");
+    expect(algoritmos).toContain("inalcancaveis");
+    expect(algoritmos).toContain("oraculo independente");
+    expect(algoritmos).toContain("busca exaustiva de referencia");
+    expect(algoritmos).toContain("deterministic");
+    expect(algoritmos).toContain("so quando geracao, shrinking ou cobertura combinatoria justificarem a dependencia");
+    expect(algoritmos).not.toContain("sempre use fast-check");
+  });
+
+  it("C057-3: escolhe contratos pela fronteira real sem pressupor backend", () => {
+    const skill = normalizar(ler(".mentor/skills/contratos-de-api/SKILL.md"));
+    const fronteiras = skill.slice(skill.indexOf("## 6. contratos em fronteiras internas"));
+
+    expect(skill).toContain("api design-first");
+    expect(skill).toContain("openapi");
+    expect(fronteiras).toContain("ui");
+    expect(fronteiras).toContain("dominio");
+    expect(fronteiras).toContain("persistencia");
+    expect(fronteiras).toContain("worker");
+    expect(fronteiras).toContain("importacao/exportacao");
+    expect(fronteiras).toContain("validacao em tempo de execucao");
+    expect(fronteiras).toContain("projeto sem backend nao precisa adicionar essas ferramentas");
+    expect(fronteiras).not.toContain("todo contrato deve usar zod");
+  });
+
+  it("C057-4: mantém cópias, patches e registro local ligados às fontes", () => {
+    const nomes = ["data-modeling", "test-design", "contratos-de-api"];
+    const indiceAgents = JSON.parse(ler(".agents/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    const indiceClaude = JSON.parse(ler(".claude/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+
+    for (const nome of nomes) {
+      const fonte = ler(`.mentor/skills/${nome}/SKILL.md`);
+      expect(ler(`.agents/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(ler(`.claude/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(indiceAgents.copias[nome]).toEqual(indiceClaude.copias[nome]);
+      expect(indiceAgents.copias[nome]?.fonte).toBe(`.mentor/skills/${nome}`);
+      expect(indiceAgents.copias[nome]?.hash).toMatch(/^[a-f0-9]{64}$/);
+    }
+
+    const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
+    for (const nome of nomes) {
+      expect(patches.patches).toContainEqual(
+        expect.objectContaining({
+          arquivo: `skills/${nome}/SKILL.md`,
+          tarefa_ref: "TASK-CHORE-057",
+          evidencia_teste: expect.stringContaining("C057"),
+        })
+      );
+    }
+
+    const registro = ler("docs-mentor/melhorias-do-pacote.md");
+    expect(registro).toContain("### Habilidades gerais para persistência local, algoritmos e contratos (TASK-CHORE-057)");
+    expect(patches.patches).toContainEqual(
+      expect.objectContaining({
+        arquivo: "scripts/cobertura-incremental.ts",
+        tarefa_ref: "TASK-CHORE-057",
+        evidencia_teste: expect.stringContaining("C057-5"),
+      })
+    );
+    expect(registro).toContain("C057-1 a C057-5");
+  });
+
+  it("C057-5: reconhece cópias geradas somente com fonte canônica correspondente", () => {
+    const fonte = ".mentor/skills/data-modeling/SKILL.md";
+    const escopoDeSkillGerada = [
+      fonte,
+      ".agents/skills/data-modeling/SKILL.md",
+      ".claude/skills/data-modeling/SKILL.md",
+      ".agents/skills/.mentor-skills.json",
+      ".claude/skills/.mentor-skills.json",
+      "docs-mentor/melhorias-do-pacote.md",
+      "docs-mentor/melhorias-do-pacote.test.ts",
+    ];
+
+    expect(escopoExclusivoDoMentor(escopoDeSkillGerada)).toBe(true);
+    expect(escopoExclusivoDoMentor([fonte, ".agents/skills/test-design/SKILL.md"])).toBe(false);
+    expect(escopoExclusivoDoMentor([".mentor/processos/tarefa.md", ".agents/skills/.mentor-skills.json"])).toBe(false);
+    expect(escopoExclusivoDoMentor([...escopoDeSkillGerada, "src/App.tsx"])).toBe(false);
+    expect(escopoExclusivoDoMentor([fonte, ".agents/README.md"])).toBe(false);
   });
 });
 

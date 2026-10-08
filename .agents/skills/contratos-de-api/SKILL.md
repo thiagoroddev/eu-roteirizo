@@ -1,11 +1,11 @@
 ---
 name: contratos-de-api
-description: Metodologia de API Design-First, contratos tipados e desenvolvimento paralelo entre Frontend e Backend com mocks determinísticos.
+description: Metodologia de contratos tipados para APIs e fronteiras internas, com validação adequada ao contexto e mocks determinísticos quando úteis.
 ---
 
-# Habilidade · Contratos de API e Desenvolvimento Paralelo
+# Habilidade · Contratos de API e Fronteiras de Módulos
 
-Esta habilidade orienta como transformar requisitos em contratos de interface estritos (DTOs, Zod, TypeScript, OpenAPI), permitindo que equipes ou IAs desenvolvam o Frontend e o Backend **simultaneamente**, sem que uma camada bloqueie a outra.
+Esta habilidade orienta como transformar requisitos em contratos explícitos entre partes de um sistema. Para APIs HTTP, use as seções de API Design-First e desenvolvimento paralelo. Para aplicações sem servidor, escolha as fronteiras internas que precisam de contrato; não crie uma API artificial.
 
 ---
 
@@ -110,3 +110,14 @@ export const mockRelatorioResponse: RelatorioGeradoResponse = {
 2. **Fatia 2 (Frontend)**: Construir a tela e o hook integrados ao `MockApiClient`, cobrindo os 4 estados de UI.
 3. **Fatia 3 (Backend)**: Construir o controller, validação com Zod e persistência real no banco de dados.
 4. **Fatia 4 (Integração)**: Apontar o Frontend para o `HttpApiClient` e rodar testes de ponta a ponta (E2E/Smoke).
+
+---
+
+## 6. Contratos em Fronteiras Internas
+
+Use esta seção quando a mudança atravessar módulos ou processos mesmo que não exista API ou backend.
+
+1. **Localize a fronteira real.** Exemplos incluem UI→domínio, domínio→serviço/repositório, aplicação→persistência, mensagens para worker e importação/exportação de arquivos. Defina entradas, saídas, erros, invariantes e quem é dono do contrato somente onde essa separação reduz acoplamento ou protege compatibilidade.
+2. **Escolha o nível de verificação.** Tipos estáticos podem bastar entre módulos compilados juntos. Dados importados, persistidos por versões anteriores, vindos de rede ou atravessando um limite de execução precisam de validação em tempo de execução adequada ao risco. Versione mensagens e formatos persistidos quando produtores e consumidores puderem evoluir em tempos diferentes.
+3. **Mantenha uma fonte de verdade.** Compartilhe tipos/schema quando há consumidores independentes; evite duplicar DTOs ou criar camadas de contrato sem necessidade. Teste o comportamento público na fronteira e use fakes determinísticos para dependências quando isso simplificar o teste.
+4. **Não imponha ferramenta por padrão.** Zod, OpenAPI, mocks HTTP e DTOs de servidor são opções para contextos que os justificam. Um projeto sem backend não precisa adicionar essas ferramentas para ter contratos úteis entre seus módulos.

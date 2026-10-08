@@ -98,3 +98,15 @@ describe('CalculadoraDeDesconto', () => {
 - **Zero dependência de rede externa**: Todas as chamadas HTTP devem usar adaptadores falsos ou mocks locais (ex: MSW).
 - **Relógio controlado**: Em testes que dependem de datas ou expiração, congele o tempo (ex: `vi.useFakeTimers()`) para evitar falhas sazonais ou de fuso horário.
 - **Isolamento hermético**: Cada teste deve limpar seu estado (`beforeEach` / `afterEach`), garantindo que a ordem de execução não altere o resultado.
+
+---
+
+## 8. Testes de Algoritmos
+
+Ao testar cálculo, busca, roteamento, ordenação ou otimização, comece pelo contrato observável e pelas propriedades que precisam continuar verdadeiras; não dependa apenas de alguns exemplos felizes.
+
+1. **Escolha casos que separem comportamentos.** Inclua limites do domínio (vazio, unitário, mínimo/máximo), empates e ordenação estável quando relevantes, valores duplicados, ausência de solução e estados inalcançáveis. Acrescente casos que distinguem a regra correta de alternativas plausíveis.
+2. **Verifique invariantes do domínio.** Exemplos: toda aresta usada existe no grafo; a saída contém cada item permitido no máximo uma vez; o caminho respeita origem/destino; custo total corresponde aos passos; limites de capacidade e monotonicidade permanecem válidos. Escreva somente invariantes aplicáveis ao algoritmo concreto.
+3. **Use um oráculo independente quando couber.** Para entradas pequenas, compare o algoritmo otimizado com uma implementação simples ou busca exaustiva de referência. Se não houver oráculo viável, use propriedades metamórficas justificadas pelo domínio. Não replique a mesma lógica de produção no teste.
+4. **Controle geração e aleatoriedade.** Casos gerados devem usar semente fixa ou registrar a entrada que falhou, para reprodução determinística. Reduza a entrada a um caso mínimo ao diagnosticar uma falha.
+5. **Mantenha a prova proporcional.** Comece por poucos casos discriminatórios e propriedades de alto valor. Adote uma biblioteca de property testing só quando geração, shrinking ou cobertura combinatória justificarem a dependência. Não use limite de tempo frágil como asserção funcional; desempenho pertence a benchmark separado e controlado.
