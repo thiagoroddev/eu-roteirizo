@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratorio: tudo o que entra no calculo separado no card de comparacao e no log (veiculo, caminhada, entrega normal e adicional, tempo de parada, penalidades)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "08/10/26 01:15",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "09/10/26 00:59",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-09--00h59--TASK-BG-062--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Tudo o que entra no calculo aparece separado no card de comparacao (Resultados da Rodada) e no log/dossie do laboratorio, com um formato de tempo unico. O Score permanece; a coluna Status sai (vira marca ao lado do nome).",
     "problema_canonico": "sem nome canonico (consistencia e transparencia entre uma UI e o relatorio que a espelha)",
@@ -58,5 +58,16 @@
     },
     "restricoes_reavaliadas": [],
     "revisoes": []
+  },
+  "memoria_operacional": {
+    "resultado": "Card de comparacao, Copiar Log e dossie mostram separado tudo o que entra no calculo (veiculo, caminhada rede + trecho final por endereco, entrega base e extras, parada, parcelas do tempo), com formato de tempo unico e o motor da rodada; o mapa mostra a caminhada pela rede e a linha aerea de todo endereco.",
+    "aprendizados": [
+      "Cada numero exibido com rotulo da pergunta que responde; duas leituras do mesmo trecho lado a lado, nunca uma no lugar da outra.",
+      "Mesma conta em todo lugar que exibe o mesmo valor; validar com rodada nova.",
+      "Revisao leve antes do Portao 2."
+    ],
+    "limites_conhecidos": [
+      "Rodadas gravadas antes das fatias nao tem os dados novos (caminhada por endereco, parcelas do Valhalla) e mostram 'sem medida'."
+    ]
   }
 }
