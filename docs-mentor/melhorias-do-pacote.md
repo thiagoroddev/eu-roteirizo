@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### `patch registrar` deixava entradas duplicadas do mesmo arquivo (TASK-CHORE-062)
+
+- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-062, sobre o pacote v0.16.0.
+- **Caso real:** na TASK-CHORE-061 (09/10/26), registrar `scripts/cmd-tarefa.ts` e `processos/revisao.md` atualizou só a primeira entrada de cada um (`findIndex`), e o `verificar` reprovou a segunda, que ficou com o digest antigo. `scripts/cmd-plano.ts`, `scripts/cmd-revisar.ts` e `scripts/revisao-incremental.ts` seguiam com duas entradas, à espera da próxima tarefa que os registrasse.
+- **O que mudou:** `consolidarPatch` em `cmd-patches.ts` substitui todas as entradas do arquivo por uma e guarda no fim da evidência, depois de `; antes `, as evidências das tarefas anteriores, sem repetir e sem citar a própria tarefa; entrada sem evidência entra pelo ID da tarefa. `registrar` e `registrar-todos` usam a função. As três duplicatas do projeto foram consolidadas mantendo a entrada com o digest atual.
+- **Arquivos:** `.mentor/scripts/cmd-patches.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C062-1 a C062-3 em `docs-mentor/melhorias-do-pacote.test.ts`: registrar sobre duas entradas antigas num projeto temporário, acúmulo do histórico, e uma entrada por arquivo no registro do projeto.
+- **No pacote:** levar `consolidarPatch`; remover esta entrada e os testes quando a versão do Mentor trouxer a correção.
+
 ### Lembrete da revisão geral do código atual no lugar da cadência do lote legado (TASK-CHORE-061)
 
 - **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-061, sobre o pacote v0.16.0.
@@ -438,5 +447,3 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **07/10/26 08:57** · task finalizar de SPIKE trata saida versionada como produto: desde a TASK-CHORE-053 este projeto versiona .mentor-saidas/ (sem dado pessoal) e a tirou de contexto.laboratorio.saidas, porque o doctor trata toda saida declarada como fora do git. Na TASK-SPIKE-006 (07/10/26), o finalizar recusou .mentor-saidas/spike-006/relatorio.json e resumo.md como 'mudanca no produto fora de contexto.laboratorio.caminhos' e so aceitou com --produto-tocado, que e o rotulo errado para saida de medicao. Falta no pacote um jeito de declarar saida versionada (nem produto, nem saida fora do git).
 
 - **08/10/26 05:36** · 08/10/26 (TASK-BG-065): o task iniciar semeia plano.restricoes_reavaliadas com a restricao fundadora 'XG (12+ arquivos) exige divisao' em reconfirmada:true por padrao, mesmo em tarefa M/P que nunca toca o limite XG. Mantida por arrasto, ela inflou o contador da regra M3 e bloqueou o finalizar da BG-065 na 3a reconfirmacao (RF-091, BG-061, BG-065), exigindo ADR para uma tarefa de 2 arquivos. Contornado esvaziando restricoes_reavaliadas (tarefa M, restricao nao reavaliada aqui). Sugestao ao pacote: o seed nao deveria marcar reconfirmada:true automaticamente, ou o contador M3 so deveria contar reconfirmacoes de tarefas onde a restricao e de fato aplicavel.
-
-- **09/10/26 02:25** · patch registrar atualiza so a primeira entrada do arquivo (findIndex em cmd-patches.ts) e deixa as duplicadas antigas, que o verificar reprova por digest divergente. Visto em 09/10/26 na TASK-CHORE-061: cmd-tarefa.ts e processos/revisao.md tinham duas entradas cada (RF-091/059), e cmd-plano.ts, cmd-revisar.ts e revisao-incremental.ts seguem duplicados. Correcao sugerida: registrar substitui todas as entradas do mesmo arquivo.

@@ -1,0 +1,127 @@
+{
+  "id": "TASK-CHORE-062",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Patch registrar consolida entradas duplicadas do mesmo arquivo",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria exclusiva do Mentor (.mentor/ e registros em docs-mentor/); nao altera requisito do produto.",
+  "criada_em": "09/10/26 03:51",
+  "iniciada_em": "09/10/26 03:51",
+  "commit_base": "0ab570870650c07b6ba5684e42b00e38f21802a8",
+  "concluida_em": "09/10/26 04:54",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cmd-patches.ts - consolidarPatch: registrar e registrar-todos deixam uma entrada por arquivo e guardam a evidencia anterior apos \"; antes \"",
+      "docs-mentor/patches-do-pacote.json - consolida as duplicatas de cmd-plano.ts, cmd-revisar.ts e revisao-incremental.ts mantendo a entrada com o digest atual",
+      "docs-mentor/melhorias-do-pacote.md e docs-mentor/melhorias-do-pacote.test.ts - registro em Corrigidas aqui (sai de Anotadas) e testes C062"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Registrar um arquivo com duas entradas antigas deixa uma, na posicao da primeira, com a evidencia anterior no historico.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-062 > C062-1"
+      },
+      {
+        "texto": "O historico acumula sem repetir, aceita entrada sem evidencia propria e nao cita a propria tarefa.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-062 > C062-2"
+      },
+      {
+        "texto": "O registro do projeto tem uma entrada por arquivo e preserva o historico das tres duplicatas.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-062 > C062-3"
+      }
+    ],
+    "pedido_original": "path registrar já foi corrigido? (resposta: nao; proposta aprovada com \"sim\")",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Chave duplicada num registro que deveria ter chave unica (upsert parcial)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida"
+    },
+    "impacto": "Comando patch registrar/registrar-todos do Mentor e o registro de patches. Nenhum codigo do produto.",
+    "riscos": [
+      "Evidencias antigas em formato livre entram no historico como texto; nada e descartado."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram corrigir o registrar que deixa duplicatas; proponho uma funcao em cmd-patches.ts e a consolidacao das tres duplicatas existentes, do tamanho do defeito.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Testes C062 em docs-mentor/melhorias-do-pacote.test.ts, suite test:mentor, typecheck:mentor e node mentor.mjs verificar. Sem gates de produto: melhoria exclusiva do Mentor (nucleo §2/§7).",
+      "artefato": null,
+      "casos": "Registrar sobre duplicatas em projeto temporario; historico sem repeticao, sem evidencia propria e da mesma tarefa; unicidade no registro real."
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Sem ADR aplicavel: correcao localizada do Mentor.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/scripts/cmd-patches.ts: registrarPatch, carregarPatches, salvarPatches.",
+        "Formato \"; antes\" adotado na TASK-CHORE-061."
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Metodo obrigatorio de planejamento.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Casos discriminatorios para a consolidacao.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "Quatro dimensoes: incerteza 1, profundidade 1, acoplamento 1, validacao discriminatoria 2. Causa e solucao demonstradas.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao",
+        "justificativa": "Quatro dimensoes: incerteza 1, profundidade 1, acoplamento 1, validacao discriminatoria 2. Uma funcao pura e um registro de dados.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-09--04h54--TASK-CHORE-062--estudo-humano.md"
+}

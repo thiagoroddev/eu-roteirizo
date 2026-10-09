@@ -92,6 +92,7 @@
 | 09/10/26 01:23 | [`TASK-BG-072`](./2026-10-09--01h23--TASK-BG-072--estudo-humano.md) | BG | Laboratorio: corrigir ponto de partida do OR-Tools para suportar veiculo externo e inicio livre com testes automatizados | - | concluida | aprovado |
 | 09/10/26 03:04 | [`TASK-BG-074`](./2026-10-09--03h04--TASK-BG-074--estudo-humano.md) | BG | Laboratorio: versao de receitas no card de resultados, seletor de rotas no mapa e altura fixa no LegInspector | - | concluida | nao_requer |
 | 09/10/26 03:43 | [`TASK-CHORE-061`](./2026-10-09--03h43--TASK-CHORE-061--estudo-humano.md) | CHORE | Trocar aviso de auditoria em lote pela revisao geral do codigo atual | - | concluida | nao_requer |
+| 09/10/26 04:54 | [`TASK-CHORE-062`](./2026-10-09--04h54--TASK-CHORE-062--estudo-humano.md) | CHORE | Patch registrar consolida entradas duplicadas do mesmo arquivo | - | concluida | nao_requer |
 | 10/09/26 16:33 | [`TASK-RF-030`](./2026-09-10--16h33--TASK-RF-030.md) | RF | Gerar ancoras livres e cobertura de entregas dentro do raio | 1/6 de TASK-RF-029 | concluida | aprovado |
 | 11/09/26 03:11 | [`TASK-SPIKE-002`](./2026-09-11--03h11--TASK-SPIKE-002.md) | SPIKE | Validar roteiros por pontos fundamentais e circuito de agrupamento configuravel | - | concluida | aprovado |
 | 11/09/26 06:04 | [`TASK-BG-014`](./2026-09-11--06h04--TASK-BG-014.md) | BG | Sumario e painel do mapa mostram distancia e tempo diferentes para o mesmo roteiro | - | concluida | aprovado |

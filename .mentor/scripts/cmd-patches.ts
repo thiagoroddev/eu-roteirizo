@@ -39,6 +39,40 @@ function normalizarCaminho(caminhoInput: string): string {
   return norm
 }
 
+const PREFIXO_DA_EVIDENCIA = 'docs-mentor/melhorias-do-pacote.test.ts > '
+const SEPARADOR_DO_HISTORICO = '; antes '
+
+/**
+ * Uma entrada por arquivo. O `registrar` trocava so' a primeira entrada do arquivo e deixava as
+ * outras com o digest antigo, que o `verificar` reprova: visto na TASK-CHORE-061 (09/10/26), com
+ * `cmd-tarefa.ts` e `processos/revisao.md` registrados duas vezes. A entrada nova substitui todas
+ * e leva no fim da evidencia, depois de `; antes `, as evidencias das tarefas anteriores.
+ */
+export function consolidarPatch(patches: PatchRegistrado[], novo: PatchRegistrado): PatchRegistrado[] {
+  const anteriores = patches.filter((p) => p.arquivo === novo.arquivo)
+  const historico: string[] = []
+  for (const p of anteriores) {
+    // Entrada sem evidencia propria guarda so' o historico: `antes A; B`.
+    const texto = (p.evidencia_teste ?? '').replace(/^antes /, SEPARADOR_DO_HISTORICO)
+    const [propria, ...antigas] = texto.split(SEPARADOR_DO_HISTORICO)
+    const semPrefixo = (propria ?? '').replace(PREFIXO_DA_EVIDENCIA, '').trim()
+    const rotulo = !semPrefixo ? p.tarefa_ref : semPrefixo.includes(p.tarefa_ref) ? semPrefixo : `${p.tarefa_ref} ${semPrefixo}`
+    for (const item of [rotulo, ...antigas.flatMap((a) => a.split('; '))]) {
+      const limpo = item.trim()
+      if (limpo && !limpo.startsWith(novo.tarefa_ref) && !historico.includes(limpo)) historico.push(limpo)
+    }
+  }
+  const propria = novo.evidencia_teste?.trim() || null
+  const antes = historico.length ? historico.join('; ') : null
+  const consolidado: PatchRegistrado = {
+    ...novo,
+    evidencia_teste: propria && antes ? `${propria}${SEPARADOR_DO_HISTORICO}${antes}` : propria ?? (antes ? `antes ${antes}` : null),
+  }
+  const primeira = patches.findIndex((p) => p.arquivo === novo.arquivo)
+  if (primeira < 0) return [...patches, consolidado]
+  return patches.flatMap((p, i) => (i === primeira ? [consolidado] : p.arquivo === novo.arquivo ? [] : [p]))
+}
+
 export function registrarPatch(arquivoInput: string, flags: { tarefa?: string; teste?: string }): number {
   if (!flags.tarefa?.trim()) {
     console.error('Falta --tarefa <ID da tarefa ou justificativa>. Ex: mentor patch registrar scripts/cmd-merge.ts --tarefa TASK-CHORE-001')
@@ -77,7 +111,6 @@ export function registrarPatch(arquivoInput: string, flags: { tarefa?: string; t
     }
   }
 
-  const patchIndex = registro.patches.findIndex((p) => p.arquivo === rel)
   const novoPatch: PatchRegistrado = {
     arquivo: rel,
     versao_base: manifesto.versao,
@@ -88,12 +121,7 @@ export function registrarPatch(arquivoInput: string, flags: { tarefa?: string; t
     registrado_em: agora().log,
   }
 
-  if (patchIndex >= 0) {
-    registro.patches[patchIndex] = novoPatch
-  } else {
-    registro.patches.push(novoPatch)
-  }
-
+  registro.patches = consolidarPatch(registro.patches, novoPatch)
   salvarPatches(registro)
   console.log(`✓ Patch registrado em docs-mentor/patches-do-pacote.json para .mentor/${rel} (${novoPatch.tarefa_ref}).`)
   return 0
