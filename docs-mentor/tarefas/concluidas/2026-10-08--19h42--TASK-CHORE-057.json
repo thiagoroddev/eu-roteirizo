@@ -1,0 +1,312 @@
+{
+  "id": "TASK-CHORE-057",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Adaptar habilidades gerais para persistencia local, testes algoritmicos e contratos",
+  "fatia_de": "TASK-CHORE-055",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": "prototipo pessoal",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-CHORE-056"
+  ],
+  "ordem_motivo": "A fatia 1 define o criterio reutilizavel para decidir entre habilidade existente, padrao de stack e habilidade nova; as outras aplicam esse criterio a capacidades gerais e ao dominio do projeto.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 17:07",
+  "iniciada_em": "08/10/26 18:28",
+  "commit_base": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+  "concluida_em": "08/10/26 19:42",
+  "plano": {
+    "muda": [
+      ".mentor/skills/data-modeling/SKILL.md - manter orientação relacional e adicionar decisão contextual para persistência local-first no navegador, armazenamento, transações, migrações e recuperação.",
+      ".mentor/skills/test-design/SKILL.md - adicionar testes algorítmicos por invariantes, bordas, empates, estados inalcançáveis, oráculo pequeno e determinismo.",
+      ".mentor/skills/contratos-de-api/SKILL.md - generalizar contratos para fronteiras HTTP e internas: UI, domínio, serviços, workers, persistência e importação/exportação.",
+      "docs-mentor/melhorias-do-pacote.md - registrar o caso, adaptação, arquivos, testes e trabalho futuro no Mentor.",
+      "docs-mentor/melhorias-do-pacote.test.ts - proteger os critérios C057 e a integridade de cópias/registro.",
+      ".agents/skills/data-modeling/SKILL.md - cópia gerada.",
+      ".agents/skills/test-design/SKILL.md - cópia gerada.",
+      ".agents/skills/contratos-de-api/SKILL.md - cópia gerada.",
+      ".claude/skills/data-modeling/SKILL.md - cópia gerada.",
+      ".claude/skills/test-design/SKILL.md - cópia gerada.",
+      ".claude/skills/contratos-de-api/SKILL.md - cópia gerada.",
+      ".agents/skills/.mentor-skills.json - hashes/fontes gerados.",
+      ".claude/skills/.mentor-skills.json - hashes/fontes gerados.",
+      "docs-mentor/patches-do-pacote.json - registrar as três fontes como correções TASK-CHORE-057.",
+      "docs-mentor/contexto.json - vista gerada do estado e ciclo da tarefa.",
+      "docs-mentor/tarefas/backlog.md - vista gerada do backlog após reservar/iniciar a tarefa.",
+      "docs-mentor/tarefas/reserva.md - vista gerada das tarefas reservadas após puxar a fatia.",
+      ".mentor/scripts/cobertura-incremental.ts - classificar como escopo exclusivo do Mentor apenas cópias/manifests gerados que correspondam a fontes .mentor/skills alteradas.",
+      "docs-mentor/tarefas/recusas.jsonl - preservar registro gerado da tentativa de finalização bloqueada que revelou a lacuna do classificador."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "data-modeling cobre persistência local-first sem remover ou universalizar recomendações relacionais; distingue IndexedDB de preferências e orienta transações, migrações compatíveis e recuperação conforme requisitos.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-057 > C057-1",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'C057-1'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-057\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 39 skipped (40)\n   Start at  19:03:04\n   Duration  901ms (transform 336ms, setup 102ms, import 362ms, tests 5ms, environment 330ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run docs-mentor/melhorias-do-pacote.test.ts -t C057-1",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-057-criterio-0-1791496985900.log",
+          "executado_em": "08/10/26 19:03"
+        }
+      },
+      {
+        "texto": "test-design define testes proporcionais de algoritmos com invariantes, limites, casos discriminatórios, oráculo simples quando viável e determinismo, sem exigir nova dependência.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-057 > C057-2",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'C057-2'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-057\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 39 skipped (40)\n   Start at  19:03:08\n   Duration  910ms (transform 323ms, setup 107ms, import 351ms, tests 5ms, environment 338ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run docs-mentor/melhorias-do-pacote.test.ts -t C057-2",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-057-criterio-1-1791496989526.log",
+          "executado_em": "08/10/26 19:03"
+        }
+      },
+      {
+        "texto": "contratos-de-api cobre HTTP e fronteiras internas relevantes também em projetos sem backend, sem exigir Zod, OpenAPI ou mocks de backend universalmente.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-057 > C057-3",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'C057-3'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-057\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 39 skipped (40)\n   Start at  19:03:12\n   Duration  901ms (transform 325ms, setup 106ms, import 351ms, tests 5ms, environment 333ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run docs-mentor/melhorias-do-pacote.test.ts -t C057-3",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-057-criterio-2-1791496993133.log",
+          "executado_em": "08/10/26 19:03"
+        }
+      },
+      {
+        "texto": "cópias .agents/.claude correspondem às fontes e os três patches estão ligados à tarefa, teste e registro.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-057 > C057-4",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'C057-4'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-057\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 40 skipped (41)\n   Start at  19:35:44\n   Duration  930ms (transform 335ms, setup 110ms, import 359ms, tests 6ms, environment 344ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run docs-mentor/melhorias-do-pacote.test.ts -t C057-4",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-057-criterio-3-1791498945254.log",
+          "executado_em": "08/10/26 19:35"
+        }
+      },
+      {
+        "texto": "O classificador aceita como Mentor-only fontes .mentor/ acompanhadas apenas por cópias/manifests gerados correspondentes; rejeita cópia sem fonte alterada e qualquer arquivo de produto ou skill alheia.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-057 > C057-5",
+        "evidencia": {
+          "comando": "npx vitest run docs-mentor/melhorias-do-pacote.test.ts -t 'C057-5'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-057\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 40 skipped (41)\n   Start at  19:34:11\n   Duration  916ms (transform 336ms, setup 106ms, import 360ms, tests 4ms, environment 339ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run docs-mentor/melhorias-do-pacote.test.ts -t C057-5",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-057-criterio-4-1791498852792.log",
+          "executado_em": "08/10/26 19:34"
+        }
+      }
+    ],
+    "pedido_original": "O usuário autorizou a execução da TASK-CHORE-057 e depois autorizou sua finalização. Ao tentar fechar, o CLI exigiu validação/gates do produto porque não reconheceu as cópias geradas de skills em .agents/ e .claude/ como parte do escopo exclusivo do Mentor; o usuário autorizou replanejar para corrigir essa lacuna antes de fechar e commitar.",
+    "solucao_sugerida": "Manter as três adaptações de skills já concluídas e acrescentar correção restrita ao classificador de escopo Mentor-only, com teste discriminatório que vincule cada cópia gerada à respectiva fonte canônica modificada.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Ampliar o classificador com allowlist estrutural para cópias/manifests de skills geradas, aceitando cada cópia apenas quando sua fonte correspondente em .mentor/skills também aparece no diff.",
+        "pegaria_o_caso": "Sim. Reconhece o artefato que o próprio gerador produz, mantém falso um diff que contenha produto/skill sem fonte canônica correspondente e permite que a regra de dispensa do Mentor seja aplicada corretamente.",
+        "custo": "Mudança localizada em um módulo do Mentor e um teste de classificação; exige cobrir entradas positivas e negativas porque a função também participa do fluxo pre-push."
+      },
+      {
+        "pratica": "Dispensar validação manual e rodar gates do produto manualmente para esta tarefa.",
+        "pegaria_o_caso": "Poderia contornar o fechamento desta execução, mas manteria o defeito: próximas melhorias com skills copiadas continuariam acionando os gates proibidos pelo núcleo.",
+        "custo": "Suíte e gates adicionais a cada ocorrência, custo repetido e possível contradição entre política documentada e execução do CLI."
+      },
+      {
+        "pratica": "Excluir as cópias .agents/.claude do plano ou do commit para satisfazer o classificador atual.",
+        "pegaria_o_caso": "Não. Deixaria os consumidores com cópias desatualizadas ou esconderia arquivos gerados que o núcleo exige declarar e verificar.",
+        "custo": "Inconsistência das skills entre fontes e ferramentas, além de um caminho de bypass em vez de corrigir a classificação."
+      }
+    ],
+    "problema_canonico": "Falso negativo de classificação de escopo: cópias geradas de skills do Mentor são tratadas como arquivos de produto pelo classificador de escopo exclusivo.",
+    "discordancia": {
+      "o_que_faria_diferente": "Aceitar apenas paths gerados correspondentes a fontes canônicas de skill que também estejam no conjunto alterado; não permitir genericamente qualquer caminho sob .agents/ ou .claude/.",
+      "o_que_preocupa": "Uma allowlist ampla faria arquivos de produto ou skills independentes passarem pela dispensa e ignorarem gates. A correspondência exata da fonte e testes negativos reduzem esse risco.",
+      "o_que_existe_pronto_80_porcento": "O classificador e a checagem dos índices já existem; não há biblioteca pronta para inferir que um caminho é saída do gerador, e uma dependência não resolveria a regra de escopo."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Classificar diffs com predicados conservadores por caminho e exceções explícitas.",
+        "Vincular artefatos gerados à fonte autoritativa por um mapeamento verificável."
+      ],
+      "motivo_descarte": "Não aceitar pastas inteiras de agentes/skills nem confiar só em extensão do arquivo; esses critérios não distinguem uma cópia gerada de um artefato independente.",
+      "o_que_resta_construir": "Adicionar allowlist dos caminhos de skills/manifests gerados e exigir fonte correspondente .mentor/skills/<nome>/SKILL.md no mesmo diff."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Função escopoExclusivoDoMentor, gerador de cópias/manifests e teste do pacote.",
+      "custo_estimado": "Seis arquivos mantidos manualmente, esforço G, mais treze saídas geradas/registro declarados e verificados.",
+      "dependencias_ou_infra": "Nenhuma dependência ou infraestrutura nova.",
+      "tempo_substituido": "Evita dispensas manuais e execução repetida de gates de produto em correções exclusivas do Mentor; conserva gates quando houver arquivo de produto ou cópia sem fonte correspondente."
+    },
+    "reguas_de_medicao": "C057-1..4 verificam as adaptações e integridade de suas cópias; C057-5 prova a classificação positiva e negativa de escopos; node mentor.mjs verificar verifica a integridade geral. O teste de classificação deve reprovar antes da alteração do classificador.",
+    "impacto": "Além das três skills, toca .mentor/scripts/cobertura-incremental.ts, usado pelo fechamento da tarefa e pelo hook pre-push para distinguir mudanças exclusivas do Mentor. A alteração deve continuar conservadora para diffs mistos ou cópias sem fonte. Testes, registro e cópias ficam em docs-mentor/, .agents/ e .claude/. Não altera produto, dados ou UI.",
+    "riscos": [
+      "Uma allowlist excessiva poderia dispensar gates para mudanças que não vêm do Mentor; exigir fonte canônica correspondente e testar caminhos não permitidos.",
+      "A função também participa do pre-push; uma regressão poderia mudar se o hook exige gates para outros diffs. Cobrir escopo misto e fonte ausente.",
+      "O registro de recusa da tentativa de fechamento é histórico operacional e deve permanecer, mesmo que a lacuna seja corrigida."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O escopo original adaptou três skills e passou seus critérios. A tentativa autorizada de finalizar revelou um falso negativo reproduzível no classificador, que transforma uma melhoria exclusiva do Mentor em tarefa aparentemente de produto. Proponho uma correção estreita no módulo responsável, mais C057-5 com controles positivos e negativos; não adiciono regra genérica para .agents/.claude nem rodo gates de produto como paliativo. São seis arquivos mantidos manualmente (3 skills, classificador, relatório, teste), portanto esforço G; treze saídas geradas/registro estão declaradas e conferidas. Não há dependências.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": "docs-mentor/melhorias-do-pacote.test.ts",
+      "casos": "C057-1 a C057-5 (C057-5 prova classificação correta e controles negativos), teste focado da tarefa e node mentor.mjs verificar. Nenhum gate de produto nem validação manual: depois da correção o classificador deve reconhecer o escopo exclusivamente Mentor conforme núcleo §2."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Adapta as três habilidades gerais identificadas e corrige a classificação dos seus artefatos gerados no ciclo de fechamento/pre-push. C057-5 é uma correção habilitadora diretamente descoberta ao tentar concluir esta fatia. Segurança, observabilidade e roteirização continuam reservadas às fatias posteriores do épico.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mantém objetivo do épico: cobrir lacunas do projeto no Mentor genérico, reaproveitando cobertura existente e aplicando localmente primeiro."
+    },
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR de arquitetura do produto governa edição genérica das skills. Aplicam-se núcleo, processo de tarefa/teste e contrato herdado do épico.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/skills/data-modeling/SKILL.md",
+        ".mentor/skills/test-design/SKILL.md",
+        ".mentor/skills/contratos-de-api/SKILL.md",
+        "docs-mentor/melhorias-do-pacote.test.ts",
+        "node mentor.mjs gerar",
+        "node mentor.mjs patch registrar",
+        ".mentor/scripts/cobertura-incremental.ts: escopoExclusivoDoMentor",
+        "docs-mentor/tarefas/recusas.jsonl: registro da tentativa recusada"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": "Corrigir nas skills canônicas existentes evita novo artefato funcional, skill ou dependência."
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Obrigatória para mapear cobertura, reuso, impacto e proporcionalidade.",
+          "origem": ".mentor/skills/planejamento/SKILL.md e .mentor/processos/planejamento.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "data-modeling",
+          "motivo": "Orientar persistência local sem confundir com modelo relacional.",
+          "origem": ".mentor/skills/data-modeling/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Definir casos discriminatórios e testes de regressão.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Cobrir contratos HTTP e internos sem pressupor backend.",
+          "origem": ".mentor/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Respeitar correção local e registro do pacote.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar mudança no classificador que controla dispensa de gates no fechamento e pre-push.",
+          "origem": ".mentor/skills/revisao/SKILL.md e .mentor/processos/revisao.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": {
+          "dominio": 1,
+          "integracao": 2,
+          "novidade": 2,
+          "risco": 2
+        },
+        "dimensao_dominante": "risco",
+        "justificativa": "Replanejamento provocado por comportamento observado no CLI; precisa preservar a política de gates e limitar a exceção.",
+        "perfil_modelo": "prototipo pessoal",
+        "effort": "médio"
+      },
+      "execucao": {
+        "complexidade": {
+          "dominio": 2,
+          "integracao": 3,
+          "novidade": 2,
+          "risco": 3
+        },
+        "dimensao_dominante": "risco",
+        "justificativa": "Além das três skills, altera um classificador de escopo usado em task finalizar e pre-push. O diff precisa permitir somente cópias ligadas à fonte canônica e rejeitar caminhos mistos; seis arquivos manuais correspondem à faixa G.",
+        "perfil_modelo": "prototipo pessoal",
+        "effort": "alto"
+      }
+    },
+    "documentos_herdados": [
+      "docs-mentor/tarefas/abertas/TASK-CHORE-055.json",
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/teste.md",
+      ".mentor/processos/planejamento.md",
+      ".mentor/skills/planejamento/SKILL.md",
+      ".mentor/nucleo.md",
+      ".mentor/scripts/cobertura-incremental.ts",
+      ".mentor/processos/entrega.md"
+    ]
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--19h42--TASK-CHORE-057--estudo-humano.md",
+  "plano_do_epico": null,
+  "revisao_de_task": {
+    "em": "08/10/26 19:37",
+    "commit_base": "4a1effbc5253a464f3b25aa7bf31917beb42afdb",
+    "digest_do_codigo": "6846dbc37250ba39d6da1c8cc656195d998c640bfc6159128c581d761f13705d",
+    "duracao_ms": 916,
+    "linhas_adicionadas": 13,
+    "arquivos": [
+      ".mentor/scripts/cobertura-incremental.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:data-modeling",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "habilidade:consistencia-do-projeto"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor/scripts/cobertura-incremental.ts"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Diff de .mentor/scripts/cobertura-incremental.ts (linhas 111-125), casos positivos e negativos de C057-5 e usos em task finalizar e pre-push. A allowlist compara o nome da skill gerada com a fonte .mentor/skills/<nome>/SKILL.md e preserva rejeição de escopos mistos. O typecheck do Mentor passou; npm run lint:mentor terminou sem erros, com nove avisos preexistentes em arquivos não alterados. A revisão mecânica ignorou .mentor/scripts, então inspecionei o diff diretamente. A dispensa de padrão TypeScript consta em docs-mentor/contexto.json. Nenhum código do produto, I/O ou dado pessoal foi alterado.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "As três skills gerais do Mentor cobrem persistência local-first, testes algorítmicos e contratos em fronteiras internas. C057-1..5 passaram; o classificador vincula cópias geradas à fonte canônica e mantém escopos mistos fora da dispensa.",
+    "aprendizados": [
+      "Cópias geradas de skills só devem contar como escopo Mentor-only quando a fonte canônica correspondente estiver no mesmo diff; testar também cópia sem fonte, manifesto isolado e escopo com arquivo de produto.",
+      "A revisão leve do CLI exclui documentação e testes em docs-mentor do escopo revisável; por isso o diff completo e os testes direcionados foram conferidos diretamente."
+    ],
+    "limites_conhecidos": [
+      "As instruções foram protegidas por testes direcionados de conteúdo e fronteiras; sua adequação em projetos futuros depende do uso real do Mentor.",
+      "C057-5 valida a regra isoladamente; a finalização integrada do CLI ainda precisa ser executada após a correção para confirmar que a dispensa opera no fluxo completo."
+    ]
+  }
+}

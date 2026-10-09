@@ -11,11 +11,11 @@
     },
     "contratos-de-api": {
       "fonte": ".mentor/skills/contratos-de-api",
-      "hash": "12a981bdf4d429b4bb394aa9fb59b076bb4dec4bbd9e1adfa2c58fce6bbfd8b4"
+      "hash": "64249edbb5e00b393bd7b97c785617cb6ba8520cc1e964e265030f836b8b1e56"
     },
     "data-modeling": {
       "fonte": ".mentor/skills/data-modeling",
-      "hash": "ce92a701c46df1c75f6a6d3889500bd128f9265b6be0a0f6fe34df57612cfd5f"
+      "hash": "551a0cd932f8ff3df0389f4dcb14a17d59df17424dc834008eed49b5024d669b"
     },
     "github-ci": {
       "fonte": ".mentor/skills/github-ci",
@@ -43,7 +43,7 @@
     },
     "test-design": {
       "fonte": ".mentor/skills/test-design",
-      "hash": "14519414b0e477e361722fd8827f66d735bfe4f4b379b868863157ab4bb79dfc"
+      "hash": "da8136eb9443cfd0f018eec5eeea2578591ca6e351f041f91c3c82da8c4a248b"
     },
     "ui-design": {
       "fonte": ".mentor/skills/ui-design",

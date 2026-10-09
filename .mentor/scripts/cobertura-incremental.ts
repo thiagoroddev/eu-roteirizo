@@ -108,9 +108,21 @@ export function arquivoExigeRevisao(caminho: string): boolean {
 /** Evita que o Mentor exija sua própria bateria de produto para corrigir apenas o pacote local. */
 export function escopoExclusivoDoMentor(caminhos: string[]): boolean {
   const arquivos = [...new Set(caminhos.map((p) => p.replace(/\\/g, '/')).filter(Boolean))]
+  const fontesDeSkillsAlteradas = new Set(
+    arquivos.flatMap((p) => {
+      const fonte = p.match(/^\.mentor\/skills\/([^/]+)\/SKILL\.md$/)
+      return fonte ? [fonte[1]!] : []
+    }),
+  )
+  const copiaGeradaDeSkill = (p: string): boolean => {
+    const copia = p.match(/^(?:\.agents|\.claude)\/skills\/([^/]+)\/SKILL\.md$/)
+    if (copia) return fontesDeSkillsAlteradas.has(copia[1]!)
+    return /^(?:\.agents|\.claude)\/skills\/\.mentor-skills\.json$/.test(p) && fontesDeSkillsAlteradas.size > 0
+  }
   return arquivos.some((p) => p.startsWith('.mentor/')) &&
     arquivos.every((p) => p.startsWith('.mentor/') ||
-      (p.startsWith('docs-mentor/') && (!arquivoExigeRevisao(p) || p === 'docs-mentor/contexto.json' || p === 'docs-mentor/melhorias-do-pacote.test.ts')))
+      (p.startsWith('docs-mentor/') && (!arquivoExigeRevisao(p) || p === 'docs-mentor/contexto.json' || p === 'docs-mentor/melhorias-do-pacote.test.ts')) ||
+      copiaGeradaDeSkill(p))
 }
 
 /** Filtra modificações puramente geradas em contexto.json e arquivos sem efeito normativo. */
