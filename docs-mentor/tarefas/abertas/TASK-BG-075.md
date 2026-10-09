@@ -1,4 +1,10 @@
-# TASK-BG-075 · Contratos da ponte OR-Tools e passagem pelas paradas 13 e 14
+# TASK-BG-075 · Detecção automática de falhas e avaliação científica do laboratório
+
+## Ampliação solicitada pelo mantenedor
+
+O pedido posterior ampliou explicitamente a investigação para todo o processo: criação de romaneios, receitas, motores, matrizes, fórmulas, resultados, logs e ferramentas para detectar falhas sem depender de descoberta manual. A investigação inicial abaixo fica preservada. A campanha e o plano seguintes substituem o antigo recorte de implementação limitado à ponte OR-Tools. Não houve alteração de código do produto.
+
+Evidências persistidas: `.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/`. O `campaign-summary.json` resume as verificações; os manifestos, cenários, matrizes, respostas HTTP, scripts e hashes permitem revisar e reproduzir os resultados. O plano completo está no final desta narrativa. Cadastro ou registro deste plano não constitui aprovação de implementação.
 
 ## Pedido e autorização
 
@@ -101,3 +107,152 @@ A inspeção confirmou cobertura dos insumos e reproduziu defeitos sintéticos n
 Não houve execução manual de UI nesta sessão; as imagens são evidência fornecida pelo mantenedor. Sugestão consultiva no laboratório: abrir a rodada Valhalla correspondente, inspecionar o trecho #4 e depois os trechos #13–15; conferir que as duas paradas têm todos os membros atendidos e que antecipá-las não elimina a travessia posterior. Ao comparar exportações, conferir runId e motor.
 
 Gates de tipos, lint, testes e build: **NÃO EXECUTADOS**, porque houve inspeção e cadastro de tarefa, sem alteração de produto. Validação manual: não realizada nesta sessão. Os ensaios HTTP e a reconciliação da planilha são evidências pontuais, não gates de suíte. `node mentor.mjs verificar` aprovou a integridade dos registros (cinco famílias); essa checagem não substitui gates do produto. Implementação, validação de correções, fechamento e publicação permanecem pendentes.
+
+## Campanha científica adicional: método, resultados e limites
+
+Usei os geradores/fábricas existentes `node/corpusAdapter.ts:createSyntheticScenario` e `core/scenario.ts:createIndividualScenario`, o executor compartilhado `executeLabRun` e `runLabCli`. Os pontos e pacotes são sintéticos; os testes não dependem de copiar dossiês da tela. A geração específica por cliques ainda está dentro de `LaboratoryPage.tsx`; a fábrica canônica já pode ser chamada fora do navegador. Um script temporário foi necessário para reunir opções que a CLI ainda não expõe.
+
+Foram preservadas 17 rodadas finais, 253 tentativas e 791 verificações diagnósticas. Há 776 verificações satisfeitas e 15 não satisfeitas. Essas contagens não são amostras independentes, taxa de confiabilidade nem aprovação da suíte. Uma falha é lacuna de ferramenta (`--recipes`); várias outras são repetições do mesmo defeito. A integração foi repetida ao isolar snapshot de map matching; os artefatos finais contam cada rodada salva uma vez.
+
+- Receitas: todas as 15 cadastradas, individuais e agrupadas, conforme snapshots nos manifestos.
+- Motores: `local`, `local-time` e Valhalla 3.9.0; OR-Tools 9.15.6755 como solver das suas receitas. Não são categorias intercambiáveis: a receita ordena; o motor determina o custo dos arcos.
+- Casos: caminho aberto, destino fixo, retorno à origem, vários pacotes por endereço e pontos coincidentes; mais grafo desconectado, mão única, conversão proibida, recarga de snapshot, paridade de matrizes e injeção de perna ausente.
+- Controle: seed 42, grafos pequenos conhecidos, início fixo; receitas OR-Tools clonadas com limite 1 s e GREEDY_DESCENT. Isto evita custo de campanha desnecessário, mas não certifica as variantes de produção com outras metaheurísticas e limites.
+- Oráculos independentes: Dijkstra simples para 25 pares no grafo sem penalidades de conversão; enumeração de todas as permutações intermediárias dos pequenos cenários individuais; caminho legal explícito A–B–D–C com distância calculada pela soma de suas três arestas. A enumeração usa a matriz do motor para avaliar qualidade de ordenação, não prova que a própria matriz representa corretamente a realidade.
+- Controle positivo: cobertura e contagem de pacotes nos casos normais, reconciliação de parcelas de tempo, ausência de vencedor estrito no grafo desconectado, retorno proibido na mão única e igualdade de sequência/métricas das 13 receitas não OR-Tools entre `runLabCli` e o núcleo no caso aberto. A paridade é deste caso e destes campos; não prova equivalência completa da CLI com o worker da tela.
+- Valhalla: respostas das matrizes auto/pedestrian e status capturadas em `integration-http.json`. A integração mede preservação e consistência; não confronta o mapa real com uma verdade de campo independente.
+- Logs: os callbacks existentes emitiram eventos de início/fim de tentativa durante a execução. Não oferecem atualmente todas as decisões intermediárias de uma busca em andamento. Eventos e stdout estão preservados.
+
+### Novas reproduções discriminatórias
+
+| Achado | Experimento e esperado | Observado | Evidência |
+|---|---|---|---|
+| B01, confirmado no pipeline | Quatro entregas, início/destino fixos, cobertura completa | As duas receitas OR-Tools falham nos três motores; individual acusa destino ausente e agrupada recebe três paradas em vez de quatro. O runner bloqueia corretamente a tentativa defeituosa. | `probe-*-fixed-end.json` |
+| B04 · Exportação perde pacotes | Três endereços, cinco pacotes; XLSX com cinco linhas de pacote | Exportador usa apenas `delivery.packages[0]`, gerando três linhas. | `multi-package.xlsx`, `checks.json`, `browser/exportSpreadsheet.ts` |
+| B05 · Snapshot perde conversões proibidas | Preservar restrição B: via 10 → via 20 proibida; caminho legal A–B–D–C, 341,42159160975314 m | `loadRoadGraphFromJson` descarta `turnRestrictions`. A busca no grafo recarregado usa A–B–C, 200 m. | `restricted-graph.json`, `restricted-graph-results.json`, `node/snapshotAdapter.ts` |
+| B06 · Destino no nó pode ficar artificialmente inacessível | A* encontra caminho legal A–B–D–C até C; provedor precisa alcançar o mesmo destino no nó | `LocalRoadProvider` retorna desconectado/Infinity. Map matching insere o destino na chegada B–C proibida; a chegada legal D–C não alcança esse nó sintético no grafo dirigido. | `restricted-graph-results.json`, `providers/localRoadProvider.ts`, `src/utils/routing/match.ts` |
+| B07 · Detector aceita perna ausente | Remover perna intermediária de tentativa válida deve invalidar evidência e elegibilidade | `validateRouteIntegrity` e `evaluateAttemptEligibility` continuam aceitando. É injeção de falha; não se constatou receita produzindo essa saída espontaneamente. | `missing-leg-injection.json` |
+| B08 · Matriz assíncrona perde auditoria temporal | Preservar `timeBreakdown` e `timeEvents` do motor, como faz a construção síncrona | Distância/duração iguais; os dois campos desaparecem na versão assíncrona usada pelo runner. | `matrix-parity-probe.json`, `providers/matrix.ts` |
+
+A CLI também aceita apenas parte da configuração da tela: não expõe seleção de receitas e seed em flags, agrupamento, extremos, referência, eventos ou política completa de orçamento. IDs desconhecidos podem ser ignorados e fórmula desconhecida pode recair em default. `local-time` sem grafo executa o provedor sintético mantendo o rótulo solicitado. O enriquecimento final de geometria Valhalla do worker não ocorre na CLI. Cada uma dessas diferenças precisa de caracterização e contrato; não apresentar um ensaio simplificado como reprodução exata de uma rodada da tela.
+
+O runtime `tsx` usado por `lab:run`, `lab:explain` e `lab:benchmark-ortools` não está declarado nem instalado neste checkout. Para a campanha usei o esbuild já instalado, sem instalar pacote ou modificar scripts do projeto. Foi preciso adaptar o empacotamento de XLSX a ESM com `createRequire`; isso é uma peculiaridade do arnés, não defeito do laboratório. Uma chamada inicial usou um nome inexistente para a consulta de status; foi corrigida para o endpoint real antes da captura válida.
+
+## Plano técnico integral proposto · Portão 1 pendente
+
+<!-- mentor:plano:inicio -->
+
+### Objetivo e proporcionalidade
+
+Transformar o laboratório em um executor de campanhas reproduzíveis, acessível à IA e ao mantenedor, que cria/importa cenários, executa configurações efetivas de todas as receitas e motores, captura evidências durante o cálculo e aponta automaticamente contraexemplos, problemas de eficiência e lacunas de evidência.
+
+Problema canônico: testes baseados em propriedades, testes diferenciais e metamórficos, injeção de falhas, oráculos independentes e experimentação de otimização combinatória. Logs são observações; só um contrato verificável permite classificá-los como normalidade, defeito ou resultado inconclusivo.
+
+Proporcionalidade: pediram detecção automática em todo o processo; proponho evoluir o núcleo e os comandos já existentes, com verificador independente e cenários compartilhados. O tamanho é XG porque envolve fronteiras de execução, dados e algoritmos; será dividido antes da implementação. Nenhum serviço novo, algoritmo de produção substituto ou plataforma de observabilidade é necessário. O objetivo não é executar indiscriminadamente todas as combinações nem prometer ausência universal de bugs.
+
+TASK-BG-075 passa a iniciativa guarda-chuva, aberta na reserva. As fatias abaixo são propostas, sem IDs inventados ou cadastro automático nesta etapa. A direção e a primeira fatia são aprovadas antes de criar/iniciar trabalho em worktrees. Fatias distantes exigem refinamento antes de executar.
+
+### Alternativas profissionais e decisão proposta
+
+1. **Reusar `executeLabRun`, Vitest, manifestos e CLI; acrescentar auditoria externa ao resultado.** Preserva a equivalência com a tela, evita segunda implementação do produto e detecta contratos quebrados. É a direção recomendada. Custos: contratos efetivos, oráculos independentes, casos de regressão e manutenção de snapshots.
+2. **Automatizar primeiro toda a interface.** Exercita cliques, importação e worker reais, mas é mais lento e sensível a rede/estado/DOM; não resolve sozinho a falta de oráculo. Reservar integração de navegador para fronteiras, exportações e diferenças de tela/CLI, após estabilizar o comando de campanha.
+3. **Property testing com fast-check.** Geradores com seed e redução automática de contraexemplos são adequados à cobertura combinatória. Recomendada numa fatia posterior; avaliar versão e custo antes da instalação. Não construir um framework próprio de fuzzing/shrinking. Fonte primária: https://fast-check.dev/docs/core-blocks/.
+4. **Solvers/exaustão como verdade de ordenação.** Enumeração independente para poucos pontos; limites inferior/superior para casos maiores. OR-Tools é participante, não oráculo único da própria ponte que tem defeitos. Heurísticas têm orçamento finito; gap positivo não significa erro de correção.
+
+Regularizar `tsx` como dependência de desenvolvimento travada no lockfile na fatia de execução. Os scripts já o usam; npx não deve baixar runtime implícito numa campanha. Alternativa esbuild existente funcionou nesta investigação, mas um launcher de bundles adicionaria infraestrutura de manutenção. Type stripping nativo não é adotado sem resolver imports e compatibilidade da stack atual. Fonte primária do runtime: https://github.com/privatenumber/tsx. Instalação continua pendente de aprovação; não foi feita nesta sessão.
+
+### Reuso, decisões e competências
+
+Reusar `core/scenario.ts`, `core/runner.ts`, `core/manifest.ts`, `core/trace.ts`, `core/timeAudit.ts`, `core/eligibility.ts`, `core/validation.ts`, `core/objective.ts`, `providers/matrix.ts`, os três provedores atuais, `node/run.ts`, `node/explain.ts`, `node/benchmarkOrtools.ts`, fábrica sintética e fixtures existentes. Cada módulo novo abaixo cobre responsabilidade ausente: geração acessível, execução de campanha ou oráculo de auditoria; não duplicar avaliador operacional para conduzir a busca.
+
+Decisões aplicáveis: grafo dirigido e ausência de contramão como invariante (ADR-002 legada); isolamento experimental do laboratório; dimensionamento/divisão (ADR-012); código/comentários em inglês e interface em português. A skill `consistencia-do-projeto` não declara diretrizes estruturadas aceitas para esta mudança. Propor ADR curta para contrato compartilhado de execução/evidência, com núcleo puro e adaptadores de I/O; registrar a decisão depois da aprovação, não como já aceita.
+
+Habilidades selecionadas: `planejamento` (ondas e mérito), `spike-e-investigacao` (hipóteses e reproduções), `avaliacao-algoritmos-de-rota` (qualidade e custo), `roteirizacao-geoespacial` (grafo, matching e restrições), `test-design` (oráculos/controles/mutações), `contratos-de-api` (fronteiras dinâmicas) e `revisao` (parecer conforme processo). Padrões de TypeScript, Vitest e python-ortools já consultados; padrão de tsx deverá ser acrescentado quando adotado. Sem lacuna que justifique nova skill.
+
+### Fatia A · Auditoria independente de artefatos · próxima entrega detalhada
+
+Responsabilidade: ler cenário, manifesto e evidências já disponíveis; produzir achados estruturados e separar evidência insuficiente de conformidade. Deve executar sem solver ou rede. Não corrigir receitas para fazer a auditoria passar.
+
+Arquivos sob `__utilidades-back-office__/routing-lab/`, salvo indicação:
+
+- Novo `node/audit.ts`: entrada validada, classificação de achados, comparação de cobertura de entregas/pacotes, sequência versus pernas, extremos, partição, unidades, parcelas e proveniência; `findings.json` e relatório curto. Ler pacote `{scenario, manifest}` ou arquivos explícitos; rejeitar formato errado e opções desconhecidas. Distinguir contrato violado, baixa qualidade, limite de medição, problema ambiental e evidência ausente.
+- Novo `node/audit.test.ts`: os contraexemplos mínimos desta campanha, controles válidos, cenário ausente, formato incompatível, pernas invertidas/omitidas, pacote perdido, valores não finitos e diferenças esperadas de matriz/traçado. Testes de defeitos verificam que o auditor os detecta; não aceitam resultado corrompido como comportamento correto.
+- Novo `node/oracles.ts`: soma independente dos arcos esperados, incluindo origem externa/destino externo/retorno sem duplicar serviço; enumeração exata limitada e Dijkstra expandido com estado de via/manobra quando a fixture exigir. Não chamar A*, avaliador ou adaptador de solver como oráculo da camada examinada. Se faltam dados para conferir métrica, emitir inconclusivo.
+- Novo `node/oracles.test.ts`: caminhos/custos escritos a partir de grafos pequenos conhecidos; custo zero, assimetria, conversão proibida, inalcançável e políticas de extremos. Exaustão se limita a até oito entregas e caso acima do limite não é rotulado ótimo.
+- `package.json` e `package-lock.json`: dependência de desenvolvimento tsx travada; comandos locais para auditoria e os runners existentes. Sem dependência de runtime adicional no PWA.
+- Novo `docs-mentor/padroes-de-stack/tsx.md`: uso local fixado e distinção entre executar TypeScript e fazer typecheck.
+- `README.md` do laboratório: exemplos conferidos de arquivos e IDs reais; corrigir referência a `manifest.json` se a saída efetiva se chama `summary.json`; explicar execução/auditoria e limites.
+
+Aceite: auditor acusa a perna ausente da injeção B07; reconcilia cinco pacotes na fonte e três na exportação quando ambas forem fornecidas; detecta destino omitido e arco de retorno sem custo; informa parcelas ausentes B08; casos íntegros não recebem esses achados. Prova por mutação de cada detector de integridade e controles negativos correspondentes. Falta de grafo, matriz bruta ou tile id impede certificar aspectos que exigem esses dados. Saída CLI usa códigos distintos: 0 sem violação no escopo aferido, 1 contrato violado, 2 configuração/ambiente impedindo execução; estes códigos não significam ausência de todo bug.
+
+Validação: testes Vitest dos novos módulos; depois tipos/lint/testes/build pelos comandos declarados, registrados por `node mentor.mjs task gate <ID-da-fatia> <gate>`. A suíte completa é justificada nesta fatia por entrada externa e novo comando compartilhado, não por uma contagem decorativa de checks. Reproduzir offline sobre os artefatos persistidos; não usar a soma de parcelas do mesmo avaliador como única confirmação da fórmula.
+
+Tamanho da fatia A: G, oito arquivos de produto/tooling/padrão. Esforço humano P para revisar contratos e saídas; esforço IA G. Não altera UI nem persistência do navegador. O ramo de trabalho usa `codex/` e worktree isolada; main recebe apenas registros/reserva conforme o fluxo do projeto.
+
+### Fatias seguintes · resultados e fronteiras, a refinar por onda
+
+**B · Gerador compartilhado de romaneios.** Extrair do callback da tela a criação a partir de pontos para módulo puro, mantendo I/O e cliques no adaptador. Reusar a fábrica canônica e regras de âncora. CLI cria cenários por coordenadas, layouts e seed, com controles de quantidade de endereços/pacotes, coincidência, acesso, extremos e grafos dirigidos. Preservar comportamento e mensagens da tela. Exportar JSON importável e XLSX de pacote por linha; corrigir B04 com round trip de identidade dos pacotes e preservar metadados pertinentes. Manter a regra de um ponto por rua + número: vários pacotes ou complementos no mesmo endereço não exigem vários marcadores. Menos pontos que pacotes é controle de normalidade, nunca critério isolado de defeito. A entrada precisa declarar unidades e formato, sem coerção silenciosa de coordenadas inválidas. Não inventar geocodificação ou rede real para uma fixture sintética. Expor comando de geração ao término desta fatia.
+
+**C · Configuração equivalente e execução com evidências ao vivo.** Um contrato tipado efetivo de entrada para worker e Node, com validação nas fronteiras: cenário, extremos externos/fixos/livres, receita/variante e fórmula completa, agrupamento/partição, premissas, seed, orçamento, motor e snapshot. IDs desconhecidos falham; nenhum fallback de motor/fórmula sem declaração de efetivo e evidência. Reusar preparação de âncoras, matrizes e enriquecimento Valhalla; fixtures verificam equivalência dos campos de cálculo da UI/CLI. Eventos NDJSON por fase, progresso de matriz, início/fim de tentativa, melhora disponível, cancelamento e erro; gravar incrementalmente e terminar com marcador completo ou parcial. Disponibilizar o que cada motor realmente instrumenta; não prometer todas as decisões internas do OR-Tools. Capturar pedido/resposta HTTP, matriz original e normalizada, regras/sinais/configuração, versão de solver/motor/tiles, SHA do código, hashes dos dados e duração por fase. PII minimizada; nunca nome/CPF de destinatário nos artefatos.
+
+**D · Correções discriminatórias dos defeitos demonstrados.** Subdividir por fronteira: ponte OR-Tools (B01–B03, status/versionamento, unidades e R02); snapshot/matching (B05–B06, sem suprimir restrição para tornar a rota acessível); integridade/ranking e matriz assíncrona (B07–B08). Primeiro reproduções vermelhas com controle, depois correção e teste da fronteira real. Serviço depende das premissas efetivas, não default oculto. Fórmula com termos constantes e peso veicular positivo pode reduzir ao objetivo veicular, com prova registrada; fórmula não suportada deve ser declarada incompatível em vez de fingir suporte. Não alterar agrupamento para explicar uma permutação. Contadores OR-Tools são contadores reais disponíveis ou indisponíveis; tempo de parede é outra unidade. Cancelamento, teto de requisição e CORS local têm contrato explícito, preservando o uso autorizado do laboratório. Nenhuma correção oportunista fora de fatia autorizada.
+
+**E · Campanhas de propriedades e redução de contraexemplos.** Adotar fast-check após avaliação/instalação aprovada e registrar seed, caminho de replay e menor caso que mantém a falha. Famílias: mãos únicas, no/only turn e via-way, acessos proibidos, lados de via/canteiro, desconexão, colisão de coordenadas/IDs/chaves, caches entre configurações, cache frio/quente, construção sync/async, partições e capacidade, muitos pacotes por endereço, parâmetros/fórmulas conflitantes, início/fim externos/fixos/livres/retorno, zero/uma entrega e limites/cancelamento/rede inválida. Respeitar exceções de domínio existentes para endereço único sem divisão. Metamorfismos têm precondições: renomear IDs não muda custo físico; alterar cache não muda resultado; remover possibilidade de trajeto não cria caminho legal; mudar velocidade não reduz tempo de deslocamento de forma contraditória. Não exigir simetria ou triângulo em custos com contexto de manobras/endpoints. Gerar testemunha e relatório de cobertura por classe; ausência de teste nunca vira aprovado. Contraprovas congeladas de Valhalla podem rodar offline; teste live separado identifica mudanças de tile/configuração/versão.
+
+**F · Qualidade e eficiência, integração ao uso cotidiano.** Medir qualidade separada de validade: custo operacional, fórmula experimental, limites inferior/superior, gap para ótimo somente quando comprovado, baseline humana e partição comparável. Comparações entre partições só usam a mesma régua operacional e limitações declaradas; scores/fórmulas diferentes não formam um ranking único. Para desempenho, medir fases, tamanho, memória, cache frio/quente, orçamento e qualidade alcançada; várias repetições pareadas com configuração fixa, mediana/p95 e dispersão, sem transformar tempo em operações. Fixar ambiente e reduzir interferência de outras sessões; limites pré-declarados para regressão material. Agregar resumo de achados na tela e permitir abrir o contraexemplo/log da própria execução. Uma campanha reproduzível de regressão pode integrar CI; agenda contínua ou serviço de monitoramento exige pedido específico, não será criado por inferência.
+
+Dependências propostas: A → B/C; C → campanhas live de E/F; A e reproduções → D; D/E → avaliação final F. As correções localizadas podem ser antecipadas depois de aprovadas suas próprias fatias. Execução sequencial inicialmente; não delegar/agendar tarefas automaticamente. Sem sobreposição de arquivos concorrentes se houver paralelização autorizada posteriormente.
+
+### Réguas científicas e critérios de conclusão da iniciativa
+
+1. **Integridade:** multiconjuntos de pacotes preservados em importação, geração, agrupamento, sequência e exportação; IDs únicos; partição cobre cada entrega exatamente uma vez. Sequência exige conjunto exato de pernas e continuidade, incluindo extremos/retorno. Ausência de dados é distinta de zero.
+2. **Legalidade/modelo:** caminhos respeitam grafo, direção, regras de conversão e acesso; demonstrar com oráculo adequado ao estado do motor. Custos incluem as parcelas contratadas com unidades explícitas, premissas efetivas e tolerâncias pré-declaradas. Estimativa não vira prova de rede.
+3. **Qualidade:** casos pequenos com enumeração independente dão limite exato; casos maiores reportam bounds/gap quando disponíveis. Heurística subótima é qualidade medida, não automaticamente bug. Problema comprovado é violar contrato/limite, usar régua errada, perder dados ou declarar ótimo sem prova.
+4. **Sensibilidade dos detectores:** contraexemplos desta sessão e mutações intencionais devem ser detectados; controles íntegros e comportamentos normais conhecidos não devem receber falsos defeitos. Teste que passa sem detectar mutação não comprova o detector.
+5. **Reprodutibilidade:** replay offline recupera entradas, configurações e custos; live registra explicitamente fonte e versões. Resultados parciais não se confundem com completos. A tela e a IA consumem o mesmo cálculo e artefato canônico.
+6. **Entrega observável:** criar romaneio por comando, executar todas as receitas compatíveis em motores escolhidos, obter eventos/artefatos automaticamente, listar contraexemplos com menor reprodução e classificar o que falta aferir, sem copiar manualmente logs para iniciar a investigação.
+
+Precisão não é só número de testes. Relatório final deverá ter matriz de cobertura: classe/camada, oráculo, casos/replays, mutações detectadas, controles, versões e evidência pendente. Não certificar nenhum componente pela ausência de achados ou por repetir o mesmo cálculo em outro arquivo.
+
+### Impacto, riscos e avaliação
+
+Alcance: laboratório inteiro e utilitários de roteamento em `src` somente nas fatias que comprovem defeito do núcleo compartilhado. PWA, armazenamento persistente, formatos de importação e compatibilidade de históricos exigem testes de fronteira nas fatias que os toquem. Versão nova de artefato não deve apagar ou reinterpretar silenciosamente históricos; auditor classifica formato legado não aferível quando faltarem campos.
+
+Reversibilidade: comandos e verificadores podem ser removidos sem migrar dados do usuário; correções e contratos devem ser commits separados autorizados. Snapshots, baselines e decisões permanecem rastreáveis. Nenhum push, publicação ou fechamento incluído no Portão 1.
+
+Riscos: o avaliador compartilhar o mesmo erro com o teste; falsa conclusão por ótimo não comprovado; explosão combinatória; map matching alterar estado relevante; diferenças de tiles e arredondamento; pressupor equivalência UI/CLI; benchmarks contaminados por concorrência; logs grandes; defaults/fallbacks ocultos; cancelamento do cliente não interromper busca nativa. Mitigar com oráculos separados, limites explícitos, controles, hashes, eventos incrementais e campanhas diferenciadas. Realidade de campo, qualidade/incompletude do OSM e tempos efetivos de atendimento continuam exigindo calibração humana; código correto não prova mapa real correto.
+
+Avaliação de planejamento: esforço G; incerteza alta, profundidade alta, acoplamento alto e validação discriminatória muito alta. Execução agregada: XG, divisão obrigatória; perfil avançado, effort alto, dominante validação discriminatória. Fatia A: G/alta, perfil geral de alta capacidade ou avançado, effort alto. Refinar os demais tamanhos por arquivo antes de iniciar cada onda; não assumir execução de XG numa única tarefa.
+
+Portão 1 solicitado apenas depois de apresentar a campanha e este plano. Portão 2 permanece separado. Validação manual consultiva no protótipo: importar os cenários sintéticos, selecionar receita/motor/configuração iguais ao replay, conferir totais de pacote, extremo final e retorno; exportar/reimportar cinco pacotes; abrir restrição e destino no mapa; comparar UI e saída Node. A campanha já existente pode ser revisada agora; as funcionalidades propostas ainda não estão implementadas.
+
+<!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real · ampliação
+
+A campanha demonstrou execução autônoma pelo núcleo, colheita de eventos durante o cálculo e detecção de defeitos fora do exemplo OR-Tools. A infraestrutura existente é aproveitável, mas não possui ainda uma campanha pronta com configuração integral, captura incremental completa e oráculos suficientes. Não é necessário que o mantenedor descubra cada erro primeiro; o trabalho restante é engenharia de geração, execução e verificação automática, com os limites de campo descritos no plano.
+
+Foram preservados cenários, matrizes, manifestos, respostas HTTP sintéticas, scripts e hashes na saída versionável do laboratório. Nenhum código de produto foi modificado; nenhum novo pacote foi instalado. Gates do produto continuam **NÃO EXECUTADOS**; a campanha não é aprovação desses gates. Tarefa e fatias futuras permanecem sem finalização, aguardando Portão 1 para implementação. Nenhum novo commit ou push foi realizado nesta ampliação.
+
+Varredura obrigatória adicional: B04–B08 contradizem contratos de conservação/roteamento/evidência; o caso de B07 é falha de sensibilidade demonstrada por injeção. A lacuna de tsx é reprodutibilidade/tooling. Não foi constatada nova exposição de nome/CPF nos cenários sintéticos. Segurança e performance anteriores permanecem registradas; não houve auditoria nova de vulnerabilidades ou carga. Nenhum gate de suíte foi declarado aprovado com os checks diagnósticos.
+
+## Contraprova B04 após esclarecimento sobre marcadores
+
+O mantenedor ressaltou que rua + número determina um ponto único e que reduzir marcadores é esperado. Reexecutei a fronteira real de importação/exportação; não usei quantidade de pontos como quantidade de pacotes.
+ A verificação adicional usou o importador real `parseRawSpreadsheet`, além de abrir o XLSX.
+
+| Etapa | Pontos/endereço | Pacotes |
+|---|---:|---:|
+| Cenário original | 3 | 5 |
+| XLSX atual reimportado | 3 | 3 |
+| XLSX de controle reimportado | 3 | 5 |
+
+O controle preserva uma linha por pacote, repetindo rua, número, coordenada e Stop dos pacotes do mesmo endereço. O importador continua produzindo os mesmos 3 pontos, com todos os 5 pacotes. Na exportação atual desapareceram os rastreios sintéticos `TEST-0-1`, `TEST-0-2`; não há coluna alternativa que os conserve. O agrupamento não é o defeito.
+
+`package-roundtrip-results.json` contém fonte, linhas, multiconjuntos de rastreios e checks; `package-roundtrip-probe.ts` é o script da contraprova; `control-multi-package.xlsx` é o controle. Esta contraprova adicional tem 4 verificações (3 satisfeitas); não altera retroativamente as contagens da campanha anterior.
+
+B04 permanece restrito à perda de identidade/conteúdo de pacotes na exportação XLSX. Não propõe desfazer agrupamento, criar marcadores sobrepostos ou mudar a regra canônica de endereço. Para todos os detectores, a propriedade deve declarar sua unidade e nível (pacote, endereço, ponto, parada ou perna), com controle de comportamento normal antes de classificar uma diferença como defeito. Nenhum código de produto foi alterado.
+
+## Portão 1 da primeira fatia
+
+O mantenedor respondeu “aprovado” no chat após a contraprova de B04. Autoriza a execução da fatia A descrita integralmente acima, cadastrada pelo CLI como TASK-RF-094. O cadastro e as evidências serão reservados em commit na main conforme o fluxo de várias sessões; implementação ficará em worktree isolada. Fechamento e commit da implementação continuam no Portão 2.

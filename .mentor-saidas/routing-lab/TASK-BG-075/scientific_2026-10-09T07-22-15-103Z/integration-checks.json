@@ -1,0 +1,2271 @@
+[
+  {
+    "name": "probe-valhalla-normal-open/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/imported-order-individual/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-reference/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike003-individual-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-directed-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/imported-order-grouped/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/nearest-neighbor-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/cheapest-insertion-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/two-opt-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/relocate-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/spike-grouped-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-individual-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-normal-open/ortools-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-individual/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-reference/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike003-individual-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-directed-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/imported-order-grouped/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/nearest-neighbor-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/cheapest-insertion-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/two-opt-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/relocate-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/spike-grouped-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-fixed-end/ortools-individual-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": false
+  },
+  {
+    "name": "probe-valhalla-fixed-end/ortools-grouped-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": false
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-individual/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-reference/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike003-individual-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-directed-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/imported-order-grouped/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/nearest-neighbor-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/cheapest-insertion-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/two-opt-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/relocate-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/spike-grouped-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-individual-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-closed-return/ortools-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-individual/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-individual/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-reference/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-reference/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike003-individual-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-directed-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-directed-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-grouped/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/imported-order-grouped/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/nearest-neighbor-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/cheapest-insertion-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/two-opt-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/relocate-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike-grouped-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/spike-grouped-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-individual-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-individual-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-multi-package/ortools-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-individual/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-individual/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-reference/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-reference/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike003-individual-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-road-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-directed-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-directed-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-grouped/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/imported-order-grouped/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/nearest-neighbor-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/cheapest-insertion-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/two-opt-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/relocate-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike-grouped-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/spike-grouped-lab-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-individual-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-individual-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "probe-valhalla-coincident/ortools-grouped-v1/costConservation",
+    "actual": true,
+    "expected": true,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "disconnected/strict-eligible-attempts",
+    "actual": 0,
+    "expected": 0,
+    "classification": "invariant",
+    "pass": true
+  },
+  {
+    "name": "graph-roundtrip/turn-rule-preserved",
+    "actual": false,
+    "expected": true,
+    "classification": "invariant",
+    "pass": false
+  },
+  {
+    "name": "graph-roundtrip/legal-distance-preserved",
+    "actual": false,
+    "expected": true,
+    "classification": "invariant",
+    "pass": false
+  },
+  {
+    "name": "map-matching/exact-goal-node-reachable",
+    "actual": false,
+    "expected": true,
+    "classification": "invariant",
+    "pass": false
+  },
+  {
+    "name": "fault-injection/missing-middle-leg/rejected-by-integrity",
+    "actual": true,
+    "expected": false,
+    "classification": "detector-sensitivity",
+    "pass": false
+  },
+  {
+    "name": "fault-injection/missing-middle-leg/rejected-by-ranking",
+    "actual": true,
+    "expected": false,
+    "classification": "detector-sensitivity",
+    "pass": false
+  }
+]

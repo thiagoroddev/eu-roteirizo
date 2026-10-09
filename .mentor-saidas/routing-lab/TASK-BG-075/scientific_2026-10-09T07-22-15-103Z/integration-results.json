@@ -1,0 +1,95 @@
+{
+  "completedAt": "2026-10-09T07:18:45.863Z",
+  "runCount": 6,
+  "attemptCount": 90,
+  "checkCount": 227,
+  "passed": 220,
+  "failed": [
+    {
+      "name": "probe-valhalla-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "probe-valhalla-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "graph-roundtrip/turn-rule-preserved",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "graph-roundtrip/legal-distance-preserved",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "map-matching/exact-goal-node-reachable",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "fault-injection/missing-middle-leg/rejected-by-integrity",
+      "actual": true,
+      "expected": false,
+      "classification": "detector-sensitivity",
+      "pass": false
+    },
+    {
+      "name": "fault-injection/missing-middle-leg/rejected-by-ranking",
+      "actual": true,
+      "expected": false,
+      "classification": "detector-sensitivity",
+      "pass": false
+    }
+  ],
+  "valhallaStatus": {
+    "version": "3.9.0",
+    "tileset_last_modified": 1791517562,
+    "available_actions": [
+      "route",
+      "locate",
+      "sources_to_targets",
+      "optimized_route",
+      "isochrone",
+      "trace_route",
+      "trace_attributes",
+      "height",
+      "transit_available",
+      "expansion",
+      "centroid",
+      "status",
+      "tile"
+    ]
+  },
+  "solverStatus": {
+    "status": "ok",
+    "service": "ortools-local-bridge",
+    "ortoolsAvailable": true,
+    "version": "9.15.6755"
+  },
+  "httpExchangeCount": 11,
+  "httpSha256": "3931196d3fa1fe9ce0ceb00c282f3d6fc7eec34745505d82665172b895498b30"
+}

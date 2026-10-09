@@ -1,0 +1,87 @@
+{
+  "before": {
+    "distanceMeters": {
+      "nonFinite": "Infinity"
+    },
+    "durationSeconds": {
+      "nonFinite": "Infinity"
+    },
+    "path": [],
+    "streetNames": [],
+    "isConnected": false,
+    "evidence": {
+      "source": "unavailable",
+      "category": "unavailable",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "unreachable-no-network-path",
+      "isNetworkProven": false,
+      "isCoincident": false
+    }
+  },
+  "after": {
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 28.799999999994313,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Test 10",
+      "Test 20"
+    ],
+    "isConnected": true,
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  "directBefore": {
+    "path": [
+      "A",
+      "B",
+      "D",
+      "C"
+    ],
+    "distance": 341.42159160975314
+  },
+  "directAfter": {
+    "path": [
+      "A",
+      "B",
+      "C"
+    ],
+    "distance": 199.99999999996052
+  },
+  "expectedLegalPath": [
+    "A",
+    "B",
+    "D",
+    "C"
+  ],
+  "expectedLegalDistanceMeters": 341.42159160975314,
+  "restrictionsPreserved": false
+}

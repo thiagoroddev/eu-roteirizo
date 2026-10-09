@@ -1,0 +1,230 @@
+{
+  "provider": {
+    "distanceMeters": 99.99999999961656,
+    "durationSeconds": 10.29263303744638,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "isConnected": true,
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 10.285714285674848
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  "sync": {
+    "fromId": "a",
+    "toId": "b",
+    "distanceMeters": 99.99999999961656,
+    "durationSeconds": 10.29263303744638,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 10.285714285674848
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  "async": {
+    "fromId": "a",
+    "toId": "b",
+    "distanceMeters": 99.99999999961656,
+    "durationSeconds": 10.29263303744638,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  "checks": [
+    {
+      "name": "matrix/time-breakdown-async-preserved",
+      "expected": {
+        "travel": {
+          "count": 2,
+          "seconds": 10.285714285674848
+        },
+        "straight": {
+          "count": 1,
+          "seconds": 0.0069187517715335635
+        },
+        "rightTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "leftTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "uTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "signals": {
+          "count": 0,
+          "seconds": 0
+        },
+        "protections": {
+          "count": 0,
+          "seconds": 0
+        }
+      },
+      "pass": false
+    },
+    {
+      "name": "matrix/time-events-async-preserved",
+      "expected": [],
+      "pass": false
+    },
+    {
+      "name": "matrix/distance-duration-sync-async-equal",
+      "pass": true
+    }
+  ]
+}

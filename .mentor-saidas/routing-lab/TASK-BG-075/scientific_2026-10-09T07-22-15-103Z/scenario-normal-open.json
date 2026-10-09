@@ -1,0 +1,120 @@
+{
+  "id": "normal-open",
+  "revision": 1,
+  "title": "normal-open",
+  "importedAt": "2026-10-09T00:00:00.000Z",
+  "deliveries": [
+    {
+      "id": "del_syn_pt_001",
+      "pointId": "syn_pt_001",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.205
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "fake-normal-open-0-0",
+          "trackingNumber": "TEST-0-0",
+          "deliveryUnitKey": "unit-0",
+          "addressRaw": "Rua de Teste, 1, Apto 1"
+        }
+      ],
+      "importedSequence": 1
+    },
+    {
+      "id": "del_syn_pt_002",
+      "pointId": "syn_pt_002",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.204023128396884
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "fake-normal-open-1-0",
+          "trackingNumber": "TEST-1-0",
+          "deliveryUnitKey": "unit-1",
+          "addressRaw": "Rua de Teste, 101, Apto 2"
+        }
+      ],
+      "importedSequence": 2
+    },
+    {
+      "id": "del_syn_pt_003",
+      "pointId": "syn_pt_003",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.20304625679376
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "fake-normal-open-2-0",
+          "trackingNumber": "TEST-2-0",
+          "deliveryUnitKey": "unit-2",
+          "addressRaw": "Rua de Teste, 201, Apto 3"
+        }
+      ],
+      "importedSequence": 3
+    },
+    {
+      "id": "del_syn_pt_004",
+      "pointId": "syn_pt_004",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.20109251358753
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "fake-normal-open-3-0",
+          "trackingNumber": "TEST-3-0",
+          "deliveryUnitKey": "unit-3",
+          "addressRaw": "Rua de Teste, 401, Apto 4"
+        }
+      ],
+      "importedSequence": 4
+    }
+  ],
+  "importedOrder": [
+    "del_syn_pt_001",
+    "del_syn_pt_002",
+    "del_syn_pt_003",
+    "del_syn_pt_004"
+  ],
+  "endpoints": {
+    "start": {
+      "kind": "fixedDelivery",
+      "deliveryId": "del_syn_pt_001"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "importOrigin": "synthetic"
+}

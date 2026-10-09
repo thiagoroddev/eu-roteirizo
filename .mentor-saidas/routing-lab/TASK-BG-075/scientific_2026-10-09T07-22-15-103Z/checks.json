@@ -1,0 +1,5274 @@
+[
+  {
+    "name": "probe-local-normal-open/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-normal-open/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-fixed-end/ortools-individual-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": false
+  },
+  {
+    "name": "probe-local-fixed-end/ortools-grouped-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": false
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-closed-return/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-individual/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-reference/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-directed-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-grouped/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike-grouped-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-individual-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-multi-package/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-individual/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-reference/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-directed-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-grouped/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike-grouped-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-individual-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-coincident/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-normal-open/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-fixed-end/ortools-individual-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": false
+  },
+  {
+    "name": "probe-local-time-fixed-end/ortools-grouped-v1/coverage",
+    "actual": [],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": false
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-individual/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-reference/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-road-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-directed-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-grouped/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike-grouped-lab-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-individual-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-grouped-v1/packageCount",
+    "actual": 4,
+    "expected": 4,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-closed-return/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-individual/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-reference/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-road-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-directed-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-grouped/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike-grouped-lab-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-individual-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-grouped-v1/packageCount",
+    "actual": 5,
+    "expected": 5,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-multi-package/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-individual/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-individual/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-individual/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-individual/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-reference/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-reference/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-reference/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-reference/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike003-individual-lab-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-road-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-road-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-road-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-road-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-directed-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-directed-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-directed-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-directed-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-grouped/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-grouped/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/imported-order-grouped/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/nearest-neighbor-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/cheapest-insertion-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/two-opt-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/relocate-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike-grouped-lab-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike-grouped-lab-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/spike-grouped-lab-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-individual-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-individual-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-individual-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-individual-v1/oracleLowerBound",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-grouped-v1/coverage",
+    "actual": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "expected": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003"
+    ],
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-grouped-v1/packageCount",
+    "actual": 3,
+    "expected": 3,
+    "pass": true
+  },
+  {
+    "name": "probe-local-time-coincident/ortools-grouped-v1/totalConservation",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/0->0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/0->100",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/0->200",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/0->400",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/0->800",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/100->0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/100->100",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/100->200",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/100->400",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/100->800",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/200->0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/200->100",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/200->200",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/200->400",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/200->800",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/400->0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/400->100",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/400->200",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/400->400",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/400->800",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/800->0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/800->100",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/800->200",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/800->400",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "graph-oracle/800->800",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "name": "one-way/reverse-unavailable",
+    "actual": false,
+    "expected": false,
+    "pass": true
+  },
+  {
+    "name": "xlsx-roundtrip/package-conservation",
+    "actual": 3,
+    "expected": 5,
+    "pass": false
+  },
+  {
+    "name": "cli-core-parity/imported-order-individual",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/spike003-individual-reference",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/spike003-individual-lab-v1",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/nearest-neighbor-road-v1",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/cheapest-insertion-road-v1",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/two-opt-directed-v1",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/relocate-v1",
+    "actual": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/imported-order-grouped",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/nearest-neighbor-grouped-v1",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/cheapest-insertion-grouped-v1",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/two-opt-grouped-v1",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/relocate-grouped-v1",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli-core-parity/spike-grouped-lab-v1",
+    "actual": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "expected": {
+      "sequence": [
+        "stop_syn_pt_001",
+        "stop_syn_pt_002",
+        "stop_syn_pt_003",
+        "stop_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      }
+    },
+    "pass": true
+  },
+  {
+    "name": "cli/configuration-options-recipes",
+    "actual": false,
+    "expected": true,
+    "pass": false
+  }
+]
