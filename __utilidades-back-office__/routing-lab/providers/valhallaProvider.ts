@@ -22,6 +22,7 @@ import {
 import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
 import { haversine } from "../../../src/utils/routing/geo";
 import { buildSidewalkGeometry } from "./sidewalkGeometry";
+import { buildValhallaTimeBreakdown, type ValhallaTraceEdge } from "../core/valhallaTimeBreakdown";
 
 export function coordKey(c: Coordinate): string {
   return `${c.lat.toFixed(6)},${c.lng.toFixed(6)}`;
@@ -228,6 +229,25 @@ export class ValhallaClient {
     } catch (err) {
       clearTimeout(timeoutId);
       throw err;
+    }
+  }
+
+  /**
+   * Atributos do caminho já traçado (TASK-BG-063): `trace_attributes` com `edge_walk` sobre o shape do próprio
+   * `/route`. Devolve as arestas com o tempo que o Valhalla somou em cada cruzamento; null se falhar.
+   */
+  public async traceAttributes(path: readonly Coordinate[], costingOptions?: Record<string, unknown>, signal?: AbortSignal): Promise<{ edges: ValhallaTraceEdge[]; shape: Coordinate[] } | null> {
+    if (path.length < 2) return null;
+    const body: Record<string, unknown> = { shape: path.map((p) => ({ lat: p.lat, lon: p.lng })), shape_match: "edge_walk", costing: "auto" };
+    if (costingOptions) body.costing_options = costingOptions;
+    try {
+      const res = await this.fetchFn(`${this.baseUrl}/trace_attributes`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body), signal });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { edges?: ValhallaTraceEdge[]; shape?: string };
+      if (!data.edges || data.edges.length === 0) return null;
+      return { edges: data.edges, shape: data.shape ? decodeValhallaShape(data.shape) : [...path] };
+    } catch {
+      return null;
     }
   }
 
@@ -810,12 +830,18 @@ export async function enrichAttemptWithValhallaRoutes(
       return attempt;
     }
 
+    // Parcelas do tempo de cada trecho como o Valhalla somou (TASK-BG-063): só leitura, distância e tempo do
+    // trecho não mudam. Uma chamada por trecho, em paralelo (Valhalla local); falha deixa o trecho sem parcelas.
+    const traces = await Promise.all(result.legs.map((vLeg) => (vLeg.path.length >= 2 ? client.traceAttributes(vLeg.path, costingOptions, signal) : Promise.resolve(null))));
     const enrichedLegs: RouteLeg[] = attempt.legs.map((leg, idx) => {
       const vLeg = result.legs[idx];
+      const trace = traces[idx];
+      const parcels = trace ? buildValhallaTimeBreakdown(trace.edges, trace.shape) : null;
       return {
         ...leg,
         vehiclePathCoordinates: vLeg.path.length > 0 ? vLeg.path : leg.vehiclePathCoordinates,
         streetNames: vLeg.streetNames.length > 0 ? vLeg.streetNames : leg.streetNames,
+        ...(parcels ? { timeBreakdown: parcels.breakdown, timeEvents: parcels.events } : {}),
       };
     });
 

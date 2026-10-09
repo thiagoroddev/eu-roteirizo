@@ -14,7 +14,7 @@ import { generateLegInspectionReport } from "../../core/exportReport";
 import { formatDuration } from "../../core/formatDuration";
 import { copyToClipboard } from "../exportUtils";
 import { formatFriendlyAddress } from "./labMapPopups";
-import { TIME_EVENT_LABELS, timeBreakdownLines } from "../../core/timeAudit";
+import { TIME_EVENT_LABELS, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "../../core/timeAudit";
 
 export interface StopInspectionInfo {
   readonly stop: LabStop;
@@ -529,7 +529,7 @@ export const LegInspector = ({
         </div>
       </div>
 
-      {/* Motor A* por tempo: parcelas e linha do tempo do trecho (TASK-RF-091) */}
+      {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
       {leg.timeBreakdown && (
         <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded space-y-1">
           <div data-testid="leg-time-breakdown">
@@ -542,6 +542,7 @@ export const LegInspector = ({
                 <li key={i} data-testid="leg-time-event">
                   {TIME_EVENT_LABELS[event.kind]} aos {Math.round(event.atMeters)} m ({Math.round(event.atSeconds)} s)
                   {event.kind === "signal" ? (event.toStreet ? ` · ${event.toStreet}` : "") : ` · ${event.fromStreet ?? "?"} ➔ ${event.toStreet ?? "?"}`} · +{Math.round(event.seconds)} s
+                  {event.kind === "signal" && leg.timeBreakdown?.source === "valhalla" ? ` (${VALHALLA_SIGNALS_NOTE})` : ""}
                 </li>
               ))}
             </ol>

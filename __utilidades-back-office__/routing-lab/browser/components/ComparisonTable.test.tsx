@@ -1,4 +1,5 @@
 import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
+import { valhallaTimeLegFixture } from "../../core/__fixtures__/valhallaTraceAttributes";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { ComparisonTable } from "./ComparisonTable";
@@ -476,8 +477,9 @@ describe("ComparisonTable component", () => {
     const badge = screen.getByTestId("valhalla-costing-badge");
     expect(badge).toBeDefined();
     expect(badge.textContent).toContain("40 km/h");
-    expect(badge.textContent).toContain("25s");
-    expect(badge.textContent).toContain("8s");
+    // Semáforo fora do selo: sem efeito no Valhalla 3.9 (TASK-BG-063); manobra só na escolha do caminho.
+    expect(badge.textContent).not.toContain("semáforo");
+    expect(badge.textContent).toContain("manobra 8s (escolha do caminho, fora do tempo)");
   });
 
   it("abre o tempo do veiculo por tipo e avisa rodada sem semaforos (TASK-RF-091)", () => {
@@ -508,5 +510,14 @@ describe("ComparisonTable component", () => {
     render(<ComparisonTable attempts={[comTempo]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="local" />);
     expect(screen.getByTestId("engine-badge-local-time").textContent).toContain("A* por tempo");
     expect(screen.queryByTestId("engine-badge-local")).toBeNull();
+  });
+
+  it("rodada Valhalla mostra conversoes e semaforos sem tempo (TASK-BG-063)", () => {
+    render(<ComparisonTable attempts={[{ ...attemptNN, legs: [valhallaTimeLegFixture()] }]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="valhalla" />);
+    expect(cellOf("time-signals", "att_nn").textContent).toContain("1 (não somam tempo no Valhalla)");
+    expect(cellOf("time-turns", "att_nn").textContent).toContain("3 (13 s)");
+    // Soma das parcelas do /route: 90 s no trecho real (89,5 s), ao lado do tempo do veículo da matriz.
+    expect(cellOf("time-parcels-sum", "att_nn").textContent).toContain("90 s");
+    expect(screen.getByTestId("row-time-parcels-sum").textContent).toContain("arredonda cada trecho");
   });
 });

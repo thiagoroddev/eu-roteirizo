@@ -542,8 +542,8 @@ export const ComparisonTable = ({
               >
                 <span>Valhalla:</span>
                 <span className="font-mono">
-                  {assumptions?.valhallaAdvanced?.auto?.top_speed ?? 50} km/h · semáforo {assumptions?.valhallaAdvanced?.auto?.traffic_signal_penalty ?? 15}s · manobra{" "}
-                  {assumptions?.valhallaAdvanced?.auto?.maneuver_penalty ?? 5}s
+                  {/* Semáforo fora: sem efeito no Valhalla 3.9 (medido; TASK-BG-063). Manobra só pesa na escolha do caminho. */}
+                  {assumptions?.valhallaAdvanced?.auto?.top_speed ?? 50} km/h · manobra {assumptions?.valhallaAdvanced?.auto?.maneuver_penalty ?? 5}s (escolha do caminho, fora do tempo)
                 </span>
               </span>
             )}

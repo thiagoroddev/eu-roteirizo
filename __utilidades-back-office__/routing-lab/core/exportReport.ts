@@ -25,7 +25,7 @@ import { routeWalkMeters } from "./walkBreakdown";
 import { formatDuration } from "./formatDuration";
 import { buildComparisonMatrix, COMPARISON_SECTIONS, type ComparisonMatrix, type ComparisonRuler } from "./comparisonColumns";
 import { summarizeDeliveryService, type DeliveryServiceSummary } from "./evaluateGrouped";
-import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines } from "./timeAudit";
+import { parcelsSeconds, signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines, VALHALLA_PARCELS_SUM_NOTE } from "./timeAudit";
 import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { describeGroupingStrategy } from "../grouping/strategies";
 
@@ -295,11 +295,14 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         lines.push(
           `    - Overhead de Paradas: **${fmtDur(att.metrics.stopOverheadSeconds)}** (${att.metrics.stopCount ?? 0} ${att.metrics.stopCount === 1 ? "parada" : "paradas"} × ${perStop} s; cobrado pelo laboratório, o app não cobra)`
         );
-        // Motor A* por tempo: o tempo do veiculo aberto por tipo (TASK-RF-091).
+        // O tempo do veiculo aberto por tipo: A* por tempo (TASK-RF-091) ou Valhalla (trace_attributes, TASK-BG-063).
         const parcels = sumTimeBreakdown(att.legs ?? []);
         if (parcels) {
-          lines.push(`  - **Parcelas do Tempo do Veículo (A* por tempo)**:`);
+          lines.push(`  - **Parcelas do Tempo do Veículo (${parcels.source === "valhalla" ? "Valhalla: segundos que ele somou em cada cruzamento" : "A* por tempo"})**:`);
           for (const line of timeBreakdownLines(parcels)) lines.push(`    - ${line}`);
+          if (parcels.source === "valhalla") {
+            lines.push(`    - Soma das parcelas: ${Math.round(parcelsSeconds(parcels))} s · tempo do veículo: ${Math.round(att.metrics.vehicleTravelSeconds)} s (${VALHALLA_PARCELS_SUM_NOTE})`);
+          }
           if (signalsLoadedOf(att.legs ?? []) === 0) lines.push(`    - ⚠️ Rodada sem semáforos: a Overpass não respondeu e o tempo não inclui espera em semáforo.`);
         }
       }
@@ -497,7 +500,7 @@ export function generateSequenceReport(
 /**
  * Gera a explicabilidade passo a passo detalhada (Markdown).
  */
-export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], recipeName?: string, rotulos?: Map<string, string>): string {
+export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], recipeName?: string, rotulos?: Map<string, string>, enderecos?: ReadonlyMap<string, string>): string {
   if (!traces || traces.length === 0) {
     return "_Nenhuma trilha de explicabilidade algorítmica disponível para esta rota._";
   }
@@ -538,10 +541,11 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
               : "-";
         const costStr = c.cost !== undefined ? c.cost.toFixed(1) : "-";
 
-        // Candidato identificado por "Parada #N" (posicao na rota), com o rotulo do endereco entre
-        // parenteses quando ha; fallback ao id cru se a parada nao resolver no mapa (TASK-BG-065).
+        // Candidato identificado por "Parada #N" (posicao na rota) e o endereco legivel, como na secao 6;
+        // sem o identificador cru (addr:...|...; TASK-BG-063). Fallback ao id se a parada nao resolver (TASK-BG-065).
         const pos = rotulos?.get(c.deliveryId) ?? (c.pointId ? rotulos?.get(c.pointId) : undefined);
-        const candLabel = pos ? (c.pointId ? `${pos} (${c.pointId})` : pos) : (c.pointId ?? c.deliveryId);
+        const endereco = enderecos?.get(c.deliveryId);
+        const candLabel = pos ? (endereco ? `${pos} · ${endereco}` : pos) : (endereco ?? c.pointId ?? c.deliveryId);
 
         lines.push(
           `| ${c.rank} | \`${candLabel}\` | ${fmtDist(c.distanceMeters)} | ${fmtDist(c.straightLineDistanceMeters)} | ${detour} | ${fmtDur(c.durationSeconds)} | ${costStr} | ${deltaStr} | ${veredito} | ${c.reason ?? "-"} |`
@@ -812,13 +816,13 @@ export function generateFullLabReport(params: LabReportParams): string {
     lines.push("| Perfil | Parâmetro | Valor Configurado | Descrição Operacional / Impacto Urbano |");
     lines.push("|---|---|---|---|");
     lines.push(`| \`auto\` | \`top_speed\` | **${autoOpts.top_speed} km/h** | Velocidade máxima permitida em vias expressas/rápidas |`);
-    lines.push(`| \`auto\` | \`traffic_signal_penalty\` | **${autoOpts.traffic_signal_penalty} s** | Penalidade de tempo adicionada por semáforo no trajeto |`);
-    lines.push(`| \`auto\` | \`maneuver_penalty\` | **${autoOpts.maneuver_penalty} s** | Penalidade por conversões, retornos e manobras em cruzamentos |`);
+    lines.push(`| \`auto\` | \`traffic_signal_penalty\` | **${autoOpts.traffic_signal_penalty} s** | Sem efeito no Valhalla 3.9 (medido em 08/10/26: semáforo não soma tempo nem custo) |`);
+    lines.push(`| \`auto\` | \`maneuver_penalty\` | **${autoOpts.maneuver_penalty} s** | Só na escolha do caminho (custo); não entra no tempo. O tempo das conversões vem das parcelas abaixo |`);
     lines.push(`| \`auto\` | \`use_highways\` | **${autoOpts.use_highways}** | Fator de atração/preferência por rodovias e vias expressas |`);
     lines.push(`| \`auto\` | \`service_penalty\` | **${autoOpts.service_penalty} s** | Penalidade por uso de vielas, becos e acessos secundários |`);
     lines.push(`| \`pedestrian\` | \`walking_speed\` | **${pedOpts.walking_speed} km/h** | Velocidade de caminhada para percursos a pé e clusters |`);
     lines.push(`| \`pedestrian\` | \`step_penalty\` | **${pedOpts.step_penalty} s** | Penalidade por degraus e escadarias no percurso |`);
-    lines.push(`| \`pedestrian\` | \`crossing_penalty\` | **${pedOpts.crossing_penalty} s** | Penalidade por travessia de vias sem faixa de pedestres |`);
+    lines.push(`| \`pedestrian\` | \`crossing_penalty\` | **${pedOpts.crossing_penalty} s** | Sem efeito no Valhalla 3.9 (medido em 08/10/26: a pé, cruzamento não soma tempo) |`);
     lines.push(`| \`pedestrian\` | \`use_hills\` | **${pedOpts.use_hills}** | Fator de tolerância a subidas e ladeiras íngremes |`);
   } else if (typeof roadGraphInfo === "string") {
     lines.push(`- **Provedor**: Malha Viária OSM (${roadGraphInfo})`);
@@ -947,7 +951,9 @@ export function generateFullLabReport(params: LabReportParams): string {
     if (tracesToUse && tracesToUse.length > 0) {
       lines.push("## 5. Explicabilidade Algorítmica Passo a Passo");
       lines.push("");
-      lines.push(generateStepTraceReport(tracesToUse, focusedAttempt.recipeName, rotulosDeParada));
+      // Endereco legivel de cada entrega (notas), para o candidato sair sem o identificador cru (TASK-BG-063).
+      const enderecosDeEntrega = new Map(scenario.deliveries.flatMap((d) => (d.notes ? [[d.id, d.notes] as const] : [])));
+      lines.push(generateStepTraceReport(tracesToUse, focusedAttempt.recipeName, rotulosDeParada, enderecosDeEntrega));
       lines.push("");
     }
 
@@ -971,7 +977,7 @@ export function generateFullLabReport(params: LabReportParams): string {
         const b = leg.timeBreakdown;
         const timeCols = withTime
           ? b
-            ? ` ${b.signals.count} (${Math.round(b.signals.seconds)} s) | ↱${b.rightTurns.count} ↰${b.leftTurns.count} ↺${b.uTurns.count} (${Math.round(b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds)} s) |`
+            ? ` ${b.signals.count} (${b.source === "valhalla" ? "0 s no Valhalla" : `${Math.round(b.signals.seconds)} s`}) | ↱${b.rightTurns.count} ↰${b.leftTurns.count} ↺${b.uTurns.count} (${Math.round(b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds)} s) |`
             : " - | - |"
           : "";
         lines.push(`| ${idx + 1} | \`${fromName}\` | \`${toName}\` | ${distStr} | ${durStr} | ${polyPoints} | ${statusStr} | ${viasStr} |${timeCols}`);
