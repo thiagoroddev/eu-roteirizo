@@ -19,7 +19,7 @@ Este `contexto-projeto-ai.md` foi criado em 22/06/26 (via TASK-DOC-001, achado R
 | shadcn/ui | n/a | **biblioteca de UI padrão** (Radix + `cva` + `cn`); componentes em `src/components/ui/`. Ver **[ADR-004](./arquitetura/ADR/ADR-004.md)** |
 | vaul | ^1.1.2 | bottom sheet do `MapPanel` (painel persistente do mapa, RF-023). Único módulo que o importa é `MapPanel.tsx` |
 | Leaflet | ^1.9.4 | mapa (`preferCanvas`, REF-015); tiles via Cloudflare Worker proxy (ADR-007) |
-| react-leaflet | ^4.2.1 | uso pontual; o mapa principal usa Leaflet direto em `RouteMap` |
+| react-leaflet | ^4.2.1 | dependência instalada; nenhum import/uso localizado no app; o mapa principal usa Leaflet diretamente em `RouteMap` |
 | idb | ^8.0.3 | IndexedDB: romaneios (`manifestStorage`) e cache do grafo OSM (`graphCache`); `routeStorage` chega com a RF-008 |
 | lucide-react | ^1.21.0 | ícones (padrão do shadcn) |
 | react-select | ^5.10.2 | dependência presente (uso pontual) |

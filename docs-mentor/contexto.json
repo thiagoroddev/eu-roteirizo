@@ -475,9 +475,9 @@
       "nome": "React",
       "papel": "UI SPA",
       "versao": "^18.2.0",
-      "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
-      "adotada_em": null,
+      "padrao": "docs-mentor/padroes-de-stack/react.md",
+      "dispensa_motivo": null,
+      "adotada_em": "08/10/26",
       "adr": null,
       "sinais": {
         "pacotes": [
@@ -495,7 +495,7 @@
       "papel": "dev/build",
       "versao": "^7.2.4",
       "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
+      "dispensa_motivo": "vite.config.ts centraliza plugins, aliases, opções de build e testes; essa configuração é a fonte para alterar a integração, sem convenção independente de código.",
       "adotada_em": null,
       "adr": null,
       "sinais": {
@@ -513,9 +513,9 @@
       "nome": "TypeScript",
       "papel": "tipagem estrita",
       "versao": "~5.9.3",
-      "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
-      "adotada_em": null,
+      "padrao": "docs-mentor/padroes-de-stack/typescript.md",
+      "dispensa_motivo": null,
+      "adotada_em": "08/10/26",
       "adr": null,
       "sinais": {
         "pacotes": [
@@ -532,7 +532,7 @@
       "papel": "rotas SPA",
       "versao": "^7.18.1",
       "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
+      "dispensa_motivo": "ADR-003 e src/main.tsx/src/App.tsx definem BrowserRouter, AppShell/FocusShell e fallback SPA; não há política de roteamento adicional fora dessas fontes.",
       "adotada_em": "2026-07-05",
       "adr": "ADR-003",
       "sinais": {
@@ -571,10 +571,10 @@
     {
       "nome": "Leaflet/react-leaflet",
       "papel": "mapa",
-      "versao": "Leaflet ^1.9.4",
-      "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
-      "adotada_em": null,
+      "versao": "Leaflet ^1.9.4; react-leaflet ^4.2.1 (instalado, sem uso localizado no app)",
+      "padrao": "docs-mentor/padroes-de-stack/leaflet.md",
+      "dispensa_motivo": null,
+      "adotada_em": "08/10/26",
       "adr": "ADR-008",
       "sinais": {
         "pacotes": [
@@ -589,7 +589,7 @@
       "papel": "ler XLSX/CSV",
       "versao": "0.20.3 CDN",
       "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
+      "dispensa_motivo": "A única integração de leitura está em src/utils/excelProcessor.ts; usa 0.20.3 pela CDN conforme a decisão de segurança REV-001-A07. Não há outro contrato de uso que peça padrão separado.",
       "adotada_em": null,
       "adr": null,
       "sinais": {
@@ -603,9 +603,9 @@
       "nome": "idb",
       "papel": "IndexedDB",
       "versao": "^8.0.3",
-      "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
-      "adotada_em": "2026-07-05",
+      "padrao": "docs-mentor/padroes-de-stack/idb.md",
+      "dispensa_motivo": null,
+      "adotada_em": "09/10/26",
       "adr": null,
       "sinais": {
         "pacotes": [
@@ -618,10 +618,10 @@
     {
       "nome": "Vitest + Testing Library",
       "papel": "testes",
-      "versao": "Vitest ^4.1.9",
-      "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
-      "adotada_em": null,
+      "versao": "Vitest ^4.1.11; @testing-library/react ^16.3.0; jsdom ^27.3.0",
+      "padrao": "docs-mentor/padroes-de-stack/vitest.md",
+      "dispensa_motivo": null,
+      "adotada_em": "09/10/26",
       "adr": null,
       "sinais": {
         "pacotes": [
@@ -640,7 +640,7 @@
       "papel": "lint/formato",
       "versao": "ESLint ^9.39.1",
       "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
+      "dispensa_motivo": "eslint.config.js centraliza as regras de TypeScript, React Hooks/Refresh e Prettier; npm run lint executa a fonte vigente de estilo, sem convenção independente de código.",
       "adotada_em": null,
       "adr": null,
       "sinais": {
@@ -663,7 +663,7 @@
       "papel": "PWA/Workbox",
       "versao": "^1.2.0",
       "padrao": null,
-      "dispensa_motivo": "Uso padrao configurado via package.json/vite",
+      "dispensa_motivo": "vite.config.ts e public/manifest.json concentram autoUpdate, precache, exclusões e manifesto; alterar o comportamento PWA é uma mudança de configuração nesses arquivos, sem convenção adicional.",
       "adotada_em": null,
       "adr": null,
       "sinais": {
