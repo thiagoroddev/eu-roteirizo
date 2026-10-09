@@ -1,5 +1,6 @@
 import { agora, caminhos, escreverJson, escreverTexto, existe, lerData, lerJson, lerTexto, listar, relogioDoPacote } from './arquivos.ts'
 import { join } from 'node:path'
+import { estadoDaRevisaoGeral } from './revisao-geral.ts'
 import type { Contexto, DividaTecnica, Invariante, Recusa, ReferenciaExterna, Requisito, RiscoAceito, Tarefa } from './tipos.ts'
 
 const AVISO = '<!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->'
@@ -465,20 +466,15 @@ export function atualizarContagens(): Contexto {
     divida_tecnica_aberta: dividas.filter((d) => !d.paga_em).length,
     riscos_aceitos_ativos: riscos.filter((r) => !r.encerrado_em && !riscoVencido(r)).length,
     riscos_aceitos_vencidos: riscos.filter((r) => riscoVencido(r)).length,
-    tarefas_desde_revisao_geral: concluidas - (ctx.revisao_geral?.ultima_na_tarefa ?? 0),
+    tarefas_desde_revisao_geral: estadoDaRevisaoGeral(ctx).desde,
     adrs: listar(c.adr, '.md').length,
     ferramentas_sem_padrao: (ctx.ferramentas ?? []).filter((f) => !f.padrao && !f.dispensa_motivo).length,
     campos_nulos_do_contexto: vazios,
     // Preenchidos pelo doctor (fase 4), que e' quem classifica achado por severidade.
     divida_tecnica_com_gatilho_vencido: ctx.contagens?.['divida_tecnica_com_gatilho_vencido'] ?? null,
   }
-  // Conta a partir da ultima auditoria, nao do proximo multiplo: com a ultima na tarefa 25 e cadencia
-  // 10, a proxima e' a 35. Era 30. E' estimativa: tarefa sem diff auditavel nao conta e empurra a proxima.
-  if (ctx.auditoria) {
-    ctx.auditoria.proxima_em_tarefa = ctx.auditoria.revisao_incremental_ativa
-      ? null
-      : (ctx.auditoria.ultima_na_tarefa ?? 0) + (ctx.auditoria.cadencia_em_tarefas ?? 0)
-  }
+  // Sem cadencia de lote legado desde a TASK-CHORE-061: o lembrete e' o da revisao geral.
+  if (ctx.auditoria) ctx.auditoria.proxima_em_tarefa = null
   // A versao vem do manifesto do pacote INSTALADO, a cada geracao. Era gravada so' pelo `init`, e o
   // `init` recusa rodar em projeto que ja' existe: atualizar o pacote nunca atualizava o numero.
   // Achado em campo com a 0.1.3 instalada e o contexto ainda dizendo 0.1.2, o que faz o relatorio

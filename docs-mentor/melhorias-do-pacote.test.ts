@@ -815,12 +815,11 @@ describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
     const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
     for (const arquivo of ["skills/planejamento/SKILL.md", "processos/planejamento.md", "skills/revisao/SKILL.md", "processos/tarefa.md"]) {
       expect(patches.patches).toContainEqual(
-        expect.objectContaining({
-          arquivo,
-          tarefa_ref: "TASK-CHORE-056",
-          evidencia_teste: expect.stringContaining("C056"),
-        })
+        expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C056") })
       );
+      // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
+      expect(patches.patches.some((p) => p.arquivo === arquivo &&
+        (p.tarefa_ref === "TASK-CHORE-056" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-056 C"))))).toBe(true);
     }
 
     const registro = ler("docs-mentor/melhorias-do-pacote.md");
@@ -1058,12 +1057,11 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
       "scripts/cmd-revisar.ts",
     ]) {
       expect(patches.patches).toContainEqual(
-        expect.objectContaining({
-          arquivo,
-          tarefa_ref: "TASK-CHORE-059",
-          evidencia_teste: expect.stringContaining("C059"),
-        })
+        expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C059") })
       );
+      // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
+      expect(patches.patches.some((p) => p.arquivo === arquivo &&
+        (p.tarefa_ref === "TASK-CHORE-059" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-059 C"))))).toBe(true);
     }
   }, 30_000);
 });
@@ -1101,5 +1099,109 @@ describe("TASK-RF-091: escopo do finalizar depois de integrar o ramo principal",
     } finally {
       rmSync(base, { recursive: true, force: true });
     }
+  });
+});
+
+describe("TASK-CHORE-061: lembrete da revisao geral no lugar da cadencia do lote legado", () => {
+  const g = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const contextoReal = () => JSON.parse(readFileSync(join(process.cwd(), "docs-mentor", "contexto.json"), "utf8"));
+  const limites = { aviso_em_tarefas: 2, atraso_em_tarefas: 3, bloqueio_em_tarefas: 4 };
+  const concluir = (raiz: string, id: string, quando: string) =>
+    writeFileSync(join(raiz, "docs-mentor", "tarefas", "concluidas", `2026-01-01--00h00--${id}.json`),
+      JSON.stringify({ id, estado: "concluida", concluida_em: quando }));
+  const registrarRg = (raiz: string, id: string, cabecalho: string) =>
+    writeFileSync(join(raiz, "docs-mentor", "arquitetura", "revisoes-gerais", `${id}.md`), `---\nid: ${id}\n${cabecalho}---\n\n# ${id}\n`);
+  const projeto = async (corpo: (raiz: string, m: typeof import("../.mentor/scripts/revisao-geral.ts")) => void | Promise<void>) => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-061-"));
+    const antes = process.env["MENTOR_RAIZ"];
+    try {
+      mkdirSync(join(raiz, "docs-mentor", "tarefas", "concluidas"), { recursive: true });
+      mkdirSync(join(raiz, "docs-mentor", "arquitetura", "revisoes-gerais"), { recursive: true });
+      writeFileSync(join(raiz, "docs-mentor", "contexto.json"), "{}");
+      g(raiz, "init", "-q", "-b", "main");
+      process.env["MENTOR_RAIZ"] = raiz;
+      await corpo(raiz, await import("../.mentor/scripts/revisao-geral.ts"));
+    } finally {
+      if (antes === undefined) delete process.env["MENTOR_RAIZ"];
+      else process.env["MENTOR_RAIZ"] = antes;
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  };
+
+  it("C061-1: conta pelo SHA examinado as tarefas concluidas depois da revisao geral", async () => {
+    await projeto((raiz, m) => {
+      concluir(raiz, "TASK-RF-001", "01/10/26 10:00");
+      concluir(raiz, "TASK-RF-002", "02/10/26 10:00");
+      g(raiz, "add", "-A");
+      g(raiz, "commit", "-q", "-m", "duas concluidas");
+      registrarRg(raiz, "RG-001", `data: 02/10/26\nsha: ${g(raiz, "rev-parse", "HEAD")}\n`);
+      // Mesma data da RG: pela data nao contaria; pelo SHA conta, porque nao estava concluida nele.
+      concluir(raiz, "TASK-RF-003", "02/10/26 18:00");
+      const e = m.estadoDaRevisaoGeral({ ...contextoReal(), revisao_geral: { ultima_em: null, ultima_na_tarefa: null, ...limites } });
+      expect(e.ultima?.id).toBe("RG-001");
+      expect(e.base).toBe("sha");
+      expect(e.desde).toBe(1);
+      expect(e.estado).toBe("em-dia");
+    });
+  });
+
+  it("C061-2: SHA ilegivel cai para a data do registro; sem registro, para a data do contexto, sem NaN", async () => {
+    await projeto((raiz, m) => {
+      concluir(raiz, "TASK-RF-001", "01/06/26 10:00");
+      concluir(raiz, "TASK-RF-002", "05/10/26 10:00");
+      concluir(raiz, "TASK-RF-003", "06/10/26 10:00");
+      // O contexto real guardou "REV-001" num campo numerico: o lembrete nao pode depender dele.
+      const ctx = { ...contextoReal(), revisao_geral: { ultima_em: "2026-06-22", ultima_na_tarefa: "REV-001", ...limites } };
+      const semRegistro = m.estadoDaRevisaoGeral(ctx);
+      expect(semRegistro.base).toBe("contexto");
+      expect(semRegistro.desde).toBe(2);
+      expect(Number.isFinite(semRegistro.desde)).toBe(true);
+      expect(semRegistro.estado).toBe("aviso");
+      registrarRg(raiz, "RG-001", "data: 05/10/26\nsha: deadbeefdeadbeef\n");
+      const pelaData = m.estadoDaRevisaoGeral(ctx);
+      expect(pelaData.base).toBe("data");
+      expect(pelaData.desde).toBe(1);
+    });
+  });
+
+  it("C061-3: prototipo pessoal e' lembrado mas nunca bloqueia; perfil estrito bloqueia", async () => {
+    await projeto(async (raiz, m) => {
+      for (let i = 1; i <= 5; i++) concluir(raiz, `TASK-RF-00${i}`, `0${i}/10/26 10:00`);
+      const base = { ...contextoReal(), revisao_geral: { ultima_em: null, ultima_na_tarefa: null, ...limites } };
+      const { perfilDeProcesso } = await import("../.mentor/scripts/politica-rigor.ts");
+      expect(perfilDeProcesso(base)).toBe("enxuto");
+      const enxuto = m.estadoDaRevisaoGeral(base);
+      expect(enxuto.base).toBe("inicio");
+      expect(enxuto.desde).toBe(5);
+      expect(enxuto.estado).toBe("atraso");
+      expect(m.lembreteDaRevisaoGeral(enxuto)).toContain("revisao geral do codigo atual da main");
+      const estrito = m.estadoDaRevisaoGeral({ ...base, projeto: { ...base.projeto, classificacao: undefined } });
+      expect(estrito.estado).toBe("bloqueio");
+    });
+  });
+
+  it("C061-4: doctor, finalizar e vistas nao recomendam mais o lote legado por cadencia", () => {
+    const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+    for (const arquivo of [".mentor/scripts/cmd-doctor.ts", ".mentor/scripts/cmd-tarefa.ts", ".mentor/scripts/vistas.ts"]) {
+      const fonte = ler(arquivo);
+      expect(fonte, arquivo).not.toMatch(/estadoDaCadencia|--lote-legado|cadencia_em_tarefas/);
+      expect(fonte, arquivo).toContain("estadoDaRevisaoGeral");
+    }
+    expect(ler(".mentor/scripts/cmd-auditar.ts")).not.toContain("export function estadoDaCadencia");
+    expect(ler(".mentor/processos/revisao-geral.md")).toMatch(/git worktree add --detach[\s\S]*RG-NNN-Axx/);
+  });
+
+  it("C061-5: achado RG-NNN-Axx resolve como origem de tarefa pelo relatorio registrado", async () => {
+    await projeto(async (raiz) => {
+      registrarRg(raiz, "RG-001", "data: 05/10/26\n");
+      const { origemNaoResolve } = await import("../.mentor/scripts/cmd-fila.ts");
+      expect(origemNaoResolve("RG-001-A02")).toBeNull();
+      expect(origemNaoResolve("RG-001")).toBeNull();
+      expect(origemNaoResolve("RG-009-A01")).toContain("RG-009-A01");
+    });
   });
 });

@@ -794,10 +794,10 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 164,
-    "tarefas_abertas": 38,
+    "tarefas_concluidas": 165,
+    "tarefas_abertas": 37,
     "tarefas_no_ciclo": 0,
-    "tarefas_na_reserva": 38,
+    "tarefas_na_reserva": 37,
     "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
@@ -805,7 +805,7 @@
     "divida_tecnica_aberta": 5,
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
-    "tarefas_desde_revisao_geral": null,
+    "tarefas_desde_revisao_geral": 165,
     "adrs": 1,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,
@@ -818,7 +818,7 @@
     "ultima_em": "23/09/26 16:31",
     "ultima_na_tarefa": 42,
     "ultimo_commit": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
-    "proxima_em_tarefa": 52,
+    "proxima_em_tarefa": null,
     "pendencias_reportadas": []
   },
   "laboratorio": {

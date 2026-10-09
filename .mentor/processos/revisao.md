@@ -103,9 +103,5 @@ que testaria para provar que está errado.
 
 ## Revisão geral do projeto
 
-Não é modo de tarefa. **Só nasce quando o humano pede** revisão completa, e vive em
-`docs-mentor/arquitetura/revisoes-gerais/REV-NNN.md`. A IA pode sugerir uma; não cria por iniciativa
-própria.
-
-Cada achado recebe ID (`REV-NNN-Axx`) e, se virar trabalho, é citado na origem da tarefa. Achado sem
-ID não é rastreável e some no arquivo.
+Avalia o projeto que existe hoje na `main`, não uma mudança. Procedimento, lembrete e relatório
+`RG-NNN` em `processos/revisao-geral.md`.

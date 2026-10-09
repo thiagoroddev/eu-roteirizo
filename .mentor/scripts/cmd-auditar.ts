@@ -325,45 +325,6 @@ function patchDaTarefa(d: DiffDaTarefa, limite: number = LIMITE_DIFF): Patch {
   return patch
 }
 
-// ---------------------------------------------------------------- cadencia
-
-export interface EstadoDaCadencia {
-  cadencia: number
-  /** Concluidas que ainda nao estao em lote nenhum, com o diff de cada uma. */
-  pendentes: DiffDaTarefa[]
-  /** As que contam: tem diff auditavel. Registro, nota e atualizacao do pacote nao contam. */
-  contam: DiffDaTarefa[]
-  estado: 'em-dia' | 'vencida' | 'atrasada'
-  /** O projeto ainda declara `cadencia_em_caracteres`, que desde a 0.8.0 nao dispara nada. */
-  campo_obsoleto: boolean
-}
-
-/** Fonte unica da cadencia. Ate' a 0.7.0 o `doctor`, o `finalizar` e as vistas faziam cada um a sua conta. */
-export function estadoDaCadencia(ctx: Contexto = carregarContexto()): EstadoDaCadencia {
-  const cadencia = Math.max(1, Number(ctx.auditoria.cadencia_em_tarefas) || 10)
-  const pendentes = loteNaoAuditado().map((t) => diffDaTarefa(t, ctx))
-  const contam = pendentes.filter((d) => d.classe === 'codigo')
-  return {
-    cadencia,
-    pendentes,
-    contam,
-    estado: contam.length >= cadencia * 2 ? 'atrasada' : contam.length >= cadencia ? 'vencida' : 'em-dia',
-    campo_obsoleto: ctx.auditoria.cadencia_em_caracteres !== undefined,
-  }
-}
-
-/** Os maiores arquivos auditaveis das tarefas, para o `doctor` mostrar de onde vem o tamanho. */
-export function maioresArquivos(diffs: DiffDaTarefa[], quantos = 3): Array<{ caminho: string; linhas: number }> {
-  const porCaminho = new Map<string, number>()
-  for (const d of diffs) {
-    for (const a of d.arquivos) if (!a.motivo) porCaminho.set(a.caminho, (porCaminho.get(a.caminho) ?? 0) + a.linhas)
-  }
-  return [...porCaminho.entries()]
-    .map(([caminho, linhas]) => ({ caminho, linhas }))
-    .sort((a, b) => b.linhas - a.linhas)
-    .slice(0, quantos)
-}
-
 // ---------------------------------------------------------------- preparar
 
 function prepararLoteLegado(): number {
@@ -935,7 +896,7 @@ export function relatar(): number {
     const feitas = concluidasEmOrdem().length
     console.log(ctx.auditoria.revisao_incremental_ativa
       ? `Nenhuma revisão incremental registrada; ${feitas} tarefa(s) concluída(s) no histórico.`
-      : `Nenhuma auditoria ainda. Cadência legada: ${ctx.auditoria.cadencia_em_tarefas} tarefas (${feitas} concluída(s)).`)
+      : `Nenhuma auditoria de lote registrada; ${feitas} tarefa(s) concluída(s). O lembrete agora é o da revisão geral do código atual (doctor).`)
     console.log('Para revisar uma tarefa nova: node mentor.mjs auditar preparar --tarefa TASK-...')
     return 0
   }

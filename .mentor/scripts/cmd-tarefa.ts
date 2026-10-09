@@ -14,7 +14,7 @@ import {
 import type {
   Cerimonia, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
-import { estadoDaCadencia } from './cmd-auditar.ts'
+import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
 import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
 import { foraDoLaboratorio, laboratorioDe, problemasDaSaidaDoSpike } from './laboratorio.ts'
@@ -1642,13 +1642,9 @@ export function finalizar(id: string, flags: Flags = {}): void {
   const ctxAtualizado = regenerarTudoEDevolverContexto()
   console.log(`${id} concluida.`)
 
-  // A cadencia da auditoria e' conferida aqui porque e' aqui que o numero muda.
-  if (!ctxAtualizado.auditoria.revisao_incremental_ativa) {
-    const cadencia = estadoDaCadencia(ctxAtualizado)
-    if (cadencia.estado !== 'em-dia') {
-      console.log(`\n>>> Cadencia de auditoria legada atingida: ${cadencia.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cadencia.cadencia}). Use apenas se necessário: node mentor.mjs auditar preparar --lote-legado`)
-    }
-  }
+  // O lembrete da revisao geral e' conferido aqui porque e' aqui que a contagem muda.
+  const revisaoGeral = estadoDaRevisaoGeral(ctxAtualizado)
+  if (revisaoGeral.estado !== 'em-dia') console.log(`\n>>> Revisao geral: ${lembreteDaRevisaoGeral(revisaoGeral)}`)
 }
 
 function regenerarTudoEDevolverContexto() {

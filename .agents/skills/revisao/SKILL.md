@@ -28,6 +28,12 @@ substitui o processo; pode complementar, depois.
 - Não aprove o próprio código como se fosse revisão independente: em tarefa que exige `REV`, o
   parecer vem de sessão nova, pelo `auditar preparar --tarefa`.
 
+## Revisão geral: o projeto, não uma mudança
+
+Pedido de revisão do projeto inteiro, auditoria geral ou do código atual segue
+`.mentor/processos/revisao-geral.md`: a `main` fixada num SHA, inventário, áreas por risco, cobertura
+declarada e relatório `RG-NNN`. Não monte lote de diffs de tarefas antigas.
+
 ## Modo leve: revisão de task
 
 Antes do Portão 2, em tarefa Standard ou Strict, rode `node mentor.mjs task revisar <ID>`. É a revisão do
