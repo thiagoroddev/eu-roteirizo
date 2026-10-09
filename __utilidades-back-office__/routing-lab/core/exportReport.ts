@@ -977,7 +977,7 @@ export function generateFullLabReport(params: LabReportParams): string {
         const b = leg.timeBreakdown;
         const timeCols = withTime
           ? b
-            ? ` ${b.signals.count} (${b.source === "valhalla" ? "0 s no Valhalla" : `${Math.round(b.signals.seconds)} s`}) | ↱${b.rightTurns.count} ↰${b.leftTurns.count} ↺${b.uTurns.count} (${Math.round(b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds)} s) |`
+            ? ` ${b.signals.count} (${b.source === "valhalla" ? "0 s no Valhalla" : `${Math.round(b.signals.seconds)} s`}) | ↱${b.rightTurns.count} (${Math.round(b.rightTurns.seconds)} s) · ↰${b.leftTurns.count} (${Math.round(b.leftTurns.seconds)} s) · ↺${b.uTurns.count} (${Math.round(b.uTurns.seconds)} s) |`
             : " - | - |"
           : "";
         lines.push(`| ${idx + 1} | \`${fromName}\` | \`${toName}\` | ${distStr} | ${durStr} | ${polyPoints} | ${statusStr} | ${viasStr} |${timeCols}`);

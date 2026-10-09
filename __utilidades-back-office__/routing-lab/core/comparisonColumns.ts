@@ -273,16 +273,27 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
           return { text: p.source === "valhalla" ? `${p.signals.count} (${VALHALLA_SIGNALS_NOTE})` : `${p.signals.count} (${Math.round(p.signals.seconds)} s)` };
         },
       },
+      // Direita e esquerda em linhas próprias: o custo de cada uma é diferente (mão de direção; TASK-BG-073).
       {
-        id: "time-turns",
+        id: "time-right-turns",
         section: "time",
-        label: "conversões",
-        hint: "(direita + esquerda)",
+        label: "conversões à direita",
         level: "parcel",
         mergeable: true,
         cell: (column) => {
           const p = parcels(column);
-          return p ? { text: `${p.rightTurns.count + p.leftTurns.count} (${Math.round(p.rightTurns.seconds + p.leftTurns.seconds)} s)` } : { text: NONE };
+          return p ? { text: `${p.rightTurns.count} (${Math.round(p.rightTurns.seconds)} s)` } : { text: NONE };
+        },
+      },
+      {
+        id: "time-left-turns",
+        section: "time",
+        label: "conversões à esquerda",
+        level: "parcel",
+        mergeable: true,
+        cell: (column) => {
+          const p = parcels(column);
+          return p ? { text: `${p.leftTurns.count} (${Math.round(p.leftTurns.seconds)} s)` } : { text: NONE };
         },
       },
       {

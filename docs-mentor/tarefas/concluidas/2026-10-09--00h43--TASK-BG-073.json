@@ -1,0 +1,285 @@
+{
+  "id": "TASK-BG-073",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Valhalla local: ladrilhos com banco de paises para mao de direcao a direita no Brasil (hoje calcula conversoes como mao inglesa)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 23:47",
+  "iniciada_em": "08/10/26 23:51",
+  "commit_base": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+  "concluida_em": "09/10/26 00:43",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/valhalla/preparar.mjs - novo passo antes dos ladrilhos: baixa a fronteira do Brasil (relacao OSM 59470, Overpass com User-Agent), converte para PBF com pyosmium fixo no venv, gera admins.sqlite (valhalla_build_admins), confere que o Brasil e mao a direita (falha se nao) e registra fonte/hash/paises no manifesto; banco novo forca reconstruir os ladrilhos; corrige o comentario \"Brasil ja e mao a direita no padrao\"",
+      "__utilidades-back-office__/valhalla/README.md - frase de abertura atualizada (o laboratorio ja usa o motor); passo do banco de paises, flag --atualizar-fronteira, medicao antes/depois e armadilhas (recorte cortado gera banco vazio; Overpass recusa sem User-Agent)",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts - card: conversoes a direita e a esquerda em linhas proprias (antes uma linha somada), para conferir a mao de direcao (pedido do mantenedor na validacao)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossie, secao 6: segundos por tipo em cada trecho (direita, esquerda, retorno)",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - linhas de direita e esquerda",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - segundos por tipo na secao 6"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Depois de preparar --reconstruir, o trace_attributes devolve drive_on_right: true e o pais BR nas ruas do Rio",
+        "teste": "nao se aplica: script de infraestrutura sem suite de testes; o preparar.mjs falha se o banco nao tiver o Brasil com mao a direita, e a conferencia real (trace_attributes) fica registrada no Desfecho"
+      },
+      {
+        "texto": "Conversao a direita passa a custar menos que a esquerda no Valhalla (medido no mesmo romaneio, antes/depois)",
+        "teste": "nao se aplica: medicao real contra o servico (24 trechos da rota OR-Tools do romaneio 06-07-2026), registrada no Desfecho"
+      },
+      {
+        "texto": "Preparar do zero continua reproduzivel a partir de um clone (venv, recorte, fronteira, banco, ladrilhos)",
+        "teste": "nao se aplica: execucao real do preparar.mjs num .local vazio (worktree), registrada no Desfecho"
+      },
+      {
+        "texto": "Card e dossie mostram direita e esquerda separadas (contagem e segundos), inclusive por trecho na secao 6",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > abre o tempo do veiculo por tipo e avisa rodada sem semaforos (TASK-RF-091)"
+      }
+    ],
+    "pedido_original": "Mantenedor, 09/10/26: '2-ok https://github.com/valhalla/valhalla' (abrir a tarefa do banco de paises) e 'autorizado'.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      {
+        "pratica": "Fronteira do Brasil (relacao 59470) pela Overpass + pyosmium fixo no venv para converter em PBF + valhalla_build_admins",
+        "pegaria_o_caso": "sim: testado em 09/10/26, banco com Brasil/BR/drive_on_right=1 e ladrilhos com drive_on_right=true",
+        "custo": "12 MB de download uma vez; 1 dependencia Python fixa (osmium 4.3.1) no venv isolado",
+        "por_que_nao": "escolhida"
+      },
+      {
+        "pratica": "Extrato Geofabrik maior (sudeste ou Brasil) como fonte do banco",
+        "pegaria_o_caso": "incerto: extratos regionais podem cortar a relacao do pais",
+        "custo": "centenas de MB a alguns GB de download",
+        "por_que_nao": "download grande e sem garantia de fronteira completa"
+      },
+      {
+        "pratica": "osmium-tool (CLI) para a conversao",
+        "pegaria_o_caso": "sim",
+        "custo": "instalar pelo apt (sudo) ou compilar; quebra o 'sem Docker e sem sudo' do preparar.mjs",
+        "por_que_nao": "fere a regra de preparo sem sudo"
+      },
+      {
+        "pratica": "Desligar use_admin_db",
+        "pegaria_o_caso": "nao: sem banco a mao vem de driving_side da via, e OSMWay zera o campo (false)",
+        "custo": "nenhum",
+        "por_que_nao": "nao resolve (conferido no codigo do Valhalla)"
+      }
+    ],
+    "problema_canonico": "Dados administrativos (pais/mao de direcao) ausentes na construcao de ladrilhos de um motor de rotas (Valhalla admins)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada: a medicao mostra o defeito e a correcao.",
+      "o_que_preocupa": "Muda o motor: tempos (e possivelmente caminhos) das rodadas Valhalla mudam (~47 s a menos no veiculo na rota OR-Tools medida); rodadas antigas deixam de ser comparaveis com as novas. apply_country_overrides passa a valer para o Brasil (acessos padrao do pais).",
+      "o_que_existe_pronto_80_porcento": "preparar.mjs ja aponta mjolnir.admin; valhalla_build_admins ja vem no pyvalhalla; manifesto ja registra recorte e ladrilhos."
+    },
+    "impacto": "Dados do motor Valhalla local: conversoes passam a ser calculadas como mao a direita; tempo do veiculo e possivelmente rotas das rodadas Valhalla mudam. Codigo do produto e do laboratorio nao muda.",
+    "riscos": [
+      "Overpass indisponivel no preparo: o arquivo da fronteira fica em cache em .local; sem ele, o preparo falha com mensagem (nao gera ladrilhos sem pais).",
+      "Servico em execucao (8002) precisa ser parado antes de reconstruir e subido de novo depois (servir.mjs)."
+    ],
+    "dependencias_novas": [
+      "osmium==4.3.1 (pyosmium) no venv isolado do Valhalla, so no preparo"
+    ],
+    "proporcionalidade": "Pediram que o Valhalla saiba que o Brasil e mao a direita; proponho 1 passo novo no preparar.mjs (fronteira -> banco -> conferencia) e a documentacao. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR. Mantem a regra do preparar.mjs: reproduzivel sem Docker e sem sudo, versoes fixas, tudo em .local.",
+    "reuso": {
+      "existentes": [
+        "preparar.mjs (venv, rodar, baixar, sha256, manifesto)",
+        "valhalla_build_admins do pyvalhalla"
+      ],
+      "novos": [
+        "passo do banco de paises"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "dados OSM, fronteira administrativa e ladrilhos do motor",
+          "origem": ".mentor/skills/roteirizacao-geoespacial"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "incerteza",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Incerteza (fonte da fronteira, conversao) resolvida por teste real; resta automatizar no preparar.mjs e medir."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "manual_assistida",
+      "porque_nao_automatizado": "script de infraestrutura que baixa dados e gera ladrilhos; validacao e a execucao real e a medicao contra o servico",
+      "roteiro": "1) preparar.mjs num .local vazio (worktree); 2) servico de teste na porta 8003 com os ladrilhos novos; 3) trace_attributes com drive_on_right true e pais BR; 4) mesma medicao dos 24 trechos (direita mais barata que esquerda); 5) depois do fechamento, parar o 8002, rodar preparar --reconstruir na pasta principal e subir o servir.mjs.",
+      "artefato": null,
+      "casos": null
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "09/10/26 00:24",
+      "commit_execucao": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+      "arvore_hash": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-073-tipos-1791516260869.log",
+      "chave_cache": "5cd6f98c6d127613ffebc4121e4e4b7481953f349a9976edd6b89ef7ec7eb0af",
+      "digest_insumos": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "09/10/26 00:24",
+      "commit_execucao": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+      "arvore_hash": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-073-lint-1791516285725.log",
+      "chave_cache": "480fad86aae5304d4db7b612d854d7c6eb052e1f105550474f7036f9e50c5a9f",
+      "digest_insumos": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-073\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1523514) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "09/10/26 00:25",
+      "commit_execucao": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+      "arvore_hash": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-073-testes-1791516330453.log",
+      "chave_cache": "ed3ef8665b97bd60134e3a523b64f3e2db760d6e8f5f362e318fc4a37d272399",
+      "digest_insumos": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "vermelho_dispensado": {
+        "dispensado_em": "09/10/26 00:43",
+        "motivo": "A mudanca principal e o preparar.mjs (script de infraestrutura sem suite de testes; validado por execucao real e medicao contra o servico). Os testes de exibicao (direita/esquerda) foram ajustados junto com a mudanca, sem rodada vermelha registrada antes."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "09/10/26 00:25",
+      "commit_execucao": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+      "arvore_hash": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-073-build-1791516345839.log",
+      "chave_cache": "e1c915600ff8da03d8065387e1e96258cd822735e579f9607661201dec816827",
+      "digest_insumos": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor conferiu em tela (09/10/26) o card com conversoes a direita e a esquerda em linhas proprias e autorizou o fechamento ('pode fechar'). A correcao da mao de direcao foi medida pela IA num Valhalla de teste (porta 8003): drive_on_right true, direita 2,4 s e esquerda 4,2 s cada; a conferencia no servico em uso (8002) vem logo apos o fechamento, como aprovado no Portao 1.",
+      "executado_em": "09/10/26 00:43",
+      "commit_execucao": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+      "arvore_hash": "5b9ed494e562953e55b00fcbe9352342da28a293",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "09/10/26 00:43",
+  "validacao_motivo": "Mantenedor conferiu em tela (09/10/26) o card com conversoes a direita e a esquerda em linhas proprias e autorizou o fechamento ('pode fechar'). A correcao da mao de direcao foi medida pela IA num Valhalla de teste (porta 8003): drive_on_right true, direita 2,4 s e esquerda 4,2 s cada; a conferencia no servico em uso (8002) vem logo apos o fechamento, como aprovado no Portao 1.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-09--00h43--TASK-BG-073--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "09/10/26 00:25",
+    "commit_base": "7c2f8fc66fe1a14a4d51fbe04f559ff2da27b471",
+    "digest_do_codigo": "394cdc0509424e53428c604b916a4acb364a344332799e04c470128e00a7e857",
+    "duracao_ms": 2070,
+    "linhas_adicionadas": 97,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/valhalla/preparar.mjs"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff de preparar.mjs (passo do banco de paises: download com User-Agent e espelho, conversao com pyosmium, build_admins, conferencia que falha cedo, manifesto, reconstrucao forcada) e README. Bordas: Overpass fora (erro claro, sem ladrilhos com mao inglesa), resposta sem a relacao (rejeitada), segunda execucao (idempotente, conferido), .local vazio (preparo do zero conferido). RNF-20: nenhum dado pessoal (fronteira publica do OSM). RNF-21: script de infraestrutura com console, como o resto do preparar.mjs. Nada mais encontrado. Refeita apos separar direita/esquerda no card (comparisonColumns) e na secao 6 do dossie (exportReport): so exibicao, mesmas parcelas; testes cobrem A* por tempo e Valhalla.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "O preparar.mjs do Valhalla local gera o banco de paises com a fronteira do Brasil e para se o Brasil nao sair com mao a direita; com ele, o Valhalla calcula as conversoes como mao a direita (direita ~2,4 s, esquerda ~4,2 s) e o tempo do veiculo cai ~7% na rota medida.",
+    "aprendizados": [
+      "Sem banco de paises o Valhalla zera drive_on_right (memset no OSMWay) e trata qualquer lugar como mao inglesa; desligar use_admin_db nao resolve.",
+      "Recorte de cidade (BBBike) corta a relacao do pais: valhalla_build_admins gera banco vazio. A fronteira tem de vir inteira (Overpass, relacao 59470).",
+      "Overpass responde 406 sem User-Agent.",
+      "Corrigir a mao de direcao muda caminhos, nao so tempos: rodadas Valhalla antes de 09/10/26 nao sao comparaveis com as novas."
+    ],
+    "limites_conhecidos": [
+      "O preparo passa a depender da Overpass na primeira execucao (fronteira em cache depois).",
+      "Fusos horarios nao gerados (sem efeito no laboratorio)."
+    ]
+  }
+}

@@ -488,7 +488,9 @@ describe("ComparisonTable component", () => {
 
     // Parcelas do A* por tempo em linhas próprias (TASK-BG-067)
     expect(cellOf("time-signals", "att_nn").textContent).toContain("3 (45 s)");
-    expect(screen.getByTestId("row-time-turns")).toBeDefined();
+    // Direita e esquerda separadas (TASK-BG-073): 1 direita 2 s e 1 esquerda 7 s por trecho, 2 trechos.
+    expect(cellOf("time-right-turns", "att_nn").textContent).toContain("2 (4 s)");
+    expect(cellOf("time-left-turns", "att_nn").textContent).toContain("2 (15 s)");
     expect(screen.getByTestId("row-time-uturns")).toBeDefined();
     expect(screen.queryByTestId("no-signals-warning")).toBeNull();
 
@@ -515,7 +517,8 @@ describe("ComparisonTable component", () => {
   it("rodada Valhalla mostra conversoes e semaforos sem tempo (TASK-BG-063)", () => {
     render(<ComparisonTable attempts={[{ ...attemptNN, legs: [valhallaTimeLegFixture()] }]} formula={mockFormula} onSelectAttempt={() => {}} routingEngine="valhalla" />);
     expect(cellOf("time-signals", "att_nn").textContent).toContain("1 (não somam tempo no Valhalla)");
-    expect(cellOf("time-turns", "att_nn").textContent).toContain("3 (13 s)");
+    expect(cellOf("time-right-turns", "att_nn").textContent).toContain("2 (11 s)");
+    expect(cellOf("time-left-turns", "att_nn").textContent).toContain("1 (2 s)");
     // Soma das parcelas do /route: 90 s no trecho real (89,5 s), ao lado do tempo do veículo da matriz.
     expect(cellOf("time-parcels-sum", "att_nn").textContent).toContain("90 s");
     expect(screen.getByTestId("row-time-parcels-sum").textContent).toContain("arredonda cada trecho");

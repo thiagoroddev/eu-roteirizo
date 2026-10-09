@@ -706,6 +706,8 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(log).toContain("Proteções pagas: 2 (fora do tempo)");
     expect(dossie).toContain("Tabela de Custos do A* por Tempo");
     expect(dossie).toContain("| Semáforos | Conversões |");
+    // Segundos por tipo em cada trecho (TASK-BG-073): direita 2,1 s, esquerda 7,3 s, sem retorno.
+    expect(dossie).toContain("↱1 (2 s) · ↰1 (7 s) · ↺0 (0 s)");
   });
 
   it("delta da explicabilidade sai com sinal certo, em segundos quando a decisao e por tempo", () => {
