@@ -20,8 +20,8 @@ export interface OrtoolsSolveRequest {
   readonly matrix: readonly (readonly number[])[];
   /** Identificadores estáveis correspondentes a cada índice 0..N-1. */
   readonly nodeIds: readonly string[];
-  /** Índice do ponto de partida obrigatório (ex.: depósito ou extremidade inicial). */
-  readonly startIndex: number;
+  /** Índice do ponto de partida (opcional; se omitido ou nulo, o sequenciamento tem início livre). */
+  readonly startIndex?: number | null;
   /** Índice do ponto de término (opcional; se omitido ou nulo, o sequenciamento é aberto). */
   readonly endIndex?: number | null;
   /** Tempos adicionais de serviço por nó em segundos (caminhada + atendimento). */
@@ -99,8 +99,10 @@ export function validateOrtoolsRequest(req: OrtoolsSolveRequest): ValidationResu
     }
   }
 
-  if (typeof req.startIndex !== "number" || req.startIndex < 0 || req.startIndex >= n) {
-    errors.push(`startIndex fora dos limites (0..${n - 1}): ${req.startIndex}`);
+  if (req.startIndex !== undefined && req.startIndex !== null) {
+    if (typeof req.startIndex !== "number" || req.startIndex < 0 || req.startIndex >= n) {
+      errors.push(`startIndex fora dos limites (0..${n - 1}): ${req.startIndex}`);
+    }
   }
 
   if (req.endIndex !== undefined && req.endIndex !== null) {

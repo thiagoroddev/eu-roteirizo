@@ -85,6 +85,7 @@
 | 08/10/26 19:49 | [`TASK-BG-071`](./2026-10-08--19h49--TASK-BG-071--estudo-humano.md) | BG | Laboratorio: achados da revisao leve da TASK-BG-068 (ordem da secao de caminhada, velocidade padrao, texto do mapa) | 6/6 de TASK-BG-062 | concluida | nao_requer |
 | 08/10/26 20:26 | [`TASK-CHORE-059`](./2026-10-08--20h26--TASK-CHORE-059--estudo-humano.md) | CHORE | Adicionar habilidades de roteirizacao geoespacial e avaliacao com gatilhos de revisao | 4/4 de TASK-CHORE-055 | concluida | nao_requer |
 | 08/10/26 20:35 | [`TASK-BG-070`](./2026-10-08--20h35--TASK-BG-070--estudo-humano.md) | BG | Laboratorio: popup de todo endereco com a distancia pela rede ate a ancora e rotulo da linha reta | 5/6 de TASK-BG-062 | concluida | nao_requer |
+| 09/10/26 01:23 | [`TASK-BG-072`](./2026-10-09--01h23--TASK-BG-072--estudo-humano.md) | BG | Laboratorio: corrigir ponto de partida do OR-Tools para suportar veiculo externo e inicio livre com testes automatizados | - | concluida | aprovado |
 | 10/09/26 16:33 | [`TASK-RF-030`](./2026-09-10--16h33--TASK-RF-030.md) | RF | Gerar ancoras livres e cobertura de entregas dentro do raio | 1/6 de TASK-RF-029 | concluida | aprovado |
 | 11/09/26 03:11 | [`TASK-SPIKE-002`](./2026-09-11--03h11--TASK-SPIKE-002.md) | SPIKE | Validar roteiros por pontos fundamentais e circuito de agrupamento configuravel | - | concluida | aprovado |
 | 11/09/26 06:04 | [`TASK-BG-014`](./2026-09-11--06h04--TASK-BG-014.md) | BG | Sumario e painel do mapa mostram distancia e tempo diferentes para o mesmo roteiro | - | concluida | aprovado |

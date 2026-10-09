@@ -89,7 +89,7 @@ describe("ortoolsRecipe", () => {
   });
 
   describe("runOrtoolsIndividual", () => {
-    it("resolve com sucesso ordenando entregas livres", async () => {
+    it("envia startIndex nulo para inicio livre permitindo que o solver otimize o ponto de partida", async () => {
       vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
         status: "SUCCESS",
         rawStatusName: "ROUTING_SUCCESS",
@@ -123,7 +123,7 @@ describe("ortoolsRecipe", () => {
       const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
       expect(callArg.nodeIds).toEqual(["d1", "d2", "d3"]);
       expect(callArg.serviceTimesSeconds).toBeDefined();
-      expect(callArg.startIndex).toBe(0);
+      expect(callArg.startIndex).toBeNull();
       expect(callArg.endIndex).toBeNull();
       expect(callArg.timeLimitSeconds).toBe(5);
     });
@@ -158,6 +158,50 @@ describe("ortoolsRecipe", () => {
       const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
       expect(callArg.startIndex).toBe(0); // d1 é index 0
       expect(callArg.endIndex).toBe(1); // d2 é index 1
+    });
+
+    it("inclui start-external na matriz e escolhe a primeira parada otima a partir do veiculo", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["start-external", "d2", "d1", "d3"],
+        orderIndices: [0, 2, 1, 3],
+        vehicleCost: 280,
+        serviceCost: 270,
+        totalCost: 550,
+        solveDurationMs: 35,
+        solverVersion: "9.15.6755",
+        diagnostics: ["Solução com partida veicular encontrada."],
+      });
+
+      const ctx: RecipeExecutionContext = {
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: PRESET_VEHICLE_DISTANCE,
+        endpoints: {
+          start: {
+            kind: "externalCoordinate",
+            externalCoordinate: { lat: -23.5, lng: -46.6 },
+          },
+          end: { kind: "free" },
+        },
+      };
+
+      const res = await runOrtoolsIndividual(ctx);
+
+      // A sequência retornada para o laboratório NÃO deve conter "start-external"
+      expect(res.sequence).toEqual(["d2", "d1", "d3"]);
+      expect(res.sequence).not.toContain("start-external");
+
+      expect(ortoolsClient.solveWithOrtoolsService).toHaveBeenCalledTimes(1);
+      const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
+      expect(callArg.nodeIds).toEqual(["start-external", "d1", "d2", "d3"]);
+      expect(callArg.startIndex).toBe(0);
+      expect(callArg.endIndex).toBeNull();
+      // start-external tem tempo de serviço 0
+      expect(callArg.serviceTimesSeconds?.[0]).toBe(0);
+      // Custo de retorno ao veículo em rota aberta é proibitivo (1e9)
+      expect(callArg.matrix[1][0]).toBe(1e9);
     });
 
     it("lida defensivamente com serviço offline sem lançar erro", async () => {
@@ -261,8 +305,47 @@ describe("ortoolsRecipe", () => {
 
       const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
       expect(callArg.nodeIds).toEqual(["stop1", "stop2"]);
+      expect(callArg.startIndex).toBeNull();
+      expect(callArg.endIndex).toBeNull();
+    });
+
+    it("runOrtoolsGrouped inclui start-external e preserva ancoras agrupadas", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["start-external", "stop1", "stop2"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 190,
+        serviceCost: 270,
+        totalCost: 460,
+        solveDurationMs: 25,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+
+      const ctx: RecipeExecutionContext = {
+        scenario: mockScenario,
+        stops: mockStops,
+        matrix: mockMatrix,
+        formula: PRESET_VEHICLE_DISTANCE,
+        endpoints: {
+          start: {
+            kind: "externalCoordinate",
+            externalCoordinate: { lat: -23.5, lng: -46.6 },
+          },
+          end: { kind: "free" },
+        },
+      };
+
+      const res = await runOrtoolsGrouped(ctx);
+      expect(res.sequence).toEqual(["stop1", "stop2"]);
+      expect(res.sequence).not.toContain("start-external");
+
+      const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
+      expect(callArg.nodeIds).toEqual(["start-external", "stop1", "stop2"]);
       expect(callArg.startIndex).toBe(0);
       expect(callArg.endIndex).toBeNull();
+      expect(callArg.serviceTimesSeconds?.[0]).toBe(0);
     });
 
     it("identifica parada inicial quando fixedDelivery é membro de cluster", async () => {

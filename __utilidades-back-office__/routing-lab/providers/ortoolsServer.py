@@ -54,8 +54,10 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
     start_time = time.perf_counter()
     matrix = payload.get("matrix", [])
     node_ids = payload.get("nodeIds", [])
-    start_index = int(payload.get("startIndex", 0))
-    end_index = payload.get("endIndex")
+    raw_start = payload.get("startIndex")
+    start_index = int(raw_start) if raw_start is not None else None
+    raw_end = payload.get("endIndex")
+    end_index = int(raw_end) if raw_end is not None else None
     service_times = payload.get("serviceTimesSeconds") or [0.0] * len(matrix)
     time_limit_sec = int(payload.get("timeLimitSeconds", 5))
     first_strategy = payload.get("firstSolutionStrategy", "PATH_CHEAPEST_ARC")
@@ -77,9 +79,32 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     is_open_route = (end_index is None)
+    is_free_start = (start_index is None)
 
-    # Rota aberta: adiciona dummy end node no índice real_n com custo zero
-    if is_open_route:
+    if is_free_start and is_open_route:
+        # Início livre e fim livre (circuito aberto completo)
+        n = real_n + 1
+        dummy_node = real_n
+        cost_matrix = [[0.0] * n for _ in range(n)]
+        for i in range(real_n):
+            for j in range(real_n):
+                cost_matrix[i][j] = float(matrix[i][j])
+            cost_matrix[i][dummy_node] = 0.0
+            cost_matrix[dummy_node][i] = 0.0
+        manager = pywrapcp.RoutingIndexManager(n, 1, [dummy_node], [dummy_node])
+    elif is_free_start and not is_open_route:
+        # Início livre com fim fixo
+        n = real_n + 1
+        dummy_node = real_n
+        cost_matrix = [[1e9] * n for _ in range(n)]
+        for i in range(real_n):
+            for j in range(real_n):
+                cost_matrix[i][j] = float(matrix[i][j])
+            cost_matrix[dummy_node][i] = 0.0
+        cost_matrix[dummy_node][dummy_node] = 0.0
+        manager = pywrapcp.RoutingIndexManager(n, 1, [dummy_node], [end_index])
+    elif not is_free_start and is_open_route:
+        # Início fixo com fim livre (rota aberta)
         n = real_n + 1
         dummy_node = real_n
         cost_matrix = [[0.0] * n for _ in range(n)]
@@ -89,10 +114,11 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
             cost_matrix[i][dummy_node] = 0.0
         manager = pywrapcp.RoutingIndexManager(n, 1, [start_index], [dummy_node])
     else:
+        # Início fixo e fim fixo (circuito fechado ou extremidades fixas)
         n = real_n
         dummy_node = -1
         cost_matrix = [[float(matrix[i][j]) for j in range(n)] for i in range(n)]
-        manager = pywrapcp.RoutingIndexManager(n, 1, [start_index], [int(end_index)])
+        manager = pywrapcp.RoutingIndexManager(n, 1, [start_index], [end_index])
 
     routing = pywrapcp.RoutingModel(manager)
 
@@ -138,7 +164,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
     index = routing.Start(0)
     while not routing.IsEnd(index):
         node = manager.IndexToNode(index)
-        if node != dummy_node:
+        if node != dummy_node and node < real_n:
             order_indices.append(node)
         index = solution.Value(routing.NextVar(index))
 
@@ -148,7 +174,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
         v = order_indices[k + 1]
         v_cost += float(matrix[u][v])
 
-    total_service = sum(float(service_times[idx]) for idx in order_indices if idx != start_index)
+    total_service = sum(float(service_times[idx]) for idx in order_indices if (start_index is None or idx != start_index))
     total_cost = v_cost + total_service
 
     status_canonical = "SUCCESS" if raw_status == 1 else "TIMEOUT" if raw_status == 3 else "SUCCESS"

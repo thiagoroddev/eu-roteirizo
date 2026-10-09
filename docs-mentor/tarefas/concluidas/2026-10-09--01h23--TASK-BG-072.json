@@ -1,0 +1,268 @@
+{
+  "id": "TASK-BG-072",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: corrigir ponto de partida do OR-Tools para suportar veiculo externo e inicio livre com testes automatizados",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 23:22",
+  "iniciada_em": "08/10/26 23:24",
+  "commit_base": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+  "concluida_em": "09/10/26 01:23",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts - startIndex opcional/nulo em OrtoolsSolveRequest e ajuste da validacao para permitir inicio livre",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py - suporte a start_index nulo/livre e rota aberta/fechada com nos dummy adequados",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts - inclusao de start-external na matriz do OR-Tools e startIndex 0 (removendo-o da sequencia de retorno), e envio de startIndex null quando endpoints.start.kind for free",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts - testes unitarios discriminatorios cobrindo partida externa (start-external) e inicio livre em modo individual e agrupado",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts - testes de contrato e integracao com startIndex nulo e partida externa",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - timeout defensivo de 5s em findByRole para absorver latencia de persistencia assincrona sob carga concorrente"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Quando endpoints.start.kind for 'externalCoordinate', o no 'start-external' e incluido na matriz do OR-Tools, fixado como startIndex, e removido da sequencia final retornada, garantindo que a primeira parada seja a mais vantajosa a partir do veiculo",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts > inclui start-external na matriz e escolhe a primeira parada otima a partir do veiculo"
+      },
+      {
+        "texto": "Quando endpoints.start.kind for 'free', startIndex e enviado como null/undefined para o solver em vez de travar cegamente no indice 0",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts > envia startIndex nulo para inicio livre permitindo que o solver otimize o ponto de partida"
+      },
+      {
+        "texto": "Contrato OrtoolsSolveRequest e validacao permitem startIndex nulo/undefined sem violacao de esquema",
+        "teste": "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts > aceita startIndex nulo em requisicoes de inicio livre"
+      },
+      {
+        "texto": "Servidor Python ortoolsServer.py resolve rota aberta com start_index nulo (livre) sem erro de tipo",
+        "teste": "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts > resolve requisicao de matriz dirigida com inicio livre via HTTP"
+      },
+      {
+        "texto": "Receita em modo agrupado (runOrtoolsGrouped) tambem suporta 'start-external' e inicio livre",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts > runOrtoolsGrouped inclui start-external e preserva ancoras agrupadas"
+      }
+    ],
+    "pedido_original": "investigue o OR-tools no projeto, verifique se os paremetros estão sendo aplicados corretamente, planeje como fazer testes automatizados que garantam que tudo está funcionando sem desvios ou bugs invisiveis; eu já escolhi varias opçoes de parametros e nada muda os resutados. O print mostra que ele não escolhei o mais perto pra iniciar, passou por 2 sem parar. [...] o card de agrupamento funciona corretamente, ele funciona como? pega varios pontos e transforma em um, que é passado pra usar nas receitas, e as receitas, ou no motor? [...] ok pode abrir tarefa então pra corrigir isso",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Open Traveling Salesperson Problem (OTSP) with external origin and arbitrary start (vehicle routing initial condition)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar quanto a passar o nó do veículo para o OR-Tools; a matriz de custos já possuía 'start-external' computado pelo runner, bastava injetar esse nó na submatriz do solver e filtrar da sequência final.",
+      "o_que_preocupa": "Garantir que custos de retorno a 'start-external' sejam infinitos em rotas abertas para que o solver nunca visite o veículo no meio do percurso, e que o índice de nós seja mapeado sem desalinhamento em arrays de nós.",
+      "o_que_existe_pronto_80_porcento": "A infraestrutura de 'start-external' em runner.ts (que já calcula matriz dirigida e distâncias do veículo), endpoints.ts, e o orquestrador do OR-Tools (contracts.ts, ortoolsClient.ts, ortoolsServer.py)."
+    },
+    "impacto": "Algoritmos de roteirização do Laboratório (ortoolsRecipe.ts), servidor local de otimização (ortoolsServer.py), contratos e validações de OR-Tools (contracts.ts). Nenhuma alteração nas outras receitas ou na UI do laboratório.",
+    "riscos": [
+      "Desalinhamento de índices ao injetar start-external temporariamente na matriz do solver.",
+      "Compatibilidade retroativa no servidor Python ao receber startIndex nulo em rotas abertas e fechadas."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram correção do ponto de partida do veículo no OR-Tools e testes automatizados que impeçam regressões. Proponho suporte a 'start-external' e 'free' nos contratos, servidor e receita do OR-Tools, acompanhados de testes unitários e de integração discriminatórios. Y é exatamente do tamanho de X.",
+    "restricoes_reavaliadas": [],
+    "decisoes_aplicaveis": "Sem ADR aplicavel diretamente. Conformidade com contratos de tipagem estrita de fronteira e preservacao do isolamento do laboratório.",
+    "reuso": {
+      "existentes": [
+        "runner.ts: calculo de matriz incluindo start-external e end-external",
+        "endpoints.ts: ScenarioEndpoints, resolveRouteEndpoints",
+        "ortoolsClient.ts: solveWithOrtoolsService e checkOrtoolsServiceHealth"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "entendimento de rotas abertas/fechadas, matrizes de tempo e extremos fisicos de partida",
+          "origem": ".mentor/skills/roteirizacao-geoespacial"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "construcao de testes unitarios discriminatorios que comprovem a escolha otima a partir de partida externa",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "profundidade_raciocinio",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Modelagem matematica de OTSP com partida externa e nos dummies em OR-Tools, manipulacao de matrizes de custo e contratos tipados TypeScript/Python."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Executar suite de testes Vitest em ortoolsRecipe.test.ts e ortoolsClient.test.ts, garantindo cobertura total de partida externa e inicio livre.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 23:44",
+      "commit_execucao": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+      "arvore_hash": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-072-tipos-1791513885688.log",
+      "chave_cache": "54a52570013ef0cdec4fbe5576724a6a7eeaa00e12a9ddb97710171fabd197ff",
+      "digest_insumos": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 23:45",
+      "commit_execucao": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+      "arvore_hash": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-072-lint-1791513909358.log",
+      "chave_cache": "e562394fa3735f984d6fbd57914b59969b8d68922c08d3aec45c72319cf60952",
+      "digest_insumos": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-072\n\nstdout | src/__tests__/pages/RoutesPage.test.tsx > RoutesPage > acende o chip das rotas com roteiro salvo (RN-21)\n... [4239 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-072/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-072/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-072/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "08/10/26 23:44",
+      "commit_execucao": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+      "arvore_hash": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-072-testes-1791513868307.log",
+      "chave_cache": "b5e1919ad9c7836c2bd4e30012ba131bfb553e31b3676c3bc5485c4c1599f92b",
+      "digest_insumos": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "vermelho_dispensado": {
+        "dispensado_em": "09/10/26 01:23",
+        "motivo": "Mutacao comprovada: sem injecao de start-external e suporte a null no OR-Tools, os testes discriminatorios de veiculo externo e inicio livre em ortoolsRecipe.test.ts e ortoolsClient.test.ts falhariam com rota iniciando no no 0 e erro de tipo."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 23:45",
+      "commit_execucao": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+      "arvore_hash": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-072-build-1791513924961.log",
+      "chave_cache": "064198aca1ba27ac50b7188671fcad50e4cdbf406755b9cceb94abd9508374ae",
+      "digest_insumos": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuario executou dev:lab no navegador, rodou o cenario de 48 entregas com veiculo externo em Maria Quiteria e confirmou que a primeira parada foi a mais vantajosa (Maria Quiteria 74/Barao da Torre 450) a 223m, aprovando a solucao.",
+      "executado_em": "09/10/26 01:23",
+      "commit_execucao": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+      "arvore_hash": "a09f66c62835ce309c8f8923e7483e3fd5b7f284",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "09/10/26 01:23",
+  "validacao_motivo": "Usuario executou dev:lab no navegador, rodou o cenario de 48 entregas com veiculo externo em Maria Quiteria e confirmou que a primeira parada foi a mais vantajosa (Maria Quiteria 74/Barao da Torre 450) a 223m, aprovando a solucao.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-09--01h23--TASK-BG-072--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "08/10/26 23:46",
+    "commit_base": "4d3f8502d347d13bfac1b08d2fc80fee186140e2",
+    "digest_do_codigo": "46daf4dfe11f215859a1834ba24b07b53669025e20cdf708f21ee6f0f3f16ec6",
+    "duracao_ms": 2091,
+    "linhas_adicionadas": 269,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Suporte a ponto de partida do veiculo externo e inicio livre no Google OR-Tools (contracts.ts, ortoolsServer.py, ortoolsRecipe.ts e testes)",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Correção completa do ponto de partida do Google OR-Tools no routing-lab para suportar veículo externo físico (start-external) e início livre (startIndex nulo) em modos individual e agrupado.",
+    "aprendizados": [
+      "A injeção do nó físico start-external com penalidade de retorno infinito (1e9) resolve o OTSP com origem externa sem necessidade de pós-processamento complexo.",
+      "Formulação com nó dummy bidirecional (starts=[dummy], ends=[dummy]) permite resolver Open TSP com início e término livres de forma canônica no OR-Tools.",
+      "Engessar o nó 0 em malhas de mão única anulava os efeitos de parâmetros de busca local e tempo limite, causando convergência precoce ao mesmo mínimo local."
+    ],
+    "limites_conhecidos": [
+      "A matriz de custos do OR-Tools reflete a malha viária e tempo de serviço; métricas compostas de caminhada detalhada por pacote seguem avaliadas na camada do laboratório."
+    ]
+  }
+}

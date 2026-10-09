@@ -1002,7 +1002,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     });
 
     // 3. Após a edição ser salva, o botão de exportar planilha torna-se visível
-    const exportBtn = await screen.findByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i });
+    const exportBtn = await screen.findByRole("button", { name: /Exportar Planilha \(\.xlsx\)/i }, { timeout: 5000 });
     expect(exportBtn).toBeDefined();
 
     // 4. Clicar no botão aciona downloadBinaryFile

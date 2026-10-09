@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { checkOrtoolsServiceHealth, solveWithOrtoolsService } from "./ortoolsClient";
 import { ASYMMETRIC_4NODE_REQUEST } from "../spikes/ortools/fixtures/syntheticMatrix";
-import type { OrtoolsSolveRequest } from "../spikes/ortools/contracts";
+import { type OrtoolsSolveRequest, validateOrtoolsRequest } from "../spikes/ortools/contracts";
 import { spawn, type ChildProcess } from "child_process";
 import * as path from "path";
 import * as fs from "fs";
@@ -40,6 +40,22 @@ describe("OR-Tools Client · Resiliência e Fallback Offline", () => {
 
     expect(res.status).toBe("FAILED");
     expect(res.rawStatusName).toBe("INVALID_REQUEST");
+  });
+
+  it("aceita startIndex nulo em requisicoes de inicio livre", () => {
+    const freeReq: OrtoolsSolveRequest = {
+      matrix: [
+        [0, 10],
+        [10, 0],
+      ],
+      nodeIds: ["a", "b"],
+      startIndex: null,
+      endIndex: null,
+    };
+
+    const validation = validateOrtoolsRequest(freeReq);
+    expect(validation.isValid).toBe(true);
+    expect(validation.errors).toHaveLength(0);
   });
 });
 
@@ -112,5 +128,30 @@ describe("OR-Tools Client & Server · Integração Real Local", () => {
     expect(res.vehicleCost).toBe(450);
     expect(res.solveDurationMs).toBeGreaterThanOrEqual(0);
     expect(typeof res.solverVersion).toBe("string");
+  }, 15000);
+
+  it("resolve requisicao de matriz dirigida com inicio livre via HTTP", async () => {
+    if (!serverStarted) {
+      return;
+    }
+
+    const res = await solveWithOrtoolsService(
+      {
+        ...ASYMMETRIC_4NODE_REQUEST,
+        startIndex: null,
+        endIndex: null,
+        timeLimitSeconds: 1,
+      },
+      {
+        baseUrl: testUrl,
+        timeoutMs: 10000,
+      }
+    );
+
+    expect(res.status).toBe("SUCCESS");
+    expect(res.rawStatusName).toBe("ROUTING_SUCCESS");
+    expect(res.sequence).toHaveLength(4);
+    expect(new Set(res.sequence)).toEqual(new Set(["depot", "delivery_A", "delivery_B", "delivery_C"]));
+    expect(res.solveDurationMs).toBeGreaterThanOrEqual(0);
   }, 15000);
 });

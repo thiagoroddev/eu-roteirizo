@@ -46,31 +46,64 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
     serviceTimeSeconds: computeDeliveryServiceSeconds(d, DEFAULT_OPERATIONAL_ASSUMPTIONS).serviceSeconds,
   }));
 
+  const isExternalStart = ctx.endpoints.start.kind === "externalCoordinate" && Boolean(ctx.endpoints.start.externalCoordinate);
+  const isExternalEnd = ctx.endpoints.end.kind === "externalCoordinate" && Boolean(ctx.endpoints.end.externalCoordinate);
+
+  const allItems: Array<{ id: string; serviceTimeSeconds: number }> = [];
+  if (isExternalStart) {
+    allItems.push({ id: "start-external", serviceTimeSeconds: 0 });
+  }
+  allItems.push(...items);
+  if (isExternalEnd) {
+    allItems.push({ id: "end-external", serviceTimeSeconds: 0 });
+  }
+
   // Constrói matriz NxN de custos dirigida a partir da matriz do motor ativo
-  const n = items.length;
+  const n = allItems.length;
   const costMatrix: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
 
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       if (i !== j) {
-        costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(items[i].id, items[j].id) : ctx.matrix.getDuration(items[i].id, items[j].id);
+        const fromId = allItems[i].id;
+        const toId = allItems[j].id;
+
+        if (toId === "start-external") {
+          if (ctx.endpoints.end.kind === "returnToOrigin") {
+            costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, "start-external") : ctx.matrix.getDuration(fromId, "start-external");
+          } else {
+            // Em rota aberta, impede revisitas ao ponto inicial veicular
+            costMatrix[i][j] = 1e9;
+          }
+        } else if (fromId === "end-external") {
+          costMatrix[i][j] = 1e9;
+        } else {
+          costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, toId) : ctx.matrix.getDuration(fromId, toId);
+        }
       }
     }
   }
 
   // Mapeia endpoints do cenário
-  let startIndex: number | undefined;
-  let endIndex: number | undefined;
+  let startIndex: number | null = null;
+  let endIndex: number | null = null;
 
-  if (ctx.endpoints.start.kind === "fixedDelivery" && ctx.endpoints.start.deliveryId) {
+  if (isExternalStart) {
+    startIndex = 0;
+  } else if (ctx.endpoints.start.kind === "fixedDelivery" && ctx.endpoints.start.deliveryId) {
     const fixedId = ctx.endpoints.start.deliveryId;
-    const idx = items.findIndex((item) => item.id === fixedId);
+    const idx = allItems.findIndex((item) => item.id === fixedId);
     if (idx >= 0) startIndex = idx;
   }
 
-  if (ctx.endpoints.end.kind === "fixedDelivery" && ctx.endpoints.end.deliveryId) {
+  if (isExternalEnd) {
+    endIndex = allItems.findIndex((item) => item.id === "end-external");
+    if (endIndex < 0) endIndex = null;
+  } else if (ctx.endpoints.end.kind === "returnToOrigin") {
+    endIndex = startIndex;
+  } else if (ctx.endpoints.end.kind === "fixedDelivery" && ctx.endpoints.end.deliveryId) {
     const fixedId = ctx.endpoints.end.deliveryId;
-    const idx = items.findIndex((item) => item.id === fixedId);
+    const idx = allItems.findIndex((item) => item.id === fixedId);
     if (idx >= 0) endIndex = idx;
   }
 
@@ -78,10 +111,10 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
 
   const solveRequest: OrtoolsSolveRequest = {
     matrix: costMatrix,
-    nodeIds: items.map((i) => i.id),
-    startIndex: startIndex ?? 0,
-    endIndex: endIndex ?? null,
-    serviceTimesSeconds: items.map((i) => i.serviceTimeSeconds),
+    nodeIds: allItems.map((i) => i.id),
+    startIndex,
+    endIndex,
+    serviceTimesSeconds: allItems.map((i) => i.serviceTimeSeconds),
     timeLimitSeconds,
     firstSolutionStrategy: (params?.firstSolutionStrategy as OrtoolsFirstSolutionStrategy) ?? "AUTOMATIC",
     localSearchMetaheuristic: (params?.localSearchMetaheuristic as OrtoolsLocalSearchMetaheuristic) ?? "GUIDED_LOCAL_SEARCH",
@@ -98,13 +131,14 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
 
   if (isSuccess && response.sequence.length > 0) {
+    const cleanSequence = response.sequence.filter((id) => id !== "start-external" && id !== "end-external");
     const decisionTrace =
-      (ctx.captureDecisionTrace ?? true) && response.sequence.length > 1
-        ? generateSequenceDecisionTraces(response.sequence, ctx.scenario.deliveries, ctx.matrix, `Sequência otimizada pelo Google OR-Tools (${response.rawStatusName})`)
+      (ctx.captureDecisionTrace ?? true) && cleanSequence.length > 1
+        ? generateSequenceDecisionTraces(cleanSequence, ctx.scenario.deliveries, ctx.matrix, `Sequência otimizada pelo Google OR-Tools (${response.rawStatusName})`)
         : undefined;
 
     return {
-      sequence: response.sequence,
+      sequence: cleanSequence,
       operationsCount,
       budgetExhausted: false,
       decisionTrace,
@@ -162,30 +196,69 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
     };
   });
 
-  const n = items.length;
+  const isExternalStart = ctx.endpoints.start.kind === "externalCoordinate" && Boolean(ctx.endpoints.start.externalCoordinate);
+  const isExternalEnd = ctx.endpoints.end.kind === "externalCoordinate" && Boolean(ctx.endpoints.end.externalCoordinate);
+
+  const allItems: Array<{ id: string; serviceTimeSeconds: number }> = [];
+  if (isExternalStart) {
+    allItems.push({ id: "start-external", serviceTimeSeconds: 0 });
+  }
+  allItems.push(...items);
+  if (isExternalEnd) {
+    allItems.push({ id: "end-external", serviceTimeSeconds: 0 });
+  }
+
+  const n = allItems.length;
   const costMatrix: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
 
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       if (i !== j) {
-        costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(items[i].id, items[j].id) : ctx.matrix.getDuration(items[i].id, items[j].id);
+        const fromId = allItems[i].id;
+        const toId = allItems[j].id;
+
+        if (toId === "start-external") {
+          if (ctx.endpoints.end.kind === "returnToOrigin") {
+            costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, "start-external") : ctx.matrix.getDuration(fromId, "start-external");
+          } else {
+            // Em rota aberta, impede revisitas ao ponto inicial veicular
+            costMatrix[i][j] = 1e9;
+          }
+        } else if (fromId === "end-external") {
+          costMatrix[i][j] = 1e9;
+        } else {
+          costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, toId) : ctx.matrix.getDuration(fromId, toId);
+        }
       }
     }
   }
 
   // Mapeia endpoints nas paradas correspondentes
-  let startIndex: number | undefined;
-  let endIndex: number | undefined;
+  let startIndex: number | null = null;
+  let endIndex: number | null = null;
 
-  if (ctx.endpoints.start.kind === "fixedDelivery" && ctx.endpoints.start.deliveryId) {
+  if (isExternalStart) {
+    startIndex = 0;
+  } else if (ctx.endpoints.start.kind === "fixedDelivery" && ctx.endpoints.start.deliveryId) {
     const fixedId = ctx.endpoints.start.deliveryId;
-    const idx = stops.findIndex((s) => s.deliveryIds.includes(fixedId));
+    const idx = allItems.findIndex((item) => {
+      const stop = stops.find((s) => s.id === item.id);
+      return stop ? stop.deliveryIds.includes(fixedId) : false;
+    });
     if (idx >= 0) startIndex = idx;
   }
 
-  if (ctx.endpoints.end.kind === "fixedDelivery" && ctx.endpoints.end.deliveryId) {
+  if (isExternalEnd) {
+    endIndex = allItems.findIndex((item) => item.id === "end-external");
+    if (endIndex < 0) endIndex = null;
+  } else if (ctx.endpoints.end.kind === "returnToOrigin") {
+    endIndex = startIndex;
+  } else if (ctx.endpoints.end.kind === "fixedDelivery" && ctx.endpoints.end.deliveryId) {
     const fixedId = ctx.endpoints.end.deliveryId;
-    const idx = stops.findIndex((s) => s.deliveryIds.includes(fixedId));
+    const idx = allItems.findIndex((item) => {
+      const stop = stops.find((s) => s.id === item.id);
+      return stop ? stop.deliveryIds.includes(fixedId) : false;
+    });
     if (idx >= 0) endIndex = idx;
   }
 
@@ -193,10 +266,10 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
 
   const solveRequest: OrtoolsSolveRequest = {
     matrix: costMatrix,
-    nodeIds: items.map((i) => i.id),
-    startIndex: startIndex ?? 0,
-    endIndex: endIndex ?? null,
-    serviceTimesSeconds: items.map((i) => i.serviceTimeSeconds),
+    nodeIds: allItems.map((i) => i.id),
+    startIndex,
+    endIndex,
+    serviceTimesSeconds: allItems.map((i) => i.serviceTimeSeconds),
     timeLimitSeconds,
     firstSolutionStrategy: (params?.firstSolutionStrategy as OrtoolsFirstSolutionStrategy) ?? "AUTOMATIC",
     localSearchMetaheuristic: (params?.localSearchMetaheuristic as OrtoolsLocalSearchMetaheuristic) ?? "GUIDED_LOCAL_SEARCH",
@@ -213,8 +286,9 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
 
   if (isSuccess && response.sequence.length > 0) {
+    const cleanSequence = response.sequence.filter((id) => id !== "start-external" && id !== "end-external");
     return {
-      sequence: response.sequence,
+      sequence: cleanSequence,
       operationsCount,
       budgetExhausted: false,
       diagnostics: [
