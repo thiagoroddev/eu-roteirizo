@@ -1,0 +1,104 @@
+{
+  "id": "romaneio_1791547328306_multi-package",
+  "revision": 1,
+  "title": "Romaneio: multi-package (3 paradas, 3 pacotes)",
+  "importedAt": "2026-10-09T12:02:08.306Z",
+  "deliveries": [
+    {
+      "id": "del_addr:de teste|1",
+      "pointId": "addr:de teste|1",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.205
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "TEST-0-0",
+          "trackingNumber": "TEST-0-0",
+          "addressRaw": "Rua de Teste, 1, Apto 1",
+          "deliveryUnitKey": "addr:de teste|1#res",
+          "originalIndex": 1
+        }
+      ],
+      "importedSequence": 1,
+      "notes": "Rua de Teste, 1, Apto 1"
+    },
+    {
+      "id": "del_addr:de teste|101",
+      "pointId": "addr:de teste|101",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.204023128396884
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "TEST-1-0",
+          "trackingNumber": "TEST-1-0",
+          "addressRaw": "Rua de Teste, 101, Apto 2",
+          "deliveryUnitKey": "addr:de teste|101#res",
+          "originalIndex": 2
+        }
+      ],
+      "importedSequence": 2,
+      "notes": "Rua de Teste, 101, Apto 2"
+    },
+    {
+      "id": "del_addr:de teste|201",
+      "pointId": "addr:de teste|201",
+      "coordinate": {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.984,
+          "lng": -43.20304625679376
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "TEST-2-0",
+          "trackingNumber": "TEST-2-0",
+          "addressRaw": "Rua de Teste, 201, Apto 3",
+          "deliveryUnitKey": "addr:de teste|201#res",
+          "originalIndex": 3
+        }
+      ],
+      "importedSequence": 3,
+      "notes": "Rua de Teste, 201, Apto 3"
+    }
+  ],
+  "importedOrder": [
+    "del_addr:de teste|1",
+    "del_addr:de teste|101",
+    "del_addr:de teste|201"
+  ],
+  "endpoints": {
+    "start": {
+      "kind": "free"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "atCodes": [
+    "AT-TEST"
+  ],
+  "sourceFileName": "multi-package.xlsx",
+  "importOrigin": "raw-manifest"
+}

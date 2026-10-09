@@ -814,12 +814,9 @@ describe("TASK-CHORE-056: analise de lacunas de habilidades", () => {
 
     const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
     for (const arquivo of ["skills/planejamento/SKILL.md", "processos/planejamento.md", "skills/revisao/SKILL.md", "processos/tarefa.md"]) {
-      expect(patches.patches).toContainEqual(
-        expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C056") })
-      );
+      expect(patches.patches).toContainEqual(expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C056") }));
       // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
-      expect(patches.patches.some((p) => p.arquivo === arquivo &&
-        (p.tarefa_ref === "TASK-CHORE-056" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-056 C"))))).toBe(true);
+      expect(patches.patches.some((p) => p.arquivo === arquivo && (p.tarefa_ref === "TASK-CHORE-056" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-056 C"))))).toBe(true);
     }
 
     const registro = ler("docs-mentor/melhorias-do-pacote.md");
@@ -1056,12 +1053,9 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
       "scripts/cmd-tarefa.ts",
       "scripts/cmd-revisar.ts",
     ]) {
-      expect(patches.patches).toContainEqual(
-        expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C059") })
-      );
+      expect(patches.patches).toContainEqual(expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C059") }));
       // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
-      expect(patches.patches.some((p) => p.arquivo === arquivo &&
-        (p.tarefa_ref === "TASK-CHORE-059" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-059 C"))))).toBe(true);
+      expect(patches.patches.some((p) => p.arquivo === arquivo && (p.tarefa_ref === "TASK-CHORE-059" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-059 C"))))).toBe(true);
     }
   }, 30_000);
 });
@@ -1111,8 +1105,7 @@ describe("TASK-CHORE-061: lembrete da revisao geral no lugar da cadencia do lote
   const contextoReal = () => JSON.parse(readFileSync(join(process.cwd(), "docs-mentor", "contexto.json"), "utf8"));
   const limites = { aviso_em_tarefas: 2, atraso_em_tarefas: 3, bloqueio_em_tarefas: 4 };
   const concluir = (raiz: string, id: string, quando: string) =>
-    writeFileSync(join(raiz, "docs-mentor", "tarefas", "concluidas", `2026-01-01--00h00--${id}.json`),
-      JSON.stringify({ id, estado: "concluida", concluida_em: quando }));
+    writeFileSync(join(raiz, "docs-mentor", "tarefas", "concluidas", `2026-01-01--00h00--${id}.json`), JSON.stringify({ id, estado: "concluida", concluida_em: quando }));
   const registrarRg = (raiz: string, id: string, cabecalho: string) =>
     writeFileSync(join(raiz, "docs-mentor", "arquitetura", "revisoes-gerais", `${id}.md`), `---\nid: ${id}\n${cabecalho}---\n\n# ${id}\n`);
   const projeto = async (corpo: (raiz: string, m: typeof import("../.mentor/scripts/revisao-geral.ts")) => void | Promise<void>) => {
@@ -1207,8 +1200,14 @@ describe("TASK-CHORE-061: lembrete da revisao geral no lugar da cadencia do lote
 });
 
 describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () => {
-  const entrada = (tarefa_ref: string, evidencia_teste: string | null, digest_local = "aaaa") =>
-    ({ arquivo: "scripts/x.ts", versao_base: "0.16.0", digest_base: "base", digest_local, tarefa_ref, evidencia_teste });
+  const entrada = (tarefa_ref: string, evidencia_teste: string | null, digest_local = "aaaa") => ({
+    arquivo: "scripts/x.ts",
+    versao_base: "0.16.0",
+    digest_base: "base",
+    digest_local,
+    tarefa_ref,
+    evidencia_teste,
+  });
 
   it("C062-1: registrar sobre duas entradas antigas deixa uma, com a evidencia anterior no historico", async () => {
     const raiz = mkdtempSync(join(tmpdir(), "chore-062-"));
@@ -1219,19 +1218,24 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
       writeFileSync(join(raiz, ".mentor", "scripts", "x.ts"), "export const x = 2\n");
       writeFileSync(join(raiz, ".mentor", "manifesto.json"), JSON.stringify({ versao: "0.16.0", arquivos: { "scripts/x.ts": "base" } }));
       writeFileSync(join(raiz, "docs-mentor", "contexto.json"), "{}");
-      writeFileSync(join(raiz, "docs-mentor", "patches-do-pacote.json"), JSON.stringify({ versao_pacote: "0.16.0", patches: [
-        entrada("TASK-CHORE-053", null, "velho"),
-        { ...entrada("TASK-CHORE-001", null), arquivo: "scripts/y.ts" },
-        entrada("TASK-CHORE-059", "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5"),
-      ] }));
+      writeFileSync(
+        join(raiz, "docs-mentor", "patches-do-pacote.json"),
+        JSON.stringify({
+          versao_pacote: "0.16.0",
+          patches: [
+            entrada("TASK-CHORE-053", null, "velho"),
+            { ...entrada("TASK-CHORE-001", null), arquivo: "scripts/y.ts" },
+            entrada("TASK-CHORE-059", "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5"),
+          ],
+        })
+      );
       process.env["MENTOR_RAIZ"] = raiz;
       const { registrarPatch } = await import("../.mentor/scripts/cmd-patches.ts");
       expect(registrarPatch("scripts/x.ts", { tarefa: "TASK-CHORE-099", teste: "docs-mentor/melhorias-do-pacote.test.ts > C099-1" })).toBe(0);
       const { patches } = JSON.parse(readFileSync(join(raiz, "docs-mentor", "patches-do-pacote.json"), "utf8"));
       expect(patches.map((p: { arquivo: string }) => p.arquivo)).toEqual(["scripts/x.ts", "scripts/y.ts"]);
       expect(patches[0].tarefa_ref).toBe("TASK-CHORE-099");
-      expect(patches[0].evidencia_teste).toBe(
-        "docs-mentor/melhorias-do-pacote.test.ts > C099-1; antes TASK-CHORE-053; TASK-CHORE-059 C059-1..C059-5");
+      expect(patches[0].evidencia_teste).toBe("docs-mentor/melhorias-do-pacote.test.ts > C099-1; antes TASK-CHORE-053; TASK-CHORE-059 C059-1..C059-5");
     } finally {
       if (antes === undefined) delete process.env["MENTOR_RAIZ"];
       else process.env["MENTOR_RAIZ"] = antes;
@@ -1241,8 +1245,7 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
 
   it("C062-2: historico acumula sem repetir, sem evidencia propria e sem citar a propria tarefa", async () => {
     const { consolidarPatch } = await import("../.mentor/scripts/cmd-patches.ts");
-    const primeira = consolidarPatch([entrada("TASK-CHORE-050", "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050")],
-      entrada("TASK-CHORE-061", null));
+    const primeira = consolidarPatch([entrada("TASK-CHORE-050", "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-050")], entrada("TASK-CHORE-061", null));
     expect(primeira).toHaveLength(1);
     expect(primeira[0].evidencia_teste).toBe("antes TASK-CHORE-050");
     const segunda = consolidarPatch(primeira, entrada("TASK-CHORE-062", "C062"));
@@ -1252,8 +1255,7 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
   });
 
   it("C062-3: o registro do projeto tem uma entrada por arquivo e o historico das duplicatas antigas", () => {
-    const { patches } = JSON.parse(readFileSync(join(process.cwd(), "docs-mentor", "patches-do-pacote.json"), "utf8")) as
-      { patches: Array<{ arquivo: string; evidencia_teste: string | null }> };
+    const { patches } = JSON.parse(readFileSync(join(process.cwd(), "docs-mentor", "patches-do-pacote.json"), "utf8")) as { patches: Array<{ arquivo: string; evidencia_teste: string | null }> };
     const arquivos = patches.map((p) => p.arquivo);
     expect(new Set(arquivos).size).toBe(arquivos.length);
     const evidencia = (arquivo: string) => patches.find((p) => p.arquivo === arquivo)?.evidencia_teste ?? "";

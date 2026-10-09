@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "runId": "run_2026-10-09T06-31-48-352Z",
+  "exitCode": 2,
+  "findings": [
+    {
+      "code": "legacy-manifest",
+      "classification": "measurement-limit",
+      "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526587638"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526596958"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526606381"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526616804"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_nearest-neighbor-grouped-v1"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_two-opt-grouped-v1"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_relocate-grouped-v1"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_cheapest-insertion-grouped-v1"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_spike-grouped-lab-v1"
+    },
+    {
+      "code": "matrix-evidence-missing",
+      "classification": "insufficient-evidence",
+      "message": "Sem matriz de origem não é possível conferir custos por par nem qualidade de ordenação.",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_ortools-grouped-v1"
+    }
+  ],
+  "coverage": [
+    {
+      "scope": "source-identity",
+      "status": "checked"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526587638"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526587638"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526587638"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526587638"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526596958"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526596958"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526596958"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526596958"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526606381"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526606381"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526606381"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526606381"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526616804"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526616804"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526616804"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_custom-ortools-grouped-v1-1791526616804"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_two-opt-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_two-opt-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_two-opt-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_two-opt-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_relocate-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_relocate-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_relocate-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_relocate-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_ortools-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_ortools-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_ortools-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_ortools-grouped-v1"
+    },
+    {
+      "scope": "candidate-contract",
+      "status": "not-applicable",
+      "attemptId": "run_2026-10-09T06-31-48-352Z_human-reference"
+    }
+  ],
+  "limitations": [
+    "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+    "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+    "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+    "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+    "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+  ],
+  "inputs": [
+    {
+      "path": "/home/th/Downloads/experimento-run_2026-10-09T06-31-48-352Z.json",
+      "sha256": "44b3b022aa1a33d8c4f06c0b03a358dd7eb1a98212acd92362df4b1e52e5bc2b",
+      "bytes": 6542249
+    }
+  ]
+}

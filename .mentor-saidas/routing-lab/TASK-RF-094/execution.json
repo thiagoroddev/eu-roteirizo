@@ -1,0 +1,43 @@
+{
+  "createdAt": "2026-10-09T12:08:20.825Z",
+  "baseCommit": "75a0e1036a05da7438e326cdbf91887014abfd1b",
+  "branch": "codex/task-rf-094-lab-audit",
+  "implementationCommitted": false,
+  "node": "v26.10.0",
+  "runtime": {
+    "tsx": "4.23.15",
+    "vitest": "4.1.11"
+  },
+  "sourceSha256": {
+    "__utilidades-back-office__/routing-lab/node/audit.test.ts": "07d2d53009abe799e8d31937902f334fa8cba592c9b61e7cbdd3ef6028da7c9b",
+    "__utilidades-back-office__/routing-lab/node/audit.ts": "2ffa4fc877f9d6fd25522183302fa2cfe2bd3d80c030211a4c28c22458fd4ccd",
+    "__utilidades-back-office__/routing-lab/node/oracles.test.ts": "21a7961c6443b7cfbba470c645ef5d063bc03fc15481e85d7644ed8c1452fca1",
+    "__utilidades-back-office__/routing-lab/node/oracles.ts": "e69b5e35ca708728d56efe47cc5b3450cba6f79fe5b2dc87f54c4e975e4fb752"
+  },
+  "newTests": 24,
+  "suite": {
+    "files": 167,
+    "tests": 1879
+  },
+  "scopes": "Offline auditor and bounded independent oracles only; no calls to street engines or solvers during replays.",
+  "synchronizedCommit": "c63b09765c12b312637884922cb98df1800c7c07",
+  "branchCommitBeforeImplementationCommit": "c63b09765c12b312637884922cb98df1800c7c07",
+  "finalGates": {
+    "tipos": {
+      "path": "docs-mentor/.evidencias/logs/TASK-RF-094-tipos-1791571553321.log",
+      "sha256": "e485ef28dcbd7ceccfac945df5e5d1159d88ae51fd61466f016e2cbc917f259e"
+    },
+    "lint": {
+      "path": "docs-mentor/.evidencias/logs/TASK-RF-094-lint-1791571625928.log",
+      "sha256": "39e3502491dbe3747d1add723995f5b1f00719d6190958d13491bcad7ff9d7c7"
+    },
+    "testes": {
+      "path": "docs-mentor/.evidencias/logs/TASK-RF-094-testes-1791571672043.log",
+      "sha256": "11f2069a4c0acf194327b33cdf1550801a3acf8e0b096f333cc82037f62f2d92"
+    },
+    "build": {
+      "path": "docs-mentor/.evidencias/logs/TASK-RF-094-build-1791571692609.log",
+      "sha256": "9233996ddef5731090dc38e203245a2c2d364a391536c377e2f7c8b1a7f8d6a6"
+    }
+  }
+}

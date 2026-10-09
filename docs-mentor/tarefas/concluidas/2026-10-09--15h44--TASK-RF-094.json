@@ -1,0 +1,442 @@
+{
+  "id": "TASK-RF-094",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Auditar artefatos do laboratorio offline com oraculos independentes e controles de integridade, custo e identidade dos pacotes",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Ferramenta experimental interna do routing-lab, primeira fatia do plano TASK-BG-075 aprovado; nao altera regra funcional do PWA.",
+  "criada_em": "09/10/26 05:01",
+  "iniciada_em": "09/10/26 05:03",
+  "commit_base": "75a0e1036a05da7438e326cdbf91887014abfd1b",
+  "concluida_em": "09/10/26 15:44",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "__utilidades-back-office__/routing-lab/node/audit.test.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.test.ts",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "package.json",
+      "package-lock.json",
+      "docs-mentor/padroes-de-stack/tsx.md",
+      "docs-mentor/tarefas/abertas/TASK-RF-094.json",
+      "docs-mentor/tarefas/abertas/TASK-RF-094.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json",
+      "docs-mentor/contexto.json",
+      "docs-mentor/contexto.md",
+      "docs-mentor/tarefas/backlog.md",
+      "docs-mentor/tarefas/reserva.md",
+      ".mentor-saidas/routing-lab/TASK-RF-094/**",
+      ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/**",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      "docs-mentor/melhorias-do-pacote.test.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Auditor detecta perna ausente, entrega/pacote perdido, destino omitido e retorno sem custo; controles íntegros não produzem estes achados.",
+        "teste": "node/audit.test.ts: contraexemplos e controles discriminatórios; prova por mutação.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "24 testes novos passaram; contraprovas incluem perna removida/invertida/duplicada, retorno, extremo fixo, identidade perdida e controle tres pontos/cinco pacotes. Quatro mutantes mortos: .mentor-saidas/routing-lab/TASK-RF-094/mutations_2026-10-09T12-02-44.554Z/summary.json; suite registrada: docs-mentor/.evidencias/logs/TASK-RF-094-testes-1791547469573.log.",
+          "log_ref": null,
+          "executado_em": "09/10/26 09:07"
+        }
+      },
+      {
+        "texto": "Oráculos independentes conferem custos conhecidos e limitam enumeração a até oito entregas; falta de evidência não vira aprovado.",
+        "teste": "node/oracles.test.ts: grafo dirigido, manobra proibida, extremos, custos e limites da enumeração.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Oraculos independentes testados com custos conhecidos, matriz dirigida, fechamento, extremos externos/fixos, no/only turn, via-way, falta de matriz e limite de oito pontos; controles e regras constam em node/oracles.test.ts. Suite real: 167 arquivos, 1879 testes aprovados, log docs-mentor/.evidencias/logs/TASK-RF-094-testes-1791547469573.log. Sem afirmar otimo operacional ou certificacao OSM.",
+          "log_ref": null,
+          "executado_em": "09/10/26 09:07"
+        }
+      },
+      {
+        "texto": "Replay offline e CLI rejeitam entrada/opção inválida e emitem resultado estruturado com classificação explícita.",
+        "teste": "node/audit.test.ts: formatos, comandos e artefatos; smoke do comando sobre a campanha preservada.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Sete subprocessos CLI deram saidas esperadas 0/1/2; JSON/Markdown com hashes; rejeicao de formato/opcao invalida e diretorio preenchido testada. Evidencia: .mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/summary.json. XLSX atual e controle processados pelo importador real; arquivo original sem matriz ficou inconclusivo.",
+          "log_ref": null,
+          "executado_em": "09/10/26 09:07"
+        }
+      }
+    ],
+    "impacto": "Auditoria offline e CLI; sem alterar algoritmos, agrupamento ou validadores do produto.",
+    "riscos": [
+      "Oráculo repetir o erro do código.",
+      "Equivalência UI/CLI incompleta, defaults/fallbacks e proveniência insuficiente.",
+      "Restrição ou map matching perder legalidade; tiles e arredondamento alterarem comparações.",
+      "Benchmarks contaminados por concorrência e tempo contado como operações.",
+      "Campanha limitada não prova ausência de todo defeito ou correção do OSM real.",
+      "Falso positivo ao confundir pacotes, endereços, pontos e paradas: preservar rua+número como um ponto; detectar perda pelo multiconjunto de identidades e conteúdo, com controle de agrupamento normal."
+    ],
+    "dependencias_novas": [
+      "tsx: dependencia de desenvolvimento travada, para os scripts Node ja existentes e lab:audit."
+    ],
+    "proporcionalidade": "Primeira fatia aprovada, oito arquivos de implementacao/padrao. Testes de suite completa justificados pelo novo runtime dev, entrada de arquivos e invariantes compartilhadas. Evidencias auxiliares geradas e registros administrativos ficam declarados sem inflar sizing (ADR-012). Capturas de fonte renomeadas de .ts para .ts.txt, com SHA-256 original preservado; atualizacao documental de reproducao para manter lint sobre fontes executaveis sem ignorar regras. Ajuste incidental de cinco diferencas Prettier preexistentes no teste do Mentor para o gate global, sem alteracao semantica.",
+    "versao": 2,
+    "pedido_original": "o lab permite criar romaneios para teste, use-o para criar cenarios que gerem testes que evidenciam defeitos ou comportamento normal. Se esse recurso ainda não serve pra IA, planeje modifica-lo para tal. A tarefa não é só sobre or-tools; falta automação na detecção e obter os logs em tempo real para investigar receitas, motores e matriz.",
+    "solucao_sugerida": "Criar romaneios, executar os mesmos cálculos da tela em cada receita/motor e obter logs automaticamente, com evidência de falha ou eficiência.",
+    "problema_canonico": "Property-based testing, differential/metamorphic testing, independent test oracles, fault injection e experimentação de otimização combinatória.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Executor compartilhado + Vitest + auditoria independente de artefatos",
+        "pegaria_o_caso": "Sim: captura cobertura/custos/pernas e reproduz o pipeline real; recomendado como primeira entrega.",
+        "custo": "Contratos de evidência, oráculos e fixtures; preserva os algoritmos atuais."
+      },
+      {
+        "pratica": "Automação de navegador primeiro",
+        "pegaria_o_caso": "Exercita UI/worker, mas sem oráculo não sabe se resultado está correto.",
+        "custo": "Mais lenta e sensível a rede/estado; reservar para integração das fronteiras."
+      },
+      {
+        "pratica": "fast-check com seeds, propriedades e shrinking",
+        "pegaria_o_caso": "Gera e reduz contraexemplos; apropriado para famílias dirigidas de grafos e contratos.",
+        "custo": "Dependência dev e adaptação dos geradores; adoção proposta em fatia posterior."
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Automação com oráculos e contratos, além de logs; não exigir ótimo de toda heurística.",
+      "o_que_preocupa": "Não se pode garantir ausência universal de bugs; testes sem oráculo independente podem repetir o mesmo erro.",
+      "o_que_existe_pronto_80_porcento": "executeLabRun, runLabCli, fábricas canônicas, manifestos, traces, Vitest e bibliotecas de property testing."
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Não há diretriz estruturada aceita específica para esta mudança na skill gerada. ADR de contrato de evidência proposta, ainda não aceita.",
+      "itens": [
+        {
+          "adr": "ADR-002",
+          "aplicacao": "Preservar grafo dirigido, manobras e proveniência de rede."
+        },
+        {
+          "adr": "ADR-012",
+          "aplicacao": "Dividir XG e refinar próxima onda antes de executar."
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/core/scenario.ts",
+        "__utilidades-back-office__/routing-lab/core/runner.ts",
+        "__utilidades-back-office__/routing-lab/core/manifest.ts",
+        "__utilidades-back-office__/routing-lab/core/trace.ts",
+        "__utilidades-back-office__/routing-lab/core/timeAudit.ts",
+        "__utilidades-back-office__/routing-lab/core/objective.ts",
+        "__utilidades-back-office__/routing-lab/core/eligibility.ts",
+        "__utilidades-back-office__/routing-lab/core/validation.ts",
+        "__utilidades-back-office__/routing-lab/providers/matrix.ts",
+        "__utilidades-back-office__/routing-lab/node/run.ts",
+        "__utilidades-back-office__/routing-lab/node/explain.ts",
+        "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+        "__utilidades-back-office__/routing-lab/node/corpusAdapter.ts",
+        "__utilidades-back-office__/routing-lab/core/__fixtures__/blockGraph.ts",
+        ".mentor/processos/planejamento.md",
+        ".mentor/processos/teste.md",
+        "docs-mentor/padroes-de-stack/typescript.md",
+        "docs-mentor/padroes-de-stack/vitest.md",
+        "docs-mentor/padroes-de-stack/python-ortools.md"
+      ],
+      "novos": [
+        {
+          "artefato": "Auditoria e oráculos independentes",
+          "local": "__utilidades-back-office__/routing-lab/node/audit.ts e node/oracles.ts, com testes",
+          "motivo": "A execução e os logs existentes não conferem independentemente todas as invariantes."
+        },
+        {
+          "artefato": "Padrão tsx",
+          "local": "docs-mentor/padroes-de-stack/tsx.md",
+          "motivo": "Regularizar runtime já invocado pela CLI, sem download implícito."
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Escopo, mérito, experimentação e contratos científicos.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Escopo, mérito, experimentação e contratos científicos.",
+          "origem": ".agents/skills/spike-e-investigacao/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Escopo, mérito, experimentação e contratos científicos.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Escopo, mérito, experimentação e contratos científicos.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Verificação independente, fronteiras e parecer das correções autorizadas.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Verificação independente, fronteiras e parecer das correções autorizadas.",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Verificação independente, fronteiras e parecer das correções autorizadas.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "muito_alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Incerteza, profundidade e acoplamento altos; prova discriminatória muito alta. Planejamento G; execução agregada XG dividida, próxima fatia G/alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Incerteza, profundidade e acoplamento altos; prova discriminatória muito alta. Planejamento G; execução agregada XG dividida, próxima fatia G/alta.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "restricoes_reavaliadas": [],
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Vitest para controles e injecao de falhas",
+        "Dijkstra simples e enumeracao limitada como oraculos"
+      ],
+      "motivo_descarte": "Nao substituir receitas ou adicionar plataforma de observabilidade; fast-check fica para fatia posterior.",
+      "o_que_resta_construir": "Fronteira de arquivos, verificacao independente e relatorio com limitacoes."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Executor, manifestos e framework de testes existentes.",
+      "custo_estimado": "Sem servico ou licenca nova; tsx ja era chamado implicitamente.",
+      "dependencias_ou_infra": "Somente runtime dev local travado.",
+      "tempo_substituido": "Reuso evita segundo pipeline de calculos."
+    },
+    "reguas_de_medicao": {
+      "piso": "Detectar violacoes de integridade e custo nas contraprovas, sem falso positivo no agrupamento de tres pontos/cinco pacotes.",
+      "teto": "Enumeracao exata ate oito entregas individuais, apenas para tempo veicular da matriz fornecida; sem otimo operacional global.",
+      "padrao": "Mesmo universo, extremos e pares dirigidos; tolerancias de 0,001 s e 0,02 m; replay com hashes e mutantes direcionados."
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Vermelho de TDD, controles e mutacoes; gates declarados de tipos/lint/testes/build; replay CLI dos artefatos preservados.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-RF-094/",
+      "casos": "Perna ausente/invertida, retorno, destino fixo, pacote perdido com ponto agrupado preservado, valores invalidos, legado, matriz/trace Valhalla, exaustao limitada e regras de manobra."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Auditor offline e oraculos independentes; base de diagnostico para campanhas futuras.",
+      "a_direcao_se_mantem": true,
+      "porque": "Campanha ja demonstrou calculo por IA; falta auditoria automatica independente."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "09/10/26 05:11",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1789066) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "09/10/26 15:47",
+      "commit_execucao": "c63b09765c12b312637884922cb98df1800c7c07",
+      "arvore_hash": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-094-testes-1791571672043.log",
+      "chave_cache": "f0d7ddd1a4dda8009e20ae446b1726c64915c6b2098ada12c1f320e8340ce012",
+      "digest_insumos": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "09/10/26 15:45",
+      "commit_execucao": "c63b09765c12b312637884922cb98df1800c7c07",
+      "arvore_hash": "4c6e2dd1ff9000869028e02030684d9a9b74cbdc",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-094-tipos-1791571553321.log",
+      "chave_cache": "928d67be6a6b93492de41ce40b90d25ae35bf8cdea17f86d58b65034073393db",
+      "digest_insumos": "4c6e2dd1ff9000869028e02030684d9a9b74cbdc",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "09/10/26 15:47",
+      "commit_execucao": "c63b09765c12b312637884922cb98df1800c7c07",
+      "arvore_hash": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-094-lint-1791571625928.log",
+      "chave_cache": "398a8934081dc2963fa89440b5183a991e6a45caf3c31895c12c7766c193bb26",
+      "digest_insumos": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "09/10/26 15:48",
+      "commit_execucao": "c63b09765c12b312637884922cb98df1800c7c07",
+      "arvore_hash": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-094-build-1791571692609.log",
+      "chave_cache": "34d76b22f1659f8536323968295896cdaacf44cf0616f3ce2518960d3f7b3eab",
+      "digest_insumos": "f094ec82acb5d73d4699870692894e1c8b1a66d4",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-09--15h44--TASK-RF-094--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "09/10/26 09:08",
+    "commit_base": "75a0e1036a05da7438e326cdbf91887014abfd1b",
+    "digest_do_codigo": "8e7724116f6bd5a722e1aa40193c6347af3df9fda5ed78a9b3905f4aed82a05d",
+    "duracao_ms": 1731,
+    "linhas_adicionadas": 4950,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/audit.test.ts",
+      "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.test.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.ts",
+      ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/artifact-sha256.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/artifact-sha256.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/execution.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/mutations_2026-10-09T12-02-44.554Z/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/missing-leg.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/multi-package.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/normal.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-control.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-export.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/missing-leg/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/multi-package-control/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/no-matrix/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/normal-open/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/original-user-export/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/package-loss-real-import/findings.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/temporal-breakdown-loss/findings.json",
+      "package-lock.json",
+      "package.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/artifact-sha256.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/artifact-sha256.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/execution.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/mutations_2026-10-09T12-02-44.554Z/summary.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/missing-leg.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/multi-package.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/normal.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-control.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-export.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/missing-leg/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/multi-package-control/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/no-matrix/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/normal-open/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/original-user-export/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/package-loss-real-import/findings.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/summary.json",
+        ".mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/temporal-breakdown-loss/findings.json",
+        "package-lock.json",
+        "package.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Revisao leve da mesma sessao: quatro modulos/testes novos, scripts/runtime e JSON da campanha; tipos, fronteiras, arcos, unidades, matriz por par, controles, RNF-20/21 e limites. Sem revisao independente; JSON nao analisado pelo ESLint foi parseado nos replays e coberto por hashes. Tipos nao importam calculos de producao; grafo fisico restrito a fixtures e minimo veicular apenas ate oito pontos.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/node/audit.ts",
+        "linha": 585,
+        "problema": "RNF-21 pendente no projeto: stdout usa console JSON direto, sem modulo central pino/niveis/eventos por fase.",
+        "sugestao": "Completar observabilidade compartilhada na fatia C do plano TASK-BG-075, incluindo ids opacos e minimizacao de dados no console.",
+        "destino": "tarefa",
+        "motivo": null
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Primeira fatia A implementada e validada: auditor offline, CLI e oraculos independentes. Tarefa aberta aguardando autorizacao por ato para finalizar/commitar/integrar.",
+    "aprendizados": [
+      "Tres pontos/cinco pacotes e controle normal; identidade de rastreios multiconjunto detecta perda apos o importador real.",
+      "Erros por perna podem se compensar na soma; comparar custos de cada par.",
+      "Valhalla /route e matriz arredondada sao fontes distintas; nao exigir soma cruzada.",
+      "A prova por mutacao matou quatro mutantes direcionados e restaurou SHA dos fontes.",
+      "O worktree gerenciado nasceu detached; branch codex/task-rf-094-lab-audit criada sem alterar main.",
+      "Gates devem registrar logs reais; primeira execucao de testes com formatacao incidental em andamento teve cache desabilitado e foi confirmada novamente."
+    ],
+    "limites_conhecidos": [
+      "Captura completa de matriz/proveniencia e logs live dependem da fatia C; gerador compartilhado depende de B.",
+      "RNF-21 esta pendente, src/utils/logger.ts/pino ainda ausentes; stdout da ferramenta usa JSON simples. Padronizacao de observabilidade continua pendente.",
+      "Enumeracao nao prova objetivo operacional global nem qualidade acima de oito entregas; agrupamento sem matriz de ancoras fica inconclusivo.",
+      "Referencia Dijkstra apenas em fixtures pequenas; legalidade OSM, matching e calibracao precisam de outras provas.",
+      "Defeitos B01-B08 diagnosticados no plano pai continuam sem correcao nesta primeira fatia.",
+      "Sem validacao humana de UI/OSM/campo nesta fatia; testes offline nao provam ausencia universal de falhas."
+    ]
+  }
+}

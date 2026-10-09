@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "runId": "probe-local-normal-open",
+  "exitCode": 1,
+  "findings": [
+    {
+      "code": "legacy-manifest",
+      "classification": "measurement-limit",
+      "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+    },
+    {
+      "code": "leg-sequence-mismatch",
+      "classification": "contract-violation",
+      "message": "Pernas ausentes, extras, invertidas ou descontínuas em relação à sequência e aos extremos.",
+      "attemptId": "probe-local-normal-open_imported-order-individual",
+      "expected": [
+        [
+          "del_syn_pt_001",
+          "del_syn_pt_002"
+        ],
+        [
+          "del_syn_pt_002",
+          "del_syn_pt_003"
+        ],
+        [
+          "del_syn_pt_003",
+          "del_syn_pt_004"
+        ]
+      ],
+      "observed": [
+        [
+          "del_syn_pt_001",
+          "del_syn_pt_002"
+        ],
+        [
+          "del_syn_pt_003",
+          "del_syn_pt_004"
+        ]
+      ]
+    },
+    {
+      "code": "vehicle-cost-mismatch",
+      "classification": "contract-violation",
+      "message": "Custo veicular não fecha com o conjunto completo de pernas, incluindo retorno.",
+      "attemptId": "probe-local-normal-open_imported-order-individual",
+      "expected": {
+        "distance": 299.9999999988497,
+        "seconds": 43.199999999834354
+      },
+      "observed": {
+        "distance": 399.9999999991936,
+        "seconds": 57.59999999988388
+      }
+    },
+    {
+      "code": "leg-matrix-cost-mismatch",
+      "classification": "contract-violation",
+      "message": "Custo da perna diverge de seu par na matriz, mesmo que os erros se compensem no total.",
+      "attemptId": "probe-local-normal-open_imported-order-individual",
+      "expected": {
+        "from": "del_syn_pt_002",
+        "to": "del_syn_pt_003",
+        "meters": 100.00000000034396,
+        "seconds": 14.40000000004953
+      },
+      "observed": {
+        "meters": 199.99999999923313,
+        "seconds": 28.799999999889568
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "scope": "source-identity",
+      "status": "checked"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-normal-open_imported-order-individual"
+    }
+  ],
+  "limitations": [
+    "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+    "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+    "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+    "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+    "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+  ],
+  "inputs": [
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/missing-leg.json",
+      "sha256": "4d9b7fb0114b9de3ea278bdd86623a0be310c20203666e637beceb04a6d88e45",
+      "bytes": 19243
+    },
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-normal-open.json",
+      "sha256": "dec9c86ca484331d4cacce14f60f294bc3b1829ee9db8c484797bd545b6abca0",
+      "bytes": 13310
+    }
+  ]
+}

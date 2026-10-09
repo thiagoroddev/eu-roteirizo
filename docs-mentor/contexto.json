@@ -723,6 +723,14 @@
       "padrao": "docs-mentor/padroes-de-stack/python-ortools.md",
       "adotada_em": "08/10/26 00:59",
       "adr": null
+    },
+    {
+      "nome": "tsx",
+      "papel": "Runtime TypeScript local das ferramentas Node do laboratorio",
+      "versao": "4.23.15",
+      "padrao": "docs-mentor/padroes-de-stack/tsx.md",
+      "adotada_em": "09/10/26 08:59",
+      "adr": null
     }
   ],
   "gates": {
@@ -794,10 +802,10 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 167,
-    "tarefas_abertas": 38,
+    "tarefas_concluidas": 168,
+    "tarefas_abertas": 37,
     "tarefas_no_ciclo": 0,
-    "tarefas_na_reserva": 38,
+    "tarefas_na_reserva": 37,
     "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
@@ -805,7 +813,7 @@
     "divida_tecnica_aberta": 5,
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
-    "tarefas_desde_revisao_geral": 167,
+    "tarefas_desde_revisao_geral": 168,
     "adrs": 1,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,

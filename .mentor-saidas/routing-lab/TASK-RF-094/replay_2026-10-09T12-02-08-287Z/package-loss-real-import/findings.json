@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "runId": "probe-local-multi-package",
+  "exitCode": 1,
+  "findings": [
+    {
+      "code": "legacy-manifest",
+      "classification": "measurement-limit",
+      "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+    },
+    {
+      "code": "export-package-identity-mismatch",
+      "classification": "contract-violation",
+      "message": "A exportação não preserva o multiconjunto dos rastreios; agrupar pontos não permite eliminar pacotes.",
+      "expected": [
+        "TEST-0-0",
+        "TEST-0-1",
+        "TEST-0-2",
+        "TEST-1-0",
+        "TEST-2-0"
+      ],
+      "observed": [
+        "TEST-0-0",
+        "TEST-1-0",
+        "TEST-2-0"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "scope": "source-identity",
+      "status": "checked"
+    },
+    {
+      "scope": "export-package-identity",
+      "status": "checked"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-multi-package_imported-order-individual"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-multi-package_imported-order-individual"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-multi-package_imported-order-individual"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-multi-package_imported-order-individual"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-multi-package_imported-order-individual"
+    }
+  ],
+  "limitations": [
+    "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+    "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+    "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+    "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+    "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+  ],
+  "inputs": [
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/multi-package.json",
+      "sha256": "6ecbba56c5ebab89c3c15f1da1c2ec27b962f0b514ee5ff157febc017acf39f4",
+      "bytes": 16625
+    },
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-multi-package.json",
+      "sha256": "00cad806d64c5c948d9f54bf66f5967c43897a6ad4ee99a8c931e5dcf92c09f7",
+      "bytes": 6744
+    },
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-export.json",
+      "sha256": "2a2396b8158495e2af97b75058a851ffba8f4fcf27116854398b8f9f6532aaaa",
+      "bytes": 2485
+    }
+  ]
+}

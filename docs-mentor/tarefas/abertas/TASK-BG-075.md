@@ -249,7 +249,7 @@ O mantenedor ressaltou que rua + número determina um ponto único e que reduzir
 
 O controle preserva uma linha por pacote, repetindo rua, número, coordenada e Stop dos pacotes do mesmo endereço. O importador continua produzindo os mesmos 3 pontos, com todos os 5 pacotes. Na exportação atual desapareceram os rastreios sintéticos `TEST-0-1`, `TEST-0-2`; não há coluna alternativa que os conserve. O agrupamento não é o defeito.
 
-`package-roundtrip-results.json` contém fonte, linhas, multiconjuntos de rastreios e checks; `package-roundtrip-probe.ts` é o script da contraprova; `control-multi-package.xlsx` é o controle. Esta contraprova adicional tem 4 verificações (3 satisfeitas); não altera retroativamente as contagens da campanha anterior.
+`package-roundtrip-results.json` contém fonte, linhas, multiconjuntos de rastreios e checks; `package-roundtrip-probe.ts.txt` é o script da contraprova; `control-multi-package.xlsx` é o controle. Esta contraprova adicional tem 4 verificações (3 satisfeitas); não altera retroativamente as contagens da campanha anterior.
 
 B04 permanece restrito à perda de identidade/conteúdo de pacotes na exportação XLSX. Não propõe desfazer agrupamento, criar marcadores sobrepostos ou mudar a regra canônica de endereço. Para todos os detectores, a propriedade deve declarar sua unidade e nível (pacote, endereço, ponto, parada ou perna), com controle de comportamento normal antes de classificar uma diferença como defeito. Nenhum código de produto foi alterado.
 
