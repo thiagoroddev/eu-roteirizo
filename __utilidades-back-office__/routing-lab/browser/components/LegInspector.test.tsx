@@ -716,4 +716,16 @@ describe("LegInspector - comparação veicular no Google Maps (TASK-BG-064)", ()
     expect(link.rel).toContain("noopener");
     expect(link.rel).toContain("noreferrer");
   });
+
+  describe("LegInspector - estabilidade dimensional e altura fixa (TASK-BG-074)", () => {
+    it("mantem altura fixa e classes de estabilidade dimensional nos modos compacto e estendido", () => {
+      const { container, rerender } = render(<LegInspector leg={baseLeg} legIndex={0} totalLegs={2} initialExpanded={false} />);
+      const compactCard = container.firstElementChild as HTMLElement;
+      expect(compactCard.className).toContain("h-14");
+
+      rerender(<LegInspector leg={baseLeg} legIndex={0} totalLegs={2} initialExpanded={true} />);
+      const expandedCard = container.firstElementChild as HTMLElement;
+      expect(expandedCard.className).toContain("h-[460px]");
+    });
+  });
 });
