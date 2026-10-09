@@ -17,7 +17,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import type { DeliveryServiceSummary } from "./evaluateGrouped";
 import { formatDuration } from "./formatDuration";
 import { routeWalkMeters } from "./walkBreakdown";
-import { sumTimeBreakdown } from "./timeAudit";
+import { parcelsSeconds, sumTimeBreakdown, VALHALLA_PARCELS_SUM_NOTE, VALHALLA_SIGNALS_NOTE } from "./timeAudit";
 import { canCompareMetrics, comparisonRanks, isComparisonTie, rankLabAttempts } from "./eligibility";
 import { canCompareWithReference, isReferenceAttempt } from "./referenceEvaluation";
 import { defaultLabRegistry } from "./registry";
@@ -258,7 +258,7 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
     },
   ];
   if (withParcels) {
-    // Parcelas do A* por tempo que já estão dentro do tempo do veículo (TASK-RF-091).
+    // Parcelas que já estão dentro do tempo do veículo: A* por tempo (TASK-RF-091) e Valhalla (TASK-BG-063).
     specs.push(
       {
         id: "time-signals",
@@ -268,7 +268,9 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
         mergeable: true,
         cell: (column) => {
           const p = parcels(column);
-          return p ? { text: `${p.signals.count} (${Math.round(p.signals.seconds)} s)` } : { text: NONE };
+          if (!p) return { text: NONE };
+          // Valhalla: semáforo contado, mas sem tempo (medido; TASK-BG-063).
+          return { text: p.source === "valhalla" ? `${p.signals.count} (${VALHALLA_SIGNALS_NOTE})` : `${p.signals.count} (${Math.round(p.signals.seconds)} s)` };
         },
       },
       {
@@ -295,6 +297,21 @@ function rowSpecs(columns: readonly ComparisonColumn[], options: ComparisonMatri
         },
       }
     );
+    // Valhalla: a soma das parcelas difere do tempo do veículo pelo arredondamento da matriz (TASK-BG-063).
+    if (columns.some((c) => parcels(c)?.source === "valhalla")) {
+      specs.push({
+        id: "time-parcels-sum",
+        section: "time",
+        label: "soma das parcelas",
+        hint: `(${VALHALLA_PARCELS_SUM_NOTE})`,
+        level: "parcel",
+        mergeable: false,
+        cell: (column) => {
+          const p = parcels(column);
+          return p ? { text: `${Math.round(parcelsSeconds(p))} s` } : { text: NONE };
+        },
+      });
+    }
   }
   specs.push(
     {

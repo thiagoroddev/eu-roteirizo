@@ -1,0 +1,337 @@
+{
+  "id": "TASK-BG-063",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratorio: penalidades do Valhalla mostradas so com o que entra na conta (semaforo e travessia sem efeito, manobra so na escolha do caminho)",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-71,RF-64",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "08/10/26 01:15",
+  "iniciada_em": "08/10/26 22:51",
+  "commit_base": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+  "concluida_em": "08/10/26 23:37",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.ts - novo: converte as arestas do trace_attributes do Valhalla em TimeBreakdown + TimeEvent (deslocamento, conversoes por angulo, retornos, cruzamentos em frente, semaforos com 0 s)",
+      "__utilidades-back-office__/routing-lab/core/__fixtures__/valhallaTraceAttributes.ts - novo: resposta real do Valhalla local 3.9.0 (trecho Parada #1 -> #2 da Insercao, 08/10/26), reduzida aos campos lidos, e trecho de exemplo com as parcelas lidas dela",
+      "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.test.ts - novo: com a resposta real, deslocamento + conversoes fecham o tempo do trecho; classificacao e linha do tempo",
+      "__utilidades-back-office__/routing-lab/core/types.ts - TimeBreakdown.source opcional (\"valhalla\"): parcelas lidas do Valhalla; comentarios deixam de dizer \"so A* por tempo\"",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.ts - soma carrega a origem; linha de semaforos do Valhalla diz que nao soma tempo; soma das parcelas e o porque da diferenca para a matriz",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.test.ts - origem e texto dos semaforos do Valhalla",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts - celula de semaforos do Valhalla (contagem + 'nao soma no Valhalla') e linha 'soma das parcelas' com o porque da diferenca para o tempo do veiculo",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts - ValhallaClient.traceAttributes; o enriquecimento /route ja existente le as parcelas de cada trecho do veiculo (falha deixa o trecho sem parcelas)",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts - enriquecimento grava parcelas e eventos; falha do trace_attributes nao quebra",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - selo do Valhalla sem \"semaforo 15s\"; manobra rotulada \"escolha do caminho\"",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - selo e celulas de semaforos/conversoes de uma rodada Valhalla",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx - semaforo e travessia marcados \"sem efeito no Valhalla 3.9 (medido)\"; manobra \"so na escolha do caminho, fora do tempo\"",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx - rotulos",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - parcelas e linha do tempo do trecho valem para Valhalla (comentario/titulo)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - parcelas do tempo do veiculo sem '(A* por tempo)' fixo e com a soma das parcelas ao lado do tempo do veiculo (arredondamento da matriz); tabela de opcoes do Valhalla com o efeito medido; candidatos da explicabilidade com o endereco legivel, sem o identificador cru (pedido do mantenedor na validacao)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - dossie com parcelas do Valhalla, soma das parcelas, opcoes com efeito medido e candidato sem identificador cru",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - teste instavel da TASK-RF-082: espera do botao Exportar Planilha ate 5 s (falhava por tempo na suite inteira, inclusive na main limpa; incluido por decisao do mantenedor para destravar o gate)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com a resposta real do Valhalla, deslocamento + tempo dos cruzamentos fecha o tempo do trecho (89,5 s) e as conversoes saem com os segundos que o Valhalla somou (2,2 s esquerda; 5,8 s e 5,3 s direita)",
+        "teste": "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.test.ts > resposta real do Valhalla fecha o tempo do trecho"
+      },
+      {
+        "texto": "Semaforo atravessado conta com 0 s e o texto diz que nao soma tempo no Valhalla",
+        "teste": "__utilidades-back-office__/routing-lab/core/timeAudit.test.ts > semaforos do Valhalla nao somam tempo"
+      },
+      {
+        "texto": "Rodada Valhalla grava parcelas e linha do tempo por trecho; falha do trace_attributes deixa o trecho como hoje",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > enriquecimento le as parcelas do Valhalla"
+      },
+      {
+        "texto": "Selo, janela de ajustes e dossie nao dizem que semaforo e travessia somam tempo; manobra rotulada como escolha do caminho",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx > efeito medido das opcoes"
+      },
+      {
+        "texto": "Motor, rota, tempo, score e ranking nao mudam",
+        "teste": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts > enriquecimento nao muda distancia nem tempo do trecho"
+      }
+    ],
+    "pedido_original": "Mantenedor, 08/10/26: '63 e preciso investigar se isso e possivel em primeiro lugar com o valhalla ... pra detectar o que, quando e pq cada penalidade entrou nos calculos pra mostrar nos comparativos com dado real sem ser estimativa'. Apos a investigacao: 'aprovado, no caso isso nao muda motor, so detecta conversoes ne'.",
+    "solucao_sugerida": "Hipotese anotada: trace_attributes do Valhalla local expoe atributos por no (tempo de transicao, semaforo).",
+    "alternativas_profissionais": [
+      {
+        "pratica": "trace_attributes (map matching edge_walk sobre o shape do proprio /route) com atributos de no e aresta",
+        "pegaria_o_caso": "sim: transition_time, elapsed_time, elapsed_cost, traffic_signal, headings por cruzamento",
+        "por_que_nao": "escolhida",
+        "custo": "1 chamada local por trecho (~15 ms), em paralelo por tentativa"
+      },
+      {
+        "pratica": "Somar tempo/custo das manobras do /route",
+        "pegaria_o_caso": "parcial: tempo da manobra mistura rua e conversao",
+        "por_que_nao": "nao separa a penalidade do deslocamento",
+        "custo": "nenhuma chamada nova, mas nao separa a penalidade"
+      },
+      {
+        "pratica": "Estimar penalidades por regra propria (como o A* por tempo)",
+        "pegaria_o_caso": "nao: seria estimativa",
+        "por_que_nao": "o mantenedor pediu dado real",
+        "custo": "sem chamada nova, mas e estimativa (o mantenedor pediu dado real)"
+      }
+    ],
+    "problema_canonico": "Explicabilidade de custo de rota de motor externo (decomposicao de tempo por cruzamento via map matching / trace attributes)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada: a investigacao mostrou que o Valhalla expoe o tempo por cruzamento; o motivo (direita/esquerda) sai do angulo que o proprio Valhalla devolve.",
+      "o_que_preocupa": "Uma chamada trace_attributes a mais por trecho do veiculo (local, ~10 ms; ~170 numa rodada de 7 receitas). A matriz arredonda o tempo (89 s) e o /route nao (89,5 s): as parcelas sao do /route e podem diferir em fracao de segundo do tempo do trecho.",
+      "o_que_existe_pronto_80_porcento": "TimeBreakdown/TimeEvent do A* por tempo (TASK-RF-091) com card, painel do trecho e dossie ja exibindo; enrichAttemptWithValhallaRoutes ja chama /route por tentativa."
+    },
+    "impacto": "Exibicao: parcelas do tempo do veiculo e linha do tempo por trecho passam a existir nas rodadas Valhalla; rotulos das opcoes. Motor, rota, tempo, score e ranking nao mudam.",
+    "riscos": [
+      "Valhalla indisponivel no meio da rodada: o trecho fica sem parcelas (como hoje).",
+      "Classificacao por angulo e nossa (mesmos limites do A* por tempo: reto < 30 graus, retorno >= 160 graus); os segundos sao do Valhalla."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram ver o que, quando e por que cada penalidade do Valhalla entrou, com dado real; proponho 1 funcao pura de conversao + 1 chamada no cliente + reuso da estrutura de parcelas do A* por tempo (card, painel, dossie sem tela nova) + rotulos das opcoes sem efeito. Y do tamanho de X.",
+    "decisoes_aplicaveis": "Sem ADR aplicavel. Expand: TimeBreakdown.source opcional; nada removido.",
+    "reuso": {
+      "existentes": [
+        "TimeBreakdown / TimeEvent / timeAudit (TASK-RF-091)",
+        "enrichAttemptWithValhallaRoutes",
+        "linhas de parcelas no card (TASK-BG-067), no painel e no dossie"
+      ],
+      "novos": [
+        "buildValhallaTimeBreakdown",
+        "ValhallaClient.traceAttributes"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "headings, shape do Valhalla e classificacao de conversoes",
+          "origem": ".mentor/skills/roteirizacao-geoespacial"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "penalidades e tempo de cruzamento do motor",
+          "origem": ".mentor/skills/avaliacao-algoritmos-de-rota"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "fixture real e testes discriminatorios",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "incerteza",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "A incerteza (o que o Valhalla expoe) foi resolvida com medicao; resta conversao pura + integracao no enriquecimento existente."
+    },
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar com Valhalla (Local): no card, linhas semaforos (com 'nao soma no Valhalla') e conversoes por receita; no painel 'Ver Trecho' do trecho Parada #1 -> #2, linha do tempo com esquerda ~2 s e duas direitas ~5 s; selo sem 'semaforo 15s'; janela de ajustes com o efeito medido.",
+      "artefato": null,
+      "casos": null
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "08/10/26 23:33",
+      "commit_execucao": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+      "arvore_hash": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-063-tipos-1791513182956.log",
+      "chave_cache": "f97e67bb062150fa38ca8024fe916ddeaee4502a4429086cc7fe37c4135186e5",
+      "digest_insumos": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "08/10/26 23:33",
+      "commit_execucao": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+      "arvore_hash": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-063-lint-1791513206328.log",
+      "chave_cache": "b0a54d8d5a057236055f2239d8ae33beb8d708fcc49044a759c91474877c71bb",
+      "digest_insumos": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-063\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1480849) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "08/10/26 23:34",
+      "commit_execucao": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+      "arvore_hash": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-063-testes-1791513248417.log",
+      "chave_cache": "8b90cdc0d6a127f078ae393e04ff41f182784d7ff5224aed268793fe596fcf41",
+      "digest_insumos": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "08/10/26 23:34",
+      "commit_execucao": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+      "arvore_hash": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-063-build-1791513264401.log",
+      "chave_cache": "64b4d8a7ce5f3b70319e3843cac76e5ccdbdba9a359026e38f3c4ac0d44fc64b",
+      "digest_insumos": "470cfa975cb66c19f48acd51b335a35e3f3cea30",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-08--23h37--TASK-BG-063--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "08/10/26 23:34",
+    "commit_base": "83146116e2aa8f1b0e32d6df136731f5f53f029e",
+    "digest_do_codigo": "5173e099be16ce3455c5e63261103d97c070e58b155971f028daab717b3f3618",
+    "duracao_ms": 3753,
+    "linhas_adicionadas": 565,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/__fixtures__/valhallaTraceAttributes.ts",
+      "__utilidades-back-office__/routing-lab/core/comparisonColumns.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.test.ts",
+      "__utilidades-back-office__/routing-lab/core/timeAudit.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.test.ts",
+      "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:Tailwind + shadcn/Radix"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff dos 16 arquivos (~510 linhas): funcao pura nova + fixture real, cliente/enriquecimento Valhalla, soma e textos das parcelas, card, janela de ajustes, painel do trecho, dossie e testes. Reuso: TimeBreakdown/TimeEvent/timeAudit do A* por tempo. Bordas: trace_attributes falho (trecho sem parcelas), shape curto, semaforo e conversao no mesmo cruzamento, angulo passando pelo norte, trechos mistos. Conferido contra o Valhalla local real. RNF-20: nenhum dado pessoal novo. RNF-21: o laboratorio usa console (sem modulo de log unico; lacuna anterior); a falha do trace_attributes e silenciosa por desenho (trecho fica como antes). Revisao refeita apos incluir a correcao do teste instavel da TASK-RF-082 (so o teste; app intacto). Refeita apos a validacao de 09/10/26: soma das parcelas no card/log/dossie e candidato da explicabilidade sem identificador cru.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/valhallaProvider.ts",
+        "linha": 833,
+        "problema": "Laco que chama a rede: trace_attributes por trecho em sequencia (~170 chamadas numa rodada de 7 receitas, segundos a mais no fim da rodada).",
+        "sugestao": "Chamadas em paralelo por tentativa (Promise.all). Corrigido; testes e conferencia real refeitos.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/valhallaTimeBreakdown.ts",
+        "linha": 60,
+        "problema": "Se o shape devolvido nao tiver o indice da aresta, a contagem e os segundos entram nas parcelas mas o evento some da linha do tempo (sem posicao).",
+        "sugestao": "Aceitar: com edge_walk sobre o shape do proprio /route os indices sempre existem (conferido); evento sem posicao nao seria desenhavel.",
+        "destino": "descartar",
+        "motivo": "nao ocorre com edge_walk sobre o shape do /route; contagem continua certa"
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+        "linha": null,
+        "problema": "Teste 'nao exibe botao de exportar planilha... (TASK-RF-082)' falhou uma vez na suite inteira (2,8 s sob carga) e passa sozinho com e sem esta mudanca: instavel por tempo.",
+        "sugestao": "Espera do findByRole ate 5 s em vez do limite padrao de 1 s. Corrigido nesta tarefa por decisao do mantenedor (opcao 1); suite inteira passou 3 vezes seguidas.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/valhalla/preparar.mjs",
+        "linha": 120,
+        "problema": "Ladrilhos sem banco de paises: drive_on_right=false em todas as ruas do Rio (medido); o Valhalla calcula conversoes como mao inglesa, no tempo e na escolha do caminho.",
+        "sugestao": "Tarefa propria: gerar admins.sqlite com a fronteira do Brasil (o recorte BBBike gera banco vazio) e reconstruir os ladrilhos; medir antes/depois porque muda tempos e rotas do Valhalla.",
+        "destino": "tarefa",
+        "motivo": null
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Rodadas Valhalla passam a mostrar, por trecho, quanto cada conversao somou ao tempo (segundos do proprio Valhalla, via trace_attributes) e os semaforos atravessados com 0 s; opcoes sem efeito (semaforo, travessia) e a manobra (so escolha do caminho) rotuladas com o efeito medido. Motor, rota, tempo e score inalterados.",
+    "aprendizados": [
+      "Valhalla 3.9 trace_attributes (edge_walk sobre o shape do /route) expoe transition_time, elapsed_time, elapsed_cost, traffic_signal e headings por cruzamento: da para decompor o tempo do trecho com dado real.",
+      "No Valhalla 3.9 auto, traffic_signal_penalty, crossing_penalty e turn_penalty_factor nao mudam tempo, custo nem caminho; maneuver_penalty muda so custo e caminho.",
+      "A matriz (sources_to_targets) arredonda o tempo; as parcelas fecham com o /route."
+    ],
+    "limites_conhecidos": [
+      "O motivo de cada cruzamento (direita/esquerda/retorno) e classificado pelo angulo; o Valhalla nao rotula a causa.",
+      "Custo de manobra por cruzamento nao e isolado pelo Valhalla.",
+      "Rodadas gravadas antes desta tarefa nao tem as parcelas do Valhalla."
+    ]
+  }
+}

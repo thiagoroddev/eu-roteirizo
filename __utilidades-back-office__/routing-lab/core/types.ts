@@ -128,9 +128,9 @@ export interface RouteLeg {
   readonly status: "connected" | "missing" | "estimatedAccess";
   readonly streetNames: readonly string[];
   readonly evidence?: PathEvidence;
-  /** Parcelas do tempo do veiculo no trecho (so no motor A* por tempo). */
+  /** Parcelas do tempo do veiculo no trecho (motor A* por tempo; Valhalla lido do trace_attributes, TASK-BG-063). */
   readonly timeBreakdown?: TimeBreakdown;
-  /** Eventos que somaram tempo no trecho, na ordem (so no motor A* por tempo). */
+  /** Eventos do trecho, na ordem (A* por tempo; Valhalla, com semaforo em 0 s). */
   readonly timeEvents?: readonly TimeEvent[];
 }
 
@@ -154,6 +154,11 @@ export interface TimeBreakdown {
    * para carro; TASK-BG-019). Pesa so na escolha do caminho: NAO entra no tempo do trecho.
    */
   readonly protections: TimeComponent;
+  /**
+   * De onde vieram as parcelas: ausente = estimadas pelo A* por tempo; "valhalla" = segundos que o Valhalla somou
+   * em cada cruzamento (trace_attributes; semaforo nao soma tempo nele, TASK-BG-063).
+   */
+  readonly source?: "valhalla";
 }
 
 export type TimeEventKind = "signal" | "right" | "left" | "uTurn";

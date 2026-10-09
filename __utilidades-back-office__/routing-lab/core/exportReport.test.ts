@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { timeLegFixture } from "./__fixtures__/timeLeg";
+import { valhallaTimeLegFixture } from "./__fixtures__/valhallaTraceAttributes";
 import { generateFullLabReport, generateComparisonReport, generateSequenceReport, generateStepTraceReport, generateLegInspectionReport } from "./exportReport";
 import type { Scenario, RouteLeg, ScenarioEndpoints } from "./types";
 import type { LabRunAttempt, LabRunManifest } from "./manifest";
@@ -860,6 +861,23 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("stop_addr:x|10");
   });
 
+  it("candidato da explicabilidade sai com o endereco legivel, sem o identificador cru (TASK-BG-063)", () => {
+    const traces = [
+      {
+        stepIndex: 1,
+        fromDeliveryId: null,
+        chosenDeliveryId: "del_addr:x|10",
+        rationale: "Trecho #1.",
+        candidatesEvaluated: [{ deliveryId: "del_addr:x|10", pointId: "addr:x|10", distanceMeters: 90, durationSeconds: 30, cost: 30, chosen: true, rank: 1 }],
+        cumulativeDistanceMeters: 90,
+        cumulativeDurationSeconds: 30,
+      },
+    ];
+    const report = generateStepTraceReport(traces as never, "OR-Tools", new Map([["del_addr:x|10", "Parada #1"]]), new Map([["del_addr:x|10", "Rua X, 10, Portaria"]]));
+    expect(report).toContain("| `Parada #1 · Rua X, 10, Portaria` |");
+    expect(report).not.toContain("addr:x|10");
+  });
+
   it("rationale usa Parada #N sem duplicar prefixo (TASK-BG-065)", () => {
     const rotulos = new Map<string, string>([
       ["stop_g2", "Parada #1"],
@@ -1003,5 +1021,19 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
       expect(report).toContain("Parada #1: Rua Garcia D'Ávila, 80 a 230 m da âncora pela rede > limite 200 m");
       expect(report).not.toContain("Rua Visconde de Pirajá, 150 a 50 m da âncora");
     });
+  });
+
+  it("dossie traz as parcelas do Valhalla e o efeito medido das opcoes (TASK-BG-063)", () => {
+    const comValhalla = mockAttempts.map((a) => ({ ...a, legs: [valhallaTimeLegFixture()] }));
+    const log = generateComparisonReport(comValhalla, mockFormula);
+    expect(log).toContain("Parcelas do Tempo do Veículo (Valhalla: segundos que ele somou em cada cruzamento)");
+    expect(log).toContain("Semáforos: 1 (não somam tempo no Valhalla)");
+    expect(log).toContain("Conversões à esquerda: 1 (2 s)");
+    // A soma das parcelas (do /route) e o tempo do veículo (matriz) lado a lado, com o porquê da diferença.
+    expect(log).toMatch(/Soma das parcelas: \d+ s · tempo do veículo: \d+ s \(as parcelas vêm do \/route; o tempo do veículo vem da matriz do Valhalla, que arredonda cada trecho\)/);
+    const dossie = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "valhalla", attempts: comValhalla });
+    expect(dossie).toContain("Sem efeito no Valhalla 3.9 (medido em 08/10/26: semáforo não soma tempo nem custo)");
+    expect(dossie).toContain("Só na escolha do caminho (custo); não entra no tempo.");
+    expect(dossie).toContain("1 (0 s no Valhalla)");
   });
 });
