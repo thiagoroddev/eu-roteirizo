@@ -18,8 +18,7 @@
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |
 | `TASK-CHORE-046` | Lint com tipos: avaliar typescript-eslint recommendedTypeChecked (promessa sem tratamento, acesso inseguro a JSON) e corrigir ou catracar a leva inicial de avisos | - | CHORE | importante | P/M | titulo-autossuficiente |
-| `TASK-CHORE-055` | Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao | epico, 2 fatias | CHORE | importante | XG/XG | titulo-autossuficiente |
-| `TASK-CHORE-057` | Adaptar habilidades gerais para persistencia local, testes algoritmicos e contratos | 2/4 de TASK-CHORE-055 | CHORE | importante | M/M | titulo-autossuficiente |
+| `TASK-CHORE-055` | Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao | epico, 1 fatias | CHORE | importante | XG/XG | titulo-autossuficiente |
 | `TASK-CHORE-058` | Criar habilidades gerais de seguranca, privacidade e observabilidade | 3/4 de TASK-CHORE-055 | CHORE | importante | M/M | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
