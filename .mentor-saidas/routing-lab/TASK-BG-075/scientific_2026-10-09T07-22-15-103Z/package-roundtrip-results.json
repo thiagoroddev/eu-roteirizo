@@ -1,0 +1,179 @@
+{
+  "source": {
+    "pointCount": 3,
+    "packageCount": 5,
+    "tracking": [
+      "TEST-0-0",
+      "TEST-0-1",
+      "TEST-0-2",
+      "TEST-1-0",
+      "TEST-2-0"
+    ]
+  },
+  "exported": {
+    "rowCount": 3,
+    "pointCount": 3,
+    "packageCount": 3,
+    "tracking": [
+      "TEST-0-0",
+      "TEST-1-0",
+      "TEST-2-0"
+    ],
+    "missing": [
+      "TEST-0-1",
+      "TEST-0-2"
+    ],
+    "rows": [
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 1,
+        "Stop": 1,
+        "SPX TN": "TEST-0-0",
+        "Destination Address": "Rua de Teste, 1, Apto 1",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.205
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 2,
+        "Stop": 2,
+        "SPX TN": "TEST-1-0",
+        "Destination Address": "Rua de Teste, 101, Apto 2",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.204023128396884
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 3,
+        "Stop": 3,
+        "SPX TN": "TEST-2-0",
+        "Destination Address": "Rua de Teste, 201, Apto 3",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.20304625679376
+      }
+    ]
+  },
+  "control": {
+    "rowCount": 5,
+    "pointCount": 3,
+    "packageCount": 5,
+    "tracking": [
+      "TEST-0-0",
+      "TEST-0-1",
+      "TEST-0-2",
+      "TEST-1-0",
+      "TEST-2-0"
+    ],
+    "rows": [
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 1,
+        "Stop": 1,
+        "SPX TN": "TEST-0-0",
+        "Destination Address": "Rua de Teste, 1, Apto 1",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.205
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 2,
+        "Stop": 1,
+        "SPX TN": "TEST-0-1",
+        "Destination Address": "Rua de Teste, 1, Apto 1",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.205
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 3,
+        "Stop": 1,
+        "SPX TN": "TEST-0-2",
+        "Destination Address": "Rua de Teste, 1, Apto 1",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.205
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 4,
+        "Stop": 2,
+        "SPX TN": "TEST-1-0",
+        "Destination Address": "Rua de Teste, 101, Apto 2",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.204023128396884
+      },
+      {
+        "AT ID": "AT-TEST",
+        "Sequence": 5,
+        "Stop": 3,
+        "SPX TN": "TEST-2-0",
+        "Destination Address": "Rua de Teste, 201, Apto 3",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.984,
+        "Longitude": -43.20304625679376
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "export-import/preserve-address-point-count",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "name": "export-import/preserve-package-identities",
+      "expected": [
+        "TEST-0-0",
+        "TEST-0-1",
+        "TEST-0-2",
+        "TEST-1-0",
+        "TEST-2-0"
+      ],
+      "actual": [
+        "TEST-0-0",
+        "TEST-1-0",
+        "TEST-2-0"
+      ],
+      "pass": false
+    },
+    {
+      "name": "control/import-groups-same-address-as-one-point",
+      "expected": 3,
+      "actual": 3,
+      "pass": true
+    },
+    {
+      "name": "control/import-preserves-five-package-identities",
+      "expected": [
+        "TEST-0-0",
+        "TEST-0-1",
+        "TEST-0-2",
+        "TEST-1-0",
+        "TEST-2-0"
+      ],
+      "actual": [
+        "TEST-0-0",
+        "TEST-0-1",
+        "TEST-0-2",
+        "TEST-1-0",
+        "TEST-2-0"
+      ],
+      "pass": true
+    }
+  ]
+}

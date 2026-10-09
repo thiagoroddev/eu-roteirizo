@@ -1,0 +1,11 @@
+import { writeFileSync } from 'node:fs';
+import { blockGraph, at } from '/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/core/__fixtures__/blockGraph.ts';
+import { TimeAwareRoadProvider } from '/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts';
+import { buildDirectedDistanceMatrix, buildDirectedDistanceMatrixAsync } from '/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/matrix.ts';
+const provider=new TimeAwareRoadProvider(blockGraph(),{fallbackOnUnreachable:false,signals:new Set()});
+const points=[{id:'a',coordinate:at(0,0)},{id:'b',coordinate:at(100,0)}];provider.preparar(points.map(p=>p.coordinate));
+const direct=provider.findRoute(points[0].coordinate,points[1].coordinate);
+const sync=buildDirectedDistanceMatrix(points,provider).getEntry('a','b');
+const asyncEntry=(await buildDirectedDistanceMatrixAsync(points,provider)).getEntry('a','b');
+const checks=[{name:'matrix/time-breakdown-async-preserved',actual:asyncEntry.timeBreakdown,expected:direct.timeBreakdown,pass:JSON.stringify(asyncEntry.timeBreakdown)===JSON.stringify(direct.timeBreakdown)}, {name:'matrix/time-events-async-preserved',actual:asyncEntry.timeEvents,expected:direct.timeEvents,pass:JSON.stringify(asyncEntry.timeEvents)===JSON.stringify(direct.timeEvents)}, {name:'matrix/distance-duration-sync-async-equal',pass:sync.distanceMeters===asyncEntry.distanceMeters&&sync.durationSeconds===asyncEntry.durationSeconds}];
+writeFileSync('/tmp/lab-scientific-evidence/matrix-parity-probe.json',JSON.stringify({provider:direct,sync,async:asyncEntry,checks},null,2));console.log(JSON.stringify(checks));

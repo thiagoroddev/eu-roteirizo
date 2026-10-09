@@ -1,0 +1,405 @@
+[
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "coincident-coordinates",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 20.578347323196045,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 20.571428571424512
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "coincident-coordinates",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 20.578347323196045,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 20.571428571424512
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 20.578347323196045,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 20.571428571424512
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 20.578347323196045,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "timeBreakdown": {
+      "travel": {
+        "count": 2,
+        "seconds": 20.571428571424512
+      },
+      "straight": {
+        "count": 1,
+        "seconds": 0.0069187517715335635
+      },
+      "rightTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "leftTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "uTurns": {
+        "count": 0,
+        "seconds": 0
+      },
+      "signals": {
+        "count": 0,
+        "seconds": 0
+      },
+      "protections": {
+        "count": 0,
+        "seconds": 0
+      }
+    },
+    "timeEvents": [],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "osm-graph-time-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road-time",
+      "profileId": "time:speed=25:turn=7.5:uturn=20:oncoming=2:signal=15:signals=0:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  }
+]

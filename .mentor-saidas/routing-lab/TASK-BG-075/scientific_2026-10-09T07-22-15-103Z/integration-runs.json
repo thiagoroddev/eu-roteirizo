@@ -1,0 +1,1301 @@
+[
+  {
+    "runId": "probe-valhalla-normal-open",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ]
+  },
+  {
+    "runId": "probe-valhalla-fixed-end",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Entrega final fixa \"del_syn_pt_004\" não encontrada na rota.",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "Tentativa falhou durante a execução do algoritmo.",
+            "A rota é estruturalmente inválida (duplicatas, IDs desconhecidos ou pernas corrompidas).",
+            "Métricas operacionais indisponíveis.",
+            "Cobertura de IDs de entregas e pacotes não corresponde ao universo executado."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Sequência de paradas inválida: esperava 4 paradas, recebeu 3.",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "Tentativa falhou durante a execução do algoritmo.",
+            "A rota é estruturalmente inválida (duplicatas, IDs desconhecidos ou pernas corrompidas).",
+            "Métricas operacionais indisponíveis.",
+            "Cobertura de IDs de entregas e pacotes não corresponde ao universo executado."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": false
+        }
+      }
+    ]
+  },
+  {
+    "runId": "probe-valhalla-closed-return",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ]
+  },
+  {
+    "runId": "probe-valhalla-multi-package",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ]
+  },
+  {
+    "runId": "probe-valhalla-coincident",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ]
+  },
+  {
+    "runId": "probe-disconnected",
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna desconectada ou inválida entre \"del_syn_pt_002\" e \"del_syn_pt_003\".",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna veicular entre \"stop_syn_pt_002\" e \"stop_syn_pt_003\" está desconectada.",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna veicular entre \"stop_syn_pt_002\" e \"stop_syn_pt_003\" está desconectada.",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Sequência de paradas inválida: esperava 4 paradas, recebeu 2.",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "Tentativa falhou durante a execução do algoritmo.",
+            "A rota é estruturalmente inválida (duplicatas, IDs desconhecidos ou pernas corrompidas).",
+            "Métricas operacionais indisponíveis.",
+            "Cobertura de IDs de entregas e pacotes não corresponde ao universo executado."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna veicular entre \"stop_syn_pt_002\" e \"stop_syn_pt_003\" está desconectada.",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna veicular entre \"stop_syn_pt_002\" e \"stop_syn_pt_003\" está desconectada.",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: Perna veicular entre \"stop_syn_pt_002\" e \"stop_syn_pt_003\" está desconectada.",
+            "Métricas de rota contêm valores não finitos.",
+            "Parcelas operacionais ausentes, negativas ou não finitas.",
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "invalid",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota possui violações estruturais de integridade: A rota omitiu entregas obrigatórias do cenário: del_syn_pt_001, del_syn_pt_002, del_syn_pt_003, del_syn_pt_004; A rota omitiu pacotes obrigatórios do cenário: fake-normal-open-0-0, fake-normal-open-1-0, fake-normal-open-2-0, fake-normal-open-3-0; A sequência de rota está completamente vazia.",
+            "Cobertura de IDs de entregas e pacotes não corresponde ao universo executado."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": false
+        }
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Sequência de paradas inválida: esperava 4 paradas, recebeu 0.",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "Tentativa falhou durante a execução do algoritmo.",
+            "A rota é estruturalmente inválida (duplicatas, IDs desconhecidos ou pernas corrompidas).",
+            "Métricas operacionais indisponíveis.",
+            "Cobertura de IDs de entregas e pacotes não corresponde ao universo executado."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": false
+        }
+      }
+    ]
+  }
+]

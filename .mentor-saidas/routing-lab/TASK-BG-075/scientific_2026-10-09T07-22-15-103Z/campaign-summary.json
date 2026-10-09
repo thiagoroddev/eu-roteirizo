@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-10-09T07:22:15.138791+00:00",
+  "sourceSha": "63fcf581e86a2bd88d1fd8ecda621ad8bbad5fb8",
+  "scope": "Saved final executions; diagnostic checks, not a statistical reliability estimate or a full project gate.",
+  "savedRunCount": 17,
+  "savedAttemptCount": 253,
+  "checkCount": 791,
+  "passed": 776,
+  "failed": [
+    {
+      "name": "probe-local-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-time-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-time-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "xlsx-roundtrip/package-conservation",
+      "actual": 3,
+      "expected": 5,
+      "pass": false
+    },
+    {
+      "name": "cli/configuration-options-recipes",
+      "actual": false,
+      "expected": true,
+      "pass": false
+    },
+    {
+      "name": "probe-valhalla-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "probe-valhalla-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "graph-roundtrip/turn-rule-preserved",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "graph-roundtrip/legal-distance-preserved",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "map-matching/exact-goal-node-reachable",
+      "actual": false,
+      "expected": true,
+      "classification": "invariant",
+      "pass": false
+    },
+    {
+      "name": "fault-injection/missing-middle-leg/rejected-by-integrity",
+      "actual": true,
+      "expected": false,
+      "classification": "detector-sensitivity",
+      "pass": false
+    },
+    {
+      "name": "fault-injection/missing-middle-leg/rejected-by-ranking",
+      "actual": true,
+      "expected": false,
+      "classification": "detector-sensitivity",
+      "pass": false
+    },
+    {
+      "name": "matrix/time-breakdown-async-preserved",
+      "expected": {
+        "travel": {
+          "count": 2,
+          "seconds": 10.285714285674848
+        },
+        "straight": {
+          "count": 1,
+          "seconds": 0.0069187517715335635
+        },
+        "rightTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "leftTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "uTurns": {
+          "count": 0,
+          "seconds": 0
+        },
+        "signals": {
+          "count": 0,
+          "seconds": 0
+        },
+        "protections": {
+          "count": 0,
+          "seconds": 0
+        }
+      },
+      "pass": false
+    },
+    {
+      "name": "matrix/time-events-async-preserved",
+      "expected": [],
+      "pass": false
+    }
+  ],
+  "limitations": [
+    "The --recipes check is a capability gap, not a supported-flag regression.",
+    "OR-Tools fixtures use GREEDY_DESCENT and a one-second limit rather than production variant settings.",
+    "Valhalla integration checks consistency and coverage; synthetic street graphs do not certify real OSM legality.",
+    "Missing-leg test is fault injection, not an observed solver output.",
+    "Integration campaign rerun while isolating graph reload from map matching; previous run overwritten, final saved executions counted once.",
+    "No duration benchmarks: the small fixtures and harness startup are unsuitable for production latency claims."
+  ]
+}
