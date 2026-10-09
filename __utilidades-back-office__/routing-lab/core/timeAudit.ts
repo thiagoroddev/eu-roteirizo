@@ -2,7 +2,8 @@
  * core/timeAudit.ts - Soma das parcelas do motor A* por tempo numa tentativa (TASK-RF-091).
  *
  * Card de comparacao, "Copiar Log" e dossie mostram a mesma conta: o tempo do veiculo aberto por tipo.
- * Trechos de outros motores nao tem parcelas; a soma devolve null e quem exibe nao mostra nada.
+ * O Valhalla tambem tem parcelas, lidas do trace_attributes (TASK-BG-063). Trechos de outros motores nao tem;
+ * a soma devolve null e quem exibe nao mostra nada.
  */
 import type { RouteLeg, TimeBreakdown, TimeEventKind } from "./types";
 
@@ -19,7 +20,8 @@ export function sumTimeBreakdown(legs: readonly RouteLeg[]): TimeBreakdown | nul
       total[k].seconds += leg.timeBreakdown![k].seconds;
     }
   }
-  return total;
+  // Origem das parcelas: Valhalla quando todos os trechos vieram dele (TASK-BG-063).
+  return withBreakdown.every((leg) => leg.timeBreakdown!.source === "valhalla") ? { ...total, source: "valhalla" } : total;
 }
 
 /**
@@ -45,6 +47,18 @@ export const TIME_EVENT_LABELS: Record<TimeEventKind, string> = {
 
 const secondsText = (value: number): string => `${Math.round(value)} s`;
 
+/** Segundos que as parcelas somam (deslocamento + cruzamentos); a proteção fica fora do tempo. */
+export const parcelsSeconds = (b: TimeBreakdown): number => b.travel.seconds + b.straight.seconds + b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds + b.signals.seconds;
+
+/**
+ * Por que a soma das parcelas do Valhalla difere do tempo do veículo (TASK-BG-063): as parcelas vêm do /route,
+ * em frações de segundo; o tempo do veículo vem da matriz, que entrega cada trecho em segundos inteiros.
+ */
+export const VALHALLA_PARCELS_SUM_NOTE = "as parcelas vêm do /route; o tempo do veículo vem da matriz do Valhalla, que arredonda cada trecho";
+
+/** Medido no Valhalla 3.9.0: atravessar um semáforo não soma tempo nem custo (TASK-BG-063). */
+export const VALHALLA_SIGNALS_NOTE = "não somam tempo no Valhalla";
+
 /**
  * Parcelas em texto, uma por linha. A protecao (TASK-BG-019) aparece so com a contagem: ela pesa na
  * escolha do caminho e nao entra no tempo.
@@ -52,7 +66,7 @@ const secondsText = (value: number): string => `${Math.round(value)} s`;
 export function timeBreakdownLines(b: TimeBreakdown): string[] {
   return [
     `Deslocamento: ${secondsText(b.travel.seconds)}`,
-    `Semáforos: ${b.signals.count} (${secondsText(b.signals.seconds)})`,
+    b.source === "valhalla" ? `Semáforos: ${b.signals.count} (${VALHALLA_SIGNALS_NOTE})` : `Semáforos: ${b.signals.count} (${secondsText(b.signals.seconds)})`,
     `Conversões à direita: ${b.rightTurns.count} (${secondsText(b.rightTurns.seconds)})`,
     `Conversões à esquerda: ${b.leftTurns.count} (${secondsText(b.leftTurns.seconds)})`,
     `Retornos: ${b.uTurns.count} (${secondsText(b.uTurns.seconds)})`,

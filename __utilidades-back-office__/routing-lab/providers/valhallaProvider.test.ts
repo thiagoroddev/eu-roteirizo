@@ -3,6 +3,7 @@ import type { Coordinate } from "../core/types";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { LabRunAttempt } from "../core/manifest";
 import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, decodeValhallaShape, enrichAttemptWithValhallaRoutes } from "./valhallaProvider";
+import { VALHALLA_ROUTE_SHAPE, VALHALLA_TRACE_ATTRIBUTES_LEG } from "../core/__fixtures__/valhallaTraceAttributes";
 
 describe("valhallaProvider.ts - Provedor Valhalla com Matriz Pré-Calculada e Cache", () => {
   const pA: Coordinate = { lat: -22.9845, lng: -43.2045 };
@@ -597,5 +598,56 @@ describe("valhallaProvider.ts - caminhada na calcada (TASK-BG-041)", () => {
     expect(toAddress.parts.some((x) => x.reason === "intersection")).toBe(true);
     // A distância continua a do /route.
     expect(circuit.distanceMeters).toBe(200);
+  });
+
+  it("enriquecimento le as parcelas do Valhalla e nao muda distancia nem tempo do trecho (TASK-BG-063)", async () => {
+    const calls: string[] = [];
+    let traceOk = true;
+    const fetchMock = vi.fn(async (url: string) => {
+      calls.push(url);
+      if (url.endsWith("/trace_attributes")) {
+        return traceOk ? { ok: true, json: async () => ({ edges: VALHALLA_TRACE_ATTRIBUTES_LEG.edges }) } : { ok: false, json: async () => ({}) };
+      }
+      return { ok: true, json: async () => ({ trip: { summary: { time: 89.5, length: 0.807 }, legs: [{ shape: VALHALLA_ROUTE_SHAPE, summary: { time: 89.5, length: 0.807 }, maneuvers: [] }] } }) };
+    });
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch });
+    const attempt = {
+      attemptId: "att_v",
+      recipeId: "r",
+      recipeName: "Receita",
+      status: "completed",
+      legs: [
+        {
+          fromDeliveryId: "del_1",
+          toDeliveryId: "del_2",
+          vehiclePathCoordinates: [
+            { lat: -22.983015, lng: -43.207755 },
+            { lat: -22.98314, lng: -43.21128 },
+          ],
+          vehicleDistanceMeters: 807,
+          vehicleDurationSeconds: 89,
+          walkDistanceMeters: 0,
+          status: "connected",
+          streetNames: [],
+        },
+      ],
+    } as unknown as LabRunAttempt;
+
+    const enriched = await enrichAttemptWithValhallaRoutes(attempt, client);
+    const leg = enriched.legs![0];
+    expect(calls.some((u) => u.endsWith("/trace_attributes"))).toBe(true);
+    expect(leg.timeBreakdown?.source).toBe("valhalla");
+    expect(leg.timeBreakdown?.rightTurns.count).toBe(2);
+    expect(leg.timeBreakdown?.leftTurns.count).toBe(1);
+    expect(leg.timeEvents?.map((e) => e.kind)).toEqual(["left", "right", "right"]);
+    // Só leitura: distância e tempo do trecho continuam os da rodada.
+    expect(leg.vehicleDistanceMeters).toBe(807);
+    expect(leg.vehicleDurationSeconds).toBe(89);
+
+    // Falha do trace_attributes: o trecho fica como antes, sem parcelas.
+    traceOk = false;
+    const semParcelas = await enrichAttemptWithValhallaRoutes(attempt, client);
+    expect(semParcelas.legs![0].timeBreakdown).toBeUndefined();
+    expect(semParcelas.legs![0].vehiclePathCoordinates.length).toBeGreaterThan(2);
   });
 });

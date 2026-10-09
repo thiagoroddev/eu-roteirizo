@@ -278,9 +278,10 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
                 onChange={(e) => setTrafficSignalPenalty(Number(e.target.value))}
                 className="w-full accent-primary"
               />
-              <OptionHelp label="Penalidade de Semáforo">
-                Tempo estimado de espera em segundos adicionado a cada cruzamento com semáforo mapeado. Valores mais altos incentivam o algoritmo a preferir vias livres com fluxo contínuo.
-              </OptionHelp>
+              <p data-testid="valhalla-signal-no-effect" className="text-[11px] font-medium text-muted-foreground">
+                ⚠️ Sem efeito no Valhalla 3.9 (medido em 08/10/26): o tempo, o custo e o caminho não mudam, e atravessar um semáforo não soma tempo.
+              </p>
+              <OptionHelp label="Penalidade de Semáforo">Enviada ao Valhalla, mas ele a ignora nesta versão. Os semáforos atravessados aparecem contados nas parcelas do tempo, com 0 s.</OptionHelp>
             </div>
 
             <div className="space-y-1.5 rounded-lg border border-border p-3 bg-card/60">
@@ -300,8 +301,12 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
                 onChange={(e) => setManeuverPenalty(Number(e.target.value))}
                 className="w-full accent-primary"
               />
+              <p data-testid="valhalla-maneuver-path-only" className="text-[11px] font-medium text-muted-foreground">
+                Só na escolha do caminho, fora do tempo (medido em 08/10/26): com 60 s o Valhalla troca de caminho, mas o tempo não ganha esses segundos.
+              </p>
               <OptionHelp label="Penalidade de Manobra">
-                Tempo em segundos perdido ao realizar curvas fechadas, esquinas e conversões contra o fluxo. Penaliza trajetos com muitas quebras de direção ("ziguezague").
+                Custo que o Valhalla soma a cada mudança de rua ao escolher o caminho; desestimula trajetos em ziguezague. O tempo que cada conversão de fato somou aparece nas parcelas do tempo do
+                veículo.
               </OptionHelp>
             </div>
 
@@ -400,7 +405,10 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
                 onChange={(e) => setCrossingPenalty(Number(e.target.value))}
                 className="w-full accent-primary"
               />
-              <OptionHelp label="Penalidade de Travessia">Tempo estimado para cruzar faixas de pedestres e vias movimentadas. Favorece a entrega do mesmo lado da calçada quando possível.</OptionHelp>
+              <p data-testid="valhalla-crossing-no-effect" className="text-[11px] font-medium text-muted-foreground">
+                ⚠️ Sem efeito no Valhalla 3.9 (medido em 08/10/26): a pé, nenhum cruzamento soma tempo, com ou sem esta opção.
+              </p>
+              <OptionHelp label="Penalidade de Travessia">Enviada ao Valhalla, mas ele a ignora nesta versão. As travessias a pé aparecem pelo desenho da calçada.</OptionHelp>
             </div>
 
             <div className="space-y-1.5 rounded-lg border border-border p-3 bg-card/60">

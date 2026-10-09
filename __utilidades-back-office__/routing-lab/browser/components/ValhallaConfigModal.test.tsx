@@ -132,4 +132,12 @@ describe("browser/components/ValhallaConfigModal.tsx", () => {
       })
     );
   });
+
+  it("mostra o efeito medido das opcoes do Valhalla (TASK-BG-063)", () => {
+    render(<ValhallaConfigModal isOpen={true} routingEngine="valhalla" assumptions={DEFAULT_OPERATIONAL_ASSUMPTIONS} onClose={vi.fn()} onSave={vi.fn()} />);
+    expect(screen.getByTestId("valhalla-signal-no-effect").textContent).toContain("Sem efeito no Valhalla 3.9");
+    expect(screen.getByTestId("valhalla-maneuver-path-only").textContent).toContain("Só na escolha do caminho");
+    fireEvent.click(screen.getByRole("button", { name: /Pedestre \(Valhalla\)/i }));
+    expect(screen.getByTestId("valhalla-crossing-no-effect").textContent).toContain("Sem efeito no Valhalla 3.9");
+  });
 });

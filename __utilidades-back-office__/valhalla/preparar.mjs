@@ -6,7 +6,10 @@
  * cria um ambiente Python isolado, instala o pyvalhalla com versão fixa, baixa o
  * recorte OSM do Rio e constrói os ladrilhos. Tudo fica em `.local/`, fora do git.
  *
- * Uso: node __utilidades-back-office__/valhalla/preparar.mjs [--atualizar-recorte] [--reconstruir]
+ * Banco de países (TASK-BG-073): sem ele o Valhalla trata o Rio como mão inglesa (`drive_on_right` falso) e
+ * calcula as conversões ao contrário. O recorte do Rio corta as fronteiras, então a do Brasil vem à parte.
+ *
+ * Uso: node __utilidades-back-office__/valhalla/preparar.mjs [--atualizar-recorte] [--atualizar-fronteira] [--reconstruir]
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -25,12 +28,20 @@ const PYVALHALLA = "pyvalhalla==3.9.0";
 /** Recorte da cidade do Rio (BBBike, atualizado semanalmente): o hash vai para o manifesto. */
 const RECORTE_URL = "https://download.bbbike.org/osm/bbbike/RiodeJaneiro/RiodeJaneiro.osm.pbf";
 const ENDERECO = "tcp://127.0.0.1:8002";
+/** Converte a fronteira (XML da Overpass) para PBF, o único formato que o valhalla_build_admins lê. */
+const PYOSMIUM = "osmium==4.3.1";
+/** Relação OSM do país Brasil (admin_level 2): a fronteira inteira, que o recorte do Rio não traz. */
+const FRONTEIRA_RELACAO = 59470;
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 
 export const caminhos = {
   venv: join(LOCAL, "venv"),
   python: join(LOCAL, "venv", WIN ? "Scripts/python.exe" : "bin/python"),
   buildConfig: join(LOCAL, "venv", WIN ? "Scripts/valhalla_build_config.exe" : "bin/valhalla_build_config"),
   recorte: join(LOCAL, "rio.osm.pbf"),
+  fronteira: join(LOCAL, "fronteira-brasil.osm"),
+  fronteiraPbf: join(LOCAL, "fronteira-brasil.osm.pbf"),
+  admins: join(LOCAL, "admins.sqlite"),
   ladrilhos: join(LOCAL, "ladrilhos"),
   config: join(LOCAL, "valhalla.json"),
   manifesto: join(LOCAL, "manifesto.json"),
@@ -83,6 +94,36 @@ async function baixar(url, destino) {
   renameSync(temporario, destino);
 }
 
+/** Fronteira do Brasil pela Overpass, com espelho de reserva; a Overpass recusa (406) pedido sem User-Agent. */
+async function baixarFronteira(destino) {
+  const consulta = `[timeout:280];relation(${FRONTEIRA_RELACAO});(._;>;);out body;`;
+  const falhas = [];
+  for (const url of OVERPASS) {
+    try {
+      const resposta = await fetch(url, {
+        method: "POST",
+        headers: { "User-Agent": "eu-roteirizo-laboratorio/valhalla", "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ data: consulta }),
+      });
+      const texto = resposta.ok ? await resposta.text() : "";
+      if (texto.includes(`<relation id="${FRONTEIRA_RELACAO}"`)) {
+        writeFileSync(destino, texto);
+        return url;
+      }
+      falhas.push(`${url}: HTTP ${resposta.status}`);
+    } catch (erro) {
+      falhas.push(`${url}: ${erro.message}`);
+    }
+  }
+  throw new Error(`Fronteira do Brasil não baixou pela Overpass (${falhas.join("; ")}). Sem ela os ladrilhos sairiam com mão inglesa.`);
+}
+
+/** Países do banco gerado, lidos pelo sqlite3 do próprio Python do venv. */
+function paisesDoBanco() {
+  const script = `import json,sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(json.dumps(c.execute("select name, iso_code, drive_on_right from admins where admin_level=2").fetchall()))`;
+  return JSON.parse(rodar(caminhos.python, ["-c", script, caminhos.admins])).map(([nome, iso, maoDireita]) => ({ nome, iso, mao_direita: maoDireita === 1 }));
+}
+
 function sha256(arquivo) {
   return createHash("sha256").update(readFileSync(arquivo)).digest("hex");
 }
@@ -99,6 +140,7 @@ async function main() {
   console.log(`Instalando ${PYVALHALLA}`);
   rodar(caminhos.python, ["-m", "pip", "install", "--disable-pip-version-check", "-q", PYVALHALLA]);
   manifesto.pyvalhalla = rodar(caminhos.python, ["-m", "valhalla", "--version"]).trim();
+  rodar(caminhos.python, ["-m", "pip", "install", "--disable-pip-version-check", "-q", PYOSMIUM]);
 
   if (!existsSync(caminhos.recorte) || flags.has("--atualizar-recorte")) {
     console.log(`Baixando recorte do Rio: ${RECORTE_URL}`);
@@ -117,10 +159,11 @@ async function main() {
   }
 
   const config = JSON.parse(rodar(caminhos.buildConfig, ["--mjolnir-tile-dir", caminhos.ladrilhos, "--httpd-service-listen", ENDERECO]));
-  // Sem extrato tar, admins nem fusos: o serviço lê a pasta de ladrilhos; Brasil já é mão à direita no padrão.
+  // Sem extrato tar nem fusos: o serviço lê a pasta de ladrilhos. O banco de países é obrigatório: sem ele o
+  // Valhalla zera drive_on_right e calcula o Rio como mão inglesa (medido em 09/10/26; TASK-BG-073).
   config.mjolnir.tile_extract = "";
   config.mjolnir.traffic_extract = "";
-  config.mjolnir.admin = join(LOCAL, "admins.sqlite");
+  config.mjolnir.admin = caminhos.admins;
   config.mjolnir.timezone = join(LOCAL, "fusos.sqlite");
   // Matriz de um romaneio inteiro e enriquecimento multi-stop de pernas (sem limite restrito de 20 locais).
   for (const perfil of ["auto", "pedestrian"]) {
@@ -131,6 +174,34 @@ async function main() {
   // já a partir de 45 pontos depois da primeira falha (30/09/26). Liberando a cada requisição, 65 pontos estáveis.
   config.thor.clear_reserved_memory = true;
   writeFileSync(caminhos.config, JSON.stringify(config, null, 2) + "\n");
+
+  // Banco de países antes dos ladrilhos (TASK-BG-073): fronteira do Brasil -> PBF -> admins.sqlite, conferido.
+  if (!existsSync(caminhos.fronteira) || flags.has("--atualizar-fronteira")) {
+    console.log(`Baixando a fronteira do Brasil (relação OSM ${FRONTEIRA_RELACAO}) pela Overpass`);
+    const fonte = await baixarFronteira(caminhos.fronteira);
+    manifesto.fronteira = { fonte, relacao: FRONTEIRA_RELACAO, baixada_em: new Date().toISOString(), bytes: statSync(caminhos.fronteira).size, sha256: sha256(caminhos.fronteira) };
+    rmSync(caminhos.admins, { force: true });
+  }
+  if (!existsSync(caminhos.admins) || !manifesto.admins) {
+    console.log("Gerando o banco de países (valhalla_build_admins)");
+    rmSync(caminhos.fronteiraPbf, { force: true });
+    rmSync(caminhos.admins, { force: true });
+    const converter = `import osmium,sys
+w=osmium.SimpleWriter(sys.argv[2])
+class H(osmium.SimpleHandler):
+    def node(s,n): w.add_node(n)
+    def way(s,x): w.add_way(x)
+    def relation(s,r): w.add_relation(r)
+H().apply_file(sys.argv[1]); w.close()`;
+    rodar(caminhos.python, ["-c", converter, caminhos.fronteira, caminhos.fronteiraPbf]);
+    rodar(caminhos.python, ["-m", "valhalla", "valhalla_build_admins", "-c", caminhos.config, caminhos.fronteiraPbf]);
+    const paises = paisesDoBanco();
+    if (!paises.some((p) => p.iso === "BR" && p.mao_direita)) {
+      throw new Error(`Banco de países sem o Brasil com mão à direita (${JSON.stringify(paises)}). Os ladrilhos não foram reconstruídos.`);
+    }
+    manifesto.admins = { gerado_em: new Date().toISOString(), paises };
+    flags.add("--reconstruir");
+  }
 
   if (!existsSync(caminhos.ladrilhos) || flags.has("--reconstruir")) {
     rmSync(caminhos.ladrilhos, { recursive: true, force: true });

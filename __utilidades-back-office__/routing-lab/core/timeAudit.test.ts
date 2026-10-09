@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RouteLeg, TimeBreakdown } from "./types";
-import { signalsLoadedOf, sumTimeBreakdown } from "./timeAudit";
+import { signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "./timeAudit";
 
 const component = (count: number, seconds: number) => ({ count, seconds });
 const breakdown = (signals: number, left: number): TimeBreakdown => ({
@@ -36,5 +36,14 @@ describe("core/timeAudit.ts - soma das parcelas do motor por tempo (TASK-RF-091)
     expect(signalsLoadedOf([leg(breakdown(0, 0), "time:speed=25:signals=0")])).toBe(0);
     expect(signalsLoadedOf([leg(breakdown(0, 0))])).toBe(239);
     expect(signalsLoadedOf([leg(undefined, "speed=25")])).toBeNull();
+  });
+
+  it("semaforos do Valhalla nao somam tempo (TASK-BG-063)", () => {
+    const valhalla = { ...breakdown(2, 1), signals: component(2, 0), source: "valhalla" as const };
+    const total = sumTimeBreakdown([leg(valhalla), leg(valhalla)]);
+    expect(total?.source).toBe("valhalla");
+    expect(timeBreakdownLines(total!)).toContain(`Semáforos: 4 (${VALHALLA_SIGNALS_NOTE})`);
+    // Trechos mistos (Valhalla + A* por tempo) não se dizem Valhalla.
+    expect(sumTimeBreakdown([leg(valhalla), leg(breakdown(1, 0))])?.source).toBeUndefined();
   });
 });
