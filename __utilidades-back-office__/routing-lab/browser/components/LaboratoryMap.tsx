@@ -10,6 +10,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Layers, X } from "lucide-react";
 import { Button } from "../../../../src/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, NormalizedDelivery, LabStop, OperationalAssumptions } from "../../core/types";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
 import { computeDeliveryServiceSeconds } from "../../core/evaluateGrouped";
@@ -2002,36 +2003,81 @@ export const LaboratoryMap = ({
         </div>
       )}
 
-      {/* Chip informativo flutuante da receita ativa no topo do mapa */}
-      <div className="absolute top-3 left-12 z-400 max-w-[calc(100%-140px)] sm:max-w-md pointer-events-none select-none">
+      {/* Chip informativo flutuante / seletor de rotas no topo do mapa */}
+      <div className="absolute top-3 left-12 z-400 max-w-[calc(100%-140px)] sm:max-w-md select-none pointer-events-none">
         <div className="bg-background/90 hover:bg-background backdrop-blur-sm border border-border px-3 py-1.5 rounded-md shadow-md text-xs font-medium text-foreground flex items-center gap-2 pointer-events-auto truncate">
-          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isCreatingScenario ? "bg-emerald-600 animate-pulse" : "bg-blue-600"}`} />
-          <div className="truncate">
-            <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
-            <strong className="text-foreground font-semibold">
-              {isCreatingScenario
-                ? "Criação de Romaneio · Marcando pontos no mapa"
-                : isReferenceAttempt(activeAttempt)
-                  ? `${activeAttempt.referenceProvenance.routeName} · referência humana`
-                  : activeAttempt
-                    ? `${activeAttempt.recipeName} (v${activeAttempt.recipeVersion})`
-                    : scenario.deliveries.length > 0
-                      ? "Endereços livres · sem roteiro"
-                      : "Nenhum endereço · bancada vazia"}
-            </strong>
-            {activeAttempt && !isCreatingScenario && (
-              <span className="ml-1.5 text-[10px] text-muted-foreground font-mono">
-                · {activeAttempt.stops && activeAttempt.stops.length > 0 ? `${activeAttempt.stops.length} paradas agrupadas` : `${scenario.deliveries.length} paradas`}
-                {isReferenceAttempt(activeAttempt) && ` · avaliação ${activeAttempt.referenceProvenance.evaluationSource === "network" ? "viária" : "geodésica"}`}
-                {activeAttempt.metrics?.totalModeledTimeSeconds ? ` · ${Math.round(activeAttempt.metrics.totalModeledTimeSeconds / 60)}min` : ""}
-              </span>
-            )}
-            {isCreatingScenario && (
-              <span className="ml-1.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                · {creationPoints.length} {creationPoints.length === 1 ? "ponto marcado" : "pontos marcados"}
-              </span>
-            )}
-          </div>
+          {isCreatingScenario ? (
+            <>
+              <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-emerald-600 animate-pulse" />
+              <div className="truncate">
+                <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
+                <strong className="text-foreground font-semibold">Criação de Romaneio · Marcando pontos no mapa</strong>
+                <span className="ml-1.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+                  · {creationPoints.length} {creationPoints.length === 1 ? "ponto marcado" : "pontos marcados"}
+                </span>
+              </div>
+            </>
+          ) : attempts.length > 0 ? (
+            <div className="flex items-center gap-1.5 min-w-0 w-full" onClick={(e) => e.stopPropagation()}>
+              <span
+                className={cn(
+                  "w-2.5 h-2.5 rounded-full shrink-0",
+                  activeAttempt
+                    ? isReferenceAttempt(activeAttempt)
+                      ? "bg-purple-600"
+                      : activeAttempt.executionMode === "grouped" || (activeAttempt.stops && activeAttempt.stops.length > 0)
+                        ? "bg-emerald-600"
+                        : "bg-blue-600"
+                    : "bg-muted-foreground"
+                )}
+              />
+              <label htmlFor="map-route-selector" className="text-muted-foreground text-[11px] shrink-0 font-medium cursor-pointer">
+                Visualizando no Mapa:
+              </label>
+              <select
+                id="map-route-selector"
+                aria-label="Selecionar rota no mapa"
+                value={selectedAttemptId ?? activeAttempt?.attemptId ?? ""}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  onSelectAttempt?.(e.target.value);
+                }}
+                className="bg-transparent font-semibold text-foreground text-xs focus:ring-1 focus:ring-primary focus:outline-hidden cursor-pointer max-w-[200px] sm:max-w-[260px] truncate border-0 p-0 pr-4"
+              >
+                {attempts.map((att) => {
+                  const isRef = isReferenceAttempt(att);
+                  const versionLabel = att.recipeVersion ? (att.recipeVersion.toLowerCase().startsWith("v") ? att.recipeVersion : `v${att.recipeVersion}`) : "";
+                  const stopInfo = att.stops && att.stops.length > 0 ? ` · ${att.stops.length} paradas` : "";
+                  const label = isRef ? `${att.referenceProvenance.routeName} · referência humana` : `${att.recipeName} (${versionLabel})${stopInfo}`;
+                  return (
+                    <option key={att.attemptId} value={att.attemptId} className="bg-popover text-popover-foreground">
+                      {label}
+                    </option>
+                  );
+                })}
+                <option value="" className="bg-popover text-popover-foreground">
+                  Nenhum roteiro · endereços livres
+                </option>
+              </select>
+              {activeAttempt && (
+                <span className="text-[10px] text-muted-foreground font-mono shrink-0">
+                  {isReferenceAttempt(activeAttempt)
+                    ? `· avaliação ${activeAttempt.referenceProvenance.evaluationSource === "network" ? "viária" : "geodésica"}`
+                    : activeAttempt.metrics?.totalModeledTimeSeconds
+                      ? `· ${Math.round(activeAttempt.metrics.totalModeledTimeSeconds / 60)}min`
+                      : ""}
+                </span>
+              )}
+            </div>
+          ) : (
+            <>
+              <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-blue-600" />
+              <div className="truncate">
+                <span className="text-muted-foreground text-[11px] mr-1">Visualizando no Mapa:</span>
+                <strong className="text-foreground font-semibold">{scenario.deliveries.length > 0 ? "Endereços livres · sem roteiro" : "Nenhum endereço · bancada vazia"}</strong>
+              </div>
+            </>
+          )}
         </div>
       </div>
 

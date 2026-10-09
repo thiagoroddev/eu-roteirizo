@@ -2409,4 +2409,72 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       );
     });
   });
+
+  describe("LaboratoryMap - seletor de rotas no mapa (TASK-BG-074)", () => {
+    it("renderiza select de rotas no topo do mapa quando ha tentativas disponiveis", () => {
+      const attempt1 = {
+        attemptId: "att_1",
+        recipeId: "two-opt-v1",
+        recipeName: "2-Opt Dirigido",
+        recipeVersion: "1.0",
+        status: "completed" as const,
+        operationsUsed: 10,
+        stepsUsed: 5,
+        durationMs: 15,
+        routeSequence: ["del_1", "del_2"],
+      };
+      const attempt2 = {
+        attemptId: "att_2",
+        recipeId: "ortools-v2",
+        recipeName: "Google OR-Tools",
+        recipeVersion: "2",
+        status: "completed" as const,
+        operationsUsed: 20,
+        stepsUsed: 8,
+        durationMs: 30,
+        routeSequence: ["del_2", "del_1"],
+      };
+
+      render(<LaboratoryMap scenario={mockScenario} attempts={[attempt1, attempt2]} selectedAttemptId="att_1" />);
+
+      const select = screen.getByRole("combobox", { name: /Selecionar rota no mapa/i }) as HTMLSelectElement;
+      expect(select).toBeDefined();
+      expect(select.value).toBe("att_1");
+      expect(select.textContent).toContain("2-Opt Dirigido (v1.0)");
+      expect(select.textContent).toContain("Google OR-Tools (v2)");
+    });
+
+    it("dispara onSelectAttempt ao alterar a rota selecionada no select do mapa", () => {
+      const onSelect = vi.fn();
+      const attempt1 = {
+        attemptId: "att_1",
+        recipeId: "two-opt-v1",
+        recipeName: "2-Opt Dirigido",
+        recipeVersion: "1.0",
+        status: "completed" as const,
+        operationsUsed: 10,
+        stepsUsed: 5,
+        durationMs: 15,
+        routeSequence: ["del_1", "del_2"],
+      };
+      const attempt2 = {
+        attemptId: "att_2",
+        recipeId: "ortools-v2",
+        recipeName: "Google OR-Tools",
+        recipeVersion: "2",
+        status: "completed" as const,
+        operationsUsed: 20,
+        stepsUsed: 8,
+        durationMs: 30,
+        routeSequence: ["del_2", "del_1"],
+      };
+
+      render(<LaboratoryMap scenario={mockScenario} attempts={[attempt1, attempt2]} selectedAttemptId="att_1" onSelectAttempt={onSelect} />);
+
+      const select = screen.getByRole("combobox", { name: /Selecionar rota no mapa/i });
+      fireEvent.change(select, { target: { value: "att_2" } });
+
+      expect(onSelect).toHaveBeenCalledWith("att_2");
+    });
+  });
 });

@@ -523,4 +523,16 @@ describe("ComparisonTable component", () => {
     expect(cellOf("time-parcels-sum", "att_nn").textContent).toContain("90 s");
     expect(screen.getByTestId("row-time-parcels-sum").textContent).toContain("arredonda cada trecho");
   });
+
+  it("exibe a versao da receita no cabecalho da coluna (TASK-BG-074)", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(within(columnHead("att_two_opt")).getByText("v1.0.0")).toBeDefined();
+    expect(within(columnHead("att_nn")).getByText("v1.0.0")).toBeDefined();
+  });
+
+  it("exibe a versao nos cards de destaque de melhor receita (TASK-BG-074)", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(screen.getByText("Melhor Individual").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
+    expect(screen.getByText("Melhor Agrupada").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
+  });
 });
