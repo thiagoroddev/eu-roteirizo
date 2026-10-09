@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Habilidades gerais de segurança, privacidade e observabilidade (TASK-CHORE-058)
+
+- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-058, sobre o pacote v0.16.0.
+- **Caso real:** na análise do escopo, das tarefas e das ferramentas do projeto, o catálogo não tinha orientação geral reutilizável para segurança e privacidade de software nem observabilidade. A revisão carregava uma skill de segurança apenas por sinais muito simples e não tinha habilidade de observabilidade; nomes em camelCase e palavras que só aparecem como parte de outro nome tornavam o acionamento incompleto ou ruidoso.
+- **O que mudou:** criadas `seguranca-privacidade`, para ameaças, acesso, dados, segredos e conteúdo não confiável quando agentes de IA participam, e `observabilidade-logs`, para escolher e proteger logs, métricas e traces com foco em diagnóstico e custo. Ambas são condicionais ao contexto, não presumem conformidade legal e não impõem provedor ou dependência. `HABILIDADES_DE_REVISAO` agora normaliza camelCase e separadores e usa palavras completas para acionar as skills por caminhos pertinentes.
+- **Arquivos:** `.mentor/skills/seguranca-privacidade/SKILL.md`, `.mentor/skills/observabilidade-logs/SKILL.md`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.agents/skills/` e `.claude/skills/` (cópias e índices gerados), `docs-mentor/melhorias-do-pacote.test.ts`.
+- **Testes:** C058-1 e C058-2 em `docs-mentor/melhorias-do-pacote.test.ts`: seleção positiva por `manifestStorage.ts`, `authenticateUser.ts`, `graphDiagnostics.ts` e `routeMetrics.ts`; seleção negativa por `CatalogTable.tsx` e `RouteTable.tsx`; integridade das fontes, cópias, índices, tabela, registro e patches. A seleção falhou antes da implementação e passou depois. `node mentor.mjs gerar` atualiza as cópias e índices; a tabela de `processos/revisao.md` é renderizada por `tabelaDasAreasDeRevisao()` sem recalcular o manifesto local.
+- **No pacote:** levar as duas skills, a normalização e os gatilhos, a tabela gerada e os testes; manter separadas as competências e preservar a seleção por contexto.
+
 ### Skills de roteirização e habilidades declaradas em formato inválido (TASK-CHORE-059)
 
 - **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-059, sobre o pacote v0.16.0.
@@ -429,3 +438,5 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **07/10/26 08:57** · task finalizar de SPIKE trata saida versionada como produto: desde a TASK-CHORE-053 este projeto versiona .mentor-saidas/ (sem dado pessoal) e a tirou de contexto.laboratorio.saidas, porque o doctor trata toda saida declarada como fora do git. Na TASK-SPIKE-006 (07/10/26), o finalizar recusou .mentor-saidas/spike-006/relatorio.json e resumo.md como 'mudanca no produto fora de contexto.laboratorio.caminhos' e so aceitou com --produto-tocado, que e o rotulo errado para saida de medicao. Falta no pacote um jeito de declarar saida versionada (nem produto, nem saida fora do git).
 
 - **08/10/26 05:36** · 08/10/26 (TASK-BG-065): o task iniciar semeia plano.restricoes_reavaliadas com a restricao fundadora 'XG (12+ arquivos) exige divisao' em reconfirmada:true por padrao, mesmo em tarefa M/P que nunca toca o limite XG. Mantida por arrasto, ela inflou o contador da regra M3 e bloqueou o finalizar da BG-065 na 3a reconfirmacao (RF-091, BG-061, BG-065), exigindo ADR para uma tarefa de 2 arquivos. Contornado esvaziando restricoes_reavaliadas (tarefa M, restricao nao reavaliada aqui). Sugestao ao pacote: o seed nao deveria marcar reconfirmada:true automaticamente, ou o contador M3 so deveria contar reconfirmacoes de tarefas onde a restricao e de fato aplicavel.
+
+- **08/10/26 22:34** · Ao registrar um patch para um arquivo de .mentor/ que já tem mais de uma entrada histórica, registrarPatch substitui a primeira ocorrência do arquivo; a verificação usa a última ocorrência, então o novo digest não fica ativo e o verificar ainda acusa a entrada anterior. Em 08/10/26, na TASK-CHORE-058, preservei os registros históricos e anexei os quatro registros atuais ao fim do arquivo. Ajustar registrarPatch para substituir a última ocorrência ou anexar a revisão nova, e cobrir a ordem com teste.

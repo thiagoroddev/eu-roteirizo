@@ -333,6 +333,42 @@
       "tarefa_ref": "TASK-CHORE-059",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
       "registrado_em": "08/10/26 20:21"
+    },
+    {
+      "arquivo": "scripts/revisao-incremental.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "d1a5bd83a4ddfb9a",
+      "digest_local": "0252b26aef6e5adf",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
+    },
+    {
+      "arquivo": "processos/revisao.md",
+      "versao_base": "0.16.0",
+      "digest_base": "6c8d11bbcd9d336a",
+      "digest_local": "ef21e7cb00a4c2ef",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
+    },
+    {
+      "arquivo": "skills/seguranca-privacidade/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "200b090be2f5afa3",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
+    },
+    {
+      "arquivo": "skills/observabilidade-logs/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "2250a75cfb3bd104",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
     }
   ]
 }

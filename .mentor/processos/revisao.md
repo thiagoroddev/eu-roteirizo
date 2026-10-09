@@ -50,6 +50,8 @@ A revisão de task (`task revisar`) carrega também a habilidade de cada área t
 | `contratos-de-api` | API, handler ou rota de servidor |
 | `roteirizacao-geoespacial` | geometria, grafo viário ou construção de rota (src/utils/routing/, serviços e testes correspondentes) |
 | `avaliacao-algoritmos-de-rota` | algoritmo, estrutura de grafo ou fixture de avaliação (aStar, graph, routePath, autoRouteAnchors, minHeap) |
+| `seguranca-privacidade` | identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs |
+| `observabilidade-logs` | logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO |
 
 <!-- mentor:areas-de-revisao:fim -->
 
