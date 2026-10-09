@@ -1,0 +1,88 @@
+{
+  "id": "TASK-BG-075",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Corrigir contratos da ponte OR-Tools: destino fixo omitido, custo de retorno incompleto, status 9.15 incorretos e objetivo anunciado divergente da busca; preservar o caso de passagem pelas paradas 13 e 14",
+  "fatia_de": null,
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "09/10/26 03:56",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [
+      "Imagens e dossiê são da rodada Valhalla 06:23; JSON anexado é da rodada local 06:31. Não misturar sequências.",
+      "Passagem pelas paradas 13 e 14 não indica perda de atendimento: antecipação medida manteve 5529 m e mudou 519 s para 520 s na matriz. /route inverte a diferença de 1 s.",
+      "Escopo da correção e testes ainda será planejado; nenhum código foi alterado. Evidências e casos reproduzíveis estão na narrativa TASK-BG-075.md."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pedido de investigação e autorização para cadastro: uma tarefa com narrativa e evidências, sem alteração do produto, nova dependência ou nova regra de atender na primeira passagem. Correções exigem plano e Portão 1 próprios."
+  },
+  "gates": {},
+  "achados": [
+    {
+      "classe": 4,
+      "descricao": "B01 Bloqueante: ortoolsServer.py omite destino fixo da sequência e o último arco veicular em fim fixo/retorno. Reprodução HTTP: fim c devolve [a,b]; retorno com custo 12 é informado como 2.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-075"
+    },
+    {
+      "classe": 4,
+      "descricao": "B02 Bloqueante: mapa de status e classificação de timeout da ponte não correspondem ao OR-Tools 9.15; caso sintético retorna ROUTING_UNKNOWN_7 para ótimo conhecido.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-075"
+    },
+    {
+      "classe": 4,
+      "descricao": "B03 Bloqueante no contrato geral: OR-Tools ignora fórmula/avaliador efetivo, usa defaults no serviço e soma serviço só no diagnóstico. Com a partição fixa e peso positivo deste caso, os outros termos são constantes e não explicam erro de ordem.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-075"
+    },
+    {
+      "classe": 4,
+      "descricao": "R01 Recomendação: traçado/parcelas vêm de /route mas métricas do ranking permanecem na matriz. Diferença de 1 s entre as sequências inverte entre fontes.",
+      "destino": "descartado",
+      "ref": "Limite de medição registrado na narrativa; mudar fonte do ranking exige escopo separado, não houve ganho material neste caso."
+    },
+    {
+      "classe": 3,
+      "descricao": "R02 Recomendação: operações exibidas são solveDurationMs * 10, não contadores reais; orçamento, seed e promessa de determinismo precisam de contrato explícito.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-075"
+    },
+    {
+      "classe": 1,
+      "descricao": "Segurança: serviço loopback aceita CORS * e não limita explicitamente corpo/matriz; outra origem pode solicitar uso do solver local. Sem exposição externa de dados constatada na inspeção.",
+      "destino": "tarefa",
+      "ref": "TASK-BG-075"
+    }
+  ],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
