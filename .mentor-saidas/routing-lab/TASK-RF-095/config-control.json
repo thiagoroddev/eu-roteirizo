@@ -1,0 +1,26 @@
+{
+  "format": "eu-roteirizo/lab-generator/v1",
+  "coordinateFormat": "lat-lng",
+  "coordinateUnits": "degrees",
+  "distanceUnits": "meters",
+  "seed": 42,
+  "id": "custom_control_5packages3addresses",
+  "title": "Controle: cinco pacotes, três endereços",
+  "atCodes": [
+    "AT-CONTROL"
+  ],
+  "layout": {
+    "kind": "line",
+    "addressCount": 3,
+    "packageCount": 5,
+    "origin": {
+      "lat": -22.98,
+      "lng": -43.2
+    },
+    "spacingMeters": 100,
+    "estimatedAccessMeters": 12
+  },
+  "graph": {
+    "direction": "forward"
+  }
+}

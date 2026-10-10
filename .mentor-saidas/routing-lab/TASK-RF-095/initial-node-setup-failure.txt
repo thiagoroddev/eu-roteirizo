@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/generate.test.ts [ __utilidades-back-office__/routing-lab/node/generate.test.ts ]
+ReferenceError: window is not defined
+ ❯ src/setupTests.ts:38:1
+     36|
+     37| // jsdom não implementa matchMedia — mock mínimo (ThemeToggle/useTheme…
+     38| if (!window.matchMedia) {
+       | ^
+     39|   Object.defineProperty(window, "matchMedia", {
+     40|     writable: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  26 passed (26)
+   Start at  06:53:34
+   Duration  817ms (transform 213ms, setup 232ms, import 244ms, tests 54ms, environment 789ms)
+

@@ -1,0 +1,156 @@
+{
+  "format": "eu-roteirizo/lab-generated/v1",
+  "scenario": {
+    "id": "custom_control_5packages3addresses",
+    "revision": 1,
+    "title": "Controle: cinco pacotes, três endereços",
+    "importedAt": "2000-01-01T00:00:00.000Z",
+    "deliveries": [
+      {
+        "id": "del_1",
+        "pointId": "1",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.2
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.2
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_1",
+            "trackingNumber": "BRCR0000001",
+            "sequence": 1,
+            "addressRaw": "Rua Sintética 1, 1, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 1
+          },
+          {
+            "id": "pkg_created_2",
+            "trackingNumber": "BRCR0000002",
+            "sequence": 2,
+            "addressRaw": "Rua Sintética 1, 1, Apto 2",
+            "locationType": "HOME",
+            "originalIndex": 2
+          }
+        ],
+        "importedSequence": 1,
+        "notes": "Apto 10"
+      },
+      {
+        "id": "del_2",
+        "pointId": "2",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.19902315731972
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.19902315731972
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_3",
+            "trackingNumber": "BRCR0000003",
+            "sequence": 3,
+            "addressRaw": "Rua Sintética 2, 2, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 3
+          },
+          {
+            "id": "pkg_created_4",
+            "trackingNumber": "BRCR0000004",
+            "sequence": 4,
+            "addressRaw": "Rua Sintética 2, 2, Apto 2",
+            "locationType": "HOME",
+            "originalIndex": 4
+          }
+        ],
+        "importedSequence": 2,
+        "notes": "Apto 20"
+      },
+      {
+        "id": "del_3",
+        "pointId": "3",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.19804631463944
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.19804631463944
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_5",
+            "trackingNumber": "BRCR0000005",
+            "sequence": 5,
+            "addressRaw": "Rua Sintética 3, 3, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 5
+          }
+        ],
+        "importedSequence": 3,
+        "notes": "Apto 30"
+      }
+    ],
+    "importedOrder": [
+      "del_1",
+      "del_2",
+      "del_3"
+    ],
+    "endpoints": {
+      "start": {
+        "kind": "free"
+      },
+      "end": {
+        "kind": "free"
+      }
+    },
+    "snapshotId": "synthetic:custom_control_5packages3addresses",
+    "snapshotHash": "7e9bc42eb44006a12c372122bc96be744e87e7806e360cea2788561cd3748db7",
+    "atCodes": [
+      "AT-CONTROL"
+    ],
+    "importOrigin": "synthetic"
+  },
+  "generation": {
+    "config": {
+      "format": "eu-roteirizo/lab-generator/v1",
+      "coordinateFormat": "lat-lng",
+      "coordinateUnits": "degrees",
+      "distanceUnits": "meters",
+      "seed": 42,
+      "id": "custom_control_5packages3addresses",
+      "title": "Controle: cinco pacotes, três endereços",
+      "atCodes": [
+        "AT-CONTROL"
+      ],
+      "layout": {
+        "kind": "line",
+        "addressCount": 3,
+        "packageCount": 5,
+        "origin": {
+          "lat": -22.98,
+          "lng": -43.2
+        },
+        "spacingMeters": 100,
+        "estimatedAccessMeters": 12
+      },
+      "graph": {
+        "direction": "forward"
+      }
+    },
+    "graphSource": "synthetic"
+  }
+}

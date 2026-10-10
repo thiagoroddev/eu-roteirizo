@@ -1,0 +1,385 @@
+{
+  "id": "TASK-RF-095",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Gerador compartilhado de romaneios UI e CLI com conservação de pacotes",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Ferramenta interna do laboratório; contrato e critérios pertencem à iniciativa TASK-BG-075",
+  "criada_em": "10/10/26 06:47",
+  "iniciada_em": "10/10/26 06:48",
+  "commit_base": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+  "concluida_em": "10/10/26 17:37",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/scenarioCreation.ts - fábrica pura de pontos usada pelo callback e gerador",
+      "__utilidades-back-office__/routing-lab/core/scenarioCreation.test.ts - contratos de criação e agrupamento",
+      "__utilidades-back-office__/routing-lab/core/scenarioGenerator.ts - configuração estrita, layouts com seed, JSON versionado e grafo sintético",
+      "__utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts - determinismo, unidades, limites e direções",
+      "__utilidades-back-office__/routing-lab/node/generate.ts - CLI sem DOM, com geração e gravação segura",
+      "__utilidades-back-office__/routing-lab/node/generate.test.ts - fronteira CLI, arquivos importáveis e recusa de sobrescrita",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - delegar criação à fábrica compartilhada",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - caracterização e equivalência do cenário salvo",
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.ts - uma linha por pacote e metadados de pacote",
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts - contraprova B04 e controles de agrupamento",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts - aceitar formato gerado validado sem perder extremos/acessos",
+      "__utilidades-back-office__/routing-lab/node/corpusAdapter.ts - validar formato gerado ao carregar na CLI",
+      "__utilidades-back-office__/routing-lab/README.md - contrato de geração, comandos reais e limites",
+      "package.json - comando lab:generate",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md - estado da fatia B e limites de evidência",
+      ".mentor-saidas/routing-lab/TASK-RF-095/ - evidências e casos reproduzíveis"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Tela continua produzindo o cenário caracterizado e mantém mensagens/validação de rede",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      },
+      {
+        "texto": "Seed e entrada fixas reproduzem cenário e grafo; direções, coincidência e extremos explícitos",
+        "teste": "__utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts"
+      },
+      {
+        "texto": "Coordenadas inválidas, unidades ausentes, campos desconhecidos e IDs conflitantes são rejeitados",
+        "teste": "__utilidades-back-office__/routing-lab/core/scenarioCreation.test.ts; core/scenarioGenerator.test.ts; node/generate.test.ts"
+      },
+      {
+        "texto": "Cinco pacotes em três endereços exportam cinco linhas e reimportam três pontos sem perder rastreios ou tipos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts"
+      },
+      {
+        "texto": "JSON gerado reimporta extremos/acesso/projeções e CLI grava sem sobrescrever evidências",
+        "teste": "__utilidades-back-office__/routing-lab/node/generate.test.ts"
+      }
+    ],
+    "pedido_original": "autorizado (fatia B: gerador compartilhado de romaneios, conservação de pacotes e testes reproduzíveis)",
+    "solucao_sugerida": "mesma lógica de criação na tela e no terminal, preparando campanhas automáticas",
+    "problema_canonico": "conservação de identidade em transformação de dados e geração determinística de fixtures",
+    "alternativas_profissionais": [
+      {
+        "pratica": "automação de cliques",
+        "pegaria_o_caso": "exercita UI mas não fornece geração pura determinística",
+        "custo": "DOM/rede e estado local"
+      },
+      {
+        "pratica": "segunda implementação CLI",
+        "pegaria_o_caso": "gera dados mas diverge da criação real",
+        "custo": "duplicação e falsa equivalência"
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "núcleo puro, adaptadores de I/O distintos",
+      "o_que_preocupa": "XLSX não comporta extremo/âncora/grafo; JSON é o replay completo de cenário",
+      "o_que_existe_pronto_80_porcento": "createIndividualScenario, parseAddress, assignVehicleAnchors e SheetJS"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "fábricas puras e adaptadores",
+        "fixtures reproduzíveis com seed"
+      ],
+      "motivo_descarte": "nenhuma dependência nova necessária",
+      "o_que_resta_construir": "contrato de geração e adaptação da tela/CLI"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "utilitários internos e SheetJS",
+      "custo_estimado": "sem nova dependência",
+      "dependencias_ou_infra": "Node e dependências atuais",
+      "tempo_substituido": "reuso do modelo/parse XLSX existentes; sem estimativa de semanas"
+    },
+    "impacto": "laboratório UI/Node; exportação XLSX, nenhum algoritmo de busca alterado",
+    "riscos": [
+      "perda de pacotes ao exportar",
+      "confundir coincidência com identidade",
+      "perder extremos na importação JSON",
+      "grafo sintético tomado como OSM real",
+      "Importador XLSX fora da área operacional pode descartar/metamorfosear dados; CLI exige --json-only nessa fronteira"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "XG coesa reavaliada conforme ADR-012: criação, exportação e reimportação formam uma entrega única. Duas ondas internas (caracterização/extração; geração/round trips). Suíte completa justificada por fronteira compartilhada UI/CLI e XLSX.",
+    "restricoes_reavaliadas": [],
+    "decisoes_aplicaveis": [
+      {
+        "id": "ADR-012",
+        "aplicacao": "arquivos mantidos contados e divisão reavaliada; validação conjunta pela identidade ponta a ponta"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "core/scenario.ts",
+        "src/utils/addressImport.ts:parseAddress",
+        "core/vehicleAnchor.ts",
+        "browser/scenarioImport.ts",
+        "browser/exportSpreadsheet.ts",
+        "docs-mentor/padroes-de-stack/typescript.md",
+        "docs-mentor/padroes-de-stack/vitest.md",
+        "docs-mentor/padroes-de-stack/tsx.md"
+      ],
+      "novos": [
+        "core/scenarioCreation.ts: tirar callback de React",
+        "core/scenarioGenerator.ts: contrato/fixtures puras",
+        "node/generate.ts: I/O e CLI"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinamento da fatia B e reuso antes de implementar",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "ADR-012 e fronteiras vigentes",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Caracterização, TDD, controles negativos e mutações",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Eixos/unidades/direções e ausência de OSM real",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Oráculo independente sobre grafos pequenos e dirigidos",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": "G/alta",
+      "execucao": "XG/alta",
+      "dimensao_dominante": "acoplamento e validação discriminatória",
+      "perfil_modelo": "geral de alta capacidade",
+      "effort": "alto"
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-RF-095/",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "geração canônica + conservação; C fará campanhas e eventos ao vivo",
+      "a_direcao_se_mantem": true,
+      "porque": "A auditor já mede violações; B fornece entradas controladas. Sem promessa de ótimo ou ausência global de bugs."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 17:29",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "a7c3ee5f9fe45345b7f9e6ffdcb593452a62eacf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-tipos-1791664157006.log",
+      "chave_cache": "7fe301b716159d462046093483ea29e0c6c5405b50b46524c8d161dedfce1824",
+      "digest_insumos": "a7c3ee5f9fe45345b7f9e6ffdcb593452a62eacf",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 17:29",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "7ded9b1b82e39e2aa8578f7f4b1960ef1e5cb784",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-lint-1791664180915.log",
+      "chave_cache": "c64dc7de475ed5da98ceeeea73d2faf608b94f8b9997f5528b2e110852c9ce8a",
+      "digest_insumos": "7ded9b1b82e39e2aa8578f7f4b1960ef1e5cb784",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80993) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 17:30",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "ac1c713c05404ed8be1b8473e016eb353f033466",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-testes-1791664238731.log",
+      "chave_cache": "7d1dfb26c98856de8c051d744d0379226ecc7e36be146b771b8a3dda8708924e",
+      "digest_insumos": "ac1c713c05404ed8be1b8473e016eb353f033466",
+      "vermelho_dispensado": {
+        "dispensado_em": "10/10/26 17:29",
+        "motivo": "B04 reproduzido antes da correção; quatro mutações detectadas por asserções e restauradas, conforme sensitivity.json"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 17:28",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "4de9f611dfefa780bf18dff40eb6cd50fc5c8650",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-build-1791664105585.log",
+      "chave_cache": "ea46939a508513c81639fd1a05d9ad2e65ea6204e855dd73693e64c9722c264b",
+      "digest_insumos": "4de9f611dfefa780bf18dff40eb6cd50fc5c8650",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 17:36",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "2df5cf8f28b030d11fbb841f944ddfc26b57bbd7",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Fechamento autorizado pelo usuário após apresentação das evidências. Equivalência UI/Node, importadores reais, XLSX 3 pontos/5 pacotes, oráculo independente e mutações conferidos por testes automatizados. Não houve smoke manual em aparelho físico; essa limitação permanece explícita.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 17:36",
+  "validacao_motivo": "Fechamento autorizado pelo usuário após apresentação das evidências. Equivalência UI/Node, importadores reais, XLSX 3 pontos/5 pacotes, oráculo independente e mutações conferidos por testes automatizados. Não houve smoke manual em aparelho físico; essa limitação permanece explícita.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-10--17h37--TASK-RF-095--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 17:37",
+    "commit_base": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+    "digest_do_codigo": "89f376d9ca0704e93c12936626f8bb7e639357fe3858016f99f048391797de8d",
+    "duracao_ms": 5104,
+    "linhas_adicionadas": 2052,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/scenarioImport.ts",
+      "__utilidades-back-office__/routing-lab/core/scenarioCreation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/scenarioCreation.ts",
+      "__utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts",
+      "__utilidades-back-office__/routing-lab/core/scenarioGenerator.ts",
+      "__utilidades-back-office__/routing-lab/node/corpusAdapter.ts",
+      "__utilidades-back-office__/routing-lab/node/generate.test.ts",
+      "__utilidades-back-office__/routing-lab/node/generate.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-095/approval-rejections.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/audit.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/both/graph.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/both/scenario.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/both/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/config-both.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/config-control.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/config-none.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/control/graph.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/control/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/mutations.py",
+      ".mentor-saidas/routing-lab/TASK-RF-095/none/graph.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/none/scenario.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/none/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/pipeline.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/sensitivity.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/verification.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/verify.ts",
+      "package.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:idb",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/routing-lab/TASK-RF-095/approval-rejections.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/audit.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/both/graph.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/both/scenario.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/both/summary.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/config-both.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/config-control.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/config-none.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/control/graph.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/control/summary.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/mutations.py",
+        ".mentor-saidas/routing-lab/TASK-RF-095/none/graph.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/none/scenario.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/none/summary.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/pipeline.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/sensitivity.json",
+        ".mentor-saidas/routing-lab/TASK-RF-095/verification.json",
+        "package.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Diff da TASK-RF-095: criação, exportação/importação, CLI, validação de configuração, testes e artefatos. Reuso de normalizador/fábrica/âncora confirmado; núcleo puro e I/O separados. Erros/zero/um/coincidência/extremos/acesso/proveniência conferidos. Configurações geradas sintéticas sem dados reais. UI/layout/gestos preservados; estados e persistência testados com mocks. JSON/dados binários fora do lint conferidos pelo verificador e hashes. Convenção XLSX documentada no README do lab; dispensa vigente de padrão de stack genérico continua proporcional, sem nova lib. Logs em fases e contrato efetivo de execução seguem para C. Sem revisão independente, smoke em aparelho ou OSM real.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Criação compartilhada UI/CLI com geração reproduzível e conservação de pacotes no XLSX; com gates automatizados aprovados; fechamento autorizado pelo usuário; integração principal pendente.",
+    "aprendizados": [
+      "Grouping correto pode ter menos pontos que pacotes.",
+      "Fingerprint de nós não cobre direção/arestas.",
+      "JSON é necessário para extremos/acesso/âncoras.",
+      "Prova headless exige processo Node real além de jsdom."
+    ],
+    "limites_conhecidos": [
+      "Grafo sintético não prova OSM real.",
+      "XLSX exige área operacional Rio; fora dela gerar JSON-only.",
+      "Campanhas/eventos/matriz equivalente continuam em C.",
+      "Sem teste em aparelho físico."
+    ]
+  }
+}

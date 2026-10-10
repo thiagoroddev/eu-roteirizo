@@ -1,0 +1,6 @@
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eu-roteirizo@0.1.0 lab:generate
+> tsx --tsconfig tsconfig.app.json __utilidades-back-office__/routing-lab/node/generate.ts --config .mentor-saidas/routing-lab/TASK-RF-095/config-none.json --output-dir .mentor-saidas/routing-lab/TASK-RF-095/none
+
+{"exitCode":0,"outputDir":"/home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-095/none"}

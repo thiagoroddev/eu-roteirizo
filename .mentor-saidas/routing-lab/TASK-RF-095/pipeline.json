@@ -1,0 +1,88 @@
+{
+  "task": "TASK-RF-095",
+  "commit_base": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+  "runtime": {
+    "node": "25.9.0",
+    "python": "3.14.4",
+    "ortools": "9.15.6755"
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 17:29",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "a7c3ee5f9fe45345b7f9e6ffdcb593452a62eacf",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-tipos-1791664157006.log",
+      "chave_cache": "7fe301b716159d462046093483ea29e0c6c5405b50b46524c8d161dedfce1824",
+      "digest_insumos": "a7c3ee5f9fe45345b7f9e6ffdcb593452a62eacf",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 17:29",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "7ded9b1b82e39e2aa8578f7f4b1960ef1e5cb784",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-lint-1791664180915.log",
+      "chave_cache": "c64dc7de475ed5da98ceeeea73d2faf608b94f8b9997f5528b2e110852c9ce8a",
+      "digest_insumos": "7ded9b1b82e39e2aa8578f7f4b1960ef1e5cb784",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80993) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 17:30",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "ac1c713c05404ed8be1b8473e016eb353f033466",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-testes-1791664238731.log",
+      "chave_cache": "7d1dfb26c98856de8c051d744d0379226ecc7e36be146b771b8a3dda8708924e",
+      "digest_insumos": "ac1c713c05404ed8be1b8473e016eb353f033466",
+      "vermelho_dispensado": {
+        "dispensado_em": "10/10/26 17:29",
+        "motivo": "B04 reproduzido antes da correção; quatro mutações detectadas por asserções e restauradas, conforme sensitivity.json"
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 17:28",
+      "commit_execucao": "f69ffd39e67977110b45565ce1d87a9780a52d0b",
+      "arvore_hash": "4de9f611dfefa780bf18dff40eb6cd50fc5c8650",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-095-build-1791664105585.log",
+      "chave_cache": "ea46939a508513c81639fd1a05d9ad2e65ea6204e855dd73693e64c9722c264b",
+      "digest_insumos": "4de9f611dfefa780bf18dff40eb6cd50fc5c8650",
+      "vermelho_dispensado": null
+    }
+  },
+  "npm_audit_total": 0,
+  "scope": "fatia B; criação, geração e conservação nas fronteiras; não certifica todas as receitas"
+}

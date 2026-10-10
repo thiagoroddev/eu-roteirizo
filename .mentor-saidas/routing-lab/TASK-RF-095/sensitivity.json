@@ -1,0 +1,33 @@
+{
+  "allMutationsDetected": true,
+  "cases": [
+    {
+      "mutation": "drop-packages",
+      "file": "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.ts",
+      "test": "__utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts",
+      "exitCode": 1,
+      "assertionDetected": true
+    },
+    {
+      "mutation": "wrong-way-edge",
+      "file": "__utilidades-back-office__/routing-lab/core/scenarioGenerator.ts",
+      "test": "__utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts",
+      "exitCode": 1,
+      "assertionDetected": true
+    },
+    {
+      "mutation": "drop-endpoints",
+      "file": "__utilidades-back-office__/routing-lab/node/corpusAdapter.ts",
+      "test": "__utilidades-back-office__/routing-lab/node/generate.test.ts",
+      "exitCode": 1,
+      "assertionDetected": true
+    },
+    {
+      "mutation": "allow-radians",
+      "file": "__utilidades-back-office__/routing-lab/core/scenarioGenerator.ts",
+      "test": "__utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts",
+      "exitCode": 1,
+      "assertionDetected": true
+    }
+  ]
+}
