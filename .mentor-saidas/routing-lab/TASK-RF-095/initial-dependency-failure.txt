@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts (4 tests | 1 failed) 82ms
+     × runs in an actual Node process without browser globals 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/generate.test.ts > generation CLI > runs in an actual Node process without browser globals
+AssertionError: node:internal/modules/cjs/loader:1595
+  throw err;
+  ^
+
+Error: Cannot find module '/home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu/node_modules/tsx/dist/cli.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1591:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1368:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.10.0
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts:33:42
+     31|       { encoding: "utf8", timeout: 15000 });
+     32|     expect(result.stderr, result.stdout).not.toContain("ReferenceError…
+     33|     expect(result.status, result.stderr).toBe(0);
+       |                                          ^
+     34|     expect(JSON.parse(result.stdout).exitCode).toBe(0);
+     35|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 29 passed (30)
+   Start at  06:54:45
+   Duration  1.03s (transform 447ms, setup 291ms, import 561ms, tests 147ms, environment 1.15s)
+

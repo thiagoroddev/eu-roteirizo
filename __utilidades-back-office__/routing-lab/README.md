@@ -120,3 +120,51 @@ A auditoria confere cobertura de endereços/pacotes, partição agrupada, extrem
 Para até oito entregas individuais, a enumeração verifica o menor **tempo veicular da matriz** respeitando extremos. Não certifica o objetivo operacional completo, agrupamento ótimo, legalidade dos dados OSM, geocodificação, calibração de serviço, desempenho ou ausência de todos os bugs. Acima do limite, o resultado exato fica inconclusivo. A referência Dijkstra independente trata grafos dirigidos e restrições de conversão nas fixtures pequenas; não substitui validação de campo.
 
 Controles e contraprovas ficam em `node/audit.test.ts` e `node/oracles.test.ts`. O agrupamento normal de três pontos/cinco pacotes é controle explícito. O plano `TASK-BG-075` separa as próximas entregas: fábrica compartilhada UI/Node, campanhas com captura completa e eventos em tempo real, correção dos defeitos comprovados, geração/redução de contraexemplos e medição de eficiência. Esta primeira entrega automatiza a auditoria de artefatos; não executa essa campanha inteira.
+
+
+## Geração reproduzível de romaneios (`lab:generate`, TASK-RF-095)
+
+A criação a partir de pontos é uma função pura compartilhada pelo callback do mapa e pelo gerador Node. Consultas OSM, cliques, relógio e IndexedDB continuam no adaptador da tela. A CLI não faz geocodificação nem busca malha real: um grafo solicitado aqui é uma fixture sintética, identificada como tal nos arquivos.
+
+```bash
+npm ci
+npm run lab:generate -- --config .mentor-saidas/routing-lab/TASK-RF-095/config-control.json --output-dir /tmp/romaneio-controle-novo
+```
+
+O diretório deve estar vazio ou não existir. O comando escreve `scenario.json`, `romaneio.xlsx` (uma linha por pacote), `graph.json` (quando solicitado) e `summary.json`, gravado por último como marcador de conclusão. O resumo contém quantidade de endereços/pacotes, origem do grafo e SHA-256 dos arquivos. Código 0 significa geração concluída; código 2 indica entrada/I/O inválida, sem certificar receitas ou motores. Uma interrupção anterior ao resumo não é uma geração completa.
+
+Contrato mínimo de configuração:
+
+```json
+{
+  "format": "eu-roteirizo/lab-generator/v1",
+  "coordinateFormat": "lat-lng",
+  "coordinateUnits": "degrees",
+  "distanceUnits": "meters",
+  "seed": 42,
+  "id": "custom_controle",
+  "title": "Cinco pacotes, três endereços",
+  "layout": {
+    "kind": "line",
+    "addressCount": 3,
+    "packageCount": 5,
+    "origin": { "lat": -22.98, "lng": -43.20 },
+    "spacingMeters": 100,
+    "estimatedAccessMeters": 12
+  },
+  "graph": { "direction": "forward" }
+}
+```
+
+- `layout.kind`: `line`, `grid` ou `random`; o aleatório usa seed inteira de 0 a 4294967295. `spacingMeters` usa aproximação de plano tangente local; não representa distância por ruas reais. Arestas são pesadas pela distância esférica em metros. Até 1000 endereços e 10000 pacotes por fixture; cada endereço precisa de um pacote, exceto o cenário vazio. `coincidentEvery: 2` faz o ponto de índice 2 coincidir com o anterior, depois 4, 6 etc., mantendo endereços diferentes.
+- Em vez de `layout`, forneça `points`: `{ "lat", "lng", "address", "locationType", "pointId", "packages", "estimatedAccessMeters", "roadProjection" }`. Só lat/lng são obrigatórios. `packages` aceita os campos do `NormalizedPackage`. Sem pacotes explícitos, a fábrica usa os defaults caracterizados da tela; IDs de pacote precisam ser únicos e sem espaços nas extremidades. Um ponto representa um endereço; pacotes de prédios diferentes devem entrar em pontos separados.
+- Rua normalizada + número determina a identidade; o normalizador canônico do app também seleciona o pino. Complementos e vários pacotes permanecem no mesmo prédio. Coordenadas coincidentes de ruas diferentes não fundem identidade. Acessos/âncoras conflitantes no mesmo prédio são recusados, em vez de um deles desaparecer. IDs de entregas usam `del_` seguido do pointId; sem pointId explícito, o primeiro ponto do endereço determina o número.
+- `graph.direction`: cadeia dirigida `forward`, cadeia de mão dupla `both` ou nós desconectados `none`. O layout dos endereços não é uma topologia de ruas. `noMotorVehicle: true` marca as arestas com o contrato existente; cada motor decide conforme suas regras de acesso. Esta fatia não cria restrições de conversão nem altera busca ou penalidades. Grafo ausente permanece ausente.
+- `endpoints` declara `start` e `end`, usando `free`, `fixedDelivery` com deliveryId existente, `externalCoordinate` com lat/lng ou `returnToOrigin` no fim. Âncoras externas também podem ser declaradas. Não há fallback para ID/política inválida. `atCodes` guarda o conjunto de códigos do cenário.
+- A data default é fixa (`2000-01-01T00:00:00.000Z`) para reprodução; `importedAt` explícito substitui esse valor. É uma data de fixture, sem inferir data real de coleta. O JSON `eu-roteirizo/lab-generated/v1` contém cenário e configuração, e a importação verifica que os dados correspondem à configuração registrada. Um JSON gerado editado deve ser regenerado a partir da configuração.
+
+Importe `scenario.json` no laboratório ou use-o em `lab:run`. O arquivo preserva extremos, acessos, projeções, pacotes e metadados. `graph.json` é carregável pelo adaptador Node; não é automaticamente instalado na malha OSM da tela. `romaneio.xlsx` preserva rastreio (ou ID quando não houver rastreio), endereço/complemento, coordenada, tipo de local e conjunto AT; IDs locais e sequências de importação podem ser regenerados. Ele não é um snapshot de extremos, acesso, âncoras, grafo ou fórmula. Não inventa uma associação pacote→AT que o modelo não registra.
+
+Para coordenadas fora da área operacional do Rio do importador de planilhas, use `--json-only`. Isso gera JSON/grafo sem XLSX; sem a opção, a CLI recusa a geração antes de escrever arquivos. Zero entregas gera JSON e resumo sem inventar uma linha de pacote.
+
+Validação: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; campanhas de receitas/motores e captura de eventos ao vivo pertencem à fatia C.

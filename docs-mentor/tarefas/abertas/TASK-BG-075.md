@@ -262,3 +262,16 @@ O mantenedor respondeu “aprovado” no chat após a contraprova de B04. Autori
 A correção de ambiente foi autorizada após a falha de CI do spike OR-Tools. Python e dependências agora são provisionados e fixados; os dois testes selecionam o interpretador explicitamente e não retornam sem asserção quando a integração é impedida. Cinco contraprovas ambientais e um controle real validam o harness. Suíte completa local: 167 arquivos e 1882 testes aprovados no Node 25. Evidências em `.mentor-saidas/routing-lab/TASK-CHORE-063/`.
 
 Lacuna de captura demonstrada: falha em beforeAll aparece no JSON Vitest com `numFailedTests=0`, mas `success=false` e suítes reprovadas; o diagnóstico só apareceu com reporter textual adicional. Automação futura deve examinar estado de suítes/execução e preservar erros de preparação, não apenas contar testes falhos.
+
+
+## Fatia B · TASK-RF-095 · gerador compartilhado
+
+Autorizada pelo mantenedor após integração do PR #79. A criação da tela usa a fábrica pura `core/scenarioCreation.ts`; `lab:generate` gera por pontos/layout/seed e escreve JSON versionado, XLSX por pacote, grafo sintético e resumo com hashes. Conserva a regra de prédio único e distingue coordenadas coincidentes de identidade. Importadores UI/Node aceitam o formato gerado, preservando extremos/acesso/projeções. CLI exige JSON-only fora da área operacional do XLSX. Nenhum motor de busca foi alterado.
+
+Evidência: `.mentor-saidas/routing-lab/TASK-RF-095/`. TDD de B04, caracterização da tela, importação real de três grafos, 81 combinações fixas de geração e quatro mutações discriminatórias. O total de testes da suíte não é uma cobertura global de todos os processos.
+
+### B09 · fingerprint de grafo da rodada não distingue topologia
+
+`core/manifest.ts:computeRoadGraphFingerprint` considera somente IDs/coordenadas de nós. Na contraprova da fatia B, três grafos com os mesmos nós/coordenadas e adjacências diferentes recebem `4174c99d75a3b61a7f282b81837368c53b4a2f731d2dceba6a8123ae1b407fb4`. O oráculo independente encontra ida e volta em `both`, somente ida em `forward` e nenhum caminho em `none`. Prova persistida em `verification.json`.
+
+Conclusão restrita: o fingerprint existente não é suficiente para distinguir topologia/direções de uma execução. Não houve demonstração de uso indevido de cache nessa contraprova. O gerador usa hash da serialização completa da fixture; integrar fingerprint completo ao contrato/captura da rodada e verificar flags/restrições continua pendente em C/D. Não alterar ranking, pesos ou regras de roteamento por esse achado isolado.

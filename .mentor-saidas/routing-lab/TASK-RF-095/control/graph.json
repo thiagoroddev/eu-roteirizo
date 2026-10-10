@@ -1,0 +1,57 @@
+{
+  "format": "eu-roteirizo/synthetic-road-graph/v1",
+  "source": "synthetic",
+  "coords": [
+    [
+      "1",
+      {
+        "lat": -22.98,
+        "lng": -43.2
+      }
+    ],
+    [
+      "2",
+      {
+        "lat": -22.98,
+        "lng": -43.19902315731972
+      }
+    ],
+    [
+      "3",
+      {
+        "lat": -22.98,
+        "lng": -43.19804631463944
+      }
+    ]
+  ],
+  "adj": [
+    [
+      "1",
+      [
+        {
+          "to": "2",
+          "weight": 99.99999999991654,
+          "wayName": "Via sintética",
+          "highway": "residential",
+          "noMotorVehicle": false
+        }
+      ]
+    ],
+    [
+      "2",
+      [
+        {
+          "to": "3",
+          "weight": 99.99999999991654,
+          "wayName": "Via sintética",
+          "highway": "residential",
+          "noMotorVehicle": false
+        }
+      ]
+    ],
+    [
+      "3",
+      []
+    ]
+  ]
+}

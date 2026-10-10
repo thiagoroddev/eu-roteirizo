@@ -1,0 +1,56 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts (7 tests | 2 failed) 53ms
+     × exports one row per package; reimports three points with all five identities and metadata 10ms
+     × uses package identity when tracking is absent; never substitutes the same point for several packages 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > package conservation (B04) > exports one row per package; reimports three points with all five identities and metadata
+AssertionError: expected [ { __rowNum__: 1, …(9) }, …(2) ] to have a length of 5 but got 3
+
+- Expected
++ Received
+
+- 5
++ 3
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts:105:18
+    103|     const wb = XLSX.read(bytes, { type: "array" });
+    104|     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.…
+    105|     expect(rows).toHaveLength(5);
+       |                  ^
+    106|     expect(rows.map(r => r["SPX TN"])).toEqual(["A1", "A2", "A3", "B1"…
+    107|     expect(rows.map(r => r.Stop)).toEqual([1, 1, 1, 2, 3]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > package conservation (B04) > uses package identity when tracking is absent; never substitutes the same point for several packages
+AssertionError: expected [ 'a' ] to deeply equal [ 'unique_1', 'unique_2' ]
+
+- Expected
++ Received
+
+  [
+-   "unique_1",
+-   "unique_2",
++   "a",
+  ]
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts:119:72
+    117|     const imported = parseRawSpreadsheet(exportScenarioToRawSpreadshee…
+    118|     expect(imported.deliveries).toHaveLength(1);
+    119|     expect(imported.deliveries[0].packages.map(p => p.trackingNumber))…
+       |                                                                        ^
+    120|   });
+    121| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  06:49:19
+   Duration  940ms (transform 256ms, setup 107ms, import 300ms, tests 53ms, environment 355ms)
+

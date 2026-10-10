@@ -1,0 +1,31 @@
+{
+  "format": "eu-roteirizo/lab-generation-summary/v1",
+  "status": "complete",
+  "seed": 42,
+  "addressCount": 3,
+  "packageCount": 5,
+  "graphSource": "synthetic",
+  "xlsx": "written",
+  "files": [
+    {
+      "name": "scenario.json",
+      "bytes": 3940,
+      "sha256": "1c3e42e4ec0823a947e86ca6b14687a7e1e7a82d5fe589a3724f73557272c080"
+    },
+    {
+      "name": "romaneio.xlsx",
+      "bytes": 18040,
+      "sha256": "2837320ee82caea65cbb541a43bbd2418e1cc959eef93fd60e1e3ea8a4e82429"
+    },
+    {
+      "name": "graph.json",
+      "bytes": 882,
+      "sha256": "4f25383e9711a4199e1c0121fa979910e9e675cf1d27b3cd4c348cab80edd811"
+    }
+  ],
+  "limitations": [
+    "Grafo/layout sintéticos não comprovam legalidade OSM real.",
+    "XLSX usa a área operacional do Rio e preserva pacotes/endereço/coordenadas/tipo/AT; extremos, acesso e âncoras pertencem ao JSON.",
+    "Gerar uma fixture não certifica resultado de receita/motor; use o executor e o auditor."
+  ]
+}

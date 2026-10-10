@@ -40,7 +40,8 @@ import { deriveScenarioSubset } from "../core/comparisonScope";
 import { createDefaultGroupingConfig, type GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
-import { projectExecutableScenario, createIndividualScenario } from "../core/scenario";
+import { projectExecutableScenario } from "../core/scenario";
+import { createScenarioFromPoints } from "../core/scenarioCreation";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
 
@@ -750,38 +751,19 @@ export const LaboratoryPage = () => {
     }
 
     const cleanTitle = creationScenarioTitle.trim() || `Romaneio Criado (${creationPoints.length} paradas)`;
-    const rawDeliveries = creationPoints.map((pt, idx) => {
-      const isCommercial = pt.locationType === "COMMERCIAL";
-      const complement = isCommercial ? `Loja ${idx + 1}` : `Apto ${(idx + 1) * 10}`;
-      const fallbackAddress = isCommercial ? `Rua Comercial ${idx + 1}, ${idx + 1}, Loja ${idx + 1}` : `Rua Residencial ${idx + 1}, ${idx + 1}, Apto ${(idx + 1) * 10}`;
-      const fullAddress = pt.address && pt.address.includes(",") ? pt.address : fallbackAddress;
-
-      return {
-        pointId: String(idx + 1),
-        coordinate: { lat: pt.lat, lng: pt.lng },
-        packages: [
-          {
-            id: `pkg_created_${idx + 1}`,
-            trackingNumber: `BRCR${String(idx + 1).padStart(7, "0")}`,
-            sequence: idx + 1,
-            addressRaw: fullAddress,
-            locationType: isCommercial ? "OFFICE" : "HOME",
-            originalIndex: idx + 1,
-          },
-        ],
-        notes: complement,
-        importedSequence: idx + 1,
-      };
-    });
-
-    const newScenarioId = `custom_scen_${Date.now()}`;
-    const newScenario = createIndividualScenario({
-      id: newScenarioId,
-      title: cleanTitle,
-      importOrigin: "synthetic",
-      deliveries: rawDeliveries,
-      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
-    });
+    let newScenario: Scenario;
+    try {
+      newScenario = createScenarioFromPoints({
+        id: `custom_scen_${Date.now()}`,
+        title: cleanTitle,
+        importedAt: new Date().toISOString(),
+        points: creationPoints,
+      });
+    } catch (error) {
+      setNetworkValidationWarning(error instanceof Error ? error.message : "Não foi possível criar o romaneio.");
+      setIsValidatingRoadNetwork(false);
+      return;
+    }
 
     try {
       await saveScenario(newScenario);

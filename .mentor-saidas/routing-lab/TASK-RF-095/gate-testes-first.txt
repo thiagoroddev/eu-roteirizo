@@ -1,0 +1,2 @@
+Comando do gate saiu FALHOU. A dispensa de vermelho exige que o teste passe verde. Se o teste falhou, voce tem um vermelho real: use --esperando-vermelho.
+✗ FALHOU: testes (saida 1, 39.4s) [Insumos modificados durante a execucao: cache desabilitado] (log: docs-mentor/.evidencias/logs/TASK-RF-095-testes-1791664089421.log)
