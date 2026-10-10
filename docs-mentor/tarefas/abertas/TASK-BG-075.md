@@ -256,3 +256,9 @@ B04 permanece restrito à perda de identidade/conteúdo de pacotes na exportaç�
 ## Portão 1 da primeira fatia
 
 O mantenedor respondeu “aprovado” no chat após a contraprova de B04. Autoriza a execução da fatia A descrita integralmente acima, cadastrada pelo CLI como TASK-RF-094. O cadastro e as evidências serão reservados em commit na main conforme o fluxo de várias sessões; implementação ficará em worktree isolada. Fechamento e commit da implementação continuam no Portão 2.
+
+
+## Fatia de ambiente CI · TASK-CHORE-063
+A correção de ambiente foi autorizada após a falha de CI do spike OR-Tools. Python e dependências agora são provisionados e fixados; os dois testes selecionam o interpretador explicitamente e não retornam sem asserção quando a integração é impedida. Cinco contraprovas ambientais e um controle real validam o harness. Suíte completa local: 167 arquivos e 1882 testes aprovados no Node 25. Evidências em `.mentor-saidas/routing-lab/TASK-CHORE-063/`.
+
+Lacuna de captura demonstrada: falha em beforeAll aparece no JSON Vitest com `numFailedTests=0`, mas `success=false` e suítes reprovadas; o diagnóstico só apareceu com reporter textual adicional. Automação futura deve examinar estado de suítes/execução e preservar erros de preparação, não apenas contar testes falhos.

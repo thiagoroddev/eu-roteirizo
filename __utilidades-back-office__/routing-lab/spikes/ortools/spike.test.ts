@@ -3,7 +3,6 @@ import { validateOrtoolsRequest, type OrtoolsSolveRequest } from "./contracts";
 import { ASYMMETRIC_4NODE_REQUEST, EXPECTED_ASYMMETRIC_OPTIMAL_SEQUENCE, EXPECTED_VEHICLE_COST } from "./fixtures/syntheticMatrix";
 import { spawnSync } from "child_process";
 import * as path from "path";
-import * as fs from "fs";
 
 describe("OR-Tools Spike · Validação de Contratos e Protocolo", () => {
   it("aprova requisição válida e bem-formada", () => {
@@ -58,9 +57,7 @@ describe("OR-Tools Spike · Validação de Contratos e Protocolo", () => {
 });
 
 describe("OR-Tools Spike · Prova de Conceito com Solver Python", () => {
-  const pythonPath = fs.existsSync("/run/media/th/SSD-Sandisk/ubuntu/repositorios/valhalla-teste/.venv/bin/python3")
-    ? "/run/media/th/SSD-Sandisk/ubuntu/repositorios/valhalla-teste/.venv/bin/python3"
-    : "python3";
+  const pythonPath = process.env.ROUTING_LAB_PYTHON ?? "python3";
 
   it("executa spike_solver.py e resolve matriz assimétrica com status discriminatório", () => {
     const scriptPath = path.resolve(__dirname, "spike_solver.py");
@@ -70,17 +67,16 @@ describe("OR-Tools Spike · Prova de Conceito com Solver Python", () => {
       timeout: 10000,
     });
 
-    if (result.status !== 0) {
-      console.warn("Python OR-Tools não disponível no ambiente de teste:", result.stderr);
-      return;
-    }
+    const diagnostic = `Falha na integração OR-Tools com ${pythonPath}. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.\n${result.error?.message ?? ""}\nstdout: ${result.stdout}\nstderr: ${result.stderr}`;
+    expect(result.error, diagnostic).toBeUndefined();
+    expect(result.status, diagnostic).toBe(0);
 
     const output = JSON.parse(result.stdout);
-    expect(output.status).toBe("SUCCESS");
+    expect(output.status, diagnostic).toBe("SUCCESS");
     expect(output.rawStatusName).toBe("ROUTING_SUCCESS");
     expect(output.sequence).toEqual(EXPECTED_ASYMMETRIC_OPTIMAL_SEQUENCE);
     expect(output.vehicleCost).toBe(EXPECTED_VEHICLE_COST);
     expect(output.rawStatusName).not.toBe("OPTIMAL"); // Não afirma falso ótimo!
     expect(typeof output.solverVersion).toBe("string");
-  });
+  }, 15000);
 });

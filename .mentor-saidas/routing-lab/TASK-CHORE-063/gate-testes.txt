@@ -1,0 +1,20 @@
+
+> eu-roteirizo@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu
+
+
+ Test Files  167 passed (167)
+      Tests  1882 passed (1882)
+   Start at  06:16:04
+   Duration  40.32s (transform 14.69s, setup 28.84s, import 35.35s, tests 144.67s, environment 129.88s)
+
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:21457) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22568) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22952) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu
+
+ ✓ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts (6 tests) 2119ms
+     ✓ executa spike_solver.py e resolve matriz assimétrica com status discriminatório  2112ms
+ ✓ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts (7 tests) 2216ms
+     ✓ resolve requisição de matriz dirigida via HTTP retornando rota e custos corretos  1009ms
+     ✓ resolve requisicao de matriz dirigida com inicio livre via HTTP  1004ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  06:14:37
+   Duration  2.84s (transform 105ms, setup 223ms, import 65ms, tests 4.34s, environment 735ms)
+
+JSON report written to /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/provisioned-environment.json
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts --reporter=default --reporter=json --outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/provisioned-environment.json

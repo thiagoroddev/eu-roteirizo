@@ -52,6 +52,19 @@ npm run lab:explain -- --file experimento.json --json
 
 ---
 
+### 2.4. Ambiente dos testes de integração OR-Tools
+
+A CI usa Python **3.14.4** e OR-Tools **9.15.6755**. As dependências Python diretas e transitivas estão fixadas em `requirements-ortools.txt`. Para reproduzir esse ambiente em Linux:
+
+```bash
+python3.14 -m venv /tmp/roteirizo-ortools
+/tmp/roteirizo-ortools/bin/python -m pip install -r __utilidades-back-office__/routing-lab/requirements-ortools.txt
+/tmp/roteirizo-ortools/bin/python -m pip check
+ROUTING_LAB_PYTHON=/tmp/roteirizo-ortools/bin/python npm run test:lab
+```
+
+`ROUTING_LAB_PYTHON` seleciona o executável Python nos testes diretos e HTTP. Sem essa variável, os testes usam `python3` do `PATH`. Python ausente, pacote ausente, timeout ou falha ao iniciar o servidor reprovam a integração com diagnóstico; não são testes aprovados nem dispensas silenciosas. Os testes HTTP iniciam seu próprio serviço na porta 5057 e aguardam seu encerramento.
+
 ## 3. Catálogo de Receitas e Algoritmos
 
 | ID da Receita | Nome | Descrição |
