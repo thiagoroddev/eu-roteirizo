@@ -9,6 +9,8 @@ Papel no projeto: Solver combinatorial avançado e metaheurísticas de roteament
 - Modelar rotas abertas (open TSP) via dummy end node com custos zero de transição a partir de nós reais.
 - Mapear status reais de busca do OR-Tools (`ROUTING_SUCCESS`, `ROUTING_FAIL_TIMEOUT`) sem emitir falso rótulo de `OPTIMAL`.
 - Escalar custos de matrizes decimais por fator inteiro no callback de trânsito para evitar truncamento prematuro de precisão.
+- Fixar o ambiente de integração em Python 3.14.4 e OR-Tools 9.15.6755, com dependências transitivas em `__utilidades-back-office__/routing-lab/requirements-ortools.txt`. A CI provisiona esse ambiente antes de executar os testes.
+- Selecionar o interpretador dos testes por `ROUTING_LAB_PYTHON` ou `python3` do PATH. Não buscar ambientes virtuais em caminhos absolutos de outra máquina. Ausência de dependência ou falha do subprocesso reprova a integração.
 - Habilitar CORS local irrestrito (`Access-Control-Allow-Origin: *`) e endpoint rápido `GET /health` para detecção de offline pelo laboratório.
 
 ## Por que

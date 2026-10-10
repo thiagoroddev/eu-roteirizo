@@ -16,10 +16,25 @@ jobs:
     name: Typecheck, lint, test, build, and audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ROUTING_LAB_PYTHON: python
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14.4'
+          cache: pip
+          cache-dependency-path: __utilidades-back-office__/routing-lab/requirements-ortools.txt
+
+      - name: Install OR-Tools
+        run: |
+          python -m pip install --requirement __utilidades-back-office__/routing-lab/requirements-ortools.txt
+          python -m pip check
+          python -c 'import sys, ortools; print(sys.version); print("OR-Tools", ortools.__version__)'
 
       - name: Setup Node
         uses: actions/setup-node@v7

@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts (7 tests | 3 skipped) 178ms
+     ✓ detecta passivamente serviço offline sem lançar exceção 12ms
+     ✓ retorna status FAILED e diagnóstico amigável para requisição com serviço offline 5ms
+     ✓ rejeita requisição mal-formada antes de disparar rede 0ms
+     ✓ aceita startIndex nulo em requisicoes de inicio livre 0ms
+     ↓ responde health check positivo quando servidor está em execução
+     ↓ resolve requisição de matriz dirigida via HTTP retornando rota e custos corretos
+     ↓ resolve requisicao de matriz dirigida com inicio livre via HTTP
+
+ Test Files  1 failed (1)
+      Tests  4 passed | 3 skipped (7)
+   Start at  06:14:36
+   Duration  811ms (transform 56ms, setup 112ms, import 33ms, tests 178ms, environment 375ms)
+
+JSON report written to /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/occupied-port.json
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts --reporter=default --reporter=json --outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/occupied-port.json
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts > OR-Tools Client & Server · Integração Real Local
+Error: Servidor OR-Tools indisponível com /tmp/routing-lab-ci-ortools/bin/python. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.
+
+Traceback (most recent call last):
+  File "/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/ortoolsServer.py", line 286, in <module>
+    run_server(port=port)
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/ortoolsServer.py", line 263, in run_server
+    httpd = HTTPServer(server_address, OrtoolsHandler)
+  File "/usr/lib/python3.14/socketserver.py", line 457, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 148, in server_bind
+    socketserver.TCPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use
+
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts:93:11
+     91|       await new Promise((r) => setTimeout(r, 150));
+     92|     }
+     93|     throw new Error(`Servidor OR-Tools indisponível com ${pythonPath}.…
+       |           ^
+     94|   }, 10000);
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,205 @@
+{
+  "generated_at": "2026-10-10T09:14:40.771560+00:00",
+  "scope": "Harness Python/HTTP; nao certifica todo o solver ou CI remota",
+  "python_version": "Python 3.14.4",
+  "node_version": "v26.10.0",
+  "dependencies": [
+    "absl-py==2.5.0",
+    "immutabledict==4.3.1",
+    "numpy==2.5.3",
+    "ortools==9.15.6755",
+    "pandas==3.0.6",
+    "protobuf==6.33.6",
+    "python-dateutil==2.9.0.post0",
+    "six==1.17.0",
+    "typing_extensions==4.16.0"
+  ],
+  "source_sha256": {
+    "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts": "43be50e2389ca3e66d4bcfc74fc1856bc6e7c1a629388f4eac302e0c371abfc1",
+    "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts": "c92ec7a54d29c62c17ede03d6f6edbfb3b76175c3d09f92857f9341062504307",
+    ".github/workflows/quality.yml": "747b27d4eb5c3d6f53a37cad8071805fc999567363852f28af608670a394a3f7",
+    "__utilidades-back-office__/routing-lab/requirements-ortools.txt": "aea7bb1ba24c622477cf3565652c4e22d56f33d2eae202272510bd09660ec3fa",
+    ".mentor-saidas/routing-lab/TASK-CHORE-063/validate.py": "1e055609f98f610857cce76878405fddc1f5ced8a0aa661c6a2def6577a447ef"
+  },
+  "cases": [
+    {
+      "name": "missing-package",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-package.json"
+      ],
+      "python": "/tmp/routing-lab-negative-ssw1ezbp/empty/bin/python",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_seconds": 1.215,
+      "passed_tests": 9,
+      "failed_tests": 1,
+      "failed_suites": 4,
+      "pending_tests": 3,
+      "checks": {
+        "exit_code": true,
+        "diagnostic": true,
+        "http_integration_not_reported_passed": true,
+        "failed_suite_recorded": true
+      },
+      "report": "missing-package.json",
+      "log": "missing-package.txt"
+    },
+    {
+      "name": "missing-executable",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-executable.json"
+      ],
+      "python": "/tmp/routing-lab-negative-ssw1ezbp/does-not-exist",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_seconds": 1.184,
+      "passed_tests": 9,
+      "failed_tests": 1,
+      "failed_suites": 4,
+      "pending_tests": 3,
+      "checks": {
+        "exit_code": true,
+        "diagnostic": true,
+        "http_integration_not_reported_passed": true,
+        "failed_suite_recorded": true
+      },
+      "report": "missing-executable.json",
+      "log": "missing-executable.txt"
+    },
+    {
+      "name": "process-failure",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-failure.json"
+      ],
+      "python": "/tmp/routing-lab-negative-ssw1ezbp/python-fails",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_seconds": 1.194,
+      "passed_tests": 9,
+      "failed_tests": 1,
+      "failed_suites": 4,
+      "pending_tests": 3,
+      "checks": {
+        "exit_code": true,
+        "diagnostic": true,
+        "http_integration_not_reported_passed": true,
+        "failed_suite_recorded": true
+      },
+      "report": "process-failure.json",
+      "log": "process-failure.txt"
+    },
+    {
+      "name": "process-timeout",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-timeout.json"
+      ],
+      "python": "/tmp/routing-lab-negative-ssw1ezbp/python-hangs",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_seconds": 11.047,
+      "passed_tests": 9,
+      "failed_tests": 1,
+      "failed_suites": 4,
+      "pending_tests": 3,
+      "checks": {
+        "exit_code": true,
+        "diagnostic": true,
+        "http_integration_not_reported_passed": true,
+        "failed_suite_recorded": true
+      },
+      "report": "process-timeout.json",
+      "log": "process-timeout.txt"
+    },
+    {
+      "name": "occupied-port",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/occupied-port.json"
+      ],
+      "python": "/tmp/routing-lab-ci-ortools/bin/python",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_seconds": 1.253,
+      "passed_tests": 4,
+      "failed_tests": 0,
+      "failed_suites": 2,
+      "pending_tests": 3,
+      "checks": {
+        "exit_code": true,
+        "diagnostic": true,
+        "http_integration_not_reported_passed": true,
+        "failed_suite_recorded": true,
+        "external_process_preserved": true
+      },
+      "report": "occupied-port.json",
+      "log": "occupied-port.txt"
+    },
+    {
+      "name": "provisioned-environment",
+      "command": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/provisioned-environment.json"
+      ],
+      "python": "/tmp/routing-lab-ci-ortools/bin/python",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_seconds": 3.269,
+      "passed_tests": 13,
+      "failed_tests": 0,
+      "failed_suites": 0,
+      "pending_tests": 0,
+      "checks": {
+        "exit_code": true,
+        "all_integrations_executed": true
+      },
+      "report": "provisioned-environment.json",
+      "log": "provisioned-environment.txt"
+    }
+  ],
+  "all_checks_passed": true
+}

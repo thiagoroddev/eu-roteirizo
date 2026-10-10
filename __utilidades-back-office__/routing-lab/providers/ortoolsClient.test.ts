@@ -4,7 +4,6 @@ import { ASYMMETRIC_4NODE_REQUEST } from "../spikes/ortools/fixtures/syntheticMa
 import { type OrtoolsSolveRequest, validateOrtoolsRequest } from "../spikes/ortools/contracts";
 import { spawn, type ChildProcess } from "child_process";
 import * as path from "path";
-import * as fs from "fs";
 
 describe("OR-Tools Client · Resiliência e Fallback Offline", () => {
   const offlineUrl = "http://127.0.0.1:59999";
@@ -62,54 +61,61 @@ describe("OR-Tools Client · Resiliência e Fallback Offline", () => {
 describe("OR-Tools Client & Server · Integração Real Local", () => {
   const testPort = 5057;
   const testUrl = `http://127.0.0.1:${testPort}`;
-  const pythonPath = fs.existsSync("/run/media/th/SSD-Sandisk/ubuntu/repositorios/valhalla-teste/.venv/bin/python3")
-    ? "/run/media/th/SSD-Sandisk/ubuntu/repositorios/valhalla-teste/.venv/bin/python3"
-    : "python3";
+  const pythonPath = process.env.ROUTING_LAB_PYTHON ?? "python3";
 
   let serverProc: ChildProcess | null = null;
-  let serverStarted = false;
+  let serverError: Error | undefined;
+  let serverExited = false;
+  let serverOutput = "";
 
   beforeAll(async () => {
     const serverScript = path.resolve(__dirname, "ortoolsServer.py");
 
-    serverProc = spawn(pythonPath, [serverScript, "--port", String(testPort)], {
+    serverProc = spawn(pythonPath, ["-u", serverScript, "--port", String(testPort)], {
       stdio: "pipe",
     });
+    serverProc.stdout?.on("data", (data) => (serverOutput += data.toString()));
+    serverProc.stderr?.on("data", (data) => (serverOutput += data.toString()));
+    serverProc.on("error", (error) => (serverError = error));
+    serverProc.on("exit", () => (serverExited = true));
 
-    // Aguarda servidor subir (polling com timeout)
+    // O anúncio ocorre após bind: não aceita health de outro processo na porta.
     const start = Date.now();
     while (Date.now() - start < 5000) {
-      const health = await checkOrtoolsServiceHealth(testUrl, 150);
-      if (health.available) {
-        serverStarted = true;
-        break;
+      if (serverError || serverExited) break;
+      if (serverOutput.includes("OR-Tools Local Bridge ouvindo em")) {
+        const health = await checkOrtoolsServiceHealth(testUrl, 150);
+        if (health.available) return;
+        if (health.version === "none") break;
       }
       await new Promise((r) => setTimeout(r, 150));
     }
+    throw new Error(`Servidor OR-Tools indisponível com ${pythonPath}. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.\n${serverError?.message ?? ""}\n${serverOutput}`);
   }, 10000);
 
-  afterAll(() => {
-    if (serverProc) {
-      serverProc.kill("SIGTERM");
-    }
+  afterAll(async () => {
+    const child = serverProc;
+    if (!child || serverError || serverExited) return;
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        child.kill("SIGKILL");
+        reject(new Error("Servidor OR-Tools não encerrou após SIGTERM."));
+      }, 2000);
+      child.once("close", () => {
+        clearTimeout(timeout);
+        resolve();
+      });
+      child.kill("SIGTERM");
+    });
   });
 
   it("responde health check positivo quando servidor está em execução", async () => {
-    if (!serverStarted) {
-      console.warn("Servidor Python não inicializou no ambiente de teste; teste pulado.");
-      return;
-    }
-
     const health = await checkOrtoolsServiceHealth(testUrl, 500);
     expect(health.available).toBe(true);
     expect(typeof health.version).toBe("string");
   });
 
   it("resolve requisição de matriz dirigida via HTTP retornando rota e custos corretos", async () => {
-    if (!serverStarted) {
-      return;
-    }
-
     const res = await solveWithOrtoolsService(
       {
         ...ASYMMETRIC_4NODE_REQUEST,
@@ -131,10 +137,6 @@ describe("OR-Tools Client & Server · Integração Real Local", () => {
   }, 15000);
 
   it("resolve requisicao de matriz dirigida com inicio livre via HTTP", async () => {
-    if (!serverStarted) {
-      return;
-    }
-
     const res = await solveWithOrtoolsService(
       {
         ...ASYMMETRIC_4NODE_REQUEST,

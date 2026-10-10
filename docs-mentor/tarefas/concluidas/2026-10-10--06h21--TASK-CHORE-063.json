@@ -1,0 +1,272 @@
+{
+  "id": "TASK-CHORE-063",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Fixar Python e OR-Tools na CI e impedir falsos verdes nos testes de integracao do laboratorio",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Correção do ambiente dos testes de integração do laboratório; fatia de TASK-BG-075, sem regra funcional nova no PWA.",
+  "criada_em": "10/10/26 06:06",
+  "iniciada_em": "10/10/26 06:08",
+  "commit_base": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+  "concluida_em": "10/10/26 06:21",
+  "plano": {
+    "muda": [
+      ".github/workflows/quality.yml",
+      "__utilidades-back-office__/routing-lab/requirements-ortools.txt",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "docs-mentor/padroes-de-stack/python-ortools.md",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/**",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-063.json",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-063.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json",
+      "docs-mentor/contexto.json",
+      "docs-mentor/tarefas/backlog.md",
+      "docs-mentor/tarefas/reserva.md",
+      "docs-mentor/tarefas/concluidas/0-indice.md"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Ambiente Python e OR-Tools provisionado e fixado antes do teste na CI, reproduzível em ambiente virtual limpo.",
+        "teste": "requirements-ortools.txt > instalação limpa, pip check e integrações provisioned-environment em validate.py",
+        "evidencia": {
+          "comando": "python validate.py --python /tmp/routing-lab-ci-ortools/bin/python --out validation-final",
+          "codigo_saida": 0,
+          "saida": "Cinco contraprovas ambientais deram exit 1 e diagnóstico correto; controle positivo executou 13/13 testes sem skips. Pip check passou. Suíte completa no Node 25: 167 arquivos, 1882 testes aprovados. Relatórios e hashes em .mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json e pipeline.json.",
+          "log_ref": ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+          "executado_em": "10/10/26 06:19"
+        }
+      },
+      {
+        "texto": "Ausência de pacote, executável inexistente, processo com código 42 e timeout reprovam a integração com diagnóstico, sem falso verde.",
+        "teste": ".mentor-saidas/routing-lab/TASK-CHORE-063/validate.py > missing-package, missing-executable, process-failure, process-timeout",
+        "evidencia": {
+          "comando": "python validate.py --python /tmp/routing-lab-ci-ortools/bin/python --out validation-final",
+          "codigo_saida": 0,
+          "saida": "Cinco contraprovas ambientais deram exit 1 e diagnóstico correto; controle positivo executou 13/13 testes sem skips. Pip check passou. Suíte completa no Node 25: 167 arquivos, 1882 testes aprovados. Relatórios e hashes em .mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json e pipeline.json.",
+          "log_ref": ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+          "executado_em": "10/10/26 06:19"
+        }
+      },
+      {
+        "texto": "Servidor alheio na porta não mascara falha de inicialização; 13 testes diretos/HTTP executam com o ambiente válido.",
+        "teste": ".mentor-saidas/routing-lab/TASK-CHORE-063/validate.py > occupied-port e provisioned-environment",
+        "evidencia": {
+          "comando": "python validate.py --python /tmp/routing-lab-ci-ortools/bin/python --out validation-final",
+          "codigo_saida": 0,
+          "saida": "Cinco contraprovas ambientais deram exit 1 e diagnóstico correto; controle positivo executou 13/13 testes sem skips. Pip check passou. Suíte completa no Node 25: 167 arquivos, 1882 testes aprovados. Relatórios e hashes em .mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json e pipeline.json.",
+          "log_ref": ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+          "executado_em": "10/10/26 06:19"
+        }
+      }
+    ],
+    "pedido_original": "ok autorizado — para registrar e implementar a correção de CI proposta após a falha do teste OR-Tools.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Reprodutibilidade de ambiente e falsos positivos em testes de integração com subprocessos.",
+    "discordancia": {
+      "o_que_faria_diferente": "Provisionar a dependência real e reprovar ausência; dispensar silenciosamente a integração enfraqueceria a detecção solicitada.",
+      "o_que_preocupa": "Interpretador de outra máquina, testes que retornam sem asserção, porta ocupada e processo não encerrado.",
+      "o_que_existe_pronto_80_porcento": "actions/setup-python, pip com versões fixadas, Vitest e testes de integração existentes."
+    },
+    "impacto": "Workflow de qualidade e harness de integração do laboratório. Sem alteração dos cálculos, agrupamento, solver ou código de produção.",
+    "riscos": [
+      "Ausência de dependência agora reprova também a suíte local: documentar instalação e seleção explícita do Python.",
+      "A porta 5057 ocupada agora reprova em vez de aceitar outro processo.",
+      "Prova local não executa o runner remoto de GitHub Actions; a CI só poderá ser confirmada após envio."
+    ],
+    "dependencias_novas": [
+      "CI: Python 3.14.4 via actions/setup-python@v7; OR-Tools 9.15.6755 e dependências transitivas já usadas no ambiente local, fixadas no arquivo de requisitos."
+    ],
+    "proporcionalidade": "Foi solicitada a correção do ambiente de CI; são alterados o workflow, os dois testes com caminho absoluto e a documentação de instalação. Um script de contraprovas reutiliza esses testes e preserva os resultados. Sem nova arquitetura ou framework de testes.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Ambiente reproduzível e falhas explícitas no harness Python/HTTP, suporte à detecção científica de TASK-BG-075.",
+      "a_direcao_se_mantem": true,
+      "porque": "Evita que falhas ambientais sejam apresentadas como integrações aprovadas; não muda os oráculos ou receitas."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 06:15",
+      "commit_execucao": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+      "arvore_hash": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-063-tipos-1791623738720.log",
+      "chave_cache": "5a30efa34c22d8c18313690f8fddd4164f959af92b03cdfa8a50b7f577273a2c",
+      "digest_insumos": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 06:16",
+      "commit_execucao": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+      "arvore_hash": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-063-lint-1791623763298.log",
+      "chave_cache": "bbafd6ccda70f5a1359efd603ca516cd073f44db2a5d98d1f4d74ccaa6a8110d",
+      "digest_insumos": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:22952) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 06:16",
+      "commit_execucao": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+      "arvore_hash": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-063-testes-1791623804913.log",
+      "chave_cache": "87afa76d24bd7935aa584fba05c7ed2d25e4caece2883597f4a411b47f827927",
+      "digest_insumos": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 06:17",
+      "commit_execucao": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+      "arvore_hash": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-063-build-1791623820868.log",
+      "chave_cache": "f297bc40e231b51547526f725033ca5b3ed0fc7c1b6c17f3c46b2f66cc111d3e",
+      "digest_insumos": "1dd80959925793fb7e1820eaab34b2c19f3c7de3",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 06:21",
+      "commit_execucao": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+      "arvore_hash": "448fbddd79ca39ca38cb11bbbd9dc3d994296c53",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Correção exclusiva do workflow e harness de integração, sem alteração de UI, persistência ou cálculos. A instalação real, cinco contraprovas ambientais e o controle Python/HTTP validam automaticamente o comportamento relevante.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 06:21",
+  "validacao_motivo": "Correção exclusiva do workflow e harness de integração, sem alteração de UI, persistência ou cálculos. A instalação real, cinco contraprovas ambientais e o controle Python/HTTP validam automaticamente o comportamento relevante.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-10--06h21--TASK-CHORE-063--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 06:21",
+    "commit_base": "a8a1b7bcaca4deef0cc29f114af4be66a9318253",
+    "digest_do_codigo": "e78c3418b1112bec139459f0f7296397e384991cc1f6e5ef5671a2245e48783b",
+    "duracao_ms": 1263,
+    "linhas_adicionadas": 627,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+      ".github/workflows/quality.yml",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/audit.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/pipeline.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validate.py",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-executable.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-package.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/occupied-port.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-failure.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-timeout.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/provisioned-environment.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/missing-executable.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/missing-package.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/occupied-port.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/process-failure.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/provisioned-environment.json",
+      ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/summary.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:github-ci",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".github/workflows/quality.yml",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/audit.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/pipeline.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validate.py",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-executable.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/missing-package.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/occupied-port.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-failure.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-timeout.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/provisioned-environment.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/summary.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/missing-executable.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/missing-package.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/occupied-port.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/process-failure.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/provisioned-environment.json",
+        ".mentor-saidas/routing-lab/TASK-CHORE-063/validation/summary.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Workflow YAML analisado pelo parser js-yaml; instalação limpa do requirements fixado; diff dos dois testes, startup após bind, falha explícita, timeout e encerramento; documentação e artefatos conferidos. Cinco contraprovas ambientais + controle 13/13; SHA-256 das fontes intactos; tipos, lint, suíte 1882/1882, build e audit no Node 25 aprovados. ESLint não examina YAML/Python/JSON; a validação desses arquivos é pelo parser e pelas execuções registradas. CI remota ainda não executada para este ramo.",
+    "achados": []
+  }
+}

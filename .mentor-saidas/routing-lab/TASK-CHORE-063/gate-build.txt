@@ -1,0 +1,30 @@
+
+> eu-roteirizo@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2006 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                 0.13 kB
+dist/manifest.webmanifest          0.75 kB
+dist/index.html                    2.79 kB │ gzip:   1.15 kB
+dist/assets/vendor-CIGW-MKW.css   15.61 kB │ gzip:   6.46 kB
+dist/assets/index-BeHe_Zdq.css    82.49 kB │ gzip:  13.85 kB
+dist/assets/index-CeRlmyPF.js    578.91 kB │ gzip: 115.93 kB
+dist/assets/vendor-CMVrD3Ky.js   811.77 kB │ gzip: 264.06 kB
+✓ built in 3.54s
+
+PWA v1.3.0
+mode      generateSW
+precache  19 entries (1893.29 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
