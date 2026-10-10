@@ -1,0 +1,24 @@
+[
+  {
+    "case": "unknown-motor",
+    "exitCode": 2,
+    "expected": 2
+  },
+  {
+    "case": "unknown-formula",
+    "exitCode": 2,
+    "expected": 2
+  },
+  {
+    "case": "unknown-recipe",
+    "exitCode": 2,
+    "expected": 2
+  },
+  {
+    "case": "control",
+    "exitCode": 0,
+    "deliveryCount": 3,
+    "packageCount": 5,
+    "attemptCount": 1
+  }
+]

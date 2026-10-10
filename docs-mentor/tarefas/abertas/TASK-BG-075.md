@@ -275,3 +275,10 @@ Evidência: `.mentor-saidas/routing-lab/TASK-RF-095/`. TDD de B04, caracterizaç
 `core/manifest.ts:computeRoadGraphFingerprint` considera somente IDs/coordenadas de nós. Na contraprova da fatia B, três grafos com os mesmos nós/coordenadas e adjacências diferentes recebem `4174c99d75a3b61a7f282b81837368c53b4a2f731d2dceba6a8123ae1b407fb4`. O oráculo independente encontra ida e volta em `both`, somente ida em `forward` e nenhum caminho em `none`. Prova persistida em `verification.json`.
 
 Conclusão restrita: o fingerprint existente não é suficiente para distinguir topologia/direções de uma execução. Não houve demonstração de uso indevido de cache nessa contraprova. O gerador usa hash da serialização completa da fixture; integrar fingerprint completo ao contrato/captura da rodada e verificar flags/restrições continua pendente em C/D. Não alterar ranking, pesos ou regras de roteamento por esse achado isolado.
+
+
+### Continuidade após PR #80 · C1 e C2
+
+PR #80 integrado pelo mantenedor em 10/10/2026 (2064e8d). A solicitação “mergeado. prossiga” autoriza continuar C. Divisão por ADR-012: TASK-RF-096/C1 entrega contrato e resolução compartilhada de receitas/fórmulas/premissas, seleção estrita, revisão/template preservados e repasse equivalente de extremos/agrupamento/orçamento. C2 entrega preparação de provedores comum e evidências incrementais, HTTP/matrizes/proveniência. Não declarar C completa com somente C1.
+
+Contraprovas contra a base: 11 asserções falharam e oito controles existentes passaram em node/run.test.ts. Três mutações de seleção, revisão e fallback de fórmula foram detectadas por asserções; fontes restauradas exatamente. Divergências existentes de traçado Valhalla, preparação de pares/sinais e fingerprint ficam explícitas para C2/D. Evidências de C1 em .mentor-saidas/routing-lab/TASK-RF-096/.

@@ -1,0 +1,447 @@
+{
+  "runId": "cli_run_2026-10-10T21-17-21-862Z",
+  "createdAt": "2026-10-10T21:17:21.878Z",
+  "completedAt": "2026-10-10T21:17:21.882Z",
+  "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+  "scenarioName": "Controle: cinco pacotes, três endereços",
+  "deliveryCount": 3,
+  "packageCount": 5,
+  "scenario": {
+    "id": "custom_control_5packages3addresses",
+    "revision": 1,
+    "title": "Controle: cinco pacotes, três endereços",
+    "importedAt": "2000-01-01T00:00:00.000Z",
+    "deliveries": [
+      {
+        "id": "del_1",
+        "pointId": "1",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.2
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.2
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_1",
+            "trackingNumber": "BRCR0000001",
+            "sequence": 1,
+            "addressRaw": "Rua Sintética 1, 1, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 1
+          },
+          {
+            "id": "pkg_created_2",
+            "trackingNumber": "BRCR0000002",
+            "sequence": 2,
+            "addressRaw": "Rua Sintética 1, 1, Apto 2",
+            "locationType": "HOME",
+            "originalIndex": 2
+          }
+        ],
+        "importedSequence": 1,
+        "notes": "Apto 10"
+      },
+      {
+        "id": "del_2",
+        "pointId": "2",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.19902315731972
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.19902315731972
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_3",
+            "trackingNumber": "BRCR0000003",
+            "sequence": 3,
+            "addressRaw": "Rua Sintética 2, 2, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 3
+          },
+          {
+            "id": "pkg_created_4",
+            "trackingNumber": "BRCR0000004",
+            "sequence": 4,
+            "addressRaw": "Rua Sintética 2, 2, Apto 2",
+            "locationType": "HOME",
+            "originalIndex": 4
+          }
+        ],
+        "importedSequence": 2,
+        "notes": "Apto 20"
+      },
+      {
+        "id": "del_3",
+        "pointId": "3",
+        "coordinate": {
+          "lat": -22.98,
+          "lng": -43.19804631463944
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.98,
+            "lng": -43.19804631463944
+          }
+        },
+        "estimatedAccessMeters": 12,
+        "packages": [
+          {
+            "id": "pkg_created_5",
+            "trackingNumber": "BRCR0000005",
+            "sequence": 5,
+            "addressRaw": "Rua Sintética 3, 3, Apto 1",
+            "locationType": "HOME",
+            "originalIndex": 5
+          }
+        ],
+        "importedSequence": 3,
+        "notes": "Apto 30"
+      }
+    ],
+    "importedOrder": [
+      "del_1",
+      "del_2",
+      "del_3"
+    ],
+    "endpoints": {
+      "start": {
+        "kind": "free"
+      },
+      "end": {
+        "kind": "free"
+      }
+    },
+    "snapshotId": "synthetic:custom_control_5packages3addresses",
+    "snapshotHash": "7e9bc42eb44006a12c372122bc96be744e87e7806e360cea2788561cd3748db7",
+    "atCodes": [
+      "AT-CONTROL"
+    ]
+  },
+  "roadGraphFingerprint": "4e99c8bdaa631623c3a0e31ee1faf3f7d513d35fd3ef0bed91b0ecec0c1faaf1",
+  "endpoints": {
+    "start": {
+      "kind": "free"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "formula": {
+    "id": "preset-modeled-time",
+    "revision": 1,
+    "name": "Tempo Operacional Modelado",
+    "description": "Tempo total da operação: condução veicular, caminhada a pé, tempo de serviço e overhead de parada.",
+    "unit": "seconds",
+    "terms": [
+      {
+        "metric": "vehicleTravelSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "walkingSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "serviceSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "stopOverheadSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "waitSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      }
+    ]
+  },
+  "assumptions": {
+    "version": "1.0.0",
+    "routingEngine": "local",
+    "walkingSpeedMps": 1,
+    "stopOverheadSeconds": 30,
+    "serviceTimeModel": "app_profile",
+    "baseDeliverySeconds": 120,
+    "additionalPackageSeconds": 30,
+    "accessPolicy": "round_trip",
+    "valhallaAdvanced": {
+      "auto": {
+        "top_speed": 50,
+        "traffic_signal_penalty": 15,
+        "maneuver_penalty": 5,
+        "use_highways": 0.5,
+        "use_tolls": 0,
+        "service_penalty": 15
+      },
+      "pedestrian": {
+        "walking_speed": 3.6,
+        "step_penalty": 10,
+        "crossing_penalty": 15,
+        "use_hills": 0.5,
+        "service_penalty": 0
+      }
+    }
+  },
+  "status": "completed",
+  "commonPreparationMs": 0,
+  "totalDurationMs": 4,
+  "attempts": [
+    {
+      "attemptId": "cli_run_2026-10-10T21-17-21-862Z_imported-order-individual",
+      "recipeId": "imported-order-individual",
+      "recipeName": "Ordem Original de Importação",
+      "recipeVersion": "1",
+      "recipeSnapshot": {
+        "id": "imported-order-individual",
+        "name": "Ordem Original de Importação",
+        "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+        "revision": 1,
+        "templateId": "imported-order-individual",
+        "groupingMode": "none",
+        "capabilities": {
+          "startPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate"
+          ],
+          "endPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate",
+            "returnToOrigin"
+          ],
+          "supportsFormulas": true,
+          "supportsBudgets": true,
+          "grouping": "none",
+          "supportsPedestrianCost": false,
+          "pedestrianComponents": [],
+          "deterministic": true,
+          "optimizesObjective": false
+        },
+        "parameters": {}
+      },
+      "comparisonRole": "candidate",
+      "executionMode": "individual",
+      "comparisonContext": {
+        "version": 1,
+        "runId": "cli_run_2026-10-10T21-17-21-862Z",
+        "protocolFingerprint": "8944307b852f402ac5dd9e8f89fde09b997ce919ac1473177ff681ee71549f6f",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "deliveries": [
+          {
+            "id": "del_1",
+            "packageIds": [
+              "pkg_created_1",
+              "pkg_created_2"
+            ],
+            "accessWalkMeters": 24
+          },
+          {
+            "id": "del_2",
+            "packageIds": [
+              "pkg_created_3",
+              "pkg_created_4"
+            ],
+            "accessWalkMeters": 24
+          },
+          {
+            "id": "del_3",
+            "packageIds": [
+              "pkg_created_5"
+            ],
+            "accessWalkMeters": 24
+          }
+        ]
+      },
+      "status": "completed",
+      "validity": "valid",
+      "validityErrors": [],
+      "routeSequence": [
+        "del_1",
+        "del_2",
+        "del_3"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 250,
+        "vehicleTravelSeconds": 36,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 72,
+        "walkingSeconds": 72,
+        "serviceSeconds": 420,
+        "stopOverheadSeconds": 90,
+        "stopCount": 3,
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 618
+      },
+      "score": 618,
+      "scoreBreakdown": {
+        "score": 618,
+        "unit": "seconds",
+        "status": "available",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": 36,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 36,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 72,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 72,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 420,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 420,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 90,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 90,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 0,
+            "status": "available",
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_1",
+          "toDeliveryId": "del_2",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.98,
+              "lng": -43.2
+            },
+            {
+              "lat": -22.98,
+              "lng": -43.19902315731972
+            }
+          ],
+          "vehicleDistanceMeters": 125,
+          "vehicleDurationSeconds": 18,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 24
+        },
+        {
+          "fromDeliveryId": "del_2",
+          "toDeliveryId": "del_3",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.98,
+              "lng": -43.19902315731972
+            },
+            {
+              "lat": -22.98,
+              "lng": -43.19804631463944
+            }
+          ],
+          "vehicleDistanceMeters": 125,
+          "vehicleDurationSeconds": 18,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 24
+        }
+      ],
+      "decisionTrace": [],
+      "operationsUsed": 1,
+      "stepsUsed": 0,
+      "durationMs": 2,
+      "diagnostics": [
+        "Ordem original de importação preservada como baseline neutro."
+      ],
+      "eligibility": {
+        "isEligible": false,
+        "profile": "strict",
+        "reasons": [
+          "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+          "Evidência viária veicular não comprovada."
+        ],
+        "hasEstimates": true,
+        "isComplete": true,
+        "isValid": true
+      }
+    }
+  ],
+  "winningAttemptId": null,
+  "winnersByCohort": [
+    {
+      "cohort": "[\"cli_run_2026-10-10T21-17-21-862Z\",\"8944307b852f402ac5dd9e8f89fde09b997ce919ac1473177ff681ee71549f6f\",null]",
+      "individual": null,
+      "grouped": null,
+      "tiedAttemptIds": []
+    }
+  ]
+}

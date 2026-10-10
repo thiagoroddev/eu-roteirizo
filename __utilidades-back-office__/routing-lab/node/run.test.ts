@@ -393,3 +393,76 @@ describe("node/run.ts - âncora do veículo na malha (TASK-BG-035)", () => {
     }
   });
 });
+
+// C1: assertions exercise both real adapters before changing their resolution logic.
+describe("C1 execution configuration boundary", () => {
+  it.each([
+    { recipeIds: ["imported-order-individual", "unknown-recipe"] },
+    { formulaId: "unknown-formula" },
+    { motor: "unknown-engine" as never },
+    { maxOperations: NaN },
+    { seedd: 42 },
+    { assumptions: { walkingSpeedMps: 0 } },
+  ])("rejects invalid selection/configuration before writing (%j)", async (invalid) => {
+    const out = mkdtempSync(join(tmpdir(), "c1-invalid-"));
+    try {
+      await expect(runLabCli({ outputDir: out, ...invalid })).rejects.toThrow();
+      expect(existsSync(join(out, "summary.json"))).toBe(false);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves the selected custom revision and all calculation configuration in CLI and worker", async () => {
+    const { LabRegistry } = await import("../core/registry");
+    const { createRecipeSnapshot } = await import("../core/recipe");
+    const scenario = createIndividualScenario({
+      id: "c1-parity",
+      title: "C1",
+      deliveries: [
+        { pointId: "a", coordinate: at(0, 0), packages: [{ id: "pa" }] },
+        { pointId: "b", coordinate: at(50, 0), packages: [{ id: "pb" }] },
+        { pointId: "c", coordinate: at(100, 0), packages: [{ id: "pc" }] },
+      ],
+    });
+    const template = new LabRegistry().getRecipe("imported-order-individual")!;
+    const custom = { ...createRecipeSnapshot(template), id: "custom-selected", templateId: template.id, revision: 7 };
+    const other = { ...custom, id: "custom-not-selected", revision: 8 };
+    const shared = {
+      scenario,
+      recipeIds: [custom.id],
+      customRecipes: [other, custom],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints: { start: { kind: "fixedDelivery" as const, deliveryId: scenario.deliveries[2].id }, end: { kind: "returnToOrigin" as const } },
+      assumptions: { walkingSpeedMps: 1.5, serviceTimeModel: "per_point_and_package" as const, baseDeliverySeconds: 17, stopOverheadSeconds: 4 },
+      groupingConfig: { enabled: false, maxWalkingRadiusMeters: 0 },
+      budget: { maxOperations: 500, maxSteps: 20, timeoutMs: 10000 },
+      seed: 42,
+    };
+    const out = mkdtempSync(join(tmpdir(), "c1-parity-"));
+    const responses: LabWorkerResponse[] = [];
+    try {
+      const cli = await runLabCli({ ...shared, runId: "c1-cli", outputDir: out });
+      setPostMessageForTest((r) => responses.push(r));
+      await handleWorkerMessage({ type: "START_RUN", payload: { ...shared, runId: "c1-worker", roadGraphFingerprint: cli.roadGraphFingerprint } });
+      const completed = responses.find((r) => r.type === "RUN_COMPLETED");
+      expect(completed?.type).toBe("RUN_COMPLETED");
+      if (completed?.type !== "RUN_COMPLETED") throw new Error(JSON.stringify(responses));
+      expect(cli.attempts).toHaveLength(1);
+      expect(cli.attempts[0].recipeSnapshot?.revision).toBe(7);
+      expect(cli.attempts[0].recipeSnapshot).toEqual(completed.manifest.attempts[0].recipeSnapshot);
+      expect(cli.endpoints).toEqual(shared.endpoints);
+      expect(cli.groupingConfig).toEqual(completed.manifest.groupingConfig);
+      expect(cli.attempts[0].metrics).toEqual(completed.manifest.attempts[0].metrics);
+      expect(cli.attempts[0].routeSequence).toEqual(completed.manifest.attempts[0].routeSequence);
+      expect(cli.attempts[0].decisionTrace).toEqual(completed.manifest.attempts[0].decisionTrace);
+    } finally {
+      setPostMessageForTest(null);
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it.each([["--motor", "typo"], ["--max-ops", "NaN"], ["--scenario"], ["--unknown", "x"], ["--seed", "-1"]])("rejects invalid CLI arguments %j", (...args) => {
+    expect(() => parseCliArgs(args)).toThrow();
+  });
+});

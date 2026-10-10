@@ -379,6 +379,7 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
           formula: PRESET_MODELED_TIME,
           routingEngine: "valhalla",
           assumptions: {
+            routingEngine: "local", // Persisted selection before changing the engine selector.
             valhallaAdvanced: {
               auto: {
                 top_speed: 65,
@@ -403,6 +404,9 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
       expect(autoReq).toBeDefined();
       expect(autoReq?.costing_options?.auto?.traffic_signal_penalty).toBe(28);
       expect(autoReq?.costing_options?.auto?.top_speed).toBe(65);
+      const completed = responses.find((response) => response.type === "RUN_COMPLETED");
+      expect(completed?.type).toBe("RUN_COMPLETED");
+      if (completed?.type === "RUN_COMPLETED") expect(completed.manifest.assumptions?.routingEngine).toBe("valhalla");
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -464,4 +468,55 @@ describe("browser/lab.worker.ts - âncora do veículo na malha (TASK-BG-035)", (
     if (withoutGraph?.type !== "REFERENCE_EVALUATED") throw new Error("referência sem malha não avaliada");
     expect(withoutGraph.attempt.comparisonContext?.protocolFingerprint).not.toBe(evaluated.attempt.comparisonContext?.protocolFingerprint);
   });
+});
+
+describe("C1 rejected configuration produces a worker error before starting", () => {
+  it("reports the unknown selection instead of running only the known recipe", async () => {
+    const responses: LabWorkerResponse[] = [];
+    const scenario = createIndividualScenario({ id: "c1-unknown", title: "C1", deliveries: [{ pointId: "a", coordinate: at(0, 0) }] });
+    setPostMessageForTest((r) => responses.push(r));
+    try {
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: { runId: "c1-invalid", scenario, roadGraphFingerprint: "synthetic", formula: PRESET_MODELED_TIME, recipeIds: ["imported-order-individual", "typo"] },
+      });
+      expect(responses).toHaveLength(1);
+      expect(responses[0]).toMatchObject({ type: "ERROR", runId: "c1-invalid" });
+    } finally {
+      setPostMessageForTest(null);
+    }
+  });
+});
+
+it("C1 malformed START_RUN returns an error instead of disappearing", () => {
+  const responses: LabWorkerResponse[] = [];
+  setPostMessageForTest((r) => responses.push(r));
+  try {
+    self.dispatchEvent(new MessageEvent("message", { data: { type: "START_RUN", payload: { runId: "bad-shape" } } }));
+    expect(responses).toEqual([{ type: "ERROR", runId: "bad-shape", error: "Pedido de execução inválido no protocolo do worker." }]);
+  } finally {
+    setPostMessageForTest(null);
+  }
+});
+
+it("C1 rejects unknown top-level START_RUN fields instead of silently ignoring them", async () => {
+  const responses: LabWorkerResponse[] = [];
+  const scenario = createIndividualScenario({ id: "c1-unknown-field", title: "C1", deliveries: [{ pointId: "a", coordinate: at(0, 0) }] });
+  setPostMessageForTest((response) => responses.push(response));
+  try {
+    await handleWorkerMessage({
+      type: "START_RUN",
+      payload: {
+        runId: "bad-seed-field",
+        scenario,
+        roadGraphFingerprint: "synthetic",
+        recipeIds: ["imported-order-individual"],
+        formula: PRESET_MODELED_TIME,
+        seedd: 42,
+      } as never,
+    });
+    expect(responses).toEqual([{ type: "ERROR", runId: "bad-seed-field", error: "Pedido de execução inválido no protocolo do worker." }]);
+  } finally {
+    setPostMessageForTest(null);
+  }
 });

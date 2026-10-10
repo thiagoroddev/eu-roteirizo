@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "mutation": "ignore-selection",
+      "exitCode": 1,
+      "detectedByAssertion": true
+    },
+    {
+      "mutation": "lose-revision",
+      "exitCode": 1,
+      "detectedByAssertion": true
+    },
+    {
+      "mutation": "silent-formula-fallback",
+      "exitCode": 1,
+      "detectedByAssertion": true
+    }
+  ],
+  "sourceRestoredExactly": true
+}

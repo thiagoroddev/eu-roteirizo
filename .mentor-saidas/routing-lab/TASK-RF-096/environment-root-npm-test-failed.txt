@@ -1,0 +1,225 @@
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run
+
+ RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts (6 tests | 1 failed) 198ms
+     × executa spike_solver.py e resolve matriz assimétrica com status discriminatório 134ms
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts (7 tests | 3 skipped) 754ms
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts (5 tests | 1 failed) 394ms
+     × runs in an actual Node process without browser globals 139ms
+ ❯ docs-mentor/melhorias-do-pacote.test.ts (54 tests | 5 failed) 13106ms
+     × nenhum patch local fora do registro depois da v0.16.0 872ms
+     × node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento 1794ms
+     × node mentor.mjs doctor roda em modo somente leitura com saida 0 1790ms
+     × C049-2: limite por worktree e disputa entre processos concorrentes 727ms
+     × C059-5: verificar preserva o histórico e a correção tem registro e patch 1856ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts > OR-Tools Client & Server · Integração Real Local
+Error: Servidor OR-Tools indisponível com python3. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.
+
+Traceback (most recent call last):
+  File "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/ortoolsServer.py", line 286, in <module>
+    run_server(port=port)
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/providers/ortoolsServer.py", line 263, in run_server
+    httpd = HTTPServer(server_address, OrtoolsHandler)
+  File "/usr/lib/python3.14/socketserver.py", line 453, in __init__
+    self.socket = socket.socket(self.address_family,
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+                                self.socket_type)
+                                ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 236, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts:93:11
+     91|       await new Promise((r) => setTimeout(r, 150));
+     92|     }
+     93|     throw new Error(`Servidor OR-Tools indisponível com ${pythonPath}.…
+       |           ^
+     94|   }, 10000);
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto > nenhum patch local fora do registro depois da v0.16.0
+AssertionError: expected '' to contain 'versao base 0.16.0'
+
+- Expected
++ Received
+
+- versao base 0.16.0
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:56:23
+     54|     const res = mentor("patch", "listar");
+     55|     expect(res.status).toBe(0);
+     56|     expect(res.saida).toContain("versao base 0.16.0");
+       |                       ^
+     57|     expect(res.saida).not.toContain("Sem Registro de Patch");
+     58|     expect(res.saida).not.toContain("Modificacao Alem do Registrado");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto > node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento
+AssertionError: expected '' to contain 'APROVADO'
+
+- Expected
++ Received
+
+- APROVADO
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:64:23
+     62|     const res = mentor("verificar");
+     63|     expect(res.status).toBe(0);
+     64|     expect(res.saida).toContain("APROVADO");
+       |                       ^
+     65|     expect(res.saida).toContain("Cinco familias");
+     66|   }, 30_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto > node mentor.mjs doctor roda em modo somente leitura com saida 0
+AssertionError: expected '' to contain 'SAUDE DO PROJETO'
+
+- Expected
++ Received
+
+- SAUDE DO PROJETO
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:71:23
+     69|     const res = mentor("doctor");
+     70|     expect(res.status).toBe(0);
+     71|     expect(res.saida).toContain("SAUDE DO PROJETO");
+       |                       ^
+     72|   }, 60_000);
+     73| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionados > C049-2: limite por worktree e disputa entre processos concorrentes
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:240:53
+    238|
+    239|       const mesmaTarefa = await Promise.all(wts.map((w) => tentar(w, "…
+    240|       expect(mesmaTarefa.filter((x) => x === "ok")).toHaveLength(1);
+       |                                                     ^
+    241|       for (const t of ["TASK-MESMA"]) rmSync(join(pastaDePosse(identid…
+    242|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059: skills de rota e forma das habilidades declaradas > C059-5: verificar preserva o histórico e a correção tem registro e patch
+AssertionError: expected '' to contain 'APROVADO'
+
+- Expected
++ Received
+
+- APROVADO
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:1040:23
+    1038|     const res = mentor("verificar");
+    1039|     expect(res.status).toBe(0);
+    1040|     expect(res.saida).toContain("APROVADO");
+       |                       ^
+    1041|
+    1042|     const registro = ler("docs-mentor/melhorias-do-pacote.md");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/generate.test.ts > generation CLI > runs in an actual Node process without browser globals
+AssertionError: node:internal/modules/cjs/loader:1595
+  throw err;
+  ^
+
+Error: Cannot find module '/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/node_modules/tsx/dist/cli.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1591:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1368:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.10.0
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts:57:42
+     55|     );
+     56|     expect(result.stderr, result.stdout).not.toContain("ReferenceError…
+     57|     expect(result.status, result.stderr).toBe(0);
+       |                                          ^
+     58|     expect(JSON.parse(result.stdout).exitCode).toBe(0);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts > OR-Tools Spike · Prova de Conceito com Solver Python > executa spike_solver.py e resolve matriz assimétrica com status discriminatório
+AssertionError: Falha na integração OR-Tools com python3. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.
+spawnSync python3 EPERM
+stdout: {
+  "status": "FAILED",
+  "rawStatusName": "ORTOOLS_NOT_INSTALLED",
+  "sequence": [],
+  "orderIndices": [],
+  "vehicleCost": 0.0,
+  "serviceCost": 0.0,
+  "totalCost": 0.0,
+  "solveDurationMs": 0,
+  "solverVersion": "none",
+  "diagnostics": [
+    "Biblioteca Google OR-Tools não encontrada no ambiente Python."
+  ]
+}
+
+stderr: : expected Error: spawnSync python3 EPERM { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+Error {
+  "message": "spawnSync python3 EPERM",
+  "errno": -1,
+  "code": "EPERM",
+  "syscall": "spawnSync python3",
+  "path": "python3",
+  "spawnargs": [
+    "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/spikes/ortools/spike_solver.py",
+    "--demo",
+  ],
+}
+
+ ❯ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts:71:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  4 failed | 167 passed (171)
+      Tests  7 failed | 1972 passed | 3 skipped (1982)
+   Start at  18:46:11
+   Duration  84.41s (transform 32.87s, setup 67.84s, import 80.94s, tests 289.75s, environment 269.24s)
