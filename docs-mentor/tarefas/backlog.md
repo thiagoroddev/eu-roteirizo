@@ -6,7 +6,7 @@
 
 | ID | Titulo | Fatias abertas |
 |---|---|---|
-| `TASK-BG-075` | Automatizar campanhas científicas do laboratório: gerar romaneios, executar receitas e motores com evidência ao vivo, auditar matrizes e detectar falhas de integridade, qualidade e eficiência | TASK-RF-096 |
+| `TASK-BG-075` | Automatizar campanhas científicas do laboratório: gerar romaneios, executar receitas e motores com evidência ao vivo, auditar matrizes e detectar falhas de integridade, qualidade e eficiência | TASK-RF-097 |
 
 > Epico nao se executa: executam-se as fatias. Por isso ele nao entra na fila.
 
@@ -17,4 +17,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-096` | Unificar configuração efetiva de receitas e fórmulas entre worker e CLI 🔍 | 4/4 de TASK-BG-075 | importante | normal | P/G | - | titulo-autossuficiente |
+| 1 | `TASK-RF-097` | Unificar preparação dos provedores e identidade da malha entre CLI e worker | 5/5 de TASK-BG-075 | importante | normal | M/G | - | titulo-autossuficiente |
