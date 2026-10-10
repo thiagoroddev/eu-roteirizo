@@ -55,31 +55,34 @@
     "types": {
       "result": "APROVADO",
       "command": "npm run typecheck",
-      "log": "docs-mentor/.evidencias/logs/TASK-RF-097-tipos-1791674804440.log"
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-tipos-1791674804440.log"
     },
     "lint": {
       "result": "APROVADO",
       "command": "npm run lint",
-      "log": "docs-mentor/.evidencias/logs/TASK-RF-097-lint-1791674831483.log"
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-lint.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-lint-1791674831483.log"
     },
     "build": {
       "result": "APROVADO",
       "command": "npm run build",
-      "log": "docs-mentor/.evidencias/logs/TASK-RF-097-build-1791674894399.log"
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-build.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-build-1791674894399.log"
     },
     "full_test_suite": {
-      "result": "FALHOU_POR_DEPENDENCIA_AUSENTE_NO_AMBIENTE_LOCAL",
+      "result": "APROVADO",
       "command": "npm run test",
       "summary": {
-        "tests_passed": 1988,
-        "tests_failed": 1,
-        "tests_skipped": 3,
-        "suites_failed": 2,
-        "suites_passed": 170
+        "test_files_passed": 172,
+        "tests_passed": 1992,
+        "tests_failed": 0,
+        "tests_skipped": 0
       },
-      "cause": "The two OR-Tools integration suites require Python package ortools; the local python3 reports ORTOOLS_NOT_INSTALLED and the local bridge reports solverVersion=none.",
-      "log": "docs-mentor/.evidencias/logs/TASK-RF-097-testes-1791674875439.log",
-      "ci_setup": ".github/workflows/quality.yml installs __utilidades-back-office__/routing-lab/requirements-ortools.txt before npm run test."
+      "environment": "Python 3.14.4; ROUTING_LAB_PYTHON apontado para o Python do venv local; PYTHONPATH temporário com requirements-ortools.txt instalado sem alterar arquivos versionados.",
+      "dependency_source": "__utilidades-back-office__/routing-lab/requirements-ortools.txt",
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-testes.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-testes-1791675984582.log",
+      "ci_setup": ".github/workflows/quality.yml instala __utilidades-back-office__/routing-lab/requirements-ortools.txt antes de npm run test."
     }
   },
   "limits": [

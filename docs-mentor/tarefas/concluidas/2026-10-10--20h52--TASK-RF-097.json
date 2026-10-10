@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Unificar preparação dos provedores e identidade da malha entre CLI e worker",
   "fatia_de": "TASK-BG-075",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "10/10/26 19:56",
   "iniciada_em": "10/10/26 20:07",
   "commit_base": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-  "concluida_em": null,
+  "concluida_em": "10/10/26 20:52",
   "plano": {
     "versao": 2,
     "muda": [
@@ -108,9 +108,24 @@
     "dependencias_novas": [],
     "proporcionalidade": "G: dez arquivos mantidos (fábrica, testes, dois adaptadores, fingerprint e documentação) mais saída de evidências. ADR-012 permite manter a fatia coesa porque paridade e identidade são uma única preparação/proveniência; journal incremental, captura HTTP/matriz e UI ficam em C2b para evitar uma tarefa XG.",
     "restricoes_reavaliadas": [
-      "Preservar um ponto por endereço rua + número; pacotes permanecem individualizados.",
-      "Não alterar custo, ranking, política de agrupamento nem motores de produção.",
-      "Não usar rede real nos testes automatizados."
+      {
+        "restricao": "Preservar um ponto por endereço rua + número; pacotes permanecem individualizados.",
+        "onde_foi_escrita": "Plano aprovado da TASK-RF-097 e comportamento canônico de agrupamento do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Evita reinterpretar cinco pacotes como cinco pontos; o controle de cinco pacotes em três endereços segue produzindo três pontos.",
+        "reconfirmada": true
+      },
+      {
+        "restricao": "Não alterar custo, ranking, política de agrupamento nem motores de produção.",
+        "onde_foi_escrita": "Plano aprovado da TASK-RF-097, fronteira C2a da iniciativa TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Mantém a mudança na preparação interna do laboratório e na identidade da malha, sem ampliar o escopo para a lógica de otimização ou produto.",
+        "reconfirmada": true
+      },
+      {
+        "restricao": "Não usar rede real nos testes automatizados.",
+        "onde_foi_escrita": "Plano aprovado da TASK-RF-097 e convenção de testes determinísticos do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Evita flutuação de serviço externo e mantém os testes reproduzíveis por spies e respostas fixadas.",
+        "reconfirmada": true
+      }
     ],
     "meio_de_validacao": {
       "tipo": "testes_automatizados",
@@ -126,12 +141,12 @@
     },
     "decisoes_aplicaveis": [
       {
-        "id": "ADR-002 (legada)",
-        "aplicacao": "A identidade da malha precisa preservar direção das arestas e restrições de conversão, sem converter o grafo dirigido em grafo simétrico."
+        "adr": "ADR-002",
+        "aplicacao": "A identidade da malha preserva direção das arestas e restrições de conversão; a referência legada está em docs/arquitetura/ADR/ADR-002.md."
       },
       {
-        "id": "ADR-012",
-        "aplicacao": "A fatia é G e mantém a coesão da preparação/proveniência; eventos incrementais, HTTP/matriz e visualização são recortados para C2b."
+        "adr": "ADR-012",
+        "aplicacao": "A fatia mantém preparação e identidade topológica coesas; journal incremental, captura HTTP/matriz e visualização ficam para C2b."
       }
     ],
     "reuso": {
@@ -190,12 +205,20 @@
       ]
     },
     "avaliacao": {
-      "planejamento": "M/alta",
-      "execucao": "G/alta",
-      "dimensao_dominante": "validacao_discriminatoria",
-      "justificativa": "Planejamento M/alta pela análise de fronteiras e compatibilidade histórica. Execução G/alta pelo acoplamento dos dois adaptadores, I/O fake e prova semântica de topologia/restrições.",
-      "perfil_modelo": "geral de alta capacidade",
-      "effort": "alto"
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Planejamento M/alta: reuso dos provedores existentes e delimitação entre a preparação comum e os adaptadores, com cuidado de compatibilidade do fingerprint v1.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Execução G/alta: dois adaptadores, identidade canônica de grafo dirigido/restrições e contraprovas de paridade, ordem e escala.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "alto"
+      }
     }
   },
   "gates": {
@@ -205,16 +228,16 @@
       "comando": "npm run typecheck",
       "codigo_saida": 0,
       "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
-      "executado_em": "10/10/26 20:26",
-      "commit_execucao": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-      "arvore_hash": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "executado_em": "10/10/26 20:48",
+      "commit_execucao": "74ebb51a741d2b9cec621f329199642ace166d89",
+      "arvore_hash": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-tipos-1791674804440.log",
-      "chave_cache": "777d96460817dc4a31325dcfe842f473d5c28a0d640f37c8dfa1b0e86e8f29ad",
-      "digest_insumos": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-tipos-1791676120667.log",
+      "chave_cache": "29e43bcbf7d6c6177080d8dd94ee3009627b2ad25b50ef1de0fc2f00ca3c649e",
+      "digest_insumos": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "vermelho_dispensado": null
     },
     "lint": {
@@ -223,34 +246,34 @@
       "comando": "npm run lint",
       "codigo_saida": 0,
       "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
-      "executado_em": "10/10/26 20:27",
-      "commit_execucao": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-      "arvore_hash": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "executado_em": "10/10/26 20:49",
+      "commit_execucao": "74ebb51a741d2b9cec621f329199642ace166d89",
+      "arvore_hash": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-lint-1791674831483.log",
-      "chave_cache": "4703ccb22465a834ec50d0e3fc8ee924d710535c2a6919d8344fa584a4384df1",
-      "digest_insumos": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-lint-1791676144181.log",
+      "chave_cache": "df97a8aec5a814f48b914c0eaa15ab6a11e51d51d2002363598374dbdcb7fd78",
+      "digest_insumos": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "vermelho_dispensado": null
     },
     "testes": {
-      "rotulo": "FALHOU",
+      "rotulo": "APROVADO",
       "vermelho_em": null,
       "comando": "npm run test",
-      "codigo_saida": 1,
-      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/rf097-provider-prep/eu-roteirizo-ubuntu\n\n ❯ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts (6 tests | 1 failed) 44ms\n... [66 linhas omitidas] ...\n     77|     expect(output.sequence).toEqual(EXPECTED_ASYMMETRIC_OPTIMAL_SEQUEN…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯",
-      "executado_em": "10/10/26 20:27",
-      "commit_execucao": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-      "arvore_hash": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/rf097-provider-prep/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:209376) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 20:49",
+      "commit_execucao": "74ebb51a741d2b9cec621f329199642ace166d89",
+      "arvore_hash": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-testes-1791674875439.log",
-      "chave_cache": null,
-      "digest_insumos": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-testes-1791676183199.log",
+      "chave_cache": "e25dfc7af9651304b9d6563edb90b37de1ce1365753989d0a15e56b4bd00cb52",
+      "digest_insumos": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "vermelho_dispensado": null
     },
     "build": {
@@ -259,36 +282,50 @@
       "comando": "npm run build",
       "codigo_saida": 0,
       "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
-      "executado_em": "10/10/26 20:28",
-      "commit_execucao": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-      "arvore_hash": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "executado_em": "10/10/26 20:49",
+      "commit_execucao": "74ebb51a741d2b9cec621f329199642ace166d89",
+      "arvore_hash": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-build-1791674894399.log",
-      "chave_cache": "26d9f0422abb48987a698c90abdece1d4822d18993c084efb6e4cc28c37c4ca4",
-      "digest_insumos": "397e92ae118c479099af35ae5cb55ee54400f833",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-build-1791676198496.log",
+      "chave_cache": "e7e2acaab7d3d4e072cc40368dc7add54cd51cc7ddb283b42baf93f399aabdeb",
+      "digest_insumos": "78f27b91467ca17ed834400a3483f06dcf9bdadd",
       "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 20:47",
+      "commit_execucao": "74ebb51a741d2b9cec621f329199642ace166d89",
+      "arvore_hash": "ad77b182bb9d75e448b5da314aa14e0a6807e021",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Fatia restrita à preparação interna do routing-lab e ao fingerprint: sem UI, persistência de domínio ou alteração do algoritmo de otimização. Paridade, pontos preparados, agrupamento e identidade topológica têm testes determinísticos, e a suíte integral passou com as dependências CI. A conferência visual do mapa fica consultiva.",
+      "ressalva": null,
+      "vermelho_em": null
     }
   },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 20:47",
+  "validacao_motivo": "Fatia restrita à preparação interna do routing-lab e ao fingerprint: sem UI, persistência de domínio ou alteração do algoritmo de otimização. Paridade, pontos preparados, agrupamento e identidade topológica têm testes determinísticos, e a suíte integral passou com as dependências CI. A conferência visual do mapa fica consultiva.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-10--20h52--TASK-RF-097--estudo-humano.md",
   "revisao_de_task": {
-    "em": "10/10/26 20:29",
+    "em": "10/10/26 20:48",
     "commit_base": "85d44dd0878f93c3a47fc050c34fe4a8e159ce59",
-    "digest_do_codigo": "b6b566366635514f277c4722bbe31e8969b66efbf1a45c2ecc77b616db283bfd",
-    "duracao_ms": 2059,
-    "linhas_adicionadas": 658,
+    "digest_do_codigo": "9d2142b56311ce439a3c7627658d580d8940a2d05459196fb504f71772a34261",
+    "duracao_ms": 2019,
+    "linhas_adicionadas": 661,
     "arquivos": [
       "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
       "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
@@ -318,7 +355,7 @@
       ],
       "erro": null
     },
-    "escopo_examinado": "Auto-revisão (mesma sessão de implementação) dos oito arquivos TypeScript da TASK-RF-097 desde 85d44dd, com as habilidades revisao, test-design, contratos-de-api e roteirizacao-geoespacial e os padrões TypeScript/Vitest listados pelo Mentor. Conferi os critérios de paridade CLI/worker, os invariantes do conjunto de pontos, fingerprints dirigidos e restrições, bordas de malha grande, entradas vazias, cancelamento, erros e logs sem dados pessoais. A ordenação foi tornada independente da localidade e a caixa geográfica recebeu uma contraprova com 150 mil nós. RNF-20: nenhum dado pessoal novo é registrado. RNF-21: APROVADO COM RESSALVAS; recomendo unificar eventos estruturados de I/O na C2b, já prevista no épico. O lint completo passou; os testes completos tiveram somente as integrações OR-Tools indisponíveis no ambiente local (1988 passaram, 1 falhou e 3 foram ignorados). Não foram feitas chamadas reais ao Valhalla, OSM ou Overpass. Não é uma REV independente; o contexto da tarefa não a exige.",
+    "escopo_examinado": "Auto-revisão (mesma sessão de implementação) dos oito arquivos TypeScript da TASK-RF-097 desde 85d44dd, com as habilidades revisao, test-design, contratos-de-api e roteirizacao-geoespacial e os padrões TypeScript/Vitest listados pelo Mentor. Conferi os critérios de paridade CLI/worker, os invariantes do conjunto de pontos, fingerprints dirigidos e restrições, bordas de malha grande, entradas vazias, cancelamento, erros e logs sem dados pessoais. A ordenação foi tornada independente da localidade e a caixa geográfica recebeu uma contraprova com 150 mil nós. RNF-20: nenhum dado pessoal novo é registrado. RNF-21: APROVADO COM RESSALVAS; recomendo unificar eventos estruturados de I/O na C2b, já prevista no épico. Tipos, lint e build passaram; a suíte completa também passou com 172 arquivos e 1.992 testes, após instalar em /tmp as dependências travadas de OR-Tools. Os logs oficiais estão preservados no dossiê. Não foram feitas chamadas reais ao Valhalla, OSM ou Overpass. Não é uma REV independente; o contexto da tarefa não a exige.",
     "achados": [
       {
         "nivel": "recomendacao",
@@ -329,6 +366,19 @@
         "destino": "tarefa",
         "motivo": "A C2a limita-se à preparação compartilhada e à identidade topológica; captura incremental e proveniência HTTP/matriz já estão recortadas e planejadas para a C2b de TASK-BG-075."
       }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "A C2a unificou a preparação de provedores na CLI e no worker e versionou o fingerprint local com topologia dirigida e restrições. O caso de cinco pacotes em três endereços continua em três pontos; os quatro gates finais passaram com 1.992 testes.",
+    "aprendizados": [
+      "Compartilhar o executor não bastava: os adaptadores ainda divergiam na lista de pontos preparada para Valhalla e local-time.",
+      "Um fingerprint só de coordenadas/nós não identifica a malha percorrível; direção, atributos de aresta e restrições fazem parte da identidade local.",
+      "A falha inicial da suíte era ambiental; instalar as dependências travadas pelo projeto e repetir o gate separou ausência de pacote Python de defeito de código."
+    ],
+    "limites_conhecidos": [
+      "Não foram feitas chamadas reais a Valhalla, OSM ou Overpass; as provas cobrem contratos locais com respostas determinísticas.",
+      "O adaptador de snapshot Node ainda descarta turnRestrictions ao carregar snapshots, limite conhecido da trilha B05/D.",
+      "O fingerprint local não declara versão de tiles nem proveniência do Valhalla remoto."
     ]
   }
 }

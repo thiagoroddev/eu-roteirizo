@@ -1,0 +1,17 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/rf097-provider-prep/eu-roteirizo-ubuntu
+
+
+ Test Files  172 passed (172)
+      Tests  1992 passed (1992)
+   Start at  20:45:47
+   Duration  37.16s (transform 12.61s, setup 26.52s, import 31.18s, tests 136.10s, environment 118.86s)
+
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run
+(node:204433) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:205116) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:205741) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

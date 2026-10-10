@@ -6,6 +6,6 @@ O caso de agrupamento mantém cinco pacotes distribuídos em três endereços co
 
 O fingerprint distingue direção de arestas e restrições por nó e via, mas não declara versão de tiles remotos. O adaptador de snapshot Node continua descartando restrições já na leitura; esse limite conhecido da trilha B05/D permanece fora desta fatia.
 
-Resultado local do gate integral: 1.988 testes passaram, 1 falhou e 3 foram ignorados; as duas suítes OR-Tools falharam porque o Python local não tem `ortools`. O workflow [`quality.yml`](../../../.github/workflows/quality.yml) instala `requirements-ortools.txt`; seu resultado remoto ainda deverá ser anexado quando a PR executar.
+Resultado final do gate integral: **172 arquivos e 1.992 testes aprovados, sem falhas ou testes ignorados**. O Python local inicialmente não tinha OR-Tools; para não mascarar a integração, instalei em /tmp as versões fixadas em requirements-ortools.txt e executei o gate oficial com ROUTING_LAB_PYTHON apontado ao Python 3.14.4. A saída completa está em gate-testes.log; os logs de tipos, lint e build também estão preservados neste diretório.
 
 O próximo passo de observabilidade é a C2b de TASK-BG-075: eventos incrementais e logs estruturados de I/O/matriz, para que a análise deixe de depender de copiar logs manualmente.

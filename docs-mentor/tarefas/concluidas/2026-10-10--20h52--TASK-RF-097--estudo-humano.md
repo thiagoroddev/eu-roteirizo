@@ -93,9 +93,24 @@ Cópia integral do plano estruturado registrado em `TASK-RF-097.json`:
   "dependencias_novas": [],
   "proporcionalidade": "G: dez arquivos mantidos (fábrica, testes, dois adaptadores, fingerprint e documentação) mais saída de evidências. ADR-012 permite manter a fatia coesa porque paridade e identidade são uma única preparação/proveniência; journal incremental, captura HTTP/matriz e UI ficam em C2b para evitar uma tarefa XG.",
   "restricoes_reavaliadas": [
-    "Preservar um ponto por endereço rua + número; pacotes permanecem individualizados.",
-    "Não alterar custo, ranking, política de agrupamento nem motores de produção.",
-    "Não usar rede real nos testes automatizados."
+    {
+      "restricao": "Preservar um ponto por endereço rua + número; pacotes permanecem individualizados.",
+      "onde_foi_escrita": "Plano aprovado da TASK-RF-097 e comportamento canônico de agrupamento do routing-lab.",
+      "o_que_elimina_nesta_tarefa": "Evita reinterpretar cinco pacotes como cinco pontos; o controle de cinco pacotes em três endereços segue produzindo três pontos.",
+      "reconfirmada": true
+    },
+    {
+      "restricao": "Não alterar custo, ranking, política de agrupamento nem motores de produção.",
+      "onde_foi_escrita": "Plano aprovado da TASK-RF-097, fronteira C2a da iniciativa TASK-BG-075.",
+      "o_que_elimina_nesta_tarefa": "Mantém a mudança na preparação interna do laboratório e na identidade da malha, sem ampliar o escopo para a lógica de otimização ou produto.",
+      "reconfirmada": true
+    },
+    {
+      "restricao": "Não usar rede real nos testes automatizados.",
+      "onde_foi_escrita": "Plano aprovado da TASK-RF-097 e convenção de testes determinísticos do routing-lab.",
+      "o_que_elimina_nesta_tarefa": "Evita flutuação de serviço externo e mantém os testes reproduzíveis por spies e respostas fixadas.",
+      "reconfirmada": true
+    }
   ],
   "meio_de_validacao": {
     "tipo": "testes_automatizados",
@@ -111,12 +126,12 @@ Cópia integral do plano estruturado registrado em `TASK-RF-097.json`:
   },
   "decisoes_aplicaveis": [
     {
-      "id": "ADR-002 (legada)",
-      "aplicacao": "A identidade da malha precisa preservar direção das arestas e restrições de conversão, sem converter o grafo dirigido em grafo simétrico."
+      "adr": "ADR-002",
+      "aplicacao": "A identidade da malha preserva direção das arestas e restrições de conversão; a referência legada está em docs/arquitetura/ADR/ADR-002.md."
     },
     {
-      "id": "ADR-012",
-      "aplicacao": "A fatia é G e mantém a coesão da preparação/proveniência; eventos incrementais, HTTP/matriz e visualização são recortados para C2b."
+      "adr": "ADR-012",
+      "aplicacao": "A fatia mantém preparação e identidade topológica coesas; journal incremental, captura HTTP/matriz e visualização ficam para C2b."
     }
   ],
   "reuso": {
@@ -175,12 +190,20 @@ Cópia integral do plano estruturado registrado em `TASK-RF-097.json`:
     ]
   },
   "avaliacao": {
-    "planejamento": "M/alta",
-    "execucao": "G/alta",
-    "dimensao_dominante": "validacao_discriminatoria",
-    "justificativa": "Planejamento M/alta pela análise de fronteiras e compatibilidade histórica. Execução G/alta pelo acoplamento dos dois adaptadores, I/O fake e prova semântica de topologia/restrições.",
-    "perfil_modelo": "geral de alta capacidade",
-    "effort": "alto"
+    "planejamento": {
+      "complexidade": "Moderada",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "Planejamento M/alta: reuso dos provedores existentes e delimitação entre a preparação comum e os adaptadores, com cuidado de compatibilidade do fingerprint v1.",
+      "perfil_modelo": "geral de alta capacidade",
+      "effort": "alto"
+    },
+    "execucao": {
+      "complexidade": "Alta",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "Execução G/alta: dois adaptadores, identidade canônica de grafo dirigido/restrições e contraprovas de paridade, ordem e escala.",
+      "perfil_modelo": "geral de alta capacidade",
+      "effort": "alto"
+    }
   }
 }
 ```
@@ -217,8 +240,25 @@ Como a mudança é infraestrutura interna do laboratório, a validação princip
 
 A preparação compartilhada foi implementada em `providers/prepareLabRun.ts` e passou a ser usada pela CLI e pelo worker para ancorar o cenário, escolher os provedores e preparar pontos Valhalla ou semáforos local-time. O CLI agora inclui extremos e a rota de referência, e recebe a mesma lista efetiva de pontos que o worker. O fingerprint local `road-graph-v2` cobre coordenadas, arestas dirigidas, atributos de rota, modalidade e restrições por nó/via, com ordenação independente da ordem de inserção e da localidade do processo.
 
-O controle de agrupamento passou com cinco pacotes em três endereços e três pontos de entrega. Os quatro arquivos de teste diretamente alterados passaram com **48/48 testes**. Os gates oficiais de tipos, lint e build foram aprovados. A suíte integral executou **1.992 testes: 1.988 passaram, 1 falhou e 3 foram ignorados**; a falha e o erro de suíte restantes são ambos do ambiente OR-Tools: o Python local não tem o pacote `ortools`, então o smoke test retorna `ORTOOLS_NOT_INSTALLED` e o servidor local não inicia. O workflow CI instala `requirements-ortools.txt`; a execução remota ainda precisa confirmar o gate integral. Os logs oficiais dos gates e o resumo estão em `.mentor-saidas/routing-lab/TASK-RF-097/verification.json` e `docs-mentor/.evidencias/logs/`.
+O controle de agrupamento passou com cinco pacotes em três endereços e três pontos de entrega. Os quatro arquivos de teste diretamente alterados passaram com **48/48 testes**. Os quatro gates oficiais também passaram: tipos, lint, suíte integral (**172 arquivos; 1.992 testes aprovados; zero falhas e zero ignorados**) e build. O Python do ambiente não tinha OR-Tools; instalei em /tmp as versões travadas pelo próprio requirements-ortools.txt, sem alterar dependências versionadas. Os logs completos estão em .mentor-saidas/routing-lab/TASK-RF-097/.
 
 A revisão leve não encontrou bloqueios; registrou uma recomendação para C2b: emitir eventos estruturados de I/O/matriz a partir da fronteira compartilhada por um módulo único, incluindo status e duração e sem coordenadas ou endereços. Essa telemetria, o journal incremental e a inspeção dos logs em tempo real não pertencem à C2a e seguem planejados em TASK-BG-075. Também permanece o limite conhecido de B05/D: o adaptador de snapshot Node descarta `turnRestrictions` ao carregar snapshots, portanto a identidade nova só pode incluir restrições presentes no grafo em memória.
 
-Não foi chamada a rede real do Valhalla, OSM ou Overpass; esses testes provam os contratos locais com spies e respostas determinísticas, não a correção de uma resposta remota particular. Nenhuma rota, custo, ranking, política de agrupamento ou código de produção foi alterado. A árvore está pronta para PR; a confirmação CI e a integração da C2a permanecem pendentes.
+Não foi chamada a rede real do Valhalla, OSM ou Overpass; os testes provam os contratos locais com spies e respostas determinísticas, não a correção de uma resposta remota particular. Nenhuma rota, custo, ranking, política de agrupamento ou código de produção foi alterado. A validação visual do mapa foi dispensada com justificativa registrada: esta fatia não altera UI nem o algoritmo de otimização, e sua preparação/fingerprint foi coberta pela suíte integral. A entrega segue o fluxo vigente do projeto: integração local à main e push, sem PR.
+
+
+```json mentor:memoria
+{
+  "resultado": "A C2a unificou a preparação de provedores na CLI e no worker e versionou o fingerprint local com topologia dirigida e restrições. O caso de cinco pacotes em três endereços continua em três pontos; os quatro gates finais passaram com 1.992 testes.",
+  "aprendizados": [
+    "Compartilhar o executor não bastava: os adaptadores ainda divergiam na lista de pontos preparada para Valhalla e local-time.",
+    "Um fingerprint só de coordenadas/nós não identifica a malha percorrível; direção, atributos de aresta e restrições fazem parte da identidade local.",
+    "A falha inicial da suíte era ambiental; instalar as dependências travadas pelo projeto e repetir o gate separou ausência de pacote Python de defeito de código."
+  ],
+  "limites_conhecidos": [
+    "Não foram feitas chamadas reais a Valhalla, OSM ou Overpass; as provas cobrem contratos locais com respostas determinísticas.",
+    "O adaptador de snapshot Node ainda descarta turnRestrictions ao carregar snapshots, limite conhecido da trilha B05/D.",
+    "O fingerprint local não declara versão de tiles nem proveniência do Valhalla remoto."
+  ]
+}
+```
