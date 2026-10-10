@@ -1,0 +1,6 @@
+[routing-lab/cli] Âncora do veículo sem malha viária para 3 entrega(s): o carro para no próprio endereço até a malha carregar.
+[routing-lab/worker] Âncora do veículo sem malha viária para 3 entrega(s): o carro para no próprio endereço até a malha carregar.
+[routing-lab/worker] Iniciando rodada "c1-worker-replay" com 1 receita(s) e 3 entrega(s)...
+[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.
+[routing-lab/worker] Receita "Ordem Original de Importação" (c1-variant) concluída: status=completed, score=500, operações=1, tempo=0ms
+[routing-lab/worker] Rodada "c1-worker-replay" finalizada com sucesso. 1 tentativas geradas.

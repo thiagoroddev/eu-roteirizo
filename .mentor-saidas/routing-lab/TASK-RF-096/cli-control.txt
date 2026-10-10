@@ -1,0 +1,2 @@
+[routing-lab/cli] Âncora do veículo sem malha viária para 3 entrega(s): o carro para no próprio endereço até a malha carregar.
+Rodada cli_run_2026-10-10T21-17-21-862Z concluída com status: completed

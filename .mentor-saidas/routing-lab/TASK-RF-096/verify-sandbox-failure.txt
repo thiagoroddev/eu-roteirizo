@@ -1,0 +1,1 @@
+Tentativa sem escalonamento falhou antes de carregar verify.ts: TSX não conseguiu criar o pipe IPC local /tmp/tsx-1000/2.pipe (listen EPERM). Não houve cálculo parcial nem alteração de resultado. Replay repetido com acesso ao pipe local terminou com exit 0 e checksPassed=true em parity.json; saída completa em parity.txt.

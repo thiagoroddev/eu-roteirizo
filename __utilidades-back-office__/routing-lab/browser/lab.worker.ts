@@ -8,7 +8,7 @@
 import { evaluateReferenceRun, executeLabRun, prepareWalkingCircuits, reEvaluateRunManifest } from "../core/runner";
 import { resolveReferenceStops } from "../core/referenceEvaluation";
 import { LabRegistry } from "../core/registry";
-import { cloneRecipe, type Recipe } from "../core/recipe";
+import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalRoadProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
@@ -154,7 +154,35 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
     }
 
     case "START_RUN": {
-      const { runId, roadGraphFingerprint, recipeIds, customRecipes, groupingConfig, formula, endpoints, budget, seed, roadGraph, assumptions, reference, routingEngine } = request.payload;
+      const rawRequest: unknown = request;
+      if (!isValidWorkerRequest(rawRequest)) {
+        const payload = rawRequest && typeof rawRequest === "object" && "payload" in rawRequest ? rawRequest.payload : undefined;
+        const runId = payload && typeof payload === "object" && "runId" in payload && typeof payload.runId === "string" ? payload.runId : undefined;
+        postToMain({ type: "ERROR", runId, error: "Pedido de execução inválido no protocolo do worker." });
+        return;
+      }
+      const { runId, roadGraphFingerprint, reference, roadGraph } = request.payload;
+      let config: ReturnType<typeof resolveExecutionConfiguration>;
+      try {
+        const configInput: ExecutionConfigurationInput = {
+          recipeIds: request.payload.recipeIds,
+          customRecipes: request.payload.customRecipes,
+          formulaId: request.payload.formulaId,
+          formula: request.payload.formula,
+          endpoints: request.payload.endpoints,
+          groupingConfig: request.payload.groupingConfig,
+          assumptions: request.payload.assumptions,
+          budget: request.payload.budget,
+          seed: request.payload.seed,
+          routingEngine: request.payload.routingEngine,
+          captureDecisionTrace: request.payload.captureDecisionTrace,
+        };
+        config = resolveExecutionConfiguration(configInput, registry);
+      } catch (error) {
+        postToMain({ type: "ERROR", runId, error: error instanceof Error ? error.message : String(error) });
+        return;
+      }
+      const { recipes: resolvedRecipes, groupingConfig, formula, endpoints, budget, seed, assumptions, routingEngine, captureDecisionTrace } = config;
       const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
       currentRunId = runId;
       currentAbortController = new AbortController();
@@ -171,60 +199,6 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             { once: true }
           );
         }
-      }
-
-      const resolvedRecipes: Recipe[] = [];
-      const seenRecipeIds = new Set<string>();
-
-      // 1. Resolver receitas personalizadas com parâmetros e fórmulas específicos
-      if (customRecipes && customRecipes.length > 0) {
-        for (const snapshot of customRecipes) {
-          // Se recipeIds foi fornecido, executa estritamente as receitas selecionadas pelo usuário
-          if (recipeIds && recipeIds.length > 0 && !recipeIds.includes(snapshot.id)) {
-            continue;
-          }
-          const templateId = snapshot.templateId ?? snapshot.id;
-          let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
-          if (!baseRecipe && snapshot.id.includes("-grouped")) {
-            baseRecipe = registry.getRecipe(snapshot.id.replace(/-grouped$/, ""));
-          }
-          if (baseRecipe) {
-            const cloned = cloneRecipe(baseRecipe, snapshot.id, {
-              name: snapshot.name,
-              description: snapshot.description,
-              revision: snapshot.revision,
-              templateId: snapshot.templateId,
-              parameters: snapshot.parameters,
-              objectiveFormula: snapshot.objectiveFormula,
-              groupingMode: snapshot.groupingMode,
-              stages: snapshot.stages,
-            });
-            resolvedRecipes.push(cloned);
-            seenRecipeIds.add(snapshot.id);
-          }
-        }
-      }
-
-      // 2. Resolver receitas por ID de catálogo que não foram customizadas
-      if (recipeIds && recipeIds.length > 0) {
-        for (const id of recipeIds) {
-          if (!seenRecipeIds.has(id)) {
-            const recipe = registry.getRecipe(id);
-            if (recipe) {
-              resolvedRecipes.push(recipe);
-              seenRecipeIds.add(id);
-            }
-          }
-        }
-      }
-
-      if (resolvedRecipes.length === 0) {
-        postToMain({
-          type: "ERROR",
-          runId,
-          error: "Nenhuma receita válida encontrada para execução.",
-        });
-        return;
       }
 
       console.info(`[routing-lab/worker] Iniciando rodada "${runId}" com ${resolvedRecipes.length} receita(s) e ${scenario.deliveries.length} entrega(s)...`);
@@ -259,6 +233,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             abortSignal: currentAbortController.signal,
           },
           seed,
+          captureDecisionTrace,
           onAttemptProgress: (progress) => {
             postToMain({ type: "PROGRESS", progress });
           },
@@ -417,7 +392,12 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
     if (isValidWorkerRequest(event.data)) {
       void handleWorkerMessage(event.data);
     } else {
-      console.warn("[routing-lab/worker] Mensagem recebida no Worker ignorada por não validar no workerProtocol:", event.data);
+      const message: unknown = event.data;
+      if (message && typeof message === "object" && "type" in message && message.type === "START_RUN") {
+        const payload = "payload" in message ? message.payload : undefined;
+        const runId = payload && typeof payload === "object" && "runId" in payload && typeof payload.runId === "string" ? payload.runId : undefined;
+        postToMain({ type: "ERROR", runId, error: "Pedido de execução inválido no protocolo do worker." });
+      } else console.warn("[routing-lab/worker] Mensagem inválida no protocolo do worker.");
     }
   });
 }

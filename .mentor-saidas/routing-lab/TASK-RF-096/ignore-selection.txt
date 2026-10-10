@@ -1,0 +1,89 @@
+
+ RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts (51 tests | 1 failed) 29ms
+     × selection order is authoritative and preserves local formula and template 10ms
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/cli] Âncora do veículo sem malha viária para 3 entrega(s): o carro para no próprio endereço até a malha carregar.
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/worker] Âncora do veículo sem malha viária para 3 entrega(s): o carro para no próprio endereço até a malha carregar.
+[routing-lab/worker] Iniciando rodada "c1-worker" com 2 receita(s) e 3 entrega(s)...
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/worker] Receita "Ordem Original de Importação" (custom-not-selected) concluída: status=completed, score=249, operações=1, tempo=1ms
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/worker] Receita "Ordem Original de Importação" (custom-selected) concluída: status=completed, score=249, operações=1, tempo=0ms
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+[routing-lab/worker] Rodada "c1-worker" finalizada com sucesso. 2 tentativas geradas.
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts
+[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.
+
+ ❯ __utilidades-back-office__/routing-lab/node/run.test.ts (20 tests | 1 failed) 66ms
+     × preserves the selected custom revision and all calculation configuration in CLI and worker 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/run.test.ts > C1 execution configuration boundary > preserves the selected custom revision and all calculation configuration in CLI and worker
+AssertionError: expected [ { …(25) }, { …(25) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ __utilidades-back-office__/routing-lab/node/run.test.ts:451:28
+    449|       expect(completed?.type).toBe("RUN_COMPLETED");
+    450|       if (completed?.type !== "RUN_COMPLETED") throw new Error(JSON.st…
+    451|       expect(cli.attempts).toHaveLength(1);
+       |                            ^
+    452|       expect(cli.attempts[0].recipeSnapshot?.revision).toBe(7);
+    453|       expect(cli.attempts[0].recipeSnapshot).toEqual(completed.manifes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts > shared execution configuration > selection order is authoritative and preserves local formula and template
+AssertionError: expected [ [ 'custom', 7, …(1) ], …(1) ] to deeply equal [ [ 'second', 9, …(1) ], …(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "second",
+-     9,
++     "custom",
++     7,
+      "imported-order-individual",
+    ],
+    [
+-     "custom",
+-     7,
++     "second",
++     9,
+      "imported-order-individual",
+    ],
+  ]
+
+ ❯ __utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts:25:75
+     23|     const local = { ...PRESET_VEHICLE_DISTANCE, constantTerm: 11 };
+     24|     const resolved = resolveExecutionConfiguration({ ...input, recipeI…
+     25|     expect(resolved.recipes.map((r) => [r.id, r.revision, r.templateId…
+       |                                                                           ^
+     26|       [second.id, 9, variant.templateId],
+     27|       [variant.id, 7, variant.templateId],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 69 passed (71)
+   Start at  19:00:33
+   Duration  1.17s (transform 629ms, setup 220ms, import 714ms, tests 95ms, environment 801ms)

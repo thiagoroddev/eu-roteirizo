@@ -8,10 +8,9 @@
 import type { ExportedRouteReference, Scenario, ScenarioEndpoints, OperationalAssumptions, RoutingEngineId } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
-import type { BudgetOptions } from "../core/budget";
+import type { ExecutionConfigurationInput } from "../core/executionConfiguration";
 import type { LabAttemptProgress } from "../core/runner";
 import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
-import type { RecipeSnapshot } from "../core/recipe";
 import type { GroupingConfig } from "../core/grouping";
 
 export type LabWorkerRequestType = "PREPARE_RUN" | "START_RUN" | "CANCEL_RUN" | "REEVALUATE_RUN" | "EVALUATE_REFERENCE";
@@ -23,21 +22,13 @@ export interface PrepareRunPayload {
   readonly endpoints?: ScenarioEndpoints;
 }
 
-export interface StartRunPayload {
+export interface StartRunPayload extends ExecutionConfigurationInput {
   readonly runId: string;
   readonly scenario: Scenario;
   readonly roadGraphFingerprint: string;
-  readonly recipeIds?: readonly string[];
-  readonly customRecipes?: readonly RecipeSnapshot[];
   readonly formula: FormulaDefinition;
-  readonly endpoints?: ScenarioEndpoints;
-  readonly groupingConfig?: GroupingConfig;
-  readonly budget?: BudgetOptions;
-  readonly seed?: number;
   readonly roadGraph?: RoadGraph | null;
-  readonly assumptions?: Partial<OperationalAssumptions>;
-  readonly routingEngine?: RoutingEngineId;
-  /** Roteiro humano avaliado depois das receitas; nunca vai dentro do cenário. */
+  /** Human reference evaluated separately from the executable scenario. */
   readonly reference?: ExportedRouteReference;
 }
 
@@ -109,6 +100,25 @@ export function isValidWorkerRequest(msg: unknown): msg is LabWorkerRequest {
 
   if (m.type === "START_RUN") {
     const p = m.payload as Partial<StartRunPayload>;
+    const allowedPayloadKeys = [
+      "runId",
+      "scenario",
+      "roadGraphFingerprint",
+      "formula",
+      "roadGraph",
+      "reference",
+      "recipeIds",
+      "customRecipes",
+      "formulaId",
+      "endpoints",
+      "groupingConfig",
+      "assumptions",
+      "budget",
+      "seed",
+      "routingEngine",
+      "captureDecisionTrace",
+    ];
+    if (Object.keys(p).some((key) => !allowedPayloadKeys.includes(key))) return false;
     if (typeof p.runId !== "string" || !p.scenario || !p.formula) return false;
     const hasRecipeIds = Array.isArray(p.recipeIds) && p.recipeIds.length > 0;
     const hasCustomRecipes = Array.isArray(p.customRecipes) && p.customRecipes.length > 0;

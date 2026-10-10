@@ -168,3 +168,15 @@ Importe `scenario.json` no laboratório ou use-o em `lab:run`. O arquivo preserv
 Para coordenadas fora da área operacional do Rio do importador de planilhas, use `--json-only`. Isso gera JSON/grafo sem XLSX; sem a opção, a CLI recusa a geração antes de escrever arquivos. Zero entregas gera JSON e resumo sem inventar uma linha de pacote.
 
 Validação: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; campanhas de receitas/motores e captura de eventos ao vivo pertencem à fatia C.
+
+### Configuração compartilhada de execução (C1)
+
+Worker e `runLabCli` usam `ExecutionConfigurationInput` e `resolveExecutionConfiguration`. A seleção explícita determina ordem e conjunto das receitas; variantes preservam revisão, template, parâmetros, estágios e fórmula própria. IDs desconhecidos, variantes duplicadas, fórmula inválida e premissas/orçamento inválidos falham antes de criar provedores. A seleção ausente continua usando as variantes fornecidas, ou os três presets da CLI se não houver variantes. `captureDecisionTrace` agora tem default `false` nos dois adaptadores; informe `true` para capturar a trilha disponível.
+
+A API Node aceita `endpoints`, `groupingConfig` e `budget` completo; `maxOperations` permanece alias legado e valores conflitantes são recusados. A CLI oferece `--recipes id1,id2` e `--seed 42`; rejeita flags desconhecidas/duplicadas/sem valor e números inválidos. IDs são conferidos no catálogo. Erro de configuração/ambiente no comando tem saída 2; manifesto com status failed tem saída 1. Esses códigos não certificam as receitas nem a rede viária.
+
+Exemplo: `npm run lab:run -- --scenario .mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json --recipes imported-order-individual,nearest-neighbor-road-v1 --seed 42 --out-dir /tmp/lab-c1`.
+
+O seletor de motor da bancada é independente das premissas persistidas e sempre prevalece sobre um motor salvo anteriormente; o teste de worker Valhalla usa explicitamente essa situação comum.
+
+C1 prova equivalência de seleção/configuração sobre fixtures e os adaptadores reais. Preparação dos provedores, enriquecimento Valhalla, sinais, fingerprint completo, matrizes e captura incremental NDJSON/HTTP permanecem na entrega C2. Os parâmetros são transportados ao executor; comprovar que cada motor os utiliza e que suporta a fórmula é investigação própria, sem prometer ótimo ou ausência de bugs. O agrupamento continua conservando pacotes: três pontos podem representar cinco pacotes.

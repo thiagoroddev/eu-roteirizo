@@ -1,0 +1,288 @@
+{
+  "id": "TASK-RF-096",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Unificar configuração efetiva de receitas e fórmulas entre worker e CLI",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Fatia C1 da investigação autorizada: contrato interno de execução compartilhado do laboratório",
+  "criada_em": "10/10/26 18:08",
+  "iniciada_em": "10/10/26 18:08",
+  "commit_base": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+  "concluida_em": "10/10/26 19:06",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      ".mentor-saidas/routing-lab/TASK-RF-096/"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "CLI e worker conservam revisão/template/fórmula local e respeitam a seleção explícita",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts"
+      },
+      {
+        "texto": "Receita/fórmula/motor/limite inválidos falham antes de iniciar execução",
+        "teste": "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts"
+      },
+      {
+        "texto": "Extremos/agrupamento/orçamento são repassados equivalentes",
+        "teste": "__utilidades-back-office__/routing-lab/node/run.test.ts"
+      }
+    ],
+    "pedido_original": "mergeado. prossiga — continuidade na fatia C",
+    "solucao_sugerida": "C1: configuração equivalente; C2: execução/preparação compartilhada e captura incremental",
+    "problema_canonico": "Contrato compartilhado e eliminação de divergência de configuração entre adaptadores",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter resolvedores em cada adaptador",
+        "pegaria_o_caso": "Testes parciais atuais não detectam seleção/revisão divergentes",
+        "custo": "Duplicação e defaults silenciosos"
+      },
+      {
+        "pratica": "Chamar worker em ambiente DOM para a CLI",
+        "pegaria_o_caso": "Compartilha código mas exige um ambiente artificial",
+        "custo": "Acoplamento a DOM e protocolo de apresentação"
+      }
+    ],
+    "discordancia": {
+      "o_que_faria_diferente": "Resolvedor puro compartilhado, antes de preparar provedores",
+      "o_que_preocupa": "Transportar parâmetro não prova que motor o utiliza; C2/D precisa instrumentar e verificar",
+      "o_que_existe_pronto_80_porcento": "LabRegistry, cloneRecipe e executeLabRun já são canônicos"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Contratos compartilhados entre adaptadores",
+        "Validação de seleção/configuração na fronteira"
+      ],
+      "motivo_descarte": "Sem nova dependência necessária",
+      "o_que_resta_construir": "Resolver e validar configuração compartilhada, com equivalência real e contraprovas"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Registro e fábrica de receitas/fórmulas",
+      "custo_estimado": "Sem dependências ou infraestrutura novas",
+      "dependencias_ou_infra": "Runtime atual Node/tsx",
+      "tempo_substituido": "Reuso do domínio; sem estimativa em semanas"
+    },
+    "impacto": "Ferramenta interna UI/worker/CLI; receitas e fórmulas resolvidas antes de executar, sem substituir motores",
+    "riscos": [
+      "Rejeitar variante legítima",
+      "Ignorar receita selecionada",
+      "Diferença de revisão/template/premissas/extremos",
+      "Normalizar um valor inválido silenciosamente"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "G: oito arquivos mantidos mais narrativa do épico. C dividida em C1 (configuração) e C2 (provedores/captura), com contratos e provas separados. Suíte completa justificada por alteração da fronteira compartilhada de execução.",
+    "restricoes_reavaliadas": [],
+    "decisoes_aplicaveis": [
+      {
+        "id": "ADR-012",
+        "aplicacao": "Divisão C1/C2 por contratos e validações independentes"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "core/recipe.ts:cloneRecipe",
+        "core/registry.ts:LabRegistry",
+        "core/endpoints.ts:validateEndpoints",
+        "core/grouping.ts:resolveGroupingConfig",
+        "core/types.ts:DEFAULT_OPERATIONAL_ASSUMPTIONS",
+        "docs-mentor/padroes-de-stack/typescript.md",
+        "docs-mentor/padroes-de-stack/tsx.md",
+        "docs-mentor/padroes-de-stack/vitest.md"
+      ],
+      "novos": [
+        "core/executionConfiguration.ts:resolver puro compartilhado e validação da seleção/configuração"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Divisão C1/C2 e descoberta",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "ADR-012",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Contrato interno UI/worker/CLI",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Contraprovas e equivalência real dos adaptadores",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": "G/alta",
+      "execucao": "G/alta",
+      "dimensao_dominante": "contratos e validação discriminatória",
+      "perfil_modelo": "geral de alta capacidade",
+      "effort": "alto"
+    },
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-RF-096/",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Seleção/configuração efetiva equivalente; preparação de motores, NDJSON, matriz e HTTP ficam em C2",
+      "a_direcao_se_mantem": true,
+      "porque": "A e B já fornecem auditor e entradas controladas. C1 remove divergências antes de automatizar campanhas."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "10/10/26 18:14",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:136399) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 19:00",
+      "commit_execucao": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+      "arvore_hash": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-096-testes-1791669608474.log",
+      "chave_cache": "e802d42ca6d2f200d2f00a5c771e9ac5998ee53e055b442abd57b61f791a2956",
+      "digest_insumos": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 18:59",
+      "commit_execucao": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+      "arvore_hash": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-096-tipos-1791669540394.log",
+      "chave_cache": "fd60270595c454bbef9c3d227550a43b568a5b047a4d84ba7277837439874e95",
+      "digest_insumos": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "10/10/26 18:59",
+      "commit_execucao": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+      "arvore_hash": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-096-lint-1791669564834.log",
+      "chave_cache": "2298e94eebb457c6c29b51809a1e0f9745487dd85c20986b014bad0ffc15c1d8",
+      "digest_insumos": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 19:00",
+      "commit_execucao": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+      "arvore_hash": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-096-build-1791669625478.log",
+      "chave_cache": "059fdd2d8b088deb377d28dac0c5ab3a1e73ec49ff854d85a79ef21433bb9601",
+      "digest_insumos": "d371d63cc60f92ff8c2580f789cfe2b57e0a6dba",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-10--19h06--TASK-RF-096--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 19:02",
+    "commit_base": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+    "digest_do_codigo": "81a831580f5043a366774d84090b7e0014e7a1ff3c986f1cc19115a36dd63a81",
+    "duracao_ms": 2185,
+    "linhas_adicionadas": 2452,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-096/cli-boundary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-096/cli-summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-096/mutations.py",
+      ".mentor-saidas/routing-lab/TASK-RF-096/parity.json",
+      ".mentor-saidas/routing-lab/TASK-RF-096/sensitivity.json",
+      ".mentor-saidas/routing-lab/TASK-RF-096/source-digests.json",
+      ".mentor-saidas/routing-lab/TASK-RF-096/verify.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Revisão leve final da TASK-RF-096, mesma sessão que implementou (não é revisão independente). A primeira revisão registrou uma recomendação sobre chaves extras na raiz; foi corrigida e reexaminada: o resolver permite só campos de configuração, a API CLI tem allowlist e START_RUN rejeita propriedades desconhecidas; contraprovas cobrem typo de seed em resolver/CLI/worker. Reuso: LabRegistry, cloneRecipe, executeLabRun e validação canônica dos extremos no runner; núcleo de configuração puro, I/O permanece nos adaptadores. SOLID/cohesão, defaults, limites numéricos, vazios, erros, seleções, formula/revision/template e isolamento de mutação conferidos. RNF-20: somente cenário sintético, sem dado pessoal novo. RNF-21: permanece uma lacuna conhecida do projeto; worker devolve erro à UI, useLabRunner usa console.error e CLI escreve stderr, sem logger central por fase; isso segue explicitamente para C2 junto com captura incremental. Não conferidos: navegador real, OSM/Valhalla HTTP live, ótimo global ou melhoria de eficiência real. Revisão mecânica ESLint das linhas novas não devolveu JSON (exit 0); lint global passou. Gates finais aprovados (171 arquivos, 1982 testes), três mutações detectadas e replay CLI/worker com checksPassed=true. Achado da revisão anterior corrigido nesta tarefa; sem achados residuais.",
+    "achados": []
+  }
+}

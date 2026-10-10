@@ -1,0 +1,30 @@
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+stdout | __utilidades-back-office__/routing-lab/node/run.test.ts
+[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.
+
+ ❯ __utilidades-back-office__/routing-lab/node/run.test.ts (19 tests | 1 failed) 275ms
+     × parseCliArgs interpreta flags corretamente 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/run.test.ts > node/run.ts - Executor de Linha de Comando (CLI) > parseCliArgs interpreta flags corretamente
+ReferenceError: config is not defined
+ ❯ parseCliArgs __utilidades-back-office__/routing-lab/node/run.ts:245:7
+    243|     } else if (arg === "--top-speed" && args[i + 1]) {
+    244|       const val = Number(args[++i]);
+    245|       if (!config.assumptions) config.assumptions = {};
+       |       ^
+    246|       const ass = config.assumptions as { valhallaAdvanced?: { auto?: …
+    247|       if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pe…
+ ❯ __utilidades-back-office__/routing-lab/node/run.test.ts:174:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 34 passed (35)
+   Start at  18:10:37
+   Duration  3.82s (transform 2.67s, setup 1.17s, import 3.28s, tests 536ms, environment 3.48s)

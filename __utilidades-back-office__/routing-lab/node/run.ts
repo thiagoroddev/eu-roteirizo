@@ -8,9 +8,8 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { executeLabRun } from "../core/runner";
-import { LabRegistry } from "../core/registry";
-import { cloneRecipe, type Recipe, type RecipeSnapshot } from "../core/recipe";
-import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
+import type { RecipeSnapshot } from "../core/recipe";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
 import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
 import { collectScenarioPoints } from "../core/scenario";
@@ -26,7 +25,7 @@ import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider } from ".
 import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
 import { fetchTrafficSignals } from "../providers/trafficSignals";
 
-export interface LabCliOptions {
+export interface LabCliOptions extends ExecutionConfigurationInput {
   readonly runId?: string;
   readonly scenarioPath?: string;
   readonly scenario?: Scenario;
@@ -47,10 +46,50 @@ export interface LabCliOptions {
   readonly valhallaUrl?: string;
 }
 
+const CLI_OPTION_KEYS = new Set([
+  "runId",
+  "scenarioPath",
+  "scenario",
+  "roadGraphPath",
+  "roadGraph",
+  "recipeIds",
+  "customRecipes",
+  "formulaId",
+  "formula",
+  "endpoints",
+  "groupingConfig",
+  "assumptions",
+  "budget",
+  "seed",
+  "routingEngine",
+  "captureDecisionTrace",
+  "maxOperations",
+  "outputDir",
+  "motor",
+  "trafficSignals",
+  "valhallaUrl",
+]);
+
 export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
+  for (const key of Object.keys(options)) if (!CLI_OPTION_KEYS.has(key)) throw new Error(`Opção desconhecida: ${key}`);
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const runId = options.runId ?? `cli_run_${timestamp}`;
-  const registry = new LabRegistry();
+  if (options.motor && options.routingEngine && options.motor !== options.routingEngine) throw new Error("Motores conflitantes.");
+  if (options.maxOperations !== undefined && options.budget?.maxOperations !== undefined && options.maxOperations !== options.budget.maxOperations) throw new Error("Orçamentos conflitantes.");
+  if (options.budget !== undefined && (!options.budget || typeof options.budget !== "object" || Array.isArray(options.budget))) throw new Error("Orçamento inválido.");
+  const config = resolveExecutionConfiguration({
+    recipeIds: options.recipeIds ?? (options.customRecipes?.length ? undefined : ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]),
+    customRecipes: options.customRecipes,
+    formulaId: options.formulaId,
+    formula: options.formula,
+    endpoints: options.endpoints,
+    groupingConfig: options.groupingConfig,
+    assumptions: options.assumptions,
+    budget: { ...options.budget, maxOperations: options.maxOperations ?? options.budget?.maxOperations },
+    seed: options.seed,
+    routingEngine: options.motor ?? options.routingEngine,
+    captureDecisionTrace: options.captureDecisionTrace,
+  });
 
   // 1. Cenário
   let scenario: Scenario;
@@ -80,65 +119,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   scenario = anchored.scenario;
   anchored.diagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
 
-  // 3. Receitas
-  const resolvedRecipes: Recipe[] = [];
-  const seenIds = new Set<string>();
-
-  if (options.customRecipes && options.customRecipes.length > 0) {
-    for (const snapshot of options.customRecipes) {
-      const templateId = snapshot.templateId ?? snapshot.id;
-      let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
-      if (!baseRecipe && snapshot.id.includes("-grouped")) {
-        baseRecipe = registry.getRecipe(snapshot.id.replace(/-grouped$/, ""));
-      }
-      if (baseRecipe) {
-        resolvedRecipes.push(
-          cloneRecipe(baseRecipe, snapshot.id, {
-            name: snapshot.name,
-            description: snapshot.description,
-            parameters: snapshot.parameters,
-            objectiveFormula: snapshot.objectiveFormula,
-            groupingMode: snapshot.groupingMode,
-            stages: snapshot.stages,
-          })
-        );
-        seenIds.add(snapshot.id);
-      }
-    }
-  }
-
-  const defaultRecipeIds = ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"];
-  const targetRecipeIds = options.recipeIds ?? (options.customRecipes ? [] : defaultRecipeIds);
-
-  for (const id of targetRecipeIds) {
-    if (!seenIds.has(id)) {
-      const r = registry.getRecipe(id);
-      if (r) {
-        resolvedRecipes.push(r);
-        seenIds.add(id);
-      }
-    }
-  }
-
-  if (resolvedRecipes.length === 0) {
-    throw new Error(`Nenhuma receita válida encontrada para execução.`);
-  }
-
-  // 4. Fórmula
-  let formula: FormulaDefinition;
-  if (options.formula) {
-    formula = options.formula;
-  } else if (options.formulaId === "preset-vehicle-distance") {
-    formula = PRESET_VEHICLE_DISTANCE;
-  } else if (options.formulaId) {
-    const found = registry.getFormula(options.formulaId);
-    formula = found ?? PRESET_MODELED_TIME;
-  } else {
-    formula = PRESET_MODELED_TIME;
-  }
-
-  // 5. Provedores viário e pedestre
-  const engine: RoutingEngineId = options.motor ?? options.routingEngine ?? "local";
+  const { recipes: resolvedRecipes, formula, routingEngine: engine } = config;
   let roadProvider: RoadRoutingProvider;
   let walkingProvider: WalkingRoutingProvider;
   let roadGraphFingerprint: string;
@@ -147,19 +128,19 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   if (engine === "valhalla") {
     const valhallaClient = new ValhallaClient(options.valhallaUrl);
     const walkingSpeedMps =
-      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0 ? options.assumptions.walkingSpeedMps : 1.0;
+      config.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(config.assumptions.walkingSpeedMps) && config.assumptions.walkingSpeedMps > 0 ? config.assumptions.walkingSpeedMps : 1.0;
     const vRoad = new ValhallaRoadProvider(valhallaClient, {
-      autoOptions: options.assumptions?.valhallaAdvanced?.auto,
-      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
+      autoOptions: config.assumptions?.valhallaAdvanced?.auto,
+      valhallaAdvanced: config.assumptions?.valhallaAdvanced,
     });
     const vWalk = new ValhallaWalkingProvider(valhallaClient, {
       walkingSpeedMps,
-      pedestrianOptions: options.assumptions?.valhallaAdvanced?.pedestrian,
-      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
+      pedestrianOptions: config.assumptions?.valhallaAdvanced?.pedestrian,
+      valhallaAdvanced: config.assumptions?.valhallaAdvanced,
       // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
       roadGraph,
     });
-    const points = collectScenarioPoints(scenario);
+    const points = collectScenarioPoints(scenario, config.endpoints);
     if (points.length > 0) {
       await vRoad.preparar(points);
       await vWalk.preparar(points);
@@ -169,12 +150,12 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     roadGraphFingerprint = "valhalla:local";
   } else {
     const vehicleSpeedKmH =
-      options.assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(options.assumptions.vehicleSpeedKmH) && options.assumptions.vehicleSpeedKmH > 0
-        ? options.assumptions.vehicleSpeedKmH
+      config.assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(config.assumptions.vehicleSpeedKmH) && config.assumptions.vehicleSpeedKmH > 0
+        ? config.assumptions.vehicleSpeedKmH
         : undefined;
     const walkingSpeedMps =
-      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0
-        ? options.assumptions.walkingSpeedMps
+      config.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(config.assumptions.walkingSpeedMps) && config.assumptions.walkingSpeedMps > 0
+        ? config.assumptions.walkingSpeedMps
         : undefined;
 
     if (engine === "local-time" && roadGraph) {
@@ -188,7 +169,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
         signals = fetched.ids;
       }
       const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals });
-      timeProvider.preparar(collectScenarioPoints(scenario));
+      timeProvider.preparar(collectScenarioPoints(scenario, config.endpoints));
       roadProvider = timeProvider;
       timeProviderStats = timeProvider.stats;
     } else {
@@ -202,7 +183,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   }
 
   const effectiveAssumptions: Partial<OperationalAssumptions> = {
-    ...options.assumptions,
+    ...config.assumptions,
     routingEngine: engine,
   };
 
@@ -216,11 +197,11 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     recipes: resolvedRecipes,
     formula,
     assumptions: effectiveAssumptions,
-    budget: {
-      maxOperations: options.maxOperations,
-    },
-    seed: options.seed,
-    captureDecisionTrace: true,
+    endpoints: config.endpoints,
+    groupingConfig: config.groupingConfig,
+    budget: config.budget,
+    seed: config.seed,
+    captureDecisionTrace: config.captureDecisionTrace,
   });
   if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
 
@@ -261,6 +242,40 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
 }
 
 export function parseCliArgs(args: readonly string[]): LabCliOptions {
+  const allowed = new Set([
+    "--motor",
+    "--scenario",
+    "--road-graph",
+    "--run-id",
+    "--formula",
+    "--max-ops",
+    "--out-dir",
+    "--top-speed",
+    "--traffic-signal-penalty",
+    "--maneuver-penalty",
+    "--crossing-penalty",
+    "--seed",
+    "--recipes",
+  ]);
+  const seen = new Set<string>();
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i],
+      value = args[i + 1];
+    if (!allowed.has(flag) || seen.has(flag) || value === undefined || value.startsWith("--") || !value.trim()) throw new Error(`Argumento inválido/duplicado/sem valor: ${flag}`);
+    seen.add(flag);
+    if (flag === "--motor" && !["local", "local-time", "valhalla"].includes(value)) throw new Error(`Motor desconhecido: ${value}`);
+    if (["--max-ops", "--seed", "--top-speed", "--traffic-signal-penalty", "--maneuver-penalty", "--crossing-penalty"].includes(flag)) {
+      const number = Number(value);
+      if (
+        !Number.isFinite(number) ||
+        number < 0 ||
+        (["--max-ops", "--seed"].includes(flag) && !Number.isSafeInteger(number)) ||
+        (flag === "--seed" && number > 0xffffffff) ||
+        (flag === "--top-speed" && number === 0)
+      )
+        throw new Error(`Número inválido: ${flag}`);
+    }
+  }
   const options: Record<string, unknown> = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -269,6 +284,10 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
       if (val === "local" || val === "valhalla" || val === "local-time") {
         options.motor = val;
       }
+    } else if (arg === "--seed") {
+      options.seed = Number(args[++i]);
+    } else if (arg === "--recipes") {
+      options.recipeIds = args[++i].split(",");
     } else if (arg === "--scenario" && args[i + 1]) {
       options.scenarioPath = args[++i];
     } else if (arg === "--road-graph" && args[i + 1]) {
@@ -316,8 +335,14 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
 
 // Execução direta via CLI se chamado como script principal
 if (process.argv[1]?.endsWith("run.ts")) {
-  const parsed = parseCliArgs(process.argv.slice(2));
-  void runLabCli(parsed).then((m) => {
-    console.log(`Rodada ${m.runId} concluída com status: ${m.status}`);
-  });
+  void (async () => {
+    try {
+      const manifest = await runLabCli(parseCliArgs(process.argv.slice(2)));
+      console.log(`Rodada ${manifest.runId} concluída com status: ${manifest.status}`);
+      if (manifest.status === "failed") process.exitCode = 1;
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 2;
+    }
+  })();
 }

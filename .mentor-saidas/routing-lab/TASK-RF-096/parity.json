@@ -1,0 +1,1201 @@
+{
+  "controls": {
+    "deliveryCount": 3,
+    "packageCount": 5,
+    "selectedCount": 1,
+    "revision": 7
+  },
+  "shared": {
+    "scenario": {
+      "id": "c1-replay",
+      "revision": 1,
+      "title": "C1 replay",
+      "importedAt": "2000-01-01T00:00:00.000Z",
+      "deliveries": [
+        {
+          "id": "del_1",
+          "pointId": "1",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.21
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.21
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_1",
+              "trackingNumber": "BRCR0000001",
+              "sequence": 1,
+              "addressRaw": "Rua Sintética 1, 1, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 1
+            },
+            {
+              "id": "pkg_created_2",
+              "trackingNumber": "BRCR0000002",
+              "sequence": 2,
+              "addressRaw": "Rua Sintética 1, 1, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 2
+            }
+          ],
+          "importedSequence": 1,
+          "notes": "Apto 10"
+        },
+        {
+          "id": "del_2",
+          "pointId": "2",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20902315731972
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20902315731972
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_3",
+              "trackingNumber": "BRCR0000003",
+              "sequence": 3,
+              "addressRaw": "Rua Sintética 2, 2, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 3
+            },
+            {
+              "id": "pkg_created_4",
+              "trackingNumber": "BRCR0000004",
+              "sequence": 4,
+              "addressRaw": "Rua Sintética 2, 2, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 4
+            }
+          ],
+          "importedSequence": 2,
+          "notes": "Apto 20"
+        },
+        {
+          "id": "del_3",
+          "pointId": "3",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20804631463944
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20804631463944
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_5",
+              "trackingNumber": "BRCR0000005",
+              "sequence": 5,
+              "addressRaw": "Rua Sintética 3, 3, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 5
+            }
+          ],
+          "importedSequence": 3,
+          "notes": "Apto 30"
+        }
+      ],
+      "importedOrder": [
+        "del_1",
+        "del_2",
+        "del_3"
+      ],
+      "endpoints": {
+        "start": {
+          "kind": "free"
+        },
+        "end": {
+          "kind": "free"
+        }
+      },
+      "importOrigin": "synthetic"
+    },
+    "customRecipes": [
+      {
+        "id": "c1-variant",
+        "name": "Ordem Original de Importação",
+        "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+        "revision": 7,
+        "templateId": "imported-order-individual",
+        "groupingMode": "none",
+        "capabilities": {
+          "startPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate"
+          ],
+          "endPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate",
+            "returnToOrigin"
+          ],
+          "supportsFormulas": true,
+          "supportsBudgets": true,
+          "grouping": "none",
+          "supportsPedestrianCost": false,
+          "pedestrianComponents": [],
+          "deterministic": true,
+          "optimizesObjective": false
+        },
+        "parameters": {}
+      },
+      {
+        "id": "unselected",
+        "name": "Ordem Original de Importação",
+        "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+        "revision": 8,
+        "templateId": "imported-order-individual",
+        "groupingMode": "none",
+        "capabilities": {
+          "startPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate"
+          ],
+          "endPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate",
+            "returnToOrigin"
+          ],
+          "supportsFormulas": true,
+          "supportsBudgets": true,
+          "grouping": "none",
+          "supportsPedestrianCost": false,
+          "pedestrianComponents": [],
+          "deterministic": true,
+          "optimizesObjective": false
+        },
+        "parameters": {}
+      }
+    ],
+    "recipeIds": [
+      "c1-variant"
+    ],
+    "formula": {
+      "id": "preset-vehicle-distance",
+      "revision": 1,
+      "name": "Distância Veicular Pura",
+      "description": "Minimiza estritamente os metros rodados pelo veículo sobre a malha viária.",
+      "unit": "meters",
+      "terms": [
+        {
+          "metric": "vehicleDistanceMeters",
+          "weight": 1,
+          "unitLabel": "m",
+          "isMandatory": true,
+          "enabled": true
+        }
+      ]
+    },
+    "seed": 42,
+    "captureDecisionTrace": true,
+    "endpoints": {
+      "start": {
+        "kind": "fixedDelivery",
+        "deliveryId": "del_3"
+      },
+      "end": {
+        "kind": "returnToOrigin"
+      }
+    },
+    "assumptions": {
+      "walkingSpeedMps": 1.3,
+      "stopOverheadSeconds": 4
+    },
+    "budget": {
+      "maxOperations": 5000,
+      "maxSteps": 100
+    }
+  },
+  "cli": {
+    "runId": "c1-cli-replay",
+    "createdAt": "2026-10-10T22:01:48.466Z",
+    "completedAt": "2026-10-10T22:01:48.478Z",
+    "scenarioFingerprint": "cfa054b9557ae7ba49db63952f3b4e48f9d0cb3387c6033ab8ac29e04e24570e",
+    "scenarioName": "C1 replay",
+    "deliveryCount": 3,
+    "packageCount": 5,
+    "scenario": {
+      "id": "c1-replay",
+      "revision": 1,
+      "title": "C1 replay",
+      "importedAt": "2000-01-01T00:00:00.000Z",
+      "deliveries": [
+        {
+          "id": "del_1",
+          "pointId": "1",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.21
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.21
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_1",
+              "trackingNumber": "BRCR0000001",
+              "sequence": 1,
+              "addressRaw": "Rua Sintética 1, 1, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 1
+            },
+            {
+              "id": "pkg_created_2",
+              "trackingNumber": "BRCR0000002",
+              "sequence": 2,
+              "addressRaw": "Rua Sintética 1, 1, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 2
+            }
+          ],
+          "importedSequence": 1,
+          "notes": "Apto 10"
+        },
+        {
+          "id": "del_2",
+          "pointId": "2",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20902315731972
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20902315731972
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_3",
+              "trackingNumber": "BRCR0000003",
+              "sequence": 3,
+              "addressRaw": "Rua Sintética 2, 2, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 3
+            },
+            {
+              "id": "pkg_created_4",
+              "trackingNumber": "BRCR0000004",
+              "sequence": 4,
+              "addressRaw": "Rua Sintética 2, 2, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 4
+            }
+          ],
+          "importedSequence": 2,
+          "notes": "Apto 20"
+        },
+        {
+          "id": "del_3",
+          "pointId": "3",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20804631463944
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20804631463944
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_5",
+              "trackingNumber": "BRCR0000005",
+              "sequence": 5,
+              "addressRaw": "Rua Sintética 3, 3, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 5
+            }
+          ],
+          "importedSequence": 3,
+          "notes": "Apto 30"
+        }
+      ],
+      "importedOrder": [
+        "del_1",
+        "del_2",
+        "del_3"
+      ],
+      "endpoints": {
+        "start": {
+          "kind": "free"
+        },
+        "end": {
+          "kind": "free"
+        }
+      }
+    },
+    "roadGraphFingerprint": "4e99c8bdaa631623c3a0e31ee1faf3f7d513d35fd3ef0bed91b0ecec0c1faaf1",
+    "endpoints": {
+      "start": {
+        "kind": "fixedDelivery",
+        "deliveryId": "del_3"
+      },
+      "end": {
+        "kind": "returnToOrigin"
+      }
+    },
+    "formula": {
+      "id": "preset-vehicle-distance",
+      "revision": 1,
+      "name": "Distância Veicular Pura",
+      "description": "Minimiza estritamente os metros rodados pelo veículo sobre a malha viária.",
+      "unit": "meters",
+      "terms": [
+        {
+          "metric": "vehicleDistanceMeters",
+          "weight": 1,
+          "unitLabel": "m",
+          "isMandatory": true,
+          "enabled": true
+        }
+      ]
+    },
+    "assumptions": {
+      "version": "1.0.0",
+      "routingEngine": "local",
+      "walkingSpeedMps": 1.3,
+      "stopOverheadSeconds": 4,
+      "serviceTimeModel": "app_profile",
+      "baseDeliverySeconds": 120,
+      "additionalPackageSeconds": 30,
+      "accessPolicy": "round_trip",
+      "valhallaAdvanced": {
+        "auto": {
+          "top_speed": 50,
+          "traffic_signal_penalty": 15,
+          "maneuver_penalty": 5,
+          "use_highways": 0.5,
+          "use_tolls": 0,
+          "service_penalty": 15
+        },
+        "pedestrian": {
+          "walking_speed": 3.6,
+          "step_penalty": 10,
+          "crossing_penalty": 15,
+          "use_hills": 0.5,
+          "service_penalty": 0
+        }
+      }
+    },
+    "status": "completed",
+    "commonPreparationMs": 1,
+    "totalDurationMs": 12,
+    "attempts": [
+      {
+        "attemptId": "c1-cli-replay_c1-variant",
+        "recipeId": "c1-variant",
+        "recipeName": "Ordem Original de Importação",
+        "recipeVersion": "7",
+        "recipeSnapshot": {
+          "id": "c1-variant",
+          "name": "Ordem Original de Importação",
+          "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+          "revision": 7,
+          "templateId": "imported-order-individual",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": false
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "c1-cli-replay",
+          "protocolFingerprint": "4221bc14e800ef8c27f7b20329951e23a3858a25fc7416a52927a40d67a875de",
+          "formulaFingerprint": "23d6d238978ce08dbd64f30e2183f95fd7ad183f70ef56845407ac5ea951ba2a",
+          "deliveries": [
+            {
+              "id": "del_1",
+              "packageIds": [
+                "pkg_created_1",
+                "pkg_created_2"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_2",
+              "packageIds": [
+                "pkg_created_3",
+                "pkg_created_4"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_3",
+              "packageIds": [
+                "pkg_created_5"
+              ],
+              "accessWalkMeters": 0
+            }
+          ]
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_3",
+          "del_1",
+          "del_2"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 500,
+          "vehicleTravelSeconds": 72,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 0,
+          "walkingSeconds": 0,
+          "serviceSeconds": 420,
+          "stopOverheadSeconds": 12,
+          "stopCount": 3,
+          "deliveryCount": 3,
+          "packageCount": 5,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 504
+        },
+        "score": 500,
+        "scoreBreakdown": {
+          "score": 500,
+          "unit": "meters",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleDistanceMeters",
+              "rawValue": 500,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 500,
+              "status": "available",
+              "unitLabel": "m"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": "del_3",
+            "toDeliveryId": "del_1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.20804631463944
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.21
+              }
+            ],
+            "vehicleDistanceMeters": 250,
+            "vehicleDurationSeconds": 36,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_1",
+            "toDeliveryId": "del_2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.21
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.20902315731972
+              }
+            ],
+            "vehicleDistanceMeters": 125,
+            "vehicleDurationSeconds": 18,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_2",
+            "toDeliveryId": null,
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.20902315731972
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.20804631463944
+              }
+            ],
+            "vehicleDistanceMeters": 125,
+            "vehicleDurationSeconds": 18,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            }
+          }
+        ],
+        "decisionTrace": [
+          {
+            "stepIndex": 1,
+            "fromDeliveryId": "del_3",
+            "chosenDeliveryId": "del_1",
+            "candidatesEvaluated": [
+              {
+                "deliveryId": "del_2",
+                "pointId": "2",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.20902315731972
+                },
+                "notes": "Apto 20",
+                "distanceMeters": 125,
+                "straightLineDistanceMeters": 100,
+                "durationSeconds": 18,
+                "cost": 125,
+                "chosen": false,
+                "rank": 1,
+                "deltaMeters": -125,
+                "reason": "125m mais próximo que a escolha humana"
+              },
+              {
+                "deliveryId": "del_1",
+                "pointId": "1",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.21
+                },
+                "notes": "Apto 10",
+                "distanceMeters": 250,
+                "straightLineDistanceMeters": 200,
+                "durationSeconds": 36,
+                "cost": 250,
+                "chosen": true,
+                "rank": 2,
+                "deltaMeters": 0,
+                "reason": "Sequência original definida na importação do romaneio humano"
+              }
+            ],
+            "rationale": "Partindo de Parada 3. Seguiu para Parada 1 (250m) por ordem do romaneio humano. Havia opção mais próxima: Parada 2 a 125m (125m mais perto).",
+            "cumulativeDistanceMeters": 250,
+            "cumulativeDurationSeconds": 36
+          },
+          {
+            "stepIndex": 2,
+            "fromDeliveryId": "del_1",
+            "chosenDeliveryId": "del_2",
+            "candidatesEvaluated": [
+              {
+                "deliveryId": "del_2",
+                "pointId": "2",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.20902315731972
+                },
+                "notes": "Apto 20",
+                "distanceMeters": 125,
+                "straightLineDistanceMeters": 100,
+                "durationSeconds": 18,
+                "cost": 125,
+                "chosen": true,
+                "rank": 1,
+                "deltaMeters": 0,
+                "reason": "Sequência original definida na importação do romaneio humano"
+              }
+            ],
+            "rationale": "Partindo de Parada 1. Seguiu para Parada 2 (125m) por ordem do romaneio humano.",
+            "cumulativeDistanceMeters": 375,
+            "cumulativeDurationSeconds": 54
+          }
+        ],
+        "operationsUsed": 1,
+        "stepsUsed": 2,
+        "durationMs": 1,
+        "diagnostics": [
+          "Ordem original de importação preservada como baseline neutro."
+        ],
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ],
+    "winningAttemptId": null,
+    "winnersByCohort": [
+      {
+        "cohort": "[\"c1-cli-replay\",\"4221bc14e800ef8c27f7b20329951e23a3858a25fc7416a52927a40d67a875de\",null]",
+        "individual": null,
+        "grouped": null,
+        "tiedAttemptIds": []
+      }
+    ]
+  },
+  "worker": {
+    "runId": "c1-worker-replay",
+    "createdAt": "2026-10-10T22:01:48.480Z",
+    "completedAt": "2026-10-10T22:01:48.480Z",
+    "scenarioFingerprint": "cfa054b9557ae7ba49db63952f3b4e48f9d0cb3387c6033ab8ac29e04e24570e",
+    "scenarioName": "C1 replay",
+    "deliveryCount": 3,
+    "packageCount": 5,
+    "scenario": {
+      "id": "c1-replay",
+      "revision": 1,
+      "title": "C1 replay",
+      "importedAt": "2000-01-01T00:00:00.000Z",
+      "deliveries": [
+        {
+          "id": "del_1",
+          "pointId": "1",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.21
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.21
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_1",
+              "trackingNumber": "BRCR0000001",
+              "sequence": 1,
+              "addressRaw": "Rua Sintética 1, 1, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 1
+            },
+            {
+              "id": "pkg_created_2",
+              "trackingNumber": "BRCR0000002",
+              "sequence": 2,
+              "addressRaw": "Rua Sintética 1, 1, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 2
+            }
+          ],
+          "importedSequence": 1,
+          "notes": "Apto 10"
+        },
+        {
+          "id": "del_2",
+          "pointId": "2",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20902315731972
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20902315731972
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_3",
+              "trackingNumber": "BRCR0000003",
+              "sequence": 3,
+              "addressRaw": "Rua Sintética 2, 2, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 3
+            },
+            {
+              "id": "pkg_created_4",
+              "trackingNumber": "BRCR0000004",
+              "sequence": 4,
+              "addressRaw": "Rua Sintética 2, 2, Apto 2",
+              "locationType": "HOME",
+              "originalIndex": 4
+            }
+          ],
+          "importedSequence": 2,
+          "notes": "Apto 20"
+        },
+        {
+          "id": "del_3",
+          "pointId": "3",
+          "coordinate": {
+            "lat": -22.98,
+            "lng": -43.20804631463944
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98,
+              "lng": -43.20804631463944
+            }
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "pkg_created_5",
+              "trackingNumber": "BRCR0000005",
+              "sequence": 5,
+              "addressRaw": "Rua Sintética 3, 3, Apto 1",
+              "locationType": "HOME",
+              "originalIndex": 5
+            }
+          ],
+          "importedSequence": 3,
+          "notes": "Apto 30"
+        }
+      ],
+      "importedOrder": [
+        "del_1",
+        "del_2",
+        "del_3"
+      ],
+      "endpoints": {
+        "start": {
+          "kind": "free"
+        },
+        "end": {
+          "kind": "free"
+        }
+      }
+    },
+    "roadGraphFingerprint": "4e99c8bdaa631623c3a0e31ee1faf3f7d513d35fd3ef0bed91b0ecec0c1faaf1",
+    "endpoints": {
+      "start": {
+        "kind": "fixedDelivery",
+        "deliveryId": "del_3"
+      },
+      "end": {
+        "kind": "returnToOrigin"
+      }
+    },
+    "formula": {
+      "id": "preset-vehicle-distance",
+      "revision": 1,
+      "name": "Distância Veicular Pura",
+      "description": "Minimiza estritamente os metros rodados pelo veículo sobre a malha viária.",
+      "unit": "meters",
+      "terms": [
+        {
+          "metric": "vehicleDistanceMeters",
+          "weight": 1,
+          "unitLabel": "m",
+          "isMandatory": true,
+          "enabled": true
+        }
+      ]
+    },
+    "assumptions": {
+      "version": "1.0.0",
+      "routingEngine": "local",
+      "walkingSpeedMps": 1.3,
+      "stopOverheadSeconds": 4,
+      "serviceTimeModel": "app_profile",
+      "baseDeliverySeconds": 120,
+      "additionalPackageSeconds": 30,
+      "accessPolicy": "round_trip",
+      "valhallaAdvanced": {
+        "auto": {
+          "top_speed": 50,
+          "traffic_signal_penalty": 15,
+          "maneuver_penalty": 5,
+          "use_highways": 0.5,
+          "use_tolls": 0,
+          "service_penalty": 15
+        },
+        "pedestrian": {
+          "walking_speed": 3.6,
+          "step_penalty": 10,
+          "crossing_penalty": 15,
+          "use_hills": 0.5,
+          "service_penalty": 0
+        }
+      }
+    },
+    "status": "completed",
+    "commonPreparationMs": 0,
+    "totalDurationMs": 0,
+    "attempts": [
+      {
+        "attemptId": "c1-worker-replay_c1-variant",
+        "recipeId": "c1-variant",
+        "recipeName": "Ordem Original de Importação",
+        "recipeVersion": "7",
+        "recipeSnapshot": {
+          "id": "c1-variant",
+          "name": "Ordem Original de Importação",
+          "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+          "revision": 7,
+          "templateId": "imported-order-individual",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": false
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "c1-worker-replay",
+          "protocolFingerprint": "4221bc14e800ef8c27f7b20329951e23a3858a25fc7416a52927a40d67a875de",
+          "formulaFingerprint": "23d6d238978ce08dbd64f30e2183f95fd7ad183f70ef56845407ac5ea951ba2a",
+          "deliveries": [
+            {
+              "id": "del_1",
+              "packageIds": [
+                "pkg_created_1",
+                "pkg_created_2"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_2",
+              "packageIds": [
+                "pkg_created_3",
+                "pkg_created_4"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_3",
+              "packageIds": [
+                "pkg_created_5"
+              ],
+              "accessWalkMeters": 0
+            }
+          ]
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_3",
+          "del_1",
+          "del_2"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 500,
+          "vehicleTravelSeconds": 72,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 0,
+          "walkingSeconds": 0,
+          "serviceSeconds": 420,
+          "stopOverheadSeconds": 12,
+          "stopCount": 3,
+          "deliveryCount": 3,
+          "packageCount": 5,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 504
+        },
+        "score": 500,
+        "scoreBreakdown": {
+          "score": 500,
+          "unit": "meters",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleDistanceMeters",
+              "rawValue": 500,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 500,
+              "status": "available",
+              "unitLabel": "m"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": "del_3",
+            "toDeliveryId": "del_1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.20804631463944
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.21
+              }
+            ],
+            "vehicleDistanceMeters": 250,
+            "vehicleDurationSeconds": 36,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_1",
+            "toDeliveryId": "del_2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.21
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.20902315731972
+              }
+            ],
+            "vehicleDistanceMeters": 125,
+            "vehicleDurationSeconds": 18,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_2",
+            "toDeliveryId": null,
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98,
+                "lng": -43.20902315731972
+              },
+              {
+                "lat": -22.98,
+                "lng": -43.20804631463944
+              }
+            ],
+            "vehicleDistanceMeters": 125,
+            "vehicleDurationSeconds": 18,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Conexão Geodésica Estimada"
+            ],
+            "evidence": {
+              "source": "synthetic",
+              "category": "estimated",
+              "providerId": "synthetic-road",
+              "profileId": "speed=25:detour=1.25",
+              "reason": "haversine-detour-estimate",
+              "isNetworkProven": false,
+              "isCoincident": false
+            }
+          }
+        ],
+        "decisionTrace": [
+          {
+            "stepIndex": 1,
+            "fromDeliveryId": "del_3",
+            "chosenDeliveryId": "del_1",
+            "candidatesEvaluated": [
+              {
+                "deliveryId": "del_2",
+                "pointId": "2",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.20902315731972
+                },
+                "notes": "Apto 20",
+                "distanceMeters": 125,
+                "straightLineDistanceMeters": 100,
+                "durationSeconds": 18,
+                "cost": 125,
+                "chosen": false,
+                "rank": 1,
+                "deltaMeters": -125,
+                "reason": "125m mais próximo que a escolha humana"
+              },
+              {
+                "deliveryId": "del_1",
+                "pointId": "1",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.21
+                },
+                "notes": "Apto 10",
+                "distanceMeters": 250,
+                "straightLineDistanceMeters": 200,
+                "durationSeconds": 36,
+                "cost": 250,
+                "chosen": true,
+                "rank": 2,
+                "deltaMeters": 0,
+                "reason": "Sequência original definida na importação do romaneio humano"
+              }
+            ],
+            "rationale": "Partindo de Parada 3. Seguiu para Parada 1 (250m) por ordem do romaneio humano. Havia opção mais próxima: Parada 2 a 125m (125m mais perto).",
+            "cumulativeDistanceMeters": 250,
+            "cumulativeDurationSeconds": 36
+          },
+          {
+            "stepIndex": 2,
+            "fromDeliveryId": "del_1",
+            "chosenDeliveryId": "del_2",
+            "candidatesEvaluated": [
+              {
+                "deliveryId": "del_2",
+                "pointId": "2",
+                "coordinate": {
+                  "lat": -22.98,
+                  "lng": -43.20902315731972
+                },
+                "notes": "Apto 20",
+                "distanceMeters": 125,
+                "straightLineDistanceMeters": 100,
+                "durationSeconds": 18,
+                "cost": 125,
+                "chosen": true,
+                "rank": 1,
+                "deltaMeters": 0,
+                "reason": "Sequência original definida na importação do romaneio humano"
+              }
+            ],
+            "rationale": "Partindo de Parada 1. Seguiu para Parada 2 (125m) por ordem do romaneio humano.",
+            "cumulativeDistanceMeters": 375,
+            "cumulativeDurationSeconds": 54
+          }
+        ],
+        "operationsUsed": 1,
+        "stepsUsed": 2,
+        "durationMs": 0,
+        "diagnostics": [
+          "Ordem original de importação preservada como baseline neutro."
+        ],
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+            "Evidência viária veicular não comprovada."
+          ],
+          "hasEstimates": true,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ],
+    "winningAttemptId": null,
+    "winnersByCohort": [
+      {
+        "cohort": "[\"c1-worker-replay\",\"4221bc14e800ef8c27f7b20329951e23a3858a25fc7416a52927a40d67a875de\",null]",
+        "individual": null,
+        "grouped": null,
+        "tiedAttemptIds": []
+      }
+    ]
+  },
+  "checksPassed": true,
+  "scope": "Node process with worker handler; no live OSM, browser UI or HTTP certification"
+}
