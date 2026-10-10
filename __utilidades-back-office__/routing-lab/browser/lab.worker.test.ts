@@ -219,6 +219,59 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
     }
   });
 
+  it("START_RUN prepara as mesmas coordenadas únicas, incluindo extremos e referência", async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchMock = fakeValhallaFetch();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.94, lng: -43.18 } },
+      end: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.97, lng: -43.21 } },
+    };
+    try {
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: {
+          runId: "worker_provider_prep_reference",
+          scenario,
+          reference,
+          roadGraphFingerprint: "valhalla:local",
+          recipeIds: ["imported-order-individual"],
+          formula: PRESET_MODELED_TIME,
+          routingEngine: "valhalla",
+          endpoints,
+          assumptions: { valhallaAdvanced: { auto: { top_speed: 54 }, pedestrian: { walking_speed: 4.2 } } },
+        },
+      });
+
+      const matrixBodies = fetchMock.mock.calls
+        .filter(([url]) => url.includes("/sources_to_targets"))
+        .map(
+          ([, init]) =>
+            JSON.parse(init?.body ?? "{}") as {
+              costing: string;
+              costing_options?: { auto?: { top_speed?: number }; pedestrian?: { walking_speed?: number } };
+              sources: { lat: number; lon: number }[];
+              targets: { lat: number; lon: number }[];
+            }
+        );
+      const coordinates = new Set(matrixBodies.flatMap((body) => [...body.sources, ...body.targets].map((point) => `${point.lat},${point.lon}`)));
+      const expected = [
+        [-22.95, -43.19],
+        [-22.96, -43.2],
+        [-22.94, -43.18],
+        [-22.97, -43.21],
+        [-22.955, -43.195],
+      ].map(([lat, lon]) => `${lat},${lon}`);
+
+      expect(matrixBodies.length).toBeGreaterThanOrEqual(2);
+      expect(expected.every((point) => coordinates.has(point))).toBe(true);
+      expect(matrixBodies.find((body) => body.costing === "auto")?.costing_options?.auto?.top_speed).toBe(54);
+      expect(matrixBodies.find((body) => body.costing === "pedestrian")?.costing_options?.pedestrian?.walking_speed).toBe(4.2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("EVALUATE_REFERENCE responde com o requestId e marca a avaliação geodésica sem malha", async () => {
     await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "ref_7", scenario, reference, roadGraphFingerprint: "synthetic_geodesic_v1", formula: PRESET_MODELED_TIME } });
     const response = responses.find((r) => r.type === "REFERENCE_EVALUATED");

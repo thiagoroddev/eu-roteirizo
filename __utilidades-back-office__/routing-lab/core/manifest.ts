@@ -273,22 +273,46 @@ export function computeFormulaFingerprint(formula: FormulaDefinition): string {
  * Computa um fingerprint determinístico SHA-256 do grafo viário.
  */
 export function computeRoadGraphFingerprint(graph: RoadGraph | null): string {
-  if (!graph || graph.coords.size === 0) {
-    return sha256("graph-null-or-empty");
-  }
+  const nodeId = (id: string | number) => ({ type: typeof id, value: id });
+  const compareCanonical = (a: unknown, b: unknown) => {
+    const left = canonicalJsonStringify(a);
+    const right = canonicalJsonStringify(b);
+    return left < right ? -1 : left > right ? 1 : 0;
+  };
+  const graphIdentity =
+    !graph || graph.coords.size === 0
+      ? null
+      : {
+          nodes: [...graph.coords.entries()].map(([id, coord]) => ({ id: nodeId(id), lat: coord.lat, lng: coord.lng })).sort(compareCanonical),
+          directedEdges: [...graph.adj.entries()]
+            .map(([from, edges]) => ({
+              from: nodeId(from),
+              edges: edges
+                .map((edge) => ({
+                  to: nodeId(edge.to),
+                  weight: edge.weight,
+                  wayName: edge.wayName,
+                  highway: edge.highway,
+                  isRoundabout: edge.isRoundabout,
+                  wayId: edge.wayId,
+                  noMotorVehicle: edge.noMotorVehicle,
+                }))
+                .sort(compareCanonical),
+            }))
+            .sort(compareCanonical),
+          isPedestrian: graph.isPedestrian === true,
+          turnRestrictions: {
+            byNode: [...(graph.turnRestrictions?.byNode.entries() ?? [])]
+              .map(([via, rules]) => ({ via: nodeId(via), rules: rules.map((rule) => ({ ...rule })).sort(compareCanonical) }))
+              .sort(compareCanonical),
+            byViaWay: [...(graph.turnRestrictions?.byViaWay.entries() ?? [])]
+              .map(([viaWay, rules]) => ({ viaWay, rules: rules.map((rule) => ({ ...rule })).sort(compareCanonical) }))
+              .sort(compareCanonical),
+          },
+        };
 
-  // Ordena nós para garantir estabilidade
-  const nodeEntries: string[] = [];
-  const sortedNodeIds = Array.from(graph.coords.keys()).sort();
-
-  for (const nodeId of sortedNodeIds) {
-    const coord = graph.coords.get(nodeId);
-    if (coord) {
-      nodeEntries.push(`${nodeId}:${coord.lat.toFixed(6)},${coord.lng.toFixed(6)}`);
-    }
-  }
-
-  return sha256(`road-graph-v1:${nodeEntries.join(";")}`);
+  // The v2 namespace makes historical coordinate-only v1 fingerprints non-equivalent.
+  return sha256(`road-graph-v2:${canonicalJsonStringify(graphIdentity)}`);
 }
 
 /**

@@ -179,4 +179,12 @@ Exemplo: `npm run lab:run -- --scenario .mentor-saidas/routing-lab/TASK-RF-095/c
 
 O seletor de motor da bancada é independente das premissas persistidas e sempre prevalece sobre um motor salvo anteriormente; o teste de worker Valhalla usa explicitamente essa situação comum.
 
-C1 prova equivalência de seleção/configuração sobre fixtures e os adaptadores reais. Preparação dos provedores, enriquecimento Valhalla, sinais, fingerprint completo, matrizes e captura incremental NDJSON/HTTP permanecem na entrega C2. Os parâmetros são transportados ao executor; comprovar que cada motor os utiliza e que suporta a fórmula é investigação própria, sem prometer ótimo ou ausência de bugs. O agrupamento continua conservando pacotes: três pontos podem representar cinco pacotes.
+C1 prova equivalência de seleção/configuração sobre fixtures e os adaptadores reais. Os parâmetros são transportados ao executor; comprovar que cada motor os utiliza e que suporta a fórmula é investigação própria, sem prometer ótimo ou ausência de bugs. O agrupamento continua conservando pacotes: três pontos podem representar cinco pacotes.
+
+### Preparação compartilhada e fingerprint topológico (C2a)
+
+`providers/prepareLabRun.ts` é a preparação comum usada pela CLI, pelo `START_RUN` do worker e pela avaliação isolada da rota de referência. Ela ancora o cenário uma vez, instancia os provedores segundo a configuração efetiva da C1, prepara as matrizes e, no Valhalla, coleta coordenadas únicas de entregas, projeções, extremos externos e paradas da referência. A CLI pode receber a referência em `runLabCli({ reference })`; quando omitida, usa `scenario.referenceRoute`. As opções `auto` e `pedestrian` seguem para os provedores sem uma tabela paralela.
+
+`computeRoadGraphFingerprint` usa a identidade `road-graph-v2` no conteúdo SHA-256 e ordena nós, arestas dirigidas, atributos de arestas e restrições de conversão. A digestão permanece no formato hexadecimal de 64 caracteres, mas não coincide com a v1 histórica; não use fingerprints v1 e v2 como igualdade da mesma identidade topológica. O fingerprint descreve o `RoadGraph` em memória, não a versão de tiles ou o estado do serviço Valhalla. A carga de snapshots Node ainda descarta `turnRestrictions` (B05); preservar e aplicar essa restrição é uma correção posterior de D.
+
+Os testes usam respostas Valhalla falsas e verificam o mesmo conjunto de pontos e opções na CLI e no worker, além do controle de cinco pacotes em três endereços. Esta fatia não adiciona persistência de logs durante o cálculo. Journal NDJSON, eventos de matriz e captura HTTP/proveniência permanecem na C2b; conclusões sobre eficiência e o restante dos defeitos ainda exigem as ondas D–F.

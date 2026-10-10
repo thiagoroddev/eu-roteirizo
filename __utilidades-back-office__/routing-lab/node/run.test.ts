@@ -294,6 +294,83 @@ describe("node/run.ts - caminhada pelo tracado do Valhalla (TASK-BG-040)", () =>
   });
 });
 
+describe("node/run.ts - preparação Valhalla compartilhada", () => {
+  it("inclui extremos e roteiro de referência nas matrizes e preserva costing_options", async () => {
+    const scenario = createIndividualScenario({
+      id: "cli_provider_prep_reference",
+      title: "Preparação CLI com referência",
+      deliveries: [
+        { pointId: "a", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "a1" }, { id: "a2" }] },
+        { pointId: "b", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "b1" }] },
+      ],
+    });
+    const [d1, d2] = scenario.importedOrder;
+    const reference = {
+      routeName: "Rota humana de controle",
+      stops: [{ id: "human", anchor: { position: { lat: -22.955, lng: -43.195 } }, deliveryIds: [d1, d2], packageCount: 3, kind: "grouped" as const }],
+      sequence: [d1, d2],
+      coverage: {
+        plannedDeliveryIds: [d1, d2],
+        unplannedDeliveryIds: [],
+        isComplete: true,
+        isPartial: false,
+        isEmpty: false,
+        universeDeliveryCount: 2,
+        plannedDeliveryCount: 2,
+        unknownUniverse: false,
+      },
+    };
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.94, lng: -43.18 } },
+      end: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.97, lng: -43.21 } },
+    };
+    const outputDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-provider-prep-"));
+    const originalFetch = globalThis.fetch;
+    const fetchMock = fakeValhallaFetch();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    try {
+      await runLabCli({
+        runId: "cli_provider_prep_reference",
+        outputDir,
+        scenario,
+        reference,
+        endpoints,
+        recipeIds: ["imported-order-individual"],
+        routingEngine: "valhalla",
+        assumptions: { valhallaAdvanced: { auto: { top_speed: 54 }, pedestrian: { walking_speed: 4.2 } } },
+      });
+
+      const matrixBodies = fetchMock.mock.calls
+        .filter(([url]) => url.includes("/sources_to_targets"))
+        .map(
+          ([, init]) =>
+            JSON.parse(init?.body ?? "{}") as {
+              costing: string;
+              costing_options?: { auto?: { top_speed?: number }; pedestrian?: { walking_speed?: number } };
+              sources: { lat: number; lon: number }[];
+              targets: { lat: number; lon: number }[];
+            }
+        );
+      const coordinates = new Set(matrixBodies.flatMap((body) => [...body.sources, ...body.targets].map((point) => `${point.lat},${point.lon}`)));
+      const expected = [
+        [-22.95, -43.19],
+        [-22.96, -43.2],
+        [-22.94, -43.18],
+        [-22.97, -43.21],
+        [-22.955, -43.195],
+      ].map(([lat, lon]) => `${lat},${lon}`);
+
+      expect(matrixBodies.length).toBeGreaterThanOrEqual(2);
+      expect(expected.every((point) => coordinates.has(point))).toBe(true);
+      expect(matrixBodies.find((body) => body.costing === "auto")?.costing_options?.auto?.top_speed).toBe(54);
+      expect(matrixBodies.find((body) => body.costing === "pedestrian")?.costing_options?.pedestrian?.walking_speed).toBe(4.2);
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(outputDir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("node/run.ts - âncora do veículo na malha (TASK-BG-035)", () => {
   const tempDir = mkdtempSync(join(tmpdir(), "routing-lab-cli-anchor-"));
 

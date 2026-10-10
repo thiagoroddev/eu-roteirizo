@@ -11,19 +11,12 @@ import { executeLabRun } from "../core/runner";
 import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
 import type { RecipeSnapshot } from "../core/recipe";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
-import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
-import { collectScenarioPoints } from "../core/scenario";
-import { assignVehicleAnchors } from "../core/vehicleAnchor";
+import { loadRoadGraphFromJson } from "./snapshotAdapter";
 import type { LabRunManifest } from "../core/manifest";
-import type { OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
+import type { ExportedRouteReference, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
-import { LocalRoadProvider, type RoadRoutingProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
-import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
-import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider } from "../providers/valhallaProvider";
-import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
-import { fetchTrafficSignals } from "../providers/trafficSignals";
+import { prepareLabRun } from "../providers/prepareLabRun";
 
 export interface LabCliOptions extends ExecutionConfigurationInput {
   readonly runId?: string;
@@ -44,6 +37,7 @@ export interface LabCliOptions extends ExecutionConfigurationInput {
   readonly trafficSignals?: ReadonlySet<number>;
   readonly assumptions?: Partial<OperationalAssumptions>;
   readonly valhallaUrl?: string;
+  readonly reference?: ExportedRouteReference;
 }
 
 const CLI_OPTION_KEYS = new Set([
@@ -68,6 +62,7 @@ const CLI_OPTION_KEYS = new Set([
   "motor",
   "trafficSignals",
   "valhallaUrl",
+  "reference",
 ]);
 
 export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
@@ -114,73 +109,20 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     roadGraph = loadRoadGraphFromJson(options.roadGraphPath);
   }
 
-  // 2.1 Âncora do veículo na via em frente a cada pino, pela regra do app e igual ao worker (TASK-BG-035)
-  const anchored = assignVehicleAnchors(scenario, roadGraph);
-  scenario = anchored.scenario;
-  anchored.diagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
-
+  const reference = options.reference !== undefined ? options.reference : scenario.referenceRoute;
+  const prepared = await prepareLabRun({
+    scenario,
+    roadGraph,
+    configuration: config,
+    reference,
+    trafficSignals: options.trafficSignals,
+    valhallaUrl: options.valhallaUrl,
+  });
+  scenario = prepared.scenario;
+  prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
+  if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${prepared.trafficSignals.error}`);
   const { recipes: resolvedRecipes, formula, routingEngine: engine } = config;
-  let roadProvider: RoadRoutingProvider;
-  let walkingProvider: WalkingRoutingProvider;
-  let roadGraphFingerprint: string;
-  let timeProviderStats: TimeAwareRoadProvider["stats"] | null = null;
-
-  if (engine === "valhalla") {
-    const valhallaClient = new ValhallaClient(options.valhallaUrl);
-    const walkingSpeedMps =
-      config.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(config.assumptions.walkingSpeedMps) && config.assumptions.walkingSpeedMps > 0 ? config.assumptions.walkingSpeedMps : 1.0;
-    const vRoad = new ValhallaRoadProvider(valhallaClient, {
-      autoOptions: config.assumptions?.valhallaAdvanced?.auto,
-      valhallaAdvanced: config.assumptions?.valhallaAdvanced,
-    });
-    const vWalk = new ValhallaWalkingProvider(valhallaClient, {
-      walkingSpeedMps,
-      pedestrianOptions: config.assumptions?.valhallaAdvanced?.pedestrian,
-      valhallaAdvanced: config.assumptions?.valhallaAdvanced,
-      // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
-      roadGraph,
-    });
-    const points = collectScenarioPoints(scenario, config.endpoints);
-    if (points.length > 0) {
-      await vRoad.preparar(points);
-      await vWalk.preparar(points);
-    }
-    roadProvider = vRoad;
-    walkingProvider = vWalk;
-    roadGraphFingerprint = "valhalla:local";
-  } else {
-    const vehicleSpeedKmH =
-      config.assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(config.assumptions.vehicleSpeedKmH) && config.assumptions.vehicleSpeedKmH > 0
-        ? config.assumptions.vehicleSpeedKmH
-        : undefined;
-    const walkingSpeedMps =
-      config.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(config.assumptions.walkingSpeedMps) && config.assumptions.walkingSpeedMps > 0
-        ? config.assumptions.walkingSpeedMps
-        : undefined;
-
-    if (engine === "local-time" && roadGraph) {
-      // A* por tempo (TASK-SPIKE-006).
-      let signals = options.trafficSignals;
-      if (!signals) {
-        const lats = [...roadGraph.coords.values()].map((c) => c.lat);
-        const lngs = [...roadGraph.coords.values()].map((c) => c.lng);
-        const fetched = await fetchTrafficSignals({ south: Math.min(...lats), west: Math.min(...lngs), north: Math.max(...lats), east: Math.max(...lngs) });
-        if (fetched.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${fetched.error}`);
-        signals = fetched.ids;
-      }
-      const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals });
-      timeProvider.preparar(collectScenarioPoints(scenario, config.endpoints));
-      roadProvider = timeProvider;
-      timeProviderStats = timeProvider.stats;
-    } else {
-      roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH });
-    }
-    walkingProvider = new LocalWalkingProvider(roadGraph ? roadGraph : null, {
-      fallbackOnUnreachable: true,
-      walkingSpeedMps,
-    });
-    roadGraphFingerprint = `${computeRoadGraphFingerprint(roadGraph)}${engine === "local-time" && roadGraph ? ":time" : ""}`;
-  }
+  const { roadProvider, walkingProvider, roadGraphFingerprint, timeProviderStats } = prepared;
 
   const effectiveAssumptions: Partial<OperationalAssumptions> = {
     ...config.assumptions,
@@ -194,6 +136,7 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     roadProvider,
     walkingProvider,
     roadGraphFingerprint,
+    reference,
     recipes: resolvedRecipes,
     formula,
     assumptions: effectiveAssumptions,

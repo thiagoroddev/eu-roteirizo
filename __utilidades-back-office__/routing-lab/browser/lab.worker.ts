@@ -9,19 +9,11 @@ import { evaluateReferenceRun, executeLabRun, prepareWalkingCircuits, reEvaluate
 import { resolveReferenceStops } from "../core/referenceEvaluation";
 import { LabRegistry } from "../core/registry";
 import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
-import type { RoadRoutingProvider } from "../providers/localRoadProvider";
-import { LocalRoadProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
-import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
-import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
-import { fetchTrafficSignals } from "../providers/trafficSignals";
-import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, enrichAttemptWithValhallaRoutes } from "../providers/valhallaProvider";
+import { enrichAttemptWithValhallaRoutes } from "../providers/valhallaProvider";
+import { prepareLabRun } from "../providers/prepareLabRun";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
 import { createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
-import type { Coordinate, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
-import { assignVehicleAnchors } from "../core/vehicleAnchor";
-import type { RoadGraph } from "../../../src/utils/routing/graph";
 
 if (typeof self !== "undefined") {
   console.info("[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.");
@@ -55,96 +47,6 @@ function postToMain(response: LabWorkerResponse): void {
 
 import { collectScenarioPoints } from "../core/scenario";
 export { collectScenarioPoints };
-
-/**
- * Âncora do veículo na via em frente a cada pino, pela regra do app (TASK-BG-035). Sempre pela malha
- * OSM local, nos dois motores: trocar de motor não muda onde o carro para.
- */
-function anchorOnRoad(scenario: Scenario, roadGraph: RoadGraph | null | undefined): Scenario {
-  const { scenario: anchored, diagnostics } = assignVehicleAnchors(scenario, roadGraph);
-  diagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
-  return anchored;
-}
-
-/** Provedores viário e pedestre com as velocidades da bancada; Valhalla, malha real ou geodésico. */
-async function createProviders(
-  roadGraph: RoadGraph | null | undefined,
-  assumptions: Partial<OperationalAssumptions> | undefined,
-  routingEngine?: RoutingEngineId,
-  pointsForValhalla?: readonly Coordinate[],
-  signal?: AbortSignal
-): Promise<{
-  hasGraph: boolean;
-  roadProvider: RoadRoutingProvider;
-  walkingProvider: WalkingRoutingProvider;
-  valhallaClient?: ValhallaClient;
-}> {
-  if (routingEngine === "valhalla") {
-    const valhallaClient = new ValhallaClient();
-    const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : 1.0;
-    const roadProvider = new ValhallaRoadProvider(valhallaClient, {
-      autoOptions: assumptions?.valhallaAdvanced?.auto,
-      valhallaAdvanced: assumptions?.valhallaAdvanced,
-    });
-    const walkingProvider = new ValhallaWalkingProvider(valhallaClient, {
-      walkingSpeedMps,
-      pedestrianOptions: assumptions?.valhallaAdvanced?.pedestrian,
-      valhallaAdvanced: assumptions?.valhallaAdvanced,
-      // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
-      roadGraph,
-    });
-    if (pointsForValhalla && pointsForValhalla.length > 0) {
-      console.info(`[routing-lab/worker] Preparando matrizes veicular e pedestre do Valhalla para ${pointsForValhalla.length} pontos...`);
-      const t0 = performance.now();
-      await roadProvider.preparar(pointsForValhalla, signal);
-      await walkingProvider.preparar(pointsForValhalla, signal);
-      const elapsedMs = Math.round(performance.now() - t0);
-      console.info(`[routing-lab/worker] Matrizes do Valhalla carregadas em ${elapsedMs}ms (${pointsForValhalla.length}x${pointsForValhalla.length} pares em cache O(1)).`);
-    }
-    return {
-      hasGraph: true,
-      roadProvider,
-      walkingProvider,
-      valhallaClient,
-    };
-  }
-
-  const hasGraph = !!roadGraph && !!roadGraph.coords && roadGraph.coords.size > 0;
-  const vehicleSpeedKmH = assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(assumptions.vehicleSpeedKmH) && assumptions.vehicleSpeedKmH > 0 ? assumptions.vehicleSpeedKmH : undefined;
-  const walkingSpeedMps = assumptions?.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : undefined;
-  if (routingEngine === "local-time" && hasGraph && roadGraph) {
-    // A* por tempo (TASK-SPIKE-006): semaforos do OSM no retangulo da malha; sem eles, roda e avisa.
-    let south = Infinity,
-      west = Infinity,
-      north = -Infinity,
-      east = -Infinity;
-    for (const c of roadGraph.coords.values()) {
-      south = Math.min(south, c.lat);
-      north = Math.max(north, c.lat);
-      west = Math.min(west, c.lng);
-      east = Math.max(east, c.lng);
-    }
-    const signals = await fetchTrafficSignals({ south, west, north, east }, { signal });
-    if (signals.source === "unavailable") console.warn(`[routing-lab/worker] A* por tempo sem semaforos (Overpass indisponivel): ${signals.error}`);
-    else console.info(`[routing-lab/worker] A* por tempo com ${signals.ids.size} nos de semaforo do OSM.`);
-    const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals: signals.ids });
-    if (pointsForValhalla && pointsForValhalla.length > 0) {
-      const t0 = performance.now();
-      timeProvider.preparar(pointsForValhalla);
-      console.info(`[routing-lab/worker] Matriz do A* por tempo em ${Math.round(performance.now() - t0)}ms (${pointsForValhalla.length} pontos, uma busca por origem).`);
-    }
-    return {
-      hasGraph,
-      roadProvider: timeProvider,
-      walkingProvider: new LocalWalkingProvider(roadGraph, { fallbackOnUnreachable: true, walkingSpeedMps }),
-    };
-  }
-  return {
-    hasGraph,
-    roadProvider: hasGraph ? new LocalRoadProvider(roadGraph ?? null, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH }),
-    walkingProvider: new LocalWalkingProvider(hasGraph ? (roadGraph ?? null) : null, { fallbackOnUnreachable: true, walkingSpeedMps }),
-  };
-}
 
 export async function handleWorkerMessage(request: LabWorkerRequest): Promise<void> {
   switch (request.type) {
@@ -183,7 +85,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
         return;
       }
       const { recipes: resolvedRecipes, groupingConfig, formula, endpoints, budget, seed, assumptions, routingEngine, captureDecisionTrace } = config;
-      const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
+      let scenario = request.payload.scenario;
       currentRunId = runId;
       currentAbortController = new AbortController();
 
@@ -205,23 +107,34 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
-        const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
-        const { hasGraph, roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints, currentAbortController.signal);
+        const prepared = await prepareLabRun({
+          scenario,
+          roadGraph,
+          configuration: config,
+          reference,
+          roadGraphFingerprint,
+          signal: currentAbortController.signal,
+        });
+        scenario = prepared.scenario;
+        prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
+        const { hasGraph, roadProvider, walkingProvider, valhallaClient } = prepared;
 
         if (routingEngine === "valhalla") {
-          console.info(`[routing-lab/worker] Motor Valhalla ativo com ${universePoints?.length ?? 0} pontos preparados.`);
+          console.info(`[routing-lab/worker] Motor Valhalla ativo com ${prepared.valhallaPoints?.length ?? 0} pontos preparados.`);
         } else if (hasGraph && roadGraph) {
           console.info(`[routing-lab/worker] Malha viária OSM carregada com ${roadGraph.coords.size} nós.`);
         } else {
           console.info("[routing-lab/worker] Malha OSM não fornecida; utilizando provedor sintético geodésico.");
         }
+        if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/worker] A* por tempo sem semaforos (Overpass indisponivel): ${prepared.trafficSignals.error}`);
+        else if (prepared.trafficSignals) console.info(`[routing-lab/worker] A* por tempo com ${prepared.trafficSignals.ids.size} nos de semaforo do OSM.`);
 
         const manifest = await executeLabRun({
           runId,
           scenario,
           roadProvider,
           walkingProvider,
-          roadGraphFingerprint,
+          roadGraphFingerprint: prepared.roadGraphFingerprint,
           recipes: resolvedRecipes,
           formula,
           groupingConfig,
@@ -334,12 +247,30 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       // Independente da rodada: não toca em currentRunId nem no cancelamento dela.
       const { requestId, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig, routingEngine } = request.payload;
       try {
-        const scenario = anchorOnRoad(request.payload.scenario, roadGraph);
-        const universePoints = routingEngine === "valhalla" ? collectScenarioPoints(scenario, endpoints, reference) : undefined;
-        const { roadProvider, walkingProvider, valhallaClient } = await createProviders(roadGraph, assumptions, routingEngine, universePoints);
+        const configuration = resolveExecutionConfiguration({ recipeIds: ["imported-order-individual"], formula, endpoints, assumptions, groupingConfig, routingEngine });
+        const prepared = await prepareLabRun({
+          scenario: request.payload.scenario,
+          roadGraph,
+          configuration,
+          reference,
+          roadGraphFingerprint,
+        });
+        const { scenario, roadProvider, walkingProvider, valhallaClient } = prepared;
+        prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
         // A referência avulsa também anda pelo traçado do motor (TASK-BG-040)
         await prepareWalkingCircuits(walkingProvider, resolveReferenceStops(scenario, reference).stops, scenario);
-        let attempt = evaluateReferenceRun({ requestId, scenario, reference, roadProvider, walkingProvider, roadGraphFingerprint, formula, endpoints, assumptions, groupingConfig });
+        let attempt = evaluateReferenceRun({
+          requestId,
+          scenario,
+          reference,
+          roadProvider,
+          walkingProvider,
+          roadGraphFingerprint: prepared.roadGraphFingerprint,
+          formula,
+          endpoints,
+          assumptions,
+          groupingConfig,
+        });
         if (valhallaClient && attempt.status === "completed") {
           console.info(`[routing-lab/worker] Enriquecendo traçados viários da referência humana "${attempt.recipeName}" via Valhalla /route...`);
           const costingOptions = assumptions?.valhallaAdvanced

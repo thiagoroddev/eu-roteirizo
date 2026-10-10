@@ -17,4 +17,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-097` | Unificar preparação dos provedores e identidade da malha entre CLI e worker | 5/5 de TASK-BG-075 | importante | normal | M/G | - | titulo-autossuficiente |
+| 1 | `TASK-RF-097` | Unificar preparação dos provedores e identidade da malha entre CLI e worker 🔍 | 5/5 de TASK-BG-075 | importante | normal | M/G | - | titulo-autossuficiente |
