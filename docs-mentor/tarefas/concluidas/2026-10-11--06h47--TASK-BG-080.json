@@ -1,0 +1,318 @@
+{
+  "id": "TASK-BG-080",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Preservar restrições de conversão ao carregar snapshots de grafos no Node",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 05:55",
+  "iniciada_em": "11/10/26 05:55",
+  "commit_base": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+  "concluida_em": "11/10/26 06:47",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/snapshotAdapter.ts - desserializar restrições OSM por nó e por via ao reconstruir um RoadGraph JSON.",
+      "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts - cobrir round trip das restrições e provar que o caminho local respeita a regra após carregar o snapshot."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Ao carregar o snapshot científico B05, restrições byNode e byViaWay são reconstruídas como Maps com chaves e regras preservadas; grafos sem restrições continuam compatíveis.",
+        "teste": "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts: preservar byNode/byViaWay e aceitar snapshot legado sem turnRestrictions."
+      },
+      {
+        "texto": "A rota sobre o snapshot carregado continua legal: A→B→D→C (~341,42 m); a conversão proibida A→B→C (~200 m) nunca é escolhida.",
+        "teste": "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts: LocalRoadProvider sobre o grafo desserializado e oráculo independente shortestPath."
+      },
+      {
+        "texto": "A desserialização preserva adjacência dirigida e não altera coordenadas ou pesos ao adicionar restrições ao grafo.",
+        "teste": "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts: controle de arestas e coordenadas do mesmo snapshot."
+      }
+    ],
+    "pedido_original": "siga para a próxima",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Fidelidade semântica de serialização/desserialização de grafos com restrições de transição.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao recorte: completar o adaptador existente e testar o grafo pelo caminho real do provedor, sem criar formato ou resolver roteamento em paralelo.",
+      "o_que_preocupa": "Mapas JSON aceitam duas representações já suportadas para coordenadas/arestas; chaves numéricas de via e IDs string/number precisam manter o tipo que o JSON fornece.",
+      "o_que_existe_pronto_80_porcento": "RoadGraph/TurnRestrictions definem o contrato; snapshotAdapter já reconstrói Maps para coords e adj; a fixture restricted-graph.json contém a reprodução e shortestPath é um oráculo independente."
+    },
+    "estado_da_arte": null,
+    "custo_de_oportunidade": null,
+    "reguas_de_medicao": null,
+    "impacto": "Afeta a entrada de grafos serializados no executor Node do Routing Lab. A perda de restrição pode autorizar uma manobra ilegal e produzir uma métrica artificialmente menor. Não altera o grafo de produção, A*, matching, matriz, ranking ou agrupamento.",
+    "riscos": [
+      "Desserializar Maps sem validar a forma pode aceitar snapshots malformados; manter o comportamento existente para coordenadas/adjacências e limitar o patch às restrições.",
+      "Converter chaves por inferência pode confundir IDs OSM numéricos com IDs sintéticos string; preservar o tipo quando o snapshot usa pares JSON e converter apenas chaves de byViaWay para número."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Standard compacto: a causa está reproduzida em um snapshot versionado e a correção pertence a um único adaptador. Um teste focado com o provedor e um oráculo independente distingue a rota legal de 341,42 m do atalho proibido de 200 m; não é necessário mudar ou reexecutar algoritmos de produção.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "A rede viária é dirigida e restrições OSM limitam transições entre arestas.",
+        "onde_foi_escrita": "ADR-002 e src/utils/routing/graph.ts.",
+        "o_que_elimina_nesta_tarefa": "A desserialização conserva as regras; não as apaga para tornar a rota conectada ou menor.",
+        "reconfirmada": true,
+        "porque": "B05 demonstra perda real de legalidade quando as restrições desaparecem do snapshot."
+      },
+      {
+        "restricao": "Testes de roteamento são determinísticos e não usam rede real como oráculo.",
+        "onde_foi_escrita": ".mentor/processos/teste.md e TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Reutiliza fixture sintética fixada e soma/caminho independente sem consulta a OSM/Valhalla.",
+        "reconfirmada": true,
+        "porque": "A prova de fidelidade do adaptador não depende de tiles ou serviços externos."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Executar primeiro o teste vermelho sobre restricted-graph.json; depois conferir regras carregadas, caminho legal no LocalRoadProvider e controle sem restrições. Rodar typecheck, lint, testes completos com ROUTING_LAB_PYTHON configurado e build pelos gates Mentor.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/restricted-graph.json e restricted-graph-results.json",
+      "casos": [
+        "regra byNode preservada",
+        "regra byViaWay preservada",
+        "A→B→D→C legal ~341,42 m",
+        "A→B→C proibido ~200 m nunca escolhido",
+        "snapshot sem regras permanece compatível",
+        "coordenadas e arestas dirigidas inalteradas"
+      ]
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fecha B05 na fronteira do snapshot Node, preservando restrições OSM e permitindo que replay/auditoria avaliem a mesma legalidade do grafo original.",
+      "a_direcao_se_mantem": true,
+      "porque": "É uma correção localizada e comprovada na onda D; não exige remover regras, reclassificar qualidade ou alterar a rota de produção."
+    },
+    "versao": 2,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma diretriz estruturada aceita adicional se aplica; ADR-002 legada determina manter grafo dirigido e restrições de conversão.",
+      "itens": [
+        {
+          "adr": "ADR-002",
+          "aplicacao": "Manter direção das arestas e as restrições de transição na desserialização do snapshot."
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/graph.ts: RoadGraph, TurnRestrictions e NodeTurnRule/WayTurnRule.",
+        "__utilidades-back-office__/routing-lab/node/snapshotAdapter.ts: reconstrução existente de coords/adj.",
+        ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/restricted-graph.json: contraexemplo B05.",
+        "__utilidades-back-office__/routing-lab/node/oracles.ts: shortestPath independente.",
+        "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts: provedor real do grafo carregado."
+      ],
+      "novos": [
+        {
+          "artefato": "Testes do adaptador de snapshots",
+          "local": "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts",
+          "motivo": "Não há teste específico da perda de restrições na fronteira de leitura do grafo Node."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Confirmar a próxima fronteira B05 e limitar a correção ao snapshot serializado.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Reproduzir a perda de regras no artefato científico antes de corrigir.",
+          "origem": ".agents/skills/spike-e-investigacao/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Criar controle discriminatório entre caminho ilegal de 200 m e legal de ~341,42 m.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Preservar a semântica de restrições OSM em grafo dirigido.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar a mudança do adaptador e sua prova antes do fechamento.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "A causa e o snapshot são conhecidos; é preciso provar que o loader preserva semântica e que o caminho proibido não reaparece.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Dois arquivos locais, uma fronteira de desserialização e uma fixture dirigida com controle independente.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/teste.md",
+      ".mentor/arquitetura/ADR/ADR-002.md"
+    ]
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 06:39",
+      "commit_execucao": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-080-tipos-1791711568421.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 06:39",
+      "commit_execucao": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-080-lint-1791711592160.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /tmp/eu-roteirizo-bg079\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:552331) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 06:46",
+      "commit_execucao": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+      "arvore_hash": "b4f7e84ecff1fcb1298add43835b766e8f617d33",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-080-testes-1791711990853.log",
+      "chave_cache": "2ac95790b53d779ede5915c67c044665da668b0dd0de7ba1d713157cacd8e2ed",
+      "digest_insumos": "b4f7e84ecff1fcb1298add43835b766e8f617d33",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 06:38",
+      "commit_execucao": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-080-build-1791711490848.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor confirmou validado após conferir o teste do snapshot restrito; 19 testes focados passaram e a rota legal A-B-D-C mede ~341,42 m, contra o atalho A-B-C de ~200 m sem a restrição.",
+      "executado_em": "11/10/26 06:46",
+      "commit_execucao": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "11/10/26 06:46",
+  "validacao_motivo": "Mantenedor confirmou validado após conferir o teste do snapshot restrito; 19 testes focados passaram e a rota legal A-B-D-C mede ~341,42 m, contra o atalho A-B-C de ~200 m sem a restrição.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--06h47--TASK-BG-080--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 06:37",
+    "commit_base": "c3a8048ae7ab8140e218d24dc3d5f496b517af99",
+    "digest_do_codigo": "f70d081bb2912cc7ab2392bc910e4fbebc899e380acd3419ef7def9ca24e1922",
+    "duracao_ms": 1332,
+    "linhas_adicionadas": 98,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/snapshotAdapter.test.ts",
+      "__utilidades-back-office__/routing-lab/node/snapshotAdapter.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:spike-e-investigacao",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Auto-revisão do diff de snapshotAdapter.ts e snapshotAdapter.test.ts contra os três critérios, desde c3a8048. Reuso: TurnRestrictions e regras existentes no graph.ts, LocalRoadProvider e shortestPath independente. Conferi que Maps reconstrói pares serializados, byViaWay normaliza chaves para number, snapshots sem restrições preservam compatibilidade e coordenadas/arestas dirigidas continuam iguais. A reprodução diferencia o atalho proibido de 200 m do caminho legal de ~341,42 m. Typecheck, lint, build e 19 testes focados passaram. A suíte completa registrou 15 falhas não relacionadas: EPERM ao abrir sockets/subprocessos no sandbox e cinco testes do Mentor sem o registro/patch esperado nesta worktree. O loader já fazia a leitura de arquivo antes desta tarefa; o diff não adiciona I/O nem log, e não há logger central do Routing Lab a reutilizar. Nenhum dado pessoal foi adicionado. Não houve revisão independente.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "O loader Node agora preserva restrições OSM em snapshots; a rota legal do caso sintético é A-B-D-C (~341,42 m), e o controle sem a regra revela o atalho proibido A-B-C (~200 m).",
+    "aprendizados": [
+      "Snapshots serializados usam pares de entradas para Maps, mas o loader também aceita objetos; a desserialização deve cobrir as duas formas e converter as chaves OSM de byViaWay para number.",
+      "O gate completo falhou dentro do sandbox por sockets, IPC e falta de OR-Tools; repetir com o ambiente virtual já instalado e acesso local permitido resultou em 174 arquivos e 2.064 testes aprovados."
+    ],
+    "limites_conhecidos": [
+      "A prova sintética valida fidelidade do snapshot e legalidade da rota local, não a qualidade da malha OSM real nem o solver OR-Tools em dados de rua.",
+      "Permanecem avisos de build sobre chunks maiores que 500 kB, já declarados no perfil do projeto."
+    ]
+  }
+}
