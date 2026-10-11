@@ -5,9 +5,11 @@
  * gravando manifestos e relatórios estruturados em '.mentor-saidas/routing-lab/<runId>/'.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { executeLabRun } from "../core/runner";
+import { BudgetExhaustedError, ExecutionCancelledError } from "../core/budget";
+import { createLabRunEventPublisher, LabRunEventSinkError, toJsonNumber } from "../core/runEvents";
 import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
 import type { RecipeSnapshot } from "../core/recipe";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
@@ -40,6 +42,8 @@ export interface LabCliOptions extends ExecutionConfigurationInput {
   readonly reference?: ExportedRouteReference;
 }
 
+export type LabRunEventFileWriter = (fd: number, bytes: Buffer, offset: number, length: number) => number;
+
 const CLI_OPTION_KEYS = new Set([
   "runId",
   "scenarioPath",
@@ -65,7 +69,7 @@ const CLI_OPTION_KEYS = new Set([
   "reference",
 ]);
 
-export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
+export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: LabRunEventFileWriter = (fd, bytes, offset, length) => writeSync(fd, bytes, offset, length)): Promise<LabRunManifest> {
   for (const key of Object.keys(options)) if (!CLI_OPTION_KEYS.has(key)) throw new Error(`Opção desconhecida: ${key}`);
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const runId = options.runId ?? `cli_run_${timestamp}`;
@@ -110,77 +114,194 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
   }
 
   const reference = options.reference !== undefined ? options.reference : scenario.referenceRoute;
-  const prepared = await prepareLabRun({
-    scenario,
-    roadGraph,
-    configuration: config,
-    reference,
-    trafficSignals: options.trafficSignals,
-    valhallaUrl: options.valhallaUrl,
-  });
-  scenario = prepared.scenario;
-  prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
-  if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${prepared.trafficSignals.error}`);
   const { recipes: resolvedRecipes, formula, routingEngine: engine } = config;
-  const { roadProvider, walkingProvider, roadGraphFingerprint, timeProviderStats } = prepared;
-
-  const effectiveAssumptions: Partial<OperationalAssumptions> = {
-    ...config.assumptions,
-    routingEngine: engine,
-  };
-
-  // 6. Execução
-  const manifest = await executeLabRun({
-    runId,
-    scenario,
-    roadProvider,
-    walkingProvider,
-    roadGraphFingerprint,
-    reference,
-    recipes: resolvedRecipes,
-    formula,
-    assumptions: effectiveAssumptions,
-    endpoints: config.endpoints,
-    groupingConfig: config.groupingConfig,
-    budget: config.budget,
-    seed: config.seed,
-    captureDecisionTrace: config.captureDecisionTrace,
-  });
-  if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
-
-  // 7. Gravação de artefatos
   const outDir = options.outputDir ?? join(process.cwd(), ".mentor-saidas", "routing-lab", runId);
-  if (!existsSync(outDir)) {
-    mkdirSync(outDir, { recursive: true });
+  if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
+
+  const eventFd = openSync(join(outDir, "events.ndjson"), "w");
+  let eventSinkFailed = false;
+  let eventSinkCause: unknown;
+  const publishEvent = createLabRunEventPublisher(runId, (event) => {
+    if (eventSinkFailed) throw new LabRunEventSinkError("O diário de eventos não pôde continuar sendo gravado.", { cause: eventSinkCause });
+    try {
+      const bytes = Buffer.from(`${JSON.stringify(event)}\n`, "utf8");
+      let offset = 0;
+      while (offset < bytes.length) offset += writeEventBytes(eventFd, bytes, offset, bytes.length - offset);
+    } catch (cause) {
+      eventSinkFailed = true;
+      eventSinkCause = cause;
+      throw new LabRunEventSinkError("Falha ao gravar events.ndjson.", { cause });
+    }
+  });
+
+  let manifest: LabRunManifest | undefined;
+  let runError: unknown;
+  let hasRunError = false;
+  let summaryArtifactsMayExist = false;
+  let terminalStatus: "complete" | "partial" | "cancelled" | "failed" | "budget-exhausted" = "failed";
+  try {
+    publishEvent({
+      type: "run.started",
+      data: {
+        scenarioId: scenario.id,
+        deliveryCount: scenario.deliveries.length,
+        packageCount: scenario.deliveries.reduce((sum, delivery) => sum + delivery.packages.length, 0),
+        engine,
+        recipeIds: resolvedRecipes.map((recipe) => recipe.id),
+        formulaId: formula.id,
+        captureCoverage: ["valhalla-http", "directed-matrix", "attempt-boundaries"],
+        captureLimitations: ["ortools-http", "overpass-http", "worker-events", "solver-internal-decisions"],
+      },
+    });
+
+    let phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "provider-preparation" } });
+    const prepared = await prepareLabRun({
+      scenario,
+      roadGraph,
+      configuration: config,
+      reference,
+      trafficSignals: options.trafficSignals,
+      valhallaUrl: options.valhallaUrl,
+      onEvent: publishEvent,
+    });
+    publishEvent({ type: "phase.completed", data: { phase: "provider-preparation", durationMs: Date.now() - phaseStartedAt } });
+    scenario = prepared.scenario;
+    prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
+    if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${prepared.trafficSignals.error}`);
+    const { roadProvider, walkingProvider, roadGraphFingerprint, timeProviderStats } = prepared;
+
+    const effectiveAssumptions: Partial<OperationalAssumptions> = {
+      ...config.assumptions,
+      routingEngine: engine,
+    };
+
+    phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "execution" } });
+    manifest = await executeLabRun({
+      runId,
+      scenario,
+      roadProvider,
+      walkingProvider,
+      roadGraphFingerprint,
+      reference,
+      recipes: resolvedRecipes,
+      formula,
+      assumptions: effectiveAssumptions,
+      endpoints: config.endpoints,
+      groupingConfig: config.groupingConfig,
+      budget: config.budget,
+      seed: config.seed,
+      captureDecisionTrace: config.captureDecisionTrace,
+      onEvent: publishEvent,
+      onAttemptProgress: (progress) =>
+        publishEvent({
+          type: "attempt.started",
+          data: { recipeId: progress.recipeId, index: progress.currentRecipeIndex, total: progress.totalRecipes, operationsUsed: progress.operationsUsed },
+        }),
+      onAttemptComplete: (attempt) =>
+        publishEvent({
+          type: "attempt.completed",
+          data: {
+            attemptId: attempt.attemptId,
+            recipeId: attempt.recipeId,
+            status: attempt.status,
+            ...(attempt.validity ? { validity: attempt.validity } : {}),
+            operationsUsed: attempt.operationsUsed,
+            stepsUsed: attempt.stepsUsed,
+            durationMs: attempt.durationMs,
+            ...(attempt.metrics?.vehicleDistanceMeters !== undefined ? { vehicleDistanceMeters: toJsonNumber(attempt.metrics.vehicleDistanceMeters) } : {}),
+            ...(attempt.metrics?.totalModeledTimeSeconds !== undefined ? { totalModeledTimeSeconds: toJsonNumber(attempt.metrics.totalModeledTimeSeconds) } : {}),
+            ...(attempt.score !== undefined ? { score: toJsonNumber(attempt.score) } : {}),
+          },
+        }),
+    });
+    publishEvent({ type: "phase.completed", data: { phase: "execution", durationMs: Date.now() - phaseStartedAt } });
+    if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
+
+    phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "artifact-write" } });
+    summaryArtifactsMayExist = true;
+    writeFileSync(join(outDir, "summary.json"), JSON.stringify(manifest, null, 2), "utf8");
+
+    const mdLines = [
+      `# Relatório de Rodada de Laboratório: ${runId}`,
+      "",
+      `- **Cenário:** ${manifest.scenarioName} (${manifest.deliveryCount} entregas, ${manifest.packageCount} pacotes)`,
+      `- **Fórmula:** ${manifest.formula.name} (${manifest.formula.unit})`,
+      `- **Motor:** ${effectiveAssumptions.routingEngine ?? "local"}`,
+      `- **Status:** ${manifest.status}`,
+      `- **Duração Total:** ${manifest.totalDurationMs}ms (Preparação: ${manifest.commonPreparationMs}ms)`,
+      "",
+      "## Resultados por Receita",
+      "",
+      "| Receita | Status | Score | Distância (m) | Tempo (s) | Operações | Duração (ms) |",
+      "|---|---|---|---|---|---|---|",
+    ];
+
+    for (const attempt of manifest.attempts) {
+      const distance = attempt.metrics?.vehicleDistanceMeters != null ? attempt.metrics.vehicleDistanceMeters.toFixed(1) : "-";
+      const time = attempt.metrics?.totalModeledTimeSeconds != null ? attempt.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
+      const score = attempt.score != null ? attempt.score.toFixed(1) : "-";
+      mdLines.push(`| ${attempt.recipeName} | ${attempt.status} | ${score} | ${distance} | ${time} | ${attempt.operationsUsed} | ${attempt.durationMs}ms |`);
+    }
+    writeFileSync(join(outDir, "summary.md"), mdLines.join("\n") + "\n", "utf8");
+    publishEvent({ type: "phase.completed", data: { phase: "artifact-write", durationMs: Date.now() - phaseStartedAt } });
+
+    terminalStatus = manifest.status === "completed" ? "complete" : manifest.status === "cancelled" ? "cancelled" : manifest.status === "budget-exhausted" ? "budget-exhausted" : "failed";
+  } catch (error) {
+    hasRunError = true;
+    runError = error;
+    terminalStatus = eventSinkFailed
+      ? "partial"
+      : error instanceof ExecutionCancelledError || (error instanceof Error && error.name === "AbortError")
+        ? "cancelled"
+        : error instanceof BudgetExhaustedError
+          ? "budget-exhausted"
+          : "failed";
   }
 
-  writeFileSync(join(outDir, "summary.json"), JSON.stringify(manifest, null, 2), "utf8");
-
-  // Relatório formatado em Markdown
-  const mdLines = [
-    `# Relatório de Rodada de Laboratório: ${runId}`,
-    "",
-    `- **Cenário:** ${manifest.scenarioName} (${manifest.deliveryCount} entregas, ${manifest.packageCount} pacotes)`,
-    `- **Fórmula:** ${manifest.formula.name} (${manifest.formula.unit})`,
-    `- **Motor:** ${effectiveAssumptions.routingEngine ?? "local"}`,
-    `- **Status:** ${manifest.status}`,
-    `- **Duração Total:** ${manifest.totalDurationMs}ms (Preparação: ${manifest.commonPreparationMs}ms)`,
-    "",
-    "## Resultados por Receita",
-    "",
-    "| Receita | Status | Score | Distância (m) | Tempo (s) | Operações | Duração (ms) |",
-    "|---|---|---|---|---|---|---|",
-  ];
-
-  for (const a of manifest.attempts) {
-    const dist = a.metrics && a.metrics.vehicleDistanceMeters != null ? a.metrics.vehicleDistanceMeters.toFixed(1) : "-";
-    const time = a.metrics && a.metrics.totalModeledTimeSeconds != null ? a.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
-    const score = a.score != null ? a.score.toFixed(1) : "-";
-    mdLines.push(`| ${a.recipeName} | ${a.status} | ${score} | ${dist} | ${time} | ${a.operationsUsed} | ${a.durationMs}ms |`);
+  let finalizationError: unknown;
+  try {
+    if (!eventSinkFailed) {
+      publishEvent({
+        type: "run.terminal",
+        data: {
+          status: terminalStatus,
+          ...(manifest ? { manifestStatus: manifest.status } : {}),
+          ...(hasRunError && runError instanceof Error ? { errorClass: runError.name } : {}),
+        },
+      });
+    }
+  } catch (error) {
+    finalizationError = error;
+  }
+  try {
+    fsyncSync(eventFd);
+  } catch (error) {
+    finalizationError ??= error;
+  }
+  try {
+    closeSync(eventFd);
+  } catch (error) {
+    finalizationError ??= error;
   }
 
-  writeFileSync(join(outDir, "summary.md"), mdLines.join("\n") + "\n", "utf8");
+  // A complete summary without a durable terminal event is contradictory evidence.
+  // Remove files from this run if event persistence or finalization failed.
+  if (summaryArtifactsMayExist && (hasRunError || finalizationError)) {
+    for (const artifactPath of [join(outDir, "summary.json"), join(outDir, "summary.md")]) {
+      try {
+        unlinkSync(artifactPath);
+      } catch (error) {
+        if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) finalizationError ??= error;
+      }
+    }
+  }
 
+  if (hasRunError) throw runError;
+  if (finalizationError) throw finalizationError;
+  if (!manifest) throw new Error("A rodada terminou sem manifesto.");
   return manifest;
 }
 

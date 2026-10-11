@@ -1,5 +1,6 @@
 import type { ExportedRouteReference, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
 import type { Coordinate } from "../core/types";
+import type { LabRunEventPublisher } from "../core/runEvents";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { resolveExecutionConfiguration } from "../core/executionConfiguration";
 import { collectScenarioPoints } from "../core/scenario";
@@ -24,6 +25,7 @@ export interface PrepareLabRunOptions {
   readonly trafficSignals?: ReadonlySet<number>;
   readonly valhallaUrl?: string;
   readonly signal?: AbortSignal;
+  readonly onEvent?: LabRunEventPublisher;
 }
 
 export interface PreparedLabRun {
@@ -57,7 +59,7 @@ export async function prepareLabRun(options: PrepareLabRunOptions): Promise<Prep
   const roadGraphFingerprint = options.roadGraphFingerprint ?? fingerprintFor(engine, roadGraph, hasGraph);
 
   if (engine === "valhalla") {
-    const client = new ValhallaClient(options.valhallaUrl);
+    const client = new ValhallaClient(options.valhallaUrl, { onEvent: options.onEvent });
     const assumptions = configuration.assumptions;
     const walkingSpeedMps = assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : 1.0;
     const roadProvider = new ValhallaRoadProvider(client, {

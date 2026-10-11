@@ -9,6 +9,8 @@
  */
 
 import type { Coordinate, PathEvidence, TimeBreakdown, TimeEvent } from "../core/types";
+import type { MatrixCellSnapshot, MatrixRowSnapshot, MatrixValueSnapshot } from "../core/runEvents";
+import { toJsonNumber } from "../core/runEvents";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
 import { BudgetController, ExecutionCancelledError, yieldToEventLoop } from "../core/budget";
 
@@ -43,6 +45,8 @@ export interface BuildMatrixOptions {
   readonly chunkSize?: number;
   readonly publishedCache?: MatrixCachePublisher;
   readonly onProgress?: (completed: number, total: number) => void;
+  /** Emits one compact provider/normalized snapshot after each complete directed row. */
+  readonly onRowComplete?: (row: MatrixRowSnapshot) => void;
 }
 
 export interface DirectedDistanceMatrix {
@@ -68,6 +72,29 @@ function resolveOptions(inMemoryCacheOrOptions?: Map<string, RoadRouteSegment> |
     return { inMemoryCache: inMemoryCacheOrOptions };
   }
   return inMemoryCacheOrOptions;
+}
+
+function snapshotProviderValue(segment: RoadRouteSegment | null | undefined): MatrixValueSnapshot | null {
+  if (!segment) return null;
+  return {
+    distanceMeters: toJsonNumber(segment.distanceMeters),
+    durationSeconds: toJsonNumber(segment.durationSeconds),
+    isConnected: segment.isConnected,
+    ...(segment.evidence ? { evidence: segment.evidence } : {}),
+    ...(segment.timeBreakdown ? { timeBreakdown: segment.timeBreakdown } : {}),
+    ...(segment.timeEvents ? { timeEvents: segment.timeEvents } : {}),
+  };
+}
+
+function snapshotMatrixValue(entry: MatrixEntry): MatrixValueSnapshot {
+  return {
+    distanceMeters: toJsonNumber(entry.distanceMeters),
+    durationSeconds: toJsonNumber(entry.durationSeconds),
+    isConnected: entry.isConnected,
+    ...(entry.evidence ? { evidence: entry.evidence } : {}),
+    ...(entry.timeBreakdown ? { timeBreakdown: entry.timeBreakdown } : {}),
+    ...(entry.timeEvents ? { timeEvents: entry.timeEvents } : {}),
+  };
 }
 
 class ConcreteDirectedDistanceMatrix implements DirectedDistanceMatrix {
@@ -137,8 +164,10 @@ export const buildDirectedDistanceMatrix = (
 
   budget?.setPhase("matrix");
 
+  const total = points.length * points.length;
   for (let i = 0; i < points.length; i++) {
     const p1 = points[i];
+    const rowCells: MatrixCellSnapshot[] = [];
     for (let j = 0; j < points.length; j++) {
       budget?.checkCancelled();
       if (signal?.aborted) {
@@ -149,7 +178,7 @@ export const buildDirectedDistanceMatrix = (
       const matrixKey = makeMatrixKey(p1.id, p2.id);
 
       if (p1.id === p2.id) {
-        entries.set(matrixKey, {
+        const entry: MatrixEntry = {
           fromId: p1.id,
           toId: p2.id,
           distanceMeters: 0,
@@ -166,7 +195,10 @@ export const buildDirectedDistanceMatrix = (
             isNetworkProven: true,
             isCoincident: true,
           },
-        });
+        };
+        entries.set(matrixKey, entry);
+        rowCells.push({ fromId: p1.id, toId: p2.id, provider: null, normalized: snapshotMatrixValue(entry) });
+        options.onProgress?.(i * points.length + j + 1, total);
         continue;
       }
 
@@ -179,7 +211,7 @@ export const buildDirectedDistanceMatrix = (
         stagingCache.set(coordKey, segment);
       }
 
-      entries.set(matrixKey, {
+      const entry: MatrixEntry = {
         fromId: p1.id,
         toId: p2.id,
         distanceMeters: segment.distanceMeters,
@@ -197,8 +229,12 @@ export const buildDirectedDistanceMatrix = (
           isNetworkProven: segment.isConnected,
           isCoincident: false,
         },
-      });
+      };
+      entries.set(matrixKey, entry);
+      rowCells.push({ fromId: p1.id, toId: p2.id, provider: snapshotProviderValue(segment), normalized: snapshotMatrixValue(entry) });
+      options.onProgress?.(i * points.length + j + 1, total);
     }
+    options.onRowComplete?.({ rowIndex: i, fromId: p1.id, pointCount: points.length, completedPairs: (i + 1) * points.length, totalPairs: total, cells: rowCells });
   }
 
   // Mescla o cache calculado e valida publishedCache somente ao concluir 100%
@@ -238,6 +274,7 @@ export async function buildDirectedDistanceMatrixAsync(
 
   for (let i = 0; i < points.length; i++) {
     const p1 = points[i];
+    const rowCells: MatrixCellSnapshot[] = [];
     for (let j = 0; j < points.length; j++) {
       processed++;
       if (processed % chunkSize === 0) {
@@ -253,7 +290,7 @@ export async function buildDirectedDistanceMatrixAsync(
       const matrixKey = makeMatrixKey(p1.id, p2.id);
 
       if (p1.id === p2.id) {
-        entries.set(matrixKey, {
+        const entry: MatrixEntry = {
           fromId: p1.id,
           toId: p2.id,
           distanceMeters: 0,
@@ -270,7 +307,10 @@ export async function buildDirectedDistanceMatrixAsync(
             isNetworkProven: true,
             isCoincident: true,
           },
-        });
+        };
+        entries.set(matrixKey, entry);
+        rowCells.push({ fromId: p1.id, toId: p2.id, provider: null, normalized: snapshotMatrixValue(entry) });
+        options.onProgress?.(i * points.length + j + 1, total);
         continue;
       }
 
@@ -283,7 +323,7 @@ export async function buildDirectedDistanceMatrixAsync(
         stagingCache.set(coordKey, segment);
       }
 
-      entries.set(matrixKey, {
+      const entry: MatrixEntry = {
         fromId: p1.id,
         toId: p2.id,
         distanceMeters: segment.distanceMeters,
@@ -291,6 +331,7 @@ export async function buildDirectedDistanceMatrixAsync(
         isConnected: segment.isConnected,
         path: segment.path,
         streetNames: segment.streetNames,
+        ...(segment.timeBreakdown ? { timeBreakdown: segment.timeBreakdown, timeEvents: segment.timeEvents } : {}),
         evidence: segment.evidence ?? {
           source: segment.isConnected ? "network" : "unavailable",
           category: segment.isConnected ? "network" : "unavailable",
@@ -300,10 +341,13 @@ export async function buildDirectedDistanceMatrixAsync(
           isNetworkProven: segment.isConnected,
           isCoincident: false,
         },
-      });
+      };
+      entries.set(matrixKey, entry);
+      rowCells.push({ fromId: p1.id, toId: p2.id, provider: snapshotProviderValue(segment), normalized: snapshotMatrixValue(entry) });
 
       options.onProgress?.(processed, total);
     }
+    options.onRowComplete?.({ rowIndex: i, fromId: p1.id, pointCount: points.length, completedPairs: (i + 1) * points.length, totalPairs: total, cells: rowCells });
   }
 
   // Publica cache apenas ao completar 100%

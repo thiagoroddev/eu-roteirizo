@@ -33,6 +33,7 @@ import { walkTarget } from "./vehicleAnchor";
 import { countedFinalLegMeters, measureAnchorWalk } from "./walkBreakdown";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
 import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, resolveReferenceStops, type ReferenceRunAttempt } from "./referenceEvaluation";
+import { LabRunEventSinkError, type LabRunEventPublisher } from "./runEvents";
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -60,6 +61,7 @@ export interface LabRunRequest {
   readonly assumptions?: Partial<OperationalAssumptions>;
   /** Roteiro humano a avaliar depois das receitas. Campo próprio: a barreira apaga `scenario.referenceRoute`. */
   readonly reference?: ExportedRouteReference;
+  readonly onEvent?: LabRunEventPublisher;
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
@@ -203,6 +205,26 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   let stopMatrix: DirectedDistanceMatrix | null = null;
   let commonPreparationMs = 0;
 
+  const buildObservedMatrix = async (matrixId: "deliveries" | "stops", points: readonly MatrixPoint[]): Promise<DirectedDistanceMatrix> => {
+    const totalPairs = points.length * points.length;
+    request.onEvent?.({ type: "matrix.started", data: { matrixId, pointCount: points.length, totalPairs } });
+    const progressStep = Math.max(1, Math.ceil(totalPairs / 100));
+    let lastProgress = 0;
+    const matrix = await buildDirectedDistanceMatrixAsync(points, request.roadProvider, {
+      budget: budgetController,
+      signal: request.budget?.abortSignal,
+      onProgress: (completedPairs, total) => {
+        if (completedPairs - lastProgress >= progressStep || completedPairs === total) {
+          request.onEvent?.({ type: "matrix.progress", data: { matrixId, completedPairs, totalPairs: total } });
+          lastProgress = completedPairs;
+        }
+      },
+      onRowComplete: (row) => request.onEvent?.({ type: "matrix.row", data: { matrixId, row } }),
+    });
+    request.onEvent?.({ type: "matrix.completed", data: { matrixId, pointCount: points.length, totalPairs } });
+    return matrix;
+  };
+
   try {
     budgetController.checkCancelled();
 
@@ -228,10 +250,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         });
       }
 
-      deliveryMatrix = await buildDirectedDistanceMatrixAsync(deliveryPoints, request.roadProvider, {
-        budget: budgetController,
-        signal: request.budget?.abortSignal,
-      });
+      deliveryMatrix = await buildObservedMatrix("deliveries", deliveryPoints);
     }
 
     // 2.2 Preparação de paradas e matriz de âncoras para receitas agrupadas (se houver)
@@ -274,14 +293,12 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       }
 
       budgetController.setPhase("matrix");
-      stopMatrix = await buildDirectedDistanceMatrixAsync(stopPoints, request.roadProvider, {
-        budget: budgetController,
-        signal: request.budget?.abortSignal,
-      });
+      stopMatrix = await buildObservedMatrix("stops", stopPoints);
     }
 
     commonPreparationMs = Date.now() - prepStart;
   } catch (prepErr) {
+    if (prepErr instanceof LabRunEventSinkError) throw prepErr;
     const isCancelled = prepErr instanceof ExecutionCancelledError || Boolean(request.budget?.abortSignal?.aborted);
     const isBudgetExhausted = prepErr instanceof BudgetExhaustedError;
 
@@ -489,6 +506,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       attempts.push(attempt);
       request.onAttemptComplete?.(attempt);
     } catch (err) {
+      if (err instanceof LabRunEventSinkError) throw err;
       if (err instanceof ExecutionCancelledError) {
         let attempt: LabRunAttempt = {
           attemptId,

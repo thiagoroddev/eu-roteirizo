@@ -13,6 +13,8 @@ import { assignVehicleAnchors } from "./vehicleAnchor";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { haversine } from "../../../src/utils/routing/geo";
 import { HIERARCHICAL_GROUPING_ID, SEQUENTIAL_GROUPING_ID } from "../grouping/strategies";
+import { createLabRunEventPublisher, type LabRunEvent } from "./runEvents";
+import { timeLegFixture } from "./__fixtures__/timeLeg";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
 const createMockRoadProvider = (): RoadRoutingProvider => ({
@@ -118,6 +120,79 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     const visualChange = await executeLabRun({ ...request, scenario: { ...scenario, importedOrder: [...scenario.importedOrder].reverse() } });
     expect(visualChange.attempts[0].comparisonContext).toEqual(manifest.attempts[0].comparisonContext);
     expect(reEvaluateRunManifest({ ...replay, status: "cancelled", winningAttemptId: null }, PRESET_MODELED_TIME).winningAttemptId).toBeNull();
+  });
+
+  it("capturar eventos não altera a rota, métricas, score ou elegibilidade", async () => {
+    const request = {
+      runId: "event-observer-parity",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph",
+      recipes: [registry.getRecipe("nearest-neighbor-road-v1")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    };
+    const baseline = await executeLabRun(request);
+    const events: LabRunEvent[] = [];
+    const observed = await executeLabRun({
+      ...request,
+      onEvent: createLabRunEventPublisher(request.runId, (event) => events.push(event)),
+    });
+    const outcomes = (manifest: typeof baseline) =>
+      manifest.attempts.map((attempt) => ({
+        status: attempt.status,
+        validity: attempt.validity,
+        validityErrors: attempt.validityErrors,
+        routeSequence: attempt.routeSequence,
+        metrics: attempt.metrics,
+        score: attempt.score,
+        eligibility: attempt.eligibility,
+        decisionTrace: attempt.decisionTrace,
+      }));
+
+    expect(outcomes(observed)).toEqual(outcomes(baseline));
+    expect(observed.winningAttemptId).toBe(baseline.winningAttemptId);
+    expect(events.filter((event) => event.type === "matrix.started")).toHaveLength(1);
+    expect(events.filter((event) => event.type === "matrix.row")).toHaveLength(scenario.deliveries.length);
+    const lastProgress = events.filter((event) => event.type === "matrix.progress").at(-1);
+    expect(lastProgress?.type === "matrix.progress" ? lastProgress.data.completedPairs : 0).toBe(scenario.deliveries.length ** 2);
+  });
+
+  it("mantém parcelas do motor por tempo nas pernas publicadas pelo runner", async () => {
+    const fixture = timeLegFixture(17, 2);
+    const timeProvider: RoadRoutingProvider = {
+      findRoute: () => ({
+        distanceMeters: fixture.vehicleDistanceMeters,
+        durationSeconds: fixture.vehicleDurationSeconds,
+        path: fixture.vehiclePathCoordinates,
+        streetNames: fixture.streetNames,
+        isConnected: true,
+        evidence: fixture.evidence,
+        timeBreakdown: fixture.timeBreakdown,
+        timeEvents: fixture.timeEvents,
+      }),
+    };
+    const smallScenario = createIndividualScenario({
+      id: "async-time-evidence",
+      title: "Preservação de evidência temporal",
+      deliveries: [
+        { pointId: "time_a", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "time_pkg_a" }] },
+        { pointId: "time_b", coordinate: { lat: -22.958, lng: -43.198 }, packages: [{ id: "time_pkg_b" }] },
+      ],
+    });
+
+    const manifest = await executeLabRun({
+      runId: "async-time-evidence",
+      scenario: smallScenario,
+      roadProvider: timeProvider,
+      roadGraphFingerprint: "time-evidence-fixture",
+      recipes: [registry.getRecipe("imported-order-individual")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+    const deliveryLegs = manifest.attempts[0]?.legs?.filter((leg) => leg.toDeliveryId) ?? [];
+
+    expect(deliveryLegs.length).toBeGreaterThan(0);
+    expect(deliveryLegs.map((leg) => leg.timeBreakdown)).toEqual(deliveryLegs.map(() => fixture.timeBreakdown));
+    expect(deliveryLegs.map((leg) => leg.timeEvents)).toEqual(deliveryLegs.map(() => fixture.timeEvents));
   });
 
   it.each(["one_way", "round_trip"] as const)("individual and grouped singletons share access policy %s", async (accessPolicy) => {

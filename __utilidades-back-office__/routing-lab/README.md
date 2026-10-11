@@ -50,9 +50,23 @@ npm run lab:explain -- --file experimento.json --recipe nearest-neighbor-road-v1
 npm run lab:explain -- --file experimento.json --json
 ```
 
+### 2.4. Diário incremental de uma rodada Node
+
+`lab:run` grava `events.ndjson` no diretório da rodada, abrindo o arquivo antes de preparar os provedores. Cada linha é um evento JSON independente com `schemaVersion`, `runId`, sequência crescente, instante UTC, tipo e dados. Acompanhe a execução com:
+
+```bash
+tail -f .mentor-saidas/routing-lab/<runId>/events.ndjson
+```
+
+O contrato v1 registra início e fases, chamadas HTTP do Valhalla (método, caminho, corpo/hash da requisição e status, duração e corpo/hash da resposta), progresso e linhas da matriz dirigida antes/depois da normalização, início/fim de tentativas e status terminal. Valores não finitos da matriz são strings (`"Infinity"`, `"-Infinity"`, `"NaN"`) para não virarem `null` silenciosamente em JSON. `summary.json` continua sendo o artefato consolidado; o evento `run.terminal` só aparece quando o diário permaneceu gravável. Uma falha de escrita aborta a execução e não deve ser interpretada como rodada completa.
+
+Os eventos incluem coordenadas necessárias para reproduzir as requisições e podem conter geometrias e nomes de vias devolvidos pelo motor. Esta captura não registra nomes de destinatários, telefones ou CPF; não compartilhe o diretório sem avaliar os dados de localização. Headers, credenciais, host e query string do serviço não entram nos eventos. O CLI declara no evento inicial o que capturou e o que ficou fora: nesta versão ainda faltam Overpass, HTTP do OR-Tools, worker do navegador e decisões internas do solver.
+
+O diário melhora a observabilidade e a obtenção de evidência durante a execução; não certifica a correção da rede real, não prova optimalidade e não deve ser usado sozinho para comparar eficiência. A instrumentação síncrona adiciona custo de I/O, então a comparação de desempenho exige campanha separada e protocolo de medição. O schema é versionado para consumidores rejeitarem ou tratarem explicitamente versões que não conhecem.
+
 ---
 
-### 2.4. Ambiente dos testes de integração OR-Tools
+### 2.5. Ambiente dos testes de integração OR-Tools
 
 A CI usa Python **3.14.4** e OR-Tools **9.15.6755**. As dependências Python diretas e transitivas estão fixadas em `requirements-ortools.txt`. Para reproduzir esse ambiente em Linux:
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { Coordinate } from "../core/types";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { LabRunAttempt } from "../core/manifest";
+import { createLabRunEventPublisher, type LabRunEvent } from "../core/runEvents";
 import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider, decodeValhallaShape, enrichAttemptWithValhallaRoutes } from "./valhallaProvider";
 import { VALHALLA_ROUTE_SHAPE, VALHALLA_TRACE_ATTRIBUTES_LEG } from "../core/__fixtures__/valhallaTraceAttributes";
 
@@ -12,6 +13,101 @@ describe("valhallaProvider.ts - Provedor Valhalla com Matriz Pré-Calculada e Ca
 
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("captura corpos e hashes HTTP sem registrar host, credenciais ou query string", async () => {
+    const events: LabRunEvent[] = [];
+    const publish = createLabRunEventPublisher(
+      "run_http_capture",
+      (event) => events.push(event),
+      () => "2026-10-10T12:00:00.000Z"
+    );
+    const responseBody = JSON.stringify({ sources_to_targets: [[{ distance: 0, time: 0 }]] });
+    const fetchMock = vi.fn(async () => new Response(responseBody, { status: 200, headers: { "content-type": "application/json" } }));
+    const secretUrl = "https://user:credential@valhalla.example/base?token=do-not-log";
+    const client = new ValhallaClient(secretUrl, { fetchFn: fetchMock as unknown as typeof fetch, onEvent: publish });
+
+    await client.sourcesToTargets([pA], "auto");
+
+    expect(events.map((event) => event.type)).toEqual(["provider.request", "provider.response"]);
+    const request = events[0];
+    const response = events[1];
+    expect(request.type).toBe("provider.request");
+    expect(response.type).toBe("provider.response");
+    if (request.type === "provider.request" && response.type === "provider.response") {
+      expect(request.data.path).toBe("/base");
+      expect(request.data.method).toBe("POST");
+      expect(request.data.requestBody).toContain('"costing":"auto"');
+      expect(request.data.requestHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(response.data.status).toBe(200);
+      expect(response.data.responseBody).toBe(responseBody);
+      expect(response.data.responseHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(response.data.responseBodyCaptured).toBe(true);
+    }
+    const serialized = JSON.stringify(events);
+    expect(serialized).not.toContain("credential");
+    expect(serialized).not.toContain("do-not-log");
+    expect(serialized).not.toContain("valhalla.example");
+  });
+
+  it("registra resposta HTTP não-2xx antes de propagar a falha de matriz", async () => {
+    const events: LabRunEvent[] = [];
+    const publish = createLabRunEventPublisher("run_http_status", (event) => events.push(event));
+    const body = JSON.stringify({ error: "tile is unavailable" });
+    const client = new ValhallaClient("http://127.0.0.1:8002", {
+      fetchFn: vi.fn(async () => new Response(body, { status: 503 })) as unknown as typeof fetch,
+      onEvent: publish,
+    });
+
+    await expect(client.sourcesToTargets([pA], "auto")).rejects.toThrow(/HTTP 503/);
+    expect(events.map((event) => event.type)).toEqual(["provider.request", "provider.response"]);
+    const response = events[1];
+    expect(response.type === "provider.response" ? response.data.responseBody : undefined).toBe(body);
+    expect(response.type === "provider.response" ? response.data.ok : true).toBe(false);
+  });
+
+  it("captura as rotas de /route e /trace_attributes com requestId correlacionável", async () => {
+    const events: LabRunEvent[] = [];
+    const publish = createLabRunEventPublisher("run_route_trace", (event) => events.push(event));
+    const routeBody = JSON.stringify({ trip: { summary: { time: 30, length: 0.3 }, legs: [{ shape: "", summary: { time: 30, length: 0.3 }, maneuvers: [] }] } });
+    const traceBody = JSON.stringify({ edges: [{ id: 1 }], shape: "" });
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const pathname = new URL(String(input)).pathname;
+      return new Response(pathname === "/route" ? routeBody : traceBody, { status: 200, headers: { "content-type": "application/json" } });
+    });
+    const client = new ValhallaClient("http://127.0.0.1:8002", { fetchFn: fetchMock as unknown as typeof fetch, onEvent: publish });
+
+    const route = await client.route(pA, pB, "auto");
+    const trace = await client.traceAttributes([pA, pB]);
+
+    expect(route.distanceMeters).toBe(300);
+    expect(trace).not.toBeNull();
+    expect(events.map((event) => event.type)).toEqual(["provider.request", "provider.response", "provider.request", "provider.response"]);
+    const requests = events.filter((event) => event.type === "provider.request");
+    expect(requests.map((event) => (event.type === "provider.request" ? event.data.path : ""))).toEqual(["/route", "/trace_attributes"]);
+    expect(requests[0]?.type === "provider.request" ? requests[0].data.requestId : "").toBe("valhalla-1");
+    expect(requests[1]?.type === "provider.request" ? requests[1].data.requestId : "").toBe("valhalla-2");
+  });
+
+  it("registra erro de rede sanitizado e não inclui o endpoint", async () => {
+    const events: LabRunEvent[] = [];
+    const publish = createLabRunEventPublisher("run_http_error", (event) => events.push(event));
+    const endpoint = "https://user:credential@valhalla.example:8443/private";
+    const client = new ValhallaClient(endpoint, {
+      fetchFn: vi.fn(async () => {
+        throw new Error(`fetch failed ${endpoint}/sources_to_targets?token=secret`);
+      }) as unknown as typeof fetch,
+      onEvent: publish,
+    });
+
+    await expect(client.sourcesToTargets([pA], "auto")).rejects.toThrow(/Valhalla indisponível/);
+    expect(events.map((event) => event.type)).toEqual(["provider.request", "provider.error"]);
+    const serialized = JSON.stringify(events);
+    expect(serialized).not.toContain("credential");
+    expect(serialized).not.toContain("valhalla.example");
+    expect(serialized).not.toContain("secret");
+    const error = events[1];
+    expect(error.type === "provider.error" ? error.data.message : "").toContain("[valhalla-endpoint]");
   });
 
   it("precomputed cache answers synchronously without subsequent http calls", async () => {

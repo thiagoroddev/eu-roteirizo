@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll, vi } from "vitest";
 import { parseCliArgs, runLabCli } from "./run";
-import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createIndividualScenario } from "../core/scenario";
@@ -49,6 +49,169 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
     expect(savedMd).toContain("# Relatório de Rodada de Laboratório: test_cli_run_001");
     expect(savedMd).toContain("Ordem Original de Importação");
     expect(savedMd).toContain("Vizinho Mais Próximo");
+  });
+
+  it("persiste eventos NDJSON antes da primeira chamada e mantém o resultado da CLI", async () => {
+    const outDir = join(tempDir, "event-stream-success");
+    mkdirSync(outDir, { recursive: true });
+    const scenario = createIndividualScenario({
+      id: "scenario_event_stream",
+      title: "Captura incremental",
+      deliveries: [
+        { pointId: "event_a", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "event_pkg_a" }] },
+        { pointId: "event_b", coordinate: { lat: -22.958, lng: -43.198 }, packages: [{ id: "event_pkg_b" }] },
+      ],
+    });
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      expect(existsSync(join(outDir, "events.ndjson"))).toBe(true);
+      const firstLine = readFileSync(join(outDir, "events.ndjson"), "utf8").split("\n")[0];
+      expect(JSON.parse(firstLine).type).toBe("run.started");
+      const requestBody = JSON.parse(String(init?.body)) as { sources: unknown[] };
+      const count = requestBody.sources.length;
+      const matrix = Array.from({ length: count }, (_, from) => Array.from({ length: count }, (_, to) => ({ distance: from === to ? 0 : 0.1, time: from === to ? 0 : 10 })));
+      expect(new URL(String(input)).pathname).toBe("/sources_to_targets");
+      return new Response(JSON.stringify({ sources_to_targets: matrix }), { status: 200, headers: { "content-type": "application/json" } });
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      const manifest = await runLabCli({
+        runId: "event_stream_success",
+        outputDir: outDir,
+        scenario,
+        recipeIds: ["nearest-neighbor-road-v1"],
+        motor: "valhalla",
+      });
+      const lines = readFileSync(join(outDir, "events.ndjson"), "utf8").trimEnd().split("\n");
+      const events = lines.map((line) => JSON.parse(line) as { sequence: number; type: string; data: Record<string, unknown> });
+
+      expect(manifest.status).toBe("completed");
+      // A preparação compartilhada calcula as matrizes de carro e caminhada.
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(events[0]?.type).toBe("run.started");
+      expect(events.at(-1)?.type).toBe("run.terminal");
+      expect(events.at(-1)?.data.status).toBe("complete");
+      expect(events.map((event) => event.sequence)).toEqual(events.map((_, index) => index + 1));
+      expect(events.some((event) => event.type === "provider.request")).toBe(true);
+      expect(events.some((event) => event.type === "provider.response")).toBe(true);
+      expect(events.some((event) => event.type === "matrix.row")).toBe(true);
+      expect(events.some((event) => event.type === "matrix.progress")).toBe(true);
+      expect(events.some((event) => event.type === "attempt.started")).toBe(true);
+      expect(events.some((event) => event.type === "attempt.completed")).toBe(true);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it.skipIf(process.platform !== "linux" || !existsSync("/dev/full"))("falha do diário impede iniciar o provedor e publicar uma rodada completa", async () => {
+    const outDir = join(tempDir, "event-stream-write-failure");
+    mkdirSync(outDir, { recursive: true });
+    symlinkSync("/dev/full", join(outDir, "events.ndjson"));
+    const fetchMock = vi.fn();
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      await expect(runLabCli({ runId: "event_stream_failure", outputDir: outDir, motor: "valhalla" })).rejects.toThrow(/events\.ndjson/);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(existsSync(join(outDir, "summary.json"))).toBe(false);
+      expect(existsSync(join(outDir, "summary.md"))).toBe(false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("remove summaries se a escrita do marcador terminal falhar", async () => {
+    const outDir = join(tempDir, "event-stream-terminal-write-failure");
+    mkdirSync(outDir, { recursive: true });
+    const failTerminalWrite = (fd: number, bytes: Buffer, offset: number, length: number): number => {
+      const text = bytes.toString("utf8", offset, offset + length);
+      if (text.includes('"type":"run.terminal"')) throw Object.assign(new Error("disk full"), { code: "ENOSPC" });
+      return writeSync(fd, bytes, offset, length);
+    };
+
+    await expect(
+      runLabCli(
+        {
+          runId: "event_terminal_failure",
+          outputDir: outDir,
+          recipeIds: ["imported-order-individual"],
+        },
+        failTerminalWrite
+      )
+    ).rejects.toThrow(/events\.ndjson/);
+    expect(existsSync(join(outDir, "summary.json"))).toBe(false);
+    expect(existsSync(join(outDir, "summary.md"))).toBe(false);
+    const lines = readFileSync(join(outDir, "events.ndjson"), "utf8").trimEnd().split("\n");
+    expect(JSON.parse(lines.at(-1)!).type).toBe("phase.completed");
+    expect(lines.some((line) => JSON.parse(line).type === "run.terminal")).toBe(false);
+  });
+
+  it("fecha com status failed quando o provedor responde erro HTTP", async () => {
+    const outDir = join(tempDir, "event-stream-provider-failure");
+    mkdirSync(outDir, { recursive: true });
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ error: "service unavailable" }), { status: 503 })) as unknown as typeof fetch;
+
+    try {
+      await expect(runLabCli({ runId: "event_provider_failure", outputDir: outDir, motor: "valhalla" })).rejects.toThrow(/HTTP 503/);
+      const events = readFileSync(join(outDir, "events.ndjson"), "utf8")
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line) as { type: string; data: Record<string, unknown> });
+      expect(events.some((event) => event.type === "provider.response" && event.data.status === 503)).toBe(true);
+      expect(events.at(-1)?.type).toBe("run.terminal");
+      expect(events.at(-1)?.data.status).toBe("failed");
+      expect(existsSync(join(outDir, "summary.json"))).toBe(false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("fecha com status cancelled quando o sinal é abortado durante a preparação", async () => {
+    const outDir = join(tempDir, "event-stream-cancelled");
+    mkdirSync(outDir, { recursive: true });
+    const scenario = createIndividualScenario({
+      id: "scenario_event_cancel",
+      title: "Cancelamento durante preparação",
+      deliveries: [
+        { pointId: "cancel_a", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "cancel_pkg_a" }] },
+        { pointId: "cancel_b", coordinate: { lat: -22.958, lng: -43.198 }, packages: [{ id: "cancel_pkg_b" }] },
+      ],
+    });
+    const controller = new AbortController();
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const { sources } = JSON.parse(String(init?.body)) as { sources: unknown[] };
+      const count = sources.length;
+      const matrix = Array.from({ length: count }, (_, from) => Array.from({ length: count }, (_, to) => ({ distance: from === to ? 0 : 0.1, time: from === to ? 0 : 10 })));
+      if (fetchMock.mock.calls.length === 2) controller.abort("Teste cancelou depois das matrizes");
+      return new Response(JSON.stringify({ sources_to_targets: matrix }), { status: 200, headers: { "content-type": "application/json" } });
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      const manifest = await runLabCli({
+        runId: "event_cancelled",
+        outputDir: outDir,
+        scenario,
+        recipeIds: ["nearest-neighbor-road-v1"],
+        motor: "valhalla",
+        budget: { abortSignal: controller.signal },
+      });
+      const events = readFileSync(join(outDir, "events.ndjson"), "utf8")
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line) as { type: string; data: Record<string, unknown> });
+      expect(manifest.status).toBe("cancelled");
+      expect(events.at(-1)?.type).toBe("run.terminal");
+      expect(events.at(-1)?.data.status).toBe("cancelled");
+      expect(existsSync(join(outDir, "summary.json"))).toBe(true);
+      expect(JSON.parse(readFileSync(join(outDir, "summary.json"), "utf8")).status).toBe("cancelled");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 
   // Critério 7: Worker e CLI reproduzem mesmo caso sobre o mesmo snapshot

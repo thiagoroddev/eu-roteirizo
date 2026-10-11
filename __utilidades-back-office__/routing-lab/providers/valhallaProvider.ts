@@ -8,7 +8,8 @@
  */
 
 import type { Coordinate, RouteLeg, WalkingRouteSegment, ValhallaAdvancedOptions, ValhallaAutoOptions, ValhallaPedestrianOptions } from "../core/types";
-import type { LabRunAttempt } from "../core/manifest";
+import { sha256, type LabRunAttempt } from "../core/manifest";
+import { LabRunEventSinkError, type LabRunEventPublisher } from "../core/runEvents";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
 import {
   circuitSideReference,
@@ -60,27 +61,93 @@ export function decodeValhallaShape(shape: string): Coordinate[] {
 export interface ValhallaClientOptions {
   readonly fetchFn?: typeof fetch;
   readonly timeoutMs?: number;
+  readonly onEvent?: LabRunEventPublisher;
 }
 
 export class ValhallaClient {
   public readonly baseUrl: string;
   private readonly fetchFn: typeof fetch;
   private readonly timeoutMs: number;
+  private readonly onEvent?: LabRunEventPublisher;
+  private requestSequence = 0;
 
   constructor(baseUrl = "http://127.0.0.1:8002", options?: ValhallaClientOptions) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
     this.fetchFn = options?.fetchFn ?? (typeof fetch !== "undefined" ? fetch.bind(globalThis) : globalThis.fetch);
     this.timeoutMs = options?.timeoutMs ?? 30000;
+    this.onEvent = options?.onEvent;
+  }
+
+  private async fetchWithEvents(url: string, init?: RequestInit): Promise<Response> {
+    if (!this.onEvent) return this.fetchFn(url, init);
+
+    const requestId = `valhalla-${++this.requestSequence}`;
+    const method = init?.method ?? "GET";
+    const requestBody = typeof init?.body === "string" ? init.body : undefined;
+    let path = "/unknown";
+    try {
+      path = new URL(url).pathname;
+    } catch {
+      // Do not include an unparseable URL in evidence; the path is a diagnostic label only.
+    }
+    this.onEvent({
+      type: "provider.request",
+      data: { providerId: "valhalla", requestId, method, path, requestHash: requestBody === undefined ? null : sha256(requestBody), ...(requestBody !== undefined ? { requestBody } : {}) },
+    });
+
+    const startedAt = Date.now();
+    let response: Response;
+    try {
+      response = await this.fetchFn(url, init);
+    } catch (error) {
+      const original = error instanceof Error ? error.message : String(error);
+      // Redact the complete URL token before replacing the configured base. Replacing
+      // only baseUrl first would leave a suffix such as `/route?token=...` in the log.
+      const safeMessage = original
+        .replace(/https?:\/\/\S+/g, "[valhalla-endpoint]")
+        .split(this.baseUrl)
+        .join("[valhalla-endpoint]")
+        .slice(0, 500);
+      this.onEvent({
+        type: "provider.error",
+        data: { providerId: "valhalla", requestId, durationMs: Math.max(0, Date.now() - startedAt), errorClass: error instanceof Error ? error.name : "UnknownError", message: safeMessage },
+      });
+      throw error;
+    }
+
+    let responseBody: string | undefined;
+    if (typeof response.clone === "function") {
+      try {
+        responseBody = await response.clone().text();
+      } catch (error) {
+        throw new LabRunEventSinkError("Não foi possível capturar o corpo da resposta Valhalla.", { cause: error });
+      }
+    }
+    this.onEvent({
+      type: "provider.response",
+      data: {
+        providerId: "valhalla",
+        requestId,
+        status: Number.isFinite(response.status) ? response.status : 0,
+        ok: response.ok,
+        durationMs: Math.max(0, Date.now() - startedAt),
+        responseHash: responseBody === undefined ? null : sha256(responseBody),
+        responseBodyCaptured: responseBody !== undefined,
+        ...(responseBody !== undefined ? { responseBody } : {}),
+      },
+    });
+    return response;
   }
 
   public async checkHealth(signal?: AbortSignal): Promise<boolean> {
     try {
-      const resp = await this.fetchFn(`${this.baseUrl}/status`, {
+      const resp = await this.fetchWithEvents(`${this.baseUrl}/status`, {
         method: "GET",
         signal,
       });
       return resp.ok;
-    } catch {
+    } catch (error) {
+      if (error instanceof LabRunEventSinkError) throw error;
       return false;
     }
   }
@@ -106,7 +173,7 @@ export class ValhallaClient {
     const combinedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
 
     try {
-      const res = await this.fetchFn(`${this.baseUrl}/sources_to_targets`, {
+      const res = await this.fetchWithEvents(`${this.baseUrl}/sources_to_targets`, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify(body),
@@ -120,6 +187,7 @@ export class ValhallaClient {
       return (await res.json()) as { sources_to_targets: { time: number | null; distance: number | null }[][] };
     } catch (err) {
       clearTimeout(timeoutId);
+      if (err instanceof LabRunEventSinkError) throw err;
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(`Valhalla indisponível ou erro na matriz (${this.baseUrl}): ${msg}. Certifique-se de iniciar o serviço: node __utilidades-back-office__/valhalla/servir.mjs`);
     }
@@ -143,7 +211,7 @@ export class ValhallaClient {
       body.costing_options = costingOptions;
     }
     try {
-      const res = await this.fetchFn(`${this.baseUrl}/route`, {
+      const res = await this.fetchWithEvents(`${this.baseUrl}/route`, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify(body),
@@ -164,7 +232,8 @@ export class ValhallaClient {
         distanceMeters: Math.round(data.trip.summary.length * 1000),
         path: shape ? decodeValhallaShape(shape) : [from, to],
       };
-    } catch {
+    } catch (error) {
+      if (error instanceof LabRunEventSinkError) throw error;
       return {
         durationSeconds: Infinity,
         distanceMeters: Infinity,
@@ -188,7 +257,7 @@ export class ValhallaClient {
     const combinedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
 
     try {
-      const res = await this.fetchFn(`${this.baseUrl}/route`, {
+      const res = await this.fetchWithEvents(`${this.baseUrl}/route`, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify(body),
@@ -241,12 +310,13 @@ export class ValhallaClient {
     const body: Record<string, unknown> = { shape: path.map((p) => ({ lat: p.lat, lon: p.lng })), shape_match: "edge_walk", costing: "auto" };
     if (costingOptions) body.costing_options = costingOptions;
     try {
-      const res = await this.fetchFn(`${this.baseUrl}/trace_attributes`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body), signal });
+      const res = await this.fetchWithEvents(`${this.baseUrl}/trace_attributes`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body), signal });
       if (!res.ok) return null;
       const data = (await res.json()) as { edges?: ValhallaTraceEdge[]; shape?: string };
       if (!data.edges || data.edges.length === 0) return null;
       return { edges: data.edges, shape: data.shape ? decodeValhallaShape(data.shape) : [...path] };
-    } catch {
+    } catch (error) {
+      if (error instanceof LabRunEventSinkError) throw error;
       return null;
     }
   }
