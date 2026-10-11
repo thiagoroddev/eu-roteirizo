@@ -128,26 +128,26 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
     onEvent: ctx.onEvent,
   });
 
-  const isSuccess = response.status === "SUCCESS";
-  const isTimeout = response.status === "TIMEOUT";
+  const isSuccess = response.status === "SUCCESS" || response.status === "PARTIAL_SUCCESS" || response.status === "OPTIMAL";
+  const budgetExhausted = response.status === "TIMEOUT" || response.status === "PARTIAL_SUCCESS";
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
 
   if (isSuccess && response.sequence.length > 0) {
     const cleanSequence = response.sequence.filter((id) => id !== "start-external" && id !== "end-external");
     const decisionTrace =
       (ctx.captureDecisionTrace ?? true) && cleanSequence.length > 1
-        ? generateSequenceDecisionTraces(cleanSequence, ctx.scenario.deliveries, ctx.matrix, `Sequência otimizada pelo Google OR-Tools (${response.rawStatusName})`)
+        ? generateSequenceDecisionTraces(cleanSequence, ctx.scenario.deliveries, ctx.matrix, `Sequência retornada pelo Google OR-Tools (${response.rawStatusName})`)
         : undefined;
 
     return {
       sequence: cleanSequence,
       operationsCount,
-      budgetExhausted: false,
+      budgetExhausted,
       decisionTrace,
       diagnostics: [
         `Google OR-Tools v${response.solverVersion} [${response.rawStatusName}]`,
         ...response.diagnostics,
-        `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        `Custo retornado pelo bridge: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
         `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
@@ -156,7 +156,7 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
   return {
     sequence: [],
     operationsCount,
-    budgetExhausted: isTimeout,
+    budgetExhausted,
     diagnostics: [`Google OR-Tools falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`],
   };
 }
@@ -285,8 +285,8 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
     onEvent: ctx.onEvent,
   });
 
-  const isSuccess = response.status === "SUCCESS";
-  const isTimeout = response.status === "TIMEOUT";
+  const isSuccess = response.status === "SUCCESS" || response.status === "PARTIAL_SUCCESS" || response.status === "OPTIMAL";
+  const budgetExhausted = response.status === "TIMEOUT" || response.status === "PARTIAL_SUCCESS";
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
 
   if (isSuccess && response.sequence.length > 0) {
@@ -294,11 +294,11 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
     return {
       sequence: cleanSequence,
       operationsCount,
-      budgetExhausted: false,
+      budgetExhausted,
       diagnostics: [
         `Google OR-Tools (Paradas) v${response.solverVersion} [${response.rawStatusName}]`,
         ...response.diagnostics,
-        `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        `Custo retornado pelo bridge: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
         `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
@@ -307,7 +307,7 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
   return {
     sequence: [],
     operationsCount,
-    budgetExhausted: isTimeout,
+    budgetExhausted,
     diagnostics: [`Google OR-Tools (Paradas) falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`],
   };
 }

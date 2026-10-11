@@ -79,6 +79,8 @@ ROUTING_LAB_PYTHON=/tmp/roteirizo-ortools/bin/python npm run test:lab
 
 `ROUTING_LAB_PYTHON` seleciona o executável Python nos testes diretos e HTTP. Sem essa variável, os testes usam `python3` do `PATH`. Python ausente, pacote ausente, timeout ou falha ao iniciar o servidor reprovam a integração com diagnóstico; não são testes aprovados nem dispensas silenciosas. Os testes HTTP iniciam seu próprio serviço na porta 5057 e aguardam seu encerramento.
 
+O contrato do bridge preserva os nós inicial e final fixos na sequência e soma cada arco dirigido até o terminal, incluindo o retorno à origem. O retorno canônico distingue `SUCCESS`, `PARTIAL_SUCCESS`, `OPTIMAL`, `TIMEOUT`, `INFEASIBLE`, `NOT_SOLVED` e `FAILED`; somente `ROUTING_OPTIMAL` autoriza afirmar ótimo global. `ROUTING_SUCCESS` e `ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED` entregam soluções viáveis sem essa afirmação. O status parcial também marca o orçamento de busca como esgotado, pois a definição do OR-Tools informa que mais tempo poderia melhorar a solução. Nomes crus vêm do enum da versão instalada, e custos de serviço contam cada parada retornada uma vez; âncoras externas precisam chegar com serviço zero.
+
 ## 3. Catálogo de Receitas e Algoritmos
 
 | ID da Receita | Nome | Descrição |

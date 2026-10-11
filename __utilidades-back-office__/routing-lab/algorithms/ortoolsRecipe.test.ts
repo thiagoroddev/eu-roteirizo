@@ -381,4 +381,69 @@ describe("ortoolsRecipe", () => {
       expect(callArg.endIndex).toBe(1); // stop2
     });
   });
+
+  describe.each([
+    ["individual", runOrtoolsIndividual],
+    ["grouped", runOrtoolsGrouped],
+  ] as const)("partial OR-Tools search status · %s", (_name, runRecipe) => {
+    it("keeps the returned feasible sequence without claiming optimality", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "PARTIAL_SUCCESS",
+        rawStatusName: "ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 300,
+        serviceCost: 270,
+        totalCost: 570,
+        solveDurationMs: 1000,
+        solverVersion: "9.15.6755",
+        diagnostics: ["Busca interrompida com solução viável."],
+      });
+      const ctx: RecipeExecutionContext = {
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: PRESET_VEHICLE_DISTANCE,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      };
+
+      const result = await runRecipe(ctx);
+
+      expect(result.sequence).toEqual(["d1", "d2", "d3"]);
+      expect(result.budgetExhausted).toBe(true);
+      expect(result.diagnostics.some((entry) => entry.includes("ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED"))).toBe(true);
+      expect(result.diagnostics.some((entry) => entry.includes("ROUTING_OPTIMAL"))).toBe(false);
+      expect(result.diagnostics.some((entry) => entry.includes("Custo retornado pelo bridge"))).toBe(true);
+      if (_name === "individual") {
+        const chosenCandidate = result.decisionTrace?.[0]?.candidatesEvaluated.find((candidate) => candidate.chosen);
+        expect(chosenCandidate?.reason).toContain("Sequência retornada pelo Google OR-Tools");
+        expect(chosenCandidate?.reason).not.toContain("Sequência otimizada");
+      }
+    });
+
+    it("accepts an explicitly optimal solution", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "OPTIMAL",
+        rawStatusName: "ROUTING_OPTIMAL",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 300,
+        serviceCost: 270,
+        totalCost: 570,
+        solveDurationMs: 1000,
+        solverVersion: "9.15.6755",
+        diagnostics: ["Ótimo global comprovado pelo solver."],
+      });
+      const ctx: RecipeExecutionContext = {
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: PRESET_VEHICLE_DISTANCE,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      };
+
+      const result = await runRecipe(ctx);
+
+      expect(result.sequence).toEqual(["d1", "d2", "d3"]);
+      expect(result.diagnostics.some((entry) => entry.includes("ROUTING_OPTIMAL"))).toBe(true);
+    });
+  });
 });

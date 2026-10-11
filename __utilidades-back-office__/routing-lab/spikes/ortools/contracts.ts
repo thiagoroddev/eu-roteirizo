@@ -5,15 +5,15 @@
  * 1. Independência de Mapa: O solver consome matriz puramente matemática (custos dirigidos),
  *    sem conhecimento de coordenadas geográficas ou APIs de mapa externas.
  * 2. Rota Aberta vs Fechada: endIndex nulo ou indefinido declara TSP aberto (dummy end node com custo zero).
- * 3. Status Discriminatório: Proíbe classificar qualquer solução viável como "OPTIMAL"
- *    sem prova matemática formal emitida pelo solver (ROUTING_SUCCESS = viável).
+ * 3. Status Discriminatório: sucesso, solução parcial, timeout, falha e inviabilidade são estados distintos.
+ *    Só ROUTING_OPTIMAL comprova ótimo; ROUTING_SUCCESS e ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED são viáveis.
  */
 
 export type OrtoolsFirstSolutionStrategy = "PATH_CHEAPEST_ARC" | "SAVINGS" | "CHRISTOFIDES" | "PARALLEL_CHEAPEST_INSERTION" | "LOCAL_CHEAPEST_INSERTION" | "GLOBAL_CHEAPEST_ARC" | "AUTOMATIC";
 
 export type OrtoolsLocalSearchMetaheuristic = "GUIDED_LOCAL_SEARCH" | "SIMULATED_ANNEALING" | "TABU_SEARCH" | "GREEDY_DESCENT" | "AUTOMATIC";
 
-export type OrtoolsSolverStatus = "SUCCESS" | "TIMEOUT" | "INFEASIBLE" | "NOT_SOLVED" | "FAILED";
+export type OrtoolsSolverStatus = "SUCCESS" | "PARTIAL_SUCCESS" | "OPTIMAL" | "TIMEOUT" | "INFEASIBLE" | "NOT_SOLVED" | "FAILED";
 
 export interface OrtoolsSolveRequest {
   /** Matriz dirigida N x N com tempos ou distâncias finitos e não-negativos. */
@@ -37,9 +37,9 @@ export interface OrtoolsSolveRequest {
 export interface OrtoolsSolveResponse {
   /** Status canônico discriminatório da busca. */
   readonly status: OrtoolsSolverStatus;
-  /** Nome exato do status interno retornado pelo OR-Tools (ex.: ROUTING_SUCCESS). */
+  /** Nome exato do status interno da enumeração OR-Tools instalada (ex.: ROUTING_SUCCESS). */
   readonly rawStatusName: string;
-  /** Lista ordenada de nodeIds resultante da rota otimizada. */
+  /** Lista ordenada de nodeIds retornada pela busca, inclusive soluções parciais viáveis. */
   readonly sequence: readonly string[];
   /** Lista ordenada de índices de nós (0..N-1). */
   readonly orderIndices: readonly number[];

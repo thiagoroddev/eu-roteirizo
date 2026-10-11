@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Corrigir extremidades e códigos de status na ponte OR-Tools",
   "fatia_de": "TASK-BG-075",
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -21,9 +21,9 @@
   "requisitos": [],
   "sem_requisito_motivo": "Correção de adaptador interno do routing-lab vinculado ao épico de auditoria; sem nova regra de negócio do produto.",
   "criada_em": "10/10/26 22:25",
-  "iniciada_em": null,
-  "commit_base": null,
-  "concluida_em": null,
+  "iniciada_em": "10/10/26 22:30",
+  "commit_base": "9983512a703466935bc587fb85d28c8c8479e260",
+  "concluida_em": "10/10/26 22:58",
   "plano": {
     "versao": 2,
     "muda": [
@@ -33,6 +33,7 @@
       "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
       "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
       "__utilidades-back-office__/routing-lab/README.md",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/README.md",
       ".mentor-saidas/routing-lab/TASK-RF-100/"
     ],
     "criterios_aceite": [
@@ -45,7 +46,7 @@
         "teste": "providers/ortoolsServer.test.ts: ciclo assimétrico com retorno caro, uma entrega fixada no início e teste de início externo com serviço zero."
       },
       {
-        "texto": "Os nomes crus dos status 0–7 vêm da enumeração OR-Tools instalada, e o status canônico distingue parcial, sucesso, timeout, falha, inviável e não iniciado sem trocar falha por timeout.",
+        "texto": "Os nomes crus dos status 0–7 vêm da enumeração OR-Tools instalada, e o status canônico distingue parcial, sucesso, timeout, falha, inviável e não iniciado sem trocar falha por timeout; parcial preserva solução viável e marca o orçamento esgotado.",
         "teste": "providers/ortoolsServer.test.ts: tabela completa status→nome/status canônico usando a versão instalada; contracts.ts e ortoolsRecipe.test.ts: parcial com solução é aproveitável, inválido/erro não é sucesso."
       },
       {
@@ -198,16 +199,147 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "10/10/26 22:35",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:310114) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 22:56",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-testes-1791683763798.log",
+      "chave_cache": "d773cfe5ca22993ac9708798965be6b101bd540fc6a6548691773b4ce52bbb6b",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "10/10/26 22:54",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-tipos-1791683694557.log",
+      "chave_cache": "a1b780c94651eb92ca58f1d4e37011de24bad408b19f18c2f740df8f575a6c8c",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "10/10/26 22:55",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-lint-1791683719631.log",
+      "chave_cache": "e4489435a31f8c97b84afc0c94b7a4c84ecc2c25262470ad9bf68726ff19300f",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 22:56",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-build-1791683781121.log",
+      "chave_cache": "d18214866e62244eba2f0763e6561ae8f81b3170f8990e707cb4595ca81a896d",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 22:58",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Sem mudança de interface, mapa ou gesto; os contratos do bridge foram exercitados por testes determinísticos da função Python real, integração HTTP e suíte completa.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 22:58",
+  "validacao_motivo": "Sem mudança de interface, mapa ou gesto; os contratos do bridge foram exercitados por testes determinísticos da função Python real, integração HTTP e suíte completa.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-10-10--22h58--TASK-RF-100--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 22:57",
+    "commit_base": "9983512a703466935bc587fb85d28c8c8479e260",
+    "digest_do_codigo": "8ceec535bfa09d54e37c937a3fa0aa9ae8feaa6b3336f32f8ac3b139aa9e35af",
+    "duracao_ms": 1644,
+    "linhas_adicionadas": 429,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-100/evidence.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Revisei o diff de TASK-RF-100: extração de sequência e arcos dirigidos até o terminal, serviço de entregas/âncora externa, enum OR-Tools 0–7, classificação canônica, consumo individual/agrupado, diagnósticos, testes sintéticos e artefato de hashes. Confirmei que o status parcial preserva uma rota não vazia e marca budgetExhausted; `ROUTING_OPTIMAL` é a única fonte do rótulo OPTIMAL. Os valores geográficos usados pela regra do projeto permanecem operacionais; os casos desta tarefa usam apenas IDs sintéticos. O script histórico `spike_solver.py` foi distinguido da ponte integrada e não foi alterado nesta fatia. Não conferi UI, rede real, OSM de campo ou qualidade de rotas reais, pois a mudança é do contrato local e sua prova usa matrizes determinísticas.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "TASK-RF-100 corrigiu a extração de extremidades, o custo terminal e a semântica de status na ponte OR-Tools; todos os gates passaram e a revisão não encontrou defeitos.",
+    "aprendizados": [
+      "Some o custo percorrendo os índices de solução até o terminal: a lista de entregas sozinha perde o último arco e pode omitir o destino fixo.",
+      "ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED contém solução viável, mas mais tempo pode melhorá-la; preserve a sequência e sinalize orçamento esgotado.",
+      "Somente o enum ROUTING_OPTIMAL comprova ótimo global. Leia os nomes crus do enum instalado e mantenha sucesso viável, parcial, timeout e falha distintos.",
+      "No routing-lab, endereço/número/CEP/coordenada/ID isolado não é dado pessoal por si só; a revisão deve procurar associação concreta a uma pessoa antes de recomendar ocultação."
+    ],
+    "limites_conhecidos": [
+      "A correção B01/B02 não explica o salto de paradas 13 e 14 na rodada original de início externo/fim livre.",
+      "Os testes e a evidência usam matrizes sintéticas; não certificam qualidade de mapa, geocodificação, atendimento real ou eficiência em uma rota de campo.",
+      "O script histórico standalone `spike_solver.py` mantém um mapeamento separado e explicitamente não fornece a garantia do bridge integrado."
+    ]
+  }
 }

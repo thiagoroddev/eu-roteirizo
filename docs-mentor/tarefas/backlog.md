@@ -17,4 +17,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-100` | Corrigir extremidades e códigos de status na ponte OR-Tools | 8/8 de TASK-BG-075 | importante | normal | G/G | - | titulo-autossuficiente |
+| 1 | `TASK-RF-100` | Corrigir extremidades e códigos de status na ponte OR-Tools 🔍 | 8/8 de TASK-BG-075 | importante | normal | G/G | - | titulo-autossuficiente |
