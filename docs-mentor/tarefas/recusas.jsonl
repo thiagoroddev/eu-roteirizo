@@ -134,3 +134,5 @@
 {"quando":"11/10/26 05:44","comando":"task finalizar","alvo":"TASK-BG-079","impedimentos":["estado e \"concluida\", nao \"em-execucao\"","narrativa ausente"]}
 {"quando":"11/10/26 06:46","comando":"task finalizar","alvo":"TASK-BG-080","impedimentos":["tarefa versao 2 exige bloco \"```json mentor:memoria\" no Desfecho com resultado, aprendizados e limites_conhecidos"]}
 {"quando":"11/10/26 06:50","comando":"task finalizar","alvo":"TASK-BG-080","impedimentos":["estado e \"concluida\", nao \"em-execucao\"","narrativa ausente"]}
+{"quando":"11/10/26 18:54","comando":"task nova","alvo":"Campanhas geradas para conservação, integridade e matriz do laboratório","impedimentos":["origem aponta para TASK-BG-075 (familia desconhecida), que nao existe. Criar o registro duravel e parte de criar a tarefa"]}
+{"quando":"11/10/26 19:54","comando":"task finalizar","alvo":"TASK-TEST-008","impedimentos":["meio_de_validacao nao automatizado exige \"porque_nao_automatizado\" preenchido sem marcador"]}

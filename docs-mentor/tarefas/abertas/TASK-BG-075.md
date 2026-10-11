@@ -1,5 +1,15 @@
 # TASK-BG-075 · Detecção automática de falhas e avaliação científica do laboratório
 
+## Situação reconciliada · 11/10/2026
+
+Este épico continua aberto porque E e F não foram concluídas. As evidências das fatias registradas mostram: auditoria/oráculos e geração em TASK-RF-094/095; C1 em TASK-RF-096; C2a em TASK-RF-097; C2b concluída no CLI em TASK-RF-098/099; e D concluída em TASK-RF-100 e TASK-BG-076 a TASK-BG-080. TASK-CHORE-063 fixa o ambiente Python/OR-Tools usado nos gates. As correções aprovadas dessas fatias não devem ser reabertas nesta tarefa.
+
+C2b cobre o diário incremental, os eventos de matriz e a captura HTTP no CLI. A captura no worker/UI permaneceu fora do escopo de C2b. D inclui objetivo e métrica efetivos do OR-Tools, map matching, integridade das pernas e preservação de restrições de conversão nos snapshots Node.
+
+A frente E permanece ativa. TASK-TEST-008 executou E1: 100 casos por família (pacotes, rota e matriz), seed principal 750075 e replay da perda injetada (seed 750078, caminho `0:0`, contraexemplo mínimo `[[0]]`). A agregação rua+número foi classificada como normal. O relatório demonstrou separadamente um falso positivo `leg-sequence-mismatch` do auditor offline em entrega única com endpoints fixos; o controle de extremidades livres não apresenta a divergência. A emenda ao Portão 1 para cumprir o RNF-21 foi aprovada; Pino CLI foi incluído, os quatro gates passaram (177 arquivos, 2075 testes), seis critérios foram evidenciados e a revisão registrou zero achados. O mantenedor autorizou o Portão 2 e TASK-TEST-008 foi concluída pelo Mentor em 11/10/2026. E2/E3 seguem pendentes. F segue pendente para avaliação integrada de qualidade e eficiência com baselines comparáveis.
+
+A investigação e o plano originais abaixo são preservados como evidência histórica. Menções a C2b/D pendentes, à ponte sem correção ou a gates não executados descrevem o estado daquela rodada; o estado vigente é o registrado nesta reconciliação e nas tarefas concluídas. O achado de E1 sobre o falso positivo do auditor é classificado separadamente e não altera a conclusão sobre agrupamento normal rua+número.
+
 ## Ampliação solicitada pelo mantenedor
 
 O pedido posterior ampliou explicitamente a investigação para todo o processo: criação de romaneios, receitas, motores, matrizes, fórmulas, resultados, logs e ferramentas para detectar falhas sem depender de descoberta manual. A investigação inicial abaixo fica preservada. A campanha e o plano seguintes substituem o antigo recorte de implementação limitado à ponte OR-Tools. Não houve alteração de código do produto.
@@ -86,7 +96,7 @@ No caso atual, com partição fixa e peso veicular positivo, caminhada, atendime
 
 ## Destino e escopo pendente
 
-B01, B02 e B03 ficam nesta tarefa para planejamento da correção da ponte, com testes discriminatórios de extremos, custos, status e objetivo efetivo. R02 deve ser considerado no contrato de telemetria. R01 fica documentado como limite da medição; harmonizar matriz e traçado é uma decisão separada se exigir mudar ranking ou motor.
+B01, B02 e B03 são achados históricos. As correções validadas da ponte, do objetivo efetivo e da métrica local constam em TASK-RF-100, TASK-BG-076 e TASK-BG-077; não reabrir essas correções nesta frente E. R02 continua como limite de telemetria comparável para a avaliação F. R01 permanece limite de medição; qualquer mudança que altere ranking ou motor exige tarefa e aprovação próprias.
 
 Recomendação: conservar OR-Tools e corrigir seus adaptadores. Uma regra de atender sempre na primeira passagem seria uma restrição operacional nova e exige avaliação própria: pode piorar outras rotas e não elimina distância neste caso. Não foi solicitada sua implementação.
 
@@ -138,7 +148,7 @@ A CLI também aceita apenas parte da configuração da tela: não expõe seleç�
 
 O runtime `tsx` usado por `lab:run`, `lab:explain` e `lab:benchmark-ortools` não está declarado nem instalado neste checkout. Para a campanha usei o esbuild já instalado, sem instalar pacote ou modificar scripts do projeto. Foi preciso adaptar o empacotamento de XLSX a ESM com `createRequire`; isso é uma peculiaridade do arnés, não defeito do laboratório. Uma chamada inicial usou um nome inexistente para a consulta de status; foi corrigida para o endpoint real antes da captura válida.
 
-## Plano técnico integral proposto · Portão 1 pendente
+## Plano técnico inicial preservado · referência histórica da investigação
 
 <!-- mentor:plano:inicio -->
 
@@ -159,7 +169,7 @@ TASK-BG-075 passa a iniciativa guarda-chuva, aberta na reserva. As fatias abaixo
 3. **Property testing com fast-check.** Geradores com seed e redução automática de contraexemplos são adequados à cobertura combinatória. Recomendada numa fatia posterior; avaliar versão e custo antes da instalação. Não construir um framework próprio de fuzzing/shrinking. Fonte primária: https://fast-check.dev/docs/core-blocks/.
 4. **Solvers/exaustão como verdade de ordenação.** Enumeração independente para poucos pontos; limites inferior/superior para casos maiores. OR-Tools é participante, não oráculo único da própria ponte que tem defeitos. Heurísticas têm orçamento finito; gap positivo não significa erro de correção.
 
-Regularizar `tsx` como dependência de desenvolvimento travada no lockfile na fatia de execução. Os scripts já o usam; npx não deve baixar runtime implícito numa campanha. Alternativa esbuild existente funcionou nesta investigação, mas um launcher de bundles adicionaria infraestrutura de manutenção. Type stripping nativo não é adotado sem resolver imports e compatibilidade da stack atual. Fonte primária do runtime: https://github.com/privatenumber/tsx. Instalação continua pendente de aprovação; não foi feita nesta sessão.
+Na investigação inicial, tsx não estava instalado neste checkout e a campanha foi executada com esbuild. A dependência de desenvolvimento foi regularizada posteriormente em fatias concluídas; o estado atual do pacote está no package.json/lockfile. A decisão histórica não é uma pendência da frente E.
 
 ### Reuso, decisões e competências
 
@@ -274,11 +284,11 @@ Evidência: `.mentor-saidas/routing-lab/TASK-RF-095/`. TDD de B04, caracterizaç
 
 `core/manifest.ts:computeRoadGraphFingerprint` considera somente IDs/coordenadas de nós. Na contraprova da fatia B, três grafos com os mesmos nós/coordenadas e adjacências diferentes recebem `4174c99d75a3b61a7f282b81837368c53b4a2f731d2dceba6a8123ae1b407fb4`. O oráculo independente encontra ida e volta em `both`, somente ida em `forward` e nenhum caminho em `none`. Prova persistida em `verification.json`.
 
-Conclusão restrita: o fingerprint v1 não era suficiente para distinguir topologia/direções de uma execução. Não houve demonstração de uso indevido de cache nessa contraprova. A C2a troca a identidade em memória para `road-graph-v2`, que inclui arestas dirigidas e restrições presentes no grafo e preserva estabilidade à ordem de inserção. Isso não recupera `turnRestrictions` que o adaptador de snapshot Node já descartou ao carregar; esse limite de B05 e sua correção continuam na onda D. Não alterar ranking, pesos ou regras de roteamento por esse achado isolado.
+Conclusão restrita: o fingerprint v1 não era suficiente para distinguir topologia/direções de uma execução. Não houve demonstração de uso indevido de cache nessa contraprova. A C2a trocou a identidade em memória para road-graph-v2, que inclui arestas dirigidas e restrições presentes no grafo e preserva estabilidade à ordem de inserção. A pendência de snapshot foi encerrada pela TASK-BG-080, que restaura turnRestrictions no loader Node e compara a rota legal com um controle. Não alterar ranking, pesos ou regras de roteamento por esse achado isolado.
 
 
 ### Continuidade após PR #80 · C1 e C2
 
-PR #80 integrado pelo mantenedor em 10/10/2026 (2064e8d); PR #81 integrado em 10/10/2026 (73f4ab5). C1/TASK-RF-096 entrega contrato e resolução compartilhada de receitas/fórmulas/premissas, seleção estrita, revisão/template preservados e repasse equivalente de extremos/agrupamento/orçamento. Por ADR-012, C2 foi subdividida: C2a/TASK-RF-097 unifica preparação CLI/worker e identidade topológica local; C2b continua responsável por eventos incrementais, captura HTTP/matriz e proveniência persistida. Não declarar C completa enquanto C2b estiver pendente.
+PR #80 foi integrado pelo mantenedor em 10/10/2026 (2064e8d); PR #81 em 10/10/2026 (73f4ab5). C1/TASK-RF-096 entregou configuração compartilhada. C2a/TASK-RF-097 unificou preparação de provedores e identidade topológica. C2b/TASK-RF-098/099 concluiu no CLI o diário incremental, os eventos de matriz e a captura HTTP/proveniência do OR-Tools; não inclui captura worker/UI. Portanto, a fatia C registrada está concluída dentro desse limite declarado.
 
-Contraprovas contra a base: 11 asserções falharam e oito controles existentes passaram em node/run.test.ts. Três mutações de seleção, revisão e fallback de fórmula foram detectadas por asserções; fontes restauradas exatamente. As divergências de pontos Valhalla foram tratadas na C2a; a captura incremental e a limitação de snapshots/restrições permanecem em C2b/D. Evidências de C1 em `.mentor-saidas/routing-lab/TASK-RF-096/` e de C2a em `.mentor-saidas/routing-lab/TASK-RF-097/`.
+Contraprovas de C1: 11 asserções falharam e oito controles existentes passaram em node/run.test.ts; três mutações de seleção, revisão e fallback de fórmula foram detectadas. As divergências de pontos Valhalla foram tratadas em C2a. C2b CLI e os snapshots/restrições de D foram encerrados em TASK-RF-098/099 e TASK-BG-080. Evidências detalhadas estão nas narrativas concluídas de TASK-RF-096 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080.

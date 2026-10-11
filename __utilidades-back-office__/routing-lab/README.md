@@ -4,6 +4,14 @@ O **Laboratório de Roteirização** é um ambiente isolado de bancada experimen
 
 ---
 
+## Estado atual da iniciativa TASK-BG-075 · 11/10/2026
+
+A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1, TASK-TEST-008, executa campanhas offline com seed, replay e redução; E2/E3 e F continuam pendentes. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis.
+
+Rua normalizada + número identifica um ponto canônico. Vários pacotes podem continuar agrupados nesse marcador; a campanha mede conservação das ocorrências de pacotes, não igualdade entre pacotes e pontos.
+
+---
+
 ## 1. Princípios Arquiteturais
 
 1. **Isolamento Completo**: Nenhuma linha do motor de produção em `src/` foi modificada para viabilizar o laboratório.
@@ -135,7 +143,7 @@ A auditoria confere cobertura de endereços/pacotes, partição agrupada, extrem
 
 Para até oito entregas individuais, a enumeração verifica o menor **tempo veicular da matriz** respeitando extremos. Não certifica o objetivo operacional completo, agrupamento ótimo, legalidade dos dados OSM, geocodificação, calibração de serviço, desempenho ou ausência de todos os bugs. Acima do limite, o resultado exato fica inconclusivo. A referência Dijkstra independente trata grafos dirigidos e restrições de conversão nas fixtures pequenas; não substitui validação de campo.
 
-Controles e contraprovas ficam em `node/audit.test.ts` e `node/oracles.test.ts`. O agrupamento normal de três pontos/cinco pacotes é controle explícito. O plano `TASK-BG-075` separa as próximas entregas: fábrica compartilhada UI/Node, campanhas com captura completa e eventos em tempo real, correção dos defeitos comprovados, geração/redução de contraexemplos e medição de eficiência. Esta primeira entrega automatiza a auditoria de artefatos; não executa essa campanha inteira.
+Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa já concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 é a primeira campanha E1; E2/E3 e F, que compara qualidade e eficiência com baselines, permanecem pendentes.
 
 
 ## Geração reproduzível de romaneios (`lab:generate`, TASK-RF-095)
@@ -183,7 +191,7 @@ Importe `scenario.json` no laboratório ou use-o em `lab:run`. O arquivo preserv
 
 Para coordenadas fora da área operacional do Rio do importador de planilhas, use `--json-only`. Isso gera JSON/grafo sem XLSX; sem a opção, a CLI recusa a geração antes de escrever arquivos. Zero entregas gera JSON e resumo sem inventar uma linha de pacote.
 
-Validação: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; campanhas de receitas/motores e captura de eventos ao vivo pertencem à fatia C.
+Validação da fábrica: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; a campanha E1 está documentada separadamente abaixo.
 
 ### Configuração compartilhada de execução (C1)
 
@@ -203,4 +211,25 @@ C1 prova equivalência de seleção/configuração sobre fixtures e os adaptador
 
 `computeRoadGraphFingerprint` usa a identidade `road-graph-v2` no conteúdo SHA-256 e ordena nós, arestas dirigidas, atributos de arestas e restrições de conversão. A digestão permanece no formato hexadecimal de 64 caracteres, mas não coincide com a v1 histórica; não use fingerprints v1 e v2 como igualdade da mesma identidade topológica. O fingerprint descreve o `RoadGraph` em memória, não a versão de tiles ou o estado do serviço Valhalla. A carga de snapshots Node ainda descarta `turnRestrictions` (B05); preservar e aplicar essa restrição é uma correção posterior de D.
 
-Os testes usam respostas Valhalla falsas e verificam o mesmo conjunto de pontos e opções na CLI e no worker, além do controle de cinco pacotes em três endereços. Esta fatia não adiciona persistência de logs durante o cálculo. Journal NDJSON, eventos de matriz e captura HTTP/proveniência permanecem na C2b; conclusões sobre eficiência e o restante dos defeitos ainda exigem as ondas D–F.
+Os testes usam respostas Valhalla falsas e verificam o mesmo conjunto de pontos e opções na CLI e no worker, além do controle de cinco pacotes em três endereços. C2b foi concluída no CLI: o diário incremental, os eventos de matriz e a captura HTTP do OR-Tools estão registrados em TASK-RF-098/TASK-RF-099. Captura equivalente no worker/UI permanece fora desse escopo. As fatias D corrigiram os achados registrados e estão concluídas; eficiência integrada continua para F.
+
+
+## Campanhas de propriedades e replay · E1 / TASK-TEST-008
+
+Execute uma campanha offline com seed explícita:
+
+    npm run --silent lab:campaign -- --seed 750075 --runs 100
+
+O comando verifica conservação por multiconjunto de pacotes, integridade de sequência contra controles independentes de perda e duplicação e equivalência entre matriz síncrona, assíncrona e cacheada. Também aplica renomeação bijetiva de IDs, injeta uma perda de pacote para comprovar shrinking e grava seed/caminho de replay. O resultado padrão fica em .mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-<seed>/.
+
+Para reproduzir um contraexemplo exportado:
+
+    npm run --silent lab:campaign -- --replay .mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/counterexample.json --output /tmp/campaign-e1-replay
+
+Os relatórios são sintéticos, sem nome/CPF; endereços e números isolados não são ocultados por padrão. O relatório classifica o controle de agregação rua+número como comportamento normal. O caso de entrega única com início/fim fixos registra um falso positivo do auditor se o validador independente aceita a sequência e o controle livre não apresenta a mesma divergência; a campanha não corrige o auditor. Resultado sem controle discriminatório permanece inconclusivo.
+
+Execução de referência E1: seed 750075, 100 casos por família; seeds 750076/750077 isolam rota/matriz, e o controle de perda usa seed 750078 e replay `0:0`, reduzido a `[[0]]`. Manifesto e contraexemplo reproduzíveis estão em `.mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/`; replay confirmado em `replay/`.
+
+E1 não representa a avaliação F: não mede ganho, eficiência ou qualidade comparável. E2/E3 ampliam famílias de propriedades; F precisa de baselines e critérios de medição próprios.
+
+A CLI emite eventos estruturados Pino (campaign.started, campaign.completed e campaign.failed) em stderr; stdout contém somente o relatório JSON. Falhas usam nível error e não repetem mensagem de exceção nem caminho de arquivo. Consulte docs-mentor/padroes-de-stack/pino.md para a convenção da categoria routingLab.campaign.

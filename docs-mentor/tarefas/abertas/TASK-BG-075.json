@@ -26,14 +26,22 @@
   "concluida_em": null,
   "plano": {
     "muda": [
-      "__utilidades-back-office__/routing-lab/node/audit.ts",
-      "__utilidades-back-office__/routing-lab/node/audit.test.ts",
-      "__utilidades-back-office__/routing-lab/node/oracles.ts",
-      "__utilidades-back-office__/routing-lab/node/oracles.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts",
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.test.ts",
       "__utilidades-back-office__/routing-lab/README.md",
       "package.json",
       "package-lock.json",
-      "docs-mentor/padroes-de-stack/tsx.md"
+      "docs-mentor/padroes-de-stack/fast-check.md",
+      "docs-mentor/padroes-de-stack/pino.md",
+      "docs-mentor/contexto.json",
+      "docs-mentor/tarefas/abertas/TASK-TEST-008.md",
+      "docs-mentor/tarefas/abertas/TASK-TEST-008.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/"
     ],
     "criterios_aceite": [
       {
@@ -52,7 +60,7 @@
         "evidencia": null
       }
     ],
-    "impacto": "Iniciativa XG dividida antes de implementar. Próxima fatia G adiciona auditoria offline e regulariza runtime de CLI; fatias futuras refinam geração, captura/configuração, correções, propriedades e eficiência. Código do produto inalterado nesta sessão.",
+    "impacto": "Épico executado em fatias registradas: auditoria/oráculos e geração em TASK-RF-094/095; C1 em TASK-RF-096; C2a em TASK-RF-097; C2b concluída no CLI em TASK-RF-098/099; D concluída em TASK-RF-100 e TASK-BG-076 a TASK-BG-080. E1/TASK-TEST-008 foi concluída em 11/10/2026 com campanha offline, seeds/replay/shrinking e logging estruturado da CLI; os quatro gates passaram (177 arquivos, 2075 testes), seis critérios têm evidência, e a revisão registrou zero achados. E2/E3 e F seguem pendentes. Captura worker/UI continua fora de C2b. A fatia E1 não altera algoritmos, ranking, agregação nem custos de produção.",
     "riscos": [
       "Oráculo repetir o erro do código.",
       "Equivalência UI/CLI incompleta, defaults/fallbacks e proveniência insuficiente.",
@@ -62,11 +70,12 @@
       "Falso positivo ao confundir pacotes, endereços, pontos e paradas: preservar rua+número como um ponto; detectar perda pelo multiconjunto de identidades e conteúdo, com controle de agrupamento normal."
     ],
     "dependencias_novas": [
-      "Proposta: tsx devDependency com lockfile na fatia A; já invocado implicitamente pelos scripts atuais, ainda não instalado.",
-      "Futuro: fast-check devDependency em fatia própria; não autorizado nem instalado."
+      "tsx@4.23.15: runtime de desenvolvimento da CLI, instalado e registrado nas fatias anteriores.",
+      "fast-check@4.10.0: dependência dev adotada e aprovada para E1/TASK-TEST-008, com seed, replay e shrinking.",
+      "pino@10.4.0: dependência dev exata aprovada na emenda ao Portão 1 de E1 para logging estruturado da CLI."
     ],
-    "proporcionalidade": "Pediram detecção automática de todo o laboratório; evolução em fatias do executor existente, com oráculos e geradores, é proporcional ao escopo ampliado. XG exige divisão antes de execução; nenhuma mudança de produto nesta investigação.",
-    "versao": 2,
+    "proporcionalidade": "A iniciativa foi dividida e executada por fatias registradas. TASK-TEST-008 cobre E1 offline com propriedades, metamorfismos, injeção/redução de falha, replay e logging CLI; gates e revisão foram aprovados, restando Portão 2. E2/E3/F continuam pendentes. A captura worker/UI não foi incluída em C2b. Não se reabrem correções validadas nem se muda algoritmo, ranking, agregação normal rua+número ou custo de produção.",
+    "versao": 3,
     "pedido_original": "o lab permite criar romaneios para teste, use-o para criar cenarios que gerem testes que evidenciam defeitos ou comportamento normal. Se esse recurso ainda não serve pra IA, planeje modifica-lo para tal. A tarefa não é só sobre or-tools; falta automação na detecção e obter os logs em tempo real para investigar receitas, motores e matriz.",
     "solucao_sugerida": "Criar romaneios, executar os mesmos cálculos da tela em cada receita/motor e obter logs automaticamente, com evidência de falha ou eficiência.",
     "problema_canonico": "Property-based testing, differential/metamorphic testing, independent test oracles, fault injection e experimentação de otimização combinatória.",
@@ -84,7 +93,7 @@
       {
         "pratica": "fast-check com seeds, propriedades e shrinking",
         "pegaria_o_caso": "Gera e reduz contraexemplos; apropriado para famílias dirigidas de grafos e contratos.",
-        "custo": "Dependência dev e adaptação dos geradores; adoção proposta em fatia posterior."
+        "custo": "Dependência dev e adaptação dos geradores, adotadas e validadas em E1/TASK-TEST-008; os oráculos permanecem específicos do domínio."
       }
     ],
     "discordancia": {
@@ -271,7 +280,20 @@
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [
-    "TASK-RF-094"
+    "TASK-RF-094",
+    "TASK-CHORE-063",
+    "TASK-RF-095",
+    "TASK-RF-096",
+    "TASK-RF-097",
+    "TASK-RF-098",
+    "TASK-RF-099",
+    "TASK-RF-100",
+    "TASK-BG-076",
+    "TASK-BG-077",
+    "TASK-BG-078",
+    "TASK-BG-079",
+    "TASK-BG-080",
+    "TASK-TEST-008"
   ],
   "adrs": [],
   "divida_tecnica": [],
