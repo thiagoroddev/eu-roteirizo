@@ -634,6 +634,134 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("`N/D`");
   });
 
+  it("dossiê distingue o objetivo local OR-Tools do motor A* e da fórmula comum", () => {
+    const makeOrtoolsAttempt = (version: string, costMetric: unknown, score: number, vehicleDistanceMeters: number, vehicleTravelSeconds: number): LabRunAttempt => ({
+      attemptId: `att_ortools_v${version}`,
+      recipeId: `ortools-grouped-v${version}`,
+      recipeName: "Google OR-Tools (Paradas Agrupadas)",
+      recipeVersion: version,
+      status: "completed",
+      recipeSnapshot: {
+        id: `ortools-grouped-v${version}`,
+        name: "Google OR-Tools (Paradas Agrupadas)",
+        description: "",
+        revision: Number(version),
+        groupingMode: "adapted",
+        capabilities: {} as NonNullable<LabRunAttempt["recipeSnapshot"]>["capabilities"],
+        parameters: { costMetric, timeLimitSec: 10 },
+      } as NonNullable<LabRunAttempt["recipeSnapshot"]>,
+      score,
+      scoreBreakdown: {
+        score,
+        unit: "seconds",
+        status: "available",
+        terms: [{ metric: "vehicleTravelSeconds", rawValue: vehicleTravelSeconds, weight: 1, enabled: true, contribution: vehicleTravelSeconds, status: "available" }],
+        constantContribution: 0,
+      },
+      durationMs: 10_000,
+      operationsUsed: 0,
+      stepsUsed: 3,
+      metrics: {
+        vehicleDistanceMeters,
+        vehicleTravelSeconds,
+        walkStreetMeters: 0,
+        estimatedAccessMeters: 0,
+        walkingSeconds: 0,
+        serviceSeconds: 0,
+        stopOverheadSeconds: 0,
+        stopCount: 3,
+        waitSeconds: 0,
+        deliveryCount: 3,
+        packageCount: 6,
+        totalModeledTimeSeconds: vehicleTravelSeconds,
+      },
+    });
+    const attempts = [makeOrtoolsAttempt("1", "duration", 900, 1_000, 900), makeOrtoolsAttempt("2", "distance", 950, 900, 950)];
+
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      routingEngine: "local-time",
+      attempts,
+    });
+
+    expect(report).toContain("- **Motor de Roteamento**: **A* por tempo (protótipo)**");
+    expect(report).toContain("Objetivo local OR-Tools (snapshot da receita)**: **Tempo** — `vehicleTravelSeconds` (segundos; `costMetric=duration`)");
+    expect(report).toContain("Objetivo local OR-Tools (snapshot da receita)**: **Distância** — `vehicleDistanceMeters` (metros; `costMetric=distance`)");
+    expect(report).toContain(`- **Fórmula de Avaliação**: ${PRESET_MODELED_TIME.name}`);
+    expect(report).toContain("Score da Avaliação Comum: `900.00 seconds`");
+    expect(report).toContain("Score da Avaliação Comum: `950.00 seconds`");
+    expect(report).toContain("Distância de Veículo (malha viária): **1.00 km** (1000.0 m)");
+    expect(report).toContain("Tempo de Trânsito do Veículo: **15 min** (900.0 s)");
+    expect(report).toContain("Distância de Veículo (malha viária): **900 m** (900.0 m)");
+    expect(report).toContain("(950.0 s)");
+    expect(report).not.toContain("Fórmula de Busca da Receita**: _Herdou a fórmula de objetivo global da bancada_");
+  });
+
+  it("dossiê não infere métrica OR-Tools ausente ou desconhecida", () => {
+    const makeOrtoolsAttempt = (attemptId: string, parameters: Readonly<Record<string, unknown>>): LabRunAttempt => ({
+      attemptId,
+      recipeId: "ortools-grouped-v1",
+      recipeName: "Google OR-Tools (Paradas Agrupadas)",
+      recipeVersion: "1",
+      status: "completed",
+      recipeSnapshot: {
+        id: "ortools-grouped-v1",
+        name: "Google OR-Tools (Paradas Agrupadas)",
+        description: "",
+        revision: 1,
+        groupingMode: "adapted",
+        capabilities: {} as NonNullable<LabRunAttempt["recipeSnapshot"]>["capabilities"],
+        parameters,
+      } as NonNullable<LabRunAttempt["recipeSnapshot"]>,
+      score: 900,
+      scoreBreakdown: { score: 900, unit: "seconds", status: "available", terms: [], constantContribution: 0 },
+      durationMs: 10,
+      operationsUsed: 0,
+      stepsUsed: 3,
+    });
+    const failedAttempt: LabRunAttempt = {
+      attemptId: "att_failed_ortools",
+      recipeId: "ortools-grouped-v3",
+      recipeName: "Google OR-Tools Falha",
+      recipeVersion: "3",
+      status: "failed",
+      recipeSnapshot: {
+        id: "ortools-grouped-v3",
+        name: "Google OR-Tools Falha",
+        description: "",
+        revision: 3,
+        groupingMode: "adapted",
+        capabilities: {} as NonNullable<LabRunAttempt["recipeSnapshot"]>["capabilities"],
+        parameters: { costMetric: "distance" },
+      } as NonNullable<LabRunAttempt["recipeSnapshot"]>,
+      durationMs: 10,
+      operationsUsed: 0,
+      stepsUsed: 0,
+      error: "timeout",
+    };
+    const report = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      attempts: [makeOrtoolsAttempt("att_missing_metric", {}), makeOrtoolsAttempt("att_unknown_metric", { costMetric: "energy" })],
+    });
+    const failedReport = generateFullLabReport({
+      scenario: mockScenario,
+      formula: PRESET_MODELED_TIME,
+      attempts: [failedAttempt],
+    });
+
+    expect(report).toContain("#### Objetivos locais OR-Tools por tentativa");
+    expect(report).toContain("Objetivo local OR-Tools (snapshot da receita)**: não registrado.");
+    expect(report).toContain("Objetivo local OR-Tools (snapshot da receita)**: métrica desconhecida — valor `energy`; unidade não identificada.");
+    expect(report).not.toContain("Objetivo local OR-Tools (snapshot da receita)**: **Tempo**");
+    expect(report).not.toContain("Objetivo local OR-Tools (snapshot da receita)**: **Distância**");
+
+    expect(failedReport).toContain("#### Objetivos locais OR-Tools por tentativa");
+    expect(failedReport).toContain("**Google OR-Tools Falha (v3)** · status `failed`");
+    expect(failedReport).toContain("Objetivo local OR-Tools (snapshot da receita)**: **Distância** — `vehicleDistanceMeters` (metros; `costMetric=distance`)");
+  });
+
   it("generateFullLabReport identifica o A* por tempo (TASK-SPIKE-006) e nao o confunde com o geodesico", () => {
     const report = generateFullLabReport({
       scenario: mockScenario,
