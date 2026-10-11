@@ -11,7 +11,7 @@ import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { GroupingCapability, RecipeCapabilities } from "./capabilities";
 import type { EffectiveObjectiveEvaluator } from "./objective";
 import type { StepDecisionTrace } from "./trace";
-import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
+import type { LabStop, OperationalAssumptions, Scenario, ScenarioEndpoints } from "./types";
 
 export interface RecipeBudget {
   readonly maxOperations?: number;
@@ -25,6 +25,10 @@ export interface RecipeExecutionContext {
   readonly scenario: Scenario;
   readonly matrix: DirectedDistanceMatrix;
   readonly formula: FormulaDefinition;
+  /** Fórmula comum do lote; pode diferir do objetivo específico da receita. */
+  readonly comparisonFormula?: FormulaDefinition;
+  /** Premissas normalizadas da rodada, usadas quando uma receita precisa projetar serviço. */
+  readonly assumptions?: OperationalAssumptions;
   readonly endpoints: ScenarioEndpoints;
   readonly budget?: RecipeBudget;
   readonly seed?: number;
@@ -41,6 +45,8 @@ export interface RecipeExecutionResult {
   readonly operationsCount: number;
   readonly budgetExhausted: boolean;
   readonly diagnostics: readonly string[];
+  /** Motivo para o runner materializar a tentativa como incompatível sem pontuar uma rota. */
+  readonly incompatibleReason?: string;
   /** Trilha detalhada de candidatos avaliados e escolhas passo a passo. */
   readonly decisionTrace?: readonly StepDecisionTrace[];
 }

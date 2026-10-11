@@ -401,6 +401,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         scenario: request.scenario,
         matrix: activeMatrix,
         formula: effectiveObjectiveFormula,
+        comparisonFormula: request.formula,
+        assumptions,
         endpoints: activeEndpoints,
         budget: {
           maxOperations: request.budget?.maxOperations,
@@ -415,6 +417,34 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
 
       const execResult = await recipe.execute(ctx);
       budgetController.consumeOperations(execResult.operationsCount);
+      if (execResult.incompatibleReason) {
+        const reason = execResult.incompatibleReason;
+        const incompatibleAttempt: LabRunAttempt = {
+          attemptId,
+          recipeId: recipe.id,
+          recipeName: recipe.name,
+          recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
+          ...comparisonMetadata,
+          status: "incompatible",
+          validity: "unsupported",
+          operationsUsed: execResult.operationsCount,
+          stepsUsed: 0,
+          durationMs: Date.now() - attemptStart,
+          error: reason,
+          eligibility: {
+            isEligible: false,
+            profile: "strict",
+            reasons: [reason],
+            hasEstimates: false,
+            isComplete: false,
+            isValid: false,
+          },
+        };
+        attempts.push(incompatibleAttempt);
+        request.onAttemptComplete?.(incompatibleAttempt);
+        continue;
+      }
 
       // Avaliação física da solução
       let metrics: LabRunAttempt["metrics"];

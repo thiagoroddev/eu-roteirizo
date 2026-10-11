@@ -65,16 +65,39 @@ def solution_diagnostic(status, raw_status_name):
     return f"A busca retornou uma atribuição com status {raw_status_name}."
 
 
+def cost_fields(vehicle_cost, service_cost, vehicle_metric=None):
+    """Return costs with their distinct units; never combine meters and seconds."""
+    fields = {
+        "vehicleCost": round(float(vehicle_cost), 2),
+        "serviceCost": round(float(service_cost), 2),
+    }
+    if vehicle_metric is not None:
+        fields["vehicleMetric"] = vehicle_metric
+    return fields
+
+
 def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
+    vehicle_metric = payload.get("vehicleMetric")
+    if vehicle_metric is not None and vehicle_metric not in ("duration", "distance"):
+        return {
+            "status": "FAILED",
+            "rawStatusName": "INVALID_VEHICLE_METRIC",
+            "sequence": [],
+            "orderIndices": [],
+            "vehicleCost": 0.0,
+            "serviceCost": 0.0,
+            "solveDurationMs": 0,
+            "solverVersion": ORTOOLS_VERSION,
+            "diagnostics": [f'Métrica veicular inválida: {vehicle_metric}'],
+        }
+
     if not ORTOOLS_AVAILABLE:
         return {
             "status": "FAILED",
             "rawStatusName": "ORTOOLS_NOT_INSTALLED",
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": 0,
             "solverVersion": "none",
             "diagnostics": ["Biblioteca Google OR-Tools não encontrada no ambiente Python."]
@@ -99,9 +122,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
             "rawStatusName": "EMPTY_MATRIX",
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": 0,
             "solverVersion": ORTOOLS_VERSION,
             "diagnostics": ["Matriz de custos vazia."]
@@ -184,9 +205,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
             "rawStatusName": raw_status_name,
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": duration_ms,
             "solverVersion": ORTOOLS_VERSION,
             "diagnostics": [f"Busca finalizada sem solução viável. Status do solver: {raw_status_name}"]
@@ -209,8 +228,6 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
         index = next_index
 
     total_service = sum(float(service_times[idx]) for idx in order_indices)
-    total_cost = vehicle_cost + total_service
-
     status_canonical = canonical_status(raw_status)
     sequence = [node_ids[idx] for idx in order_indices] if node_ids else [str(idx) for idx in order_indices]
 
@@ -219,9 +236,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
         "rawStatusName": raw_status_name,
         "sequence": sequence,
         "orderIndices": order_indices,
-        "vehicleCost": round(vehicle_cost, 2),
-        "serviceCost": round(total_service, 2),
-        "totalCost": round(total_cost, 2),
+        **cost_fields(vehicle_cost, total_service, vehicle_metric),
         "solveDurationMs": duration_ms,
         "solverVersion": ORTOOLS_VERSION,
         "diagnostics": [

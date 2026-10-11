@@ -1,0 +1,375 @@
+{
+  "id": "TASK-BG-076",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Aplicar o objetivo efetivo na receita OR-Tools",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Strict",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "10/10/26 23:21",
+  "iniciada_em": "10/10/26 23:22",
+  "commit_base": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+  "concluida_em": "11/10/26 01:51",
+  "plano": {
+    "pedido_original": "prossiga, e corriga o comentário dentro da proxima fatia",
+    "solucao_sugerida": "Inspecionar o parser canônico e seus consumidores, corrigir o comentário obsoleto e alinhar o contrato OR-Tools ao seletor explícito de métrica local, preservando a fórmula global como régua comum de avaliação.",
+    "problema_canonico": "Contrato do objetivo local OR-Tools: o seletor da receita escolhe a métrica veicular da matriz; a fórmula global avalia as rotas de forma comum. O bridge precisa registrar a métrica e manter unidades separadas.",
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts - usar o seletor local explícito de métrica; quando ausente, projetar somente fórmulas representáveis, usar premissas efetivas e explicar custos sem somar unidades distintas.",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts - provar objetivo local por tempo/distância, precedência do seletor diante da régua global, recusa quando não há seletor nem projeção inequívoca, e premissas de serviço.",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - incluir premissas operacionais e a fórmula comum de comparação no contexto, separadas do objetivo local, e permitir que a receita devolva motivo de incompatibilidade.",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - encaminhar as premissas e materializar incompatibilidade como status incompatível antes de pontuar rota.",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - provar status e ausência de solução/score para fórmula recusada.",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py - separar custo da matriz de segundos de serviço e remover total de unidades misturadas.",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts - verificar com soma independente custo de arcos dirigidos e serviço em segundos.",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts - explicitar a métrica usada pela matriz e documentar serviço em segundos; totalCost fica apenas opcional/depreciado para respostas antigas.",
+      "src/utils/addressImport.ts - corrigir cabeçalho que declara o parser inativo; documentar consumidores e identidade rua normalizada + número, sem alterar runtime.",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts - adaptar respostas de falha/fallback ao contrato sem total de unidades misturadas.",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts - atualizar fixtures e provar resposta normalizada do cliente no novo contrato."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Quando a receita informa costMetric, a matriz usa essa escolha local mesmo se a fórmula global avaliar outra grandeza; a matriz preserva direção e a tentativa registra a métrica escolhida. Sem seletor, somente uma fórmula com exatamente um termo veicular ativo e positivo e demais parcelas constantes para o conjunto fixo de visitas pode ser projetada; fórmulas não representáveis são recusadas.",
+        "teste": "routing-lab/algorithms/ortoolsRecipe.test.ts: matriz dirigida em que tempo e distância dão ordens diferentes; seletor local prevalece sobre fórmula global; sem seletor, testar projeção inequívoca, duas métricas veiculares, waitSeconds, peso não positivo e métrica desconhecida.",
+        "evidencia": {
+          "comando": "ROUTING_LAB_PYTHON=/tmp/ortools076-venv/bin/python npx vitest run __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n Test Files  1 passed (1)\n      Tests  23 passed (23)\n   Start at  00:26:37\n   Duration  744ms (transform 149ms, setup 104ms, import 148ms, tests 19ms, environment 355ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-criterio-0-1791689198632.log",
+          "executado_em": "11/10/26 00:26"
+        }
+      },
+      {
+        "texto": "Fórmula não representável sem costMetric explícito aparece como incompatível, não como rota concluída, e não dispara HTTP; a fórmula/seletor aceito segue pela execução real do runner.",
+        "teste": "routing-lab/core/runner.test.ts e algorithms/ortoolsRecipe.test.ts: verificar status, ausência de score/solução e spy de zero chamadas ao cliente; executar caso compatível via runner.",
+        "evidencia": {
+          "comando": "ROUTING_LAB_PYTHON=/tmp/ortools076-venv/bin/python npx vitest run __utilidades-back-office__/routing-lab/core/runner.test.ts __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n Test Files  2 passed (2)\n      Tests  53 passed (53)\n   Start at  00:26:48\n   Duration  1.06s (transform 451ms, setup 211ms, import 553ms, tests 138ms, environment 720ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/core/runner.test.ts __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-criterio-1-1791689209651.log",
+          "executado_em": "11/10/26 00:26"
+        }
+      },
+      {
+        "texto": "O contrato identifica a métrica veicular da matriz, retorna custo de arco e serviço em segundos separadamente e não publica total que some metros e segundos; serviço usa as premissas efetivas.",
+        "teste": "routing-lab/providers/ortoolsServer.test.ts e algorithms/ortoolsRecipe.test.ts: oráculo independente para matriz dirigida, eco da métrica, ausência de totalCost novo e premissas diferentes do default.",
+        "evidencia": {
+          "comando": "ROUTING_LAB_PYTHON=/tmp/ortools076-venv/bin/python npx vitest run __utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n Test Files  2 passed (2)\n      Tests  34 passed (34)\n   Start at  00:26:51\n   Duration  4.23s (transform 227ms, setup 216ms, import 210ms, tests 3.60s, environment 752ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run __utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-criterio-2-1791689216124.log",
+          "executado_em": "11/10/26 00:26"
+        }
+      },
+      {
+        "texto": "O cabeçalho de addressImport.ts reflete o uso atual e a regra canônica; cinco pacotes em três identidades/pontos seguem comportamento normal, preservando todos os pacotes.",
+        "teste": "src/__tests__/utils/addressImport.test.ts: contrato existente de rua+número e multiconjunto; rg -n 'normalizeAddressImport|parseAddress' src para confirmar consumidores.",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/utils/addressImport.test.ts",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  00:26:58\n   Duration  681ms (transform 97ms, setup 105ms, import 83ms, tests 18ms, environment 361ms)\n\nnpm notice run eu-roteirizo@0.1.0 npx\nnpm notice run 'vitest' run src/__tests__/utils/addressImport.test.ts",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-criterio-3-1791689219207.log",
+          "executado_em": "11/10/26 00:26"
+        }
+      }
+    ],
+    "impacto": "Adaptador OR-Tools do routing-lab, contexto/resultado do runner, contrato HTTP Python/TypeScript e comentário do parser. Não altera agrupamento, quantidade de pontos, ranking geral ou motor do produto.",
+    "riscos": [
+      "Sem seletor local explícito, termos variáveis não projetáveis devem produzir incompatibilidade explícita; um seletor explícito representa intencionalmente o objetivo local do OR-Tools e pode diferir da régua global.",
+      "Ignorar custo por parada só é equivalente para ordenação enquanto o conjunto fixo de visitas é atendido exatamente uma vez.",
+      "Serviço permanece em segundos e não pode compor um total com uma métrica de distância.",
+      "A métrica escolhida no card é objetivo local; a fórmula global continua sendo a avaliação comum, e ambas precisam estar visíveis nos diagnósticos da tentativa.",
+      "A correção documental não deve alterar parseAddress, normalizeAddressImport ou stopGrouping."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Correção B03 com matriz sintética e oráculos independentes, mais comentário factual solicitado. R02 atravessa manifesto, eventos, comparativos e benchmark; fica como fronteira seguinte para não transformar esta fatia em XG.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Rua normalizada + número define identidade canônica; vários pacotes/complementos podem formar um marcador/ponto, sem perda das ocorrências.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-RF-097 e src/utils/addressImport.ts.",
+        "o_que_elimina_nesta_tarefa": "5 pacotes→3 endereços/pontos é controle de normalidade, não bug por si só.",
+        "reconfirmada": true,
+        "porque": "Nenhuma lógica de parser ou agrupamento será alterada."
+      },
+      {
+        "restricao": "Endereços, números e coordenadas isolados permanecem dados operacionais neste projeto e não são ocultados por si sós.",
+        "onde_foi_escrita": ".mentor/processos/revisao.md e orientação explícita do mantenedor.",
+        "o_que_elimina_nesta_tarefa": "Testes usam IDs e matrizes sintéticos; nenhuma redação nova é introduzida.",
+        "reconfirmada": true,
+        "porque": "A mudança é de contrato e documentação."
+      },
+      {
+        "restricao": "B03 não é causa demonstrada da ordem 13/14 na imagem.",
+        "onde_foi_escrita": "Achado B03 de docs-mentor/tarefas/abertas/TASK-BG-075.md.",
+        "o_que_elimina_nesta_tarefa": "A correção não altera ordem quando a fórmula e a métrica já são equivalentes no conjunto de visitas fixo.",
+        "reconfirmada": true,
+        "porque": "Não existe reprodução causal ligando este defeito àquela permutação."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "TDD dirigido nos três módulos; Python HTTP sem rede externa; typecheck, lint, suíte obrigatória e build. Smoke local com matriz sintética confirma a resposta real do OR-Tools.",
+      "artefato": null,
+      "casos": [
+        "objetivo por tempo versus distância",
+        "fórmula não suportada sem chamada HTTP",
+        "custo e serviço em unidades separadas",
+        "controle negativo de 5 pacotes e 3 identidades"
+      ]
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "ADR-002 trata o roteamento OSM de produção, não o contrato da função objetivo no solver do laboratório.",
+      "itens": [
+        {
+          "adr": "ADR-012",
+          "aplicacao": "Manter a fronteira coesa em uma tarefa G; fórmula, resposta e cliente Python/TypeScript são um contrato indivisível. R02 cruza métricas e comparação e fica na próxima fatia."
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/core/objective.ts - avaliador efetivo.",
+        "__utilidades-back-office__/routing-lab/providers/matrix.ts - matriz dirigida.",
+        "__utilidades-back-office__/routing-lab/core/runner.ts - preparação de premissas e tentativas.",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py e spikes/ortools/contracts.ts - bridge existente.",
+        "src/utils/addressImport.ts e src/__tests__/utils/addressImport.test.ts - regra canônica e provas."
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar B03 e separar R02 pela independência das validações.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Provar equivalência de custo em matriz dirigida sem confundir pacote com ponto.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Preservar extremos e orientação dos arcos sem tocar identidade geográfica.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Manter resposta Python/TypeScript com unidades explícitas.",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Criar contraprovas vermelhas e controles normais.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar semântica do objetivo e do contrato antes de fechar.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Matriz pequena assimétrica separa custo e ordem com oráculo exato.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Receita TypeScript, runner e serviço Python compartilham contrato de custo.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter o objetivo local simples declarado pela receita e comparar todas as rotas pela fórmula comum, com proveniência e unidades explícitas.",
+        "pegaria_o_caso": "Sim; o seletor da receita determina a matriz de busca e o runner reavalia a sequência por uma fórmula comum independente.",
+        "custo": "Menor escopo, nenhuma dependência nova."
+      },
+      {
+        "pratica": "Trocar para VROOM BSD-2-Clause ou jsprit Apache-2.0.",
+        "pegaria_o_caso": "Não sem preservar a separação entre objetivo local, fórmula comum e unidades do bridge.",
+        "custo": "Reintegração C++/Java, empacotamento e revalidação."
+      }
+    ],
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OR-Tools RoutingModel usa callback/matriz de arcos: https://developers.google.com/optimization/routing/tsp",
+        "VROOM, motor C++ BSD-2-Clause: https://github.com/VROOM-Project/vroom",
+        "jsprit, toolkit Java Apache-2.0: https://github.com/graphhopper/jsprit"
+      ],
+      "motivo_descarte": "As alternativas trocam o motor, mas não corrigem a proveniência do objetivo nem a mistura de unidades; o projeto já tem OR-Tools local.",
+      "o_que_resta_construir": "Registrar a métrica local, separar unidades, tratar projeção sem seletor e testar a fronteira com a avaliação comum."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "OR-Tools local, avaliador efetivo, matriz dirigida e cliente HTTP.",
+      "custo_estimado": "Nenhuma licença ou dependência nova.",
+      "dependencias_ou_infra": "Infra já usada por RF-100.",
+      "tempo_substituido": "Reuso evita cerca de 1–2 semanas de substituição/integração, estimativa de engenharia, não benchmark."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Corrige B03 e o comentário de identidade solicitado, preservando agrupamento e pacotes.",
+      "a_direcao_se_mantem": true,
+      "porque": "É a correção seguinte da onda D após RF-100; eventos RF-098/099 dão proveniência. R02 fica para fatia posterior."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 00:24",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:352503) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 00:25",
+      "commit_execucao": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+      "arvore_hash": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-testes-1791689100262.log",
+      "chave_cache": "3a54c04c0e131d3f19df04d6e430e5471e65af72646940b9cd23b1f5935ea5e1",
+      "digest_insumos": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "11/10/26 00:25",
+      "commit_execucao": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+      "arvore_hash": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-tipos-1791689115674.log",
+      "chave_cache": "a5a971b6b738d4ea57ab1c678963b92a48aa621a67650a943fbedef07e4ab985",
+      "digest_insumos": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "11/10/26 00:25",
+      "commit_execucao": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+      "arvore_hash": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-lint-1791689145030.log",
+      "chave_cache": "d4aa889e3aac292f1dc8ce325c88ae9513578feabc9f6f9408aebcb3a2d2c139",
+      "digest_insumos": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "11/10/26 00:26",
+      "commit_execucao": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+      "arvore_hash": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-076-build-1791689165229.log",
+      "chave_cache": "7a189d5c18929d5722ba042a02e5828fa068b4fa691dcdae1e5883a1d4a4cd86",
+      "digest_insumos": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "A* por tempo; OR-Tools v1 por tempo e v2 por distância. O dossiê confirma 48/48 endereços canônicos presentes, 24 grupos e 83 pacotes; score recalculado em 12874.49s.",
+      "executado_em": "11/10/26 01:50",
+      "commit_execucao": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+      "arvore_hash": "6a4e39681a7c11dedd3ae85ed09f13d5daffe45f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "11/10/26 01:50",
+  "validacao_motivo": "A* por tempo; OR-Tools v1 por tempo e v2 por distância. O dossiê confirma 48/48 endereços canônicos presentes, 24 grupos e 83 pacotes; score recalculado em 12874.49s.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--01h51--TASK-BG-076--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 00:23",
+    "commit_base": "78b18801e886d5d305fda7b0c4ea72295d6efd9c",
+    "digest_do_codigo": "1c71a7fbe7a0d66d8583bdcb72231a33340e2b988611c41a603de2608e6111d3",
+    "duracao_ms": 2466,
+    "linhas_adicionadas": 688,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts",
+      "src/utils/addressImport.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Re-revisão dos mesmos 11 arquivos após correção dos quatro achados registrados: incompatibilidade pós-bridge agora preserva consumo/timeout nos modos individual e agrupado; receita registra separadamente objetivo local e fórmula comum; integração determinística executa a receita registrada pelo runner e confere score pela fórmula global; OrtoolsVehicleMetric vem do contrato compartilhado. Reuso, coesão, erros, unidades, extremos e cobertura dos oráculos foram reexaminados. RNF-20: nenhum dado de pessoa novo; endereços e IDs derivados permanecem como evidência operacional. RNF-21: a rodada captura eventos e diagnóstico no mecanismo existente; a adoção do logger central permanece na tarefa já aberta TASK-RNF-001. Lint mecânico não cobre ortoolsServer.py, mas bridge foi executado pelos testes. Não avaliados Valhalla/OSM reais, navegador/aparelho nem eficiência de produção.",
+    "achados": []
+  }
+}

@@ -110,6 +110,7 @@
 | 11/09/26 20:07 | [`TASK-RF-041`](./2026-09-11--20h07--TASK-RF-041.md) | RF | Recuperar o conserto do envelope da malha viaria: incluir o ponto inicial no bbox do useRoadGraph | - | concluida | aprovado |
 | 11/09/26 20:16 | [`TASK-RF-042`](./2026-09-11--20h16--TASK-RF-042.md) | RF | Completar os criterios do RF-55 com badge Ignorado e persistencia no roteiro exportado | - | concluida | aprovado |
 | 11/09/26 23:44 | [`TASK-CHORE-015`](./2026-09-11--23h44--TASK-CHORE-015.md) | CHORE | Atualizar mentor-agent para v0.4.0 | - | concluida | dispensado |
+| 11/10/26 01:51 | [`TASK-BG-076`](./2026-10-11--01h51--TASK-BG-076--estudo-humano.md) | BG | Aplicar o objetivo efetivo na receita OR-Tools | 1/9 de TASK-BG-075 | concluida | aprovado |
 | 12/09/26 06:08 | [`TASK-BG-017`](./2026-09-12--06h08--TASK-BG-017.md) | BG | titulo-autossuficiente: Adicionar keywords ausentes na classificacao comercial/residencial a partir de romaneios reais (edificio, zelador, emporio, drogarias, sobreloja, grill, vitrine, teatro, tech) | - | concluida | dispensado |
 | 12/09/26 06:20 | [`TASK-CHORE-016`](./2026-09-12--06h20--TASK-CHORE-016.md) | CHORE | titulo-autossuficiente: Atualizar mentor-agent para v0.5.0 | - | concluida | dispensado |
 | 12/09/26 23:55 | [`TASK-BG-018`](./2026-09-12--23h55--TASK-BG-018.md) | BG | Rota desenhava conversao proibida porque a malha baixada recortava o retorno legal | - | concluida | aprovado |

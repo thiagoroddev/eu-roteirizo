@@ -14,6 +14,7 @@ const SOLVE_RESPONSE = {
   rawStatusName: "ROUTING_SUCCESS",
   sequence: ["depot", "delivery_A", "delivery_B", "delivery_C"],
   orderIndices: [0, 1, 2, 3],
+  vehicleMetric: "distance",
   vehicleCost: 450,
   serviceCost: 0,
   totalCost: 450,
@@ -27,6 +28,7 @@ describe("OR-Tools Client · Eventos de evidência", () => {
     const events: LabRunEvent[] = [];
     const requestWithAddressIds: OrtoolsSolveRequest = {
       ...ASYMMETRIC_4NODE_REQUEST,
+      vehicleMetric: "distance",
       nodeIds: ["del_addr:rua alfa|10", "del_addr:rua beta|20", "del_addr:rua gama|30", "del_addr:rua delta|40"],
     };
     const requestBody = JSON.stringify(requestWithAddressIds);
@@ -211,6 +213,7 @@ describe("OR-Tools Client · Resiliência e Fallback Offline", () => {
       matrix: [[1, 2], [3]], // Incompleto
       nodeIds: ["a", "b"],
       startIndex: 0,
+      vehicleMetric: "distance",
     };
 
     const res = await solveWithOrtoolsService(invalidReq, {
@@ -219,6 +222,24 @@ describe("OR-Tools Client · Resiliência e Fallback Offline", () => {
 
     expect(res.status).toBe("FAILED");
     expect(res.rawStatusName).toBe("INVALID_REQUEST");
+    expect(res.vehicleMetric).toBe("distance");
+  });
+
+  it("valida a unidade declarada para a matriz antes de disparar rede", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
+    const invalidMetricRequest = {
+      ...ASYMMETRIC_4NODE_REQUEST,
+      vehicleMetric: "time",
+    } as unknown as OrtoolsSolveRequest;
+
+    const res = await solveWithOrtoolsService(invalidMetricRequest, { baseUrl: "https://solver.example.test" });
+
+    expect(res.status).toBe("FAILED");
+    expect(res.rawStatusName).toBe("INVALID_REQUEST");
+    expect(res.diagnostics.some((message) => message.includes("vehicleMetric inválida"))).toBe(true);
+    expect(res.vehicleMetric).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("aceita startIndex nulo em requisicoes de inicio livre", () => {
