@@ -1,0 +1,49 @@
+{
+  "id": "TASK-RF-099",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Capturar chamadas HTTP do OR-Tools no diário incremental do laboratório",
+  "fatia_de": "TASK-BG-075",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-098"
+  ],
+  "ordem_motivo": "O contrato versionado e o writer incremental da TASK-RF-098 fornecem o runId, sequência e diário nos quais os eventos do solver serão correlacionados.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Instrumentação interna da bancada para registrar proveniência e resposta do serviço de sequenciamento, dentro da iniciativa científica TASK-BG-075; não acrescenta regra de negócio do produto.",
+  "criada_em": "10/10/26 21:37",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null
+}
