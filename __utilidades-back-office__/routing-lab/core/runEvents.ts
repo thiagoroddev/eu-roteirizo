@@ -66,8 +66,9 @@ export type LabRunEventPayload =
   | {
       readonly type: "provider.request";
       readonly data: {
-        readonly providerId: "valhalla";
+        readonly providerId: "valhalla" | "ortools";
         readonly requestId: string;
+        readonly attemptId?: string;
         readonly method: string;
         readonly path: string;
         readonly requestHash: string | null;
@@ -77,8 +78,9 @@ export type LabRunEventPayload =
   | {
       readonly type: "provider.response";
       readonly data: {
-        readonly providerId: "valhalla";
+        readonly providerId: "valhalla" | "ortools";
         readonly requestId: string;
+        readonly attemptId?: string;
         readonly status: number;
         readonly ok: boolean;
         readonly durationMs: number;
@@ -90,8 +92,9 @@ export type LabRunEventPayload =
   | {
       readonly type: "provider.error";
       readonly data: {
-        readonly providerId: "valhalla";
+        readonly providerId: "valhalla" | "ortools";
         readonly requestId: string;
+        readonly attemptId?: string;
         readonly durationMs: number;
         readonly errorClass: string;
         readonly message: string;

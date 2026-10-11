@@ -54,6 +54,7 @@ código que a tarefa criou e alterou, sem documentação de produto, sem guia e 
    - **legibilidade e testabilidade;**
    - **erros e bordas:** vazio, falha, entrada inesperada;
    - **RNF do projeto** listados no pacote, como logs e dado pessoal.
+   - **classificação geoespacial local:** no `routing-lab`, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço são dados operacionais; preserve-os na evidência e não os marque como pessoais sem associação concreta a uma pessoa. Proteja nome, telefone, CPF e identificadores que efetivamente vinculem a entrega a alguém, conforme `.mentor/processos/revisao.md` e `docs-mentor/contexto.json`.
 4. **No máximo 5 achados,** cada um com nível (Bloqueante, Recomendação ou Observação), arquivo e linha, o
    problema concreto **no código desta tarefa**, a sugestão e o destino (corrigir na tarefa, dívida, tarefa nova
    ou descartar com motivo). "Poderia usar o padrão X" sem problema nomeado não é achado.

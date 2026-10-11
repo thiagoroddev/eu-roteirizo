@@ -149,8 +149,8 @@ export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: La
         engine,
         recipeIds: resolvedRecipes.map((recipe) => recipe.id),
         formulaId: formula.id,
-        captureCoverage: ["valhalla-http", "directed-matrix", "attempt-boundaries"],
-        captureLimitations: ["ortools-http", "overpass-http", "worker-events", "solver-internal-decisions"],
+        captureCoverage: ["valhalla-http", "ortools-http", "directed-matrix", "attempt-boundaries"],
+        captureLimitations: ["overpass-http", "worker-events", "solver-internal-decisions"],
       },
     });
 

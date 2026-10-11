@@ -100,6 +100,7 @@
 | 10/10/26 19:06 | [`TASK-RF-096`](./2026-10-10--19h06--TASK-RF-096--estudo-humano.md) | RF | Unificar configuração efetiva de receitas e fórmulas entre worker e CLI | 4/7 de TASK-BG-075 | concluida | nao_requer |
 | 10/10/26 20:52 | [`TASK-RF-097`](./2026-10-10--20h52--TASK-RF-097--estudo-humano.md) | RF | Unificar preparação dos provedores e identidade da malha entre CLI e worker | 5/7 de TASK-BG-075 | concluida | dispensado |
 | 10/10/26 21:33 | [`TASK-RF-098`](./2026-10-10--21h33--TASK-RF-098--estudo-humano.md) | RF | Emitir eventos incrementais de provedores e matriz no CLI do laboratorio | 6/7 de TASK-BG-075 | concluida | dispensado |
+| 10/10/26 22:21 | [`TASK-RF-099`](./2026-10-10--22h21--TASK-RF-099--estudo-humano.md) | RF | Capturar chamadas HTTP do OR-Tools no diário incremental do laboratório | 7/7 de TASK-BG-075 | concluida | dispensado |
 | 11/09/26 03:11 | [`TASK-SPIKE-002`](./2026-09-11--03h11--TASK-SPIKE-002.md) | SPIKE | Validar roteiros por pontos fundamentais e circuito de agrupamento configuravel | - | concluida | aprovado |
 | 11/09/26 06:04 | [`TASK-BG-014`](./2026-09-11--06h04--TASK-BG-014.md) | BG | Sumario e painel do mapa mostram distancia e tempo diferentes para o mesmo roteiro | - | concluida | aprovado |
 | 11/09/26 06:44 | [`TASK-BG-015`](./2026-09-11--06h44--TASK-BG-015.md) | BG | Proximo aparece no endereco da parada do veiculo mesmo quando a ancora nao foi movida | - | concluida | aprovado |

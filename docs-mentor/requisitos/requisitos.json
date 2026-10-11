@@ -1085,7 +1085,7 @@
       "Um modulo de log so (src/utils/logger.ts) sobre o pino; fora dele nenhum console.* direto, conferido pelo ESLint no-console com catraca para o legado",
       "Niveis: error = falha que o usuario sente ou dado em risco; warn = degradacao ou fallback (sem grafo, linha reta, migracao recusada); info = marcos de fluxo (importacao, migracao, salvamento, calculo concluido); debug = detalhe de algoritmo, desligado em producao",
       "Evento estruturado: nome fixo mais campos (ids opacos, contagens, duracoes), nunca frase livre com dados misturados",
-      "Sem dado pessoal: nada de endereco, rastreio, nome, nome de arquivo ou coordenada exata; ids canonicos de endereco (prefixo addr, que trazem rua e numero) contam como endereco",
+      "Classificação contextual: no routing-lab, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço são dados operacionais e podem aparecer nos logs/evidências para reproduzir a roteirização; não os ocultar nem classificá-los como pessoais por si sós. Proteger nome, telefone, CPF e outros campos ou associações que identifiquem uma pessoa; código de pacote/rastreio só é pessoal quando puder vincular a entrega a alguém.",
       "Uma categoria por modulo (app.routeStorage, lab.scenarioImport, worker.tiles), filtravel no console"
     ],
     "tarefas": [],

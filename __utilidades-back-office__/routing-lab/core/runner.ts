@@ -396,6 +396,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       const activeMatrix = isGrouped ? stopMatrix! : deliveryMatrix!;
 
       const ctx: RecipeExecutionContext = {
+        attemptId,
+        onEvent: request.onEvent,
         scenario: request.scenario,
         matrix: activeMatrix,
         formula: effectiveObjectiveFormula,

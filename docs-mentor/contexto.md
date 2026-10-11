@@ -119,7 +119,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `seguranca.ameacas_mapeadas`: 6 item(s)
 - `seguranca.matriz_de_autorizacao`: Sem auth/papeis no app atual; posse e por dispositivo/localStorage/IndexedDB.
 - `seguranca.regra_de_posse`: Cada dispositivo acessa apenas os dados importados nele.
-- `seguranca.inventario_de_dado_pessoal`: Endereco, complemento, CEP, coordenada, codigo de pacote e possivel rota de entrega.
+- `seguranca.inventario_de_dado_pessoal`: O app pode importar nomes, telefones, CPF e identificadores de entrega que vinculem um destinatário; protegê-los e sua associação com endereços. No routing-lab, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço são dados operacionais de localização, não dados pessoais isoladamente, e podem ser preservados em logs/evidências de roteirização.
 - `seguranca.segredos.onde_moram`: Cliente nao deve conter segredo; Cloudflare/Play/AdMob futuros ficam fora do repositorio.
 - `operacao.ambientes`: 5 item(s)
 - `operacao.esteira.existe`: true

@@ -20,6 +20,16 @@ Corretude (faz o que o critério de aceite diz) · legibilidade (quem mantém da
 entende) · testes (existem, e no nível certo) · segurança e dado pessoal · desempenho com impacto de
 usuário · aderência às convenções do projeto, não às preferências do modelo.
 
+### Classificação de dados geoespaciais neste projeto
+
+No `routing-lab`, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço
+são dados operacionais de localização. Não os classifique como dado pessoal nem recomende ocultá-los
+apenas por serem localizações: a evidência precisa conservar esses valores para reproduzir e analisar
+a roteirização. Proteja nomes, telefones, CPF e outros campos ou associações que identifiquem uma
+pessoa; um identificador de pacote/rastreio só entra nessa categoria quando puder vincular a entrega
+a alguém. Em caso de dúvida, confira os dados efetivamente presentes e o inventário do projeto, sem
+inferir quem mora ou trabalha no endereço.
+
 ## Áreas e guia
 
 Vale para toda revisão: a pedida em conversa (revisar, review, `/review`, `/code-review`) e a `REV`

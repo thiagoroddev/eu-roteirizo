@@ -6,6 +6,7 @@
  */
 
 import type { FormulaDefinition } from "../formulas/definition";
+import type { LabRunEventPublisher } from "./runEvents";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { GroupingCapability, RecipeCapabilities } from "./capabilities";
 import type { EffectiveObjectiveEvaluator } from "./objective";
@@ -19,6 +20,8 @@ export interface RecipeBudget {
 }
 
 export interface RecipeExecutionContext {
+  readonly attemptId?: string;
+  readonly onEvent?: LabRunEventPublisher;
   readonly scenario: Scenario;
   readonly matrix: DirectedDistanceMatrix;
   readonly formula: FormulaDefinition;

@@ -124,6 +124,8 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
     baseUrl: params?.serviceBaseUrl,
     timeoutMs: (timeLimitSeconds + 5) * 1000,
     signal: ctx.budget?.abortSignal,
+    attemptId: ctx.attemptId,
+    onEvent: ctx.onEvent,
   });
 
   const isSuccess = response.status === "SUCCESS";
@@ -279,6 +281,8 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
     baseUrl: params?.serviceBaseUrl,
     timeoutMs: (timeLimitSeconds + 5) * 1000,
     signal: ctx.budget?.abortSignal,
+    attemptId: ctx.attemptId,
+    onEvent: ctx.onEvent,
   });
 
   const isSuccess = response.status === "SUCCESS";

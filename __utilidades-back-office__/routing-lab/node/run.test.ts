@@ -104,6 +104,85 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
     }
   });
 
+  it("correlaciona request e response do OR-Tools à tentativa no events.ndjson", async () => {
+    const outDir = join(tempDir, "event-stream-ortools-success");
+    mkdirSync(outDir, { recursive: true });
+    const scenario = createIndividualScenario({
+      id: "scenario_ortools_event_stream",
+      title: "Captura solver incremental",
+      deliveries: [
+        { pointId: "solver_a", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "solver_pkg_a" }] },
+        { pointId: "solver_b", coordinate: { lat: -22.958, lng: -43.198 }, packages: [{ id: "solver_pkg_b" }] },
+      ],
+    });
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      expect(url.pathname).toBe("/solve");
+      const request = JSON.parse(String(init?.body)) as { nodeIds: string[] };
+      return new Response(
+        JSON.stringify({
+          status: "SUCCESS",
+          rawStatusName: "ROUTING_SUCCESS",
+          sequence: request.nodeIds,
+          orderIndices: request.nodeIds.map((_, index) => index),
+          vehicleCost: 123,
+          serviceCost: 0,
+          totalCost: 123,
+          solveDurationMs: 2,
+          solverVersion: "fake-9.15",
+          diagnostics: [],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    try {
+      const manifest = await runLabCli({
+        runId: "event_ortools_capture",
+        outputDir: outDir,
+        scenario,
+        recipeIds: ["ortools-individual-v1", "ortools-grouped-v1"],
+        motor: "local",
+      });
+      const events = readFileSync(join(outDir, "events.ndjson"), "utf8")
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line) as { sequence: number; type: string; data: Record<string, unknown> });
+      const runStarted = events[0];
+      const providerRequests = events.filter((event) => event.type === "provider.request");
+      const providerResponses = events.filter((event) => event.type === "provider.response");
+      const attemptsComplete = events.filter((event) => event.type === "attempt.completed");
+
+      expect(manifest.status).toBe("completed");
+      expect(manifest.attempts).toHaveLength(2);
+      expect(manifest.attempts[0]?.routeSequence).toEqual(scenario.deliveries.map((delivery) => delivery.id));
+      expect(runStarted?.data.captureCoverage).toContain("ortools-http");
+      expect(runStarted?.data.captureLimitations).not.toContain("ortools-http");
+      expect(providerRequests).toHaveLength(2);
+      expect(providerResponses).toHaveLength(2);
+      for (const attempt of manifest.attempts) {
+        expect(
+          providerRequests.some(
+            (event) => event.data.requestId === attempt.attemptId && event.data.attemptId === attempt.attemptId && event.data.providerId === "ortools" && event.data.path === "/solve"
+          )
+        ).toBe(true);
+        expect(
+          providerResponses.some(
+            (event) => event.data.requestId === attempt.attemptId && event.data.attemptId === attempt.attemptId && event.data.providerId === "ortools" && event.data.status === 200
+          )
+        ).toBe(true);
+        expect(attemptsComplete.some((event) => event.data.attemptId === attempt.attemptId)).toBe(true);
+      }
+      expect(events.at(-1)?.type).toBe("run.terminal");
+      expect(events.map((event) => event.sequence)).toEqual(events.map((_, index) => index + 1));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it.skipIf(process.platform !== "linux" || !existsSync("/dev/full"))("falha do diário impede iniciar o provedor e publicar uma rodada completa", async () => {
     const outDir = join(tempDir, "event-stream-write-failure");
     mkdirSync(outDir, { recursive: true });

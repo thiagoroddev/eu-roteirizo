@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "runId": "rf099-smoke-ortools",
+  "artifacts": {
+    "README.md": "5f23a950d44ec93246dba44304773e8b57013b4d6a84e96a9af43c4036651c85",
+    "events.ndjson": "07afab3f9238f0d7802e39e9422ebe939a01ea1a6e2e039db4fc4679b530a1db",
+    "summary.json": "9a1c49a6a4c95427579c61958de21cd377a3c4f30712fd348fcd3c175f566e4f",
+    "summary.md": "bbb1cce3efc3f0ce1b5e5da9002da615ae1687912592800969baaa6f64c8c18a",
+    "smoke-harness.ts": "7ef733305d912f0c93b79f7aac2f1854c81255827805de178e02b50503cb3ea2",
+    "vitest.config.ts": "ff7f9d54028d22f9919038def201a4cc443a0c7c5c4d9bd658b3825c6b4055fb"
+  }
+}

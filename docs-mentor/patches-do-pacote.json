@@ -149,19 +149,19 @@
       "arquivo": "skills/revisao/SKILL.md",
       "versao_base": "0.16.0",
       "digest_base": "4be36781b907d3a9",
-      "digest_local": "b96e23700b69f344",
-      "tarefa_ref": "TASK-CHORE-061",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 C061-1..C061-5; antes TASK-CHORE-056 C056-2",
-      "registrado_em": "09/10/26 02:24"
+      "digest_local": "12a5dc7f60da5dff",
+      "tarefa_ref": "TASK-RF-099",
+      "evidencia_teste": "TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; antes TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-056 C056-2",
+      "registrado_em": "10/10/26 22:04"
     },
     {
       "arquivo": "processos/revisao.md",
       "versao_base": "0.16.0",
       "digest_base": "6c8d11bbcd9d336a",
-      "digest_local": "2c9b35b2119907f7",
-      "tarefa_ref": "TASK-CHORE-061",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 C061-1..C061-5; antes TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
-      "registrado_em": "09/10/26 02:24"
+      "digest_local": "118e82816370f094",
+      "tarefa_ref": "TASK-RF-099",
+      "evidencia_teste": "TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; antes TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
+      "registrado_em": "10/10/26 22:04"
     },
     {
       "arquivo": "esquemas/tarefa.json",
