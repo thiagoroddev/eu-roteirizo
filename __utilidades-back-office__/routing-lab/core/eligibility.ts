@@ -15,6 +15,7 @@
 
 import type { CohortWinners, LabRunAttempt } from "./manifest";
 import type { AttemptEligibility, EligibilityProfile } from "./types";
+import { expectedRouteLegPairs, validateExpectedRouteLegSequence } from "./validation";
 
 export interface RankAttemptsResult {
   readonly rankedEligible: readonly LabRunAttempt[];
@@ -66,8 +67,43 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
 
   // 2. Verificação de validade técnica e cobertura
   const validity = attempt.validity ?? (attempt.status === "completed" ? "valid" : "incomplete");
-  const isValid = validity === "valid";
+  let isValid = validity === "valid";
   const isComplete = validity !== "incomplete";
+
+  const endpoints = attempt.comparisonContext?.endpoints;
+  if (!endpoints && profile === "strict") {
+    isValid = false;
+    reasons.push("Completude viária não comprovada: política de extremos ausente no contexto da tentativa.");
+  }
+
+  if (attempt.executionMode) {
+    const routeSequence = attempt.routeSequence ?? [];
+    let deliverySequence = routeSequence;
+    if (attempt.executionMode === "grouped") {
+      const stopsById = new Map((attempt.stops ?? []).map((stop) => [stop.id, stop]));
+      const orderedStops = routeSequence.map((stopId) => stopsById.get(stopId));
+      if (orderedStops.some((stop) => !stop || !stop.deliveryIds[0])) {
+        isValid = false;
+        reasons.push("Cadeia de pernas não comprovada: sequência grouped contém parada sem entrega representante.");
+      }
+      deliverySequence = orderedStops.flatMap((stop) => (stop?.deliveryIds[0] ? [stop.deliveryIds[0]] : []));
+    }
+
+    const observedLegs = [...(attempt.legs ?? [])];
+    if (!endpoints && deliverySequence.length > 0) {
+      const firstLeg = observedLegs[0];
+      if (firstLeg?.fromDeliveryId === null && firstLeg.toDeliveryId === deliverySequence[0]) observedLegs.shift();
+
+      const lastLeg = observedLegs[observedLegs.length - 1];
+      if (lastLeg?.fromDeliveryId === deliverySequence[deliverySequence.length - 1] && lastLeg.toDeliveryId === null) observedLegs.pop();
+    }
+
+    const legSequence = validateExpectedRouteLegSequence(expectedRouteLegPairs(deliverySequence, endpoints), observedLegs);
+    if (!legSequence.isValid) {
+      isValid = false;
+      reasons.push(...legSequence.errors);
+    }
+  }
 
   if (!isComplete) {
     reasons.push("A rota é incompleta e omitiu entregas ou pacotes obrigatórios do cenário.");

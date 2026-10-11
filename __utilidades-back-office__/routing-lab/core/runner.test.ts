@@ -117,9 +117,30 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(reeval.winnersByCohort).toEqual(replay.winnersByCohort);
     expect(reeval.attempts[0].metrics).toEqual(replay.attempts[0].metrics);
     expect(reeval.attempts[0].score).not.toBe(replay.attempts[0].score);
+    expect(replay.attempts[0].comparisonContext?.endpoints).toEqual(scenario.endpoints);
     const visualChange = await executeLabRun({ ...request, scenario: { ...scenario, importedOrder: [...scenario.importedOrder].reverse() } });
     expect(visualChange.attempts[0].comparisonContext).toEqual(manifest.attempts[0].comparisonContext);
     expect(reEvaluateRunManifest({ ...replay, status: "cancelled", winningAttemptId: null }, PRESET_MODELED_TIME).winningAttemptId).toBeNull();
+  });
+
+  it("records effective endpoint overrides in each comparison context", async () => {
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.94, lng: -43.18 } },
+      end: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.98, lng: -43.22 } },
+    };
+    const manifest = await executeLabRun({
+      runId: "context-endpoints",
+      scenario,
+      endpoints,
+      roadProvider,
+      roadGraphFingerprint: "graph",
+      recipes: [registry.getRecipe("nearest-neighbor-road-v1")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    expect(manifest.attempts[0].comparisonContext?.endpoints).toEqual(endpoints);
+    expect(manifest.attempts[0].legs?.[0]).toMatchObject({ fromDeliveryId: null, toDeliveryId: expect.any(String) });
+    expect(manifest.attempts[0].legs?.at(-1)).toMatchObject({ toDeliveryId: null });
   });
 
   it("capturar eventos não altera a rota, métricas, score ou elegibilidade", async () => {

@@ -122,6 +122,7 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
     ),
     formulaFingerprint: computeFormulaFingerprint(input.formula),
     deliveries,
+    endpoints: Object.freeze({ start: Object.freeze({ ...input.endpoints.start }), end: Object.freeze({ ...input.endpoints.end }) }),
     limits,
     fixedPartitionFingerprint: input.fixedStops ? sha256(canonicalJsonStringify(input.fixedStops)) : undefined,
   });

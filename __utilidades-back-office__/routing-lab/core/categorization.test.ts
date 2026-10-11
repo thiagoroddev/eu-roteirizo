@@ -2,6 +2,20 @@ import { describe, expect, it } from "vitest";
 import { categorizeAttempt, groupAttemptsByCategory, computeTradeOffDossier } from "./categorization";
 import type { LabRunAttempt } from "./manifest";
 
+const freeEndpoints = { start: { kind: "free" as const }, end: { kind: "free" as const } };
+const makeLeg = (fromDeliveryId: string | null, toDeliveryId: string | null): NonNullable<LabRunAttempt["legs"]>[number] => ({
+  fromDeliveryId,
+  toDeliveryId,
+  vehiclePathCoordinates: [],
+  vehicleDistanceMeters: 1,
+  vehicleDurationSeconds: 1,
+  walkDistanceMeters: 0,
+  status: "connected",
+  streetNames: [],
+  evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+});
+const makeChain = (ids: readonly string[]) => ids.slice(1).map((id, index) => makeLeg(ids[index], id));
+
 describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () => {
   const attemptReference: LabRunAttempt = {
     comparisonRole: "reference",
@@ -11,22 +25,11 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: makeChain(["del_1", "del_2", "del_3", "del_4", "del_5"]),
     attemptId: "att_ref",
     recipeId: "imported-order-individual",
     recipeName: "Ordem Original",
@@ -60,22 +63,11 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: makeChain(["del_1", "del_2", "del_3", "del_4", "del_5"]),
     attemptId: "att_nn",
     recipeId: "nearest-neighbor-road-v1",
     recipeName: "Vizinho Mais Próximo",
@@ -109,22 +101,11 @@ describe("core/categorization.ts - Categorização e Dossiê de Trade-off", () =
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["stop_1", "stop_2"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: [makeLeg("del_1", "del_3")],
     attemptId: "att_grouped",
     recipeId: "two-opt-stops-adapted-v1",
     recipeName: "2-Opt Agrupado",

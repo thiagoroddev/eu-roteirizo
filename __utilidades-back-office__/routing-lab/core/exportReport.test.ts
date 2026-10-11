@@ -470,26 +470,30 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
   });
 
   it("report agrees with operational dossier", () => {
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -23.54, lng: -46.62 } },
+      end: { kind: "free" as const },
+    };
     const comparisonContext = {
       version: 1 as const,
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints,
       deliveries: ["del_1", "del_2", "del_3"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     };
-    const legs: RouteLeg[] = [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ];
+    const createLeg = (fromDeliveryId: string | null, toDeliveryId: string | null): RouteLeg => ({
+      fromDeliveryId,
+      toDeliveryId,
+      vehiclePathCoordinates: [],
+      vehicleDistanceMeters: 1,
+      vehicleDurationSeconds: 1,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: [],
+      evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+    });
+    const legs: RouteLeg[] = [createLeg(null, "del_1"), createLeg("del_1", "del_2"), createLeg("del_2", "del_3")];
     const attemptIndividual: LabRunAttempt = {
       comparisonRole: "candidate",
       executionMode: "individual",
@@ -525,7 +529,7 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
       comparisonRole: "candidate",
       executionMode: "grouped",
       comparisonContext,
-      legs,
+      legs: [createLeg(null, "del_1")],
       routeSequence: ["stop_1"],
       stopMetrics: [
         {
