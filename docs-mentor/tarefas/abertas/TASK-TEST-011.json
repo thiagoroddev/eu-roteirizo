@@ -1,0 +1,298 @@
+{
+  "id": "TASK-TEST-011",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Avaliar qualidade e eficiência das receitas com baselines reproduzíveis",
+  "fatia_de": "TASK-BG-075",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 22:00",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "versao": 2,
+    "pedido_original": "Prossiga para a próxima frente pendente de TASK-BG-075, seguindo o processo do Mentor e usando worktree no SSD. A frente F avalia qualidade e eficiência com baselines e medições comparáveis. Preserve os limites já confirmados: agregação canônica rua+número é normal; não ocultar endereço+número sem dado identificador; separar defeito demonstrado, comportamento normal e inconclusivo.",
+    "solucao_sugerida": "Estender o benchmark existente para executar séries seriais de 30 rodadas pareadas com cenário, fórmula, motor, orçamento e fingerprint fixos; capturar manifesto e matriz dirigida de cada rodada; auditar cada resultado independentemente; e gerar medianas, p95, dispersão e dados brutos por receita e modo de agrupamento.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Tinybench: biblioteca Node sem dependências, licença MIT, com tarefas assíncronas, amostras e estatísticas percentílicas.",
+        "pegaria_o_caso": "Ajuda a medir uma função assíncrona repetidamente, mas não fornece fingerprints do cenário/matriz, validade das rotas, cobertura de pacotes, auditoria exata nem separação própria entre preparação, solver e execução. Seria necessário adaptar a saída do laboratório.",
+        "custo": "Adicionar e manter dependência dev; mapear amostras da biblioteca aos manifestos e aos protocolos individuais/agrupados. A extensão do runner atual cobre essas dimensões sem novo pacote."
+      },
+      {
+        "pratica": "Hyperfine: ferramenta CLI sob licença MIT ou Apache-2.0, com múltiplas execuções, aquecimento e exportação JSON/CSV.",
+        "pegaria_o_caso": "É adequada para comparar tempo total de comandos, mas inclui inicialização do processo e não audita score, matriz, rota, pacotes ou tempo interno do solver. Não substitui medições por fase.",
+        "custo": "Instalar e fixar uma ferramenta externa no SSD/CI, criar wrappers de processo e depois reconstruir uma ponte para os dados internos. Pode servir futuramente como controle de tempo de parede."
+      }
+    ],
+    "problema_canonico": "Benchmark comparativo e reprodutível de receitas para o problema de roteirização de veículos (VRP/TSP operacional), com observações individuais e agrupadas.",
+    "discordancia": {
+      "o_que_faria_diferente": "Faria uma série dedicada sobre o runner e os manifestos existentes, mantendo os resultados de cada repetição e comparando somente receitas que compartilham cenário, fórmula, matriz e modo.",
+      "o_que_preocupa": "A execução atual chama commonPreparationMs de matrixBuildMs, embora a preparação comum também contenha agrupamento e preparação de caminhada. Um número agregado por receita ou modo pode misturar matrizes distintas e sugerir uma conclusão de ótimo ou ganho sem base.",
+      "o_que_existe_pronto_80_por_cento": "benchmarkOrtools.ts já executa três heurísticas locais e OR-Tools, separa solver/execução, conserva operações e fórmula; runner.ts emite eventos com linhas das matrizes; manifest.ts gera fingerprints; audit.ts e oracles.ts validam rotas e enumeram até oito entregas individuais; TASK-RF-095 já guarda o controle sintético de três endereços e cinco pacotes."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Tinybench (MIT): API assíncrona, amostras, percentis e dispersão; https://github.com/tinylibs/tinybench. É uma referência para estatística de benchmark, mas não entende contratos ou evidências do routing-lab.",
+        "Hyperfine (MIT OR Apache-2.0): repetição de comandos, aquecimento, análise estatística e exportação JSON/CSV; https://github.com/sharkdp/hyperfine. É uma referência para tempo de parede de processo, mas não para validade e métricas por fase dentro do runner."
+      ],
+      "motivo_descarte": "O objeto de comparação é uma execução de roteirização auditável, não uma função isolada nem somente o processo CLI. Ambas ferramentas exigiriam uma camada adicional para religar cada amostra ao cenário, fingerprint, matriz, tentativa, pacote e oráculo. Reusar o runner existente reduz essa ponte e não acrescenta dependência.",
+      "o_que_resta_construir": "Um orquestrador serial para repetição, captura de manifesto/matrizes, auditoria por rodada, métricas por coorte comparável, metadados de ambiente e relatório agregado reproduzível."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Vitest, runner serial, benchmarkOrtools.ts, eventos matrix.row, manifesto SHA-256, auditoria independente, enumeração exata limitada e controle RF-095.",
+      "custo_estimado": "R$ 0 e nenhuma licença/dependência nova. Estimativa de 0,5 a 1 semana de integração de uma ferramenta externa e criação de adaptadores de evidência evitada pelo reuso; estimativa de planejamento, não medição.",
+      "dependencias_ou_infra": "Nenhuma dependência nova. A execução comparativa ao vivo depende do serviço OR-Tools local já previsto em python-ortools, porta 5050; testes unitários usam doubles e não dependem de rede.",
+      "tempo_substituido": "A estimativa de 0,5 a 1 semana cobre wrappers, formatos de série e tradução de amostras para a auditoria que já existe; não representa prazo medido."
+    },
+    "reguas_de_medicao": {
+      "piso": "Baseline de ordem de entrada e heurísticas locais já catalogadas (Nearest Neighbor, Cheapest Insertion e Relocate), reportadas separadamente por receita e por modo; nenhuma seleção oportunista do melhor valor após observar o candidato.",
+      "teto": "Para rota individual com até oito entregas, enumerar independentemente o menor tempo veicular da mesma matriz dirigida e dos mesmos endpoints. Esse teto não é o score completo da fórmula, não cobre ótimo agrupado nem certifica ótimo global/operacional.",
+      "padrao_industria": "OR-Tools local com estratégia e orçamento fixos, na mesma matriz e fórmula por coorte. ROUTING_SUCCESS significa solução viável; só o oráculo exato pequeno certifica o mínimo da matriz.",
+      "protocolo": "Padrão: 30 rodadas seriais por cenário; permitir amostras menores para diagnóstico, marcando p95 comparável apenas com pelo menos 20 rodadas. Reportar p50, p95 nearest-rank, mínimo, máximo e n para score, distância/tempo físicos, operações, execução, solver e cada matriz. Preservar falhas no denominador e nunca misturar cenários, fingerprints, fórmulas ou modo individual/agrupado."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.test.ts",
+      "__utilidades-back-office__/routing-lab/node/benchmarkSeries.ts",
+      "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts",
+      "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "package.json",
+      "docs-mentor/tarefas/abertas/TASK-TEST-011.json",
+      "docs-mentor/tarefas/abertas/TASK-TEST-011.md",
+      "docs-mentor/contexto.json",
+      "docs-mentor/tarefas/concluidas/0-indice.md",
+      "docs-mentor/tarefas/reserva.md",
+      ".mentor-saidas/routing-lab/TASK-TEST-011/baseline-series/"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Uma série executa rodadas de forma serial, com IDs distintos e cenário/configuração/fórmula/endpoints e fingerprints estáveis; cada receita é resumida apenas em sua coorte comparável.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: ordem serial, fingerprints, separação individual/agrupada e rejeição de entrada inválida."
+      },
+      {
+        "texto": "Cada rodada preserva manifesto e matriz dirigida observada; os tempos de matriz são medidos pelos eventos matrix.started/matrix.completed, separados de commonPreparationMs, solveDurationMs e executionDurationMs.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.test.ts: captura das linhas e fases; __utilidades-back-office__/routing-lab/node/audit.test.ts: auditoria independente com a matriz correspondente."
+      },
+      {
+        "texto": "O resumo apresenta amostras brutas, p50, p95 nearest-rank, mínimo, máximo e n; tentativas falhas não desaparecem e séries com amostra pequena ou fingerprints incompatíveis ficam identificadas como insuficientes/incomparáveis.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: agregação conhecida, n, falhas, limiar p95 e incompatibilidade."
+      },
+      {
+        "texto": "O auditor confirma conservação de pacotes no controle já existente de três endereços/cinco pacotes sem exigir um ponto por pacote; sua agregação é classificada como comportamento normal.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts e node/audit.test.ts: controle TASK-RF-095/control/scenario.json e controles de perda/duplicação."
+      },
+      {
+        "texto": "A rodada de oito entregas oferece mínimo exato somente para tempo veicular individual na matriz dirigida fornecida; receitas agrupadas e qualquer impacto em ruas reais ficam explicitamente fora dessa prova.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: resultado do oráculo independente até oito entregas, limite e classificação agrupada."
+      },
+      {
+        "texto": "A CLI produz manifesto/configuração reproduzíveis, relatório Markdown/JSON e classificação honesta como defeito demonstrado, comportamento normal ou inconclusivo; não grava dado pessoal.",
+        "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: CLI, replay offline, schema, relatório e ausência de dados pessoais; smoke ao vivo após implementação se o serviço local estiver disponível."
+      },
+      {
+        "texto": "A campanha medida executa 30 repetições pareadas por cenário, com orçamento OR-Tools de 1 s, motor/fórmula fixos, e guarda artefatos por repetição.",
+        "teste": "npm run lab:benchmark-series -- --runs 30 --time-limit-sec 1 --scenario __utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json --scenario .mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json --road-graph .mentor-saidas/routing-lab/TASK-RF-095/control/graph.json --out-dir .mentor-saidas/routing-lab/TASK-TEST-011/baseline-series --url http://127.0.0.1:5050"
+      }
+    ],
+    "impacto": "Somente o laboratório e seus relatórios. A extensão não muda roteamento de produção, contratos públicos, motor, ranking, custos, matriz consumida pelas receitas, agrupamento, interface ou persistência. O relatório explicita provedor efetivo e distingue commonPreparationMs de tempo medido de matriz.",
+    "riscos": [
+      "A carga concorrente do host, aquecimento do serviço, GC e limite temporal do solver podem variar; executar séries em sequência, registrar ambiente/versão e preservar as amostras, sem prometer resultados bit a bit.",
+      "executionDurationMs existente tem granularidade de milissegundos; operações e tempos internos continuam em colunas separadas e diferenças abaixo da resolução não sustentam alegação de ganho.",
+      "O tempo comum inclui preparo que não é matriz; medir eventos da matriz e manter o total comum separado.",
+      "Auditor e algoritmo podem compartilhar a matriz observada; auditoria independente confere sequência/cobertura/custo dado esse insumo, enquanto enumeração independente confere a sequência individual pequena. Isso não valida a qualidade de ruas reais ou os dados do provedor.",
+      "Se o serviço OR-Tools estiver offline, se a amostra for insuficiente ou se os fingerprints não coincidirem, a comparação é inconclusiva; não se declara aprovação de medição ao vivo.",
+      "Uma ordem de entrada sintética não é uma referência humana real. Este slice não mede qualidade contra romaneio humano histórico nem memória de pico; essas dimensões ficam sem conclusão.",
+      "Não confundir pacote, endereço, ponto e parada. O controle 3/5 é comportamento normal; não ocultar endereço+número sem informação que identifique pessoa."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "A lacuna F é comparabilidade estatística e auditável, não um novo algoritmo. O runner, solver, auditor e oráculos existentes fazem a maior parte do trabalho. Seis arquivos de código/documentação exigem decisões humanas, coerentes com esforço IA G; saídas brutas são geradas e versionadas, sem alteração do núcleo de produção e sem dependências novas.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "A comparação deve usar o mesmo cenário, matriz dirigida, endpoints, fórmula e orçamento por coorte; tempos, operações e distância física têm unidades distintas.",
+        "onde_foi_escrita": "TASK-BG-075 F, benchmarkOrtools.ts, core/runner.ts e ADR-002.",
+        "o_que_elimina_nesta_tarefa": "Não comparar receitas com fingerprints ou modos diferentes nem tratar tempo como número de operações; reportar agrupado e individual em coortes separadas.",
+        "reconfirmada": true,
+        "porque": "É necessária para atribuir diferenças ao algoritmo sob avaliação e a matriz permanece prova de entrada, não certificação do mapa."
+      },
+      {
+        "restricao": "Endereço canônico rua+número pode representar um único ponto/marcador com vários pacotes; endereço+número sem dado identificador pessoal não deve ser ocultado.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-TEST-008/009 e .mentor-saidas/routing-lab/TASK-RF-095/control.",
+        "o_que_elimina_nesta_tarefa": "Elimina a expectativa falsa de que número de pacotes seja igual a endereços/paradas ou que agregação represente perda.",
+        "reconfirmada": true,
+        "porque": "O controle versionado tem três endereços e cinco pacotes; a auditoria conserva o multiconjunto de pacotes e mantém a partição como normal."
+      },
+      {
+        "restricao": "Soluções OR-Tools viáveis não recebem rótulo de ótimo; custo exato limitado ao que o oráculo realmente enumera.",
+        "onde_foi_escrita": "benchmarkOrtools.ts, node/audit.ts, node/oracles.ts e TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Elimina chamar uma solução com ROUTING_SUCCESS de ótimo global ou inferir teto para receita agrupada.",
+        "reconfirmada": true,
+        "porque": "A enumeração existente só comprova tempo veicular individual na matriz fornecida até oito entregas."
+      },
+      {
+        "restricao": "Correções D e E1/E2/E3 encerradas permanecem fechadas; C2b captura somente CLI e não inclui worker/UI.",
+        "onde_foi_escrita": "TASK-BG-075 atualizado e routing-lab/README.md.",
+        "o_que_elimina_nesta_tarefa": "Elimina reabrir correções ou refazer campanhas validadas para produzir os baselines de F.",
+        "reconfirmada": true,
+        "porque": "F é a frente pendente; a captura dos eventos de matriz será consumida como capacidade existente."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados_e_campanha_comparativa",
+      "meio": "Testes Vitest com serviço simulado e execução da série local com artefatos capturados.",
+      "o_teste_cobre": "Estatísticas, pareamento, fingerprints, eventos de matriz, manifestos, auditoria e limites do oráculo. A campanha após aprovação usa cenário estático sintético e controle já registrado.",
+      "por_que_nao_basta": "Testes simulados validam a mecânica, não medem solver/host reais. A campanha ao vivo, se o serviço estiver disponível, é evidência adicional; indisponibilidade ou interferência fica registrada como inconclusiva.",
+      "porque_nao_automatizado": "Não há UI, persistência de usuário ou dado de campo nesta fatia.",
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-TEST-011/baseline-series/",
+      "casos": "Cenário individual sintético com oito entregas; controle reutilizado 3 endereços/5 pacotes; modos individual e agrupado em coortes separadas; amostras normais, falhas, tentativa inviável, matriz/fingerprint divergente, ausência de serviço e exact oracle acima do limite."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "F1 deixa uma série comparativa reproduzível de qualidade e eficiência com baselines, manifesto/matriz por rodada, estatística explícita e auditoria independente, usando o routing-lab existente.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O report antigo de execução única não sustenta p95 nem dispersão; commonPreparationMs também não deve ser rotulado como tempo exclusivo de matriz.",
+      "a_direcao_se_mantem": true,
+      "porque": "C, D e E1/E2/E3 estão concluídas conforme evidências. F segue sendo a próxima frente e esta fatia prepara medições comparáveis sem reabrir correções validadas. Referência humana histórica, memória e eventual integração diária continuam para refinamento posterior."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Preservar grafo dirigido, perfil/provedor e proveniência; a matriz é a entrada medida e não prova por si só a correção de ruas reais.",
+        "excecoes": "Os fixtures sintéticos não reivindicam fidelidade geográfica ou validação em campo."
+      },
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Manter uma fatia coesa do harness comparativo, com escopo de arquivos delimitado; não inflar o esforço com saídas geradas e reavaliar divisão se o volume exceder G."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts: composição das receitas, fórmula e separação atual das medições.",
+        "__utilidades-back-office__/routing-lab/core/runner.ts: execução serial e eventos matrix.started/matrix.row/matrix.completed.",
+        "__utilidades-back-office__/routing-lab/core/runEvents.ts: formato dos snapshots dirigidos de matriz.",
+        "__utilidades-back-office__/routing-lab/core/manifest.ts: manifesto e fingerprints de cenário, fórmula e malha.",
+        "__utilidades-back-office__/routing-lab/node/audit.ts e node/oracles.ts: auditor independente e enumeração limitada.",
+        ".mentor-saidas/routing-lab/TASK-RF-095/control/{scenario,graph}.json: controle reutilizável de três endereços e cinco pacotes.",
+        "Vitest existente, script test:lab, configuração TypeScript e serviço local OR-Tools já registrados."
+      ],
+      "novos": [
+        {
+          "artefato": "Orquestrador de séries de benchmark com agregador, artefatos brutos e relatório.",
+          "local": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.ts",
+          "motivo": "Nenhum componente atual executa repetições pareadas e preserva estatística por fingerprint."
+        },
+        {
+          "artefato": "Fixture de oito entregas sintéticas para comparar até o limite do oráculo exato.",
+          "local": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+          "motivo": "A evidência comparável precisa permanecer estática, sem dados reais, serviço de mapa ou dependência de gerador mutável."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar a frente F, alternativas, réguas, escopo e Portão 1.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Comparar qualidade, limite exato, baselines, distância física e tempo sem reivindicar ótimo indevido.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Preservar direção, perfil e proveniência das matrizes; não extrapolar fixture sintética para mapa real.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Usar testes discriminatórios para estatística, fingerprints, falhas, controles e auditoria independente.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Validar CLI, schema do relatório e compatibilidade dos resultados existentes.",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Realizar a revisão incremental Standard antes do fechamento.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "O F já define o propósito e os principais instrumentos existem; a decisão está em isolar métricas e construir uma prova estatística reproduzível sem misturar coortes.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Série assíncrona, serviço local, fingerprints, snapshots da matriz, auditoria e distribuição estatística precisam conservar falhas e impedir comparações incompatíveis. A incerteza sobre dados reais é tratada como limite, não como promessa.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "documentos_herdados": [
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/planejamento.md",
+      ".mentor/processos/teste.md",
+      ".mentor/arquitetura/ADR/ADR-012.md",
+      "docs/arquitetura/ADR/ADR-002.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+      "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.ts",
+      "docs-mentor/padroes-de-stack/typescript.md",
+      "docs-mentor/padroes-de-stack/vitest.md",
+      "docs-mentor/padroes-de-stack/python-ortools.md",
+      ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md",
+      ".agents/skills/test-design/SKILL.md"
+    ]
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": {
+    "arquivo": "docs-mentor/tarefas/abertas/TASK-TEST-011.md",
+    "teto_caracteres": 2400,
+    "secoes": [
+      "Estudo do Portão 1",
+      "Decisões tomadas",
+      "O que não foi feito e por que"
+    ]
+  }
+}
