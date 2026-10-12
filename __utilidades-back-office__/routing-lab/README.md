@@ -6,7 +6,7 @@ O **Laboratório de Roteirização** é um ambiente isolado de bancada experimen
 
 ## Estado atual da iniciativa TASK-BG-075 · 11/10/2026
 
-A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica; E3/TASK-TEST-010 implementou a campanha de identidade tipada dos nós com seed, redução, replay e oráculo independente e aguarda o fechamento formal da fatia. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis e continua pendente.
+A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica; E3/TASK-TEST-010 concluiu a campanha de identidade tipada dos nós, com seed, redução, replay, oráculo independente e correção localizada da colisão entre IDs numéricos/textuais. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis e continua pendente.
 
 Rua normalizada + número identifica um ponto canônico. Vários pacotes podem continuar agrupados nesse marcador; a campanha mede conservação das ocorrências de pacotes, não igualdade entre pacotes e pontos.
 
@@ -143,7 +143,7 @@ A auditoria confere cobertura de endereços/pacotes, partição agrupada, extrem
 
 Para até oito entregas individuais, a enumeração verifica o menor **tempo veicular da matriz** respeitando extremos. Não certifica o objetivo operacional completo, agrupamento ótimo, legalidade dos dados OSM, geocodificação, calibração de serviço, desempenho ou ausência de todos os bugs. Acima do limite, o resultado exato fica inconclusivo. A referência Dijkstra independente trata grafos dirigidos e restrições de conversão nas fixtures pequenas; não substitui validação de campo.
 
-Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 concluiu E1 e TASK-TEST-009 concluiu E2; TASK-TEST-010 implementou E3 para identidade tipada dos nós e aguarda fechamento formal. F, que compara qualidade e eficiência com baselines, permanece pendente.
+Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 concluiu E1, TASK-TEST-009 concluiu E2 e TASK-TEST-010 concluiu E3 para identidade tipada dos nós. F, que compara qualidade e eficiência com baselines, permanece pendente.
 
 
 ## Geração reproduzível de romaneios (`lab:generate`, TASK-RF-095)
