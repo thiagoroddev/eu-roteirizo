@@ -15,6 +15,11 @@ describe("CLI offline de campanhas", () => {
       runs: 12,
       replayPath: "case.json",
     });
+    expect(parseCampaignArgs(["--family", "topology", "--seed", "750079", "--runs", "12"])).toMatchObject({
+      family: "topology",
+      seed: 750079,
+      runs: 12,
+    });
   });
 
   it("executa offline, reproduz saída para a mesma seed e não inclui nome ou CPF", async () => {
@@ -42,17 +47,79 @@ describe("CLI offline de campanhas", () => {
     expect(replayedControl.path).toBe(originalControl.path);
   });
 
+  it("executa e reproduz a família topológica com seed/caminho, fingerprint e saída estruturada", async () => {
+    const outputDir = mkdtempSync(join(tmpdir(), "routing-campaign-e2-"));
+    directories.push(outputDir);
+    const first = await runCampaign({ seed: 750079, runs: 20, family: "topology", outputDir: join(outputDir, "first") });
+    expect(first.campaign).toBe("routing-lab-e2-topology");
+    expect(first.properties).toHaveProperty("topologyLegality");
+    expect(first.controls).toHaveProperty("topologyFault");
+    const firstControls = first.controls as Record<string, Record<string, unknown>>;
+    const firstFault = firstControls.topologyFault;
+    const fixtures = firstControls.topologyFixtures as Record<string, { passed: boolean; details: Record<string, unknown> }>;
+    expect(firstFault).toMatchObject({ failed: true, replayed: true, classification: "fault-control-detected" });
+    expect(Object.keys(fixtures)).toEqual(["oneway-reverse", "node-no", "node-only", "via-way-no", "via-way-only", "unrestricted"]);
+    expect(fixtures["oneway-reverse"]).toMatchObject({
+      passed: true,
+      details: { astarReachable: false, oracleReachable: false, forwardControlRoute: { astarPath: ["s", "g"], pathLegal: true } },
+    });
+    expect(fixtures["node-no"]).toMatchObject({
+      passed: true,
+      details: { blockedControlPath: ["s", "a", "g"], blockedControlRestrictedLegal: false, blockedControlUnrestrictedLegal: true },
+    });
+    expect(fixtures["via-way-no"]).toMatchObject({
+      passed: true,
+      details: { blockedControlPath: ["s", "a", "b", "g"], blockedControlRestrictedLegal: false, blockedControlUnrestrictedLegal: true },
+    });
+    expect(typeof first.campaignCodeFingerprint).toBe("string");
+
+    const replay = await runCampaign({
+      seed: 1,
+      runs: 1,
+      family: "topology",
+      outputDir: join(outputDir, "replay"),
+      replayPath: join(outputDir, "first", "counterexample.json"),
+    });
+    const replayedFault = (replay.controls as Record<string, Record<string, unknown>>).topologyFault;
+    expect(replayedFault).toMatchObject({ replayed: true, path: firstFault.path });
+    expect(replayedFault.counterexample).toEqual(firstFault.counterexample);
+    expect(readFileSync(join(outputDir, "replay", "manifest.json"), "utf8")).not.toMatch(/destinat[aá]rio|cpf/i);
+
+    const cliReplayDirectory = join(outputDir, "cli-replay");
+    const execution = spawnSync(
+      process.execPath,
+      [
+        resolve("node_modules/tsx/dist/cli.mjs"),
+        resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"),
+        "--replay",
+        join(outputDir, "first", "counterexample.json"),
+        "--output",
+        cliReplayDirectory,
+      ],
+      { cwd: process.cwd(), encoding: "utf8" }
+    );
+    expect(execution.error).toBeUndefined();
+    expect(execution.status).toBe(0);
+    expect(JSON.parse(execution.stdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750079 });
+    const events = execution.stderr
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(events[0]).toMatchObject({ event: "campaign.started", seed: 750079, family: "topology", replay: true });
+    expect(events[1]).toMatchObject({ event: "campaign.completed", seed: 750079, family: "topology" });
+  });
+
   it("CLI real mantém stdout JSON e envia início/conclusão estruturados a stderr", () => {
     const outputDir = mkdtempSync(join(tmpdir(), "routing-campaign-cli-"));
     directories.push(outputDir);
     const execution = spawnSync(
       process.execPath,
-      [resolve("node_modules/tsx/dist/cli.mjs"), resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"), "--seed", "750075", "--runs", "1", "--output", outputDir],
+      [resolve("node_modules/tsx/dist/cli.mjs"), resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"), "--seed", "750075", "--runs", "1", "--family", "topology", "--output", outputDir],
       { cwd: process.cwd(), encoding: "utf8" }
     );
     expect(execution.error).toBeUndefined();
     expect(execution.status).toBe(0);
-    expect(JSON.parse(execution.stdout)).toMatchObject({ seed: 750075, runs: 1 });
+    expect(JSON.parse(execution.stdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750075, runs: 1 });
     expect(execution.stdout).not.toContain("campaign.started");
     const events = execution.stderr
       .trim()
@@ -62,8 +129,8 @@ describe("CLI offline de campanhas", () => {
       [30, "campaign.started", "campaign.started"],
       [30, "campaign.completed", "campaign.completed"],
     ]);
-    expect(events[0]).toMatchObject({ category: "routingLab.campaign", seed: 750075, runs: 1, replay: false });
-    expect(events[1]).toMatchObject({ category: "routingLab.campaign", classification: "defect-demonstrated" });
+    expect(events[0]).toMatchObject({ category: "routingLab.campaign", seed: 750075, runs: 1, family: "topology", replay: false });
+    expect(events[1]).toMatchObject({ category: "routingLab.campaign", classification: "normal", family: "topology" });
     expect(typeof events[1]?.fingerprint).toBe("string");
     expect(execution.stderr).not.toMatch(/destinat[aá]rio|cpf/i);
   });

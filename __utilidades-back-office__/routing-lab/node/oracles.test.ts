@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expectedArcs, sumRouteCost, enumerateMinimum, shortestPath } from "./oracles";
+import { expectedArcs, sumRouteCost, enumerateMinimum, shortestPath, isLegalGraphPath, isLegalGraphRoute } from "./oracles";
 import type { ScenarioEndpoints } from "../core/types";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 
@@ -80,9 +80,36 @@ const restrictedGraph = (): RoadGraph => ({
 });
 
 describe("independent directed graph oracle", () => {
+  it("accepts only directed paths present in the graph", () => {
+    const graph: RoadGraph = {
+      coords: new Map([
+        ["a", { lat: 0, lng: 0 }],
+        ["b", { lat: 0, lng: 0 }],
+      ]),
+      adj: new Map([
+        ["a", [{ to: "b", weight: 1, wayId: 10, wayName: "one-way" }]],
+        ["b", []],
+      ]),
+    };
+    expect(isLegalGraphPath(graph, ["a", "b"])).toBe(true);
+    expect(isLegalGraphPath(graph, ["b", "a"])).toBe(false);
+    expect(isLegalGraphRoute(graph, ["a", "b"], "a", "b")).toBe(true);
+    expect(isLegalGraphRoute(graph, ["a", "b"], "b", "a")).toBe(false);
+    expect(isLegalGraphPath(graph, ["a", "b", "a"])).toBe(false);
+  });
+
+  it("checks pedestrian edge direction while ignoring vehicle turn restrictions", () => {
+    const graph = restrictedGraph();
+    graph.isPedestrian = true;
+    expect(isLegalGraphPath(graph, ["a", "b", "c"])).toBe(true);
+    expect(isLegalGraphPath(graph, ["c", "b", "a"])).toBe(false);
+  });
+
   it("respects a forbidden node turn and shows the discriminatory unrestrained control", () => {
     const graph = restrictedGraph();
     expect(shortestPath(graph, "a", "c")).toMatchObject({ status: "optimal", path: ["a", "b", "d", "c"], distanceMeters: 5 });
+    expect(isLegalGraphPath(graph, ["a", "b", "d", "c"])).toBe(true);
+    expect(isLegalGraphPath(graph, ["a", "b", "c"])).toBe(false);
     expect(shortestPath({ ...graph, turnRestrictions: undefined }, "a", "c")).toMatchObject({ status: "optimal", path: ["a", "b", "c"], distanceMeters: 2 });
     expect(shortestPath(graph, "c", "a").status).toBe("unreachable");
     expect(shortestPath(graph, "a", "a")).toMatchObject({ status: "optimal", distanceMeters: 0 });
@@ -92,6 +119,8 @@ describe("independent directed graph oracle", () => {
     const graph = restrictedGraph();
     graph.turnRestrictions!.byNode.set("b", [{ fromWay: 10, toWay: 30, only: true }]);
     expect(shortestPath(graph, "a", "c")).toMatchObject({ path: ["a", "b", "d", "c"], distanceMeters: 5 });
+    expect(isLegalGraphPath(graph, ["a", "b", "d", "c"])).toBe(true);
+    expect(isLegalGraphPath(graph, ["a", "b", "c"])).toBe(false);
   });
 
   it("preserves a via-way restriction across intermediate nodes", () => {
@@ -100,6 +129,27 @@ describe("independent directed graph oracle", () => {
     graph.adj.set("c", [{ to: "e", weight: 1, wayId: 40, wayName: "exit" }]);
     graph.coords.set("e", { lat: 0, lng: 0 });
     expect(shortestPath(graph, "a", "e")).toMatchObject({ path: ["a", "b", "d", "c", "e"], distanceMeters: 6 });
+    expect(isLegalGraphPath(graph, ["a", "b", "c", "e"])).toBe(false);
+    expect(isLegalGraphPath(graph, ["a", "b", "d", "c", "e"])).toBe(true);
+  });
+
+  it("enforces only-via-way exits and accepts the same path when the rule is removed", () => {
+    const graph = restrictedGraph();
+    graph.turnRestrictions = {
+      byNode: new Map(),
+      byViaWay: new Map([[20, [{ fromWay: 10, viaWay: 20, toWay: 40, only: true }]]]),
+    };
+    graph.adj.set("c", [
+      { to: "e", weight: 1, wayId: 40, wayName: "allowed-exit" },
+      { to: "f", weight: 1, wayId: 50, wayName: "blocked-exit" },
+    ]);
+    graph.coords.set("e", { lat: 0, lng: 0 });
+    graph.coords.set("f", { lat: 0, lng: 0 });
+    const allowed = ["a", "b", "c", "e"];
+    const prohibited = ["a", "b", "c", "f"];
+    expect(isLegalGraphPath(graph, allowed)).toBe(true);
+    expect(isLegalGraphPath(graph, prohibited)).toBe(false);
+    expect(isLegalGraphPath({ ...graph, turnRestrictions: undefined }, prohibited)).toBe(true);
   });
 
   it("rejects invalid weights and distinguishes a search cap from no path", () => {

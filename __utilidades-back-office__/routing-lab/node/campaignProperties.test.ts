@@ -1,7 +1,16 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkMatrixEquivalence, checkPackageConservation, checkRouteIntegrity, classifySingleFixedEndpointCase, runInjectedPackageLoss } from "./campaignProperties";
-import { makePackageConservationCase } from "./campaignCases";
+import {
+  checkMatrixEquivalence,
+  checkPackageConservation,
+  checkRouteIntegrity,
+  checkGraphRouteLegality,
+  checkEdgeRemovalMonotonicity,
+  classifySingleFixedEndpointCase,
+  runInjectedPackageLoss,
+  runInjectedTopologyFault,
+} from "./campaignProperties";
+import { edgeRemovalCaseArbitrary, makePackageConservationCase, topologyCaseArbitrary } from "./campaignCases";
 
 const counts = fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 1, maxLength: 8 });
 const uniqueValues = fc.uniqueArray(fc.integer({ min: 0, max: 100 }), { minLength: 1, maxLength: 8 });
@@ -48,5 +57,35 @@ describe("campanhas geradas do routing-lab", () => {
     expect(result.numShrinks).toBeGreaterThan(0);
     expect(result.counterexample).toBeDefined();
     expect(result.path).toBeTypeOf("string");
+  });
+
+  it("compara alcançabilidade e caminho legal do A* com grafos dirigidos gerados", () => {
+    fc.assert(
+      fc.property(topologyCaseArbitrary, (testCase) => checkGraphRouteLegality(testCase).passed),
+      { seed: 750079, numRuns: 100 }
+    );
+  });
+
+  it("mantém controles fixos para mão única, no/only por nó e no/only via-way", () => {
+    for (const kind of ["oneway-reverse", "node-no", "node-only", "via-way-no", "via-way-only", "unrestricted"] as const) {
+      expect(checkGraphRouteLegality({ kind, weights: [1, 2, 3, 4, 5, 6] })).toMatchObject({ passed: true });
+    }
+  });
+
+  it("remover arestas nunca cria alcançabilidade em A* nem no Dijkstra independente", () => {
+    fc.assert(
+      fc.property(edgeRemovalCaseArbitrary, (testCase) => checkEdgeRemovalMonotonicity(testCase).passed),
+      { seed: 750080, numRuns: 100 }
+    );
+  });
+
+  it("detecta caminho ilegal injetado ao ignorar restrição e reproduz seu menor contraexemplo", () => {
+    const result = runInjectedTopologyFault(750081);
+    expect(result.failed).toBe(true);
+    expect(result.replayed).toBe(true);
+    expect(result.numShrinks).toBeGreaterThan(0);
+    expect(result.counterexample).toBeDefined();
+    expect(result.path).toBeTypeOf("string");
+    expect(result.classification).toBe("fault-control-detected");
   });
 });

@@ -1,11 +1,22 @@
 import fc, { type RunDetails } from "fast-check";
+import { aStar } from "../../../src/utils/routing/aStar";
 import { buildDirectedDistanceMatrix, buildDirectedDistanceMatrixAsync, type MatrixPoint } from "../providers/matrix";
 import type { RoadRouteSegment, RoadRoutingProvider } from "../providers/localRoadProvider";
 import { createIndividualScenario } from "../core/scenario";
 import { validateRouteIntegrity } from "../core/validation";
 import type { Scenario, ScenarioEndpoints } from "../core/types";
 import { auditArtifact, type AuditReport } from "./audit";
-import { makePackageConservationCase } from "./campaignCases";
+import {
+  buildTopologyCase,
+  makePackageConservationCase,
+  restrictedTopologyCaseArbitrary,
+  removeTopologyEdge,
+  topologyCaseArbitrary,
+  type EdgeRemovalCaseInput,
+  type TopologyCaseInput,
+  type TopologyCaseKind,
+} from "./campaignCases";
+import { isLegalGraphPath, isLegalGraphRoute, shortestPath } from "./oracles";
 
 export interface CampaignCheck {
   readonly passed: boolean;
@@ -15,9 +26,14 @@ export interface CampaignCheck {
 export interface CampaignPropertiesOptions {
   readonly seed: number;
   readonly runs: number;
+  readonly family?: "all" | "topology";
   /** fast-check replay path; pair it with the same seed. */
   readonly replayPath?: string;
   readonly replaySeed?: number;
+  readonly topologyReplayPath?: string;
+  readonly topologyReplaySeed?: number;
+  readonly topologyFaultReplayPath?: string;
+  readonly topologyFaultReplaySeed?: number;
 }
 
 interface CampaignPropertyResult {
@@ -122,6 +138,82 @@ export function checkRouteIntegrity(values: readonly number[]): CampaignCheck {
       oracleRejectsDuplication,
       validatorRejectsDuplication,
     },
+  };
+}
+
+function graphReachability(
+  graph: Parameters<typeof shortestPath>[0],
+  start: string | number,
+  goal: string | number
+): {
+  readonly astarReachable: boolean;
+  readonly astarPath: readonly (string | number)[] | null;
+  readonly astarDistance: number;
+  readonly oracleReachable: boolean;
+  readonly oracleStatus: string;
+  readonly pathLegal: boolean;
+} {
+  const astar = aStar(graph, start, goal);
+  const oracle = shortestPath(graph, start, goal);
+  return {
+    astarReachable: astar.path !== null,
+    astarPath: astar.path,
+    astarDistance: astar.distance,
+    oracleReachable: oracle.status === "optimal",
+    oracleStatus: oracle.status,
+    pathLegal: astar.path === null || isLegalGraphRoute(graph, astar.path, start, goal),
+  };
+}
+
+/** Compares reachability and the returned path, without claiming equal route cost or optimality. */
+export function checkGraphRouteLegality(input: TopologyCaseInput): CampaignCheck {
+  const testCase = buildTopologyCase(input);
+  const candidate = graphReachability(testCase.graph, testCase.start, testCase.goal);
+  const oracleValid = candidate.oracleStatus === "optimal" || candidate.oracleStatus === "unreachable";
+  const blockedControlRestrictedLegal = testCase.blockedControlPath ? isLegalGraphPath(testCase.graph, testCase.blockedControlPath) : null;
+  const blockedControlUnrestrictedLegal = testCase.blockedControlPath ? isLegalGraphPath(testCase.unrestrictedGraph, testCase.blockedControlPath) : null;
+  const blockedControl = blockedControlRestrictedLegal === null || (!blockedControlRestrictedLegal && blockedControlUnrestrictedLegal === true);
+  const forwardControlRoute = testCase.forwardControl
+    ? {
+        ...testCase.forwardControl,
+        ...graphReachability(testCase.graph, testCase.forwardControl.start, testCase.forwardControl.goal),
+      }
+    : null;
+  const forwardControl = forwardControlRoute === null || (forwardControlRoute.oracleReachable && forwardControlRoute.astarReachable && forwardControlRoute.pathLegal);
+  const passed = oracleValid && candidate.astarReachable === candidate.oracleReachable && candidate.pathLegal && blockedControl && forwardControl;
+  return {
+    passed,
+    details: {
+      kind: input.kind,
+      astarReachable: candidate.astarReachable,
+      oracleReachable: candidate.oracleReachable,
+      oracleStatus: candidate.oracleStatus,
+      astarPath: candidate.astarPath,
+      pathLegal: candidate.pathLegal,
+      blockedControlPath: testCase.blockedControlPath,
+      blockedControlRestrictedLegal,
+      blockedControlUnrestrictedLegal,
+      blockedControl,
+      forwardControlRoute,
+      forwardControl,
+    },
+  };
+}
+
+/** Edge removal is monotone: it can preserve or remove a route, never create one. */
+export function checkEdgeRemovalMonotonicity(input: EdgeRemovalCaseInput): CampaignCheck {
+  const testCase = buildTopologyCase(input.topology);
+  const reducedGraph = removeTopologyEdge(testCase, input.edgeIndex);
+  const before = graphReachability(testCase.graph, testCase.start, testCase.goal);
+  const after = graphReachability(reducedGraph, testCase.start, testCase.goal);
+  const validStatuses = [before.oracleStatus, after.oracleStatus].every((status) => status === "optimal" || status === "unreachable");
+  const agreesBefore = before.astarReachable === before.oracleReachable;
+  const agreesAfter = after.astarReachable === after.oracleReachable;
+  const oracleMonotone = !after.oracleReachable || before.oracleReachable;
+  const astarMonotone = !after.astarReachable || before.astarReachable;
+  return {
+    passed: validStatuses && agreesBefore && agreesAfter && oracleMonotone && astarMonotone && before.pathLegal && after.pathLegal,
+    details: { kind: input.topology.kind, edgeIndex: input.edgeIndex, before, after, oracleMonotone, astarMonotone },
   };
 }
 
@@ -373,14 +465,97 @@ export function runInjectedPackageLoss(seed: number, replayPath?: string): Injec
   };
 }
 
+export interface InjectedTopologyFaultResult {
+  readonly failed: true;
+  readonly seed: number;
+  readonly path: string;
+  readonly numShrinks: number;
+  readonly counterexample: unknown;
+  readonly replayed: boolean;
+  readonly oracle: "directed-path-and-turn-rules";
+  readonly classification: "fault-control-detected";
+}
+
+/** Deliberately ignores restrictions in the candidate, then proves the independent path checker rejects it. */
+export function runInjectedTopologyFault(seed: number, replayPath?: string): InjectedTopologyFaultResult {
+  const injectedFault = fc.property(restrictedTopologyCaseArbitrary, (input) => {
+    const testCase = buildTopologyCase(input);
+    const injectedCandidate = aStar(testCase.unrestrictedGraph, testCase.start, testCase.goal);
+    return injectedCandidate.path === null || isLegalGraphPath(testCase.graph, injectedCandidate.path);
+  });
+  const result = fc.check(injectedFault, { seed, numRuns: 100, ...(replayPath ? { path: replayPath } : {}) });
+  if (!result.failed || !result.counterexample || result.counterexamplePath === null) {
+    throw new Error("A injeção de caminho que ignora restrições não foi detectada pelo oráculo independente.");
+  }
+  const replay = fc.check(injectedFault, { seed: result.seed, path: result.counterexamplePath, numRuns: 1 });
+  const replayed = replay.failed && JSON.stringify(replay.counterexample) === JSON.stringify(result.counterexample);
+  if (!replayed) throw new Error("Replay da falha topológica não reproduziu o mesmo contraexemplo.");
+  return {
+    failed: true,
+    seed: result.seed,
+    path: replayPath ?? result.counterexamplePath,
+    numShrinks: result.numShrinks,
+    counterexample: result.counterexample,
+    replayed,
+    oracle: "directed-path-and-turn-rules",
+    classification: "fault-control-detected",
+  };
+}
+
 function safeResult(result: CampaignPropertyResult): CampaignPropertyResult {
   return result;
+}
+
+const topologyFixtureKinds: readonly TopologyCaseKind[] = ["oneway-reverse", "node-no", "node-only", "via-way-no", "via-way-only", "unrestricted"];
+const topologyFixtureWeights = [1, 2, 3, 4, 5, 6] as const;
+
+function fixedTopologyFixtures(): Readonly<Record<string, CampaignCheck>> {
+  return Object.fromEntries(
+    topologyFixtureKinds.map((kind) => {
+      const input: TopologyCaseInput = { kind, weights: topologyFixtureWeights };
+      return [kind, checkGraphRouteLegality(input)];
+    })
+  );
 }
 
 export async function runCampaignProperties(options: CampaignPropertiesOptions): Promise<Readonly<Record<string, unknown>>> {
   if (!Number.isInteger(options.seed) || !Number.isInteger(options.runs) || options.runs < 1 || options.runs > 10000) {
     throw new Error("Seed deve ser inteiro e runs deve ficar entre 1 e 10000.");
   }
+  const family = options.family ?? "all";
+  const topologySeed = options.topologyReplaySeed ?? options.seed + 4;
+  const topologyCheck = fc.check(
+    fc.property(topologyCaseArbitrary, (input) => checkGraphRouteLegality(input).passed),
+    { seed: topologySeed, numRuns: options.runs, ...(options.topologyReplayPath ? { path: options.topologyReplayPath } : {}) }
+  );
+  const topologyFault = runInjectedTopologyFault(options.topologyFaultReplaySeed ?? options.seed + 5, options.topologyFaultReplayPath);
+  const topologyFixtures = fixedTopologyFixtures();
+  const topologyFixturesPassed = Object.values(topologyFixtures).every((fixture) => fixture.passed);
+
+  if (family === "topology") {
+    const property = safeResult(propertyResult(topologyCheck));
+    const passed = property.passed && topologyFixturesPassed;
+    return {
+      schemaVersion: 1,
+      campaign: "routing-lab-e2-topology",
+      family,
+      seed: options.seed,
+      runs: options.runs,
+      properties: { topologyLegality: property },
+      controls: { topologyFixtures, topologyFault },
+      findings: !passed
+        ? [
+            {
+              subject: property.passed ? "topologyFixtures" : "topologyLegality",
+              classification: "inconclusive",
+              reason: "A divergência exige replay, controle e oráculo antes de ser atribuída ao produto.",
+            },
+          ]
+        : [],
+      overallClassification: passed ? "normal" : "inconclusive",
+    };
+  }
+
   const packageCheck = fc.check(
     fc.property(fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 1, maxLength: 8 }), (counts) => checkPackageConservation(counts).passed),
     { seed: options.seed, numRuns: options.runs }
@@ -399,10 +574,14 @@ export async function runCampaignProperties(options: CampaignPropertiesOptions):
     packageConservation: safeResult(propertyResult(packageCheck)),
     routeIntegrity: safeResult(propertyResult(routeCheck)),
     matrixEquivalence: safeResult(propertyResult(matrixCheck)),
+    topologyLegality: safeResult(propertyResult(topologyCheck)),
   };
-  const propertyFailures = Object.entries(properties)
-    .filter(([, result]) => !result.passed)
-    .map(([name]) => name);
+  const propertyFailures = [
+    ...Object.entries(properties)
+      .filter(([, result]) => !result.passed)
+      .map(([name]) => name),
+    ...(topologyFixturesPassed ? [] : ["topologyFixtures"]),
+  ];
   const auditClassification = auditFinding.findingClass;
   return {
     schemaVersion: 1,
@@ -413,6 +592,8 @@ export async function runCampaignProperties(options: CampaignPropertiesOptions):
     controls: {
       sameAddressAggregation: "normal",
       injectedFault: faultControl,
+      topologyFault,
+      topologyFixtures,
       auditFinding,
     },
     findings:

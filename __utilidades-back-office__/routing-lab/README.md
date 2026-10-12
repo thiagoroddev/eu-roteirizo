@@ -6,7 +6,7 @@ O **Laboratório de Roteirização** é um ambiente isolado de bancada experimen
 
 ## Estado atual da iniciativa TASK-BG-075 · 11/10/2026
 
-A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1, TASK-TEST-008, executa campanhas offline com seed, replay e redução; E2/E3 e F continuam pendentes. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis.
+A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica com seed, replay, redução, seis controles e oráculo independente. E3 permanece pendente. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis.
 
 Rua normalizada + número identifica um ponto canônico. Vários pacotes podem continuar agrupados nesse marcador; a campanha mede conservação das ocorrências de pacotes, não igualdade entre pacotes e pontos.
 
@@ -143,7 +143,7 @@ A auditoria confere cobertura de endereços/pacotes, partição agrupada, extrem
 
 Para até oito entregas individuais, a enumeração verifica o menor **tempo veicular da matriz** respeitando extremos. Não certifica o objetivo operacional completo, agrupamento ótimo, legalidade dos dados OSM, geocodificação, calibração de serviço, desempenho ou ausência de todos os bugs. Acima do limite, o resultado exato fica inconclusivo. A referência Dijkstra independente trata grafos dirigidos e restrições de conversão nas fixtures pequenas; não substitui validação de campo.
 
-Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa já concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 é a primeira campanha E1; E2/E3 e F, que compara qualidade e eficiência com baselines, permanecem pendentes.
+Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa já concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 concluiu E1 e TASK-TEST-009 concluiu E2 para legalidade topológica. E3 e F, que compara qualidade e eficiência com baselines, permanecem pendentes.
 
 
 ## Geração reproduzível de romaneios (`lab:generate`, TASK-RF-095)
@@ -230,6 +230,18 @@ Os relatórios são sintéticos, sem nome/CPF; endereços e números isolados n�
 
 Execução de referência E1: seed 750075, 100 casos por família; seeds 750076/750077 isolam rota/matriz, e o controle de perda usa seed 750078 e replay `0:0`, reduzido a `[[0]]`. Manifesto e contraexemplo reproduzíveis estão em `.mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/`; replay confirmado em `replay/`.
 
-E1 não representa a avaliação F: não mede ganho, eficiência ou qualidade comparável. E2/E3 ampliam famílias de propriedades; F precisa de baselines e critérios de medição próprios.
+E1 não representa a avaliação F: não mede ganho, eficiência ou qualidade comparável. E2/TASK-TEST-009 amplia propriedades de legalidade topológica; E3 permanece pendente. F precisa de baselines e critérios de medição próprios.
+
+### Campanha topológica E2 · TASK-TEST-009
+
+Selecione a família topológica sem executar as demais propriedades E1:
+
+    npm run --silent lab:campaign -- --family topology --seed 750079 --runs 100 --output .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079
+
+E2 varia pesos em grafos sintéticos limitados com sentido único, restrições no-turn/only-turn e via-way no/only. A alcançabilidade do A* é comparada com o Dijkstra independente; cada caminho retornado deve começar e terminar nos endpoints pedidos, usar arestas dirigidas existentes e respeitar regras de conversão. O manifesto registra controles fixos de mão única, node no/only, via-way no/only e caminho sem restrição, incluindo a transição bloqueada e sua legalidade com e sem a regra. A propriedade metamórfica remove uma aresta e confirma que isso não cria alcançabilidade. Um controle injeta uma rota candidata que ignora restrições e prova que o verificador independente a rejeita; seu seed/caminho pode ser repetido:
+
+    npm run --silent lab:campaign -- --family topology --replay .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079/counterexample.json --output .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/replay
+
+O manifesto inclui fingerprint de campaign, geradores, oráculo, A* e contrato do grafo. O Dijkstra serve como referência de alcançabilidade e legalidade, não como ótimo de distância comparável: A* também usa penalidades de busca. Uma divergência só é defeito demonstrado após reprodução, controle discriminatório e oráculo; caso sem prova suficiente fica inconclusivo. Os grafos são sintéticos e não certificam a malha OSM real. Esta campanha não altera correções D já validadas, agregação de pacotes ou comportamento de produção.
 
 A CLI emite eventos estruturados Pino (campaign.started, campaign.completed e campaign.failed) em stderr; stdout contém somente o relatório JSON. Falhas usam nível error e não repetem mensagem de exceção nem caminho de arquivo. Consulte docs-mentor/padroes-de-stack/pino.md para a convenção da categoria routingLab.campaign.

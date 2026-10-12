@@ -835,7 +835,7 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 181,
+    "tarefas_concluidas": 182,
     "tarefas_abertas": 37,
     "tarefas_no_ciclo": 0,
     "tarefas_na_reserva": 37,
@@ -846,7 +846,7 @@
     "divida_tecnica_aberta": 5,
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
-    "tarefas_desde_revisao_geral": 181,
+    "tarefas_desde_revisao_geral": 182,
     "adrs": 1,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,
