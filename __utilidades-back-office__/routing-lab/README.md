@@ -6,7 +6,7 @@ O **Laboratório de Roteirização** é um ambiente isolado de bancada experimen
 
 ## Estado atual da iniciativa TASK-BG-075 · 11/10/2026
 
-A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica; E3/TASK-TEST-010 concluiu a campanha de identidade tipada dos nós, com seed, redução, replay, oráculo independente e correção localizada da colisão entre IDs numéricos/textuais. F é a avaliação integrada de qualidade e eficiência com baselines comparáveis e continua pendente.
+A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica; E3/TASK-TEST-010 concluiu a campanha de identidade tipada dos nós, com seed, redução, replay, oráculo independente e correção localizada da colisão entre IDs numéricos/textuais. F1/TASK-TEST-011 concluiu a campanha automatizada de baselines em duas coortes de 30 repetições, sem falhas e com fingerprints estáveis. O controle RF-095 (3 endereços/5 pacotes) foi normal; a fixture sintética de oito entregas permanece inconclusiva para os três baselines locais individuais, por gaps de qualidade frente ao oráculo, sem violação contratual demonstrada. A tarefa aguarda validação final do Mentor. F permanece aberta sem baseline humano histórico, validação de campo ou medição de memória.
 
 Rua normalizada + número identifica um ponto canônico. Vários pacotes podem continuar agrupados nesse marcador; a campanha mede conservação das ocorrências de pacotes, não igualdade entre pacotes e pontos.
 
@@ -259,3 +259,26 @@ O manifesto `before-fix/` registra o defeito demonstrado antes da correção: se
     npm run --silent lab:campaign -- --replay .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix/counterexample.json --runs 100 --output .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/after-fix-replay/current
 
 O replay pós-correção passa e classifica a campanha como normal. O defeito do contrato sintético `NodeId = number|string` está demonstrado; ocorrência em rota real permanece inconclusiva porque os IDs de map matching observados têm prefixo. E3 não usa endereços ou entregas: pacotes no mesmo endereço canônico rua+número continuam sendo um ponto normal.
+
+### Série comparativa de baselines · F1 / TASK-TEST-011
+
+Execute 30 repetições seriais por cenário, mantendo motor, fórmula, orçamento e entradas iguais:
+
+```bash
+npm run --silent lab:benchmark-series -- \
+  --runs 30 --time-limit-sec 1 \
+  --scenario __utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json \
+  --scenario .mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json \
+  --road-graph none \
+  --road-graph .mentor-saidas/routing-lab/TASK-RF-095/control/graph.json \
+  --out-dir .mentor-saidas/routing-lab/TASK-TEST-011/baseline-series \
+  --url http://127.0.0.1:5050
+```
+
+O relatório `report.md` e `series.json` agrupam cada receita por cenário e modalidade. Cada repetição guarda seu manifesto, resumo, linhas dirigidas da matriz e parecer de auditoria em `samples/`; `configuration.json` registra os hashes das entradas e o ambiente (Node, sistema, arquitetura, CPU e endpoint local). A execução é serial. Quando `--road-graph` aparece uma vez, esse grafo vale para todos os cenários; repetido, seus valores são alinhados à ordem dos cenários, e `none` seleciona `SyntheticRoadProvider`. A fixture de oito entregas usa esse provedor determinístico; o controle RF-095 usa seu grafo local. Os tempos das matrizes são medidos entre `matrix.started` e `matrix.completed`, com relógio monotônico, por matriz (`deliveries` e `stops`); `commonPreparationMs` permanece separado porque inclui preparação além da matriz.
+
+As heurísticas Nearest Neighbor, Cheapest Insertion e Relocate aparecem separadas do OR-Tools, sem escolher retrospectivamente uma única heurística vencedora. Cada métrica mostra p50, p95 nearest-rank, mínimo, máximo, `n` e denominador solicitado. Tentativas sem valor comparável permanecem no denominador; o p95 só é comparável com pelo menos 20 observações válidas. O oráculo exato de `auditArtifact` limita-se ao tempo veicular individual, até oito entregas e na matriz capturada; não certifica o score completo, o agrupamento ou a qualidade da rua real. `ROUTING_SUCCESS` continua significando rota viável, sem afirmar ótimo global.
+
+O controle TASK-RF-095 com três endereços e cinco pacotes verifica conservação do multiconjunto e classifica a agregação canônica como comportamento normal quando a auditoria passa. Só uma violação contratual reproduzida e apontada pelo auditor independente é “defeito demonstrado”; lacunas de serviço, amostra, fingerprint ou oráculo são “inconclusivas”. Endereço e número sem dado que identifique uma pessoa permanecem nos artefatos reproduzíveis. A série mede as fixtures e o controle local; sem baseline humano histórico, validação de campo ou medição de memória, não conclui eficiência real de ponta a ponta.
+
+Resultado executado em `benchmark-series-2026-10-12T02-08-23-947Z`: 60/60 amostras concluídas, zero falhas de execução, 300 tentativas por cenário e uma combinação de fingerprints por coorte. O relatório registrou 90 achados `exact-sequence-gap` de qualidade nas três heurísticas individuais da fixture de oito entregas; não houve `contract-violation`, portanto isso não foi rotulado como defeito. O p50/p95 de `commonPreparationMs` foi 4/6 ms na fixture sintética e 2/3 ms no controle; as fases de matriz ficaram separadas e cada uma teve `n=30`. A referência exata só cobre tempo veicular individual na matriz observada. A campanha é local e sintética, não mede campo, baseline humana ou memória de pico. Artefatos completos estão em `.mentor-saidas/routing-lab/TASK-TEST-011/baseline-series/`.

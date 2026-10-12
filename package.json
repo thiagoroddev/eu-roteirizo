@@ -44,6 +44,7 @@
     "lab:run": "tsx __utilidades-back-office__/routing-lab/node/run.ts",
     "lab:explain": "tsx __utilidades-back-office__/routing-lab/node/explain.ts",
     "lab:benchmark-ortools": "tsx __utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+    "lab:benchmark-series": "tsx __utilidades-back-office__/routing-lab/node/benchmarkSeries.ts",
     "dev:lab": "vite --mode laboratory",
     "build:lab": "vite build --mode laboratory",
     "lab:audit": "tsx __utilidades-back-office__/routing-lab/node/audit.ts",

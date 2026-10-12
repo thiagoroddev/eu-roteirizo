@@ -1,0 +1,566 @@
+[
+  {
+    "matrixId": "deliveries",
+    "durationMs": 0.1035400000109803,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "del_1",
+        "pointCount": 3,
+        "completedPairs": 3,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "del_1",
+            "toId": "del_1",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_1",
+            "toId": "del_2",
+            "provider": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_1",
+            "toId": "del_3",
+            "provider": {
+              "distanceMeters": 199.99999999983308,
+              "durationSeconds": 28.799999999975963,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 199.99999999983308,
+              "durationSeconds": 28.799999999975963,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "del_2",
+        "pointCount": 3,
+        "completedPairs": 6,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "del_2",
+            "toId": "del_1",
+            "provider": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_2",
+            "toId": "del_2",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_2",
+            "toId": "del_3",
+            "provider": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "del_3",
+        "pointCount": 3,
+        "completedPairs": 9,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "del_3",
+            "toId": "del_1",
+            "provider": {
+              "distanceMeters": 270,
+              "durationSeconds": 39,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 270,
+              "durationSeconds": 39,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_3",
+            "toId": "del_2",
+            "provider": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_3",
+            "toId": "del_3",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matrixId": "stops",
+    "durationMs": 0.11830000000190921,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "stop_3",
+        "pointCount": 3,
+        "completedPairs": 3,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "stop_3",
+            "toId": "stop_3",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_3",
+            "toId": "stop_2",
+            "provider": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_3",
+            "toId": "stop_1",
+            "provider": {
+              "distanceMeters": 270,
+              "durationSeconds": 39,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 270,
+              "durationSeconds": 39,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "stop_2",
+        "pointCount": 3,
+        "completedPairs": 6,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "stop_2",
+            "toId": "stop_3",
+            "provider": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_2",
+            "toId": "stop_2",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_2",
+            "toId": "stop_1",
+            "provider": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 135,
+              "durationSeconds": 19,
+              "isConnected": true,
+              "evidence": {
+                "source": "fallback",
+                "category": "estimated",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "unreachable-fallback-urban-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "stop_1",
+        "pointCount": 3,
+        "completedPairs": 9,
+        "totalPairs": 9,
+        "cells": [
+          {
+            "fromId": "stop_1",
+            "toId": "stop_3",
+            "provider": {
+              "distanceMeters": 199.99999999983308,
+              "durationSeconds": 28.799999999975963,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 199.99999999983308,
+              "durationSeconds": 28.799999999975963,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_1",
+            "toId": "stop_2",
+            "provider": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 99.99999999991654,
+              "durationSeconds": 14.399999999987982,
+              "isConnected": true,
+              "evidence": {
+                "source": "network",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "osm-graph-astar",
+                "isNetworkProven": true,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_1",
+            "toId": "stop_1",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

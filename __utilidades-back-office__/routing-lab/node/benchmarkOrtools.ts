@@ -17,6 +17,7 @@
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { performance } from "node:perf_hooks";
 import { executeLabRun } from "../core/runner";
 import { LabRegistry } from "../core/registry";
 import { cloneRecipe, type Recipe, type RecipeSnapshot } from "../core/recipe";
@@ -26,6 +27,8 @@ import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAd
 import { assignVehicleAnchors } from "../core/vehicleAnchor";
 import { collectScenarioPoints } from "../core/scenario";
 import type { LabAttemptStatus } from "../core/manifest";
+import type { LabRunManifest } from "../core/manifest";
+import type { LabRunEventPayload, MatrixRowSnapshot } from "../core/runEvents";
 import type { RoutingEngineId, Scenario } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
@@ -91,7 +94,11 @@ export interface BenchmarkRunSummary {
   readonly motor: string;
   readonly formulaName: string;
   readonly formulaUnit: string;
+  /** Soma dos tempos medidos entre matrix.started e matrix.completed. */
   readonly matrixBuildMs: number;
+  readonly matrixDurationsMs: Readonly<Partial<Record<"deliveries" | "stops", number>>>;
+  /** Preparação comum integral do runner; inclui trabalho além da matriz. */
+  readonly commonPreparationMs: number;
   readonly serviceBaseUrl: string;
   readonly solverHealth: {
     readonly available: boolean;
@@ -107,8 +114,16 @@ export interface BenchmarkRunSummary {
 
 export interface BenchmarkResult {
   readonly summary: BenchmarkRunSummary;
+  readonly manifest: LabRunManifest;
+  readonly matrices: readonly BenchmarkMatrixCapture[];
   readonly jsonReportPath: string;
   readonly mdReportPath: string;
+}
+
+export interface BenchmarkMatrixCapture {
+  readonly matrixId: "deliveries" | "stops";
+  readonly durationMs: number | null;
+  readonly rows: readonly MatrixRowSnapshot[];
 }
 
 const DEFAULT_SCENARIOS = [
@@ -186,14 +201,17 @@ export function formatBenchmarkMarkdown(summary: BenchmarkRunSummary): string {
     `- **Cenário:** ${summary.scenarioName} (${summary.deliveryCount} entregas, ${summary.packageCount} pacotes)`,
     `- **Motor de Rotas:** \`${summary.motor}\``,
     `- **Fórmula da Bancada (Juiz Comum):** ${summary.formulaName} (${summary.formulaUnit})`,
-    `- **Tempo de Montagem da Matriz Viária:** **${summary.matrixBuildMs} ms** (isolado)`,
+    `- **Tempo medido das matrizes viárias:** **${summary.matrixBuildMs} ms** (soma de matrix.started/completed)`,
+    `- **Preparação comum integral:** **${summary.commonPreparationMs} ms** (inclui etapas além da matriz)`,
+    ...Object.entries(summary.matrixDurationsMs).map(([id, duration]) => `- **Matriz ${id}:** ${duration} ms`),
     `- **Servidor OR-Tools:** ${summary.serviceBaseUrl} (${summary.solverHealth.available ? `Online · v${summary.solverHealth.version ?? "desconhecida"}` : `Offline/Indisponível: ${summary.solverHealth.error ?? "sem resposta"}`})`,
     "",
     "## 1 · Isolamento Metodológico e Garantia de Solução",
     "",
     "> [!IMPORTANT]",
     "> **Isolamento de Tempos Computacionais:**",
-    "> - **Tempo da Matriz (matrixBuildMs):** Custo de cálculo e preparação do grafo viário dirigido (comum a todas as receitas).",
+    "> - **Tempo da matriz:** intervalo medido pelos eventos `matrix.started` e `matrix.completed`; a matriz dirigida é compartilhada pelas receitas da rodada.",
+    "> - **Preparação comum (`commonPreparationMs`):** inclui a construção das matrizes e demais preparação, como agrupamento; não deve ser chamada de tempo da matriz.",
     "> - **Tempo do Solver (solveDurationMs):** Tempo de processamento interno da biblioteca C++ OR-Tools, medido no processo Python e isolado de latência de IPC ou overhead de preparação.",
     "> - **Duração Total da Receita (executionDurationMs):** Tempo total consumido no ciclo de vida da receita pelo runner.",
     "",
@@ -478,6 +496,7 @@ export async function runOrtoolsBenchmark(options: BenchmarkOptions = {}): Promi
   }
 
   // 7. Execução do Runner da Bancada
+  const matrixCaptures = new Map<string, { startedAt?: number; durationMs: number | null; rows: MatrixRowSnapshot[] }>();
   const manifest = await executeLabRun({
     runId,
     scenario,
@@ -488,9 +507,27 @@ export async function runOrtoolsBenchmark(options: BenchmarkOptions = {}): Promi
     formula,
     assumptions: { routingEngine: engine },
     captureDecisionTrace: false,
+    onEvent: (event: LabRunEventPayload) => {
+      if (event.type === "matrix.started") {
+        matrixCaptures.set(event.data.matrixId, { startedAt: performance.now(), durationMs: null, rows: [] });
+      } else if (event.type === "matrix.row") {
+        matrixCaptures.get(event.data.matrixId)?.rows.push(event.data.row);
+      } else if (event.type === "matrix.completed") {
+        const capture = matrixCaptures.get(event.data.matrixId);
+        if (capture?.startedAt !== undefined) capture.durationMs = Math.max(0, performance.now() - capture.startedAt);
+      }
+    },
   });
 
-  const matrixBuildMs = manifest.commonPreparationMs;
+  const matrices: BenchmarkMatrixCapture[] = [...matrixCaptures].map(([matrixId, capture]) => ({
+    matrixId: matrixId as "deliveries" | "stops",
+    durationMs: capture.durationMs,
+    rows: capture.rows,
+  }));
+  const matrixDurationsMs = Object.fromEntries(
+    matrices.filter((matrix): matrix is BenchmarkMatrixCapture & { durationMs: number } => matrix.durationMs !== null).map((matrix) => [matrix.matrixId, matrix.durationMs])
+  ) as Partial<Record<"deliveries" | "stops", number>>;
+  const matrixBuildMs = Object.values(matrixDurationsMs).reduce((total, duration) => total + duration, 0);
 
   // 8. Processamento dos Resultados e Discriminação
   const parsedAttempts: BenchmarkAttemptSummary[] = [];
@@ -606,6 +643,8 @@ export async function runOrtoolsBenchmark(options: BenchmarkOptions = {}): Promi
     formulaName: manifest.formula.name,
     formulaUnit: manifest.formula.unit,
     matrixBuildMs,
+    matrixDurationsMs,
+    commonPreparationMs: manifest.commonPreparationMs,
     serviceBaseUrl,
     solverHealth: {
       available: health.available,
@@ -639,6 +678,8 @@ export async function runOrtoolsBenchmark(options: BenchmarkOptions = {}): Promi
 
   return {
     summary,
+    manifest,
+    matrices,
     jsonReportPath,
     mdReportPath,
   };
