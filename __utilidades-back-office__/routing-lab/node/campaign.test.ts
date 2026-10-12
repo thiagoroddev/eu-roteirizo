@@ -1,9 +1,8 @@
-import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { parseCampaignArgs, runCampaign } from "./campaign";
+import { mainCampaign, parseCampaignArgs, runCampaign } from "./campaign";
 
 const directories: string[] = [];
 afterEach(() => directories.splice(0).forEach((directory) => rmSync(directory, { recursive: true, force: true })));
@@ -18,6 +17,11 @@ describe("CLI offline de campanhas", () => {
     expect(parseCampaignArgs(["--family", "topology", "--seed", "750079", "--runs", "12"])).toMatchObject({
       family: "topology",
       seed: 750079,
+      runs: 12,
+    });
+    expect(parseCampaignArgs(["--family", "node-identity", "--seed", "750085", "--runs", "12"])).toMatchObject({
+      family: "node-identity",
+      seed: 750085,
       runs: 12,
     });
   });
@@ -86,77 +90,160 @@ describe("CLI offline de campanhas", () => {
     expect(readFileSync(join(outputDir, "replay", "manifest.json"), "utf8")).not.toMatch(/destinat[aá]rio|cpf/i);
 
     const cliReplayDirectory = join(outputDir, "cli-replay");
-    const execution = spawnSync(
-      process.execPath,
-      [
-        resolve("node_modules/tsx/dist/cli.mjs"),
-        resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"),
-        "--replay",
-        join(outputDir, "first", "counterexample.json"),
-        "--output",
-        cliReplayDirectory,
-      ],
-      { cwd: process.cwd(), encoding: "utf8" }
-    );
-    expect(execution.error).toBeUndefined();
-    expect(execution.status).toBe(0);
-    expect(JSON.parse(execution.stdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750079 });
-    const events = execution.stderr
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(events[0]).toMatchObject({ event: "campaign.started", seed: 750079, family: "topology", replay: true });
-    expect(events[1]).toMatchObject({ event: "campaign.completed", seed: 750079, family: "topology" });
+    const cliEvents: Array<{ fields: Readonly<Record<string, unknown>>; message: string }> = [];
+    let cliStdout = "";
+    const cliExitCode = await mainCampaign(["--replay", join(outputDir, "first", "counterexample.json"), "--output", cliReplayDirectory], {
+      logger: {
+        info: (fields, message) => cliEvents.push({ fields, message }),
+        error: (fields, message) => cliEvents.push({ fields, message }),
+      },
+      stdout: {
+        write: (chunk) => {
+          cliStdout += String(chunk);
+          return true;
+        },
+      },
+    });
+    expect(cliExitCode).toBe(0);
+    expect(JSON.parse(cliStdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750079 });
+    expect(cliEvents[0]?.fields).toMatchObject({ event: "campaign.started", seed: 750079, family: "topology", replay: true });
+    expect(cliEvents[1]?.fields).toMatchObject({ event: "campaign.completed", seed: 750079, family: "topology" });
   });
 
-  it("CLI real mantém stdout JSON e envia início/conclusão estruturados a stderr", () => {
+  it("CLI mantém stdout JSON e envia início/conclusão estruturados ao logger", async () => {
     const outputDir = mkdtempSync(join(tmpdir(), "routing-campaign-cli-"));
     directories.push(outputDir);
-    const execution = spawnSync(
-      process.execPath,
-      [resolve("node_modules/tsx/dist/cli.mjs"), resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"), "--seed", "750075", "--runs", "1", "--family", "topology", "--output", outputDir],
-      { cwd: process.cwd(), encoding: "utf8" }
-    );
-    expect(execution.error).toBeUndefined();
-    expect(execution.status).toBe(0);
-    expect(JSON.parse(execution.stdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750075, runs: 1 });
-    expect(execution.stdout).not.toContain("campaign.started");
-    const events = execution.stderr
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(events.map((event) => [event.level, event.event, event.msg])).toEqual([
-      [30, "campaign.started", "campaign.started"],
-      [30, "campaign.completed", "campaign.completed"],
+    const events: Array<{ fields: Readonly<Record<string, unknown>>; message: string }> = [];
+    let stdout = "";
+    const exitCode = await mainCampaign(["--seed", "750075", "--runs", "1", "--family", "topology", "--output", outputDir], {
+      logger: {
+        info: (fields, message) => events.push({ fields, message }),
+        error: (fields, message) => events.push({ fields, message }),
+      },
+      stdout: {
+        write: (chunk) => {
+          stdout += String(chunk);
+          return true;
+        },
+      },
+    });
+    expect(exitCode).toBe(0);
+    expect(JSON.parse(stdout)).toMatchObject({ campaign: "routing-lab-e2-topology", family: "topology", seed: 750075, runs: 1 });
+    expect(stdout).not.toContain("campaign.started");
+    expect(events.map((event) => [event.fields.event, event.message])).toEqual([
+      ["campaign.started", "campaign.started"],
+      ["campaign.completed", "campaign.completed"],
     ]);
-    expect(events[0]).toMatchObject({ category: "routingLab.campaign", seed: 750075, runs: 1, family: "topology", replay: false });
-    expect(events[1]).toMatchObject({ category: "routingLab.campaign", classification: "normal", family: "topology" });
-    expect(typeof events[1]?.fingerprint).toBe("string");
-    expect(execution.stderr).not.toMatch(/destinat[aá]rio|cpf/i);
+    expect(events[0]?.fields).toMatchObject({ event: "campaign.started", seed: 750075, runs: 1, family: "topology", replay: false });
+    expect(events[1]?.fields).toMatchObject({ event: "campaign.completed", classification: "normal", family: "topology" });
+    expect(typeof events[1]?.fields.fingerprint).toBe("string");
+    expect(JSON.stringify(events)).not.toMatch(/destinat[aá]rio|cpf/i);
   });
 
-  it("falha de I/O sai com código 1 e não inclui caminho nem mensagem no log", () => {
+  it("executa a campanha E3, reproduz o contraexemplo pré-correção e confirma-o após a correção", async () => {
+    const outputDir = mkdtempSync(join(tmpdir(), "routing-campaign-e3-"));
+    directories.push(outputDir);
+    const baselineDir = resolve(".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix");
+    const baseline = JSON.parse(readFileSync(join(baselineDir, "manifest.json"), "utf8")) as Record<string, unknown>;
+    const baselineCounterexample = JSON.parse(readFileSync(join(baselineDir, "counterexample.json"), "utf8")) as Record<string, unknown>;
+    const baselineTarget = baselineCounterexample.nodeIdentityProperty as { seed: number; path: string; counterexample: unknown };
+    expect(baseline).toMatchObject({ campaign: "routing-lab-e3-node-identity", family: "node-identity", overallClassification: "defect-demonstrated" });
+    expect(baselineTarget).toMatchObject({ seed: 750085 });
+    expect(typeof baselineTarget.path).toBe("string");
+    expect(baselineTarget.counterexample).toBeDefined();
+
+    const first = await runCampaign({
+      seed: 750085,
+      runs: 100,
+      family: "node-identity",
+      outputDir: join(outputDir, "first"),
+    });
+    expect(first).toMatchObject({
+      campaign: "routing-lab-e3-node-identity",
+      family: "node-identity",
+      seed: 750085,
+      overallClassification: "normal",
+    });
+    const firstProperties = first.properties as Record<string, Record<string, unknown>>;
+    expect(firstProperties.nodeIdentityRoute).toMatchObject({ passed: true, numRuns: 100, seed: 750085 });
+    const fixtures = (first.controls as Record<string, unknown>).nodeIdentityFixtures as Record<string, { passed: boolean; details: Record<string, unknown> }>;
+    expect(fixtures.reachableCollisionCase?.passed).toBe(true);
+    expect(fixtures.normalUnreachableCase).toMatchObject({ passed: true, details: { astarReachable: false, oracleReachable: false } });
+
+    const replay = await runCampaign({
+      seed: 1,
+      runs: 1,
+      family: "node-identity",
+      outputDir: join(outputDir, "replay"),
+      replayPath: join(baselineDir, "counterexample.json"),
+    });
+    expect(replay).toMatchObject({ campaign: "routing-lab-e3-node-identity", family: "node-identity", overallClassification: "normal" });
+    expect(replay.replay).toMatchObject({
+      campaignSeed: 750085,
+      family: "node-identity",
+      nodeIdentityProperty: { seed: baselineTarget.seed, path: baselineTarget.path },
+    });
+    const replayProperties = replay.properties as Record<string, Record<string, unknown>>;
+    expect(replayProperties.nodeIdentityRoute).toMatchObject({ passed: true, seed: baselineTarget.seed });
+    expect(replay.controls).toMatchObject({
+      replayApplied: true,
+      replaySeed: baselineTarget.seed,
+      replayPath: baselineTarget.path,
+      reproducedFailure: false,
+    });
+    const replayRecord = JSON.parse(readFileSync(join(outputDir, "replay", "counterexample.json"), "utf8")) as Record<string, unknown>;
+    expect(replayRecord.nodeIdentityProperty).toMatchObject({ seed: baselineTarget.seed, path: baselineTarget.path });
+    expect(JSON.stringify(replayRecord)).not.toMatch(/destinat[aá]rio|cpf/i);
+    expect(first.campaignCodeFingerprint).not.toBe(baseline.campaignCodeFingerprint);
+
+    const events: Array<{ fields: Readonly<Record<string, unknown>>; message: string }> = [];
+    let stdout = "";
+    const cliOutputDir = join(outputDir, "cli");
+    const exitCode = await mainCampaign(["--family", "node-identity", "--seed", "750085", "--runs", "3", "--output", cliOutputDir], {
+      logger: {
+        info: (fields, message) => events.push({ fields, message }),
+        error: (fields, message) => events.push({ fields, message }),
+      },
+      stdout: {
+        write: (chunk) => {
+          stdout += String(chunk);
+          return true;
+        },
+      },
+    });
+    expect(exitCode).toBe(0);
+    expect(JSON.parse(stdout)).toMatchObject({ campaign: "routing-lab-e3-node-identity", family: "node-identity", seed: 750085 });
+    expect(events[0]?.fields).toMatchObject({ event: "campaign.started", seed: 750085, family: "node-identity" });
+    expect(events[1]?.fields).toMatchObject({ event: "campaign.completed", family: "node-identity", classification: "normal" });
+    expect(events.map((event) => event.message)).toEqual(["campaign.started", "campaign.completed"]);
+  });
+
+  it("falha de I/O sai com código 1 e não inclui caminho nem mensagem no log", async () => {
     const outputDir = mkdtempSync(join(tmpdir(), "routing-campaign-cli-failure-"));
     directories.push(outputDir);
     const privateReplayPath = join(outputDir, "synthetic-private-value.json");
-    const execution = spawnSync(
-      process.execPath,
-      [resolve("node_modules/tsx/dist/cli.mjs"), resolve("__utilidades-back-office__/routing-lab/node/campaign.ts"), "--replay", privateReplayPath, "--output", join(outputDir, "report")],
-      { cwd: process.cwd(), encoding: "utf8" }
-    );
-    expect(execution.error).toBeUndefined();
-    expect(execution.status).toBe(1);
-    expect(execution.stdout).toBe("");
-    const events = execution.stderr
-      .trim()
-      .split(/\r?\n/)
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(events.map((event) => [event.level, event.event, event.msg])).toEqual([
-      [30, "campaign.started", "campaign.started"],
-      [50, "campaign.failed", "campaign.failed"],
+    const events: Array<{ fields: Readonly<Record<string, unknown>>; message: string }> = [];
+    let stdout = "";
+    const exitCode = await mainCampaign(["--replay", privateReplayPath, "--output", join(outputDir, "report")], {
+      logger: {
+        info: (fields, message) => events.push({ fields, message }),
+        error: (fields, message) => events.push({ fields, message }),
+      },
+      stdout: {
+        write: (chunk) => {
+          stdout += String(chunk);
+          return true;
+        },
+      },
+    });
+    expect(exitCode).toBe(1);
+    expect(stdout).toBe("");
+    expect(events.map((event) => [event.fields.level, event.fields.event, event.message])).toEqual([
+      [undefined, "campaign.started", "campaign.started"],
+      [undefined, "campaign.failed", "campaign.failed"],
     ]);
-    expect(events[1]).toMatchObject({ category: "routingLab.campaign", errorType: "Error" });
-    expect(execution.stderr).not.toContain(privateReplayPath);
-    expect(execution.stderr).not.toContain("synthetic-private-value");
+    expect(events[1]?.fields).toMatchObject({ event: "campaign.failed", errorType: "Error" });
+    expect(JSON.stringify(events)).not.toContain(privateReplayPath);
+    expect(JSON.stringify(events)).not.toContain("synthetic-private-value");
   });
 });

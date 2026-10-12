@@ -8,7 +8,7 @@ import { createCampaignLogger, type CampaignLogger } from "./campaignLogger";
 export interface CampaignCliOptions {
   readonly seed: number;
   readonly runs: number;
-  readonly family?: "all" | "topology";
+  readonly family?: "all" | "topology" | "node-identity";
   readonly outputDir?: string;
   /** File containing the seed and fast-check counterexample path. */
   readonly replayPath?: string;
@@ -27,7 +27,7 @@ function integer(value: string | undefined, option: string): number {
 export function parseCampaignArgs(args: readonly string[]): CampaignCliOptions {
   let seed = DEFAULT_SEED;
   let runs = DEFAULT_RUNS;
-  let family: "all" | "topology" | undefined;
+  let family: "all" | "topology" | "node-identity" | undefined;
   let outputDir: string | undefined;
   let replayPath: string | undefined;
   for (let index = 0; index < args.length; index++) {
@@ -37,7 +37,9 @@ export function parseCampaignArgs(args: readonly string[]): CampaignCliOptions {
       seed = integer(value, option);
       index++;
     } else if (option === "--family") {
-      if (value !== "all" && value !== "topology") throw new Error("--family deve ser all ou topology.");
+      if (value !== "all" && value !== "topology" && value !== "node-identity") {
+        throw new Error("--family deve ser all, topology ou node-identity.");
+      }
       family = value;
       index++;
     } else if (option === "--runs") {
@@ -66,10 +68,11 @@ interface ReplayTarget {
 
 interface ReplayFile {
   readonly campaignSeed: number;
-  readonly family: "all" | "topology";
+  readonly family: "all" | "topology" | "node-identity";
   readonly packageFault?: ReplayTarget;
   readonly topologyProperty?: ReplayTarget;
   readonly topologyFault?: ReplayTarget;
+  readonly nodeIdentityProperty?: ReplayTarget;
 }
 
 function replayTarget(value: unknown): ReplayTarget | undefined {
@@ -87,19 +90,33 @@ function loadReplay(path: string): ReplayFile {
   const packageFault = typeof oldFault.seed === "number" && Number.isSafeInteger(oldFault.seed) && typeof oldPath === "string" && oldPath ? { seed: oldFault.seed, path: oldPath } : undefined;
   const topologyFault = replayTarget(data.topologyFault ?? data.topologyFaultControl);
   const topologyProperty = replayTarget(data.topologyProperty);
-  const rawCampaignSeed = data.seed ?? packageFault?.seed ?? topologyProperty?.seed ?? topologyFault?.seed;
+  const nodeIdentityProperty = replayTarget(data.nodeIdentityProperty);
+  const rawCampaignSeed = data.seed ?? packageFault?.seed ?? topologyProperty?.seed ?? topologyFault?.seed ?? nodeIdentityProperty?.seed;
   if (typeof rawCampaignSeed !== "number" || !Number.isSafeInteger(rawCampaignSeed)) {
     throw new Error("Replay precisa conter seed e caminho de contraexemplo válido.");
   }
-  const family = data.family === "topology" ? "topology" : data.family === "all" ? "all" : topologyFault || topologyProperty ? "topology" : "all";
+  const family =
+    data.family === "node-identity"
+      ? "node-identity"
+      : data.family === "topology"
+        ? "topology"
+        : data.family === "all"
+          ? "all"
+          : nodeIdentityProperty
+            ? "node-identity"
+            : topologyFault || topologyProperty
+              ? "topology"
+              : "all";
   if (family === "all" && !packageFault) throw new Error("Replay E1 precisa conter seed e path do controle de falha.");
   if (family === "topology" && !topologyFault && !topologyProperty) throw new Error("Replay E2 precisa conter seed e path topológicos.");
+  if (family === "node-identity" && !nodeIdentityProperty) throw new Error("Replay E3 precisa conter seed e path de identidade dos nós.");
   return {
     campaignSeed: rawCampaignSeed,
     family,
     ...(packageFault ? { packageFault } : {}),
     ...(topologyProperty ? { topologyProperty } : {}),
     ...(topologyFault ? { topologyFault } : {}),
+    ...(nodeIdentityProperty ? { nodeIdentityProperty } : {}),
   };
 }
 
@@ -140,9 +157,14 @@ export async function runCampaign(options: CampaignCliOptions): Promise<Readonly
     ...(replay?.packageFault ? { replayPath: replay.packageFault.path, replaySeed: replay.packageFault.seed } : {}),
     ...(replay?.topologyProperty ? { topologyReplayPath: replay.topologyProperty.path, topologyReplaySeed: replay.topologyProperty.seed } : {}),
     ...(replay?.topologyFault ? { topologyFaultReplayPath: replay.topologyFault.path, topologyFaultReplaySeed: replay.topologyFault.seed } : {}),
+    ...(replay?.nodeIdentityProperty ? { nodeIdentityReplayPath: replay.nodeIdentityProperty.path, nodeIdentityReplaySeed: replay.nodeIdentityProperty.seed } : {}),
   });
   const defaultOutput =
-    family === "topology" ? ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-" + effectiveSeed : ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-" + effectiveSeed;
+    family === "node-identity"
+      ? ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/seed-" + effectiveSeed
+      : family === "topology"
+        ? ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-" + effectiveSeed
+        : ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-" + effectiveSeed;
   const outputDir = resolve(options.outputDir ?? resolve(defaultOutput));
   mkdirSync(outputDir, { recursive: true });
   const faultControl = (result.controls as Record<string, unknown>).injectedFault;
@@ -150,6 +172,7 @@ export async function runCampaign(options: CampaignCliOptions): Promise<Readonly
   const topologyFixtures = (result.controls as Record<string, unknown>).topologyFixtures;
   const auditFinding = (result.controls as Record<string, unknown>).auditFinding;
   const topologyProperty = (result.properties as Record<string, Record<string, unknown>>).topologyLegality;
+  const nodeIdentityProperty = (result.properties as Record<string, Record<string, unknown>>).nodeIdentityRoute;
   const manifest = {
     ...result,
     campaignCodeFingerprint: campaignCodeFingerprint(),
@@ -167,6 +190,16 @@ export async function runCampaign(options: CampaignCliOptions): Promise<Readonly
         topologyFault,
         topologyFixtures,
         topologyProperty: topologyProperty ? { seed: topologyProperty.seed, path: topologyProperty.counterexamplePath, counterexample: topologyProperty.counterexample } : null,
+        nodeIdentityProperty: replay?.nodeIdentityProperty
+          ? {
+              seed: replay.nodeIdentityProperty.seed,
+              path: replay.nodeIdentityProperty.path,
+              counterexample: nodeIdentityProperty?.counterexample ?? null,
+            }
+          : nodeIdentityProperty
+            ? { seed: nodeIdentityProperty.seed, path: nodeIdentityProperty.counterexamplePath, counterexample: nodeIdentityProperty.counterexample }
+            : null,
+        replay: replay ?? null,
         auditFinding,
       },
       null,
@@ -186,7 +219,7 @@ export async function mainCampaign(args = process.argv.slice(2), dependencies: C
   try {
     const options = parseCampaignArgs(args);
     let startedSeed = options.seed;
-    let startedFamily = options.family ?? "all";
+    let startedFamily: CampaignCliOptions["family"] = options.family ?? "all";
     if (options.replayPath) {
       try {
         const identity = loadReplay(options.replayPath);
@@ -199,7 +232,7 @@ export async function mainCampaign(args = process.argv.slice(2), dependencies: C
     logger.info({ event: "campaign.started", seed: startedSeed, runs: options.runs, family: startedFamily, replay: Boolean(options.replayPath) }, "campaign.started");
     const result = await runCampaign(options);
     const resultSeed = typeof result.seed === "number" ? result.seed : startedSeed;
-    const resultFamily = result.family === "topology" ? "topology" : startedFamily;
+    const resultFamily = result.family === "topology" || result.family === "node-identity" ? result.family : startedFamily;
     logger.info(
       {
         event: "campaign.completed",

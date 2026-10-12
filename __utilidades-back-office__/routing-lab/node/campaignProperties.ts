@@ -8,13 +8,16 @@ import type { Scenario, ScenarioEndpoints } from "../core/types";
 import { auditArtifact, type AuditReport } from "./audit";
 import {
   buildTopologyCase,
+  buildNodeIdentityCase,
   makePackageConservationCase,
+  nodeIdentityCaseArbitrary,
   restrictedTopologyCaseArbitrary,
   removeTopologyEdge,
   topologyCaseArbitrary,
   type EdgeRemovalCaseInput,
   type TopologyCaseInput,
   type TopologyCaseKind,
+  type NodeIdentityCaseInput,
 } from "./campaignCases";
 import { isLegalGraphPath, isLegalGraphRoute, shortestPath } from "./oracles";
 
@@ -26,7 +29,7 @@ export interface CampaignCheck {
 export interface CampaignPropertiesOptions {
   readonly seed: number;
   readonly runs: number;
-  readonly family?: "all" | "topology";
+  readonly family?: "all" | "topology" | "node-identity";
   /** fast-check replay path; pair it with the same seed. */
   readonly replayPath?: string;
   readonly replaySeed?: number;
@@ -34,6 +37,8 @@ export interface CampaignPropertiesOptions {
   readonly topologyReplaySeed?: number;
   readonly topologyFaultReplayPath?: string;
   readonly topologyFaultReplaySeed?: number;
+  readonly nodeIdentityReplayPath?: string;
+  readonly nodeIdentityReplaySeed?: number;
 }
 
 interface CampaignPropertyResult {
@@ -196,6 +201,36 @@ export function checkGraphRouteLegality(input: TopologyCaseInput): CampaignCheck
       blockedControl,
       forwardControlRoute,
       forwardControl,
+    },
+  };
+}
+
+/** Compares typed-ID reachability with Dijkstra and a bijectively renamed control graph. */
+export function checkNodeIdentityCase(input: NodeIdentityCaseInput): CampaignCheck {
+  const testCase = buildNodeIdentityCase(input);
+  const mixedIds = graphReachability(testCase.graph, testCase.start, testCase.goal);
+  const renamedIds = graphReachability(testCase.renamedGraph, testCase.start, testCase.goal);
+  const validStatuses = [mixedIds.oracleStatus, renamedIds.oracleStatus].every((status) => status === "optimal" || status === "unreachable");
+  const mixedOracleAgreement = mixedIds.astarReachable === mixedIds.oracleReachable;
+  const renamedOracleAgreement = renamedIds.astarReachable === renamedIds.oracleReachable;
+  const renamePreservesReachability = mixedIds.oracleReachable === renamedIds.oracleReachable && mixedIds.astarReachable === renamedIds.astarReachable;
+  const typedIdsRemainSeparate =
+    typeof testCase.numericNode === "number" &&
+    typeof testCase.textualNode === "string" &&
+    testCase.graph.coords.size === 4 &&
+    testCase.graph.coords.has(testCase.numericNode) &&
+    testCase.graph.coords.has(testCase.textualNode);
+  const passed = validStatuses && typedIdsRemainSeparate && mixedOracleAgreement && renamedOracleAgreement && renamePreservesReachability && mixedIds.pathLegal && renamedIds.pathLegal;
+  return {
+    passed,
+    details: {
+      input,
+      typedIdsRemainSeparate,
+      mixedIds,
+      renamedIds,
+      mixedOracleAgreement,
+      renamedOracleAgreement,
+      renamePreservesReachability,
     },
   };
 }
@@ -518,11 +553,115 @@ function fixedTopologyFixtures(): Readonly<Record<string, CampaignCheck>> {
   );
 }
 
+function fixedNodeIdentityControls(): Readonly<Record<string, CampaignCheck>> {
+  const collisionInput: NodeIdentityCaseInput = {
+    numericId: 7,
+    deadEndWeight: 1,
+    routeExtraWeight: 9,
+    goalWeight: 1,
+    routeAvailable: true,
+  };
+  const unavailableInput: NodeIdentityCaseInput = { ...collisionInput, routeAvailable: false };
+  const collision = buildNodeIdentityCase(collisionInput);
+  const collisionOracle = shortestPath(collision.graph, collision.start, collision.goal);
+  const renamedAstar = aStar(collision.renamedGraph, collision.start, collision.goal);
+  const renamedOracle = shortestPath(collision.renamedGraph, collision.start, collision.goal);
+  const unavailable = buildNodeIdentityCase(unavailableInput);
+  const unavailableAstar = aStar(unavailable.graph, unavailable.start, unavailable.goal);
+  const unavailableOracle = shortestPath(unavailable.graph, unavailable.start, unavailable.goal);
+  const normalUnreachable = unavailableAstar.path === null && unavailableOracle.status === "unreachable";
+  const oracleAndSafeControl =
+    collisionOracle.status === "optimal" &&
+    collisionOracle.path !== undefined &&
+    isLegalGraphRoute(collision.graph, collisionOracle.path, collision.start, collision.goal) &&
+    renamedAstar.path !== null &&
+    isLegalGraphRoute(collision.renamedGraph, renamedAstar.path, collision.start, collision.goal) &&
+    renamedOracle.status === "optimal" &&
+    renamedOracle.path !== undefined &&
+    isLegalGraphRoute(collision.renamedGraph, renamedOracle.path, collision.start, collision.goal);
+  return {
+    reachableCollisionCase: {
+      passed: oracleAndSafeControl,
+      details: {
+        astarReachable: aStar(collision.graph, collision.start, collision.goal).path !== null,
+        oracleReachable: collisionOracle.status === "optimal",
+        renamedAstarReachable: renamedAstar.path !== null,
+        renamedOracleReachable: renamedOracle.status === "optimal",
+      },
+    },
+    normalUnreachableCase: {
+      passed: normalUnreachable,
+      details: {
+        astarReachable: unavailableAstar.path !== null,
+        oracleReachable: unavailableOracle.status === "optimal",
+        oracleStatus: unavailableOracle.status,
+      },
+    },
+  };
+}
+
 export async function runCampaignProperties(options: CampaignPropertiesOptions): Promise<Readonly<Record<string, unknown>>> {
   if (!Number.isInteger(options.seed) || !Number.isInteger(options.runs) || options.runs < 1 || options.runs > 10000) {
     throw new Error("Seed deve ser inteiro e runs deve ficar entre 1 e 10000.");
   }
   const family = options.family ?? "all";
+  if (family === "node-identity") {
+    const identityProperty = fc.property(nodeIdentityCaseArbitrary, (input) => checkNodeIdentityCase(input).passed);
+    const identityCheck = fc.check(identityProperty, {
+      seed: options.nodeIdentityReplaySeed ?? options.seed,
+      numRuns: options.runs,
+      ...(options.nodeIdentityReplayPath ? { path: options.nodeIdentityReplayPath } : {}),
+    });
+    const property = safeResult(propertyResult(identityCheck));
+    const controls = fixedNodeIdentityControls();
+    const controlsPassed = Object.values(controls).every((control) => control.passed);
+    const counterexampleValue = identityCheck.counterexample;
+    const counterexampleInput = Array.isArray(counterexampleValue) && counterexampleValue[0] && typeof counterexampleValue[0] === "object" ? (counterexampleValue[0] as NodeIdentityCaseInput) : null;
+    const diagnosis = counterexampleInput ? checkNodeIdentityCase(counterexampleInput) : null;
+    const diagnosisDetails = diagnosis?.details as
+      | { mixedIds?: { astarReachable?: boolean; oracleReachable?: boolean }; renamedIds?: { astarReachable?: boolean; oracleReachable?: boolean } }
+      | undefined;
+    const oracleMismatch =
+      diagnosisDetails?.mixedIds?.astarReachable !== undefined &&
+      diagnosisDetails.mixedIds.oracleReachable !== undefined &&
+      diagnosisDetails.mixedIds.astarReachable !== diagnosisDetails.mixedIds.oracleReachable &&
+      diagnosisDetails.renamedIds?.astarReachable === diagnosisDetails.renamedIds?.oracleReachable;
+    let replayed = false;
+    if (identityCheck.failed && identityCheck.counterexamplePath !== null) {
+      const replay = fc.check(identityProperty, {
+        seed: identityCheck.seed,
+        path: identityCheck.counterexamplePath,
+        numRuns: 1,
+      });
+      replayed = replay.failed && JSON.stringify(replay.counterexample) === JSON.stringify(identityCheck.counterexample);
+    }
+    const classification = property.passed ? (controlsPassed ? "normal" : "inconclusive") : replayed && controlsPassed && oracleMismatch ? "defect-demonstrated" : "inconclusive";
+    return {
+      schemaVersion: 1,
+      campaign: "routing-lab-e3-node-identity",
+      family,
+      seed: options.seed,
+      runs: options.runs,
+      properties: { nodeIdentityRoute: property },
+      controls: {
+        nodeIdentityFixtures: controls,
+        replayApplied: Boolean(options.nodeIdentityReplayPath),
+        replaySeed: options.nodeIdentityReplaySeed ?? options.seed,
+        replayPath: options.nodeIdentityReplayPath ?? property.counterexamplePath,
+        reproducedFailure: replayed,
+        oracleMismatch,
+        diagnosis: diagnosis?.details ?? null,
+      },
+      findings:
+        classification === "defect-demonstrated"
+          ? [{ subject: "astar-node-identity", classification, code: "typed-node-state-collision", seed: property.seed, path: property.counterexamplePath }]
+          : classification === "inconclusive"
+            ? [{ subject: "astar-node-identity", classification, reason: "A divergência não foi reproduzida com oráculo e controle suficientes." }]
+            : [],
+      overallClassification: classification,
+    };
+  }
+
   const topologySeed = options.topologyReplaySeed ?? options.seed + 4;
   const topologyCheck = fc.check(
     fc.property(topologyCaseArbitrary, (input) => checkGraphRouteLegality(input).passed),

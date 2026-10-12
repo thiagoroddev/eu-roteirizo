@@ -9,8 +9,9 @@ import {
   classifySingleFixedEndpointCase,
   runInjectedPackageLoss,
   runInjectedTopologyFault,
+  checkNodeIdentityCase,
 } from "./campaignProperties";
-import { edgeRemovalCaseArbitrary, makePackageConservationCase, topologyCaseArbitrary } from "./campaignCases";
+import { buildNodeIdentityCase, edgeRemovalCaseArbitrary, makePackageConservationCase, nodeIdentityCaseArbitrary, topologyCaseArbitrary } from "./campaignCases";
 
 const counts = fc.array(fc.integer({ min: 1, max: 5 }), { minLength: 1, maxLength: 8 });
 const uniqueValues = fc.uniqueArray(fc.integer({ min: 0, max: 100 }), { minLength: 1, maxLength: 8 });
@@ -87,5 +88,40 @@ describe("campanhas geradas do routing-lab", () => {
     expect(result.counterexample).toBeDefined();
     expect(result.path).toBeTypeOf("string");
     expect(result.classification).toBe("fault-control-detected");
+  });
+
+  it("preserva identidade de IDs numéricos/textuais, concorda com Dijkstra e mantém o resultado ao renomear", () => {
+    fc.assert(
+      fc.property(nodeIdentityCaseArbitrary, (input) => checkNodeIdentityCase(input).passed),
+      { seed: 750085, numRuns: 100 }
+    );
+
+    const collision = buildNodeIdentityCase({
+      numericId: 7,
+      deadEndWeight: 1,
+      routeExtraWeight: 9,
+      goalWeight: 1,
+      routeAvailable: true,
+    });
+    expect(collision.graph.coords.has(7)).toBe(true);
+    expect(collision.graph.coords.has("7")).toBe(true);
+    expect(checkNodeIdentityCase(collision.input)).toMatchObject({
+      passed: true,
+      details: {
+        typedIdsRemainSeparate: true,
+        mixedIds: { astarReachable: true, oracleReachable: true, pathLegal: true },
+        renamedIds: { astarReachable: true, oracleReachable: true, pathLegal: true },
+        renamePreservesReachability: true,
+      },
+    });
+
+    const noRoute = checkNodeIdentityCase({ ...collision.input, routeAvailable: false });
+    expect(noRoute).toMatchObject({
+      passed: true,
+      details: {
+        mixedIds: { astarReachable: false, oracleReachable: false, oracleStatus: "unreachable" },
+        renamedIds: { astarReachable: false, oracleReachable: false, oracleStatus: "unreachable" },
+      },
+    });
   });
 });

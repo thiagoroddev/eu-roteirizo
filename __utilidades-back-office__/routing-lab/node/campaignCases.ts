@@ -198,3 +198,88 @@ export function removeTopologyEdge(testCase: BuiltTopologyCase, edgeIndex: numbe
   );
   return graph;
 }
+
+export interface NodeIdentityCaseInput {
+  readonly numericId: number;
+  readonly deadEndWeight: number;
+  readonly routeExtraWeight: number;
+  readonly goalWeight: number;
+  readonly routeAvailable: boolean;
+}
+
+export interface BuiltNodeIdentityCase {
+  readonly input: NodeIdentityCaseInput;
+  readonly graph: RoadGraph;
+  readonly renamedGraph: RoadGraph;
+  readonly start: NodeId;
+  readonly goal: NodeId;
+  readonly numericNode: NodeId;
+  readonly textualNode: NodeId;
+}
+
+const identityWeight = (value: number, label: string): number => {
+  if (!Number.isSafeInteger(value) || value < 1 || value > 100) {
+    throw new Error(`${label} precisa ser inteiro de 1 a 100.`);
+  }
+  return value;
+};
+
+function identityGraph(numericNode: NodeId, textualNode: NodeId, input: NodeIdentityCaseInput): RoadGraph {
+  const start: NodeId = "start";
+  const goal: NodeId = "goal";
+  const coordinate = { lat: 0, lng: 0 };
+  const routeWeight = input.deadEndWeight + input.routeExtraWeight;
+  return {
+    isPedestrian: true,
+    coords: new Map([
+      [start, coordinate],
+      [numericNode, coordinate],
+      [textualNode, coordinate],
+      [goal, coordinate],
+    ]),
+    adj: new Map([
+      [
+        start,
+        [
+          { to: numericNode, weight: input.deadEndWeight, wayName: "numeric-dead-end" },
+          { to: textualNode, weight: routeWeight, wayName: "textual-route" },
+        ],
+      ],
+      [numericNode, []],
+      [textualNode, input.routeAvailable ? [{ to: goal, weight: input.goalWeight, wayName: "route-to-goal" }] : []],
+      [goal, []],
+    ]),
+  };
+}
+
+/** Builds a reachable mixed-type collision case and its bijectively renamed control. */
+export function buildNodeIdentityCase(input: NodeIdentityCaseInput): BuiltNodeIdentityCase {
+  if (!Number.isSafeInteger(input.numericId) || input.numericId < 1 || input.numericId > 10000) {
+    throw new Error("O ID numérico precisa ser inteiro de 1 a 10000.");
+  }
+  identityWeight(input.deadEndWeight, "O custo do beco sem saída");
+  identityWeight(input.routeExtraWeight, "O custo adicional da rota textual");
+  identityWeight(input.goalWeight, "O custo até o destino");
+
+  const numericNode: NodeId = input.numericId;
+  const textualNode: NodeId = String(input.numericId);
+  const renamedNumericNode: NodeId = `numeric:${input.numericId}`;
+  const renamedTextualNode: NodeId = `textual:${input.numericId}`;
+  return {
+    input,
+    graph: identityGraph(numericNode, textualNode, input),
+    renamedGraph: identityGraph(renamedNumericNode, renamedTextualNode, input),
+    start: "start",
+    goal: "goal",
+    numericNode,
+    textualNode,
+  };
+}
+
+export const nodeIdentityCaseArbitrary: fc.Arbitrary<NodeIdentityCaseInput> = fc.record({
+  numericId: fc.integer({ min: 1, max: 10000 }),
+  deadEndWeight: fc.integer({ min: 1, max: 5 }),
+  routeExtraWeight: fc.integer({ min: 1, max: 20 }),
+  goalWeight: fc.integer({ min: 1, max: 10 }),
+  routeAvailable: fc.constant(true),
+});

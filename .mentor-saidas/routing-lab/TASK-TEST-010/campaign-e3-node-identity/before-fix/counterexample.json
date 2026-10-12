@@ -1,0 +1,19 @@
+{
+  "seed": 750085,
+  "family": "node-identity",
+  "topologyProperty": null,
+  "nodeIdentityProperty": {
+    "seed": 750085,
+    "path": "0:0:0:0:0:0",
+    "counterexample": [
+      {
+        "numericId": 1,
+        "deadEndWeight": 1,
+        "routeExtraWeight": 1,
+        "goalWeight": 1,
+        "routeAvailable": true
+      }
+    ]
+  },
+  "replay": null
+}
