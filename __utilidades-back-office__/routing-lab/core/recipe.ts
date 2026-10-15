@@ -11,12 +11,26 @@ import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { GroupingCapability, RecipeCapabilities } from "./capabilities";
 import type { EffectiveObjectiveEvaluator } from "./objective";
 import type { StepDecisionTrace } from "./trace";
-import type { LabStop, Scenario, ScenarioEndpoints } from "./types";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import type { RoadRoutingProvider } from "../providers/localRoadProvider";
+import type { WalkingRoutingProvider } from "../providers/localWalkingProvider";
+import type { LabStop, OperationalAssumptions, Scenario, ScenarioEndpoints } from "./types";
 
 export interface RecipeBudget {
   readonly maxOperations?: number;
   readonly timeoutMs?: number;
   readonly abortSignal?: AbortSignal;
+}
+
+/**
+ * Malha e provedores da rodada, para receitas que formam as próprias paradas (TASK-BG-082). As demais
+ * recebem só a matriz.
+ */
+export interface RecipeRoutingContext {
+  readonly graph: RoadGraph | null;
+  readonly roadProvider: RoadRoutingProvider;
+  readonly walkingProvider: WalkingRoutingProvider;
+  readonly assumptions: OperationalAssumptions;
 }
 
 export interface RecipeExecutionContext {
@@ -34,6 +48,7 @@ export interface RecipeExecutionContext {
   readonly objectiveEvaluator?: EffectiveObjectiveEvaluator;
   /** Partição de paradas agrupadas (quando aplicável). */
   readonly stops?: readonly LabStop[];
+  readonly routing?: RecipeRoutingContext;
 }
 
 export interface RecipeExecutionResult {
@@ -43,6 +58,8 @@ export interface RecipeExecutionResult {
   readonly diagnostics: readonly string[];
   /** Trilha detalhada de candidatos avaliados e escolhas passo a passo. */
   readonly decisionTrace?: readonly StepDecisionTrace[];
+  /** Paradas formadas pela própria receita; `sequence` então lista os ids delas (TASK-BG-082). */
+  readonly stops?: readonly LabStop[];
 }
 
 export interface RecipeStageDescription {

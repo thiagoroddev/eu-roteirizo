@@ -31,6 +31,11 @@ export interface StopSequenceAdapter {
 export interface PrepareAdapterOptions {
   /** Se verdadeiro, ignora se o cenário não cobrir todas as entregas (ex: recortes/parciais). */
   readonly allowPartialCoverage?: boolean;
+  /**
+   * Mantém a âncora que a receita escolheu também nas paradas de um endereço só. Para receitas que formam as
+   * próprias paradas (TASK-BG-082): a âncora movida para a rua que a rota já percorre é a decisão dela.
+   */
+  readonly preserveSingletonAnchors?: boolean;
 }
 
 /**
@@ -75,7 +80,7 @@ export function prepareStopSequenceAdapter(stops: readonly LabStop[], scenario: 
     // Validação de singleton: não herda âncora de grupo e usa a sua projeção viária própria
     if (stop.kind === "singleton" || stop.deliveryIds.length === 1) {
       const singleDelivery = stopDeliveries[0];
-      const singletonAnchor = singleDelivery.roadProjection ?? stop.anchor;
+      const singletonAnchor = options?.preserveSingletonAnchors ? stop.anchor : (singleDelivery.roadProjection ?? stop.anchor);
       sanitizedStops.push({
         ...stop,
         kind: "singleton",

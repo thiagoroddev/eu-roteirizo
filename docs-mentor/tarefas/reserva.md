@@ -15,7 +15,6 @@
 | `TASK-BG-075` | Automatizar campanhas científicas do laboratório: gerar romaneios, executar receitas e motores com evidência ao vivo, auditar matrizes e detectar falhas de integridade, qualidade e eficiência | epico, 1 fatias | BG | importante | M/XG | titulo-autossuficiente |
 | `TASK-BG-076` | Honrar a fórmula efetiva e a telemetria de orçamento no OR-Tools | 1/9 de TASK-BG-075 | BG | importante | G/G | titulo-autossuficiente |
 | `TASK-BG-081` | Laboratório: refinar âncoras de paradas mantendo partição e sequência | - | BG | importante | M/M | titulo-autossuficiente |
-| `TASK-BG-082` | Laboratório: receita própria com as regras do operador (âncora na rua que a rota já percorre, nunca dentro do cruzamento, a pé só até o próximo cruzamento da transversal, ordem livre e decisão pelo tempo total no A* por tempo), sem depender do worktree do Codex, validada nos testes A e E de __utilidades-back-office__/romaneios/testes/analise-raciocinio-A-E.md | - | BG | importante | M/G | titulo-autossuficiente |
 | `TASK-CHORE-008` | Remover service worker legado public/sw.js | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-009` | Comprimir capturas de docs/imagens | - | CHORE | desejavel | P/P | titulo-autossuficiente |
 | `TASK-CHORE-045` | Passar o Worker de tiles do Cloudflare (infra/cloudflare-tile-worker/worker.js) para TypeScript com @cloudflare/workers-types, dentro do typecheck e do lint, conferindo o deploy | - | CHORE | importante | P/P | titulo-autossuficiente |

@@ -22,6 +22,11 @@ export interface RecipeCapabilities {
   readonly deterministic: boolean;
   /** Se a receita otimiza ativamente uma função objetivo na busca (vs baseline/reavaliação passiva). */
   readonly optimizesObjective?: boolean;
+  /**
+   * A receita recebe os endereços crus e devolve as próprias paradas, com âncora e membros (TASK-BG-082).
+   * Roda também no modo individual, e o runner não faz o agrupamento comum por causa dela.
+   */
+  readonly formsOwnStops?: boolean;
 }
 
 export const DEFAULT_INDIVIDUAL_CAPABILITIES: RecipeCapabilities = Object.freeze({
@@ -78,7 +83,8 @@ export interface RecipeCompatibilityResult {
  *
  * Regras:
  * 1. No modo individual:
- *    - Todas as receitas são compatíveis como atendimento unitário.
+ *    - Receitas individuais são compatíveis como atendimento unitário.
+ *    - Receitas que formam as próprias paradas (`formsOwnStops`) também: recebem os endereços crus.
  * 2. No modo agrupado:
  *    - Se recipe.capabilities.grouping === "none", rejeita imediatamente.
  *    - Se os dados de malha pedestre forem necessários para a rota e estiverem indisponíveis (hasPedestrianData === false),
@@ -88,6 +94,13 @@ export interface RecipeCompatibilityResult {
  */
 export function checkRecipeCompatibility(capabilities: RecipeCapabilities, context: CompatibilityCheckContext): RecipeCompatibilityResult {
   if (context.requestedMode === "individual") {
+    if (capabilities.formsOwnStops) {
+      return {
+        isCompatible: true,
+        effectiveMode: "grouped",
+        strategy: "native",
+      };
+    }
     if (capabilities.grouping !== "none") {
       return {
         isCompatible: false,

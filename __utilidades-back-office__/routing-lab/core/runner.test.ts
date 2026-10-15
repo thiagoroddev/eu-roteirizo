@@ -7,7 +7,7 @@ import type { FormulaDefinition, MetricField } from "../formulas/definition";
 import { LocalRoadProvider, type RoadRoutingProvider, type RoadRouteSegment } from "../providers/localRoadProvider";
 import type { Coordinate } from "./types";
 import { cloneRecipe, type Recipe } from "./recipe";
-import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { DEFAULT_INDIVIDUAL_CAPABILITIES, NATIVE_GROUPED_CAPABILITIES } from "./capabilities";
 import { at, blockGraph } from "./__fixtures__/blockGraph";
 import { assignVehicleAnchors } from "./vehicleAnchor";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
@@ -1099,5 +1099,105 @@ describe("core/runner.ts - limites do card aplicados (TASK-BG-038)", () => {
     // A evidencia "a pe desde a ancora" mede ate o endereco (~30 m da via), nao ate a ancora de rua do membro (0 m).
     expect(attempt.constraintEvidence).toHaveLength(2);
     for (const evidence of attempt.constraintEvidence ?? []) expect(evidence.maxWalkFromAnchorMeters).toBeGreaterThan(25);
+  });
+});
+
+describe("core/runner.ts - receita que forma as próprias paradas (TASK-BG-082)", () => {
+  it("avalia as paradas próprias de uma receita nativa", async () => {
+    const graph = blockGraph();
+    const raw = createIndividualScenario({
+      id: "scen_own_stops",
+      title: "Paradas próprias",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(150, 30), packages: [{ id: "pkg2" }] },
+        { pointId: "p3", coordinate: at(500, 30), packages: [{ id: "pkg3" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const [d1, d2, d3] = scenario.deliveries;
+    // A parada de um endereço só tem a âncora movida 40 m: o runner precisa avaliar essa, não a padrão.
+    const ownStops = [
+      { id: "own-1", anchor: { position: at(120, 0) }, deliveryIds: [d1.id, d2.id], packageCount: 2, kind: "grouped" as const },
+      { id: "own-2", anchor: { position: at(540, 0) }, deliveryIds: [d3.id], packageCount: 1, kind: "singleton" as const },
+    ];
+    let receivedGraph: unknown;
+    const ownRecipe: Recipe = {
+      id: "own-stops-recipe",
+      name: "Receita com paradas próprias",
+      description: "Forma as próprias paradas a partir da malha entregue pelo runner",
+      revision: 1,
+      groupingMode: "native",
+      capabilities: { ...NATIVE_GROUPED_CAPABILITIES, formsOwnStops: true },
+      parameters: {},
+      execute: (ctx) => {
+        receivedGraph = ctx.routing?.graph;
+        return { sequence: ["own-1", "own-2"], stops: ownStops, operationsCount: 1, budgetExhausted: false, diagnostics: [] };
+      },
+    };
+    const events: LabRunEvent[] = [];
+    const registry = new LabRegistry();
+    const manifest = await executeLabRun({
+      runId: "own_stops",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: new LocalWalkingProvider(graph, { fallbackOnUnreachable: true }),
+      roadGraph: graph,
+      roadGraphFingerprint: "block",
+      recipes: [registry.getRecipe("imported-order-individual")!, ownRecipe],
+      formula: PRESET_MODELED_TIME,
+      onEvent: createLabRunEventPublisher("own_stops", (event) => events.push(event)),
+    });
+
+    expect(receivedGraph).toBe(graph);
+    const [individual, own] = manifest.attempts;
+    expect(individual.status).toBe("completed");
+    expect(individual.routeSequence).toHaveLength(3);
+    expect(own.status).toBe("completed");
+    expect(own.executionMode).toBe("grouped");
+    expect(own.stops).toEqual(ownStops);
+    expect(own.metrics?.stopCount).toBe(2);
+    const lastLeg = own.legs!.at(-1)!;
+    expect(haversine(lastLeg.vehiclePathCoordinates.at(-1)!, at(540, 0))).toBeLessThan(1);
+    expect(own.metrics?.walkStreetMeters).toBeGreaterThan(0);
+    // Só a matriz das entregas: a receita forma as próprias paradas, sem o agrupamento comum.
+    const matrices = events.filter((event) => event.type === "matrix.started").map((event) => (event.type === "matrix.started" ? event.data.matrixId : ""));
+    expect(matrices).toEqual(["deliveries"]);
+  });
+
+  it("sem malha, a receita que forma as próprias paradas sai incompatível sem executar", async () => {
+    const raw = createIndividualScenario({
+      id: "scen_no_graph",
+      title: "Sem malha",
+      deliveries: [{ pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] }],
+    });
+    let executed = false;
+    const ownRecipe: Recipe = {
+      id: "own-stops-no-graph",
+      name: "Receita com paradas próprias",
+      description: "Precisa da malha",
+      revision: 1,
+      groupingMode: "native",
+      capabilities: { ...NATIVE_GROUPED_CAPABILITIES, formsOwnStops: true },
+      parameters: {},
+      execute: () => {
+        executed = true;
+        throw new Error("não deveria executar sem malha");
+      },
+    };
+    const manifest = await executeLabRun({
+      runId: "own_stops_no_graph",
+      scenario: raw,
+      roadProvider: createMockRoadProvider(),
+      roadGraph: null,
+      roadGraphFingerprint: "synthetic",
+      recipes: [ownRecipe],
+      formula: PRESET_MODELED_TIME,
+    });
+
+    expect(executed).toBe(false);
+    const [attempt] = manifest.attempts;
+    expect(attempt.status).toBe("incompatible");
+    expect(attempt.error).toContain("malha OSM");
   });
 });

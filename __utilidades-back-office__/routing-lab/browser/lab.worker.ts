@@ -135,6 +135,8 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           roadProvider,
           walkingProvider,
           roadGraphFingerprint: prepared.roadGraphFingerprint,
+          // Receitas que formam as próprias paradas escolhem âncoras na malha (TASK-BG-082).
+          roadGraph: hasGraph ? roadGraph : null,
           recipes: resolvedRecipes,
           formula,
           groupingConfig,

@@ -184,6 +184,8 @@ export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: La
       roadProvider,
       walkingProvider,
       roadGraphFingerprint,
+      // Receitas que formam as próprias paradas escolhem âncoras na malha (TASK-BG-082).
+      roadGraph,
       reference,
       recipes: resolvedRecipes,
       formula,

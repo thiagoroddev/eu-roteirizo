@@ -129,6 +129,16 @@ describe("core/stopAdapter.ts - Adaptador Canônico de Paradas", () => {
     expect(associatedDeliveries![0].estimatedAccessMeters).toBe(12);
   });
 
+  it("mantém a âncora movida de parada unitária quando a receita forma as próprias paradas", () => {
+    const delivery = createMockDelivery("dMoved", -23.55, -46.63, 12, -23.5501, -46.6301);
+    const movedAnchor = { position: { lat: -23.5503, lng: -46.6299 }, streetName: "Rua do Laço" };
+    const stop: LabStop = { id: "stop_moved", anchor: movedAnchor, deliveryIds: ["dMoved"], packageCount: 1, kind: "singleton" };
+
+    expect(prepareStopSequenceAdapter([stop], createMockScenario([delivery]), { preserveSingletonAnchors: true }).stops[0].anchor).toEqual(movedAnchor);
+    // Sem a opção, continua valendo a projeção própria do endereço.
+    expect(prepareStopSequenceAdapter([stop], createMockScenario([delivery])).stops[0].anchor.position).toEqual({ lat: -23.5501, lng: -46.6301 });
+  });
+
   it("solução nativa e adaptada idênticas recebem a mesma avaliação física", () => {
     const d1 = createMockDelivery("d1", -23.551, -46.631, 4);
     const d2 = createMockDelivery("d2", -23.552, -46.632, 4);
