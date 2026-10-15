@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratório: refinar âncoras de paradas mantendo partição e sequência",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "cancelada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "12/10/26 09:47",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "15/10/26 20:22",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -41,7 +41,7 @@
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
-  "absorvida_por": null,
-  "cancelamento_motivo": null,
+  "absorvida_por": "TASK-BG-082",
+  "cancelamento_motivo": "escopo absorvido por TASK-BG-082",
   "narrativa": null
 }
