@@ -1,0 +1,421 @@
+{
+  "schema": "eu-roteirizo/roteiro/v1",
+  "version": 1,
+  "exportedAt": "2026-10-15T02:31:59.820Z",
+  "manifestId": "14c8100c54eb6ea0afe0756eb92f68d8ed37f7e60d61a7baf42f35c783ed45a9",
+  "routeName": "Minha rota",
+  "route": {
+    "id": "route_mv8v0vdc",
+    "startPoint": {
+      "lat": -22.982224274436412,
+      "lng": -43.20697277784348
+    },
+    "stops": [
+      {
+        "id": "stop_addr:residencial|3",
+        "order": 1,
+        "vehicleStop": {
+          "lat": -22.982995111306252,
+          "lng": -43.20811353425138
+        },
+        "pointIds": [
+          "addr:residencial|3"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_addr:residencial|4",
+        "order": 2,
+        "vehicleStop": {
+          "lat": -22.982930804281743,
+          "lng": -43.20926580458852
+        },
+        "pointIds": [
+          "addr:residencial|4"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_addr:residencial|2",
+        "order": 3,
+        "vehicleStop": {
+          "lat": -22.982386130612706,
+          "lng": -43.20968499463609
+        },
+        "pointIds": [
+          "addr:residencial|2"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      },
+      {
+        "id": "stop_addr:residencial|5",
+        "order": 4,
+        "vehicleStop": {
+          "lat": -22.982422560889113,
+          "lng": -43.208987770800114
+        },
+        "pointIds": [
+          "addr:residencial|5",
+          "addr:residencial|6"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": false
+      },
+      {
+        "id": "stop_addr:residencial|1",
+        "order": 5,
+        "vehicleStop": {
+          "lat": -22.982484178126505,
+          "lng": -43.207807318905
+        },
+        "pointIds": [
+          "addr:residencial|1"
+        ],
+        "radiusMeters": 30,
+        "reversed": false,
+        "vehicleStopIsDefault": true
+      }
+    ],
+    "config": {
+      "walkingSpeedKmh": 5,
+      "deliveryBaseSeconds": 120,
+      "deliveryPerPackageSeconds": 30,
+      "vehicleSpeedKmh": 45,
+      "autoRadiusMeters": 30
+    },
+    "createdAt": "2026-10-15T01:28:20.688Z",
+    "ignoredPointIds": [],
+    "addressIdentityVersion": 1
+  },
+  "rows": [
+    {
+      "Sequence": 1,
+      "Stop": 1,
+      "SPX TN": "BRCR0000001",
+      "Destination Address": "Rua Residencial 1, 1, Apto 10",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.982479,
+      "Longitude": -43.207807,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    },
+    {
+      "Sequence": 2,
+      "Stop": 2,
+      "SPX TN": "BRCR0000002",
+      "Destination Address": "Rua Residencial 2, 2, Apto 20",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.98237,
+      "Longitude": -43.209684,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    },
+    {
+      "Sequence": 3,
+      "Stop": 3,
+      "SPX TN": "BRCR0000003",
+      "Destination Address": "Rua Residencial 3, 3, Apto 30",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.982987,
+      "Longitude": -43.208113,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    },
+    {
+      "Sequence": 4,
+      "Stop": 4,
+      "SPX TN": "BRCR0000004",
+      "Destination Address": "Rua Residencial 4, 4, Apto 40",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.983051,
+      "Longitude": -43.20918,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    },
+    {
+      "Sequence": 5,
+      "Stop": 5,
+      "SPX TN": "BRCR0000005",
+      "Destination Address": "Rua Residencial 5, 5, Apto 50",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.982312,
+      "Longitude": -43.209094,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    },
+    {
+      "Sequence": 6,
+      "Stop": 6,
+      "SPX TN": "BRCR0000006",
+      "Destination Address": "Rua Residencial 6, 6, Apto 60",
+      "Neighborhood": "Copacabana",
+      "City": "Rio de Janeiro",
+      "Latitude": -22.982233,
+      "Longitude": -43.2091,
+      "Location Type": "HOME",
+      "Planned AT": "AT-TEST"
+    }
+  ],
+  "routes": {
+    "Minha rota": [
+      {
+        "Sequence": 1,
+        "Stop": 1,
+        "SPX TN": "BRCR0000001",
+        "Destination Address": "Rua Residencial 1, 1, Apto 10",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.982479,
+        "Longitude": -43.207807,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      },
+      {
+        "Sequence": 2,
+        "Stop": 2,
+        "SPX TN": "BRCR0000002",
+        "Destination Address": "Rua Residencial 2, 2, Apto 20",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.98237,
+        "Longitude": -43.209684,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      },
+      {
+        "Sequence": 3,
+        "Stop": 3,
+        "SPX TN": "BRCR0000003",
+        "Destination Address": "Rua Residencial 3, 3, Apto 30",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.982987,
+        "Longitude": -43.208113,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      },
+      {
+        "Sequence": 4,
+        "Stop": 4,
+        "SPX TN": "BRCR0000004",
+        "Destination Address": "Rua Residencial 4, 4, Apto 40",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.983051,
+        "Longitude": -43.20918,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      },
+      {
+        "Sequence": 5,
+        "Stop": 5,
+        "SPX TN": "BRCR0000005",
+        "Destination Address": "Rua Residencial 5, 5, Apto 50",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.982312,
+        "Longitude": -43.209094,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      },
+      {
+        "Sequence": 6,
+        "Stop": 6,
+        "SPX TN": "BRCR0000006",
+        "Destination Address": "Rua Residencial 6, 6, Apto 60",
+        "Neighborhood": "Copacabana",
+        "City": "Rio de Janeiro",
+        "Latitude": -22.982233,
+        "Longitude": -43.2091,
+        "Location Type": "HOME",
+        "Planned AT": "AT-TEST"
+      }
+    ]
+  },
+  "availableCols": [
+    "Sequence",
+    "Stop",
+    "SPX TN",
+    "Destination Address",
+    "Neighborhood",
+    "City",
+    "Latitude",
+    "Longitude",
+    "Location Type",
+    "Planned AT"
+  ],
+  "missingCols": [],
+  "isSingleRoute": true,
+  "points": [
+    {
+      "id": "addr:residencial|1",
+      "lat": -22.982479,
+      "lng": -43.207807,
+      "address": "Rua Residencial 1, 1, Apto 10",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000001",
+          "rawData": {
+            "Sequence": 1,
+            "Stop": 1,
+            "SPX TN": "BRCR0000001",
+            "Destination Address": "Rua Residencial 1, 1, Apto 10",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.982479,
+            "Longitude": -43.207807,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000001"
+        }
+      ]
+    },
+    {
+      "id": "addr:residencial|2",
+      "lat": -22.98237,
+      "lng": -43.209684,
+      "address": "Rua Residencial 2, 2, Apto 20",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000002",
+          "rawData": {
+            "Sequence": 2,
+            "Stop": 2,
+            "SPX TN": "BRCR0000002",
+            "Destination Address": "Rua Residencial 2, 2, Apto 20",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.98237,
+            "Longitude": -43.209684,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000002"
+        }
+      ]
+    },
+    {
+      "id": "addr:residencial|3",
+      "lat": -22.982987,
+      "lng": -43.208113,
+      "address": "Rua Residencial 3, 3, Apto 30",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000003",
+          "rawData": {
+            "Sequence": 3,
+            "Stop": 3,
+            "SPX TN": "BRCR0000003",
+            "Destination Address": "Rua Residencial 3, 3, Apto 30",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.982987,
+            "Longitude": -43.208113,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000003"
+        }
+      ]
+    },
+    {
+      "id": "addr:residencial|4",
+      "lat": -22.983051,
+      "lng": -43.20918,
+      "address": "Rua Residencial 4, 4, Apto 40",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000004",
+          "rawData": {
+            "Sequence": 4,
+            "Stop": 4,
+            "SPX TN": "BRCR0000004",
+            "Destination Address": "Rua Residencial 4, 4, Apto 40",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.983051,
+            "Longitude": -43.20918,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000004"
+        }
+      ]
+    },
+    {
+      "id": "addr:residencial|5",
+      "lat": -22.982312,
+      "lng": -43.209094,
+      "address": "Rua Residencial 5, 5, Apto 50",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000005",
+          "rawData": {
+            "Sequence": 5,
+            "Stop": 5,
+            "SPX TN": "BRCR0000005",
+            "Destination Address": "Rua Residencial 5, 5, Apto 50",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.982312,
+            "Longitude": -43.209094,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000005"
+        }
+      ]
+    },
+    {
+      "id": "addr:residencial|6",
+      "lat": -22.982233,
+      "lng": -43.2091,
+      "address": "Rua Residencial 6, 6, Apto 60",
+      "packageCount": 1,
+      "packages": [
+        {
+          "id": "BRCR0000006",
+          "rawData": {
+            "Sequence": 6,
+            "Stop": 6,
+            "SPX TN": "BRCR0000006",
+            "Destination Address": "Rua Residencial 6, 6, Apto 60",
+            "Neighborhood": "Copacabana",
+            "City": "Rio de Janeiro",
+            "Latitude": -22.982233,
+            "Longitude": -43.2091,
+            "Location Type": "HOME",
+            "Planned AT": "AT-TEST"
+          },
+          "tracking": "BRCR0000006"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "configSource": "active-settings",
+    "manifestFileName": "romaneio-teste-e-6-paradas.xlsx",
+    "importedAt": "2026-10-15T01:28:19.624Z",
+    "hasEditedAnchors": true,
+    "at": "AT-TEST",
+    "dominantNeighborhood": "Copacabana"
+  }
+}

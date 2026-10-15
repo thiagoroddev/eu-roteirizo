@@ -37,6 +37,8 @@ arquivos-testes/
 
 # Romaneios de teste e validação do laboratório de roteirização (TASK-CHORE-029)
 !__utilidades-back-office__/romaneios/**
+# Gravações de tela dos testes manuais ficam só no disco (~65 MB); o roteiro exportado e o dossiê bastam.
+__utilidades-back-office__/romaneios/testes/**/*.webm
 
 # Se você tiver uma pasta só para dados brutos, ignore ela toda:
 # /data/

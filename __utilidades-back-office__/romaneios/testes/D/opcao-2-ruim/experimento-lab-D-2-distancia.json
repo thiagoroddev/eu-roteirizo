@@ -1,0 +1,5702 @@
+{
+  "format": "eu-roteirizo/lab-experiment/v2",
+  "exportedAt": "2026-10-15T02:49:02.137Z",
+  "scenario": {
+    "id": "route_0072b21160e2b72f0656cb2ee5b489d923b43c8aed6a48a9f0c72c58dc4e5ad9_Minha_rota",
+    "revision": 1,
+    "title": "Roteiro: Minha rota (4 entregas)",
+    "importedAt": "2026-10-15T02:48:34.853Z",
+    "deliveries": [
+      {
+        "id": "del_addr:residencial|1",
+        "pointId": "addr:residencial|1",
+        "coordinate": {
+          "lat": -22.982475,
+          "lng": -43.207761
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.982475,
+            "lng": -43.207761
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "BRCR0000001",
+            "trackingNumber": "BRCR0000001",
+            "addressRaw": "Rua Residencial 1, 1, Apto 10",
+            "locationType": "HOME",
+            "deliveryUnitKey": "addr:residencial|1#res",
+            "originalIndex": 1
+          }
+        ],
+        "importedSequence": 1,
+        "notes": "Rua Residencial 1, 1, Apto 10"
+      },
+      {
+        "id": "del_addr:residencial|2",
+        "pointId": "addr:residencial|2",
+        "coordinate": {
+          "lat": -22.982986,
+          "lng": -43.208148
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.982986,
+            "lng": -43.208148
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "BRCR0000002",
+            "trackingNumber": "BRCR0000002",
+            "addressRaw": "Rua Residencial 2, 2, Apto 20",
+            "locationType": "HOME",
+            "deliveryUnitKey": "addr:residencial|2#res",
+            "originalIndex": 2
+          }
+        ],
+        "importedSequence": 2,
+        "notes": "Rua Residencial 2, 2, Apto 20"
+      },
+      {
+        "id": "del_addr:residencial|3",
+        "pointId": "addr:residencial|3",
+        "coordinate": {
+          "lat": -22.983142,
+          "lng": -43.207034
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.983142,
+            "lng": -43.207034
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "BRCR0000003",
+            "trackingNumber": "BRCR0000003",
+            "addressRaw": "Rua Residencial 3, 3, Apto 30",
+            "locationType": "HOME",
+            "deliveryUnitKey": "addr:residencial|3#res",
+            "originalIndex": 3
+          }
+        ],
+        "importedSequence": 3,
+        "notes": "Rua Residencial 3, 3, Apto 30"
+      },
+      {
+        "id": "del_addr:residencial|4",
+        "pointId": "addr:residencial|4",
+        "coordinate": {
+          "lat": -22.982979,
+          "lng": -43.208279
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.982979,
+            "lng": -43.208279
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "BRCR0000004",
+            "trackingNumber": "BRCR0000004",
+            "addressRaw": "Rua Residencial 4, 4, Apto 40",
+            "locationType": "HOME",
+            "deliveryUnitKey": "addr:residencial|4#res",
+            "originalIndex": 4
+          }
+        ],
+        "importedSequence": 4,
+        "notes": "Rua Residencial 4, 4, Apto 40"
+      }
+    ],
+    "importedOrder": [
+      "del_addr:residencial|1",
+      "del_addr:residencial|2",
+      "del_addr:residencial|3",
+      "del_addr:residencial|4"
+    ],
+    "endpoints": {
+      "start": {
+        "kind": "free"
+      },
+      "end": {
+        "kind": "free"
+      }
+    },
+    "atCodes": [
+      "AT-TEST"
+    ],
+    "sourceFileName": "romaneio-teste-d-4-paradas.xlsx",
+    "referenceRoute": {
+      "routeName": "Minha rota",
+      "stops": [
+        {
+          "id": "stop_addr:residencial|1",
+          "anchor": {
+            "position": {
+              "lat": -22.982604725869592,
+              "lng": -43.206996375079726
+            }
+          },
+          "deliveryIds": [
+            "del_addr:residencial|1"
+          ],
+          "packageCount": 1,
+          "kind": "singleton",
+          "importedSequence": 1
+        },
+        {
+          "id": "stop_addr:residencial|3",
+          "anchor": {
+            "position": {
+              "lat": -22.98305123889781,
+              "lng": -43.207106715219055
+            }
+          },
+          "deliveryIds": [
+            "del_addr:residencial|3"
+          ],
+          "packageCount": 1,
+          "kind": "singleton",
+          "importedSequence": 2
+        },
+        {
+          "id": "stop_addr:residencial|2",
+          "anchor": {
+            "position": {
+              "lat": -22.98299316098244,
+              "lng": -43.20814847165828
+            }
+          },
+          "deliveryIds": [
+            "del_addr:residencial|2",
+            "del_addr:residencial|4"
+          ],
+          "packageCount": 2,
+          "kind": "grouped",
+          "importedSequence": 3
+        }
+      ],
+      "sequence": [
+        "del_addr:residencial|1",
+        "del_addr:residencial|3",
+        "del_addr:residencial|2",
+        "del_addr:residencial|4"
+      ],
+      "coverage": {
+        "plannedDeliveryIds": [
+          "del_addr:residencial|1",
+          "del_addr:residencial|3",
+          "del_addr:residencial|2",
+          "del_addr:residencial|4"
+        ],
+        "unplannedDeliveryIds": [],
+        "isComplete": true,
+        "isPartial": false,
+        "isEmpty": false,
+        "universeDeliveryCount": 4,
+        "plannedDeliveryCount": 4,
+        "unknownUniverse": false
+      },
+      "startEndpoint": {
+        "kind": "externalCoordinate",
+        "externalCoordinate": {
+          "lat": -22.982248967548554,
+          "lng": -43.20698350667954
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.982248967548554,
+            "lng": -43.20698350667954
+          }
+        }
+      },
+      "sourceFileName": "romaneio-teste-d-4-paradas.xlsx",
+      "exportedAt": "2026-10-15T01:15:36.384Z",
+      "orderSource": "rows",
+      "diagnostics": [],
+      "migrationWarnings": [],
+      "sourceRoute": {
+        "id": "route_mv8uierm",
+        "startPoint": {
+          "lat": -22.982248967548554,
+          "lng": -43.20698350667954
+        },
+        "stops": [
+          {
+            "id": "stop_addr:residencial|1",
+            "order": 1,
+            "vehicleStop": {
+              "lat": -22.982604725869592,
+              "lng": -43.206996375079726
+            },
+            "pointIds": [
+              "addr:residencial|1"
+            ],
+            "radiusMeters": 30,
+            "reversed": false,
+            "vehicleStopIsDefault": false
+          },
+          {
+            "id": "stop_addr:residencial|3",
+            "order": 2,
+            "vehicleStop": {
+              "lat": -22.98305123889781,
+              "lng": -43.207106715219055
+            },
+            "pointIds": [
+              "addr:residencial|3"
+            ],
+            "radiusMeters": 30,
+            "reversed": false,
+            "vehicleStopIsDefault": false
+          },
+          {
+            "id": "stop_addr:residencial|2",
+            "order": 3,
+            "vehicleStop": {
+              "lat": -22.98299316098244,
+              "lng": -43.20814847165828
+            },
+            "pointIds": [
+              "addr:residencial|2",
+              "addr:residencial|4"
+            ],
+            "radiusMeters": 30,
+            "reversed": false,
+            "vehicleStopIsDefault": true
+          }
+        ],
+        "config": {
+          "walkingSpeedKmh": 5,
+          "deliveryBaseSeconds": 120,
+          "deliveryPerPackageSeconds": 30,
+          "vehicleSpeedKmh": 45,
+          "autoRadiusMeters": 30
+        },
+        "createdAt": "2026-10-15T01:13:59.362Z",
+        "ignoredPointIds": [],
+        "addressIdentityVersion": 1
+      },
+      "sourcePoints": [
+        {
+          "id": "addr:residencial|1",
+          "lat": -22.982475,
+          "lng": -43.207761,
+          "address": "Rua Residencial 1, 1, Apto 10",
+          "packageCount": 1,
+          "packages": [
+            {
+              "id": "BRCR0000001",
+              "tracking": "BRCR0000001",
+              "rawData": {
+                "Destination Address": "Rua Residencial 1, 1, Apto 10",
+                "Location Type": "HOME"
+              }
+            }
+          ]
+        },
+        {
+          "id": "addr:residencial|2",
+          "lat": -22.982986,
+          "lng": -43.208148,
+          "address": "Rua Residencial 2, 2, Apto 20",
+          "packageCount": 1,
+          "packages": [
+            {
+              "id": "BRCR0000002",
+              "tracking": "BRCR0000002",
+              "rawData": {
+                "Destination Address": "Rua Residencial 2, 2, Apto 20",
+                "Location Type": "HOME"
+              }
+            }
+          ]
+        },
+        {
+          "id": "addr:residencial|3",
+          "lat": -22.983142,
+          "lng": -43.207034,
+          "address": "Rua Residencial 3, 3, Apto 30",
+          "packageCount": 1,
+          "packages": [
+            {
+              "id": "BRCR0000003",
+              "tracking": "BRCR0000003",
+              "rawData": {
+                "Destination Address": "Rua Residencial 3, 3, Apto 30",
+                "Location Type": "HOME"
+              }
+            }
+          ]
+        },
+        {
+          "id": "addr:residencial|4",
+          "lat": -22.982979,
+          "lng": -43.208279,
+          "address": "Rua Residencial 4, 4, Apto 40",
+          "packageCount": 1,
+          "packages": [
+            {
+              "id": "BRCR0000004",
+              "tracking": "BRCR0000004",
+              "rawData": {
+                "Destination Address": "Rua Residencial 4, 4, Apto 40",
+                "Location Type": "HOME"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "importOrigin": "configured-route"
+  },
+  "manifest": {
+    "runId": "run_2026-10-15T02-48-38-023Z",
+    "createdAt": "2026-10-15T02:48:38.182Z",
+    "completedAt": "2026-10-15T02:48:38.927Z",
+    "scenarioFingerprint": "7ef2a8d275aca84b744d36cede7e29c9ce006eeba23fc97c0e8089e125ee6566",
+    "scenarioName": "Roteiro: Minha rota (4 entregas)",
+    "deliveryCount": 4,
+    "packageCount": 4,
+    "scenario": {
+      "id": "route_0072b21160e2b72f0656cb2ee5b489d923b43c8aed6a48a9f0c72c58dc4e5ad9_Minha_rota",
+      "revision": 1,
+      "title": "Roteiro: Minha rota (4 entregas)",
+      "importedAt": "2026-10-15T02:48:34.853Z",
+      "deliveries": [
+        {
+          "id": "del_addr:residencial|1",
+          "pointId": "addr:residencial|1",
+          "coordinate": {
+            "lat": -22.982475,
+            "lng": -43.207761
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.982486558616724,
+              "lng": -43.207761711680554
+            },
+            "streetName": "Rua Redentor"
+          },
+          "estimatedAccessMeters": 1,
+          "packages": [
+            {
+              "id": "BRCR0000001",
+              "trackingNumber": "BRCR0000001",
+              "addressRaw": "Rua Residencial 1, 1, Apto 10",
+              "locationType": "HOME",
+              "deliveryUnitKey": "addr:residencial|1#res",
+              "originalIndex": 1
+            }
+          ],
+          "importedSequence": 1,
+          "notes": "Rua Residencial 1, 1, Apto 10"
+        },
+        {
+          "id": "del_addr:residencial|2",
+          "pointId": "addr:residencial|2",
+          "coordinate": {
+            "lat": -22.982986,
+            "lng": -43.208148
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98299316098244,
+              "lng": -43.20814847165828
+            },
+            "streetName": "Rua Barão da Torre"
+          },
+          "estimatedAccessMeters": 1,
+          "packages": [
+            {
+              "id": "BRCR0000002",
+              "trackingNumber": "BRCR0000002",
+              "addressRaw": "Rua Residencial 2, 2, Apto 20",
+              "locationType": "HOME",
+              "deliveryUnitKey": "addr:residencial|2#res",
+              "originalIndex": 2
+            }
+          ],
+          "importedSequence": 2,
+          "notes": "Rua Residencial 2, 2, Apto 20"
+        },
+        {
+          "id": "del_addr:residencial|3",
+          "pointId": "addr:residencial|3",
+          "coordinate": {
+            "lat": -22.983142,
+            "lng": -43.207034
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98314213599488,
+              "lng": -43.207031610148185
+            },
+            "streetName": "Rua Maria Quitéria"
+          },
+          "estimatedAccessMeters": 0,
+          "packages": [
+            {
+              "id": "BRCR0000003",
+              "trackingNumber": "BRCR0000003",
+              "addressRaw": "Rua Residencial 3, 3, Apto 30",
+              "locationType": "HOME",
+              "deliveryUnitKey": "addr:residencial|3#res",
+              "originalIndex": 3
+            }
+          ],
+          "importedSequence": 3,
+          "notes": "Rua Residencial 3, 3, Apto 30"
+        },
+        {
+          "id": "del_addr:residencial|4",
+          "pointId": "addr:residencial|4",
+          "coordinate": {
+            "lat": -22.982979,
+            "lng": -43.208279
+          },
+          "roadProjection": {
+            "position": {
+              "lat": -22.98298575736467,
+              "lng": -43.208279452710556
+            },
+            "streetName": "Rua Barão da Torre"
+          },
+          "estimatedAccessMeters": 1,
+          "packages": [
+            {
+              "id": "BRCR0000004",
+              "trackingNumber": "BRCR0000004",
+              "addressRaw": "Rua Residencial 4, 4, Apto 40",
+              "locationType": "HOME",
+              "deliveryUnitKey": "addr:residencial|4#res",
+              "originalIndex": 4
+            }
+          ],
+          "importedSequence": 4,
+          "notes": "Rua Residencial 4, 4, Apto 40"
+        }
+      ],
+      "importedOrder": [
+        "del_addr:residencial|1",
+        "del_addr:residencial|2",
+        "del_addr:residencial|3",
+        "del_addr:residencial|4"
+      ],
+      "endpoints": {
+        "start": {
+          "kind": "free"
+        },
+        "end": {
+          "kind": "free"
+        }
+      },
+      "atCodes": [
+        "AT-TEST"
+      ],
+      "sourceFileName": "romaneio-teste-d-4-paradas.xlsx"
+    },
+    "roadGraphFingerprint": "597283d4f5373db29845f93de2e99df8de1a28368193fe7bf44aa9aee6a6a694",
+    "endpoints": {
+      "start": {
+        "kind": "externalCoordinate",
+        "externalCoordinate": {
+          "lat": -22.982248967548554,
+          "lng": -43.20698350667954
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.982248967548554,
+            "lng": -43.20698350667954
+          }
+        }
+      },
+      "end": {
+        "kind": "free"
+      }
+    },
+    "formula": {
+      "id": "preset-balanced-time",
+      "revision": 1,
+      "name": "Tempo Balanceado com Ponderação de Caminhada",
+      "description": "Foco no tempo operacional dando peso adicional (1.5x) ao esforço de caminhada a pé do entregador.",
+      "unit": "seconds",
+      "terms": [
+        {
+          "metric": "vehicleTravelSeconds",
+          "weight": 1,
+          "unitLabel": "s",
+          "enabled": true
+        },
+        {
+          "metric": "walkingSeconds",
+          "weight": 1.5,
+          "unitLabel": "s",
+          "enabled": true
+        },
+        {
+          "metric": "serviceSeconds",
+          "weight": 1,
+          "unitLabel": "s",
+          "enabled": true
+        },
+        {
+          "metric": "stopOverheadSeconds",
+          "weight": 1,
+          "unitLabel": "s",
+          "enabled": true
+        }
+      ]
+    },
+    "groupingConfig": {
+      "enabled": false,
+      "maxWalkingRadiusMeters": 150,
+      "searchRadiusMeters": 150,
+      "maxWalkFromStopMeters": 200,
+      "maxLoopStreetMeters": 120,
+      "maxPackagesPerStop": 15,
+      "strategy": "hierarchical-proximity-v1"
+    },
+    "assumptions": {
+      "version": "1.0.0",
+      "routingEngine": "local",
+      "walkingSpeedMps": 1.3888888888888888,
+      "stopOverheadSeconds": 30,
+      "serviceTimeModel": "app_profile",
+      "baseDeliverySeconds": 120,
+      "additionalPackageSeconds": 30,
+      "accessPolicy": "round_trip",
+      "valhallaAdvanced": {
+        "auto": {
+          "top_speed": 50,
+          "traffic_signal_penalty": 15,
+          "maneuver_penalty": 5,
+          "use_highways": 0.5,
+          "use_tolls": 0,
+          "service_penalty": 15
+        },
+        "pedestrian": {
+          "walking_speed": 3.6,
+          "step_penalty": 10,
+          "crossing_penalty": 15,
+          "use_hills": 0.5,
+          "service_penalty": 0
+        }
+      },
+      "vehicleSpeedKmH": 45
+    },
+    "status": "completed",
+    "commonPreparationMs": 33,
+    "totalDurationMs": 744,
+    "attempts": [
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_dynamic-neighborhood-cost-v1",
+        "recipeId": "dynamic-neighborhood-cost-v1",
+        "recipeName": "Agrupamento Dinâmico por Custo de Rota",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "dynamic-neighborhood-cost-v1",
+          "name": "Agrupamento Dinâmico por Custo de Rota",
+          "description": "Sequencia endereços individuais e agrupa vizinhos quando a rota completa de veículo e caminhada fica estritamente mais rápida.",
+          "revision": 1,
+          "templateId": "dynamic-neighborhood-cost-v1",
+          "groupingMode": "dynamic",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "dynamic",
+            "supportsPedestrianCost": true,
+            "pedestrianComponents": [
+              "walking",
+              "service",
+              "overhead"
+            ],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {
+            "multiStart": false,
+            "searchRadiusMeters": 150,
+            "maxIndividualWalkMeters": 40
+          },
+          "stages": [
+            {
+              "stage": "sequencing",
+              "strategy": "nearest-neighbor-road-v1",
+              "parameters": {
+                "multiStart": false
+              }
+            },
+            {
+              "stage": "grouping",
+              "strategy": "route-aware-foot-vs-drive",
+              "parameters": {
+                "maxWalkMeters": 40,
+                "sampleStepMeters": 10,
+                "maxAnchorOptionsPerStop": 20,
+                "maxCandidateEvaluations": 500
+              }
+            }
+          ]
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "grouped",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "routeSequence": [
+          "stop_addr:residencial|3",
+          "stop_addr:residencial|2",
+          "stop_addr:residencial|1"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 938.8692167747095,
+          "vehicleTravelSeconds": 75.10953734197676,
+          "walkStreetMeters": 46,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 37,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 90,
+          "stopCount": 3,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 682.1095373419768
+        },
+        "score": 700.6095373419768,
+        "scoreBreakdown": {
+          "score": 700.6095373419768,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 75.10953734197676,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 75.10953734197676,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 37,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 55.5,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 90,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 90,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              }
+            ],
+            "vehicleDistanceMeters": 90.07828506063004,
+            "vehicleDurationSeconds": 7.206262804850403,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 114.85908501897109,
+            "vehicleDurationSeconds": 9.188726801517687,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.9829423,
+                "lng": -43.2090448
+              },
+              {
+                "lat": -22.9829363,
+                "lng": -43.2091512
+              },
+              {
+                "lat": -22.9828824,
+                "lng": -43.2102752
+              },
+              {
+                "lat": -22.9828381,
+                "lng": -43.2111668
+              },
+              {
+                "lat": -22.9828334,
+                "lng": -43.2112609
+              },
+              {
+                "lat": -22.9823044,
+                "lng": -43.211233
+              },
+              {
+                "lat": -22.9823414,
+                "lng": -43.2105409
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 733.9318466951083,
+            "vehicleDurationSeconds": 58.71454773560867,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre",
+              "Rua Aníbal de Mendonça",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          }
+        ],
+        "decisionTrace": [],
+        "operationsUsed": 87,
+        "stepsUsed": 77,
+        "durationMs": 693,
+        "diagnostics": [
+          "Nearest Neighbor a partir de partida externa concluído (custo: 1612.5m, operações: 10).",
+          "Entrega del_addr:residencial|4 incluída em stop_addr:residencial|2: caminhada líquida 18 s; economia viária 0 s; economia de paradas 30 s."
+        ],
+        "stops": [
+          {
+            "id": "stop_addr:residencial|3",
+            "anchor": {
+              "position": {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              "streetName": "Rua Barão da Torre"
+            },
+            "deliveryIds": [
+              "del_addr:residencial|3"
+            ],
+            "packageCount": 1,
+            "kind": "singleton",
+            "importedSequence": 3,
+            "notes": "Rua Residencial 3, 3, Apto 30"
+          },
+          {
+            "id": "stop_addr:residencial|2",
+            "anchor": {
+              "position": {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              "streetName": "Rua Barão da Torre"
+            },
+            "deliveryIds": [
+              "del_addr:residencial|2",
+              "del_addr:residencial|4"
+            ],
+            "packageCount": 2,
+            "kind": "grouped",
+            "importedSequence": 2,
+            "notes": "Rua Residencial 2, 2, Apto 20"
+          },
+          {
+            "id": "stop_addr:residencial|1",
+            "anchor": {
+              "position": {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              "streetName": "Rua Redentor"
+            },
+            "deliveryIds": [
+              "del_addr:residencial|1"
+            ],
+            "packageCount": 1,
+            "kind": "singleton",
+            "importedSequence": 1,
+            "notes": "Rua Residencial 1, 1, Apto 10"
+          }
+        ],
+        "stopMetrics": [
+          {
+            "stopId": "stop_addr:residencial|3",
+            "walkStreetMeters": 20,
+            "estimatedAccessMeters": 0,
+            "totalWalkMeters": 20,
+            "walkingSeconds": 14,
+            "serviceSeconds": 120,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 164,
+            "deliveryCount": 1,
+            "packageCount": 1,
+            "deliveryUnitCount": 1,
+            "walkCircuitPath": [
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              },
+              {
+                "lat": -22.983055454672773,
+                "lng": -43.20702849637903
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 10,
+                "durationSeconds": 7,
+                "path": [
+                  {
+                    "lat": -22.983055454672773,
+                    "lng": -43.20702849637903
+                  },
+                  {
+                    "lat": -22.983055454672773,
+                    "lng": -43.20702849637903
+                  },
+                  {
+                    "lat": -22.9830556,
+                    "lng": -43.2070258
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.983055454672773,
+                      "lng": -43.20702849637903
+                    },
+                    {
+                      "lat": -22.983024032219923,
+                      "lng": -43.20702649815134
+                    },
+                    {
+                      "lat": -22.983026020817764,
+                      "lng": -43.20698960201276
+                    },
+                    {
+                      "lat": -22.983026023154945,
+                      "lng": -43.206989558649084
+                    },
+                    {
+                      "lat": -22.983026032876555,
+                      "lng": -43.2069895593018
+                    },
+                    {
+                      "lat": -22.983088865471416,
+                      "lng": -43.20699377797044
+                    },
+                    {
+                      "lat": -22.983144077891012,
+                      "lng": -43.2069974850098
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.983055454672773,
+                          "lng": -43.20702849637903
+                        },
+                        {
+                          "lat": -22.983024032219923,
+                          "lng": -43.20702649815134
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983024032219923,
+                          "lng": -43.20702649815134
+                        },
+                        {
+                          "lat": -22.983026020817764,
+                          "lng": -43.20698960201276
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.983026020817764,
+                          "lng": -43.20698960201276
+                        },
+                        {
+                          "lat": -22.983026023154945,
+                          "lng": -43.206989558649084
+                        },
+                        {
+                          "lat": -22.983026032876555,
+                          "lng": -43.2069895593018
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983026032876555,
+                          "lng": -43.2069895593018
+                        },
+                        {
+                          "lat": -22.983088865471416,
+                          "lng": -43.20699377797044
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.983088865471416,
+                          "lng": -43.20699377797044
+                        },
+                        {
+                          "lat": -22.983144077891012,
+                          "lng": -43.2069974850098
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Barão da Torre",
+                  "Rua Maria Quitéria"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              },
+              {
+                "distanceMeters": 10,
+                "durationSeconds": 7,
+                "path": [
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.9830556,
+                    "lng": -43.2070258
+                  },
+                  {
+                    "lat": -22.983055454672773,
+                    "lng": -43.20702849637903
+                  },
+                  {
+                    "lat": -22.983055454672773,
+                    "lng": -43.20702849637903
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98314407788977,
+                      "lng": -43.206997484987824
+                    },
+                    {
+                      "lat": -22.983088865472673,
+                      "lng": -43.206993777948625
+                    },
+                    {
+                      "lat": -22.98302603287766,
+                      "lng": -43.20698955927998
+                    },
+                    {
+                      "lat": -22.98302602315605,
+                      "lng": -43.20698955862726
+                    },
+                    {
+                      "lat": -22.983026020818873,
+                      "lng": -43.206989601990934
+                    },
+                    {
+                      "lat": -22.98302403221999,
+                      "lng": -43.207026498148785
+                    },
+                    {
+                      "lat": -22.983055454672773,
+                      "lng": -43.20702849637903
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98314407788977,
+                          "lng": -43.206997484987824
+                        },
+                        {
+                          "lat": -22.983088865472673,
+                          "lng": -43.206993777948625
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983088865472673,
+                          "lng": -43.206993777948625
+                        },
+                        {
+                          "lat": -22.98302603287766,
+                          "lng": -43.20698955927998
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98302603287766,
+                          "lng": -43.20698955927998
+                        },
+                        {
+                          "lat": -22.98302602315605,
+                          "lng": -43.20698955862726
+                        },
+                        {
+                          "lat": -22.983026020818873,
+                          "lng": -43.206989601990934
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983026020818873,
+                          "lng": -43.206989601990934
+                        },
+                        {
+                          "lat": -22.98302403221999,
+                          "lng": -43.207026498148785
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.98302403221999,
+                          "lng": -43.207026498148785
+                        },
+                        {
+                          "lat": -22.983055454672773,
+                          "lng": -43.20702849637903
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Maria Quitéria",
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 10,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 0,
+                "totalMeters": 10,
+                "totalSeconds": 7.2
+              },
+              {
+                "networkMeters": 10,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 0,
+                "totalMeters": 10,
+                "totalSeconds": 7.2
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|2",
+            "walkStreetMeters": 26,
+            "estimatedAccessMeters": 4,
+            "totalWalkMeters": 30,
+            "walkingSeconds": 22,
+            "serviceSeconds": 240,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 292,
+            "deliveryCount": 2,
+            "packageCount": 2,
+            "deliveryUnitCount": 2,
+            "walkCircuitPath": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 0,
+                "durationSeconds": 0,
+                "path": [
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  }
+                ],
+                "streetNames": [],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "coincident-coordinates",
+                  "isNetworkProven": true,
+                  "isCoincident": true
+                }
+              },
+              {
+                "distanceMeters": 13,
+                "durationSeconds": 9,
+                "path": [
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.9829912,
+                    "lng": -43.2081836
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98296174243317,
+                      "lng": -43.20814640227648
+                    },
+                    {
+                      "lat": -22.982959782438133,
+                      "lng": -43.208181512930246
+                    },
+                    {
+                      "lat": -22.982954340807083,
+                      "lng": -43.208277347953974
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98296174243317,
+                          "lng": -43.20814640227648
+                        },
+                        {
+                          "lat": -22.982959782438133,
+                          "lng": -43.208181512930246
+                        },
+                        {
+                          "lat": -22.982954340807083,
+                          "lng": -43.208277347953974
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": false
+                },
+                "streetNames": [
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              },
+              {
+                "distanceMeters": 13,
+                "durationSeconds": 9,
+                "path": [
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.9829912,
+                    "lng": -43.2081836
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.982954340807076,
+                      "lng": -43.2082773479542
+                    },
+                    {
+                      "lat": -22.982959782438126,
+                      "lng": -43.20818151293047
+                    },
+                    {
+                      "lat": -22.98296174243316,
+                      "lng": -43.20814640227671
+                    },
+                    {
+                      "lat": -22.98299316098244,
+                      "lng": -43.20814847165828
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.982954340807076,
+                          "lng": -43.2082773479542
+                        },
+                        {
+                          "lat": -22.982959782438126,
+                          "lng": -43.20818151293047
+                        },
+                        {
+                          "lat": -22.98296174243316,
+                          "lng": -43.20814640227671
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.98296174243316,
+                          "lng": -43.20814640227671
+                        },
+                        {
+                          "lat": -22.98299316098244,
+                          "lng": -43.20814847165828
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 0,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 1,
+                "totalMeters": 1,
+                "totalSeconds": 0.72
+              },
+              {
+                "networkMeters": 13,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 1,
+                "totalMeters": 15,
+                "totalSeconds": 10.8
+              },
+              {
+                "networkMeters": 13,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 0,
+                "totalMeters": 14,
+                "totalSeconds": 10.08
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|1",
+            "walkStreetMeters": 0,
+            "estimatedAccessMeters": 2,
+            "totalWalkMeters": 2,
+            "walkingSeconds": 1,
+            "serviceSeconds": 120,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 151,
+            "deliveryCount": 1,
+            "packageCount": 1,
+            "deliveryUnitCount": 1,
+            "walkCircuitPath": [
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 0,
+                "durationSeconds": 0,
+                "path": [
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  }
+                ],
+                "streetNames": [],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "coincident-coordinates",
+                  "isNetworkProven": true,
+                  "isCoincident": true
+                }
+              },
+              {
+                "distanceMeters": 0,
+                "durationSeconds": 0,
+                "path": [
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  }
+                ],
+                "streetNames": [],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "coincident-coordinates",
+                  "isNetworkProven": true,
+                  "isCoincident": true
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 0,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 1,
+                "totalMeters": 1,
+                "totalSeconds": 0.72
+              },
+              {
+                "networkMeters": 0,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 0,
+                "totalMeters": 1,
+                "totalSeconds": 0.72
+              }
+            ]
+          }
+        ],
+        "constraintEvidence": [
+          {
+            "stopId": "stop_addr:residencial|3",
+            "maxWalkFromAnchorMeters": 10,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|3",
+                "label": "Rua Residencial 3, 3, Apto 30",
+                "networkMeters": 10,
+                "finalLegMeters": 0,
+                "totalMeters": 10,
+                "walkingSeconds": 7.2,
+                "networkProven": true
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|2",
+            "maxWalkFromAnchorMeters": 14,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|2",
+                "label": "Rua Residencial 2, 2, Apto 20",
+                "networkMeters": 0,
+                "finalLegMeters": 1,
+                "totalMeters": 1,
+                "walkingSeconds": 0.72,
+                "networkProven": true
+              },
+              {
+                "deliveryId": "del_addr:residencial|4",
+                "label": "Rua Residencial 4, 4, Apto 40",
+                "networkMeters": 13,
+                "finalLegMeters": 1,
+                "totalMeters": 14,
+                "walkingSeconds": 10.08,
+                "networkProven": true
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|1",
+            "maxWalkFromAnchorMeters": 1,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|1",
+                "label": "Rua Residencial 1, 1, Apto 10",
+                "networkMeters": 0,
+                "finalLegMeters": 1,
+                "totalMeters": 1,
+                "walkingSeconds": 0.72,
+                "networkProven": true
+              }
+            ]
+          }
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_joint-route-search-v1",
+        "recipeId": "joint-route-search-v1",
+        "recipeName": "Busca Conjunta de Paradas, Ordem e Âncoras",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "joint-route-search-v1",
+          "name": "Busca Conjunta de Paradas, Ordem e Âncoras",
+          "description": "Compara grupos, ordem veicular, âncoras e circuitos a pé pela rota completa com A* por tempo, overhead variável e caminhada.",
+          "revision": 1,
+          "templateId": "joint-route-search-v1",
+          "groupingMode": "dynamic",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "dynamic",
+            "supportsPedestrianCost": true,
+            "pedestrianComponents": [
+              "walking",
+              "service",
+              "overhead"
+            ],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {
+            "searchRadiusMeters": 150,
+            "sampleStepMeters": 10,
+            "exactCandidateLimit": 150,
+            "maxCandidateEvaluations": 500
+          },
+          "objectiveFormula": {
+            "id": "preset-joint-route-time",
+            "revision": 1,
+            "name": "Tempo de Veículo + Paradas + Caminhada",
+            "description": "Objetivo da busca conjunta: tempo veicular do A* por tempo, overhead variável das paradas e caminhada. Atendimento igual no mesmo conjunto de entregas e distância não alteram a escolha.",
+            "unit": "seconds",
+            "terms": [
+              {
+                "metric": "vehicleTravelSeconds",
+                "weight": 1,
+                "unitLabel": "s",
+                "enabled": true
+              },
+              {
+                "metric": "stopOverheadSeconds",
+                "weight": 1,
+                "unitLabel": "s",
+                "enabled": true
+              },
+              {
+                "metric": "walkingSeconds",
+                "weight": 1,
+                "unitLabel": "s",
+                "enabled": true
+              }
+            ]
+          },
+          "stages": [
+            {
+              "stage": "grouping",
+              "strategy": "joint-route-search",
+              "parameters": {
+                "searchRadiusMeters": 150,
+                "sampleStepMeters": 10,
+                "exactCandidateLimit": 150,
+                "maxCandidateEvaluations": 500
+              }
+            }
+          ]
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "grouped",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "incompatible",
+        "validity": "unsupported",
+        "operationsUsed": 0,
+        "stepsUsed": 0,
+        "durationMs": 0,
+        "error": "A busca conjunta exige o provedor A* por tempo; use Valhalla apenas como baseline separado.",
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "A busca conjunta exige o provedor A* por tempo; use Valhalla apenas como baseline separado."
+          ],
+          "hasEstimates": false,
+          "isComplete": false,
+          "isValid": false
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_nearest-neighbor-road-v1",
+        "recipeId": "nearest-neighbor-road-v1",
+        "recipeName": "Vizinho Mais Próximo (Nearest Neighbor)",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "nearest-neighbor-road-v1",
+          "name": "Vizinho Mais Próximo (Nearest Neighbor)",
+          "description": "Heurística construtora que seleciona iterativamente a entrega não visitada mais próxima.",
+          "revision": 1,
+          "templateId": "nearest-neighbor-road-v1",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {
+            "multiStart": false
+          }
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_addr:residencial|3",
+          "del_addr:residencial|2",
+          "del_addr:residencial|4",
+          "del_addr:residencial|1"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 1612.479132194324,
+          "vehicleTravelSeconds": 128.99833057554594,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 4.32,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 120,
+          "stopCount": 4,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 733.3183305755459
+        },
+        "score": 735.4783305755459,
+        "scoreBreakdown": {
+          "score": 735.4783305755459,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 128.99833057554594,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 128.99833057554594,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 4.32,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 6.48,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 120,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 120,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              }
+            ],
+            "vehicleDistanceMeters": 99.44251676910318,
+            "vehicleDurationSeconds": 7.955401341528255,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9831539,
+                "lng": -43.2070324
+              },
+              {
+                "lat": -22.9840406,
+                "lng": -43.2070776
+              },
+              {
+                "lat": -22.9841274,
+                "lng": -43.2070851
+              },
+              {
+                "lat": -22.9841235,
+                "lng": -43.2069562
+              },
+              {
+                "lat": -22.98419,
+                "lng": -43.2060144
+              },
+              {
+                "lat": -22.9842283,
+                "lng": -43.2051051
+              },
+              {
+                "lat": -22.9842361,
+                "lng": -43.20497
+              },
+              {
+                "lat": -22.9840985,
+                "lng": -43.2049576
+              },
+              {
+                "lat": -22.9832734,
+                "lng": -43.2049026
+              },
+              {
+                "lat": -22.9831704,
+                "lng": -43.2048942
+              },
+              {
+                "lat": -22.9831638,
+                "lng": -43.2050164
+              },
+              {
+                "lat": -22.9831351,
+                "lng": -43.2055487
+              },
+              {
+                "lat": -22.9831114,
+                "lng": -43.205989
+              },
+              {
+                "lat": -22.9830615,
+                "lng": -43.2069169
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 779.1047687300745,
+            "vehicleDurationSeconds": 62.32838149840596,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Visconde de Pirajá",
+              "Rua Joana Angélica",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|4",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              }
+            ],
+            "vehicleDistanceMeters": 13.433566525769367,
+            "vehicleDurationSeconds": 1.0746853220615493,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|4",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829423,
+                "lng": -43.2090448
+              },
+              {
+                "lat": -22.9829363,
+                "lng": -43.2091512
+              },
+              {
+                "lat": -22.9828824,
+                "lng": -43.2102752
+              },
+              {
+                "lat": -22.9828381,
+                "lng": -43.2111668
+              },
+              {
+                "lat": -22.9828334,
+                "lng": -43.2112609
+              },
+              {
+                "lat": -22.9823044,
+                "lng": -43.211233
+              },
+              {
+                "lat": -22.9823414,
+                "lng": -43.2105409
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 720.4982801693768,
+            "vehicleDurationSeconds": 57.63986241355015,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre",
+              "Rua Aníbal de Mendonça",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          }
+        ],
+        "decisionTrace": [],
+        "operationsUsed": 10,
+        "stepsUsed": 0,
+        "durationMs": 0,
+        "diagnostics": [
+          "Nearest Neighbor a partir de partida externa concluído (custo: 1612.5m, operações: 10)."
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_two-opt-directed-v1",
+        "recipeId": "two-opt-directed-v1",
+        "recipeName": "2-opt Dirigido (com Construtor NN)",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "two-opt-directed-v1",
+          "name": "2-opt Dirigido (com Construtor NN)",
+          "description": "Constrói a rota via Nearest Neighbor e aplica busca local 2-opt com reavaliação dirigida.",
+          "revision": 1,
+          "templateId": "two-opt-directed-v1",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_addr:residencial|3",
+          "del_addr:residencial|2",
+          "del_addr:residencial|4",
+          "del_addr:residencial|1"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 1612.479132194324,
+          "vehicleTravelSeconds": 128.99833057554594,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 4.32,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 120,
+          "stopCount": 4,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 733.3183305755459
+        },
+        "score": 735.4783305755459,
+        "scoreBreakdown": {
+          "score": 735.4783305755459,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 128.99833057554594,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 128.99833057554594,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 4.32,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 6.48,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 120,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 120,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              }
+            ],
+            "vehicleDistanceMeters": 99.44251676910318,
+            "vehicleDurationSeconds": 7.955401341528255,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9831539,
+                "lng": -43.2070324
+              },
+              {
+                "lat": -22.9840406,
+                "lng": -43.2070776
+              },
+              {
+                "lat": -22.9841274,
+                "lng": -43.2070851
+              },
+              {
+                "lat": -22.9841235,
+                "lng": -43.2069562
+              },
+              {
+                "lat": -22.98419,
+                "lng": -43.2060144
+              },
+              {
+                "lat": -22.9842283,
+                "lng": -43.2051051
+              },
+              {
+                "lat": -22.9842361,
+                "lng": -43.20497
+              },
+              {
+                "lat": -22.9840985,
+                "lng": -43.2049576
+              },
+              {
+                "lat": -22.9832734,
+                "lng": -43.2049026
+              },
+              {
+                "lat": -22.9831704,
+                "lng": -43.2048942
+              },
+              {
+                "lat": -22.9831638,
+                "lng": -43.2050164
+              },
+              {
+                "lat": -22.9831351,
+                "lng": -43.2055487
+              },
+              {
+                "lat": -22.9831114,
+                "lng": -43.205989
+              },
+              {
+                "lat": -22.9830615,
+                "lng": -43.2069169
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 779.1047687300745,
+            "vehicleDurationSeconds": 62.32838149840596,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Visconde de Pirajá",
+              "Rua Joana Angélica",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|4",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              }
+            ],
+            "vehicleDistanceMeters": 13.433566525769367,
+            "vehicleDurationSeconds": 1.0746853220615493,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|4",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829423,
+                "lng": -43.2090448
+              },
+              {
+                "lat": -22.9829363,
+                "lng": -43.2091512
+              },
+              {
+                "lat": -22.9828824,
+                "lng": -43.2102752
+              },
+              {
+                "lat": -22.9828381,
+                "lng": -43.2111668
+              },
+              {
+                "lat": -22.9828334,
+                "lng": -43.2112609
+              },
+              {
+                "lat": -22.9823044,
+                "lng": -43.211233
+              },
+              {
+                "lat": -22.9823414,
+                "lng": -43.2105409
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 720.4982801693768,
+            "vehicleDurationSeconds": 57.63986241355015,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre",
+              "Rua Aníbal de Mendonça",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          }
+        ],
+        "decisionTrace": [],
+        "operationsUsed": 16,
+        "stepsUsed": 0,
+        "durationMs": 0,
+        "diagnostics": [
+          "Nearest Neighbor a partir de partida externa concluído (custo: 1612.5m, operações: 10).",
+          "2-opt dirigido finalizado (custo: 1612.5m, operações: 6)."
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_cheapest-insertion-road-v1",
+        "recipeId": "cheapest-insertion-road-v1",
+        "recipeName": "Inserção Mais Econômica (Cheapest Insertion)",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "cheapest-insertion-road-v1",
+          "name": "Inserção Mais Econômica (Cheapest Insertion)",
+          "description": "Heurística construtora que insere cada entrega na posição de menor custo adicional na rota.",
+          "revision": 1,
+          "templateId": "cheapest-insertion-road-v1",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_addr:residencial|3",
+          "del_addr:residencial|1",
+          "del_addr:residencial|2",
+          "del_addr:residencial|4"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 1562.6979550772835,
+          "vehicleTravelSeconds": 125.0158364061827,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 4.32,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 120,
+          "stopCount": 4,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 729.3358364061827
+        },
+        "score": 731.4958364061827,
+        "scoreBreakdown": {
+          "score": 731.4958364061827,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 125.0158364061827,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 125.0158364061827,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 4.32,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 6.48,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 120,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 120,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              }
+            ],
+            "vehicleDistanceMeters": 99.44251676910318,
+            "vehicleDurationSeconds": 7.955401341528255,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9831539,
+                "lng": -43.2070324
+              },
+              {
+                "lat": -22.9840406,
+                "lng": -43.2070776
+              },
+              {
+                "lat": -22.9841274,
+                "lng": -43.2070851
+              },
+              {
+                "lat": -22.9841235,
+                "lng": -43.2069562
+              },
+              {
+                "lat": -22.98419,
+                "lng": -43.2060144
+              },
+              {
+                "lat": -22.9842283,
+                "lng": -43.2051051
+              },
+              {
+                "lat": -22.9842361,
+                "lng": -43.20497
+              },
+              {
+                "lat": -22.9840985,
+                "lng": -43.2049576
+              },
+              {
+                "lat": -22.9832734,
+                "lng": -43.2049026
+              },
+              {
+                "lat": -22.9831704,
+                "lng": -43.2048942
+              },
+              {
+                "lat": -22.9830706,
+                "lng": -43.204886
+              },
+              {
+                "lat": -22.9826381,
+                "lng": -43.2048593
+              },
+              {
+                "lat": -22.9821968,
+                "lng": -43.2048335
+              },
+              {
+                "lat": -22.9820994,
+                "lng": -43.2048317
+              },
+              {
+                "lat": -22.9820959,
+                "lng": -43.2049021
+              },
+              {
+                "lat": -22.9820415,
+                "lng": -43.2059871
+              },
+              {
+                "lat": -22.9820008,
+                "lng": -43.2068387
+              },
+              {
+                "lat": -22.9819971,
+                "lng": -43.2069634
+              },
+              {
+                "lat": -22.9819941,
+                "lng": -43.2070156
+              },
+              {
+                "lat": -22.9818835,
+                "lng": -43.2089214
+              },
+              {
+                "lat": -22.981876,
+                "lng": -43.209065
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 1196.7875401862377,
+            "vehicleDurationSeconds": 95.74300321489902,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Visconde de Pirajá",
+              "Rua Joana Angélica",
+              "Rua Nascimento Silva",
+              "Rua Garcia d'Ávila",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|1",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.9825236,
+                "lng": -43.2070519
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 253.03433159617333,
+            "vehicleDurationSeconds": 20.242746527693868,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Redentor",
+              "Rua Maria Quitéria",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|4",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              }
+            ],
+            "vehicleDistanceMeters": 13.433566525769367,
+            "vehicleDurationSeconds": 1.0746853220615493,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          }
+        ],
+        "operationsUsed": 14,
+        "stepsUsed": 0,
+        "durationMs": 0,
+        "diagnostics": [
+          "Cheapest Insertion concluído (4 entregas inseridas)."
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_spike003-individual-lab-v1",
+        "recipeId": "spike003-individual-lab-v1",
+        "recipeName": "SPIKE-003 Adaptada para o Lab (v1)",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "spike003-individual-lab-v1",
+          "name": "SPIKE-003 Adaptada para o Lab (v1)",
+          "description": "Variante do algoritmo composto da SPIKE-003 adaptada para operar sobre a matriz viária dirigida.",
+          "revision": 1,
+          "templateId": "spike003-individual-lab-v1",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_addr:residencial|3",
+          "del_addr:residencial|2",
+          "del_addr:residencial|4",
+          "del_addr:residencial|1"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 1612.479132194324,
+          "vehicleTravelSeconds": 128.99833057554594,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 4.32,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 120,
+          "stopCount": 4,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 733.3183305755459
+        },
+        "score": 735.4783305755459,
+        "scoreBreakdown": {
+          "score": 735.4783305755459,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 128.99833057554594,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 128.99833057554594,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 4.32,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 6.48,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 120,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 120,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              }
+            ],
+            "vehicleDistanceMeters": 99.44251676910318,
+            "vehicleDurationSeconds": 7.955401341528255,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9831539,
+                "lng": -43.2070324
+              },
+              {
+                "lat": -22.9840406,
+                "lng": -43.2070776
+              },
+              {
+                "lat": -22.9841274,
+                "lng": -43.2070851
+              },
+              {
+                "lat": -22.9841235,
+                "lng": -43.2069562
+              },
+              {
+                "lat": -22.98419,
+                "lng": -43.2060144
+              },
+              {
+                "lat": -22.9842283,
+                "lng": -43.2051051
+              },
+              {
+                "lat": -22.9842361,
+                "lng": -43.20497
+              },
+              {
+                "lat": -22.9840985,
+                "lng": -43.2049576
+              },
+              {
+                "lat": -22.9832734,
+                "lng": -43.2049026
+              },
+              {
+                "lat": -22.9831704,
+                "lng": -43.2048942
+              },
+              {
+                "lat": -22.9831638,
+                "lng": -43.2050164
+              },
+              {
+                "lat": -22.9831351,
+                "lng": -43.2055487
+              },
+              {
+                "lat": -22.9831114,
+                "lng": -43.205989
+              },
+              {
+                "lat": -22.9830615,
+                "lng": -43.2069169
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 779.1047687300745,
+            "vehicleDurationSeconds": 62.32838149840596,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Visconde de Pirajá",
+              "Rua Joana Angélica",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|4",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              }
+            ],
+            "vehicleDistanceMeters": 13.433566525769367,
+            "vehicleDurationSeconds": 1.0746853220615493,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|4",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829423,
+                "lng": -43.2090448
+              },
+              {
+                "lat": -22.9829363,
+                "lng": -43.2091512
+              },
+              {
+                "lat": -22.9828824,
+                "lng": -43.2102752
+              },
+              {
+                "lat": -22.9828381,
+                "lng": -43.2111668
+              },
+              {
+                "lat": -22.9828334,
+                "lng": -43.2112609
+              },
+              {
+                "lat": -22.9823044,
+                "lng": -43.211233
+              },
+              {
+                "lat": -22.9823414,
+                "lng": -43.2105409
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 720.4982801693768,
+            "vehicleDurationSeconds": 57.63986241355015,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre",
+              "Rua Aníbal de Mendonça",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          }
+        ],
+        "decisionTrace": [],
+        "operationsUsed": 16,
+        "stepsUsed": 0,
+        "durationMs": 1,
+        "diagnostics": [
+          "SpikeIndividualLab concluído (operações totais: 16).",
+          "Nearest Neighbor a partir de partida externa concluído (custo: 1612.5m, operações: 10).",
+          "2-opt dirigido finalizado (custo: 1612.5m, operações: 6)."
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_relocate-v1",
+        "recipeId": "relocate-v1",
+        "recipeName": "Relocate / Or-opt 1 (com Construtor NN)",
+        "recipeVersion": "1",
+        "recipeSnapshot": {
+          "id": "relocate-v1",
+          "name": "Relocate / Or-opt 1 (com Construtor NN)",
+          "description": "Constrói a rota via Nearest Neighbor e aplica busca local de realocação de entregas.",
+          "revision": 1,
+          "templateId": "relocate-v1",
+          "groupingMode": "none",
+          "capabilities": {
+            "startPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate"
+            ],
+            "endPolicyKinds": [
+              "free",
+              "fixedDelivery",
+              "externalCoordinate",
+              "returnToOrigin"
+            ],
+            "supportsFormulas": true,
+            "supportsBudgets": true,
+            "grouping": "none",
+            "supportsPedestrianCost": false,
+            "pedestrianComponents": [],
+            "deterministic": true,
+            "optimizesObjective": true
+          },
+          "parameters": {}
+        },
+        "comparisonRole": "candidate",
+        "executionMode": "individual",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "status": "completed",
+        "validity": "valid",
+        "validityErrors": [],
+        "routeSequence": [
+          "del_addr:residencial|2",
+          "del_addr:residencial|4",
+          "del_addr:residencial|1",
+          "del_addr:residencial|3"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 1086.4086950604228,
+          "vehicleTravelSeconds": 86.91269560483381,
+          "walkStreetMeters": 0,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 4.32,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 120,
+          "stopCount": 4,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 691.2326956048338
+        },
+        "score": 693.3926956048338,
+        "scoreBreakdown": {
+          "score": 693.3926956048338,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 86.91269560483381,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 86.91269560483381,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 4.32,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 6.48,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 120,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 120,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 204.9373700796011,
+            "vehicleDurationSeconds": 16.39498960636809,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|2",
+            "toDeliveryId": "del_addr:residencial|4",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              }
+            ],
+            "vehicleDistanceMeters": 13.433566525769367,
+            "vehicleDurationSeconds": 1.0746853220615493,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|4",
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829423,
+                "lng": -43.2090448
+              },
+              {
+                "lat": -22.9829363,
+                "lng": -43.2091512
+              },
+              {
+                "lat": -22.9828824,
+                "lng": -43.2102752
+              },
+              {
+                "lat": -22.9828381,
+                "lng": -43.2111668
+              },
+              {
+                "lat": -22.9828334,
+                "lng": -43.2112609
+              },
+              {
+                "lat": -22.9823044,
+                "lng": -43.211233
+              },
+              {
+                "lat": -22.9823414,
+                "lng": -43.2105409
+              },
+              {
+                "lat": -22.9824164,
+                "lng": -43.2091058
+              },
+              {
+                "lat": -22.9824861,
+                "lng": -43.2077705
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              }
+            ],
+            "vehicleDistanceMeters": 720.4982801693768,
+            "vehicleDurationSeconds": 57.63986241355015,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre",
+              "Rua Aníbal de Mendonça",
+              "Rua Redentor"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 2
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|1",
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.9825236,
+                "lng": -43.2070519
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              }
+            ],
+            "vehicleDistanceMeters": 147.5394782856754,
+            "vehicleDurationSeconds": 11.803158262854032,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Redentor",
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            },
+            "accessWalkMeters": 0
+          }
+        ],
+        "decisionTrace": [],
+        "operationsUsed": 25,
+        "stepsUsed": 0,
+        "durationMs": 0,
+        "diagnostics": [
+          "Nearest Neighbor a partir de partida externa concluído (custo: 1612.5m, operações: 10).",
+          "Relocate finalizado (custo: 1086.4m, operações: 15)."
+        ],
+        "eligibility": {
+          "isEligible": true,
+          "profile": "strict",
+          "reasons": [],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      },
+      {
+        "attemptId": "run_2026-10-15T02-48-38-023Z_human-reference",
+        "recipeId": "human-reference",
+        "recipeName": "Referência humana · Minha rota",
+        "recipeVersion": "1",
+        "comparisonRole": "reference",
+        "executionMode": "grouped",
+        "comparisonContext": {
+          "version": 1,
+          "runId": "run_2026-10-15T02-48-38-023Z",
+          "protocolFingerprint": "61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214",
+          "formulaFingerprint": "94c6d00efd9484686098ee93852924b42d4f1fdd8f7a960252441e9b69921580",
+          "deliveries": [
+            {
+              "id": "del_addr:residencial|1",
+              "packageIds": [
+                "BRCR0000001"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|2",
+              "packageIds": [
+                "BRCR0000002"
+              ],
+              "accessWalkMeters": 2
+            },
+            {
+              "id": "del_addr:residencial|3",
+              "packageIds": [
+                "BRCR0000003"
+              ],
+              "accessWalkMeters": 0
+            },
+            {
+              "id": "del_addr:residencial|4",
+              "packageIds": [
+                "BRCR0000004"
+              ],
+              "accessWalkMeters": 2
+            }
+          ],
+          "limits": {
+            "enabled": false,
+            "maxWalkingRadiusMeters": 150,
+            "searchRadiusMeters": 150,
+            "maxWalkFromStopMeters": 200,
+            "maxLoopStreetMeters": 120,
+            "maxPackagesPerStop": 15,
+            "strategy": "hierarchical-proximity-v1"
+          }
+        },
+        "diagnostics": [],
+        "stops": [
+          {
+            "id": "stop_addr:residencial|1",
+            "anchor": {
+              "position": {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              }
+            },
+            "deliveryIds": [
+              "del_addr:residencial|1"
+            ],
+            "packageCount": 1,
+            "kind": "singleton",
+            "importedSequence": 1
+          },
+          {
+            "id": "stop_addr:residencial|3",
+            "anchor": {
+              "position": {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              }
+            },
+            "deliveryIds": [
+              "del_addr:residencial|3"
+            ],
+            "packageCount": 1,
+            "kind": "singleton",
+            "importedSequence": 2
+          },
+          {
+            "id": "stop_addr:residencial|2",
+            "anchor": {
+              "position": {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            },
+            "deliveryIds": [
+              "del_addr:residencial|2",
+              "del_addr:residencial|4"
+            ],
+            "packageCount": 2,
+            "kind": "grouped",
+            "importedSequence": 3
+          }
+        ],
+        "operationsUsed": 0,
+        "stepsUsed": 0,
+        "referenceProvenance": {
+          "routeName": "Minha rota",
+          "sourceFileName": "romaneio-teste-d-4-paradas.xlsx",
+          "exportedAt": "2026-10-15T01:15:36.384Z",
+          "coverage": {
+            "universeDeliveryCount": 4,
+            "plannedDeliveryCount": 4,
+            "missingDeliveryIds": [],
+            "unknownMemberIds": [],
+            "duplicateMemberIds": [],
+            "droppedMemberCount": 0,
+            "isComplete": true
+          },
+          "appConfig": {
+            "walkingSpeedKmh": 5,
+            "deliveryBaseSeconds": 120,
+            "deliveryPerPackageSeconds": 30,
+            "vehicleSpeedKmh": 45,
+            "autoRadiusMeters": 30
+          },
+          "hasEditedAnchors": true,
+          "parameterSources": [
+            {
+              "key": "walkingSpeedMps",
+              "value": 1.3888888888888888,
+              "source": "app"
+            },
+            {
+              "key": "vehicleSpeedKmH",
+              "value": 45,
+              "source": "app"
+            },
+            {
+              "key": "baseDeliverySeconds",
+              "value": 120,
+              "source": "app"
+            },
+            {
+              "key": "additionalPackageSeconds",
+              "value": 30,
+              "source": "app"
+            },
+            {
+              "key": "stopOverheadSeconds",
+              "value": 30,
+              "source": "laboratory"
+            },
+            {
+              "key": "accessPolicy",
+              "value": "round_trip",
+              "source": "laboratory"
+            },
+            {
+              "key": "serviceTimeModel",
+              "value": "app_profile",
+              "source": "laboratory"
+            }
+          ],
+          "unmapped": [
+            {
+              "key": "autoRadiusMeters",
+              "value": 30
+            }
+          ],
+          "stopRadiusMeters": {
+            "stop_addr:residencial|1": 30,
+            "stop_addr:residencial|3": 30,
+            "stop_addr:residencial|2": 30
+          },
+          "humanStart": {
+            "lat": -22.982248967548554,
+            "lng": -43.20698350667954
+          },
+          "humanStartLeg": {
+            "distanceMeters": 39.5764645046042,
+            "durationSeconds": 3.1661171603683362,
+            "isNetworkProven": true
+          },
+          "partitionFingerprint": "f56c07871065ea418d2b10e972bfb8dd1750a04b0eaee57b8885093acc157bf1",
+          "evaluationSource": "network"
+        },
+        "status": "completed",
+        "validity": "valid",
+        "routeSequence": [
+          "stop_addr:residencial|1",
+          "stop_addr:residencial|3",
+          "stop_addr:residencial|2"
+        ],
+        "metrics": {
+          "vehicleDistanceMeters": 204.93737007960146,
+          "vehicleTravelSeconds": 16.394989606368117,
+          "walkStreetMeters": 238,
+          "estimatedAccessMeters": 6,
+          "walkingSeconds": 176,
+          "serviceSeconds": 480,
+          "stopOverheadSeconds": 90,
+          "stopCount": 3,
+          "deliveryCount": 4,
+          "packageCount": 4,
+          "waitSeconds": 0,
+          "totalModeledTimeSeconds": 762.3949896063681
+        },
+        "score": 850.3949896063682,
+        "scoreBreakdown": {
+          "score": 850.3949896063682,
+          "unit": "seconds",
+          "status": "available",
+          "terms": [
+            {
+              "metric": "vehicleTravelSeconds",
+              "rawValue": 16.394989606368117,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 16.394989606368117,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "walkingSeconds",
+              "rawValue": 176,
+              "weight": 1.5,
+              "enabled": true,
+              "contribution": 264,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "serviceSeconds",
+              "rawValue": 480,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 480,
+              "status": "available",
+              "unitLabel": "s"
+            },
+            {
+              "metric": "stopOverheadSeconds",
+              "rawValue": 90,
+              "weight": 1,
+              "enabled": true,
+              "contribution": 90,
+              "status": "available",
+              "unitLabel": "s"
+            }
+          ],
+          "constantContribution": 0
+        },
+        "legs": [
+          {
+            "fromDeliveryId": null,
+            "toDeliveryId": "del_addr:residencial|1",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982248967548554,
+                "lng": -43.20698350667954
+              },
+              {
+                "lat": -22.982249272204,
+                "lng": -43.206976682243706
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              }
+            ],
+            "vehicleDistanceMeters": 39.5764645046042,
+            "vehicleDurationSeconds": 3.1661171603683362,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|1",
+            "toDeliveryId": "del_addr:residencial|3",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.9829598,
+                "lng": -43.2070195
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              }
+            ],
+            "vehicleDistanceMeters": 58.52266174974629,
+            "vehicleDurationSeconds": 4.681812939979704,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Maria Quitéria",
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          },
+          {
+            "fromDeliveryId": "del_addr:residencial|3",
+            "toDeliveryId": "del_addr:residencial|2",
+            "vehiclePathCoordinates": [
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.9830491,
+                "lng": -43.2071464
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "vehicleDistanceMeters": 106.83824382525096,
+            "vehicleDurationSeconds": 8.547059506020076,
+            "walkDistanceMeters": 0,
+            "status": "connected",
+            "streetNames": [
+              "Rua Barão da Torre"
+            ],
+            "evidence": {
+              "source": "network",
+              "category": "network",
+              "providerId": "local-road",
+              "profileId": "speed=45:fallback=true",
+              "reason": "osm-graph-astar",
+              "isNetworkProven": true,
+              "isCoincident": false
+            }
+          }
+        ],
+        "stopMetrics": [
+          {
+            "stopId": "stop_addr:residencial|1",
+            "walkStreetMeters": 176,
+            "estimatedAccessMeters": 2,
+            "totalWalkMeters": 178,
+            "walkingSeconds": 128,
+            "serviceSeconds": 120,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 278,
+            "deliveryCount": 1,
+            "packageCount": 1,
+            "deliveryUnitCount": 1,
+            "walkCircuitPath": [
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.9825236,
+                "lng": -43.2070519
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.982486558616724,
+                "lng": -43.207761711680554
+              },
+              {
+                "lat": -22.9825236,
+                "lng": -43.2070519
+              },
+              {
+                "lat": -22.9825268,
+                "lng": -43.2069913
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              },
+              {
+                "lat": -22.982604725869592,
+                "lng": -43.206996375079726
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 88,
+                "durationSeconds": 63,
+                "path": [
+                  {
+                    "lat": -22.982604725869592,
+                    "lng": -43.206996375079726
+                  },
+                  {
+                    "lat": -22.982604725869592,
+                    "lng": -43.206996375079726
+                  },
+                  {
+                    "lat": -22.9825268,
+                    "lng": -43.2069913
+                  },
+                  {
+                    "lat": -22.9825236,
+                    "lng": -43.2070519
+                  },
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  },
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.982604725869592,
+                      "lng": -43.206996375079726
+                    },
+                    {
+                      "lat": -22.98260660972293,
+                      "lng": -43.2069622462166
+                    },
+                    {
+                      "lat": -22.982559984717355,
+                      "lng": -43.20695920966889
+                    },
+                    {
+                      "lat": -22.982497182527336,
+                      "lng": -43.206955119549356
+                    },
+                    {
+                      "lat": -22.982497180377646,
+                      "lng": -43.20695516025911
+                    },
+                    {
+                      "lat": -22.98249716191288,
+                      "lng": -43.206955509935625
+                    },
+                    {
+                      "lat": -22.98249355699679,
+                      "lng": -43.20702377803413
+                    },
+                    {
+                      "lat": -22.98249217478876,
+                      "lng": -43.207049953598684
+                    },
+                    {
+                      "lat": -22.98245513280714,
+                      "lng": -43.207759776745135
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.982604725869592,
+                          "lng": -43.206996375079726
+                        },
+                        {
+                          "lat": -22.98260660972293,
+                          "lng": -43.2069622462166
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98260660972293,
+                          "lng": -43.2069622462166
+                        },
+                        {
+                          "lat": -22.982559984717355,
+                          "lng": -43.20695920966889
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.982559984717355,
+                          "lng": -43.20695920966889
+                        },
+                        {
+                          "lat": -22.982497182527336,
+                          "lng": -43.206955119549356
+                        },
+                        {
+                          "lat": -22.982497180377646,
+                          "lng": -43.20695516025911
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.982497180377646,
+                          "lng": -43.20695516025911
+                        },
+                        {
+                          "lat": -22.98249716191288,
+                          "lng": -43.206955509935625
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.98249716191288,
+                          "lng": -43.206955509935625
+                        },
+                        {
+                          "lat": -22.98249355699679,
+                          "lng": -43.20702377803413
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98249355699679,
+                          "lng": -43.20702377803413
+                        },
+                        {
+                          "lat": -22.98249217478876,
+                          "lng": -43.207049953598684
+                        },
+                        {
+                          "lat": -22.98245513280714,
+                          "lng": -43.207759776745135
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Maria Quitéria",
+                  "Rua Redentor"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              },
+              {
+                "distanceMeters": 88,
+                "durationSeconds": 63,
+                "path": [
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  },
+                  {
+                    "lat": -22.982486558616724,
+                    "lng": -43.207761711680554
+                  },
+                  {
+                    "lat": -22.9825236,
+                    "lng": -43.2070519
+                  },
+                  {
+                    "lat": -22.9825268,
+                    "lng": -43.2069913
+                  },
+                  {
+                    "lat": -22.982604725869592,
+                    "lng": -43.206996375079726
+                  },
+                  {
+                    "lat": -22.982604725869592,
+                    "lng": -43.206996375079726
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98245513280705,
+                      "lng": -43.20775977674852
+                    },
+                    {
+                      "lat": -22.98249217478867,
+                      "lng": -43.20704995360209
+                    },
+                    {
+                      "lat": -22.982493556998453,
+                      "lng": -43.20702377800437
+                    },
+                    {
+                      "lat": -22.9824971619114,
+                      "lng": -43.20695550996539
+                    },
+                    {
+                      "lat": -22.98249718037617,
+                      "lng": -43.206955160288786
+                    },
+                    {
+                      "lat": -22.982497182525854,
+                      "lng": -43.20695511957911
+                    },
+                    {
+                      "lat": -22.98255998471572,
+                      "lng": -43.20695920969864
+                    },
+                    {
+                      "lat": -22.982606609724574,
+                      "lng": -43.206962246246555
+                    },
+                    {
+                      "lat": -22.982604725869592,
+                      "lng": -43.206996375079726
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98245513280705,
+                          "lng": -43.20775977674852
+                        },
+                        {
+                          "lat": -22.98249217478867,
+                          "lng": -43.20704995360209
+                        },
+                        {
+                          "lat": -22.982493556998453,
+                          "lng": -43.20702377800437
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.982493556998453,
+                          "lng": -43.20702377800437
+                        },
+                        {
+                          "lat": -22.9824971619114,
+                          "lng": -43.20695550996539
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.9824971619114,
+                          "lng": -43.20695550996539
+                        },
+                        {
+                          "lat": -22.98249718037617,
+                          "lng": -43.206955160288786
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.98249718037617,
+                          "lng": -43.206955160288786
+                        },
+                        {
+                          "lat": -22.982497182525854,
+                          "lng": -43.20695511957911
+                        },
+                        {
+                          "lat": -22.98255998471572,
+                          "lng": -43.20695920969864
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98255998471572,
+                          "lng": -43.20695920969864
+                        },
+                        {
+                          "lat": -22.982606609724574,
+                          "lng": -43.206962246246555
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.982606609724574,
+                          "lng": -43.206962246246555
+                        },
+                        {
+                          "lat": -22.982604725869592,
+                          "lng": -43.206996375079726
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Redentor",
+                  "Rua Maria Quitéria"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 88,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 1,
+                "totalMeters": 89,
+                "totalSeconds": 64.08
+              },
+              {
+                "networkMeters": 88,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 0,
+                "totalMeters": 89,
+                "totalSeconds": 64.08
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|3",
+            "walkStreetMeters": 36,
+            "estimatedAccessMeters": 0,
+            "totalWalkMeters": 36,
+            "walkingSeconds": 26,
+            "serviceSeconds": 120,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 176,
+            "deliveryCount": 1,
+            "packageCount": 1,
+            "deliveryUnitCount": 1,
+            "walkCircuitPath": [
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.98314213599488,
+                "lng": -43.207031610148185
+              },
+              {
+                "lat": -22.9830556,
+                "lng": -43.2070258
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              },
+              {
+                "lat": -22.98305123889781,
+                "lng": -43.207106715219055
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 18,
+                "durationSeconds": 13,
+                "path": [
+                  {
+                    "lat": -22.98305123889781,
+                    "lng": -43.207106715219055
+                  },
+                  {
+                    "lat": -22.98305123889781,
+                    "lng": -43.207106715219055
+                  },
+                  {
+                    "lat": -22.9830556,
+                    "lng": -43.2070258
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98305123889781,
+                      "lng": -43.207106715219055
+                    },
+                    {
+                      "lat": -22.98301981644496,
+                      "lng": -43.20710471699148
+                    },
+                    {
+                      "lat": -22.983022341599597,
+                      "lng": -43.20705786566079
+                    },
+                    {
+                      "lat": -22.983026020817718,
+                      "lng": -43.20698960201383
+                    },
+                    {
+                      "lat": -22.9830260231549,
+                      "lng": -43.20698955865014
+                    },
+                    {
+                      "lat": -22.983026032876502,
+                      "lng": -43.20698955930286
+                    },
+                    {
+                      "lat": -22.983088865471355,
+                      "lng": -43.2069937779715
+                    },
+                    {
+                      "lat": -22.983144077891072,
+                      "lng": -43.206997485010874
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.98305123889781,
+                          "lng": -43.207106715219055
+                        },
+                        {
+                          "lat": -22.98301981644496,
+                          "lng": -43.20710471699148
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98301981644496,
+                          "lng": -43.20710471699148
+                        },
+                        {
+                          "lat": -22.983022341599597,
+                          "lng": -43.20705786566079
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983022341599597,
+                          "lng": -43.20705786566079
+                        },
+                        {
+                          "lat": -22.983026020817718,
+                          "lng": -43.20698960201383
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.983026020817718,
+                          "lng": -43.20698960201383
+                        },
+                        {
+                          "lat": -22.9830260231549,
+                          "lng": -43.20698955865014
+                        },
+                        {
+                          "lat": -22.983026032876502,
+                          "lng": -43.20698955930286
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983026032876502,
+                          "lng": -43.20698955930286
+                        },
+                        {
+                          "lat": -22.983088865471355,
+                          "lng": -43.2069937779715
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.983088865471355,
+                          "lng": -43.2069937779715
+                        },
+                        {
+                          "lat": -22.983144077891072,
+                          "lng": -43.206997485010874
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Barão da Torre",
+                  "Rua Maria Quitéria"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              },
+              {
+                "distanceMeters": 18,
+                "durationSeconds": 13,
+                "path": [
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.98314213599488,
+                    "lng": -43.207031610148185
+                  },
+                  {
+                    "lat": -22.9830556,
+                    "lng": -43.2070258
+                  },
+                  {
+                    "lat": -22.98305123889781,
+                    "lng": -43.207106715219055
+                  },
+                  {
+                    "lat": -22.98305123889781,
+                    "lng": -43.207106715219055
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98314407788977,
+                      "lng": -43.206997484987824
+                    },
+                    {
+                      "lat": -22.983088865472673,
+                      "lng": -43.206993777948625
+                    },
+                    {
+                      "lat": -22.98302603287766,
+                      "lng": -43.20698955927998
+                    },
+                    {
+                      "lat": -22.98302602315606,
+                      "lng": -43.20698955862726
+                    },
+                    {
+                      "lat": -22.98302602081888,
+                      "lng": -43.206989601990934
+                    },
+                    {
+                      "lat": -22.983022341598293,
+                      "lng": -43.20705786568368
+                    },
+                    {
+                      "lat": -22.98301981644503,
+                      "lng": -43.207104716988795
+                    },
+                    {
+                      "lat": -22.98305123889781,
+                      "lng": -43.207106715219055
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98314407788977,
+                          "lng": -43.206997484987824
+                        },
+                        {
+                          "lat": -22.983088865472673,
+                          "lng": -43.206993777948625
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.983088865472673,
+                          "lng": -43.206993777948625
+                        },
+                        {
+                          "lat": -22.98302603287766,
+                          "lng": -43.20698955927998
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98302603287766,
+                          "lng": -43.20698955927998
+                        },
+                        {
+                          "lat": -22.98302602315606,
+                          "lng": -43.20698955862726
+                        },
+                        {
+                          "lat": -22.98302602081888,
+                          "lng": -43.206989601990934
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "crossing",
+                      "path": [
+                        {
+                          "lat": -22.98302602081888,
+                          "lng": -43.206989601990934
+                        },
+                        {
+                          "lat": -22.983022341598293,
+                          "lng": -43.20705786568368
+                        }
+                      ],
+                      "reason": "intersection"
+                    },
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.983022341598293,
+                          "lng": -43.20705786568368
+                        },
+                        {
+                          "lat": -22.98301981644503,
+                          "lng": -43.207104716988795
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.98301981644503,
+                          "lng": -43.207104716988795
+                        },
+                        {
+                          "lat": -22.98305123889781,
+                          "lng": -43.207106715219055
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Maria Quitéria",
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 18,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 0,
+                "totalMeters": 18,
+                "totalSeconds": 12.96
+              },
+              {
+                "networkMeters": 18,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 0,
+                "totalMeters": 18,
+                "totalSeconds": 12.96
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|2",
+            "walkStreetMeters": 26,
+            "estimatedAccessMeters": 4,
+            "totalWalkMeters": 30,
+            "walkingSeconds": 22,
+            "serviceSeconds": 240,
+            "overheadSeconds": 30,
+            "totalStopSeconds": 292,
+            "deliveryCount": 2,
+            "packageCount": 2,
+            "deliveryUnitCount": 2,
+            "walkCircuitPath": [
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.98298575736467,
+                "lng": -43.208279452710556
+              },
+              {
+                "lat": -22.9829912,
+                "lng": -43.2081836
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              },
+              {
+                "lat": -22.98299316098244,
+                "lng": -43.20814847165828
+              }
+            ],
+            "walkSegments": [
+              {
+                "distanceMeters": 0,
+                "durationSeconds": 0,
+                "path": [
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  }
+                ],
+                "streetNames": [],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "coincident-coordinates",
+                  "isNetworkProven": true,
+                  "isCoincident": true
+                }
+              },
+              {
+                "distanceMeters": 13,
+                "durationSeconds": 9,
+                "path": [
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.9829912,
+                    "lng": -43.2081836
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.98296174243317,
+                      "lng": -43.20814640227648
+                    },
+                    {
+                      "lat": -22.982959782438133,
+                      "lng": -43.208181512930246
+                    },
+                    {
+                      "lat": -22.982954340807083,
+                      "lng": -43.208277347953974
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.98296174243317,
+                          "lng": -43.20814640227648
+                        },
+                        {
+                          "lat": -22.982959782438133,
+                          "lng": -43.208181512930246
+                        },
+                        {
+                          "lat": -22.982954340807083,
+                          "lng": -43.208277347953974
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": false
+                },
+                "streetNames": [
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              },
+              {
+                "distanceMeters": 13,
+                "durationSeconds": 9,
+                "path": [
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.98298575736467,
+                    "lng": -43.208279452710556
+                  },
+                  {
+                    "lat": -22.9829912,
+                    "lng": -43.2081836
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  },
+                  {
+                    "lat": -22.98299316098244,
+                    "lng": -43.20814847165828
+                  }
+                ],
+                "sidewalkGeometry": {
+                  "path": [
+                    {
+                      "lat": -22.982954340807076,
+                      "lng": -43.2082773479542
+                    },
+                    {
+                      "lat": -22.982959782438126,
+                      "lng": -43.20818151293047
+                    },
+                    {
+                      "lat": -22.98296174243316,
+                      "lng": -43.20814640227671
+                    },
+                    {
+                      "lat": -22.98299316098244,
+                      "lng": -43.20814847165828
+                    }
+                  ],
+                  "parts": [
+                    {
+                      "kind": "sidewalk",
+                      "path": [
+                        {
+                          "lat": -22.982954340807076,
+                          "lng": -43.2082773479542
+                        },
+                        {
+                          "lat": -22.982959782438126,
+                          "lng": -43.20818151293047
+                        },
+                        {
+                          "lat": -22.98296174243316,
+                          "lng": -43.20814640227671
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "access",
+                      "path": [
+                        {
+                          "lat": -22.98296174243316,
+                          "lng": -43.20814640227671
+                        },
+                        {
+                          "lat": -22.98299316098244,
+                          "lng": -43.20814847165828
+                        }
+                      ]
+                    }
+                  ],
+                  "offsetMeters": 3.5,
+                  "approximate": true,
+                  "sideInferred": true
+                },
+                "streetNames": [
+                  "Rua Barão da Torre"
+                ],
+                "isConnected": true,
+                "evidence": {
+                  "source": "network",
+                  "category": "network",
+                  "providerId": "local-walking",
+                  "profileId": "speed=1.3888888888888888:fallback=true",
+                  "reason": "derived-from-vehicle-not-certified",
+                  "isNetworkProven": true,
+                  "isCoincident": false
+                }
+              }
+            ],
+            "walkLegs": [
+              {
+                "networkMeters": 0,
+                "finalLegFromMeters": 0,
+                "finalLegToMeters": 1,
+                "totalMeters": 1,
+                "totalSeconds": 0.72
+              },
+              {
+                "networkMeters": 13,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 1,
+                "totalMeters": 15,
+                "totalSeconds": 10.8
+              },
+              {
+                "networkMeters": 13,
+                "finalLegFromMeters": 1,
+                "finalLegToMeters": 0,
+                "totalMeters": 14,
+                "totalSeconds": 10.08
+              }
+            ]
+          }
+        ],
+        "constraintEvidence": [
+          {
+            "stopId": "stop_addr:residencial|1",
+            "maxWalkFromAnchorMeters": 89,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|1",
+                "label": "Rua Residencial 1, 1, Apto 10",
+                "networkMeters": 88,
+                "finalLegMeters": 1,
+                "totalMeters": 89,
+                "walkingSeconds": 64.08,
+                "networkProven": true
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|3",
+            "maxWalkFromAnchorMeters": 18,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|3",
+                "label": "Rua Residencial 3, 3, Apto 30",
+                "networkMeters": 18,
+                "finalLegMeters": 0,
+                "totalMeters": 18,
+                "walkingSeconds": 12.96,
+                "networkProven": true
+              }
+            ]
+          },
+          {
+            "stopId": "stop_addr:residencial|2",
+            "maxWalkFromAnchorMeters": 14,
+            "networkProven": true,
+            "addresses": [
+              {
+                "deliveryId": "del_addr:residencial|2",
+                "label": "Rua Residencial 2, 2, Apto 20",
+                "networkMeters": 0,
+                "finalLegMeters": 1,
+                "totalMeters": 1,
+                "walkingSeconds": 0.72,
+                "networkProven": true
+              },
+              {
+                "deliveryId": "del_addr:residencial|4",
+                "label": "Rua Residencial 4, 4, Apto 40",
+                "networkMeters": 13,
+                "finalLegMeters": 1,
+                "totalMeters": 14,
+                "walkingSeconds": 10.08,
+                "networkProven": true
+              }
+            ]
+          }
+        ],
+        "durationMs": 11,
+        "eligibility": {
+          "isEligible": false,
+          "profile": "strict",
+          "reasons": [
+            "Referência humana apenas visual; não disputa ranking."
+          ],
+          "hasEstimates": false,
+          "isComplete": true,
+          "isValid": true
+        }
+      }
+    ],
+    "winningAttemptId": "run_2026-10-15T02-48-38-023Z_dynamic-neighborhood-cost-v1",
+    "winnersByCohort": [
+      {
+        "cohort": "[\"run_2026-10-15T02-48-38-023Z\",\"61a4dc85c800023af8c31e1d65ea356f84a07d5a154613ab837afb46df02b214\",null]",
+        "individual": "run_2026-10-15T02-48-38-023Z_relocate-v1",
+        "grouped": "run_2026-10-15T02-48-38-023Z_dynamic-neighborhood-cost-v1",
+        "tiedAttemptIds": []
+      }
+    ]
+  },
+  "checksum": "c5081c1a3d120ac3cbf7a0d30eed4c3221967c00c86fee5040200a7ed434d93b",
+  "metadata": {
+    "schemaVersion": 2,
+    "generator": "eu-roteirizo-routing-lab",
+    "isGrouped": false
+  }
+}
