@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "ADR: testes automatizados não usam rede real nem serviço externo (restrição reconfirmada em três tarefas, entre elas TASK-RF-097 e TASK-RF-098; a regra M3 do mentor exige ADR na terceira reconfirmação)",
   "fatia_de": null,
-  "estado": "pausada",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -28,10 +28,17 @@
     "muda": [
       "docs-mentor/arquitetura/ADR/ADR-013.md - nova ADR: testes automatizados não acessam rede externa; loopback com processo que o próprio teste sobe é permitido",
       "src/setupTests.ts - guarda global: fetch para host fora do loopback lança erro citando a ADR-013",
-      "src/__tests__/setupTests.network.test.ts - prova que a guarda barra host externo e deixa passar 127.0.0.1/localhost e stub",
+      "src/__tests__/support/networkGuard.ts - guarda: isLoopbackRequest e installNetworkGuard",
+      "src/__tests__/support/networkGuard.test.ts - prova da guarda: recusa host externo, aceita loopback e URL relativa, stub substitui a guarda",
       "docs-mentor/contexto.json - acrescenta ADR-013 em arquitetura.adrs",
       "docs-mentor/tarefas/abertas/TASK-DOC-013.json - plano e registro",
-      "docs-mentor/tarefas/abertas/TASK-DOC-013.md - narrativa"
+      "docs-mentor/tarefas/abertas/TASK-DOC-013.md - narrativa",
+      "docs-mentor/skills/consistencia-do-projeto/SKILL.md - gerado por mentor gerar: inclui a ADR-013",
+      ".agents/skills/consistencia-do-projeto/SKILL.md - cópia gerada",
+      ".claude/skills/consistencia-do-projeto/SKILL.md - cópia gerada",
+      ".agents/skills/.mentor-skills.json - índice gerado das cópias",
+      ".claude/skills/.mentor-skills.json - índice gerado das cópias",
+      "docs-mentor/contexto.md - vista gerada do contexto"
     ],
     "criterios_aceite": [
       {
@@ -40,15 +47,15 @@
       },
       {
         "texto": "fetch para host externo dentro de um teste lança erro que nomeia o host e a ADR-013",
-        "teste": "src/__tests__/setupTests.network.test.ts > barra host externo"
+        "teste": "src/__tests__/support/networkGuard.test.ts > barra host externo"
       },
       {
         "texto": "fetch para 127.0.0.1, localhost e [::1] continua chegando ao fetch original",
-        "teste": "src/__tests__/setupTests.network.test.ts > deixa passar o loopback"
+        "teste": "src/__tests__/support/networkGuard.test.ts > deixa passar o loopback"
       },
       {
         "texto": "vi.stubGlobal('fetch') continua substituindo a guarda nos testes que já usam stub",
-        "teste": "src/__tests__/setupTests.network.test.ts > stub substitui a guarda"
+        "teste": "src/__tests__/support/networkGuard.test.ts > stub substitui a guarda"
       },
       {
         "texto": "a suíte inteira passa com a guarda ligada (nenhum teste atual dependia de rede externa)",
@@ -140,13 +147,88 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "16/10/26 03:14",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-DOC-013\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:858557) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 03:18",
+      "commit_execucao": "0065a0d3e70e463f7aba1f330555c8820c82f8be",
+      "arvore_hash": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-DOC-013-testes-1792131524161.log",
+      "chave_cache": "935bd143deb8ed207457fbbd26b5e00e4e3e7f3b790b9cbd4b82303b4f9b007b",
+      "digest_insumos": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "16/10/26 03:17",
+      "commit_execucao": "0065a0d3e70e463f7aba1f330555c8820c82f8be",
+      "arvore_hash": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-DOC-013-tipos-1792131458274.log",
+      "chave_cache": "dfff5fc27a50c01aad35e0f423787a2d937ffabe995e71de11dacb1f0dcfefec",
+      "digest_insumos": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "16/10/26 03:18",
+      "commit_execucao": "0065a0d3e70e463f7aba1f330555c8820c82f8be",
+      "arvore_hash": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-DOC-013-lint-1792131483950.log",
+      "chave_cache": "3d5f272c35951ceedb835291f282fb6d4fb28a6dd44c5550f73b353947024349",
+      "digest_insumos": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 03:19",
+      "commit_execucao": "0065a0d3e70e463f7aba1f330555c8820c82f8be",
+      "arvore_hash": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-DOC-013-build-1792131540822.log",
+      "chave_cache": "bf90366807b69b407b4e4afe24e360610759bafee3e0e68ad12e8430fb65468e",
+      "digest_insumos": "28c0126ad4bd3afa1304cf983eb6715b522bc316",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
   "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
-  "adrs": [],
+  "adrs": [
+    "ADR-013"
+  ],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
@@ -155,11 +237,11 @@
   "pausas": [
     {
       "pausada_em": "16/10/26 01:21",
-      "retomada_em": null,
+      "retomada_em": "16/10/26 03:12",
       "motivo": "plano pronto, Portão 1 não respondido; prioridade passou para as integrações CHORE-066 e CHORE-065",
       "bloqueada_por": [],
       "commit_pausa": "e07b012968c2b31e94d3c6d82f19589a7e919d5b",
-      "commit_retomada": null
+      "commit_retomada": "0065a0d3e70e463f7aba1f330555c8820c82f8be"
     }
   ],
   "pausada_em": "16/10/26 01:21",

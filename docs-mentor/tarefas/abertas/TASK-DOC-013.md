@@ -31,24 +31,31 @@
 
 **Proporcionalidade.** Pediram uma ADR. Proponho a ADR, uma guarda de cerca de 20 linhas e o teste dela. É do tamanho do pedido, porque a lei precisa de mecanismo e este é o mais barato.
 
+**Aprovação.** Portão 1 aprovado pelo operador em 16/10/26 ("doc 13 e bg 84 pode fazer").
+
 **Achado fora do escopo (§6, item 4).** O `contexto.json` cita as ADR-001 a ADR-011, mas `docs-mentor/arquitetura/ADR/` só tem o arquivo da ADR-012. Não corrijo aqui.
 
 **Avaliação.** Planejamento e execução são P, de complexidade baixa (dimensão: validação discriminatória). Perfil econômico, effort baixo.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- A guarda ficou em `src/__tests__/support/networkGuard.ts`, e não dentro do `setupTests.ts`. A decisão "é loopback?" é uma função pura (`isLoopbackRequest`) que dá para testar sem abrir conexão; o `setupTests.ts` só chama `installNetworkGuard()`. O plano citava o teste como `src/__tests__/setupTests.network.test.ts`; ele ficou em `src/__tests__/support/networkGuard.test.ts`, ao lado do módulo.
+- A URL relativa é resolvida contra `http://localhost/`, como no jsdom, e passa.
+- `http://127.0.0.1.example.com/` é recusado: a checagem compara o hostname inteiro, não o prefixo.
+- A guarda devolve uma promessa rejeitada, como o `fetch` faz numa falha de rede, e não lança erro síncrono: código que trata `catch` do `fetch` continua no mesmo caminho.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+- A guarda cobre só `fetch`. Nenhum código testado usa outro cliente HTTP (o único, `__utilidades-back-office__/consultaRiscoCorreiosAPI.ts`, é um script sem teste). A ADR registra que um cliente novo exige estender a guarda.
+- As ADR-001 a ADR-011 citadas no `contexto.json` continuam sem arquivo em `docs-mentor/arquitetura/ADR/`. Fora do escopo.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+Ligada a guarda, a suíte inteira passou e a saída não teve nenhuma mensagem da guarda engolida por um `catch`: nenhum teste existente acessava a rede, nem de forma escondida.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+- Ao ligar uma barreira global, não basta a suíte ficar verde: código com plano B (por exemplo, o busca-semáforos que cai para "indisponível") pode engolir o erro. Procurar a mensagem da barreira na saída dos testes fecha essa brecha.
+- Provar que o loopback passa exige um servidor de verdade no teste: um `http.createServer` em `127.0.0.1` na porta 0 resolve sem colidir com nada.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Não se aplica: muda só o ambiente de testes. Para ver a guarda agir: num teste qualquer, chame `fetch("https://overpass-api.de/api/interpreter")` sem stub e rode `npx vitest run <arquivo>`. O erro cita o host e a ADR-013.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+ADR-013 escrita e incluída em `contexto.json → arquitetura.adrs`; guarda de `fetch` instalada no setup de testes. O gate de testes foi registrado vermelho antes da implementação (o módulo da guarda não existia). Com a guarda, a suíte passa inteira e nenhum teste acessava a rede. Gates finais registrados em `gates` no JSON da tarefa.

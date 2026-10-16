@@ -20,3 +20,4 @@ Nenhuma diretriz com estado "aceita" vigente no momento.
 ⚠️ Os seguintes arquivos de ADR não possuem bloco estruturado `mentor:diretrizes` (extração pendente) e dependem de consulta direta ao texto original:
 
 - `docs-mentor/arquitetura/ADR/ADR-012.md`
+- `docs-mentor/arquitetura/ADR/ADR-013.md`

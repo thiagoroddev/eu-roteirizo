@@ -106,7 +106,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `arquitetura.processo_de_trabalho`: Mentor por tarefas: entender, planejar, aprovar, executar, registrar; TDD por padrao.
 - `arquitetura.camadas`: 7 item(s)
 - `arquitetura.decisoes_irreversiveis`: 6 item(s)
-- `arquitetura.adrs`: 10 item(s)
+- `arquitetura.adrs`: 11 item(s)
 - `persistencia.paradigma`: Local-first no navegador: IndexedDB para romaneios/roteiros/grafo e localStorage para ajustes.
 - `persistencia.justificativa_se_nao_relacional`: Sem backend/auth por decisao; app trabalha por dispositivo e cache local.
 - `persistencia.entidades_principais`: 6 item(s)

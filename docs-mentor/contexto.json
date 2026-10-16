@@ -374,7 +374,8 @@
       "ADR-007: Worker/cache de tiles com substituicao antes do publico.",
       "ADR-008: marcadores SVG por tipo/parada.",
       "ADR-009: interoperabilidade Original x Meu roteiro.",
-      "ADR-010: grafo viario PMTiles/R2 futuro, substituindo Overpass."
+      "ADR-010: grafo viario PMTiles/R2 futuro, substituindo Overpass.",
+      "ADR-013: testes automatizados sem rede real; guarda de fetch no setupTests."
     ]
   },
   "persistencia": {
@@ -837,9 +838,9 @@
     "_gerado_por_script": true,
     "tarefas_concluidas": 193,
     "tarefas_abertas": 41,
-    "tarefas_no_ciclo": 0,
-    "tarefas_na_reserva": 41,
-    "validacoes_pendentes": 2,
+    "tarefas_no_ciclo": 1,
+    "tarefas_na_reserva": 40,
+    "validacoes_pendentes": 3,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
     "requisitos_pendentes": 18,
@@ -847,7 +848,7 @@
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
     "tarefas_desde_revisao_geral": 193,
-    "adrs": 1,
+    "adrs": 2,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,
     "divida_tecnica_com_gatilho_vencido": null
