@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratório: reaproveitar a malha OSM em cache quando a área guardada contém a pedida (src/services/graphCache.ts guarda pelo bbox exato e baixa da Overpass a cada romaneio), guardar junto os semáforos do A* por tempo, e botões para salvar a malha da rodada em arquivo e carregar a malha de um arquivo no formato eu-roteirizo/routing-graph-snapshot/v1 (coords, adj, turnRestrictions e perfil com premissas, custos de tempo e semáforos), para calcular sem a Overpass; o botão novo não pode se chamar 'Baixar Malha OSM', nome já usado pelo botão que tenta a Overpass de novo no modo sintético (RunControls.tsx)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "15/10/26 20:36",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "16/10/26 08:29",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--08h29--TASK-BG-084--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": null,
     "problema_canonico": null,

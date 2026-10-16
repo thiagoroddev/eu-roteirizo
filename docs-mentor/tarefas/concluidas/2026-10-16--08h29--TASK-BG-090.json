@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Cache da malha por contenção (src/services/graphCache.ts): sem a área exata, usar a menor malha guardada e válida cuja área contenha a pedida, lendo só as chaves; vale para o app e o laboratório; sem mudar a versão do banco do app, que apagaria as malhas em cache",
   "fatia_de": "TASK-BG-084",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "16/10/26 03:54",
   "iniciada_em": "16/10/26 07:51",
   "commit_base": "eb91afd0877100732af530f1d5e7640856146a33",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 08:29",
   "plano": {
     "muda": [
       "src/services/graphCache.ts - readCachedGraph: sem a área exata (ausente ou vencida), lista só as chaves, filtra os retângulos que contêm o pedido e usa a menor malha válida (versão e validade); estado 'contained'",
@@ -269,6 +269,6 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--08h29--TASK-BG-090--estudo-humano.md",
   "plano_do_epico": null
 }
