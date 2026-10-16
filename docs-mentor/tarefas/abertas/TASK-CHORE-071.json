@@ -1,26 +1,28 @@
 {
-  "id": "TASK-CHORE-064",
+  "id": "TASK-CHORE-071",
   "revisao_incremental_requerida": false,
   "tipo": "CHORE",
-  "titulo": "Mentor: task iniciar não deve semear plano.restricoes_reavaliadas com todas as restrições de tarefas anteriores marcadas reconfirmada:true; isso infla a regra M3 e exige ADR de tarefa que não reavaliou nada (visto na TASK-BG-065 e na TASK-BG-082, anotado em docs-mentor/melhorias-do-pacote.md); corrigir no .mentor/ e registrar em Corrigidas aqui",
-  "fatia_de": null,
+  "titulo": "Mentor: restrições sem reconfirmação falsa (task iniciar não semeia restrições antigas como reconfirmadas, TASK-CHORE-064) e restrição resolvida por ADR deixa de contar para a regra M3",
+  "fatia_de": "TASK-CHORE-067",
   "estado": "aberta",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
   "urgencia": "normal",
   "esforco": {
-    "humano": "P",
+    "humano": "M",
     "ia": "M"
   },
-  "depende_de": [],
-  "ordem_motivo": null,
+  "depende_de": [
+    "TASK-CHORE-070"
+  ],
+  "ordem_motivo": "o índice é o menor e independente; o finalizar integrando vem antes dos bloqueios, que dependem de saber o que é concluída não integrada; restrições por último",
   "fila": "reserva",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
-  "criada_em": "15/10/26 20:36",
+  "criada_em": "16/10/26 10:09",
   "iniciada_em": null,
   "commit_base": null,
   "concluida_em": null,
@@ -43,5 +45,6 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "plano_do_epico": null
 }
