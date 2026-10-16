@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "pausada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -206,5 +206,18 @@
     },
     "escopo_examinado": "Diff dos 4 scripts do mentor (23 linhas): leitura de contexto.revisao_de_task.habilidades no task revisar (reusa caminhoCorrespondeDeclaracao dos RNF), retirada dos gatilhos com caminho de projeto do pacote, sincronizarSkills atualizando a fonte registrada, patch registrar sem duplicatas. Bordas: campo ausente no contexto (padrao {}), habilidade declarada no contexto sem SKILL.md (vira sugestao de criar, como as do plano), registro de copias sem a entrada (estado conflito/ausente, caminho antigo intacto), patch sem entrada previa (push). Lint do projeto ignora .mentor/ (nao conferido pelo lint); tipos conferidos por tsc -p tsconfig.mentor.json. RNF-20/21 sem relacao (scripts do mentor). Nada encontrado.",
     "achados": []
-  }
+  },
+  "pausas": [
+    {
+      "pausada_em": "16/10/26 00:52",
+      "retomada_em": null,
+      "motivo": "retomada pendente; trabalho em execucao desde 09/10 sem sessao ativa, preservado em 16/10",
+      "bloqueada_por": [],
+      "commit_pausa": "a41330133942c8df3d50f30b872cf255facad548",
+      "commit_retomada": null
+    }
+  ],
+  "pausada_em": "16/10/26 00:52",
+  "pausa_motivo": "retomada pendente; trabalho em execucao desde 09/10 sem sessao ativa, preservado em 16/10",
+  "bloqueada_por": []
 }
