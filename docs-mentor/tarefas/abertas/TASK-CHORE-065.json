@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Integrar na main o épico BG-075 que ficou órfão (12 tarefas concluídas fora da main: BG-076 a BG-080, TEST-008 a TEST-011, SPIKE-008 e o fechamento do próprio BG-075 em 12/10). Fonte mais completa: refs/arquivo/bg075-ssd-repo/task/TASK-SPIKE-008 (f1d8bf1), trazida do clone sem remoto eu-roteirizo-wt/bg075-ssd-repo, mais o registro da SPIKE-008 em refs/arquivo/bg075-ssd-repo/task/TASK-BG-075 (613aec9). Os ramos task/TASK-BG-075, BG-076 e BG-079 deste repositório são versões anteriores; o rascunho da TEST-009 pausado em task/TASK-BG-075 (a19b948) deve ser comparado com a TEST-009 concluída do clone. Nos conflitos, prioridade para o que a main já tem (TASK-BG-082 e TASK-BG-083). Ao final, apagar os ramos e worktrees superados e o clone",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,26 +15,164 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "16/10/26 00:53",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 02:02",
+  "commit_base": "9694ea05dda96181cedc3aff2bb3015a8ab35ec9",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "merge de refs/arquivo/bg075-ssd-repo/task/TASK-SPIKE-008 (f1d8bf1, 13 commits: BG-076 a BG-080, TEST-008 a TEST-011, SPIKE-008 e fechamento do BG-075) neste ramo, preservando hashes e datas",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - único conflito de código: manter os três imports da BG-082 (RoadGraph, RoadRoutingProvider, WalkingRoutingProvider) e a linha unificada de tipos; os campos novos do épico (comparisonFormula, assumptions, incompatibleReason) convivem com routing e stops da BG-082",
+      "docs-mentor/contexto.json - conflito só de contagens; manter a main e regenerar",
+      "__utilidades-back-office__/routing-lab/core/runner.ts, core/runner.test.ts, README.md - mescla automática conferida: o épico só acrescenta (endpoints no contexto de comparação, comparisonFormula/assumptions no contexto da receita, tentativa incompatível por incompatibleReason)",
+      "src/utils/routing/aStar.ts, src/utils/routing/match.ts, src/utils/addressImport.ts e testes - código de produto do épico (TEST-010, BG-078), sem alteração na main desde a base",
+      ".mentor-saidas/routing-lab/TASK-TEST-008..011, TASK-SPIKE-008 - saídas de laboratório do épico (ver decisão sobre as séries da TEST-011)",
+      "gerados (índices, reserva, backlog) - regenerados por mentor gerar / resolver-gerados",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-065.json e .md - registro",
+      "depois do push: remover worktrees task/TASK-BG-075 e bg076-ortools-objective (Codex), o clone eu-roteirizo-wt/bg075-ssd-repo com seus worktrees task-TASK-SPIKE-008 e task-TASK-TEST-011, os ramos task/TASK-BG-075, task/TASK-BG-076, task/TASK-BG-079 e task/TASK-CHORE-065, e refs/arquivo/bg075-ssd-repo/*; antes, patches de a19b948 e 613aec9 no scratchpad"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Nada da TASK-BG-082 se perde: operatorRouteAnchors.ts/.test.ts/.md, recipe.ts (RecipeRoutingContext, routing, stops), capabilities.ts (formsOwnStops), runner.ts (roadGraph, checagem de malha, preserveSingletonAnchors), stopAdapter.ts, registry.ts, lab.worker.ts e node/run.ts ficam com todas as linhas da main",
+        "teste": "git diff main HEAD -- <arquivos da BG-082> sem linha removida (só adições do épico)"
+      },
+      {
+        "texto": "A receita operator-route-anchors-v1 dá o mesmo resultado antes e depois do merge nos testes A, B, C e E com a malha salva (malha-run_2026-10-15T06-57-29-515Z.json), sem rede",
+        "teste": "scratchpad/regressao-bg082.mts: impressão digital da tentativa igual, ou diferença só por campo acrescentado pelo épico, conferida no dump completo"
+      },
+      {
+        "texto": "Testes da BG-082 e da BG-083 passam",
+        "teste": "operatorRouteAnchors.test.ts, runner.test.ts, RunControls.test.tsx, useLabRunner.test.ts dentro do gate de testes"
+      },
+      {
+        "texto": "Gates tipos, lint, testes (com ROUTING_LAB_PYTHON) e build verdes no código mesclado",
+        "teste": "task gates TASK-CHORE-065"
+      },
+      {
+        "texto": "As 12 tarefas do épico aparecem como concluídas uma vez só (nenhuma em abertas e concluídas ao mesmo tempo) e o doctor deixa de acusar tarefas concluídas fora da main",
+        "teste": "node mentor.mjs doctor e verificar"
+      },
+      {
+        "texto": "Ramos, worktrees e clone removidos só depois do push e de git merge-base --is-ancestor confirmar cada um na main (ou superado e salvo em patch)",
+        "teste": "git branch --merged main"
+      }
+    ],
+    "pedido_original": "integrar o épico BG-075 órfão (CHORE-065); nada da TASK-BG-082 pode ser perdida na resolução de todos os conflitos",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      "merge de f1d8bf1 (adotado): preserva os 13 commits com hashes e datas, e o doctor reconhece as tarefas pela ancestralidade",
+      "cherry-pick ou squash: reescreve hashes; as 12 tarefas continuariam parecendo órfãs nos ramos antigos até serem apagados",
+      "trazer também 613aec9 e a19b948: o primeiro reabriria a SPIKE-008 que f1d8bf1 já concluiu, e o segundo é um rascunho da TEST-009 superado pela versão concluída"
+    ],
+    "problema_canonico": "integração de ramo divergente com trabalho paralelo (13 à frente, 18 atrás da main)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao merge. Registrar como dívida a duplicidade context.assumptions (épico) e context.routing.assumptions (BG-082): duas portas para o mesmo dado.",
+      "o_que_preocupa": "Mescla automática sem conflito não prova que o código está certo; por isso a prova de regressão da BG-082 com malha real e os gates completos.",
+      "o_que_existe_pronto_80_porcento": "node mentor.mjs resolver-gerados; a malha salva pelo operador em 15/10 cobre A, B, C e E"
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "PREENCHER: alternativa 1",
+        "PREENCHER: alternativa 2"
+      ],
+      "motivo_descarte": "PREENCHER: por que cada alternativa foi descartada",
+      "o_que_resta_construir": "PREENCHER: o que ainda precisa ser feito mesmo adotando a solucao"
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "PREENCHER: o que existe pronto no mercado",
+      "custo_estimado": "PREENCHER: custo em dinheiro ou licenca",
+      "dependencias_ou_infra": "PREENCHER: backend ou dependencias necessarias",
+      "tempo_substituido": "PREENCHER: semanas de desenvolvimento substituidas"
+    },
+    "impacto": "Laboratório (routing-lab: runner, recipe, OR-Tools, campanhas, spikes) e três arquivos do produto em src/utils (aStar, match, addressImport), já aprovados nas tarefas do épico. Registros do mentor.",
+    "riscos": [
+      "Mudança no aStar.ts (chave de estado com JSON.stringify em vez de texto) afeta o roteamento do app: coberta pelos testes do épico e pela suíte",
+      "76 MB a mais no checkout por causa das séries da TEST-011 (0,4 MB no pack do git)",
+      "Apagar o clone e o worktree do Codex é irreversível: só depois do push e das checagens de ancestralidade"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram integrar o épico sem perder a BG-082; proponho o merge, a resolução dos dois conflitos, uma prova de regressão no scratchpad (não versionada) e a limpeza. Sem artefato novo no repositório.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": "scratchpad/regressao-bg082.mts + scratchpad/reg065/antes-*.txt",
+      "casos": "A, B, C, E"
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Fluxo de várias IAs (TASK-CHORE-040)",
+        "como_cumpre": "merge no worktree da tarefa, ff na pasta principal"
+      },
+      {
+        "decisao": "Romaneios e .mentor-saidas versionados sem nome ou CPF",
+        "como_cumpre": "saídas varridas: nenhum CPF ou telefone; campos name são nomes de receitas"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "as mudanças em src/ vieram de tarefas de produto do épico (TEST-010, BG-078) com gates próprios"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "node mentor.mjs resolver-gerados / gerar",
+        "lab.worker.ts handleWorkerMessage (base da prova)",
+        "malha salva pelo operador em 15/10"
+      ],
+      "novos": [
+        "scratchpad/regressao-bg082.mts (fora do repositório)"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "comparar a receita antes e depois no mesmo grafo e mesmas entradas",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "aStar.ts e match.ts entram no produto",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "três versões do épico, runner e recipe tocados pelos dois lados",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "provar que a BG-082 não mudou, além de não ter conflito",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
