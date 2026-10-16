@@ -46,4 +46,4 @@ Regra escrita no `contexto.json` não impediu o trabalho órfão; virou comando.
 Não se aplica (melhoria do mentor). Prova de uso: esta própria tarefa é fechada pelo `finalizar` novo, e o resultado aparece na linha final ("concluida, integrada em main e enviada").
 
 ## Desfecho e Validacao Real
-Módulo de integração e `finalizar` integrando implementados; testes do mentor C069-1 a C069-7 aprovados. O fechamento desta tarefa é o primeiro uso real do comando.
+Módulo de integração e `finalizar` integrando implementados; testes do mentor C069-1 a C069-7 aprovados. O fechamento desta tarefa é o primeiro uso real do comando. Portão 2 autorizado pelo operador em 16/10/26 ("pode fechar").

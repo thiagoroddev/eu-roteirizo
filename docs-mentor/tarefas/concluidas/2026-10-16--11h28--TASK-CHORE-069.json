@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: task finalizar integra a tarefa (merge de origin/main e main no ramo, fast-forward na pasta principal, push, conferência pelo conteúdo de que nada fica de fora, encerrar processos do worktree, apagar worktree e ramo) e recusa apagar o que não estiver na main; contexto.json declara que 'pode fechar' inclui o push, resolvendo a divergência entre núcleo e AGENTS.md",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "16/10/26 10:09",
   "iniciada_em": "16/10/26 11:15",
   "commit_base": "bef63c1dba2faf00cdbb214c5ad8a68d2ea31cb9",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 11:28",
   "plano": {
     "muda": [
       ".mentor/scripts/integracao.ts - novo: achar a pasta principal, conferir que ela está na main e limpa, trazer origin/main e main para o ramo (gerados pelo resolver-gerados; conflito em código aborta o merge), fast-forward e push com nova tentativa, encerrar processos da pasta do worktree (nunca a própria sessão), conferir que o ramo está na main e na origin/main antes de apagar worktree e ramo",
@@ -199,18 +199,32 @@
       "chave_cache": "967bbdf966931a6ae5df4bb772fb81847b61a3a9291ab2031350c0d050fd5604",
       "digest_insumos": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
       "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 11:28",
+      "commit_execucao": "9e0aa0d24598454b20c539fa7718405d653c9e1e",
+      "arvore_hash": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2)",
+      "ressalva": null,
+      "vermelho_em": null
     }
   },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 11:28",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2)",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--11h28--TASK-CHORE-069--estudo-humano.md",
   "plano_do_epico": null
 }
