@@ -61,6 +61,7 @@ Para permitir que requisitos, ideias, tarefas na reserva e anotações sejam reg
    - Para rodar sessões paralelas ou registrar planejamento com a `main` protegida, use `git worktree add ../<pasta-da-sessao> <branch>`.
    - Cada pasta de worktree possui `HEAD` e índice próprios.
    - **Cuidados na worktree:** execute `npm ci` para instalar dependências quando houver `package-lock.json`; arquivos não rastreados de laboratório ou `.env` locais não são compartilhados automaticamente pelo Git e devem ser configurados conforme o projeto.
+   - **Remover a worktree:** antes de `git worktree remove`, encerre os processos que rodam a partir da pasta (servidor de desenvolvimento, observador de testes, serviço local aberto para validar). Processo vivo recria arquivos de cache na pasta apagada e continua servindo código que não existe mais. A autorização de fechar a tarefa cobre encerrar esses processos; confira depois que a pasta sumiu.
 
 3. **Validação na Esteira de PRs `(plano)`:**
    - O comando `node mentor.mjs pronto-para-merge --titulo "$TITULO"` reconhece PRs de planejamento.

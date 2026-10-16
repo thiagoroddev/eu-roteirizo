@@ -19,7 +19,6 @@
 | `TASK-CHORE-046` | Lint com tipos: avaliar typescript-eslint recommendedTypeChecked (promessa sem tratamento, acesso inseguro a JSON) e corrigir ou catracar a leva inicial de avisos | - | CHORE | importante | P/M | titulo-autossuficiente |
 | `TASK-CHORE-055` | Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao | epico, 1 fatias | CHORE | importante | XG/XG | titulo-autossuficiente |
 | `TASK-CHORE-058` | Criar habilidades gerais de seguranca, privacidade e observabilidade | 3/4 de TASK-CHORE-055 | CHORE | importante | M/M | titulo-autossuficiente |
-| `TASK-CHORE-060` | Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao | - | CHORE | importante | M/M | titulo-autossuficiente |
 | `TASK-DOC-005` | Decidir destino do status Carregando ruas do grafo OSM | - | DOC | desejavel | P/P | titulo-autossuficiente |
 | `TASK-DOC-006` | Aplicar correcoes de custo e backend do plano de infraestrutura | - | DOC | importante | P/M | titulo-autossuficiente |
 | `TASK-DOC-008` | Resolver divergencia entre UI_LABELS.SUMMARY.VIEW_MAP e texto renderizado | - | DOC | desejavel | P/P | titulo-autossuficiente |

@@ -795,6 +795,12 @@ export function sincronizarSkills(opcoes) {
         copias[i.nome] = { fonte: posix(relative(l.raiz, i.fonte.pasta)), hash: hashDaPasta(copia) }
         ;(i.estado === 'ausente' ? r.copiadas : r.atualizadas).push(`${d.rel}/${i.nome}`)
         mudou = true
+      } else if (i.estado === 'ok' && copias[i.nome]?.fonte !== posix(relative(l.raiz, i.fonte.pasta))) {
+        // Fonte mudou de pasta com o mesmo conteudo (ex.: do pacote para o projeto): o registro passa a apontar
+        // para a fonte atual, senao o indice mente sobre a origem da copia (TASK-CHORE-060).
+        copias[i.nome] = { ...copias[i.nome], fonte: posix(relative(l.raiz, i.fonte.pasta)) }
+        r.atualizadas.push(`${d.rel}/${i.nome} (fonte)`)
+        mudou = true
       } else if (i.estado === 'conflito') {
         r.recusas.push(`${d.rel}/${i.nome} ja existe e nao foi criada pelo mentor: nada foi sobrescrito. Mova a skill do projeto para docs-mentor/skills/ ou renomeie.`)
       } else if (i.estado === 'editada') {

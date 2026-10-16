@@ -25,7 +25,7 @@ Antes de propor código ou novos componentes (seja para tela nova ou alteração
 4. **Controles Nativos e Conformidade:**
    - Identifique elementos nativos (ex.: `<button>`, `<input>`, `<select>`) que deveriam utilizar os componentes padrão do projeto (conforme regras de lint como `react/forbid-elements`).
 5. **Fronteira com Referências Externas:**
-   - Habilidades de tradução de referências (como `referencia-para-react`) adaptam códigos ou layouts externos. No entanto, a autoridade canônica é a UI local do projeto: referências externas devem se conformar aos componentes existentes do projeto, sem sobrescrever pastas alheias nem duplicar primitivas.
+   - Habilidades de tradução de referências que o projeto tenha em `docs-mentor/skills/` adaptam códigos ou layouts externos. No entanto, a autoridade canônica é a UI local do projeto: referências externas devem se conformar aos componentes existentes do projeto, sem sobrescrever pastas alheias nem duplicar primitivas.
 
 ---
 

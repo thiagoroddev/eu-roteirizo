@@ -754,7 +754,7 @@
     "onde_ficam_as_de_stack": "docs-mentor/padroes-de-stack/"
   },
   "revisao_de_task": {
-    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (node mentor.mjs task revisar <ID>, TASK-CHORE-050). lint_json roda nos arquivos tocados e so as mensagens em linha adicionada contam; inventario lista o que ja existe para a pergunta de reuso. rnf: RNF-20 (LGPD) e RNF-21 (logs) ficam sem sinais e aparecem sempre; RNF-15, 16 e 17 so quando a tarefa toca roteamento, empacotamento TWA ou cobranca.",
+    "_leia": "Revisao leve do codigo da tarefa antes do Portao 2 (node mentor.mjs task revisar <ID>, TASK-CHORE-050). lint_json roda nos arquivos tocados e so as mensagens em linha adicionada contam; inventario lista o que ja existe para a pergunta de reuso. rnf: RNF-20 (LGPD) e RNF-21 (logs) ficam sem sinais e aparecem sempre; RNF-15, 16 e 17 so quando a tarefa toca roteamento, empacotamento TWA ou cobranca. habilidades: habilidades do projeto (docs-mentor/skills/) carregadas quando a tarefa toca os caminhos declarados (TASK-CHORE-060).",
     "lint_json": "npx eslint -f json",
     "inventario": [
       "src/components/ui/**",
@@ -790,15 +790,55 @@
           "**/*premium*"
         ]
       }
+    },
+    "habilidades": {
+      "roteirizacao-geoespacial": {
+        "arquivos": [
+          "src/utils/routing/**",
+          "src/__tests__/utils/routing/**",
+          "src/services/addressRoute.ts",
+          "src/services/graphCache.ts",
+          "src/services/graphDiagnostics.ts",
+          "src/__tests__/services/addressRoute.test.ts",
+          "src/__tests__/services/graphCache.test.ts",
+          "src/__tests__/services/graphDiagnostics.test.ts"
+        ]
+      },
+      "avaliacao-algoritmos-de-rota": {
+        "arquivos": [
+          "src/utils/routing/aStar.ts",
+          "src/utils/routing/graph.ts",
+          "src/utils/routing/routePath.ts",
+          "src/utils/routing/autoRouteAnchors.ts",
+          "src/utils/routing/minHeap.ts",
+          "src/__tests__/utils/routing/aStar.test.ts",
+          "src/__tests__/utils/routing/graph.test.ts",
+          "src/__tests__/utils/routing/routePath.test.ts",
+          "src/__tests__/utils/routing/autoRouteAnchors.test.ts",
+          "src/__tests__/utils/routing/minHeap.test.ts",
+          "src/__tests__/utils/routing/__fixtures__/**"
+        ]
+      },
+      "solvers-de-roteirizacao": {
+        "arquivos": [
+          "__utilidades-back-office__/routing-lab/algorithms/**",
+          "__utilidades-back-office__/routing-lab/formulas/**",
+          "__utilidades-back-office__/routing-lab/providers/**",
+          "__utilidades-back-office__/routing-lab/grouping/**",
+          "__utilidades-back-office__/routing-lab/core/**",
+          "__utilidades-back-office__/routing-lab/node/**",
+          "__utilidades-back-office__/valhalla/**"
+        ]
+      }
     }
   },
   "contagens": {
     "_gerado_por_script": true,
     "tarefas_concluidas": 164,
     "tarefas_abertas": 37,
-    "tarefas_no_ciclo": 0,
-    "tarefas_na_reserva": 37,
-    "validacoes_pendentes": 2,
+    "tarefas_no_ciclo": 1,
+    "tarefas_na_reserva": 36,
+    "validacoes_pendentes": 3,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
     "requisitos_pendentes": 18,
@@ -858,9 +898,9 @@
   },
   "versionamento": {
     "ramo_principal": "main",
-    "estrategia_de_ramos": "Uma tarefa por ramo, cada uma em worktree propria (pasta separada, ex.: ../eu-roteirizo-wt/<ramo>), para varias IAs trabalharem ao mesmo tempo sem mexer nos arquivos umas das outras. A tarefa nasce na main e e commitada antes do trabalho (o ID nao colide). Ao fechar: merge da main no ramo, gates de novo, merge local na main e push, sem PR; push recusado = integrar de novo. Depois apaga worktree e ramo. Conflito em arquivos gerados: node mentor.mjs resolver-gerados. Passo a passo no AGENTS.md (TASK-CHORE-040).",
+    "estrategia_de_ramos": "Uma tarefa por ramo, cada uma em worktree propria (pasta separada, ex.: ../eu-roteirizo-wt/<ramo>), para varias IAs trabalharem ao mesmo tempo sem mexer nos arquivos umas das outras. A tarefa nasce na main e e commitada antes do trabalho (o ID nao colide). Ao fechar: merge da main no ramo, gates de novo, merge local na main e push, sem PR; push recusado = integrar de novo. Depois apaga worktree e ramo, encerrando antes o que roda de dentro do worktree (ex.: laboratorio aberto para validar) e conferindo que a pasta sumiu (TASK-CHORE-060). Conflito em arquivos gerados: node mentor.mjs resolver-gerados. Passo a passo no AGENTS.md (TASK-CHORE-040).",
     "revisao_antes_do_merge": "Dispensado: sem PR. Integracao por merge local na main e push; o pre-push local e a esteira do GitHub conferem (a esteira avisa, nao barra).",
-    "quem_aprova": "Thiago Silva / humano dono do projeto. O 'pode fechar' do Portao 2 autoriza, na mesma resposta, fechar, commitar, fazer merge local na main e push daquela tarefa (Portao 3 incluido), e nada alem dela. Autorizacao escrita do mantenedor em 03/10/26 (TASK-CHORE-040).",
+    "quem_aprova": "Thiago Silva / humano dono do projeto. O 'pode fechar' do Portao 2 autoriza, na mesma resposta, fechar, commitar, fazer merge local na main e push daquela tarefa (Portao 3 incluido), e nada alem dela. Autorizacao escrita do mantenedor em 03/10/26 (TASK-CHORE-040). O 'pode fechar' tambem autoriza encerrar o que roda do worktree da tarefa (ex.: laboratorio) para apaga-lo por inteiro (TASK-CHORE-060).",
     "protecao_do_ramo_principal": "Sem exigencia de PR; pre-push local aplica bloqueios proporcionais ao risco da mudanca.",
     "esquema_de_versao": "package.json 0.1.0; sem release publico estavel.",
     "release_automatizado": false,

@@ -2,7 +2,7 @@
   "_leia": "Gerado pelo mentor-agent. As pastas listadas aqui sao copias das skills do pacote (.mentor/skills) e do projeto (docs-mentor/skills), com o hash de cada uma. Pasta fora desta lista nao e do mentor e nunca e tocada. Edite a fonte, nao a copia, e rode `node mentor.mjs gerar`.",
   "copias": {
     "avaliacao-algoritmos-de-rota": {
-      "fonte": ".mentor/skills/avaliacao-algoritmos-de-rota",
+      "fonte": "docs-mentor/skills/avaliacao-algoritmos-de-rota",
       "hash": "ccce9370e4e43ed8e1ef54a2c78de0e9f1dc7455cc395ceb8dc3d38f5d334e50"
     },
     "consistencia-do-projeto": {
@@ -29,13 +29,21 @@
       "fonte": ".mentor/skills/planejamento",
       "hash": "e9c84065b89aa58bbd13e3c0bc8cdff7d81e5a1dde7c9176f5629702f8cd4dea"
     },
+    "referencia-para-react": {
+      "fonte": "docs-mentor/skills/referencia-para-react",
+      "hash": "e5bee6a6e32a9dbdab2886ac3d2217146b9258f429c54ed1569de62bcca59d39"
+    },
     "revisao": {
       "fonte": ".mentor/skills/revisao",
       "hash": "b8ab83d3e5bc2b5df4e45775e1a9c84fd8b52d058f9b91da64be4a795b2d4162"
     },
     "roteirizacao-geoespacial": {
-      "fonte": ".mentor/skills/roteirizacao-geoespacial",
+      "fonte": "docs-mentor/skills/roteirizacao-geoespacial",
       "hash": "0eb636425acc8dbd5be50816800bb280da54527f187919c3960bddc375e766c8"
+    },
+    "solvers-de-roteirizacao": {
+      "fonte": "docs-mentor/skills/solvers-de-roteirizacao",
+      "hash": "e5e7fb4612e88ec10701e1a88122f1d7b198890a8e4fd5f222e73064b3b2adca"
     },
     "spike-e-investigacao": {
       "fonte": ".mentor/skills/spike-e-investigacao",
@@ -47,7 +55,7 @@
     },
     "ui-design": {
       "fonte": ".mentor/skills/ui-design",
-      "hash": "f599143e2d42434acf48c60acf62e2744e309032e9cd95a3b66565218fe8f5a8"
+      "hash": "601eb68441b4ec1af6a6d768c91a3b5b744f88ebbccfebcb7c9c7ec65a9336de"
     }
   }
 }

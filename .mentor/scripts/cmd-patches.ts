@@ -88,8 +88,10 @@ export function registrarPatch(arquivoInput: string, flags: { tarefa?: string; t
     registrado_em: agora().log,
   }
 
+  // Um registro por arquivo: duplicatas antigas faziam o verificar ler a mais velha (TASK-CHORE-060).
   if (patchIndex >= 0) {
-    registro.patches[patchIndex] = novoPatch
+    registro.patches = registro.patches.filter((p, i) => p.arquivo !== rel || i === patchIndex)
+    registro.patches[registro.patches.findIndex((p) => p.arquivo === rel)] = novoPatch
   } else {
     registro.patches.push(novoPatch)
   }

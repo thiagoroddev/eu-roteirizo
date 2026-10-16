@@ -29,6 +29,8 @@ import {
   selecionarCarga,
 } from "../.mentor/scripts/cmd-revisar.ts";
 import { HABILIDADES_DE_REVISAO, tabelaDasAreasDeRevisao } from "../.mentor/scripts/revisao-incremental.ts";
+// @ts-expect-error -- modulo .mjs sem tipos
+import { sincronizarSkills } from "../.mentor/scripts/instalar.mjs";
 import { anotar, PASTAS_DE_RASCUNHO, rascunhosForaDaEstrutura } from "../.mentor/scripts/cmd-anotar.ts";
 import type { Contexto, Ferramenta, Requisito, Tarefa } from "../.mentor/scripts/tipos.ts";
 
@@ -969,19 +971,22 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
     const indiceClaude = JSON.parse(ler(".claude/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
 
     for (const nome of ["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]) {
-      const fonte = ler(".mentor/skills/" + nome + "/SKILL.md");
+      // Movidas para o projeto na TASK-CHORE-060: citam modulos deste projeto.
+      const fonte = ler("docs-mentor/skills/" + nome + "/SKILL.md");
       expect(fonte).toContain("name: " + nome);
       expect(fonte).toMatch(/description: .*\b(quando|use|mudan[cç]as|avaliar|revisar)\b/i);
       expect(ler(".agents/skills/" + nome + "/SKILL.md")).toBe(fonte);
       expect(ler(".claude/skills/" + nome + "/SKILL.md")).toBe(fonte);
       expect(indiceAgents.copias[nome]).toEqual(indiceClaude.copias[nome]);
-      expect(indiceAgents.copias[nome]?.fonte).toBe(".mentor/skills/" + nome);
+      expect(indiceAgents.copias[nome]?.fonte).toBe("docs-mentor/skills/" + nome);
       expect(indiceAgents.copias[nome]?.hash).toMatch(/^[a-f0-9]{64}$/);
     }
   });
 
   it("C059-2: revisão seleciona skills de domínio por caminhos específicos", () => {
-    const carregar = (caminho: string) => selecionarCarga(process.cwd(), [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], []);
+    // Desde a TASK-CHORE-060 o gatilho vem do contexto do projeto (revisao_de_task.habilidades), nao do pacote.
+    const sinais = (JSON.parse(ler("docs-mentor/contexto.json")) as { revisao_de_task: { habilidades: Record<string, { arquivos: string[] }> } }).revisao_de_task.habilidades;
+    const carregar = (caminho: string) => selecionarCarga(process.cwd(), [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], [], {}, sinais);
     const nomes = (caminho: string) => carregar(caminho).habilidades.map((h) => h.nome);
 
     expect(nomes("src/utils/routing/geo.ts")).toContain("roteirizacao-geoespacial");
@@ -990,8 +995,6 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
     expect(nomes("src/__tests__/utils/routing/minHeap.test.ts")).toContain("avaliacao-algoritmos-de-rota");
     expect(nomes("src/components/RouteTable.tsx")).not.toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
     expect(ler(".mentor/processos/revisao.md")).toContain(tabelaDasAreasDeRevisao());
-    expect(tabelaDasAreasDeRevisao()).toContain("minHeap");
-    expect(HABILIDADES_DE_REVISAO.map((h) => h.habilidade)).toEqual(expect.arrayContaining(["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota"]));
   });
 
   it("C059-3: forma canônica passa e strings recebem seção/índice em validação local e referenciada", () => {
@@ -1048,24 +1051,80 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
     expect(registro).toContain("habilidade `undefined`");
 
     const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
-    for (const arquivo of [
-      "skills/roteirizacao-geoespacial/SKILL.md",
-      "skills/avaliacao-algoritmos-de-rota/SKILL.md",
-      "processos/revisao.md",
-      "scripts/revisao-incremental.ts",
-      "scripts/cmd-plano.ts",
-      "scripts/cmd-tarefa.ts",
-      "scripts/cmd-revisar.ts",
-    ]) {
-      expect(patches.patches).toContainEqual(
-        expect.objectContaining({
-          arquivo,
-          tarefa_ref: "TASK-CHORE-059",
-          evidencia_teste: expect.stringContaining("C059"),
-        })
-      );
+    // As duas skills de rota sairam do pacote na TASK-CHORE-060; revisao-incremental, revisao.md e cmd-revisar
+    // foram registrados de novo por ela (um registro por arquivo).
+    for (const arquivo of ["scripts/cmd-plano.ts", "scripts/cmd-tarefa.ts"]) {
+      expect(patches.patches).toContainEqual(expect.objectContaining({ arquivo, tarefa_ref: "TASK-CHORE-059", evidencia_teste: expect.stringContaining("C059") }));
     }
+    for (const arquivo of ["processos/revisao.md", "scripts/revisao-incremental.ts", "scripts/cmd-revisar.ts"]) {
+      expect(patches.patches).toContainEqual(expect.objectContaining({ arquivo, tarefa_ref: expect.stringMatching(/TASK-CHORE-059|TASK-CHORE-060/) }));
+    }
+    expect(patches.patches.map((p) => p.arquivo)).not.toEqual(expect.arrayContaining(["skills/roteirizacao-geoespacial/SKILL.md"]));
   }, 30_000);
+});
+
+describe("TASK-CHORE-060: fechamento do worktree e habilidades do projeto", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+
+  it("C060-1: remover o worktree encerra antes o que roda nele (processo do mentor e regra do projeto)", () => {
+    expect(ler(".mentor/processos/entrega.md")).toMatch(/Remover a worktree:\*\* antes de `git worktree remove`, encerre os processos que rodam a partir da pasta/);
+    const agentes = ler("AGENTS.md");
+    expect(agentes).toContain("(5) Apague o worktree e o ramo: antes de `git worktree remove`, encerre tudo o que roda de dentro do worktree");
+    expect(agentes).toContain('o "pode fechar" autoriza isso');
+    const versionamento = (JSON.parse(ler("docs-mentor/contexto.json")) as { versionamento: Record<string, string> }).versionamento;
+    expect(versionamento.estrategia_de_ramos).toContain("encerrando antes o que roda de dentro do worktree");
+    expect(versionamento.quem_aprova).toContain("encerrar o que roda do worktree da tarefa");
+  });
+
+  it("C060-2: habilidade do projeto entra pelos caminhos do contexto; o pacote nao conhece caminho de projeto", () => {
+    const sinais = { "solvers-de-roteirizacao": { arquivos: ["__utilidades-back-office__/routing-lab/algorithms/**"] } };
+    const nomes = (caminho: string, comSinais = true) =>
+      selecionarCarga(process.cwd(), [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], [], {}, comSinais ? sinais : {}).habilidades;
+    const carregada = nomes("__utilidades-back-office__/routing-lab/algorithms/relocate.ts").find((h) => h.nome === "solvers-de-roteirizacao");
+    expect(carregada).toMatchObject({ caminho: "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md", motivo: expect.stringContaining("gatilho do projeto") });
+    expect(nomes("src/components/RouteTable.tsx").map((h) => h.nome)).not.toContain("solvers-de-roteirizacao");
+    // Sem os sinais do projeto, nem a habilidade nova nem as de rota sao carregadas pelo pacote.
+    expect(nomes("src/utils/routing/aStar.ts", false).map((h) => h.nome)).not.toEqual(expect.arrayContaining(["roteirizacao-geoespacial"]));
+    expect(HABILIDADES_DE_REVISAO.some((h) => h.caminho("src/utils/routing/aStar.ts") || h.caminho("__utilidades-back-office__/routing-lab/core/runner.ts"))).toBe(false);
+  });
+
+  it("C060-3: habilidades do projeto ficam em docs-mentor/skills com copias e indice apontando para la", () => {
+    const indices = [".agents", ".claude"].map((d) => JSON.parse(ler(d + "/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string }> });
+    for (const nome of ["roteirizacao-geoespacial", "avaliacao-algoritmos-de-rota", "referencia-para-react", "solvers-de-roteirizacao"]) {
+      expect(existsSync(join(process.cwd(), ".mentor/skills", nome))).toBe(false);
+      const fonte = ler("docs-mentor/skills/" + nome + "/SKILL.md");
+      expect(fonte).toContain("name: " + nome);
+      for (const d of [".agents", ".claude"]) expect(ler(d + "/skills/" + nome + "/SKILL.md")).toBe(fonte);
+      for (const indice of indices) expect(indice.copias[nome]?.fonte).toBe("docs-mentor/skills/" + nome);
+    }
+    expect(ler(".mentor/skills/ui-design/SKILL.md")).not.toContain("referencia-para-react");
+  });
+
+  it("C060-4: fonte que muda de pasta com o mesmo conteudo atualiza a origem no indice", () => {
+    const raiz = mkdtempSync(join(tmpdir(), "c060-"));
+    try {
+      mkdirSync(join(raiz, ".mentor/skills/x"), { recursive: true });
+      mkdirSync(join(raiz, "docs-mentor/skills"), { recursive: true });
+      writeFileSync(join(raiz, ".mentor/skills/x/SKILL.md"), "---\nname: x\ndescription: teste\n---\n");
+      sincronizarSkills(raiz);
+      const indice = () => JSON.parse(readFileSync(join(raiz, ".claude/skills/.mentor-skills.json"), "utf8")) as { copias: Record<string, { fonte: string }> };
+      expect(indice().copias.x?.fonte).toBe(".mentor/skills/x");
+      mkdirSync(join(raiz, "docs-mentor/skills/x"), { recursive: true });
+      writeFileSync(join(raiz, "docs-mentor/skills/x/SKILL.md"), readFileSync(join(raiz, ".mentor/skills/x/SKILL.md")));
+      rmSync(join(raiz, ".mentor/skills/x"), { recursive: true });
+      const r = sincronizarSkills(raiz) as { atualizadas: string[] };
+      expect(r.atualizadas).toContain(".claude/skills/x (fonte)");
+      expect(indice().copias.x?.fonte).toBe("docs-mentor/skills/x");
+      expect((sincronizarSkills(raiz) as { atualizadas: string[] }).atualizadas).toEqual([]);
+    } finally {
+      rmSync(raiz, { recursive: true, force: true });
+    }
+  });
+
+  it("C060-5: o registro de patches tem uma entrada por arquivo", () => {
+    const patches = (JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string }> }).patches.map((p) => p.arquivo);
+    expect(patches.length).toBe(new Set(patches).size);
+  });
 });
 
 describe("TASK-RF-091: escopo do finalizar depois de integrar o ramo principal", () => {

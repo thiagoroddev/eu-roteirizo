@@ -51,6 +51,11 @@ interface ConfiguracaoDaRevisao {
   inventario?: string[]
   /** RNF com sinais so' entram quando a tarefa toca a area deles; RNF sem entrada entra sempre. */
   rnf?: Record<string, SinaisDeTocado>
+  /**
+   * Habilidades do proprio projeto (docs-mentor/skills/) carregadas quando a tarefa toca os caminhos declarados
+   * (TASK-CHORE-060). O gatilho fica no contexto do projeto: o pacote nao conhece caminhos de projeto.
+   */
+  habilidades?: Record<string, SinaisDeTocado>
 }
 
 function git(raiz: string, args: string[]): string {
@@ -187,6 +192,7 @@ export function selecionarCarga(
   ferramentas: Ferramenta[],
   requisitos: Requisito[],
   sinaisDosRnf: Record<string, SinaisDeTocado> = {},
+  sinaisDasHabilidades: Record<string, SinaisDeTocado> = {},
 ): CargaDaRevisao {
   const sugestoes: string[] = []
   const habilidades = new Map<string, ItemDeCarga>()
@@ -203,6 +209,11 @@ export function selecionarCarga(
   for (const h of HABILIDADES_DE_REVISAO) {
     const tocou = escopo.find((a) => h.caminho(a.caminho))
     if (tocou) adicionarHabilidade(h.habilidade, `tocou ${tocou.caminho}`, true)
+  }
+  // Gatilhos do projeto (contexto.revisao_de_task.habilidades), mesmos sinais por arquivo dos RNF (TASK-CHORE-060).
+  for (const [nome, sinais] of Object.entries(sinaisDasHabilidades)) {
+    const tocou = escopo.find((a) => caminhoCorrespondeDeclaracao(a.caminho, sinais.arquivos ?? []))
+    if (tocou) adicionarHabilidade(nome, `tocou ${tocou.caminho} (gatilho do projeto)`, true)
   }
   const habilidadesDeclaradas = tarefa.plano?.habilidades?.execucao as unknown[] | undefined
   for (const item of habilidadesDeclaradas ?? []) {
@@ -356,7 +367,7 @@ export function montarPacote(raiz: string, tarefa: Tarefa, ctx: Contexto, requis
     }
   }
 
-  const carga = selecionarCarga(raiz, escopo, tarefa, ctx.ferramentas ?? [], requisitos, config.rnf ?? {})
+  const carga = selecionarCarga(raiz, escopo, tarefa, ctx.ferramentas ?? [], requisitos, config.rnf ?? {}, config.habilidades ?? {})
   saida.push('', '## Carregue antes de revisar (so o que a tarefa tocou)', '')
   for (const h of carga.habilidades) saida.push(`- habilidade \`${h.nome}\`${h.caminho ? `: ${h.caminho}` : ' (nao encontrada)'} · ${h.motivo}`)
   for (const p of carga.padroes) saida.push(`- padrao de ${p.nome}: ${p.caminho} · ${p.motivo}`)
