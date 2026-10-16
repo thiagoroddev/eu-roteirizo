@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Integrar na main o ramo task/TASK-CHORE-058 (TASK-CHORE-058 e TASK-CHORE-055 concluídas em 08/10 e nunca mergeadas: habilidades do mentor de segurança, privacidade e observabilidade) e depois remover o worktree plan-2026-10-08-chore-055 e os ramos já integrados",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -23,7 +23,7 @@
   "criada_em": "16/10/26 00:53",
   "iniciada_em": "16/10/26 01:21",
   "commit_base": "7349ddf5514bdcfdca649cc6b0ab3ac2e3d52b98",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 01:55",
   "plano": {
     "muda": [
       "merge de task/TASK-CHORE-058 (337ff38 e 3fcff22) neste ramo: traz as skills seguranca-privacidade e observabilidade-logs (.mentor/skills e cópias em .agents/ e .claude/), gatilhos em .mentor/scripts/revisao-incremental.ts, tabela de .mentor/processos/revisao.md, testes C058-1 e C058-2, e os registros concluídos de TASK-CHORE-058 e TASK-CHORE-055",
@@ -32,7 +32,16 @@
       "docs-mentor/patches-do-pacote.json - conflito aditivo; manter todas e consolidar uma entrada por arquivo com patch registrar (revisao-incremental.ts e processos/revisao.md já têm entrada da main)",
       "gerados (índices, reserva, cópias de skills, tabela da revisão) - regenerados por mentor gerar / resolver-gerados",
       "docs-mentor/tarefas/abertas/TASK-CHORE-066.json e .md - registro",
-      "depois do push: remover os worktrees task-TASK-CHORE-058 e plan-2026-10-08-chore-055 e os ramos task/TASK-CHORE-058 e plan/2026-10-08-chore-055"
+      "depois do push: remover os worktrees task-TASK-CHORE-058 e plan-2026-10-08-chore-055 e os ramos task/TASK-CHORE-058 e plan/2026-10-08-chore-055",
+      ".agents/skills/.mentor-skills.json - trazido pelo merge de task/TASK-CHORE-058",
+      ".agents/skills/observabilidade-logs/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      ".agents/skills/seguranca-privacidade/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      ".claude/skills/.mentor-skills.json - trazido pelo merge de task/TASK-CHORE-058",
+      ".claude/skills/observabilidade-logs/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      ".claude/skills/seguranca-privacidade/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      ".mentor/skills/observabilidade-logs/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      ".mentor/skills/seguranca-privacidade/SKILL.md - trazido pelo merge de task/TASK-CHORE-058",
+      "docs-mentor/melhorias-do-pacote.test.ts - trazido pelo merge de task/TASK-CHORE-058"
     ],
     "criterios_aceite": [
       {
@@ -135,16 +144,31 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 01:55",
+      "commit_execucao": "469b8fc38c76fd4521529c8569a398d1aba3bcc7",
+      "arvore_hash": "ff9917e517b688dcfa4f6ca71d637f8487c09734",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2): sem validacao manual",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 01:55",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2): sem validacao manual",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": "2026-10-16--01h55--TASK-CHORE-066--estudo-humano.md"
 }

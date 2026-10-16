@@ -52,4 +52,4 @@ Não se aplica: melhoria do mentor (§2). Para conferir, se quiser: `node mentor
 ## Desfecho e Validacao Real
 Merge de `task/TASK-CHORE-058` (`337ff38`, `3fcff22`) concluído no ramo `task/TASK-CHORE-066`. As skills `seguranca-privacidade` e `observabilidade-logs` estão em `.mentor/skills`, `.agents/skills` e `.claude/skills`, com os gatilhos em `revisao-incremental.ts` e as linhas na tabela de `processos/revisao.md`. A CHORE-058 e a CHORE-055 foram para as concluídas.
 
-Validação (melhoria do mentor, sem gates do produto): `npx vitest run docs-mentor/melhorias-do-pacote.test.ts` passa (resultado registrado abaixo), `node mentor.mjs patch` mostra 39 patches válidos e nenhum duplicado, e `verificar` e `doctor` foram conferidos antes do Portão 2.
+Validação (melhoria do mentor, sem gates do produto): `npx vitest run docs-mentor/melhorias-do-pacote.test.ts` passa (resultado registrado abaixo), `node mentor.mjs patch` mostra 39 patches válidos e nenhum duplicado, e `verificar` aprova; o `doctor` passou de 15 para 13 tarefas órfãs (as restantes são da TASK-CHORE-065). Portão 2 autorizado pelo operador em 16/10/26 ("pode").
