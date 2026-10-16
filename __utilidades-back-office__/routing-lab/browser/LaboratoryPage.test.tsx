@@ -67,8 +67,10 @@ vi.mock("leaflet", () => ({
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
 
 vi.mock("../../../src/services/graphCache", () => ({
+  CACHE_COVERAGE_MARGIN_METERS: 150,
   getCachedGraph: vi.fn().mockResolvedValue(null),
   loadRoadGraph: vi.fn().mockResolvedValue({ graph: null, error: "Modo sintético para teste" }),
+  putCachedGraph: vi.fn().mockResolvedValue(true),
 }));
 
 const downloadFileMock = vi.fn();
