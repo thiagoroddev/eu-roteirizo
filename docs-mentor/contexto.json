@@ -915,7 +915,8 @@
     ],
     "uma_tarefa_por_ramo": true,
     "apaga_ramo_no_merge": true,
-    "worktree_por_tarefa": true
+    "worktree_por_tarefa": true,
+    "fechar_inclui_push": true
   },
   "configuracoes_de_plataforma": {
     "_leia": "Configuracao que NAO e' codigo e nenhum script alcanca: vive na web da plataforma. Por isso e' esquecida, e por isso a auditoria cobra.",

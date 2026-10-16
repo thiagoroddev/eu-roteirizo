@@ -15,6 +15,7 @@ import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano, Tarefa } from "../.mentor/scripts/tipos.ts";
 import { montarIndicesDeConcluidas } from "../.mentor/scripts/vistas.ts";
+import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, trazerPrincipal } from "../.mentor/scripts/integracao.ts";
 import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
 import {
@@ -1374,5 +1375,132 @@ describe("TASK-CHORE-068: índice de concluídas pela data real e arquivado por 
     const todas = [...meses.values()].flatMap(idsDaTabela).sort();
     expect(todas).toEqual(["TASK-CHORE-911", "TASK-CHORE-912", "TASK-CHORE-913"]);
     expect(idsDaTabela(meses.get("2026-09")!)).toEqual(["TASK-CHORE-912", "TASK-CHORE-911"]);
+  });
+});
+
+describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", () => {
+  const sh = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const commitar = (cwd: string, arquivo: string, texto: string, msg: string) => {
+    writeFileSync(join(cwd, arquivo), texto);
+    sh(cwd, "add", "-A");
+    sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", msg);
+  };
+  /** Remoto falso (bare), pasta principal clonada dele e um worktree de tarefa. */
+  const cenario = () => {
+    const base = mkdtempSync(join(tmpdir(), "chore-069-"));
+    const remoto = join(base, "remoto.git");
+    sh(base, "init", "-q", "--bare", "-b", "main", remoto);
+    const principal = join(base, "principal");
+    sh(base, "clone", "-q", remoto, principal);
+    commitar(principal, "a.txt", "um\n", "inicio");
+    sh(principal, "push", "-q", "origin", "main");
+    const pasta = join(base, "wt-tarefa");
+    sh(principal, "worktree", "add", "-q", pasta, "-b", "task/TASK-X", "main");
+    return { base, remoto, principal, pasta, limpar: () => rmSync(base, { recursive: true, force: true }) };
+  };
+  const semGerados = () => {};
+
+  it("C069-1: integração completa leva o ramo à main e à origin e apaga worktree e ramo", () => {
+    const c = cenario();
+    try {
+      commitar(c.pasta, "b.txt", "tarefa\n", "feat(TASK-X): b");
+      expect(arvoreDeIntegracao(c.pasta, "main")).toBe(c.principal);
+      conferirArvoreDeIntegracao(c.principal, "main");
+      trazerPrincipal(c.pasta, "main", semGerados);
+      const { enviado } = integrarEEnviar(c.pasta, c.principal, "task/TASK-X", "main", { push: true, resolverGerados: semGerados });
+      expect(enviado).toBe(true);
+      removerWorktreeIntegrado(c.principal, c.pasta, "task/TASK-X", "main", true);
+      expect(sh(c.remoto, "log", "--format=%s", "-1", "main")).toBe("feat(TASK-X): b");
+      expect(existsSync(c.pasta)).toBe(false);
+      expect(sh(c.principal, "branch", "--list", "task/TASK-X")).toBe("");
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C069-2: conflito em código desfaz o merge e nada muda", () => {
+    const c = cenario();
+    try {
+      commitar(c.pasta, "a.txt", "da tarefa\n", "feat(TASK-X): a");
+      commitar(c.principal, "a.txt", "da main\n", "outra tarefa");
+      const antes = sh(c.pasta, "rev-parse", "HEAD");
+      expect(() => trazerPrincipal(c.pasta, "main", semGerados)).toThrow(/a\.txt/);
+      expect(sh(c.pasta, "rev-parse", "HEAD")).toBe(antes);
+      expect(sh(c.pasta, "status", "--porcelain")).toBe("");
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C069-3: pasta principal fora da main ou com alterações impede a integração", () => {
+    const c = cenario();
+    try {
+      writeFileSync(join(c.principal, "a.txt"), "editado por outra sessão\n");
+      expect(() => conferirArvoreDeIntegracao(c.principal, "main")).toThrow(/alteraç/);
+      sh(c.principal, "checkout", "-q", "--", "a.txt");
+      sh(c.principal, "checkout", "-q", "-b", "outro");
+      expect(() => conferirArvoreDeIntegracao(c.principal, "main")).toThrow(/main/);
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C069-4: push recusado porque a origin andou integra de novo e envia", () => {
+    const c = cenario();
+    try {
+      commitar(c.pasta, "b.txt", "tarefa\n", "feat(TASK-X): b");
+      // Outra máquina envia antes.
+      const outro = join(c.base, "outro");
+      sh(c.base, "clone", "-q", c.remoto, outro);
+      commitar(outro, "c.txt", "outra\n", "outra tarefa");
+      sh(outro, "push", "-q", "origin", "main");
+      trazerPrincipal(c.pasta, "main", semGerados);
+      const { enviado } = integrarEEnviar(c.pasta, c.principal, "task/TASK-X", "main", { push: true, resolverGerados: semGerados });
+      expect(enviado).toBe(true);
+      const remoto = sh(c.remoto, "log", "--format=%s", "main");
+      expect(remoto).toContain("feat(TASK-X): b");
+      expect(remoto).toContain("outra tarefa");
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C069-5: encerra o processo que roda na pasta do worktree, nunca o próprio", async () => {
+    const c = cenario();
+    const filho = spawn("sleep", ["30"], { cwd: c.pasta, stdio: "ignore" });
+    try {
+      await new Promise((ok) => setTimeout(ok, 200));
+      const encerrados = encerrarProcessosDaPasta(c.pasta);
+      expect(encerrados).toContain(filho.pid);
+      expect(encerrados).not.toContain(process.pid);
+      await new Promise((ok) => setTimeout(ok, 200));
+      expect(filho.exitCode !== null || filho.signalCode !== null).toBe(true);
+    } finally {
+      filho.kill("SIGKILL");
+      c.limpar();
+    }
+  });
+
+  it("C069-6: ramo que não está na main nunca é apagado", () => {
+    const c = cenario();
+    try {
+      commitar(c.pasta, "b.txt", "tarefa\n", "feat(TASK-X): b");
+      expect(() => removerWorktreeIntegrado(c.principal, c.pasta, "task/TASK-X", "main", true)).toThrow(/não está/);
+      expect(existsSync(c.pasta)).toBe(true);
+      expect(sh(c.principal, "branch", "--list", "task/TASK-X")).not.toBe("");
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C069-7: mensagem de commit precisa do tipo e do ID da tarefa", () => {
+    expect(() => conferirMensagemDeCommit("TASK-CHORE-069", undefined)).toThrow(/--commit/);
+    expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "fecha a tarefa")).toThrow(/<tipo>\(TASK-CHORE-069\)/);
+    expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "feat(TASK-CHORE-070): outra")).toThrow();
+    expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "chore(TASK-CHORE-069): integrar no finalizar")).not.toThrow();
   });
 });

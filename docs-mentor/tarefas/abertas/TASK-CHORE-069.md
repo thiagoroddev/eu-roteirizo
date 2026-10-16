@@ -24,19 +24,26 @@
 **Critérios.** C069-1 a C069-7, mais o fechamento desta própria tarefa pelo `finalizar` novo.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- A integração fica num módulo próprio (`.mentor/scripts/integracao.ts`), testável em repositórios git temporários. O `finalizar` só chama as funções na ordem certa.
+- Antes de trazer a main, o pendente do worktree vira um commit `wip(<ID>)`, e só quando a main tem algo novo: um merge sobre alterações não commitadas pode ser recusado. Depois do merge, as checagens de sempre (incluindo a de gates rodados antes de o código mudar) decidem se dá para fechar.
+- Reaproveitei o `principalAFrente()` do `task retomar`, com um `fetch` antes.
+- A pasta principal é conferida só nos arquivos rastreados (`--untracked-files=no`): arquivo solto não indica outra sessão editando, e o fast-forward avisa se algum fosse sobrescrito.
+- Processos: o processo atual e seus ancestrais (lidos em `/proc/<pid>/stat`, ou no `ps`) nunca são encerrados; os outros recebem SIGTERM e, depois de 2 s, SIGKILL.
+- Sem push (`fechar_inclui_push` desligado ou sem remoto), o worktree e o ramo ficam, porque só a pasta principal teria a tarefa.
+- O `AGENTS.md` (passos 4 e 5) e o `processos/entrega.md` descrevem o comando único.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+- Os bloqueios ao abrir tarefa (concluída e não integrada, posse órfã, `task nova` fora da pasta principal, repositório sem remoto) e a lista das abertas ficam para a TASK-CHORE-070.
+- A tabela dos portões do núcleo não foi mudada: o projeto declara `fechar_inclui_push`, e a mudança no núcleo fica anotada para o pacote.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+O teste do processo (C069-5) mostrou que o `sleep` lançado pelo próprio teste é filho do processo de teste, mas não ancestral dele. Por isso o filtro preserva só os ancestrais, e não a árvore toda.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+Regra escrita no `contexto.json` não impediu o trabalho órfão; virou comando. Uma "definição de pronto" verificável vale mais que uma instrução a lembrar.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Não se aplica (melhoria do mentor). Prova de uso: esta própria tarefa é fechada pelo `finalizar` novo, e o resultado aparece na linha final ("concluida, integrada em main e enviada").
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Módulo de integração e `finalizar` integrando implementados; testes do mentor C069-1 a C069-7 aprovados. O fechamento desta tarefa é o primeiro uso real do comando.

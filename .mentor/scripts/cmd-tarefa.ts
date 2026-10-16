@@ -30,6 +30,8 @@ import { pastaDeLogs, recortarResumo } from './executor-gates.ts'
 import { estadoDaRevisao, faltasDaRevisao } from './cmd-revisar.ts'
 import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWorktree } from './posse-de-execucao.ts'
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
+import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
+import { resolverGerados } from './cmd-resolver.ts'
 
 /**
  * Recupera o log completo de uma evidência (de critério ou gate).
@@ -1084,7 +1086,70 @@ export function fatiasDiretas(tarefa: Tarefa, todas: Tarefa[]): Tarefa[] | null 
   return fatias.length ? fatias : null
 }
 
-function finalizarCoordenadora(id: string, caminho: string, tarefa: Tarefa, fatias: Tarefa[]): void {
+interface Integracao {
+  readonly arvore: string
+  readonly ramo: string
+  readonly ramoPrincipal: string
+  readonly push: boolean
+}
+
+/**
+ * Num worktree de tarefa (`versionamento.worktree_por_tarefa`), fechar integra (TASK-CHORE-069): o
+ * finalizar leva a tarefa a main, envia e limpa. Fora disso (projeto sem worktree por tarefa ou na
+ * propria pasta principal) devolve null e o fechamento segue como antes.
+ */
+function integracaoDaTarefa(raiz: string, ctx: Contexto): Integracao | null {
+  const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean }
+  if (v.worktree_por_tarefa !== true) return null
+  const identidade = identidadeDoWorktree(raiz)
+  if (!identidade || identidade.integracao) return null
+  const ramoPrincipal = v.ramo_principal ?? 'main'
+  const arvore = arvoreDeIntegracao(raiz, ramoPrincipal)
+  if (!arvore) throw new Error(`Nenhuma pasta do repositório está em ${ramoPrincipal}: sem a pasta principal, a tarefa não tem onde ser integrada.`)
+  const ramo = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: raiz, encoding: 'utf8' }).stdout.trim()
+  return { arvore, ramo, ramoPrincipal, push: v.fechar_inclui_push === true }
+}
+
+const gitNaPasta = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' })
+
+/** Commita tudo o que estiver pendente no worktree da tarefa (o worktree e' so' dela). */
+function commitarPendente(raiz: string, mensagem: string): boolean {
+  if (!gitNaPasta(raiz, 'status', '--porcelain').stdout.trim()) return false
+  gitNaPasta(raiz, 'add', '-A')
+  const r = gitNaPasta(raiz, 'commit', '-q', '-m', mensagem)
+  if (r.status !== 0) throw new Error(`commit falhou: ${(r.stderr || r.stdout).trim()}`)
+  return true
+}
+
+/** Passos 4 e 5 do fechamento: levar a main, enviar, encerrar processos e apagar worktree e ramo. */
+function integrarELimpar(id: string, raiz: string, integ: Integracao): void {
+  const { hash, enviado } = integrarEEnviar(raiz, integ.arvore, integ.ramo, integ.ramoPrincipal, { push: integ.push, resolverGerados: () => { resolverGerados(raiz) } })
+  if (!enviado) {
+    console.log(`${id} concluida e integrada em ${integ.ramoPrincipal} (${hash}), sem envio: ${integ.push ? 'o repositório não tem remoto' : 'versionamento.fechar_inclui_push não está ligado'}. Worktree e ramo ficam até o envio.`)
+    return
+  }
+  const encerrados = encerrarProcessosDaPasta(raiz)
+  removerWorktreeIntegrado(integ.arvore, raiz, integ.ramo, integ.ramoPrincipal, true)
+  console.log(
+    `${id} concluida, integrada em ${integ.ramoPrincipal} e enviada (${hash}); worktree e ramo ${integ.ramo} apagados` +
+      (encerrados.length ? `; processo(s) encerrado(s) na pasta: ${encerrados.join(', ')}.` : '.'),
+  )
+}
+
+function falharIntegracao(id: string, e: unknown): void {
+  const motivo = e instanceof Error ? e.message : String(e)
+  registrarRecusa('task finalizar', id, [motivo])
+  console.error(`Nao da para fechar ${id}: ${motivo}`)
+  process.exitCode = 1
+}
+
+function finalizarCoordenadora(
+  id: string,
+  caminho: string,
+  tarefa: Tarefa,
+  fatias: Tarefa[],
+  integracaoNaPrincipal: { mensagem: string; push: boolean; ramoPrincipal: string } | null = null,
+): void {
   const impedimentos: string[] = []
   if (tarefa.estado === 'concluida' || tarefa.estado === 'cancelada') impedimentos.push(`estado e "${tarefa.estado}"`)
 
@@ -1124,14 +1189,65 @@ function finalizarCoordenadora(id: string, caminho: string, tarefa: Tarefa, fati
   regenerarTudo()
   const resumo = fatias.map((f) => `${f.id} (${f.estado === 'cancelada' ? (f.absorvida_por ? 'absorvida' : 'cancelada') : 'concluida'})`).join(', ')
   console.log(`${id} concluida como coordenadora de ${fatias.length} fatia(s): ${resumo}.`)
+  if (integracaoNaPrincipal) {
+    // A coordenadora nao tem ramo: fecha na pasta principal, so' com os registros do mentor (TASK-CHORE-069).
+    const c = caminhos()
+    gitNaPasta(c.raiz, 'add', '-A', '--', relative(c.raiz, c.docs))
+    const commit = gitNaPasta(c.raiz, 'commit', '-q', '-m', integracaoNaPrincipal.mensagem)
+    if (commit.status !== 0) { falharIntegracao(id, new Error(`commit falhou: ${(commit.stderr || commit.stdout).trim()}`)); return }
+    if (integracaoNaPrincipal.push && temRemoto(c.raiz)) {
+      const envio = gitNaPasta(c.raiz, 'push', '-q', 'origin', integracaoNaPrincipal.ramoPrincipal)
+      if (envio.status !== 0) { falharIntegracao(id, new Error(`push recusado: ${envio.stderr.trim()}. Integre a origin e envie.`)); return }
+      console.log(`${id} commitada e enviada em ${integracaoNaPrincipal.ramoPrincipal}.`)
+    }
+  }
 }
 
 export function finalizar(id: string, flags: Flags = {}): void {
   const c = caminhos()
   const { caminho, tarefa } = localizar(id)
   const fatias = fatiasDiretas(tarefa, carregarTarefas())
-  if (fatias) { finalizarCoordenadora(id, caminho, tarefa, fatias); return }
   const ctx = carregarContexto()
+  if (fatias) {
+    const v = (ctx['versionamento'] ?? {}) as { worktree_por_tarefa?: boolean; ramo_principal?: string; fechar_inclui_push?: boolean }
+    const naPrincipal = v.worktree_por_tarefa === true && identidadeDoWorktree(c.raiz)?.integracao === true
+    if (naPrincipal) {
+      try {
+        conferirArvoreDeIntegracao(c.raiz, v.ramo_principal ?? 'main')
+        const mensagem = conferirMensagemDeCommit(id, flags['commit'])
+        finalizarCoordenadora(id, caminho, tarefa, fatias, { mensagem, push: v.fechar_inclui_push === true, ramoPrincipal: v.ramo_principal ?? 'main' })
+      } catch (e) {
+        falharIntegracao(id, e)
+      }
+      return
+    }
+    finalizarCoordenadora(id, caminho, tarefa, fatias)
+    return
+  }
+
+  let integ: Integracao | null = null
+  try {
+    integ = integracaoDaTarefa(c.raiz, ctx)
+    if (integ) {
+      // Concluida e ainda fora da main: retoma a integracao de onde parou.
+      if (tarefa.estado === 'concluida') {
+        if (gitNaPasta(c.raiz, 'status', '--porcelain').stdout.trim()) commitarPendente(c.raiz, conferirMensagemDeCommit(id, flags['commit']))
+        integrarELimpar(id, c.raiz, integ)
+        return
+      }
+      conferirMensagemDeCommit(id, flags['commit'])
+      conferirArvoreDeIntegracao(integ.arvore, integ.ramoPrincipal)
+      // A main tem commits que o ramo nao tem? O pendente vira commit antes, para o merge nao recusar.
+      if (temRemoto(c.raiz)) gitNaPasta(c.raiz, 'fetch', '-q', 'origin')
+      if (principalAFrente()) {
+        commitarPendente(c.raiz, `wip(${id}): estado antes de trazer ${integ.ramoPrincipal}`)
+        trazerPrincipal(c.raiz, integ.ramoPrincipal, () => { resolverGerados(c.raiz) })
+      }
+    }
+  } catch (e) {
+    falharIntegracao(id, e)
+    return
+  }
   const impedimentos: string[] = []
   let melhoriaDoMentor = false
   if (tarefa.commit_base) {
@@ -1641,6 +1757,15 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   const ctxAtualizado = regenerarTudoEDevolverContexto()
   console.log(`${id} concluida.`)
+  if (integ) {
+    try {
+      commitarPendente(c.raiz, flags['commit'] as string)
+      integrarELimpar(id, c.raiz, integ)
+    } catch (e) {
+      falharIntegracao(id, e)
+      console.error(`A tarefa ficou concluída no ramo ${integ.ramo}. Rode de novo para retomar: node mentor.mjs task finalizar ${id}`)
+    }
+  }
 
   // O lembrete da revisao geral e' conferido aqui porque e' aqui que a contagem muda.
   const revisaoGeral = estadoDaRevisaoGeral(ctxAtualizado)

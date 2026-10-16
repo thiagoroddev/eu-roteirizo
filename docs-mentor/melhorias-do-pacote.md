@@ -32,6 +32,22 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Fechar a tarefa integra na main, envia e limpa (TASK-CHORE-069)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-069, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26 apareceram 15 tarefas concluídas fora da main e vários worktrees abertos, embora as IAs tivessem confirmado o fechamento. A CHORE-058 (08/10) parou no commit, porque o núcleo diz que o Portão 2 não autoriza o push, e a autorização do projeto estava só em texto (`quem_aprova`). O épico BG-075 foi fechado num clone sem remoto. O `finalizar` só fechava no ramo; o merge, o push e a limpeza dependiam de a IA lembrar.
+- **O que mudou:** num worktree de tarefa, o `task finalizar <ID> --commit "<tipo>(<ID>): ..."` faz tudo:
+  - commita o pendente e traz `origin/main` e `main` para o ramo. Os gerados são resolvidos pelo `resolver-gerados`; conflito em código faz `merge --abort` e para;
+  - fecha com as checagens de sempre;
+  - commita, faz o fast-forward na pasta principal e o push, com nova tentativa se a origin andou;
+  - encerra os processos da pasta (nunca a própria sessão);
+  - apaga o worktree e o ramo, só depois de conferir que o ramo está na `main` e na `origin/main`.
+
+  Uma tarefa concluída e ainda fora da main retoma a integração ao rodar o comando de novo. A coordenadora de épico fecha na pasta principal, com commit e push. O campo `versionamento.fechar_inclui_push` substitui a frase em `quem_aprova`.
+- **Arquivos:** `.mentor/scripts/integracao.ts` (novo), `.mentor/scripts/cmd-tarefa.ts`, `.mentor/esquemas/contexto.json`, `.mentor/processos/entrega.md`; no projeto, `docs-mentor/contexto.json` e `AGENTS.md`.
+- **Testes:** C069-1 a C069-7 em `docs-mentor/melhorias-do-pacote.test.ts`, com repositórios temporários (remoto falso, pasta principal e worktree): integração completa, conflito em código sem mudança, pasta principal suja ou fora da main, push recusado e reintegrado, processo encerrado sem atingir o próprio, ramo fora da main não apagado e formato da mensagem. A própria CHORE-069 foi fechada pelo comando novo.
+- **No pacote:** levar o módulo, a ligação no `finalizar` e o campo do esquema; alinhar o núcleo (tabela dos portões) com `fechar_inclui_push`.
+
 ### Índice de concluídas pela data real, com as 100 mais recentes e arquivo por mês (TASK-CHORE-068)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-068, sobre o pacote v0.16.0.

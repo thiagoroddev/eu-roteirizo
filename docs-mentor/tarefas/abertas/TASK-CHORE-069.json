@@ -181,7 +181,26 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "16/10/26 11:18",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-069\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:982949) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 11:22",
+      "commit_execucao": "7b3dcc42e9967ff911b13300b8dba098113c2647",
+      "arvore_hash": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-069-testes-1792160566802.log",
+      "chave_cache": "967bbdf966931a6ae5df4bb772fb81847b61a3a9291ab2031350c0d050fd5604",
+      "digest_insumos": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
   "validacao": "pendente",
   "validado_em": null,

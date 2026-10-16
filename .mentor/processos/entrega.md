@@ -158,3 +158,7 @@ já estava publicada. O remoto não se moveu, porque git recusa sobrescrever tag
 Bastaria um `--force` para o estrago sair de local e virar público, sem erro na tela. E a instalação
 por gerenciador nunca funcionou enquanto só se rodava da pasta local, apesar de documentada como se
 funcionasse.
+
+## Fechar é integrar (worktree por tarefa)
+
+Com `versionamento.worktree_por_tarefa`, o `task finalizar <ID> --commit "<tipo>(<ID>): ..."` rodado no worktree da tarefa faz o fechamento inteiro: traz o ramo principal (remoto e local) para o ramo, fecha, commita, leva ao ramo principal da pasta principal, envia se `versionamento.fechar_inclui_push`, encerra os processos que rodam de dentro do worktree e apaga worktree e ramo depois de conferir que o ramo está no principal e no remoto. Conflito em código, pasta principal fora do ramo principal ou com alterações param antes de fechar. Tarefa já concluída e ainda fora do principal retoma a integração ao rodar o comando de novo. A coordenadora de épico, que não tem ramo, fecha na pasta principal com `--commit`.
