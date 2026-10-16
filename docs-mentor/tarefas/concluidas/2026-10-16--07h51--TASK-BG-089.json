@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratório: salvar e carregar a malha em arquivo (eu-roteirizo/routing-graph-snapshot/v1, botões Salvar malha em arquivo e Carregar malha de arquivo; 'Baixar Malha OSM' continua sendo o botão que tenta a Overpass) e semáforos do A* por tempo guardados no IndexedDB do laboratório pela impressão digital da malha e entregues prontos ao worker, sem a Overpass",
   "fatia_de": "TASK-BG-084",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "16/10/26 03:54",
   "iniciada_em": "16/10/26 03:54",
   "commit_base": "29c112fa54917c93bc4e33ca93dc9ae5200bfa0d",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 07:51",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/browser/graphSnapshot.ts - novo: toGraphSnapshot (malha + perfil: motor, premissas, custos de tempo, semáforos) e parseGraphSnapshot (valida o formato eu-roteirizo/routing-graph-snapshot/v1, refaz os Map e confere a impressão digital gravada)",
@@ -252,18 +252,32 @@
       "chave_cache": "5db2da443c2175292d5c2f83deca8b8edf0487dedeb91f97d54e150c2b2f82f4",
       "digest_insumos": "036b8c4dc70442b9b26cfb55e43b38138a665157",
       "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "operador validou no laboratorio em 16/10/26: carregar malha de arquivo e rodar sem Overpass",
+      "executado_em": "16/10/26 07:50",
+      "commit_execucao": "9013bcff2ed34ed28f8f567a1a21a3ac881a99cc",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
     }
   },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "16/10/26 07:50",
+  "validacao_motivo": "operador validou no laboratorio em 16/10/26: carregar malha de arquivo e rodar sem Overpass",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--07h51--TASK-BG-089--estudo-humano.md",
   "plano_do_epico": null
 }

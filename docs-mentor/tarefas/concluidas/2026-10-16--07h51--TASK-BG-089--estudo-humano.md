@@ -73,4 +73,4 @@ Pronto para testar no laboratório (`npm run lab`), mesmo com a Overpass fora do
 5. Pontos de atenção: carregar um arquivo de outra área deve avisar "N entrega(s) fora da área da malha"; um arquivo qualquer (não malha) deve aparecer como "Arquivo de malha recusado".
 
 ## Desfecho e Validacao Real
-Malha em arquivo, botões e semáforos guardados implementados. O gate de testes foi registrado vermelho antes da implementação, e os resultados finais dos gates ficam em `gates` no JSON. O arquivo real do operador é lido e volta idêntico. A validação manual no navegador fica com o roteiro acima.
+Malha em arquivo, botões e semáforos guardados implementados. O gate de testes foi registrado vermelho antes da implementação, e os resultados finais dos gates ficam em `gates` no JSON. O arquivo real do operador é lido e volta idêntico. Validação manual: o operador carregou a malha de arquivo no laboratório e rodou sem a Overpass, e aprovou em 16/10/26 ("ok validado"). Portão 2 autorizado em 16/10/26 ("sim").
