@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: ao abrir ou retomar tarefa, listar todas as abertas (em execução com worktree e último commit, pausadas com motivo, concluídas não integradas); limites de 3 em execução e 3 pausadas no repositório e 1 ativa e 1 pausada por worktree; bloquear concluída não integrada, posse órfã, task nova fora da pasta principal e repositório sem remoto",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "16/10/26 10:09",
   "iniciada_em": "16/10/26 11:34",
   "commit_base": "745ae31645e9cf214d932dc629457bc507bc4533",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 11:51",
   "plano": {
     "muda": [
       ".mentor/scripts/panorama.ts - novo: tarefas abertas lidas dos ramos locais (em execução, pausada com motivo, concluída fora da main), worktree e último commit de cada uma, posse órfã; texto da lista; bloqueios para abrir (concluída fora da main, posse órfã, sem remoto, limites do repositório e do worktree)",
@@ -182,18 +182,32 @@
       "chave_cache": "9e61ff3a29645ad684230b687aea26d91d153389ba7b6043571965e12e4036f8",
       "digest_insumos": "5156e2f59b7305d0bfddebf47ce1455ad16c0edb",
       "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 11:51",
+      "commit_execucao": "0a44dd08870d0c5c834e4d1fb9c3ec1537b72a6a",
+      "arvore_hash": "5156e2f59b7305d0bfddebf47ce1455ad16c0edb",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2)",
+      "ressalva": null,
+      "vermelho_em": null
     }
   },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 11:51",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2)",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--11h51--TASK-CHORE-070--estudo-humano.md",
   "plano_do_epico": null
 }

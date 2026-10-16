@@ -37,4 +37,4 @@ Estado que vive em ramos precisa ser lido dos ramos: o JSON da `main` não diz o
 Não se aplica (melhoria do mentor). Para ver: `node mentor.mjs doctor` mostra a linha "Tarefas abertas no repositório", e o próximo `task iniciar` imprime a lista antes de começar.
 
 ## Desfecho e Validacao Real
-Lista das abertas, limites e bloqueios implementados; testes do mentor C070-1 a C070-6 aprovados, junto com os C069. O `doctor` real mostra a CHORE-060 pausada.
+Lista das abertas, limites e bloqueios implementados; testes do mentor C070-1 a C070-6 aprovados, junto com os C069. O `doctor` real mostra a CHORE-060 pausada. Portão 2 autorizado pelo operador em 16/10/26 ("sim").
