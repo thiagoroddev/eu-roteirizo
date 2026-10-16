@@ -19,7 +19,11 @@ import {
   saveActiveLabSession,
   loadActiveLabSession,
   clearActiveLabSession,
+  loadLabAssumptions,
+  saveLabAssumptions,
+  LAB_ASSUMPTIONS_KEY,
 } from "./storage";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 import { createIndividualScenario } from "../core/scenario";
 import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
@@ -260,5 +264,25 @@ describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
     expect(retrievedFromMemory?.runId).toBe("run_quota_fail_001");
 
     simulateStorageQuotaErrorForTest(false);
+  });
+});
+
+describe("browser/storage.ts - premissas salvas da bancada (TASK-BG-087)", () => {
+  const memoria = new Map<string, string>();
+  const stub = { getItem: (k: string) => memoria.get(k) ?? null, setItem: (k: string, v: string) => void memoria.set(k, v), removeItem: (k: string) => void memoria.delete(k) };
+  beforeEach(() => {
+    memoria.clear();
+    if (typeof (globalThis as { localStorage?: unknown }).localStorage === "undefined") Object.defineProperty(globalThis, "localStorage", { value: stub, configurable: true });
+    else globalThis.localStorage.removeItem(LAB_ASSUMPTIONS_KEY);
+  });
+
+  it("a velocidade a pé que vazou da importação do app (5 km/h sem arredondar) volta ao padrão da bancada", () => {
+    saveLabAssumptions({ ...DEFAULT_OPERATIONAL_ASSUMPTIONS, walkingSpeedMps: 5 / 3.6, baseDeliverySeconds: 150 });
+    expect(loadLabAssumptions()).toMatchObject({ walkingSpeedMps: DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps, baseDeliverySeconds: 150 });
+  });
+
+  it("a velocidade escolhida no modal (duas casas) é mantida", () => {
+    saveLabAssumptions({ ...DEFAULT_OPERATIONAL_ASSUMPTIONS, walkingSpeedMps: 1.39 });
+    expect(loadLabAssumptions().walkingSpeedMps).toBe(1.39);
   });
 });

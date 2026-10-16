@@ -1,0 +1,261 @@
+{
+  "id": "TASK-BG-087",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: a comparação padrão deve refletir o tempo total do operador; hoje a fórmula Tempo Balanceado pesa a caminhada 1,5 e usa 1,39 m/s do JSON do app, e o operador declarou 1,0 m/s e peso 1; decidir o padrão do ranking e da velocidade a pé",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "15/10/26 20:36",
+  "iniciada_em": "16/10/26 18:02",
+  "commit_base": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+  "concluida_em": "16/10/26 19:02",
+  "plano": {
+    "muda": [
+      "src/types/routing.ts - DEFAULT_ROUTING_CONFIG.walkingSpeedKmh de 5 para 3.6 (1 m/s, ritmo declarado pelo operador)",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.ts - walkingSpeedKmh sai do APP_TO_BENCH e vai para os parametros do app nao aplicados: o app nao tem campo para editar, o valor do JSON e so o padrao; describeParameterSources passa a dizer 'laboratorio' para a velocidade a pe",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts - loadLabAssumptions devolve o padrao (1,0 m/s) quando a velocidade salva e exatamente 5/3,6, o valor que vazou da importacao do app; valor escolhido no modal (2 casas) e mantido",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - formula inicial e de reinicio passa de Distancia Veicular Pura para Tempo Operacional Modelado (mesmo padrao do CLI)",
+      "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts - mapeamento sem a velocidade a pe; fonte 'laboratorio'; demais parametros do app continuam aplicados",
+      "__utilidades-back-office__/routing-lab/browser/storage.test.ts - velocidade vazada (5/3,6) volta a 1,0; 1,39 do modal e mantido",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - tela abre com Tempo Operacional Modelado (ajuste do que depender do padrao antigo)",
+      "src/__tests__/services/routeExport.test.ts - 3,6 km/h so como padrao de rotas novas; rota salva mantem o valor gravado",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.tsx - ao abrir, o modal parte da formula ativa (antes guardava a primeira que recebeu e destacava outro modelo); botoes de modelo com aria-pressed",
+      "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx - modelo marcado ao abrir depois de a formula ativa mudar com o modal fechado; fechar sem salvar volta a ativa"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Rota nova no app nasce com 3,6 km/h; rota ja salva mantem o valor gravado",
+        "teste": "src/__tests__/utils/routing/estimates.test.ts e teste de normalizeRoutingConfig (valor gravado vence o padrao)"
+      },
+      {
+        "texto": "Importar no laboratorio um JSON do app com walkingSpeedKmh 5 mantem 1,0 m/s da bancada; velocidade do veiculo e tempos de entrega do app continuam aplicados; a origem da velocidade a pe aparece como laboratorio",
+        "teste": "__utilidades-back-office__/routing-lab/core/referenceEvaluation.test.ts"
+      },
+      {
+        "texto": "Premissas salvas no navegador com 1,3888... m/s carregam 1,0 m/s; 1,39 m/s gravado pelo modal e mantido",
+        "teste": "__utilidades-back-office__/routing-lab/browser/storage.test.ts"
+      },
+      {
+        "texto": "A tela do laboratorio abre e reinicia com Tempo Operacional Modelado; Tempo Balanceado continua disponivel com caminhada x1,5",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+      },
+      {
+        "texto": "Gates tipos, lint, testes e build verdes",
+        "teste": "node mentor.mjs task gates TASK-BG-087"
+      },
+      {
+        "texto": "Ao abrir 'Ajustar pesos da avaliacao', o botao de modelo marcado e o da formula ativa, mesmo que ela tenha mudado com o modal fechado; trocar e fechar sem salvar nao muda a ativa",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/FormulaEditorModal.test.tsx > ao abrir, marca o modelo da formula ativa"
+      }
+    ],
+    "pedido_original": "Mantenedor, 16/10/26: 'BG-087: formula e velocidade de caminhada padrao iguais as do operador (1 m/s).' Decisoes em 16/10/26: velocidade 'App e lab' e formula 'Tempo Modelado'.",
+    "solucao_sugerida": "Formula e velocidade de caminhada padrao iguais as do operador (1 m/s).",
+    "alternativas_profissionais": [
+      {
+        "pratica": "So o lab ignora a velocidade do JSON",
+        "pegaria_o_caso": "sim no lab, mas app e lab divergem na caminhada",
+        "custo": "baixo; recusada pelo mantenedor"
+      },
+      {
+        "pratica": "So o padrao do app",
+        "pegaria_o_caso": "nao para romaneios ja exportados (5 km/h gravado)",
+        "custo": "baixo; recusada pelo mantenedor"
+      },
+      {
+        "pratica": "Criar no app um campo para editar a velocidade a pe",
+        "pegaria_o_caso": "sim e daria ao operador o controle",
+        "custo": "UI nova no app; fora do pedido, pode virar tarefa se a velocidade variar"
+      }
+    ],
+    "problema_canonico": "sem nome canonico (calibracao de parametro padrao e procedencia de configuracao)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: as duas decisoes seguem o ritmo declarado pelo operador.",
+      "o_que_preocupa": "Rodadas antigas (1,39 m/s, Tempo Balanceado) deixam de ser comparaveis com as novas; rotas ja salvas no app seguem com 5 km/h nas estimativas.",
+      "o_que_existe_pronto_80_porcento": "PRESET_MODELED_TIME ja existe e e o padrao do CLI; o modal da bancada ja edita a velocidade."
+    },
+    "impacto": "App: estimativa de caminhada de rotas novas fica mais longa (3,6 km/h). Laboratorio: velocidade a pe deixa de vir do JSON do app; tela abre com Tempo Operacional Modelado. Nao muda receitas, agrupamento, motores nem o preset Tempo Balanceado.",
+    "riscos": [
+      "Rodadas antigas incomparaveis com as novas (data de corte 16/10/26 registrada).",
+      "Testes que fixam 5 km/h ou a formula de distancia como padrao precisam de ajuste."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram formula e velocidade padrao iguais as do operador; proponho trocar 1 constante do app, tirar 1 linha do mapeamento app->bancada, corrigir o valor vazado no navegador e trocar a formula inicial da tela. Y e do tamanho de X: sem artefato novo alem dos testes.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Laboratorio: importar o JSON do teste A e conferir 1,0 m/s no modal e Tempo Operacional Modelado na formula; App: criar rota nova e ver a estimativa de caminhada a 3,6 km/h.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": "Sem ADR especifica. Mapeamento app->bancada vem da TASK-BG-032 (referenceEvaluation); esta tarefa tira dele so a velocidade a pe, mantendo os demais.",
+    "reuso": {
+      "existentes": [
+        "PRESET_MODELED_TIME (formulas/presets.ts)",
+        "mapAppRoutingConfigToAssumptions/describeParameterSources (referenceEvaluation.ts)",
+        "DEFAULT_OPERATIONAL_ASSUMPTIONS (1,0 m/s, core/types.ts)"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "formula e premissas da avaliacao do laboratorio",
+          "origem": "docs-mentor/skills/solvers-de-roteirizacao"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "testes do mapeamento, do valor vazado e do padrao da tela",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Mudancas pequenas, mas o padrao e lido em app, bancada e testes."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "16/10/26 18:57",
+      "commit_execucao": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+      "arvore_hash": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-087-tipos-1792187862265.log",
+      "chave_cache": "8e14366333f171594408a3e5d00bce60bc4acf4b2bbc94c7a4bf1ab42f8a8d01",
+      "digest_insumos": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "16/10/26 18:58",
+      "commit_execucao": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+      "arvore_hash": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-087-lint-1792187889852.log",
+      "chave_cache": "380d434e834102a06e1c11815aea588f6cbf2a3854b7eee0f1d5c04defb5e7ba",
+      "digest_insumos": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-087\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1149761) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 18:58",
+      "commit_execucao": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+      "arvore_hash": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-087-testes-1792187931767.log",
+      "chave_cache": "baa8541fde1c2078e7beabf6322d9c7a22ef2ddafa37235ea73fcb8383ab212a",
+      "digest_insumos": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "vermelho_dispensado": {
+        "dispensado_em": "16/10/26 19:02",
+        "motivo": "Prova por mutacao em 16/10/26: com LaboratoryPage.tsx revertido (git stash) o teste 'abre com a formula do tempo total do operador' falhou (1 failed) e passou com a mudanca; o teste do FormulaEditorModal 'ao abrir, marca o modelo da formula ativa' falhou com aria-pressed ausente antes da correcao e passou depois; o de storage depende do valor 5/3,6 que o codigo antigo devolvia."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 18:59",
+      "commit_execucao": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+      "arvore_hash": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-087-build-1792187949443.log",
+      "chave_cache": "e1493462f1e4633f9479c8f08b1f36fdbcb81e74fac8c06eaa3f61f76a5be95a",
+      "digest_insumos": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor validou no laboratorio do worktree (npm run dev:lab) em 16/10/26: a tela abriu com a formula Tempo Operacional Modelado; o modal Ajustar pesos destacava Tempo Balanceado, defeito corrigido na tarefa (estado do modal sincronizado ao abrir, aria-pressed) e coberto por teste; apos a correcao respondeu 'validado, pode fechar'.",
+      "executado_em": "16/10/26 19:02",
+      "commit_execucao": "d8cff7f637825ad7ddedf59adaf3d7ce3ca5e468",
+      "arvore_hash": "a1e22427dbebf54b62a457f0af7dd1de9ba3411d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "16/10/26 19:02",
+  "validacao_motivo": "Mantenedor validou no laboratorio do worktree (npm run dev:lab) em 16/10/26: a tela abriu com a formula Tempo Operacional Modelado; o modal Ajustar pesos destacava Tempo Balanceado, defeito corrigido na tarefa (estado do modal sincronizado ao abrir, aria-pressed) e coberto por teste; apos a correcao respondeu 'validado, pode fechar'.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--19h02--TASK-BG-087--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Velocidade a pe padrao passa a 1 m/s no app (3,6 km/h em rotas novas) e no laboratorio, que deixa de copiar a velocidade do JSON do app e corrige o 5 km/h vazado no navegador; a bancada abre com Tempo Operacional Modelado, como o CLI.",
+    "aprendizados": [
+      "O app nao tem campo para a velocidade a pe: o valor no JSON exportado e sempre o padrao, nunca o ritmo do operador.",
+      "Premissas do laboratorio ficam no localStorage e sobrevivem a mudanca de padrao; valor vazado precisa de correcao na leitura.",
+      "Rodadas anteriores a 16/10/26 usam 1,39 m/s e nao se comparam com as novas."
+    ],
+    "limites_conhecidos": [
+      "Rotas ja salvas no app seguem com 5 km/h nas estimativas do app.",
+      "Sem campo no app para editar a velocidade a pe."
+    ]
+  }
+}

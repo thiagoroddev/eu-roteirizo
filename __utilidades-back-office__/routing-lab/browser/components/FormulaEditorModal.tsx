@@ -45,6 +45,13 @@ export interface FormulaEditorModalProps {
 export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: FormulaEditorModalProps) => {
   const [currentFormula, setCurrentFormula] = useState<FormulaDefinition>(formula);
 
+  // O modal fica montado fechado: ao abrir, parte da fórmula ativa da bancada, e não da última vista (TASK-BG-087).
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setCurrentFormula(formula);
+  }
+
   if (!isOpen) return null;
 
   const validation = validateFormula(currentFormula);
@@ -87,6 +94,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               <button
                 type="button"
                 onClick={() => handleApplyPreset(PRESET_VEHICLE_DISTANCE)}
+                aria-pressed={currentFormula.id === PRESET_VEHICLE_DISTANCE.id}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_VEHICLE_DISTANCE.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}
@@ -96,6 +104,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               <button
                 type="button"
                 onClick={() => handleApplyPreset(PRESET_TOTAL_DISTANCE)}
+                aria-pressed={currentFormula.id === PRESET_TOTAL_DISTANCE.id}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_TOTAL_DISTANCE.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}
@@ -105,6 +114,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               <button
                 type="button"
                 onClick={() => handleApplyPreset(PRESET_MODELED_TIME)}
+                aria-pressed={currentFormula.id === PRESET_MODELED_TIME.id}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_MODELED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}
@@ -114,6 +124,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               <button
                 type="button"
                 onClick={() => handleApplyPreset(PRESET_BALANCED_TIME)}
+                aria-pressed={currentFormula.id === PRESET_BALANCED_TIME.id}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_BALANCED_TIME.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}
@@ -123,6 +134,7 @@ export const FormulaEditorModal = ({ isOpen, formula, onClose, onSave }: Formula
               <button
                 type="button"
                 onClick={() => handleApplyPreset(PRESET_SPIKE003_HYPOTHESIS)}
+                aria-pressed={currentFormula.id === PRESET_SPIKE003_HYPOTHESIS.id}
                 className={`px-2.5 py-1 text-xs rounded-md border ${
                   currentFormula.id === PRESET_SPIKE003_HYPOTHESIS.id ? "border-primary bg-primary/10 font-semibold text-primary" : "border-input bg-background hover:bg-muted text-foreground"
                 }`}

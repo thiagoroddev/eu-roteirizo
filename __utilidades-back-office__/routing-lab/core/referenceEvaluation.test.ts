@@ -26,7 +26,8 @@ import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 import { COLUMN_NAMES } from "../../../src/constants";
 import type { DeliveryPoint, PlannedRoute, RoutingConfig } from "../../../src/types/routing";
 
-const APP_CONFIG: RoutingConfig = { walkingSpeedKmh: 5, deliveryBaseSeconds: 120, deliveryPerPackageSeconds: 30, vehicleSpeedKmh: 25, autoRadiusMeters: 30 };
+// Caminhada a 3,6 km/h = 1,0 m/s da bancada: o oráculo do app e o laboratório usam o mesmo ritmo (TASK-BG-087).
+const APP_CONFIG: RoutingConfig = { walkingSpeedKmh: 3.6, deliveryBaseSeconds: 120, deliveryPerPackageSeconds: 30, vehicleSpeedKmh: 25, autoRadiusMeters: 30 };
 
 // Três endereços residenciais; a parada humana "z-primeira" vem antes de "a-segunda" apesar dos ids.
 const COORDS = [
@@ -78,7 +79,7 @@ const reference = (stops: LabStop[] = humanStops, extra: Partial<ExportedRouteRe
 const appAssumptions = { ...mapAppRoutingConfigToAssumptions(APP_CONFIG, { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, stopOverheadSeconds: 0 }).assumptions };
 const geodesic = () => ({
   roadProvider: new SyntheticRoadProvider({ detourFactor: 1, vehicleSpeedKmH: 25 }),
-  walkingProvider: new LocalWalkingProvider(null, { fallbackOnUnreachable: true, walkingSpeedMps: 5 / 3.6 }),
+  walkingProvider: new LocalWalkingProvider(null, { fallbackOnUnreachable: true, walkingSpeedMps: DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps }),
 });
 const context = {
   version: 1 as const,
@@ -188,21 +189,28 @@ describe("core/referenceEvaluation.ts - roteiro humano avaliado pelo motor do la
 
   it("mapeia route.config para OperationalAssumptions", () => {
     const bench = { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, stopOverheadSeconds: 60, accessPolicy: "one_way" as const };
-    const mapped = mapAppRoutingConfigToAssumptions({ ...APP_CONFIG, deliveryBaseSeconds: 150, deliveryPerPackageSeconds: 20, vehicleSpeedKmh: 30 }, bench);
-    expect(mapped.assumptions).toEqual({ ...bench, walkingSpeedMps: 5 / 3.6, vehicleSpeedKmH: 30, baseDeliverySeconds: 150, additionalPackageSeconds: 20 });
-    expect(mapped.applied).toEqual(["walkingSpeedMps", "vehicleSpeedKmH", "baseDeliverySeconds", "additionalPackageSeconds"]);
-    expect(mapped.unmapped).toEqual([{ key: "autoRadiusMeters", value: 30 }]);
+    // O JSON do app sempre traz a velocidade a pé padrão (o app não tem campo para editá-la): a bancada mantém a dela (TASK-BG-087).
+    const mapped = mapAppRoutingConfigToAssumptions({ ...APP_CONFIG, walkingSpeedKmh: 5, deliveryBaseSeconds: 150, deliveryPerPackageSeconds: 20, vehicleSpeedKmh: 30 }, bench);
+    expect(mapped.assumptions).toEqual({ ...bench, vehicleSpeedKmH: 30, baseDeliverySeconds: 150, additionalPackageSeconds: 20 });
+    expect(mapped.assumptions.walkingSpeedMps).toBe(DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps);
+    expect(mapped.applied).toEqual(["vehicleSpeedKmH", "baseDeliverySeconds", "additionalPackageSeconds"]);
+    expect(mapped.unmapped).toEqual([
+      { key: "walkingSpeedKmh", value: 5 },
+      { key: "autoRadiusMeters", value: 30 },
+    ]);
     expect(mapped.issues).toEqual([]);
 
     const invalid = mapAppRoutingConfigToAssumptions({ ...APP_CONFIG, walkingSpeedKmh: 0, vehicleSpeedKmh: Number.NaN }, bench);
     expect(invalid.assumptions.walkingSpeedMps).toBe(bench.walkingSpeedMps);
     expect(invalid.assumptions.vehicleSpeedKmH).toBe(bench.vehicleSpeedKmH);
-    expect(invalid.issues).toHaveLength(2);
+    expect(invalid.issues).toHaveLength(1);
+    expect(invalid.unmapped.map((p) => p.key)).toEqual(["autoRadiusMeters"]);
     expect(mapAppRoutingConfigToAssumptions(null, bench).assumptions).toEqual(bench);
 
     const sources = describeParameterSources(APP_CONFIG, mapped.assumptions);
     expect(sources.find((s) => s.key === "stopOverheadSeconds")?.source).toBe("laboratory");
-    expect(sources.find((s) => s.key === "walkingSpeedMps")?.source).toBe("app");
+    expect(sources.find((s) => s.key === "walkingSpeedMps")?.source).toBe("laboratory");
+    expect(sources.find((s) => s.key === "vehicleSpeedKmH")?.source).toBe("laboratory"); // 30 no banco, 25 no JSON
     expect(sources.find((s) => s.key === "baseDeliverySeconds")?.source).toBe("laboratory"); // 150 no banco, 120 no JSON
   });
 

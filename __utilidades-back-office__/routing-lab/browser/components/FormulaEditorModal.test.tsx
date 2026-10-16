@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { FormulaEditorModal } from "./FormulaEditorModal";
-import { PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS, PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
+import { PRESET_BALANCED_TIME, PRESET_MODELED_TIME, PRESET_SPIKE003_HYPOTHESIS, PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
 import type { FormulaDefinition, MetricField } from "../../formulas/definition";
 
 const terms: readonly [MetricField, string][] = [
@@ -161,5 +161,21 @@ describe("FormulaEditorModal", () => {
 
     expect(screen.getByRole("spinbutton", { name: /Tempo de caminhada/i })).toHaveValue(1.5);
     expect(screen.getByRole("spinbutton", { name: /Tempo de deslocamento do veículo/i })).toHaveValue(1);
+  });
+
+  it("ao abrir, marca o modelo da fórmula ativa, mesmo que ela tenha mudado com o modal fechado (TASK-BG-087)", () => {
+    const props = { onClose: vi.fn(), onSave: vi.fn() };
+    const { rerender } = render(<FormulaEditorModal isOpen formula={PRESET_BALANCED_TIME} {...props} />);
+    rerender(<FormulaEditorModal isOpen={false} formula={PRESET_BALANCED_TIME} {...props} />);
+    rerender(<FormulaEditorModal isOpen formula={PRESET_MODELED_TIME} {...props} />);
+    expect(screen.getByRole("button", { name: "Tempo Modelado (s)" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Tempo Balanceado (s)" })).toHaveAttribute("aria-pressed", "false");
+
+    // Trocar de modelo e fechar sem salvar não muda a fórmula ativa: ao reabrir, volta a ela.
+    fireEvent.click(screen.getByRole("button", { name: "Distância Veicular (m)" }));
+    rerender(<FormulaEditorModal isOpen={false} formula={PRESET_MODELED_TIME} {...props} />);
+    rerender(<FormulaEditorModal isOpen formula={PRESET_MODELED_TIME} {...props} />);
+    expect(screen.getByRole("button", { name: "Tempo Modelado (s)" })).toHaveAttribute("aria-pressed", "true");
+    expect(props.onSave).not.toHaveBeenCalled();
   });
 });

@@ -156,7 +156,7 @@ export interface RoteiroSummary {
 /** Sensible defaults for a new route's config. The delivery times are
  *  ⚙️ MANUAL KNOBs — calibrate on the device smoke (RF-007.1). */
 export const DEFAULT_ROUTING_CONFIG: RoutingConfig = {
-  walkingSpeedKmh: 5,
+  walkingSpeedKmh: 3.6, // 1 m/s, the walking pace the operator declared (TASK-BG-087)
   deliveryBaseSeconds: 120, // ⚙️ MANUAL KNOB — a single-package delivery (2 min; edited in MINUTES)
   deliveryPerPackageSeconds: 30, // ⚙️ MANUAL KNOB — each extra package, photo + app data (edited in seconds)
   vehicleSpeedKmh: 45,

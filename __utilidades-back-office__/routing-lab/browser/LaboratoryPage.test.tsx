@@ -120,6 +120,13 @@ describe("browser/LaboratoryPage.tsx - Bancada Visual", () => {
     expect(screen.getByText(/Executar Receitas Selecionadas/i)).toBeDefined();
   });
 
+  it("abre com a fórmula do tempo total do operador, a mesma do CLI (TASK-BG-087)", () => {
+    render(<LaboratoryPage />);
+
+    expect(screen.getAllByText(PRESET_MODELED_TIME.name).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Distância Veicular Pura")).toBeNull();
+  });
+
   it("exibe controles executáveis de agrupamento com modo individual por padrão", () => {
     render(<LaboratoryPage />);
 
@@ -744,8 +751,9 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(payload.reference.stops).toHaveLength(1);
     expect(payload.endpoints).toEqual({ start: configuredRouteScenario().referenceRoute!.startEndpoint, end: FREE.end });
     expect((screen.getByLabelText("Ponto de Partida") as HTMLSelectElement).value).toBe("externalCoordinate");
-    expect(payload.assumptions).toMatchObject({ walkingSpeedMps: 5 / 3.6, baseDeliverySeconds: 150 });
-    expect(loadLabAssumptions()).toMatchObject({ walkingSpeedMps: 5 / 3.6, baseDeliverySeconds: 150 });
+    // A velocidade a pé fica a da bancada; o resto do perfil do app é aplicado (TASK-BG-087).
+    expect(payload.assumptions).toMatchObject({ walkingSpeedMps: 1.0, baseDeliverySeconds: 150 });
+    expect(loadLabAssumptions()).toMatchObject({ walkingSpeedMps: 1.0, baseDeliverySeconds: 150 });
     expect(screen.getByText(/Parâmetros do app carregados do JSON/)).toBeDefined();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Executar Receitas Selecionadas/i }));

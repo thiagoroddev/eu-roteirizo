@@ -23,18 +23,27 @@ import { measureAnchorWalk } from "./walkBreakdown";
 
 export const HUMAN_REFERENCE_RECIPE_ID = "human-reference";
 
-type MappedKey = "walkingSpeedMps" | "vehicleSpeedKmH" | "baseDeliverySeconds" | "additionalPackageSeconds";
-export type BenchParameterKey = MappedKey | "stopOverheadSeconds" | "accessPolicy" | "serviceTimeModel";
+type MappedKey = "vehicleSpeedKmH" | "baseDeliverySeconds" | "additionalPackageSeconds";
+export type BenchParameterKey = MappedKey | "walkingSpeedMps" | "stopOverheadSeconds" | "accessPolicy" | "serviceTimeModel";
 
 /** Parâmetros do app com par na bancada. Os demais parâmetros da bancada são só do laboratório. */
 const APP_TO_BENCH: readonly { readonly app: keyof RoutingConfig; readonly bench: MappedKey; readonly convert: (value: number) => number; readonly positive: boolean }[] = [
-  { app: "walkingSpeedKmh", bench: "walkingSpeedMps", convert: (kmh) => kmh / 3.6, positive: true },
   { app: "vehicleSpeedKmh", bench: "vehicleSpeedKmH", convert: (kmh) => kmh, positive: true },
   { app: "deliveryBaseSeconds", bench: "baseDeliverySeconds", convert: (seconds) => seconds, positive: false },
   { app: "deliveryPerPackageSeconds", bench: "additionalPackageSeconds", convert: (seconds) => seconds, positive: false },
 ];
 
-const LAB_ONLY_KEYS: readonly BenchParameterKey[] = ["stopOverheadSeconds", "accessPolicy", "serviceTimeModel"];
+/**
+ * A velocidade a pé é da bancada (TASK-BG-087): o app não tem campo para editá-la, então o valor no JSON é
+ * sempre o padrão do app, nunca o ritmo declarado pelo operador.
+ */
+const LAB_ONLY_KEYS: readonly BenchParameterKey[] = ["walkingSpeedMps", "stopOverheadSeconds", "accessPolicy", "serviceTimeModel"];
+
+/** Parâmetros do app sem efeito na bancada, mostrados como "não aplicados". */
+const APP_NOT_APPLIED: readonly { readonly key: keyof RoutingConfig; readonly positive: boolean }[] = [
+  { key: "walkingSpeedKmh", positive: true },
+  { key: "autoRadiusMeters", positive: false },
+];
 
 export interface UnmappedAppParameter {
   readonly key: keyof RoutingConfig;
@@ -44,7 +53,10 @@ export interface UnmappedAppParameter {
 export interface AppAssumptionsMapping {
   readonly assumptions: OperationalAssumptions;
   readonly applied: readonly MappedKey[];
-  /** `autoRadiusMeters` é o raio sugerido ao criar parada à mão no app, não o limite de agrupamento das receitas. */
+  /**
+   * `walkingSpeedKmh` é o padrão do app, sem campo de edição; `autoRadiusMeters` é o raio sugerido ao criar parada
+   * à mão no app, não o limite de agrupamento das receitas.
+   */
   readonly unmapped: readonly UnmappedAppParameter[];
   readonly issues: readonly string[];
 }
@@ -73,7 +85,10 @@ export function mapAppRoutingConfigToAssumptions(config: Partial<RoutingConfig> 
     assumptions[key] = convert(value);
     applied.push(key);
   }
-  const unmapped = validAppValue(config.autoRadiusMeters, false) ? [{ key: "autoRadiusMeters" as const, value: config.autoRadiusMeters }] : [];
+  const unmapped = APP_NOT_APPLIED.flatMap(({ key, positive }) => {
+    const value = config[key];
+    return validAppValue(value, positive) ? [{ key, value }] : [];
+  });
   return { assumptions, applied, unmapped, issues };
 }
 

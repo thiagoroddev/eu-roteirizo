@@ -22,7 +22,7 @@ import type { Recipe } from "../core/recipe";
 import type { FormulaDefinition } from "../formulas/definition";
 import { LabRegistry } from "../core/registry";
 import { stopWalkTotals } from "../core/walkBreakdown";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { PRESET_MODELED_TIME } from "../formulas/presets";
 import type { StepDecisionTrace, CandidateEvaluation } from "../core/trace";
 import { computeHaversineMeters } from "../core/trace";
 import { computeDeliveryServiceSeconds, summarizeDeliveryService } from "../core/evaluateGrouped";
@@ -135,7 +135,7 @@ export const LaboratoryPage = () => {
   const [valhallaStatus, setValhallaStatus] = useState<"checking" | "online" | "offline">("checking");
 
   // 2. Estado de Fórmulas e Registro de Receitas
-  const [formula, setFormula] = useState<FormulaDefinition>(() => initialSession?.formula ?? PRESET_VEHICLE_DISTANCE);
+  const [formula, setFormula] = useState<FormulaDefinition>(() => initialSession?.formula ?? PRESET_MODELED_TIME);
   const [customRecipes, setCustomRecipes] = useState<readonly Recipe[]>([]);
   const baseRegistry = useMemo(() => new LabRegistry(), []);
 
@@ -326,7 +326,7 @@ export const LaboratoryPage = () => {
     setScopeMode("universe");
     setEndpoints({ start: { kind: "free" }, end: { kind: "free" } });
     setGroupingConfig(createDefaultGroupingConfig({ enabled: false }));
-    setFormula(PRESET_VEHICLE_DISTANCE);
+    setFormula(PRESET_MODELED_TIME);
     setSelectedRecipeIdsByMode({
       individual: DEFAULT_INDIVIDUAL_SELECTED,
       grouped: DEFAULT_GROUPED_SELECTED,

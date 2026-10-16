@@ -102,6 +102,12 @@ describe("routeExport", () => {
     expect(normalizeRoutingConfig({ vehicleSpeedKmh: 25 }).vehicleSpeedKmh).toBe(25);
   });
 
+  it("usa 3,6 km/h (1 m/s, ritmo do operador) somente como padrao de novas rotas (TASK-BG-087)", () => {
+    expect(DEFAULT_ROUTING_CONFIG.walkingSpeedKmh).toBe(3.6);
+    expect(normalizeRoutingConfig({}).walkingSpeedKmh).toBe(3.6);
+    expect(normalizeRoutingConfig({ walkingSpeedKmh: 5 }).walkingSpeedKmh).toBe(5);
+  });
+
   it("exporta os dois tempos ativos sem alterar a rota guardada nem os demais parâmetros", () => {
     const savedConfig = { ...DEFAULT_ROUTING_CONFIG, deliveryBaseSeconds: 90, deliveryPerPackageSeconds: 10 };
     const savedRoute = { ...sampleRoute, config: savedConfig };

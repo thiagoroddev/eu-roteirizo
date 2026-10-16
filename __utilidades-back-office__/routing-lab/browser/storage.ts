@@ -289,6 +289,12 @@ export function clearActiveLabSession(): void {
 
 export const LAB_ASSUMPTIONS_KEY = "routing-lab-assumptions";
 
+/**
+ * 5 km/h em m/s sem arredondar: só a importação do app gravava este valor (o modal grava com duas casas).
+ * Desde a TASK-BG-087 a velocidade a pé é da bancada; o valor vazado volta ao padrão ao carregar.
+ */
+const APP_DEFAULT_WALKING_SPEED_MPS = 5 / 3.6;
+
 export function loadLabAssumptions(): OperationalAssumptions {
   const local = getSafeStorage("local");
   if (local) {
@@ -296,9 +302,12 @@ export function loadLabAssumptions(): OperationalAssumptions {
       const raw = local.getItem(LAB_ASSUMPTIONS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<OperationalAssumptions>;
+        const walkingSpeedMps =
+          parsed.walkingSpeedMps === APP_DEFAULT_WALKING_SPEED_MPS ? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps : (parsed.walkingSpeedMps ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps);
         return {
           ...DEFAULT_OPERATIONAL_ASSUMPTIONS,
           ...parsed,
+          walkingSpeedMps,
           valhallaAdvanced: {
             auto: {
               ...DEFAULT_VALHALLA_ADVANCED_OPTIONS.auto,
