@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   openLabDatabase,
   saveLabRun,
@@ -21,7 +21,6 @@ import {
   clearActiveLabSession,
   loadLabAssumptions,
   saveLabAssumptions,
-  LAB_ASSUMPTIONS_KEY,
 } from "./storage";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 import { createIndividualScenario } from "../core/scenario";
@@ -270,10 +269,13 @@ describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
 describe("browser/storage.ts - premissas salvas da bancada (TASK-BG-087)", () => {
   const memoria = new Map<string, string>();
   const stub = { getItem: (k: string) => memoria.get(k) ?? null, setItem: (k: string, v: string) => void memoria.set(k, v), removeItem: (k: string) => void memoria.delete(k) };
+  // Sempre o armazenamento falso: o Node 25 (o do CI) expõe um localStorage global sem métodos, e o 26 não expõe nenhum (TASK-TEST-012).
   beforeEach(() => {
     memoria.clear();
-    if (typeof (globalThis as { localStorage?: unknown }).localStorage === "undefined") Object.defineProperty(globalThis, "localStorage", { value: stub, configurable: true });
-    else globalThis.localStorage.removeItem(LAB_ASSUMPTIONS_KEY);
+    vi.stubGlobal("localStorage", stub);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("a velocidade a pé que vazou da importação do app (5 km/h sem arredondar) volta ao padrão da bancada", () => {

@@ -1,0 +1,208 @@
+{
+  "id": "TASK-TEST-012",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Testes de premissas salvas do laboratorio (storage.test.ts, BG-087) dependem do localStorage global: no CI ele existe sem removeItem e os dois testes falham; instalar sempre o armazenamento falso e restaurar o original",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 19:20",
+  "iniciada_em": "16/10/26 19:20",
+  "commit_base": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+  "concluida_em": "16/10/26 19:46",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/storage.test.ts - describe das premissas salvas (BG-087) instala sempre o armazenamento falso com vi.stubGlobal e restaura com vi.unstubAllGlobals, sem depender do localStorage global do Node"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Os dois testes de premissas salvas passam no Node 25 (o do CI, com localStorage global sem metodos) e no Node 26 (sem localStorage global)",
+        "teste": "__utilidades-back-office__/routing-lab/browser/storage.test.ts, rodado com Node 25.9.0 e 26.10.0"
+      },
+      {
+        "texto": "A esteira Quality volta a passar",
+        "teste": "nao se aplica: conferido no GitHub Actions apos o envio"
+      }
+    ],
+    "pedido_original": "Mantenedor, 16/10/26: 'sim' para criar e executar uma tarefa pequena que corrige os testes de storage.test.ts que deixaram a esteira vermelha depois da BG-087.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Teste dependente do ambiente (global do runtime); isolamento por stub de global",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Nada a objetar.",
+      "o_que_existe_pronto_80_porcento": "vi.stubGlobal/vi.unstubAllGlobals do Vitest."
+    },
+    "impacto": "So o arquivo de teste; codigo do laboratorio nao muda.",
+    "riscos": [
+      "nenhum identificado"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram corrigir os dois testes que quebram o CI; proponho trocar a instalacao condicional do armazenamento falso por vi.stubGlobal no mesmo describe. Y e do tamanho de X: um arquivo de teste.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar storage.test.ts com Node 25.9.0 e 26.10.0; task gates; conferir a esteira apos o envio.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": "Sem ADR. Padrao de Vitest do projeto (docs-mentor/padroes-de-stack/vitest.md).",
+    "reuso": {
+      "existentes": [
+        "vi.stubGlobal e vi.unstubAllGlobals (Vitest)"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "isolamento do teste em relacao ao ambiente",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "P",
+      "complexidade": "Baixa",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil_modelo": "economico",
+      "effort": "baixo",
+      "justificativa": "Um arquivo de teste; a prova e rodar nos dois Node."
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "16/10/26 19:21",
+      "commit_execucao": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+      "arvore_hash": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-012-tipos-1792189290650.log",
+      "chave_cache": "3b516274fb1c1390b2de859c4a42c2700339ee5690266cc0f40b0ec052408385",
+      "digest_insumos": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "16/10/26 19:21",
+      "commit_execucao": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+      "arvore_hash": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-012-lint-1792189318175.log",
+      "chave_cache": "42c9a82083d4b839fb600127b7b4525ee18e5b11430fec1ea514b8a9929d80a7",
+      "digest_insumos": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1164303) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 19:22",
+      "commit_execucao": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+      "arvore_hash": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-012-testes-1792189368082.log",
+      "chave_cache": "aee1815c45ffde3984bf625d8043a8da3a921036604341b77a06df4dc2ef3f3b",
+      "digest_insumos": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "vermelho_dispensado": {
+        "dispensado_em": "16/10/26 19:46",
+        "motivo": "Vermelho reproduzido antes da correcao em 16/10/26: storage.test.ts com Node 25.9.0 (o do CI) falhou nos 2 testes de premissas salvas com 'globalThis.localStorage.removeItem is not a function', o mesmo erro do CI 38973263630; depois da correcao, 9 de 9 no Node 25 e no 26."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 19:23",
+      "commit_execucao": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+      "arvore_hash": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-012-build-1792189386343.log",
+      "chave_cache": "4106893b0c56dc30d66333543749443e100e94c87575911a07d087219ecdd8fc",
+      "digest_insumos": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 19:46",
+      "commit_execucao": "02af93fd66e52d833ebb0f1207f199c7ec516df9",
+      "arvore_hash": "cce23a5175363c453f5af82e142c731950e97e5d",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Mudanca so em arquivo de teste (storage.test.ts); nenhum comportamento do app ou do laboratorio muda; coberto pelos gates no Node 25 do CI.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 19:46",
+  "validacao_motivo": "Mudanca so em arquivo de teste (storage.test.ts); nenhum comportamento do app ou do laboratorio muda; coberto pelos gates no Node 25 do CI.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--19h46--TASK-TEST-012--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "Testes de premissas salvas do laboratorio instalam sempre o armazenamento falso com vi.stubGlobal e restauram o global; passam no Node 25 do CI e no 26 local.",
+    "aprendizados": [
+      "Node 25 expoe localStorage global sem metodos (falta --localstorage-file); Node 26 nao expoe nenhum. O CI usa 25.",
+      "Teste que depende de global do runtime: vi.stubGlobal sempre, nunca instalar so quando falta."
+    ],
+    "limites_conhecidos": []
+  }
+}
