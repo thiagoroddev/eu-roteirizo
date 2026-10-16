@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "ADR: testes automatizados não usam rede real nem serviço externo (restrição reconfirmada em três tarefas, entre elas TASK-RF-097 e TASK-RF-098; a regra M3 do mentor exige ADR na terceira reconfirmação)",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "pausada",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -151,5 +151,18 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "pausas": [
+    {
+      "pausada_em": "16/10/26 01:21",
+      "retomada_em": null,
+      "motivo": "plano pronto, Portão 1 não respondido; prioridade passou para as integrações CHORE-066 e CHORE-065",
+      "bloqueada_por": [],
+      "commit_pausa": "e07b012968c2b31e94d3c6d82f19589a7e919d5b",
+      "commit_retomada": null
+    }
+  ],
+  "pausada_em": "16/10/26 01:21",
+  "pausa_motivo": "plano pronto, Portão 1 não respondido; prioridade passou para as integrações CHORE-066 e CHORE-065",
+  "bloqueada_por": []
 }
