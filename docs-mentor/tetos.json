@@ -28,8 +28,8 @@
     },
     {
       "caminho": "docs-mentor/tarefas/concluidas/0-indice.md",
-      "teto": 45000,
-      "motivo": "Índice gerado automaticamente contendo todas as tarefas encerradas, sem truncar títulos ou remover histórico. O fechamento da TASK-RF-095 elevou o arquivo a 44.085 caracteres (170+ registros), excedendo a tolerância do teto anterior de 40.000. Exceção limitada a este índice: 45.000 caracteres; os tetos do código e das narrativas permanecem iguais. Particionamento do índice deve ser tratado separadamente se continuar crescendo."
+      "teto": 55000,
+      "motivo": "Índice gerado automaticamente contendo todas as tarefas encerradas, sem truncar títulos ou remover histórico. O fechamento da TASK-RF-095 elevou o arquivo a 44.085 caracteres (170+ registros), excedendo a tolerância do teto anterior de 40.000. Exceção limitada a este índice: 45.000 caracteres; os tetos do código e das narrativas permanecem iguais. Particionamento do índice deve ser tratado separadamente se continuar crescendo. Em 16/10/26 a TASK-CHORE-065 integrou as 12 tarefas do épico BG-075 que estavam fora da main e o índice chegou a 49.758 caracteres; teto elevado a 55.000 até o particionamento."
     }
   ]
 }

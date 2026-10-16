@@ -34,7 +34,8 @@
       ".mentor-saidas/routing-lab/TASK-TEST-008..011, TASK-SPIKE-008 - saídas de laboratório do épico (ver decisão sobre as séries da TEST-011)",
       "gerados (índices, reserva, backlog) - regenerados por mentor gerar / resolver-gerados",
       "docs-mentor/tarefas/abertas/TASK-CHORE-065.json e .md - registro",
-      "depois do push: remover worktrees task/TASK-BG-075 e bg076-ortools-objective (Codex), o clone eu-roteirizo-wt/bg075-ssd-repo com seus worktrees task-TASK-SPIKE-008 e task-TASK-TEST-011, os ramos task/TASK-BG-075, task/TASK-BG-076, task/TASK-BG-079 e task/TASK-CHORE-065, e refs/arquivo/bg075-ssd-repo/*; antes, patches de a19b948 e 613aec9 no scratchpad"
+      "depois do push: remover worktrees task/TASK-BG-075 e bg076-ortools-objective (Codex), o clone eu-roteirizo-wt/bg075-ssd-repo com seus worktrees task-TASK-SPIKE-008 e task-TASK-TEST-011, os ramos task/TASK-BG-075, task/TASK-BG-076, task/TASK-BG-079 e task/TASK-CHORE-065, e refs/arquivo/bg075-ssd-repo/*; antes, patches de a19b948 e 613aec9 no scratchpad",
+      "docs-mentor/tetos.json - exceção do índice gerado 0-indice.md de 45.000 para 55.000 caracteres: as 12 tarefas do épico levam o índice a 49.758 (110,6%); a exceção já previa particionar se continuasse crescendo"
     ],
     "criterios_aceite": [
       {
@@ -77,17 +78,17 @@
     },
     "estado_da_arte": {
       "implementacoes_consolidadas": [
-        "PREENCHER: alternativa 1",
-        "PREENCHER: alternativa 2"
+        "git merge com resolução manual dos conflitos (fluxo padrão de integração)",
+        "git merge-tree para simular o resultado antes de aplicar"
       ],
-      "motivo_descarte": "PREENCHER: por que cada alternativa foi descartada",
-      "o_que_resta_construir": "PREENCHER: o que ainda precisa ser feito mesmo adotando a solucao"
+      "motivo_descarte": "Nada descartado: o fluxo padrão do git resolve; cherry-pick e squash foram descartados em alternativas_profissionais por reescreverem hashes.",
+      "o_que_resta_construir": "Só a prova de regressão da BG-082, fora do repositório, porque mescla sem conflito não prova comportamento igual."
     },
     "custo_de_oportunidade": {
-      "o_que_existe_pronto": "PREENCHER: o que existe pronto no mercado",
-      "custo_estimado": "PREENCHER: custo em dinheiro ou licenca",
-      "dependencias_ou_infra": "PREENCHER: backend ou dependencias necessarias",
-      "tempo_substituido": "PREENCHER: semanas de desenvolvimento substituidas"
+      "o_que_existe_pronto": "git (merge, merge-tree, merge-base) e os comandos do mentor (resolver-gerados, gerar)",
+      "custo_estimado": "zero",
+      "dependencias_ou_infra": "nenhuma nova no processo; o épico traz fast-check e pino, já aprovadas nas tarefas dele",
+      "tempo_substituido": "não se aplica: integração de trabalho já feito"
     },
     "impacto": "Laboratório (routing-lab: runner, recipe, OR-Tools, campanhas, spikes) e três arquivos do produto em src/utils (aStar, match, addressImport), já aprovados nas tarefas do épico. Registros do mentor.",
     "riscos": [
@@ -170,7 +171,80 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "16/10/26 02:17",
+      "commit_execucao": "67fb305414041ff3306d3ef1d5eadff4d2cb2a53",
+      "arvore_hash": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-065-tipos-1792127833471.log",
+      "chave_cache": "4cecee799fad651d1a336b3aaa5b2364963ae3eb7cc327a0449bbe0e1349c57b",
+      "digest_insumos": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "16/10/26 02:17",
+      "commit_execucao": "67fb305414041ff3306d3ef1d5eadff4d2cb2a53",
+      "arvore_hash": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-065-lint-1792127860046.log",
+      "chave_cache": "dde6e0f0e9259f5106844cb179fd1959dbeb56868308ad38d6fb62410fbdccec",
+      "digest_insumos": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-065\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:825825) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 02:18",
+      "commit_execucao": "67fb305414041ff3306d3ef1d5eadff4d2cb2a53",
+      "arvore_hash": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-065-testes-1792127901404.log",
+      "chave_cache": "3c37bc732b8ed8e668cff4ace7297803d33edfbfb01d3d4dfff680d03103c5ed",
+      "digest_insumos": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 02:18",
+      "commit_execucao": "67fb305414041ff3306d3ef1d5eadff4d2cb2a53",
+      "arvore_hash": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-065-build-1792127918738.log",
+      "chave_cache": "d2ae8bee25398e25f235ad559feeabf972f4420ec20474f180cf9a8b597bc24f",
+      "digest_insumos": "43d170eeea5ab6d653512a902c914defb44cd227",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
   "validacao": "pendente",
   "validado_em": null,

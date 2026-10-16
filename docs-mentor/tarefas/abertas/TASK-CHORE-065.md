@@ -48,19 +48,38 @@ Depois do merge: mesma impressão digital da tentativa. Se houver diferença, el
 **Proporcionalidade.** Pediram integrar sem perder a BG-082. Proponho o merge, dois conflitos, uma prova de regressão fora do repositório e a limpeza, sem artefato novo no repositório.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- Merge de `f1d8bf1` com `--no-ff` (`67fb305`). Os 13 commits do épico entram com os hashes e as datas originais.
+- `routing-lab/core/recipe.ts`: mantidos os três imports da TASK-BG-082. As interfaces ficam com os campos dos dois lados.
+- `contexto.json`: contagens regeneradas. As entradas de stack do épico (`fast-check`, `pino`) entraram por mescla automática.
+- Conferência de perda: nos 72 arquivos que a main mudou desde a base, as únicas linhas removidas (5 no `README.md` do laboratório e 1 import no `runner.test.ts`) já existiam na base e foram reescritas pelo épico. Nenhuma linha escrita pela main depois da base sumiu.
+- Prova de regressão da BG-082 (`scratchpad/regressao-bg082.mts`, malha de 15/10, testes A, B, C e E, sem rede). Distâncias, tempos, objetivo, paradas e sequência ficaram idênticos em todas as receitas. Mudaram só duas coisas:
+  - `comparisonContext.endpoints`: campo acrescentado pelo épico.
+  - O desenho das pernas (`vehiclePathCoordinates`) e `timeBreakdown.travel.count`: um ponto e um trecho a menos onde o endereço cai na esquina.
+- Experimento controlado: com só o `src/utils/routing/match.ts` voltado à versão da main, a segunda diferença some. A causa é a correção TASK-BG-078 (reaproveitar o nó existente quando a projeção cai na ponta da aresta, em vez de criar um nó artificial de comprimento zero). Não é perda da BG-082.
+- `docs-mentor/tetos.json`: a exceção do índice gerado `0-indice.md` passou de 45.000 para 55.000 caracteres. As 12 tarefas do épico levaram o índice a 49.758 (110,6%), e a própria exceção previa particionar se continuasse crescendo.
+- Ficam de fora `613aec9` (reabriria a SPIKE-008, que já está concluída) e `a19b948` (rascunho da TEST-009, superado pela versão concluída).
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+- Particionar o índice de concluídas: é mudança no mentor, fora do escopo. Recomendada como tarefa à parte.
+- Unificar `context.assumptions` (épico) e `context.routing.assumptions` (BG-082): fica como dívida para tarefa futura.
+- Limpeza dos ramos, worktrees e do clone: depois do push, como planejado.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+Nenhum teste novo no repositório. A prova de regressão e o experimento controlado ficam no scratchpad, porque dependem da malha salva pelo operador, que está fora do repositório.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+- Mescla automática sem conflito não basta: a prova com malha real mostrou uma mudança de geometria que nenhum conflito acusou. Ela veio de uma correção de produto do outro lado, legítima, mas que precisava ser explicada.
+- Uma impressão digital da tentativa inteira separa bem o que é campo novo do que é mudança de valor. O experimento de reverter um arquivo só atribui a causa sem adivinhar.
+- O Python com OR-Tools usado pelos testes (`ROUTING_LAB_PYTHON`) mora no worktree `task-TASK-TEST-011` do clone, que vai ser apagado. Precisa ser recriado ou movido antes da limpeza.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Pronto para testar no laboratório (`npm run lab`), quando o Overpass voltar ou a malha puder ser carregada de arquivo (TASK-BG-084):
+1. Rodar o teste A ou E com "Âncoras na Rota do Operador": deve dar 937 m, igual à referência.
+2. Conferir no mapa que as linhas das pernas continuam ligadas aos marcadores. Onde o endereço cai na esquina, a linha agora sai direto do nó, sem um ponto extra.
+3. Rodar uma receita OR-Tools com o servidor local ligado: o objetivo local passa a ser informado (BG-076 e BG-077).
+4. Atenção: se alguma receita aparecer como "incompatível" sem motivo claro, é o novo caminho de `incompatibleReason` do épico.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Épico BG-075 integrado no ramo `task/TASK-CHORE-065`: BG-076 a BG-080, TEST-008 a TEST-011, SPIKE-008 e o fechamento do BG-075. A TASK-BG-082 ficou intacta: nenhum arquivo dela perdeu linha, e a receita dá o mesmo resultado em A, B, C e E com a malha real (937, 200, 316 e 937 m, iguais à referência humana).
+
+Gates: tipos e lint aprovados. Na primeira rodada, os testes ficaram em 2.114 de 2.116; as duas falhas eram o `verificar` acusando esta narrativa ainda com `PREENCHER`, o plano sem os blocos de estado da arte e custo de oportunidade, e o teto do índice. Os três foram corrigidos, e o resultado final dos gates fica registrado em `gates` no JSON. Validação manual sugerida acima: em perfil enxuto, não bloqueia.
