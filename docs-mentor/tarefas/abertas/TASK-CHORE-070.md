@@ -22,6 +22,7 @@
 - Os limites de pausadas valem em dois momentos: o `pausar` recusa passar de 3 no repositório ou de 1 no worktree, e o `iniciar` recusa começar tarefa nova com 3 pausadas. O `retomar` é sempre permitido pelos limites de pausadas, porque reduz o número delas.
 - Sem limites declarados no contexto, valem os do operador (3, 3 e 1); o projeto declara os três.
 - O `encerrarProcessosDaPasta` preserva o grupo de processos (pgrp) de quem chamou. O C069-5 passou a lançar o `sleep` em outro grupo (`detached`), como um laboratório aberto em outro terminal.
+- O C049-5 (TASK-CHORE-049) montava um repositório sem remoto, que agora é bloqueado. O cenário dele ganhou um remoto, porque o assunto daquele teste é a recusa na árvore de integração.
 
 ## O que nao foi feito, e por que
 Restrições (task iniciar semeando reconfirmações e restrição resolvida por ADR): TASK-CHORE-071, a próxima fatia.
