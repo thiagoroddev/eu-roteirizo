@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: índice de concluídas ordenado pela data real (vistas.ts ordenava dd/mm/aa como texto) e arquivado por mês (0-indice.md com o mês atual e o anterior; meses antigos em 0-indice-AAAA-MM.md gerados, sem perder registro); teto do índice volta a 45.000",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,26 +15,152 @@
   },
   "depende_de": [],
   "ordem_motivo": "o índice é o menor e independente; o finalizar integrando vem antes dos bloqueios, que dependem de saber o que é concluída não integrada; restrições por último",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "16/10/26 10:09",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 10:10",
+  "commit_base": "59fb8a5d25a9141ff2294b6264efda4d9fd80e4f",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      ".mentor/scripts/vistas.ts - montarIndicesDeConcluidas (pura): ordena pela data real (dd/mm/aa hh:mm vira aaaammddhhmm), índice com as 100 mais recentes da mais nova para a mais antiga e links para os meses; um arquivo por mês com todas as encerradas do mês; gerarIndiceDeConcluidas grava e remove arquivo mensal que não foi gerado",
+      ".mentor/scripts/cmd-resolver.ts - resolver-gerados inclui os arquivos mensais no git add das vistas regeneradas",
+      ".mentor/scripts/cmd-init.ts - modelo de .gitattributes com 0-indice*.md merge=ours",
+      ".gitattributes - docs-mentor/tarefas/concluidas/0-indice*.md merge=ours",
+      "docs-mentor/tetos.json - 0-indice.md volta a 45.000; exceção para os arquivos mensais gerados (0-indice-*.md)",
+      "docs-mentor/melhorias-do-pacote.test.ts - C068: ordem pela data real na virada de mês e ano, 100 mais recentes no índice, cada mês completo, nenhuma encerrada fora dos arquivos, links dos meses",
+      "docs-mentor/melhorias-do-pacote.md e docs-mentor/patches-do-pacote.json - registro da correção",
+      "docs-mentor/tarefas/concluidas/0-indice.md e 0-indice-AAAA-MM.md - gerados",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-068.json e .md - registro"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Ordem pela data real, da mais nova para a mais antiga, inclusive na virada de mês e de ano",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-1"
+      },
+      {
+        "texto": "0-indice.md tem só as 100 encerradas mais recentes e links para os arquivos mensais",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-2"
+      },
+      {
+        "texto": "Cada 0-indice-AAAA-MM.md tem todas as encerradas do mês e nenhuma encerrada fica fora dos arquivos mensais",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-3"
+      },
+      {
+        "texto": "No projeto real, as 204 encerradas aparecem nos arquivos mensais e a primeira linha do índice é a mais recente",
+        "teste": "node mentor.mjs gerar e conferência na execução"
+      },
+      {
+        "texto": "0-indice.md cabe no teto de 45.000 e verificar aprova",
+        "teste": "node mentor.mjs verificar"
+      }
+    ],
+    "pedido_original": "o índice de tarefas concluídas parou de ser atualizado; precisa ser limpo, arquivando a lista antiga para não perder o registro (aprovado em 16/10/26: índice com as 100 mais recentes e arquivo completo por mês)",
+    "solucao_sugerida": "arquivar a lista antiga",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Índice com as N mais recentes e arquivo completo por mês (adotada)",
+        "pegaria_o_caso": "Sim: a mais recente fica na primeira linha e o tamanho do índice não depende do ritmo do mês",
+        "custo": "Arquivos mensais gerados podem passar do teto: exceção declarada"
+      },
+      {
+        "pratica": "Só arquivar por mês (mês atual e anterior no índice)",
+        "pegaria_o_caso": "Não: setembro e outubro juntos já passam de 45.000 caracteres, e outubro sozinho deve passar antes do fim do mês",
+        "custo": "Teto estourado todo mês movimentado"
+      },
+      {
+        "pratica": "Truncar títulos no índice",
+        "pegaria_o_caso": "Parcialmente: reduz o tamanho, mas perde informação que a exceção do teto proibiu cortar",
+        "custo": "Perda de registro"
+      }
+    ],
+    "problema_canonico": "ordenação de data em texto não ISO; rotação de log por período",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Nenhuma encerrada pode sumir: o teste confere que a união dos arquivos mensais tem exatamente todas as encerradas.",
+      "o_que_existe_pronto_80_porcento": "gerarIndiceDeConcluidas, AVISO de arquivo gerado, merge=ours e resolver-gerados"
+    },
+    "impacto": "Só o mentor e seus arquivos gerados.",
+    "riscos": [
+      "Outro clone com o índice antigo em merge: merge=ours e resolver-gerados regeneram"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram arrumar e arquivar o índice; proponho a ordenação certa, o corte em 100 e os arquivos mensais gerados. Do tamanho do pedido.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 1 da CHORE-067: o índice de concluídas mostra a mais recente primeiro e não estoura o teto, com o histórico completo em arquivos mensais.",
+      "a_direcao_se_mantem": true,
+      "porque": "Independente das outras fatias; é a menor e remove a percepção de índice parado."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Núcleo §2: melhoria do próprio mentor",
+        "como_cumpre": "sem gates do produto; testes em melhorias-do-pacote.test.ts e registro em melhorias-do-pacote.md"
+      },
+      {
+        "decisao": "Núcleo §3.3: se dá para gerar, gere",
+        "como_cumpre": "índice e arquivos mensais gerados, nunca editados à mão"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "gerarIndiceDeConcluidas",
+        "posicaoNaFatia",
+        "AVISO",
+        "resolver-gerados"
+      ],
+      "novos": [
+        "0-indice-AAAA-MM.md (gerados)"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "virada de mês e ano e conservação das encerradas",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "causa demonstrada no código",
+        "perfil": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "provar que nada some na divisão",
+        "perfil": "economico",
+        "effort": "baixo"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
