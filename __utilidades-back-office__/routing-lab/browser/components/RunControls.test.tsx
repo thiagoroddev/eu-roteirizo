@@ -37,6 +37,15 @@ describe("browser/components/RunControls.tsx", () => {
     expect(screen.getByText(/Valhalla offline/i)).toBeInTheDocument();
   });
 
+  it("Cancelar não repassa o evento do clique", () => {
+    // O motivo do cancelamento atravessa o postMessage do worker: um evento não pode ser clonado (TASK-BG-083).
+    const onCancel = vi.fn();
+    render(<RunControls {...baseProps} status="running" onCancel={onCancel} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar Execução" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledWith();
+  });
+
   it("renders settings button and calls onOpenValhallaConfig for both engines", () => {
     const handleOpenConfig = vi.fn();
     const { rerender } = render(<RunControls {...baseProps} routingEngine="valhalla" onOpenValhallaConfig={handleOpenConfig} isValhallaCustomized={true} />);

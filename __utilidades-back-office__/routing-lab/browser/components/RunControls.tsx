@@ -171,7 +171,8 @@ export const RunControls = ({
           {isRunning ? (
             <button
               type="button"
-              onClick={onCancel}
+              // Sem repassar o evento: o motivo do cancelamento atravessa o postMessage do worker (TASK-BG-083).
+              onClick={() => onCancel()}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-xs"
             >
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

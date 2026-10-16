@@ -399,6 +399,67 @@ describe("browser/hooks/useLabRunner.ts - Hook do Worker", () => {
     }
   });
 
+  it("motivo que não é texto vira o motivo padrão", () => {
+    const posted: unknown[] = [];
+    const mockWorker = {
+      onmessage: null as ((ev: MessageEvent) => void) | null,
+      onerror: null as ((ev: ErrorEvent) => void) | null,
+      postMessage: (data: unknown) => {
+        // Como o navegador: só dados clonáveis atravessam a fronteira do worker.
+        structuredClone(data);
+        posted.push(data);
+      },
+      terminate: vi.fn(),
+    };
+    const { result } = renderHook(() => useLabRunner({ workerFactory: () => mockWorker as unknown as Worker }));
+    act(() => {
+      result.current.startRun({ runId: "run_event_reason", scenario, roadGraphFingerprint: "g", recipeIds: ["recipe_1"], formula: PRESET_VEHICLE_DISTANCE });
+    });
+
+    // Um evento do DOM, como o que o onClick repassava (TASK-BG-083).
+    const clickEvent = new MouseEvent("click") as unknown as string;
+    act(() => {
+      result.current.cancelRun(clickEvent);
+    });
+
+    expect(posted.at(-1)).toEqual({ type: "CANCEL_RUN", payload: { runId: "run_event_reason", reason: "Cancelado pelo usuário" } });
+  });
+
+  it("falha ao enviar CANCEL_RUN ainda encerra o worker", () => {
+    vi.useFakeTimers();
+    try {
+      let terminateCalled = false;
+      const mockWorker = {
+        onmessage: null as ((ev: MessageEvent) => void) | null,
+        onerror: null as ((ev: ErrorEvent) => void) | null,
+        postMessage: (data: unknown) => {
+          if ((data as { type?: string }).type === "CANCEL_RUN") throw new DOMException("could not be cloned", "DataCloneError");
+        },
+        terminate: () => {
+          terminateCalled = true;
+        },
+      };
+      const { result } = renderHook(() => useLabRunner({ workerFactory: () => mockWorker as unknown as Worker }));
+      act(() => {
+        result.current.startRun({ runId: "run_post_fails", scenario, roadGraphFingerprint: "g", recipeIds: ["recipe_1"], formula: PRESET_VEHICLE_DISTANCE });
+      });
+
+      expect(() =>
+        act(() => {
+          result.current.cancelRun("Cancelamento solicitado");
+        })
+      ).not.toThrow();
+      act(() => {
+        vi.advanceTimersByTime(260);
+      });
+
+      expect(terminateCalled).toBe(true);
+      expect(result.current.status).toBe("cancelled");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // Critério 1: useLabRunner.test.ts > mensagem tardia não substitui rodada nova
   it("mensagem tardia não substitui rodada nova", () => {
     let currentWorkerInstance = 0;

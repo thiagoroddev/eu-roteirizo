@@ -261,10 +261,12 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
     [cleanupWorker, handleWorkerMessage, instantiateWorker]
   );
 
-  const cancelRun = useCallback((reason = "Cancelado pelo usuário") => {
+  const cancelRun = useCallback((reasonInput?: string) => {
     const worker = workerRef.current;
     const activeRunId = activeRunIdRef.current;
     if (!worker || !activeRunId) return;
+    // Só texto atravessa o postMessage: um evento do DOM repassado por engano lançava DataCloneError (TASK-BG-083).
+    const reason = typeof reasonInput === "string" && reasonInput.trim() ? reasonInput : "Cancelado pelo usuário";
 
     // Barreira 1: Cancelamento cooperativo (envia evento de CANCEL_RUN para o Worker)
     const request: LabWorkerRequest = {
@@ -274,7 +276,12 @@ export function useLabRunner(options: UseLabRunnerOptions = {}): UseLabRunnerRet
         reason,
       },
     };
-    worker.postMessage(request);
+    try {
+      worker.postMessage(request);
+    } catch (postErr) {
+      // A barreira 2 abaixo ainda encerra o worker: a falha no envio não pode manter a rodada viva.
+      console.error("[useLabRunner] Falha ao enviar CANCEL_RUN ao Worker; seguindo para a terminação forçada:", postErr);
+    }
 
     // Barreira 2: Hard Fallback no Host (timeout de 250ms caso o Worker esteja bloqueado síncronamente)
     if (hardCancelTimeoutRef.current) {
