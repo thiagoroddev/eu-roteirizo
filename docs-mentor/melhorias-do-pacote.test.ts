@@ -13,7 +13,8 @@ import { describe, expect, it, vi } from "vitest";
 import { problemasDeFormaDoPlano, validarReferenciasDoContrato } from "../.mentor/scripts/cmd-plano.ts";
 import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/scripts/cmd-tarefa.ts";
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
-import type { Plano } from "../.mentor/scripts/tipos.ts";
+import type { Plano, Tarefa } from "../.mentor/scripts/tipos.ts";
+import { montarIndicesDeConcluidas } from "../.mentor/scripts/vistas.ts";
 import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
 import {
@@ -1333,5 +1334,45 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
     expect(evidencia("scripts/cmd-plano.ts")).toContain("antes TASK-CHORE-044");
     expect(evidencia("scripts/cmd-revisar.ts")).toMatch(/; antes .*\bTASK-CHORE-053\b/);
     expect(evidencia("scripts/revisao-incremental.ts")).toMatch(/; antes .*\bTASK-CHORE-050\b/);
+  });
+});
+
+describe("TASK-CHORE-068: índice de concluídas pela data real e arquivado por mês", () => {
+  const encerrada = (id: string, quando: string, estado: "concluida" | "cancelada" = "concluida") =>
+    ({ id, tipo: "CHORE", titulo: `Tarefa ${id}`, estado, concluida_em: quando, validacao: "nao_requer", narrativa: null, fatia_de: null, absorvida_por: null, cancelamento_motivo: "teste" }) as unknown as Tarefa;
+  const idsDaTabela = (texto: string) => [...texto.matchAll(/^\| [^|]+ \| `(TASK-[A-Z]+-\d+)`/gm)].map((m) => m[1]);
+
+  it("C068-1: ordem pela data real, da mais nova para a mais antiga, na virada de mês e de ano", () => {
+    const tarefas = [
+      encerrada("TASK-CHORE-901", "30/09/26 10:08"),
+      encerrada("TASK-CHORE-902", "01/10/26 19:01"),
+      encerrada("TASK-CHORE-903", "31/12/26 23:59"),
+      encerrada("TASK-CHORE-904", "01/01/27 00:01"),
+      encerrada("TASK-CHORE-905", "01/10/26 09:00", "cancelada"),
+    ];
+    const { indice } = montarIndicesDeConcluidas(tarefas);
+    expect(idsDaTabela(indice)).toEqual(["TASK-CHORE-904", "TASK-CHORE-903", "TASK-CHORE-902", "TASK-CHORE-905", "TASK-CHORE-901"]);
+  });
+
+  it("C068-2: o índice tem só as mais recentes e aponta os arquivos mensais, do mais novo ao mais antigo", () => {
+    const tarefas = Array.from({ length: 130 }, (_, i) => encerrada(`TASK-CHORE-${String(100 + i)}`, `${String((i % 28) + 1).padStart(2, "0")}/${i < 60 ? "09" : "10"}/26 12:00`));
+    const { indice, meses } = montarIndicesDeConcluidas(tarefas, 100);
+    expect(idsDaTabela(indice)).toHaveLength(100);
+    expect(indice).toContain("[2026-10](./0-indice-2026-10.md)");
+    expect(indice.indexOf("2026-10")).toBeLessThan(indice.indexOf("2026-09"));
+    expect([...meses.keys()]).toEqual(["2026-10", "2026-09"]);
+  });
+
+  it("C068-3: os arquivos mensais, juntos, têm exatamente todas as encerradas", () => {
+    const tarefas = [
+      encerrada("TASK-CHORE-911", "02/09/26 08:00"),
+      encerrada("TASK-CHORE-912", "15/09/26 08:00", "cancelada"),
+      encerrada("TASK-CHORE-913", "16/10/26 08:00"),
+      { ...encerrada("TASK-CHORE-914", "16/10/26 09:00"), estado: "aberta" } as Tarefa,
+    ];
+    const { meses } = montarIndicesDeConcluidas(tarefas);
+    const todas = [...meses.values()].flatMap(idsDaTabela).sort();
+    expect(todas).toEqual(["TASK-CHORE-911", "TASK-CHORE-912", "TASK-CHORE-913"]);
+    expect(idsDaTabela(meses.get("2026-09")!)).toEqual(["TASK-CHORE-912", "TASK-CHORE-911"]);
   });
 });

@@ -31,19 +31,22 @@ A alternativa de manter "mês atual e anterior" no índice foi descartada pelos 
 **Validação.** Melhoria do mentor (§2): testes do mentor, sem gates do produto.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- Ordem pela chave `aaaammddhhmm`, da mais nova para a mais antiga. No empate de horário, desempata pelo ID, de forma determinística.
+- O índice traz as 100 mais recentes, com os links dos meses no topo; cada mês tem um arquivo com todas as encerradas dele.
+- O gerador apaga arquivo mensal que não foi gerado na rodada, para não sobrar histórico velho e divergente.
+- Tetos: o índice volta a 45.000; os mensais (`0-indice-*.md`) ganham exceção de 120.000.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+Mover os arquivos das tarefas concluídas para pastas por mês, pedido pelo operador durante a execução: 403 arquivos e 87 referências em 19 scripts do mentor dependem da pasta plana. Ficou para decidir à parte (ver Desfecho).
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+Conferido no projeto real: as 204 encerradas estão nos arquivos mensais, sem faltar nem sobrar; a primeira linha do índice é a encerrada mais recente.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+Data em texto "dd/mm/aa" não ordena: qualquer lista de tarefas ordenada por `concluida_em` precisa da chave convertida.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Abrir `docs-mentor/tarefas/concluidas/0-indice.md`: a primeira linha deve ser a tarefa encerrada mais recente, e os links do topo devem abrir `0-indice-2026-10.md` e `0-indice-2026-09.md`, com todas as tarefas de cada mês.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Índice ordenado pela data real e arquivado por mês. Testes do mentor C068-1 a C068-3 aprovados, e `verificar` aprova. O índice real ficou com 31,6 mil caracteres; setembro com 20,4 mil e outubro com 33,1 mil. Melhoria do mentor (§2): sem gates do produto nem validação manual obrigatória.

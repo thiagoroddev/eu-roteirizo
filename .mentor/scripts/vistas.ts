@@ -1,5 +1,6 @@
 import { agora, caminhos, escreverJson, escreverTexto, existe, lerData, lerJson, lerTexto, listar, relogioDoPacote } from './arquivos.ts'
-import { join } from 'node:path'
+import { existsSync, readdirSync, unlinkSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { estadoDaRevisaoGeral } from './revisao-geral.ts'
 import type { Contexto, DividaTecnica, Invariante, Recusa, ReferenciaExterna, Requisito, RiscoAceito, Tarefa } from './tipos.ts'
 
@@ -265,37 +266,84 @@ export function gerarReserva(): void {
   escreverTexto(c.reservaMd, linhas.join('\n'))
 }
 
+/** Linhas no indice principal; o historico completo fica nos arquivos mensais (TASK-CHORE-068). */
+export const LINHAS_NO_INDICE = 100
+
+/** `dd/mm/aa hh:mm` vira `aaaammddhhmm`: ordenar o texto original poe o dia antes do mes. */
+const chaveDeData = (quando: string | null | undefined): string => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{2})(?: (\d{2}):(\d{2}))?/.exec(quando ?? '')
+  return m ? `20${m[3]}${m[2]}${m[1]}${m[4] ?? '00'}${m[5] ?? '00'}` : ''
+}
+
+/** `AAAA-MM` do encerramento; tarefa sem data cai em `sem-data`, para nunca sumir do historico. */
+const mesDe = (quando: string | null | undefined): string => {
+  const chave = chaveDeData(quando)
+  return chave ? `${chave.slice(0, 4)}-${chave.slice(4, 6)}` : 'sem-data'
+}
+
+const arquivoDoMes = (mes: string): string => `0-indice-${mes}.md`
+
 /**
- * Indice das encerradas. Substitui o `0-indice-concluidas.md` mantido a mao, e absorve a secao
- * "Numeros aposentados": cancelada e absorvida aparecem aqui, e o numero nunca volta a ser usado.
+ * Monta o indice das encerradas e um arquivo por mes, sem tocar o disco. O indice traz as `limite`
+ * mais recentes, da mais nova para a mais antiga; cada mes traz todas as encerradas dele. O indice
+ * substitui o `0-indice-concluidas.md` mantido a mao e absorve os "Numeros aposentados": cancelada e
+ * absorvida aparecem aqui, e o numero nunca volta a ser usado.
  */
-export function gerarIndiceDeConcluidas(): void {
-  const c = caminhos()
-  const todas = carregarTarefas()
+export function montarIndicesDeConcluidas(todas: Tarefa[], limite = LINHAS_NO_INDICE): { indice: string; meses: Map<string, string> } {
   const encerradas = todas
     .filter((t) => t.estado === 'concluida' || t.estado === 'cancelada')
-    .sort((a, b) => (a.concluida_em ?? '').localeCompare(b.concluida_em ?? ''))
-
-  const linhas = [
-    '# Tarefas encerradas',
-    '',
-    AVISO,
-    '',
-    '| Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |',
-    '|---|---|---|---|---|---|---|',
-  ]
-  for (const t of encerradas) {
+    .sort((a, b) => chaveDeData(b.concluida_em).localeCompare(chaveDeData(a.concluida_em)) || b.id.localeCompare(a.id))
+  const cabecalho = ['| Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |', '|---|---|---|---|---|---|---|']
+  const linha = (t: Tarefa) => {
     const desfecho =
       t.estado === 'concluida' ? 'concluida'
       : t.absorvida_por ? `absorvida por ${t.absorvida_por}`
       : `cancelada: ${t.cancelamento_motivo ?? 'sem motivo'}`
     const registro = t.narrativa ? `[\`${t.id}\`](./${t.narrativa})` : `\`${t.id}\``
-    linhas.push(
-      `| ${t.concluida_em ?? '-'} | ${registro} | ${t.tipo} | ${t.titulo} | ${posicaoNaFatia(t, todas)} | ${desfecho} | ${t.validacao} |`,
-    )
+    return `| ${t.concluida_em ?? '-'} | ${registro} | ${t.tipo} | ${t.titulo} | ${posicaoNaFatia(t, todas)} | ${desfecho} | ${t.validacao} |`
   }
-  if (encerradas.length === 0) linhas.push('| | | | Nada encerrado ainda | | | |')
-  escreverTexto(c.indiceConcluidas, linhas.join('\n'))
+
+  const porMes = new Map<string, Tarefa[]>()
+  for (const t of encerradas) porMes.set(mesDe(t.concluida_em), [...(porMes.get(mesDe(t.concluida_em)) ?? []), t])
+  const meses = new Map<string, string>()
+  for (const [mes, lista] of porMes) {
+    meses.set(mes, [`# Tarefas encerradas em ${mes}`, '', AVISO, '', ...cabecalho, ...lista.map(linha)].join('\n'))
+  }
+
+  const recentes = encerradas.slice(0, limite)
+  const indice = [
+    '# Tarefas encerradas',
+    '',
+    AVISO,
+    '',
+    porMes.size ? `Historico completo por mes: ${[...porMes.keys()].map((mes) => `[${mes}](./${arquivoDoMes(mes)})`).join(' · ')}` : '',
+    '',
+    `As ${recentes.length} mais recentes, da mais nova para a mais antiga.`,
+    '',
+    ...cabecalho,
+    ...(recentes.length ? recentes.map(linha) : ['| | | | Nada encerrado ainda | | | |']),
+  ].join('\n')
+  return { indice, meses }
+}
+
+/** Grava o indice e os arquivos mensais, e apaga arquivo mensal que nao foi gerado agora. */
+export function gerarIndiceDeConcluidas(): string[] {
+  const c = caminhos()
+  const { indice, meses } = montarIndicesDeConcluidas(carregarTarefas())
+  const pasta = dirname(c.indiceConcluidas)
+  const gerados = [c.indiceConcluidas]
+  escreverTexto(c.indiceConcluidas, indice)
+  for (const [mes, texto] of meses) {
+    const caminho = join(pasta, arquivoDoMes(mes))
+    escreverTexto(caminho, texto)
+    gerados.push(caminho)
+  }
+  if (existsSync(pasta)) {
+    for (const nome of readdirSync(pasta)) {
+      if (/^0-indice-(\d{4}-\d{2}|sem-data)\.md$/.test(nome) && !gerados.includes(join(pasta, nome))) unlinkSync(join(pasta, nome))
+    }
+  }
+  return gerados
 }
 
 export function gerarVistasDeRequisitos(): void {

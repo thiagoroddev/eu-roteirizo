@@ -185,10 +185,10 @@
       "arquivo": "scripts/cmd-init.ts",
       "versao_base": "0.16.0",
       "digest_base": "1be2b36c98bd7855",
-      "digest_local": "f6ceac0219f42197",
-      "tarefa_ref": "TASK-CHORE-052",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-052",
-      "registrado_em": "06/10/26 22:53"
+      "digest_local": "2beef8eb97c88809",
+      "tarefa_ref": "TASK-CHORE-068",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-1 a C068-3; antes TASK-CHORE-052",
+      "registrado_em": "16/10/26 10:12"
     },
     {
       "arquivo": "skills/ui-design/SKILL.md",
@@ -302,10 +302,10 @@
       "arquivo": "scripts/vistas.ts",
       "versao_base": "0.16.0",
       "digest_base": "399adb2ea49c1a71",
-      "digest_local": "6534d69db9b2b3c4",
-      "tarefa_ref": "TASK-CHORE-061",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 C061-1..C061-5",
-      "registrado_em": "09/10/26 02:24"
+      "digest_local": "e5568724774b9994",
+      "tarefa_ref": "TASK-CHORE-068",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-1 a C068-3; antes TASK-CHORE-061 C061-1..C061-5",
+      "registrado_em": "16/10/26 10:12"
     },
     {
       "arquivo": "scripts/cmd-auditar.ts",
@@ -351,6 +351,15 @@
       "tarefa_ref": "TASK-CHORE-058",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
       "registrado_em": "08/10/26 22:32"
+    },
+    {
+      "arquivo": "scripts/cmd-resolver.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "8b9d29e5f6933e6e",
+      "digest_local": "8c34519446b3616a",
+      "tarefa_ref": "TASK-CHORE-068",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C068-1 a C068-3",
+      "registrado_em": "16/10/26 10:12"
     }
   ]
 }

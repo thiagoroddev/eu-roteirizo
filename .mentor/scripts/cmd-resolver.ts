@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { join, relative } from 'node:path'
+import { readdirSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { caminhos, escreverTexto, existe, lerTexto } from './arquivos.ts'
 import { atualizarContagens, regenerarTudo } from './vistas.ts'
 
@@ -526,6 +527,11 @@ export function resolverGerados(raizInformada?: string): number {
       const implementadosMd = join(c.docs, 'requisitos', 'implementados.md')
       for (const v of [c.contextoMd, c.backlog, c.reservaMd, c.indiceConcluidas, pendentesMd, implementadosMd]) {
         if (existe(v)) vistasComSucesso.add(v)
+      }
+      // Arquivos mensais do indice de encerradas, gerados junto com ele (TASK-CHORE-068).
+      const pastaConcluidas = dirname(c.indiceConcluidas)
+      for (const nome of existe(pastaConcluidas) ? readdirSync(pastaConcluidas) : []) {
+        if (/^0-indice-(\d{4}-\d{2}|sem-data)\.md$/.test(nome)) vistasComSucesso.add(join(pastaConcluidas, nome))
       }
     } catch (e: any) {
       console.warn(`! Erro ao regenerar vistas markdown: ${e.message}`)

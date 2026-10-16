@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Índice de concluídas pela data real, com as 100 mais recentes e arquivo por mês (TASK-CHORE-068)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-068, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26, o operador achou que o índice de concluídas tinha parado de ser atualizado. Ele tinha as 203 tarefas, mas `gerarIndiceDeConcluidas` ordenava `concluida_em` ("dd/mm/aa hh:mm") como texto: o dia vinha antes do mês e, desde outubro, as tarefas novas caíam intercaladas no meio, com o fim do arquivo mostrando 30/09. O arquivo também já tinha 52,7 mil caracteres, acima do teto.
+- **O que mudou:** a nova função `montarIndicesDeConcluidas` (pura) ordena pela chave `aaaammddhhmm`, da mais nova para a mais antiga. O `0-indice.md` traz as 100 mais recentes e links para os meses; cada `0-indice-AAAA-MM.md` traz todas as encerradas do mês, e uma tarefa sem data iria para `0-indice-sem-data.md`. `gerarIndiceDeConcluidas` apaga arquivo mensal que não foi gerado, o `resolver-gerados` inclui os mensais e o modelo de `.gitattributes` do `init` usa `0-indice*.md merge=ours`.
+- **Arquivos:** `.mentor/scripts/vistas.ts`, `.mentor/scripts/cmd-resolver.ts`, `.mentor/scripts/cmd-init.ts`; no projeto, `.gitattributes` e `docs-mentor/tetos.json` (índice com teto de 45.000 e exceção para os mensais).
+- **Testes:** C068-1 a C068-3 em `docs-mentor/melhorias-do-pacote.test.ts`: virada de mês e de ano, corte em 100 com os links dos meses, e os mensais com exatamente todas as encerradas. No projeto real, as 204 encerradas estão nos mensais e o índice ficou com 31,6 mil caracteres.
+- **No pacote:** levar a função, a chave de data e o arquivo por mês; avaliar guardar `concluida_em` em ISO para não depender da conversão.
+
 ### Diff da revisão de task maior que o buffer do processo (TASK-CHORE-065)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-065, sobre o pacote v0.16.0.
