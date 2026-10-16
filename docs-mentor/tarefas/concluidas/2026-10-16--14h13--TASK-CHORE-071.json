@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: restrições sem reconfirmação falsa (task iniciar não semeia restrições antigas como reconfirmadas, TASK-CHORE-064) e restrição resolvida por ADR deixa de contar para a regra M3",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "16/10/26 10:09",
   "iniciada_em": "16/10/26 13:28",
   "commit_base": "a00f7e7b6e51d177ac05cfd8f7faf912b32cfcd0",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 14:13",
   "plano": {
     "muda": [
       ".mentor/scripts/restricoes.ts - adrQueResolve: qualquer ADR da pasta que cite a restrição a resolve; validarRestricoesNoFechamento aceita essa ADR na 3ª reconfirmação; lembreteDeRestricoes para o iniciar",
@@ -157,12 +157,26 @@
       "chave_cache": "ecf156ae02b4cf1d20f6e7f489bec3c49e1c7b38571c4690ce080b34883bbff4",
       "digest_insumos": "a66e78da3d624c07ddf83caaca7e75a72ca2b228",
       "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 14:13",
+      "commit_execucao": "f14451e61d907a485b5d136b3b9610318cf6bcc0",
+      "arvore_hash": "a66e78da3d624c07ddf83caaca7e75a72ca2b228",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2)",
+      "ressalva": null,
+      "vermelho_em": null
     }
   },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 14:13",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2)",
   "tarefas_geradas": [],
   "adrs": [
     "ADR-013"
@@ -171,6 +185,6 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--14h13--TASK-CHORE-071--estudo-humano.md",
   "plano_do_epico": null
 }

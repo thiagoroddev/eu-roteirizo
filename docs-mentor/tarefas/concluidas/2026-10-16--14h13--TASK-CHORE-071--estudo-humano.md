@@ -35,4 +35,4 @@ Contagem que começa inflada pelo próprio modelo vira burocracia falsa: o `inic
 Não se aplica (melhoria do mentor). O próximo `task iniciar` mostra o lembrete das restrições, e o plano nasce sem elas.
 
 ## Desfecho e Validacao Real
-Semeadura retirada, ADR da pasta resolvendo restrições e lembrete do `finalizar` calculado antes de integrar. Testes do mentor C071-1 a C071-3 aprovados. O fechamento desta tarefa confere se o `finalizar` agora termina com código 0.
+Semeadura retirada, ADR da pasta resolvendo restrições e lembrete do `finalizar` calculado antes de integrar. Testes do mentor C071-1 a C071-3 aprovados. O fechamento desta tarefa confere se o `finalizar` agora termina com código 0. Portão 2 autorizado pelo operador em 16/10/26 ("sim").
