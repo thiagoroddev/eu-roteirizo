@@ -30,7 +30,10 @@ import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
-import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
+import { getCachedGraph, loadRoadGraph, putCachedGraph } from "../../../src/services/graphCache";
+import { countPointsOutsideGraph, parseGraphSnapshot, toGraphSnapshot } from "./graphSnapshot";
+import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
+import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { computeRoadGraphFingerprint } from "../core/manifest";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
@@ -397,6 +400,54 @@ export const LaboratoryPage = () => {
   useEffect(() => {
     void loadGraphForScenario(scenario);
   }, [scenario, loadGraphForScenario]);
+
+  /** Salva a malha da rodada com os semáforos guardados para ela (TASK-BG-089). */
+  const handleSaveRoadGraph = useCallback(async () => {
+    if (!roadGraph) return;
+    const signalIds = await getStoredTrafficSignals(computeRoadGraphFingerprint(roadGraph));
+    const snapshot = toGraphSnapshot(roadGraph, {
+      routingEngine,
+      assumptions,
+      timeCosts: DEFAULT_TIME_COSTS,
+      ...(signalIds ? { trafficSignals: { source: "stored", ids: signalIds } } : {}),
+    });
+    downloadFile(`malha-${new Date().toISOString().replace(/[:.]/g, "-")}.json`, JSON.stringify(snapshot), "application/json");
+  }, [roadGraph, routingEngine, assumptions]);
+
+  /** Carrega uma malha salva e a usa na rodada, sem a Overpass (TASK-BG-089). */
+  const handleLoadRoadGraphFile = useCallback(
+    async (file: File) => {
+      const parsed = parseGraphSnapshot(await file.text());
+      if (!parsed.ok) {
+        setRoadGraphInfo(`Arquivo de malha recusado: ${parsed.error}`);
+        return;
+      }
+      // Descarta um download da Overpass em andamento: a malha do arquivo vence.
+      graphRequestRef.current++;
+      const { graph } = parsed;
+      if (parsed.trafficSignalIds) await putStoredTrafficSignals(parsed.fingerprint, parsed.trafficSignalIds);
+      // O app também aproveita a malha, pelo retângulo dos próprios nós.
+      const lats = [...graph.coords.values()].map((c) => c.lat);
+      const lngs = [...graph.coords.values()].map((c) => c.lng);
+      void putCachedGraph({ south: Math.min(...lats), west: Math.min(...lngs), north: Math.max(...lats), east: Math.max(...lngs) }, graph);
+
+      const outside = countPointsOutsideGraph(
+        graph,
+        scenario.deliveries.map((d) => d.coordinate),
+        100
+      );
+      const notes = [
+        parsed.trafficSignalIds ? `${parsed.trafficSignalIds.length} semáforos` : "sem semáforos",
+        ...(parsed.fingerprintMatches ? [] : ["impressão digital diferente da gravada no arquivo"]),
+        ...(outside > 0 ? [`${outside} entrega(s) fora da área da malha`] : []),
+      ];
+      setRoadGraph(graph);
+      setRoadGraphStatus("ready");
+      setRoadGraphInfo(`Malha carregada de arquivo (${graph.coords.size} nós viários; ${notes.join("; ")})`);
+      graphLoadRef.current = { scenario, promise: Promise.resolve(graph) };
+    },
+    [scenario]
+  );
 
   const referenceFormulaRef = useRef(formula);
   useEffect(() => {
@@ -1485,6 +1536,8 @@ export const LaboratoryPage = () => {
               onRoutingEngineChange={setRoutingEngine}
               valhallaStatus={valhallaStatus}
               onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
+              onSaveRoadGraph={() => void handleSaveRoadGraph()}
+              onLoadRoadGraphFile={(file) => void handleLoadRoadGraphFile(file)}
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
               onOpenFormulaEditor={() => setIsFormulaEditorOpen(true)}

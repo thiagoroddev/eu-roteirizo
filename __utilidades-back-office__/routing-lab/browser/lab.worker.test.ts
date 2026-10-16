@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { handleWorkerMessage, setPostMessageForTest } from "./lab.worker";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
@@ -8,6 +9,9 @@ import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
 import { at, blockGraph } from "../core/__fixtures__/blockGraph";
 import { fakeValhallaFetch } from "../providers/__fixtures__/fakeValhalla";
 import { haversine } from "../../../src/utils/routing/geo";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { computeRoadGraphFingerprint } from "../core/manifest";
+import { clearStoredTrafficSignals, getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
 
 describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
   const responses: LabWorkerResponse[] = [];
@@ -572,4 +576,85 @@ it("C1 rejects unknown top-level START_RUN fields instead of silently ignoring t
   } finally {
     setPostMessageForTest(null);
   }
+});
+
+describe("browser/lab.worker.ts - semáforos guardados por malha (TASK-BG-089)", () => {
+  const responses: LabWorkerResponse[] = [];
+  beforeEach(() => {
+    responses.length = 0;
+    setPostMessageForTest((res) => responses.push(res));
+  });
+  afterEach(async () => {
+    setPostMessageForTest(null);
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    await clearStoredTrafficSignals();
+  });
+
+  /** blockGraph com um nó isolado extra: muda a área e a impressão digital, e o cache em memória do Overpass não serve. */
+  const graphWithExtraNode = (extraNodeId: string, x: number): RoadGraph => {
+    const graph = blockGraph();
+    graph.coords.set(extraNodeId, at(x, 400));
+    graph.adj.set(extraNodeId, []);
+    return graph;
+  };
+  const scenario = createIndividualScenario({
+    id: "scen_worker_signals",
+    title: "Semáforos guardados",
+    deliveries: [
+      { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "k1" }] },
+      { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "k2" }] },
+    ],
+  });
+  const startLocalTime = (runId: string, roadGraph: RoadGraph) =>
+    handleWorkerMessage({
+      type: "START_RUN",
+      payload: {
+        runId,
+        scenario,
+        roadGraph,
+        roadGraphFingerprint: `${computeRoadGraphFingerprint(roadGraph)}:time`,
+        recipeIds: ["imported-order-individual"],
+        formula: PRESET_MODELED_TIME,
+        routingEngine: "local-time",
+      },
+    });
+
+  it("com semáforos guardados para a malha, a rodada por tempo não acessa a rede", async () => {
+    const graph = graphWithExtraNode("extra-guardado", 1500);
+    await putStoredTrafficSignals(computeRoadGraphFingerprint(graph), [7, 8]);
+    const fetchSpy = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetchSpy);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await startLocalTime("signals_stored", graph);
+
+    expect(responses.find((r) => r.type === "RUN_COMPLETED")?.type).toBe("RUN_COMPLETED");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(info.mock.calls.some(([message]) => String(message).includes("2 nos de semaforo"))).toBe(true);
+  });
+
+  it("sem semáforos guardados, busca no Overpass e guarda para a próxima rodada", async () => {
+    const graph = graphWithExtraNode("extra-novo", 2500);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              elements: [
+                { type: "node", id: 41 },
+                { type: "node", id: 42 },
+              ],
+            })
+          )
+      )
+    );
+    vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await startLocalTime("signals_fetched", graph);
+
+    expect(responses.find((r) => r.type === "RUN_COMPLETED")?.type).toBe("RUN_COMPLETED");
+    expect(await getStoredTrafficSignals(computeRoadGraphFingerprint(graph))).toEqual([41, 42]);
+  });
 });

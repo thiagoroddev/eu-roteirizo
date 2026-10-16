@@ -13,7 +13,9 @@ import { enrichAttemptWithValhallaRoutes } from "../providers/valhallaProvider";
 import { prepareLabRun } from "../providers/prepareLabRun";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
 import { ExecutionCancelledError } from "../core/budget";
-import { createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
+import { computeRoadGraphFingerprint, createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
 
 if (typeof self !== "undefined") {
   console.info("[routing-lab/worker] Script lab.worker.ts carregado e avaliado com sucesso.");
@@ -46,6 +48,22 @@ function postToMain(response: LabWorkerResponse): void {
 }
 
 import { collectScenarioPoints } from "../core/scenario";
+
+/**
+ * Semáforos guardados para a malha (TASK-BG-089): com eles o A* por tempo não consulta a Overpass.
+ * A chave é a impressão digital da malha, porque os semáforos valem para os nós dela.
+ */
+const storedTrafficSignals = async (roadGraph: RoadGraph | null | undefined, routingEngine: string | undefined): Promise<{ fingerprint: string | null; ids?: ReadonlySet<number> }> => {
+  if (routingEngine !== "local-time" || !roadGraph || roadGraph.coords.size === 0) return { fingerprint: null };
+  const fingerprint = computeRoadGraphFingerprint(roadGraph);
+  const ids = await getStoredTrafficSignals(fingerprint);
+  return ids ? { fingerprint, ids: new Set(ids) } : { fingerprint };
+};
+
+/** Guarda os semáforos que vieram da Overpass, para a próxima rodada na mesma malha não depender dela. */
+const keepFetchedTrafficSignals = async (fingerprint: string | null, fetched: { readonly source: string; readonly ids: ReadonlySet<number> } | undefined): Promise<void> => {
+  if (fingerprint && fetched?.source === "overpass") await putStoredTrafficSignals(fingerprint, fetched.ids);
+};
 export { collectScenarioPoints };
 
 export async function handleWorkerMessage(request: LabWorkerRequest): Promise<void> {
@@ -107,6 +125,7 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       postToMain({ type: "RUN_STARTED", runId });
 
       try {
+        const signals = await storedTrafficSignals(roadGraph, config.routingEngine);
         const prepared = await prepareLabRun({
           scenario,
           roadGraph,
@@ -114,7 +133,9 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
           reference,
           roadGraphFingerprint,
           signal: currentAbortController.signal,
+          trafficSignals: signals.ids,
         });
+        await keepFetchedTrafficSignals(signals.fingerprint, prepared.trafficSignals);
         scenario = prepared.scenario;
         prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
         const { hasGraph, roadProvider, walkingProvider, valhallaClient } = prepared;
@@ -250,13 +271,16 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
       const { requestId, reference, roadGraphFingerprint, roadGraph, formula, endpoints, assumptions, groupingConfig, routingEngine } = request.payload;
       try {
         const configuration = resolveExecutionConfiguration({ recipeIds: ["imported-order-individual"], formula, endpoints, assumptions, groupingConfig, routingEngine });
+        const signals = await storedTrafficSignals(roadGraph, configuration.routingEngine);
         const prepared = await prepareLabRun({
           scenario: request.payload.scenario,
           roadGraph,
           configuration,
           reference,
           roadGraphFingerprint,
+          trafficSignals: signals.ids,
         });
+        await keepFetchedTrafficSignals(signals.fingerprint, prepared.trafficSignals);
         const { scenario, roadProvider, walkingProvider, valhallaClient } = prepared;
         prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/worker] ${message}`));
         // A referência avulsa também anda pelo traçado do motor (TASK-BG-040)

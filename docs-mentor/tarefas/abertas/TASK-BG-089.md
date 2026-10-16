@@ -44,19 +44,33 @@
 **Aprovação.** O desenho foi aprovado pelo operador em 16/10/26 ("1-sim 2-na mesma"); este é o detalhamento arquivo por arquivo.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- O protocolo do worker não mudou. O worker calcula a impressão digital da malha, lê os semáforos guardados para ela e os injeta no `prepareLabRun`, que já aceitava semáforos injetados. Quando os semáforos vêm do Overpass, ele os guarda. Isso vale para a rodada e para a avaliação da referência.
+- Banco IndexedDB próprio do laboratório (`eu-roteirizo-laboratorio`, loja `trafficSignals`). Mudar a versão do banco do app apagaria as malhas em cache, pelo `upgrade` atual de `graphCache.ts`.
+- `countPointsOutsideGraph` usa o retângulo dos nós com margem de 100 m. A malha não é recusada quando há entregas fora: a mensagem do estado avisa quantas.
+- Ao carregar, o pedido de malha em andamento é descartado (`graphRequestRef`), e o `graphLoadRef` passa a apontar para a malha do arquivo, para a rodada usar essa malha em vez de baixar outra.
+- A malha carregada também vai para o cache do app (`putCachedGraph`), com o retângulo dos próprios nós como chave. Hoje só uma área idêntica acerta essa chave; com a BG-090 (contenção), qualquer área contida nela passa a aproveitá-la.
+- O perfil salvo leva `timeCosts = DEFAULT_TIME_COSTS`, que é o que o A* por tempo usa. Os semáforos saem com `source: "stored"`.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+- Cache por contenção: é a TASK-BG-090, próxima fatia.
+- Ler extrato `.osm.pbf`: é a TASK-BG-088.
+- A malha carregada vale enquanto o romaneio não muda. Ao trocar de romaneio, a página volta a pedir a malha da nova área (ao cache e, se faltar, ao Overpass).
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+- O busca-semáforos tem cache em memória por área. Com a mesma malha nos dois testes do worker, o segundo passaria mesmo sem o banco novo. Cada teste usa uma malha com um nó extra em posição diferente: muda a área e a impressão digital.
+- O arquivo real do operador (`malha-run_2026-10-15T06-57-29-515Z.json`) foi conferido fora do repositório: 855 nós, restrições 7 por nó e 4 por via, 205 semáforos, impressão digital confere, nenhuma entrega de A e E fora da malha, e salvar e reler mantém a impressão digital.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+- A impressão digital da malha (`computeRoadGraphFingerprint`) inclui as restrições de conversão: sem elas, o arquivo do operador daria divergência. Serve de checagem de integridade do arquivo sem formato extra.
+- O `upgrade` do banco do app limpa as malhas a cada versão nova. Qualquer loja nova ali apagaria o cache dos usuários; banco separado evita isso.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Pronto para testar no laboratório (`npm run lab`), mesmo com a Overpass fora do ar:
+1. Abra o romaneio de teste A (ou E). Com a Overpass fora, o estado mostra "Sem malha OSM... Modo sintético ativo".
+2. Clique em "Carregar malha de arquivo" e escolha `malha-run_2026-10-15T06-57-29-515Z.json`. O estado deve mostrar "Malha carregada de arquivo (855 nós viários; 205 semáforos)", sem aviso de entregas fora.
+3. Escolha o motor "A* por tempo" e rode "Âncoras na Rota do Operador": deve dar 937 m, como a referência.
+4. Clique em "Salvar malha em arquivo": o download traz o mesmo conteúdo (o arquivo novo, carregado de novo, mostra a mesma contagem).
+5. Pontos de atenção: carregar um arquivo de outra área deve avisar "N entrega(s) fora da área da malha"; um arquivo qualquer (não malha) deve aparecer como "Arquivo de malha recusado".
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Malha em arquivo, botões e semáforos guardados implementados. O gate de testes foi registrado vermelho antes da implementação, e os resultados finais dos gates ficam em `gates` no JSON. O arquivo real do operador é lido e volta idêntico. A validação manual no navegador fica com o roteiro acima.
