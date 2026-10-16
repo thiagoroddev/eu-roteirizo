@@ -239,4 +239,19 @@ describe("contenção: malha guardada que cobre a área pedida (TASK-BG-090)", (
     await db.put("graphs", { graph: sampleGraph(), storedAt: Date.now(), schemaVersion: 2 }, bboxKey(BB));
     expect(await getCachedGraph(INNER)).toBeNull();
   });
+
+  it("com cobertura mínima, serve a malha que cobre as entregas mesmo sem conter toda a folga do download", async () => {
+    // Malha guardada do tamanho de MIDDLE; o pedido é BB (download com folga), mas basta cobrir INNER.
+    await putCachedGraph(MIDDLE, graphWithNodes(1));
+    expect(await getCachedGraph(BB)).toBeNull();
+    const result = await loadRoadGraph(BB, { coverage: INNER });
+    expect(fetchRoadGraph).not.toHaveBeenCalled();
+    expect(result.graph?.coords.size).toBe(3);
+    expect(recordGraphSample).toHaveBeenLastCalledWith(expect.objectContaining({ cacheState: "contained" }));
+  });
+
+  it("a cobertura mínima não aceita malha que deixa entregas de fora", async () => {
+    await putCachedGraph(PARTIAL, sampleGraph());
+    expect(await getCachedGraph(BB, { coverage: INNER })).toBeNull();
+  });
 });

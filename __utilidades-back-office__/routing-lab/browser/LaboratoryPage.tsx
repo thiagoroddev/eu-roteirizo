@@ -30,7 +30,7 @@ import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
-import { getCachedGraph, loadRoadGraph, putCachedGraph } from "../../../src/services/graphCache";
+import { CACHE_COVERAGE_MARGIN_METERS, getCachedGraph, loadRoadGraph, putCachedGraph } from "../../../src/services/graphCache";
 import { countPointsOutsideGraph, parseGraphSnapshot, toGraphSnapshot } from "./graphSnapshot";
 import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
 import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
@@ -354,13 +354,15 @@ export const LaboratoryPage = () => {
       }));
       const bbox = bboxFromPoints(coords, 600);
       if (!bbox) return null;
+      // A malha em cache serve se cobrir as entregas com folga menor; a de 600 m vale para o download (TASK-BG-090).
+      const coverage = bboxFromPoints(coords, CACHE_COVERAGE_MARGIN_METERS) ?? undefined;
 
       setRoadGraphStatus("loading");
       setRoadGraphInfo("Verificando malha viária...");
 
       try {
         if (!forceDownload) {
-          const cached = await getCachedGraph(bbox);
+          const cached = await getCachedGraph(bbox, { coverage });
           if (requestId !== graphRequestRef.current) return null;
           if (cached && cached.coords.size > 0) {
             setRoadGraph(cached);
@@ -371,7 +373,7 @@ export const LaboratoryPage = () => {
         }
 
         setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
-        const result = await loadRoadGraph(bbox);
+        const result = await loadRoadGraph(bbox, { coverage });
         if (requestId !== graphRequestRef.current) return null;
         if (result.graph && result.graph.coords.size > 0) {
           setRoadGraph(result.graph);
@@ -760,6 +762,7 @@ export const LaboratoryPage = () => {
 
     const coords = creationPoints.map((p) => ({ lat: p.lat, lng: p.lng }));
     const bbox = bboxFromPoints(coords, 600);
+    const coverage = bboxFromPoints(coords, CACHE_COVERAGE_MARGIN_METERS) ?? undefined;
     if (!bbox) {
       setNetworkValidationWarning("Não foi possível calcular a área de cobertura dos pontos.");
       setIsValidatingRoadNetwork(false);
@@ -768,11 +771,11 @@ export const LaboratoryPage = () => {
 
     let graph: RoadGraph | null = null;
     try {
-      const cached = await getCachedGraph(bbox);
+      const cached = await getCachedGraph(bbox, { coverage });
       if (cached && cached.coords.size > 0) {
         graph = cached;
       } else {
-        const result = await loadRoadGraph(bbox);
+        const result = await loadRoadGraph(bbox, { coverage });
         graph = result.graph ?? null;
       }
     } catch (err) {

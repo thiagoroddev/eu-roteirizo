@@ -32,7 +32,10 @@
       "src/__tests__/services/graphCache.test.ts - área contida servida sem Overpass; menor malha que contém; vencida, versão antiga e sobreposição parcial ignoradas; diagnóstico 'contained'",
       "src/services/graphDiagnostics.ts - cacheState aceita 'contained'",
       "src/constants/uiLabels.ts - rótulo 'área maior em cache' para o estado novo",
-      "docs-mentor/tarefas/abertas/TASK-BG-090.json e .md - registro"
+      "docs-mentor/tarefas/abertas/TASK-BG-090.json e .md - registro",
+      "src/hooks/useRoadGraph.ts - o app passa a cobertura mínima (pontos + 150 m) ao loadRoadGraph; o download segue com 600 m",
+      "src/__tests__/hooks/useRoadGraph.test.tsx - o app pede a área com 600 m e aceita do cache com cobertura de 150 m",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - o laboratório passa a mesma cobertura mínima nas duas leituras do cache (rodada e validação do romaneio criado)"
     ],
     "criterios_aceite": [
       {
@@ -54,6 +57,14 @@
       {
         "texto": "A versão do banco do app não muda (as malhas em cache não são apagadas)",
         "teste": "revisão do diff: DB_VERSION e CURRENT_SCHEMA_VERSION iguais"
+      },
+      {
+        "texto": "Com cobertura mínima, a malha guardada que cobre os pontos (+150 m) serve mesmo sem conter a folga de 600 m do download; a que deixa pontos de fora não serve",
+        "teste": "src/__tests__/services/graphCache.test.ts > cobertura mínima"
+      },
+      {
+        "texto": "Os testes A, B, C e E abrem com a malha do arquivo do operador vinda do cache, sem Overpass",
+        "teste": "validação manual (o operador viu falhar sem a cobertura mínima em 16/10/26)"
       }
     ],
     "pedido_original": "BG-084 fatia 2, aprovada em 16/10/26 ('1-sim 2-na mesma')",
@@ -161,21 +172,21 @@
   },
   "gates": {
     "testes": {
-      "rotulo": "APROVADO",
+      "rotulo": "FALHOU",
       "vermelho_em": "16/10/26 07:53",
       "comando": "npm run test",
-      "codigo_saida": 0,
-      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-090\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:923846) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
-      "executado_em": "16/10/26 07:56",
-      "commit_execucao": "976d4881c2fbb47367a872da7cdfba89a5e2ea7a",
-      "arvore_hash": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "codigo_saida": 1,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-090\n\nstdout | __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > browser/LaboratoryPage.tsx - Bancada Visual > distingue reavaliação de nova busca\n... [1850 linhas omitidas] ...\n\nThis error originated in \"__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx\" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯",
+      "executado_em": "16/10/26 08:13",
+      "commit_execucao": "d89722c7111c806fb067a5aa65b653c3e75b3bd4",
+      "arvore_hash": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-testes-1792148195966.log",
-      "chave_cache": "21a1846324ca23bcdfd85bc200e0bdf862a3a1ff132cb215f57ed9153b4b622b",
-      "digest_insumos": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-testes-1792149229001.log",
+      "chave_cache": null,
+      "digest_insumos": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "vermelho_dispensado": null
     },
     "tipos": {
@@ -184,16 +195,16 @@
       "comando": "npm run typecheck",
       "codigo_saida": 0,
       "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
-      "executado_em": "16/10/26 07:54",
-      "commit_execucao": "976d4881c2fbb47367a872da7cdfba89a5e2ea7a",
-      "arvore_hash": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "executado_em": "16/10/26 08:12",
+      "commit_execucao": "d89722c7111c806fb067a5aa65b653c3e75b3bd4",
+      "arvore_hash": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-tipos-1792148066914.log",
-      "chave_cache": "db9213b8b9a0fdd9970057fda7e0c6c41d8d306f79dbf523fd0e9679acc92231",
-      "digest_insumos": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-tipos-1792149161420.log",
+      "chave_cache": "29af24b087a371ef6d7e554d47254abab1bc63f4376c252f7c1d998dfd800fb8",
+      "digest_insumos": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "vermelho_dispensado": null
     },
     "lint": {
@@ -202,16 +213,16 @@
       "comando": "npm run lint",
       "codigo_saida": 0,
       "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
-      "executado_em": "16/10/26 07:54",
-      "commit_execucao": "976d4881c2fbb47367a872da7cdfba89a5e2ea7a",
-      "arvore_hash": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "executado_em": "16/10/26 08:13",
+      "commit_execucao": "d89722c7111c806fb067a5aa65b653c3e75b3bd4",
+      "arvore_hash": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-lint-1792148093844.log",
-      "chave_cache": "b90c2540fa8badbd8e532e02ce8fe59fe277b0dca7e0b9021a5e7f6eb893ab05",
-      "digest_insumos": "d28dcb97288ac637c04d445956dae93db83d4f80",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-lint-1792149188660.log",
+      "chave_cache": "fee0b1cf767f34c47c49e653b6996ae37ef785bf1f03eace88f1f2c9366e54f5",
+      "digest_insumos": "e326b8c6a69ad684f44b42c200e0228ee015fc32",
       "vermelho_dispensado": null
     },
     "build": {

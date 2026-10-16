@@ -33,12 +33,14 @@
 - Entre as candidatas, a ordem é a área do retângulo, da menor para a maior. Uma candidata vencida ou de versão antiga é pulada e a seguinte é usada.
 - A área exata continua com prioridade. Se ela estiver vencida, uma malha maior e válida serve: antes isso virava download da Overpass.
 - O estado `contained` aparece no diagnóstico da tela de configurações como "área maior em cache".
+- **Cobertura mínima (replanejamento aprovado pelo operador em 16/10/26, "opção 1").** Na validação manual, nenhum dos testes A, B e C abriu com a malha do arquivo vinda do cache. O motivo: o app e o laboratório pedem a área das entregas com 600 m de folga, e a malha do arquivo cobre só cerca de 1 km; a área pedida passava de 120 a 160 m para fora. Agora o `GraphCacheOptions.coverage` diz a menor área que uma malha guardada precisa conter: os pontos com `CACHE_COVERAGE_MARGIN_METERS` = 150 m. O download continua com 600 m. Conferido com os números reais: com 600 m nenhum dos testes A, B, C e E cabia na malha do arquivo; com 150 m, todos cabem.
 - A versão do banco (`DB_VERSION`) e a do esquema (`CURRENT_SCHEMA_VERSION`) não mudaram, então as malhas em cache dos usuários continuam lá.
 
 ## O que nao foi feito, e por que
 Malhas duplicadas ou sobrepostas no cache não são unificadas nem limpas: cada área baixada continua sendo uma entrada. Unificar é o caminho dos ladrilhos/PMTiles (ADR-010).
 
 ## Testes de descoberta
+A validação manual mostrou o que os testes automáticos não pegaram: eles usavam retângulos inventados, e não a folga real de 600 m dos chamadores. Os dois testes de cobertura mínima reproduzem o caso: a malha guardada cobre as entregas, mas não toda a folga do download.
 Os três controles negativos (sobreposição parcial, versão antiga e prioridade da área exata) já passavam antes da implementação e continuam passando, o que prova que a contenção não aceita o que não deve.
 
 ## Aprendizados

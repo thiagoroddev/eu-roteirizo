@@ -59,7 +59,16 @@ const getDb = (): Promise<IDBPDatabase> => {
 export interface GraphCacheOptions {
   /** Entries older than this many ms are treated as stale (default 7 days). */
   ttlMs?: number;
+  /**
+   * Smallest area a cached graph must contain to serve the request (TASK-BG-090); defaults to the
+   * requested bbox. Lets the download keep a wide safety margin while a cached graph that covers the
+   * points with a tighter margin is still accepted.
+   */
+  coverage?: BBox;
 }
+
+/** Margin around the points that a cached graph must cover to be reused (TASK-BG-090). */
+export const CACHE_COVERAGE_MARGIN_METERS = 150;
 
 /**
  * Stable cache key for a bbox. Rounded to ~4 decimals (~11 m) so that
@@ -93,11 +102,11 @@ const bboxFromKey = (key: IDBValidKey): BBox | null => {
 const contains = (outer: BBox, inner: BBox): boolean => outer.south <= inner.south && outer.west <= inner.west && outer.north >= inner.north && outer.east >= inner.east;
 
 /**
- * Smallest usable cached graph whose bbox contains `bbox` (TASK-BG-090). Only the keys are listed to
+ * Smallest usable cached graph whose bbox contains `options.coverage` (or `bbox`) (TASK-BG-090). Only the keys are listed to
  * choose: they already are the bboxes, so no graph is loaded just to be discarded.
  */
 const readContainingGraph = async (db: IDBPDatabase, bbox: BBox, options: GraphCacheOptions): Promise<RoadGraph | null> => {
-  const requested = bboxFromKey(bboxKey(bbox))!;
+  const requested = bboxFromKey(bboxKey(options.coverage ?? bbox))!;
   const candidates = (await db.getAllKeys(STORE))
     .map((key) => ({ key, box: bboxFromKey(key) }))
     .filter((c): c is { key: IDBValidKey; box: BBox } => c.box !== null && c.key !== bboxKey(bbox) && contains(c.box, requested))
