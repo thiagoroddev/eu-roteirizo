@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "ADR: testes automatizados não usam rede real nem serviço externo (restrição reconfirmada em três tarefas, entre elas TASK-RF-097 e TASK-RF-098; a regra M3 do mentor exige ADR na terceira reconfirmação)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -15,26 +15,134 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "15/10/26 20:36",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 01:15",
+  "commit_base": "7349ddf5514bdcfdca649cc6b0ab3ac2e3d52b98",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "docs-mentor/arquitetura/ADR/ADR-013.md - nova ADR: testes automatizados não acessam rede externa; loopback com processo que o próprio teste sobe é permitido",
+      "src/setupTests.ts - guarda global: fetch para host fora do loopback lança erro citando a ADR-013",
+      "src/__tests__/setupTests.network.test.ts - prova que a guarda barra host externo e deixa passar 127.0.0.1/localhost e stub",
+      "docs-mentor/contexto.json - acrescenta ADR-013 em arquitetura.adrs",
+      "docs-mentor/tarefas/abertas/TASK-DOC-013.json - plano e registro",
+      "docs-mentor/tarefas/abertas/TASK-DOC-013.md - narrativa"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "ADR-013 registra contexto (Overpass fora do ar desde 15/10, restrição reconfirmada em RF-097, RF-098, RF-099 e BG-082 em duas redações), decisão, consequências e alternativas descartadas",
+        "teste": "nao se aplica: documento, conferido na revisão"
+      },
+      {
+        "texto": "fetch para host externo dentro de um teste lança erro que nomeia o host e a ADR-013",
+        "teste": "src/__tests__/setupTests.network.test.ts > barra host externo"
+      },
+      {
+        "texto": "fetch para 127.0.0.1, localhost e [::1] continua chegando ao fetch original",
+        "teste": "src/__tests__/setupTests.network.test.ts > deixa passar o loopback"
+      },
+      {
+        "texto": "vi.stubGlobal('fetch') continua substituindo a guarda nos testes que já usam stub",
+        "teste": "src/__tests__/setupTests.network.test.ts > stub substitui a guarda"
+      },
+      {
+        "texto": "a suíte inteira passa com a guarda ligada (nenhum teste atual dependia de rede externa)",
+        "teste": "task gate TASK-DOC-013 testes"
+      }
+    ],
+    "pedido_original": "DOC-013: ADR 'testes automatizados não usam rede real' (regra M3 do mentor exige ADR na 3ª reconfirmação)",
+    "solucao_sugerida": "escrever a ADR",
+    "alternativas_profissionais": [
+      "ADR só em texto: cumpre a M3, mas é lei sem mecanismo (o núcleo diz que essa não entra)",
+      "Guarda no fetch global do setup de testes (adotada): uma linha de defesa, cobre todo o código porque nada usa outro cliente HTTP",
+      "Biblioteca de interceptação (msw ou nock com disableNetConnect): mais completa, mas é dependência nova para o que uma guarda de 20 linhas resolve"
+    ],
+    "problema_canonico": "hermetic tests / testes herméticos (proibição de I/O de rede não controlado em testes unitários)",
+    "discordancia": {
+      "o_que_faria_diferente": "Acrescentar a guarda ao pedido de só escrever a ADR: sem ela a regra depende de cada autor lembrar do stub.",
+      "o_que_preocupa": "Se algum teste atual vaza para a rede sem ninguém perceber, ele passa a falhar. Isso é o achado que a guarda existe para mostrar; se aparecer, corrijo o stub dele nesta tarefa e registro.",
+      "o_que_existe_pronto_80_porcento": "msw e nock resolvem, mas o projeto só usa fetch e já tem stubs por teste; a guarda reaproveita isso."
+    },
+    "impacto": "Só o ambiente de testes (setupTests roda em toda a suíte, inclusive routing-lab). Nada no app, no build nem no laboratório em uso.",
+    "riscos": [
+      "Teste que hoje bate na rede sem perceber passa a falhar (desejado; tratado na tarefa)",
+      "Os testes do OR-Tools usam 127.0.0.1 com servidor que o próprio teste sobe: continuam permitidos pela ADR e pela guarda"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram uma ADR; proponho a ADR mais uma guarda de ~20 linhas no setup de testes e um teste dela. É do tamanho do pedido porque o núcleo não aceita lei sem mecanismo de verificação, e a guarda é o mecanismo mais barato possível (sem dependência nova).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Núcleo §0: lei sem mecanismo de verificação não entra",
+        "como_cumpre": "a guarda no setupTests é o mecanismo da ADR-013"
+      },
+      {
+        "decisao": "ADR-002 / ADR-010 (roteamento OSM local, Overpass a substituir)",
+        "como_cumpre": "a ADR-013 cita que o Overpass é dependência de produção instável e nunca oráculo de teste"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "src/setupTests.ts (já concentra polyfills globais)",
+        "formato de docs-mentor/arquitetura/ADR/ADR-012.md",
+        "stubs de fetch por teste já existentes (8 arquivos)"
+      ],
+      "novos": [
+        "ADR-013.md (exigida pela regra M3)",
+        "src/__tests__/setupTests.network.test.ts (prova da guarda)"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "provar a guarda com caso negativo e positivo",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "só falta saber se algum teste atual vaza para a rede",
+        "perfil": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "a guarda precisa barrar o externo sem quebrar loopback nem stubs",
+        "perfil": "economico",
+        "effort": "baixo"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
