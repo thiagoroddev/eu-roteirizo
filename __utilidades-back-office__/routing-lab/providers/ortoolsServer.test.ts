@@ -32,6 +32,7 @@ const matrix = [
 const solveDefaults = {
   matrix,
   nodeIds: ["a", "b", "c"],
+  vehicleMetric: "duration",
   serviceTimesSeconds: [10, 20, 30],
   timeLimitSeconds: 1,
   firstSolutionStrategy: "PATH_CHEAPEST_ARC",
@@ -39,6 +40,28 @@ const solveDefaults = {
 };
 
 describe("OR-Tools Python bridge route and status contracts", () => {
+  it("mantém distância e serviço em campos separados sem somar metros a segundos", () => {
+    const costs = runPython("print(json.dumps(server.cost_fields(1250, 60, 'distance'))) ") as Record<string, unknown>;
+
+    expect(costs).toEqual({ vehicleMetric: "distance", vehicleCost: 1250, serviceCost: 60 });
+    expect(costs).not.toHaveProperty("totalCost");
+  });
+
+  it("não inventa a unidade quando uma requisição legada não declara a métrica", () => {
+    const costs = runPython("print(json.dumps(server.cost_fields(1250, 60)))") as Record<string, unknown>;
+
+    expect(costs).toEqual({ vehicleCost: 1250, serviceCost: 60 });
+    expect(costs).not.toHaveProperty("vehicleMetric");
+  });
+
+  it("rejeita metadado de métrica inválido sem precisar carregar o solver", () => {
+    const response = runPython("print(json.dumps(server.solve_matrix_tsp({'vehicleMetric': 'time'})))") as Record<string, unknown>;
+
+    expect(response.status).toBe("FAILED");
+    expect(response.rawStatusName).toBe("INVALID_VEHICLE_METRIC");
+    expect(response.vehicleMetric).toBeUndefined();
+  });
+
   it("includes the fixed destination and charges every directed arc through it", () => {
     const response = runPython("print(json.dumps(server.solve_matrix_tsp(json.loads(os.environ['ROUTING_LAB_TEST_INPUT']))))", { ...solveDefaults, startIndex: 0, endIndex: 2 }) as {
       status: string;
@@ -47,7 +70,8 @@ describe("OR-Tools Python bridge route and status contracts", () => {
       orderIndices: number[];
       vehicleCost: number;
       serviceCost: number;
-      totalCost: number;
+      vehicleMetric?: string;
+      totalCost?: number;
     };
 
     expect(["SUCCESS", "OPTIMAL"]).toContain(response.status);
@@ -56,7 +80,8 @@ describe("OR-Tools Python bridge route and status contracts", () => {
     expect(response.orderIndices).toEqual([0, 1, 2]);
     expect(response.vehicleCost).toBe(2);
     expect(response.serviceCost).toBe(60);
-    expect(response.totalCost).toBe(62);
+    expect(response.vehicleMetric).toBe("duration");
+    expect(response.totalCost).toBeUndefined();
   });
 
   it("charges the final return-to-origin arc without duplicating the origin as a delivery", () => {
@@ -67,7 +92,8 @@ describe("OR-Tools Python bridge route and status contracts", () => {
       orderIndices: number[];
       vehicleCost: number;
       serviceCost: number;
-      totalCost: number;
+      vehicleMetric?: string;
+      totalCost?: number;
     };
 
     expect(["SUCCESS", "OPTIMAL"]).toContain(response.status);
@@ -78,7 +104,7 @@ describe("OR-Tools Python bridge route and status contracts", () => {
     expect(response.orderIndices).toHaveLength(3);
     expect(response.vehicleCost).toBe(12);
     expect(response.serviceCost).toBe(60);
-    expect(response.totalCost).toBe(72);
+    expect(response.totalCost).toBeUndefined();
   });
 
   it("does not add service time for an external start anchor", () => {
@@ -88,14 +114,63 @@ describe("OR-Tools Python bridge route and status contracts", () => {
       serviceTimesSeconds: [0, 20, 30],
       startIndex: 0,
       endIndex: null,
-    }) as { status: string; rawStatusName: string; sequence: string[]; orderIndices: number[]; vehicleCost: number; serviceCost: number; totalCost: number };
+    }) as { status: string; rawStatusName: string; sequence: string[]; orderIndices: number[]; vehicleCost: number; serviceCost: number; vehicleMetric?: string; totalCost?: number };
 
     expect(["SUCCESS", "OPTIMAL"]).toContain(response.status);
     expect(response.sequence).toEqual(["external-start", "a", "b"]);
     expect(response.orderIndices).toEqual([0, 1, 2]);
     expect(response.vehicleCost).toBe(2);
     expect(response.serviceCost).toBe(50);
-    expect(response.totalCost).toBe(52);
+    expect(response.totalCost).toBeUndefined();
+  });
+
+  it("eco a métrica veicular solicitada sem misturá-la com segundos de serviço", () => {
+    const response = runPython("print(json.dumps(server.solve_matrix_tsp(json.loads(os.environ['ROUTING_LAB_TEST_INPUT']))))", {
+      ...solveDefaults,
+      vehicleMetric: "distance",
+      startIndex: 0,
+      endIndex: 2,
+    }) as { status: string; vehicleMetric?: string; vehicleCost: number; serviceCost: number; totalCost?: number };
+
+    expect(["SUCCESS", "OPTIMAL"]).toContain(response.status);
+    expect(response.vehicleMetric).toBe("distance");
+    expect(response.vehicleCost).toBe(2);
+    expect(response.serviceCost).toBe(60);
+    expect(response.totalCost).toBeUndefined();
+  });
+
+  it("resolve ordens ótimas diferentes para matrizes assimétricas de tempo e distância", () => {
+    const distance = runPython("print(json.dumps(server.solve_matrix_tsp(json.loads(os.environ['ROUTING_LAB_TEST_INPUT']))))", {
+      matrix: [
+        [0, 1, 10],
+        [10, 0, 1],
+        [10, 10, 0],
+      ],
+      nodeIds: ["a", "b", "c"],
+      vehicleMetric: "distance",
+      startIndex: 0,
+      endIndex: null,
+      timeLimitSeconds: 1,
+    }) as { status: string; sequence: string[]; vehicleMetric?: string };
+    const duration = runPython("print(json.dumps(server.solve_matrix_tsp(json.loads(os.environ['ROUTING_LAB_TEST_INPUT']))))", {
+      matrix: [
+        [0, 10, 1],
+        [10, 0, 10],
+        [10, 1, 0],
+      ],
+      nodeIds: ["a", "b", "c"],
+      vehicleMetric: "duration",
+      startIndex: 0,
+      endIndex: null,
+      timeLimitSeconds: 1,
+    }) as { status: string; sequence: string[]; vehicleMetric?: string };
+
+    expect(["SUCCESS", "OPTIMAL"]).toContain(distance.status);
+    expect(["SUCCESS", "OPTIMAL"]).toContain(duration.status);
+    expect(distance.sequence).toEqual(["a", "b", "c"]);
+    expect(duration.sequence).toEqual(["a", "c", "b"]);
+    expect(distance.vehicleMetric).toBe("distance");
+    expect(duration.vehicleMetric).toBe("duration");
   });
 
   it("uses the installed OR-Tools enum names for every raw status code", () => {

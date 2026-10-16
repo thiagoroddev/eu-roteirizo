@@ -4,9 +4,17 @@ O **Laboratório de Roteirização** é um ambiente isolado de bancada experimen
 
 ---
 
+## Estado atual da iniciativa TASK-BG-075 · 11/10/2026
+
+A geração compartilhada e a auditoria offline estão registradas nas fatias concluídas. C1, C2a, C2b no CLI e as correções D também estão concluídas, conforme TASK-RF-094 a TASK-RF-100 e TASK-BG-076 a TASK-BG-080. C2b cobre diário incremental, eventos de matriz e captura HTTP no CLI; a captura no worker/UI continua fora desse escopo. E1/TASK-TEST-008 concluiu campanhas offline de pacotes, rota e matriz; E2/TASK-TEST-009 concluiu campanhas de legalidade topológica; E3/TASK-TEST-010 concluiu a campanha de identidade tipada dos nós, com seed, redução, replay, oráculo independente e correção localizada da colisão entre IDs numéricos/textuais. F1/TASK-TEST-011 concluiu a campanha automatizada de baselines em duas coortes de 30 repetições, sem falhas e com fingerprints estáveis. O controle RF-095 (3 endereços/5 pacotes) foi normal; a fixture sintética de oito entregas permanece inconclusiva para os três baselines locais individuais, por gaps de qualidade frente ao oráculo, sem violação contratual demonstrada. A tarefa aguarda validação final do Mentor. F permanece aberta sem baseline humano histórico, validação de campo ou medição de memória.
+
+Rua normalizada + número identifica um ponto canônico. Vários pacotes podem continuar agrupados nesse marcador; a campanha mede conservação das ocorrências de pacotes, não igualdade entre pacotes e pontos.
+
+---
+
 ## 1. Princípios Arquiteturais
 
-1. **Isolamento Completo**: Nenhuma linha do motor de produção em `src/` foi modificada para viabilizar o laboratório.
+1. **Isolamento Completo**: O routing-lab executa campanhas e oráculos em fixtures sintéticas sem adaptar o motor para acomodá-lo. A E3 encontrou uma colisão real no contrato de identidade de nós do A* e motivou uma correção localizada em `src/utils/routing/aStar.ts`.
 2. **Matriz Viária Dirigida Compartilhada**: A malha viária e a matriz de distâncias/tempos dirigida são pré-calculadas uma única vez por rodada, garantindo comparação isonômica entre todas as receitas.
 3. **Avaliação por Fórmulas**: O avaliador recalcula métricas a partir da sequência. Esse recálculo sozinho não comprova integridade; o auditor independente confere os escopos declarados abaixo.
 4. **Reproduzibilidade e Integridade Criptográfica**: Cada rodada gera um manifesto canônico com assinaturas SHA-256 estáveis do cenário, malha viária, endpoints e fórmulas.
@@ -145,7 +153,7 @@ A auditoria confere cobertura de endereços/pacotes, partição agrupada, extrem
 
 Para até oito entregas individuais, a enumeração verifica o menor **tempo veicular da matriz** respeitando extremos. Não certifica o objetivo operacional completo, agrupamento ótimo, legalidade dos dados OSM, geocodificação, calibração de serviço, desempenho ou ausência de todos os bugs. Acima do limite, o resultado exato fica inconclusivo. A referência Dijkstra independente trata grafos dirigidos e restrições de conversão nas fixtures pequenas; não substitui validação de campo.
 
-Controles e contraprovas ficam em `node/audit.test.ts` e `node/oracles.test.ts`. O agrupamento normal de três pontos/cinco pacotes é controle explícito. O plano `TASK-BG-075` separa as próximas entregas: fábrica compartilhada UI/Node, campanhas com captura completa e eventos em tempo real, correção dos defeitos comprovados, geração/redução de contraexemplos e medição de eficiência. Esta primeira entrega automatiza a auditoria de artefatos; não executa essa campanha inteira.
+Controles e contraprovas ficam em node/audit.test.ts e node/oracles.test.ts. Três endereços e cinco pacotes são um controle normal: a auditoria conserva a identidade de cada pacote sem exigir um ponto por pacote. A iniciativa concluiu C1, C2a, C2b no CLI e as fatias D registradas. TASK-TEST-008 concluiu E1, TASK-TEST-009 concluiu E2 e TASK-TEST-010 concluiu E3 para identidade tipada dos nós. F, que compara qualidade e eficiência com baselines, permanece pendente.
 
 
 ## Geração reproduzível de romaneios (`lab:generate`, TASK-RF-095)
@@ -193,7 +201,7 @@ Importe `scenario.json` no laboratório ou use-o em `lab:run`. O arquivo preserv
 
 Para coordenadas fora da área operacional do Rio do importador de planilhas, use `--json-only`. Isso gera JSON/grafo sem XLSX; sem a opção, a CLI recusa a geração antes de escrever arquivos. Zero entregas gera JSON e resumo sem inventar uma linha de pacote.
 
-Validação: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; campanhas de receitas/motores e captura de eventos ao vivo pertencem à fatia C.
+Validação da fábrica: caracterização da tela antes da extração, round trips pelos importadores reais, 81 combinações fixas de layout/seed/contagem, controle de 3 pontos/5 pacotes, Dijkstra independente em grafo pequeno e mutações de perda de pacote, mão única, extremos e unidades. Essas provas cobrem a fábrica e as fronteiras declaradas; a campanha E1 está documentada separadamente abaixo.
 
 ### Configuração compartilhada de execução (C1)
 
@@ -211,6 +219,76 @@ C1 prova equivalência de seleção/configuração sobre fixtures e os adaptador
 
 `providers/prepareLabRun.ts` é a preparação comum usada pela CLI, pelo `START_RUN` do worker e pela avaliação isolada da rota de referência. Ela ancora o cenário uma vez, instancia os provedores segundo a configuração efetiva da C1, prepara as matrizes e, no Valhalla, coleta coordenadas únicas de entregas, projeções, extremos externos e paradas da referência. A CLI pode receber a referência em `runLabCli({ reference })`; quando omitida, usa `scenario.referenceRoute`. As opções `auto` e `pedestrian` seguem para os provedores sem uma tabela paralela.
 
-`computeRoadGraphFingerprint` usa a identidade `road-graph-v2` no conteúdo SHA-256 e ordena nós, arestas dirigidas, atributos de arestas e restrições de conversão. A digestão permanece no formato hexadecimal de 64 caracteres, mas não coincide com a v1 histórica; não use fingerprints v1 e v2 como igualdade da mesma identidade topológica. O fingerprint descreve o `RoadGraph` em memória, não a versão de tiles ou o estado do serviço Valhalla. A carga de snapshots Node ainda descarta `turnRestrictions` (B05); preservar e aplicar essa restrição é uma correção posterior de D.
+`computeRoadGraphFingerprint` usa a identidade `road-graph-v2` no conteúdo SHA-256 e ordena nós, arestas dirigidas, atributos de arestas e restrições de conversão. A digestão permanece no formato hexadecimal de 64 caracteres, mas não coincide com a v1 histórica; não use fingerprints v1 e v2 como igualdade da mesma identidade topológica. O fingerprint descreve o `RoadGraph` em memória, não a versão de tiles ou o estado do serviço Valhalla. TASK-BG-080 preserva as `turnRestrictions` ao carregar snapshots Node; as campanhas E2 confirmam a legalidade topológica, sem reabrir essa correção validada.
 
-Os testes usam respostas Valhalla falsas e verificam o mesmo conjunto de pontos e opções na CLI e no worker, além do controle de cinco pacotes em três endereços. Esta fatia não adiciona persistência de logs durante o cálculo. Journal NDJSON, eventos de matriz e captura HTTP/proveniência permanecem na C2b; conclusões sobre eficiência e o restante dos defeitos ainda exigem as ondas D–F.
+Os testes usam respostas Valhalla falsas e verificam o mesmo conjunto de pontos e opções na CLI e no worker, além do controle de cinco pacotes em três endereços. C2b foi concluída no CLI: o diário incremental, os eventos de matriz e a captura HTTP do OR-Tools estão registrados em TASK-RF-098/TASK-RF-099. Captura equivalente no worker/UI permanece fora desse escopo. As fatias D corrigiram os achados registrados e estão concluídas; eficiência integrada continua para F.
+
+
+## Campanhas de propriedades e replay · E1 / TASK-TEST-008
+
+Execute uma campanha offline com seed explícita:
+
+    npm run --silent lab:campaign -- --seed 750075 --runs 100
+
+O comando verifica conservação por multiconjunto de pacotes, integridade de sequência contra controles independentes de perda e duplicação e equivalência entre matriz síncrona, assíncrona e cacheada. Também aplica renomeação bijetiva de IDs, injeta uma perda de pacote para comprovar shrinking e grava seed/caminho de replay. O resultado padrão fica em .mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-<seed>/.
+
+Para reproduzir um contraexemplo exportado:
+
+    npm run --silent lab:campaign -- --replay .mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/counterexample.json --output /tmp/campaign-e1-replay
+
+Os relatórios são sintéticos, sem nome/CPF; endereços e números isolados não são ocultados por padrão. O relatório classifica o controle de agregação rua+número como comportamento normal. O caso de entrega única com início/fim fixos registra um falso positivo do auditor se o validador independente aceita a sequência e o controle livre não apresenta a mesma divergência; a campanha não corrige o auditor. Resultado sem controle discriminatório permanece inconclusivo.
+
+Execução de referência E1: seed 750075, 100 casos por família; seeds 750076/750077 isolam rota/matriz, e o controle de perda usa seed 750078 e replay `0:0`, reduzido a `[[0]]`. Manifesto e contraexemplo reproduzíveis estão em `.mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/`; replay confirmado em `replay/`.
+
+E1 não representa a avaliação F: não mede ganho, eficiência ou qualidade comparável. E2/TASK-TEST-009 ampliou propriedades de legalidade topológica; E3/TASK-TEST-010 acrescentou identidade tipada dos nós. F precisa de baselines e critérios de medição próprios.
+
+### Campanha topológica E2 · TASK-TEST-009
+
+Selecione a família topológica sem executar as demais propriedades E1:
+
+    npm run --silent lab:campaign -- --family topology --seed 750079 --runs 100 --output .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079
+
+E2 varia pesos em grafos sintéticos limitados com sentido único, restrições no-turn/only-turn e via-way no/only. A alcançabilidade do A* é comparada com o Dijkstra independente; cada caminho retornado deve começar e terminar nos endpoints pedidos, usar arestas dirigidas existentes e respeitar regras de conversão. O manifesto registra controles fixos de mão única, node no/only, via-way no/only e caminho sem restrição, incluindo a transição bloqueada e sua legalidade com e sem a regra. A propriedade metamórfica remove uma aresta e confirma que isso não cria alcançabilidade. Um controle injeta uma rota candidata que ignora restrições e prova que o verificador independente a rejeita; seu seed/caminho pode ser repetido:
+
+    npm run --silent lab:campaign -- --family topology --replay .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079/counterexample.json --output .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/replay
+
+O manifesto inclui fingerprint de campaign, geradores, oráculo, A* e contrato do grafo. O Dijkstra serve como referência de alcançabilidade e legalidade, não como ótimo de distância comparável: A* também usa penalidades de busca. Uma divergência só é defeito demonstrado após reprodução, controle discriminatório e oráculo; caso sem prova suficiente fica inconclusivo. Os grafos são sintéticos e não certificam a malha OSM real. Esta campanha não altera correções D já validadas, agregação de pacotes ou comportamento de produção.
+
+A CLI emite eventos estruturados Pino (campaign.started, campaign.completed e campaign.failed) em stderr; stdout contém somente o relatório JSON. Falhas usam nível error e não repetem mensagem de exceção nem caminho de arquivo. Consulte docs-mentor/padroes-de-stack/pino.md para a convenção da categoria routingLab.campaign.
+
+### Identidade tipada dos nós E3 · TASK-TEST-010
+
+Execute a família offline de IDs numéricos/textuais com seed explícita:
+
+    npm run --silent lab:campaign -- --family node-identity --seed 750085 --runs 100 --output .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/current
+
+O gerador cria um nó numérico barato sem saída e um nó textual `String(n)` que leva ao destino. Dijkstra independente confirma a rota; a propriedade também verifica caminho legal e metamorfismo por renomeação bijetiva para IDs textuais prefixados. A campanha não exige igualdade geral de distância: o A* considera penalidades de busca que o oráculo físico não modela.
+
+O manifesto `before-fix/` registra o defeito demonstrado antes da correção: seed 750085, caminho `0:0:0:0:0:0`, contraexemplo reduzido a ID 1 e pesos 1/1/1. O A* declarou inalcançável; o Dijkstra encontrou `start → "1" → goal`, custo 3; o controle prefixado também encontrou a rota. Reproduza o mesmo caso na versão corrigida com:
+
+    npm run --silent lab:campaign -- --replay .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix/counterexample.json --runs 100 --output .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/after-fix-replay/current
+
+O replay pós-correção passa e classifica a campanha como normal. O defeito do contrato sintético `NodeId = number|string` está demonstrado; ocorrência em rota real permanece inconclusiva porque os IDs de map matching observados têm prefixo. E3 não usa endereços ou entregas: pacotes no mesmo endereço canônico rua+número continuam sendo um ponto normal.
+
+### Série comparativa de baselines · F1 / TASK-TEST-011
+
+Execute 30 repetições seriais por cenário, mantendo motor, fórmula, orçamento e entradas iguais:
+
+```bash
+npm run --silent lab:benchmark-series -- \
+  --runs 30 --time-limit-sec 1 \
+  --scenario __utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json \
+  --scenario .mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json \
+  --road-graph none \
+  --road-graph .mentor-saidas/routing-lab/TASK-RF-095/control/graph.json \
+  --out-dir .mentor-saidas/routing-lab/TASK-TEST-011/baseline-series \
+  --url http://127.0.0.1:5050
+```
+
+O relatório `report.md` e `series.json` agrupam cada receita por cenário e modalidade. Cada repetição guarda seu manifesto, resumo, linhas dirigidas da matriz e parecer de auditoria em `samples/`; `configuration.json` registra os hashes das entradas e o ambiente (Node, sistema, arquitetura, CPU e endpoint local). A execução é serial. Quando `--road-graph` aparece uma vez, esse grafo vale para todos os cenários; repetido, seus valores são alinhados à ordem dos cenários, e `none` seleciona `SyntheticRoadProvider`. A fixture de oito entregas usa esse provedor determinístico; o controle RF-095 usa seu grafo local. Os tempos das matrizes são medidos entre `matrix.started` e `matrix.completed`, com relógio monotônico, por matriz (`deliveries` e `stops`); `commonPreparationMs` permanece separado porque inclui preparação além da matriz.
+
+As heurísticas Nearest Neighbor, Cheapest Insertion e Relocate aparecem separadas do OR-Tools, sem escolher retrospectivamente uma única heurística vencedora. Cada métrica mostra p50, p95 nearest-rank, mínimo, máximo, `n` e denominador solicitado. Tentativas sem valor comparável permanecem no denominador; o p95 só é comparável com pelo menos 20 observações válidas. O oráculo exato de `auditArtifact` limita-se ao tempo veicular individual, até oito entregas e na matriz capturada; não certifica o score completo, o agrupamento ou a qualidade da rua real. `ROUTING_SUCCESS` continua significando rota viável, sem afirmar ótimo global.
+
+O controle TASK-RF-095 com três endereços e cinco pacotes verifica conservação do multiconjunto e classifica a agregação canônica como comportamento normal quando a auditoria passa. Só uma violação contratual reproduzida e apontada pelo auditor independente é “defeito demonstrado”; lacunas de serviço, amostra, fingerprint ou oráculo são “inconclusivas”. Endereço e número sem dado que identifique uma pessoa permanecem nos artefatos reproduzíveis. A série mede as fixtures e o controle local; sem baseline humano histórico, validação de campo ou medição de memória, não conclui eficiência real de ponta a ponta.
+
+Resultado executado em `benchmark-series-2026-10-12T02-08-23-947Z`: 60/60 amostras concluídas, zero falhas de execução, 300 tentativas por cenário e uma combinação de fingerprints por coorte. O relatório registrou 90 achados `exact-sequence-gap` de qualidade nas três heurísticas individuais da fixture de oito entregas; não houve `contract-violation`, portanto isso não foi rotulado como defeito. O p50/p95 de `commonPreparationMs` foi 4/6 ms na fixture sintética e 2/3 ms no controle; as fases de matriz ficaram separadas e cada uma teve `n=30`. A referência exata só cobre tempo veicular individual na matriz observada. A campanha é local e sintética, não mede campo, baseline humana ou memória de pico. Artefatos completos estão em `.mentor-saidas/routing-lab/TASK-TEST-011/baseline-series/`.

@@ -162,3 +162,75 @@ export function shortestPath(graph: RoadGraph, start: NodeId, end: NodeId, maxSt
   }
   return { status: "unreachable" };
 }
+
+interface LegalPathState {
+  readonly incomingWay?: number;
+  readonly pending: readonly number[];
+}
+
+/**
+ * Independently verifies that a node path exists in the directed adjacency and observes turn rules.
+ * Parallel edges are handled as alternative way identities; no production turn helper is called.
+ */
+export function isLegalGraphPath(graph: RoadGraph, path: readonly NodeId[]): boolean {
+  if (path.length === 0 || path.some((node) => !graph.coords.has(node))) return false;
+  if (path.length === 1) return true;
+
+  const wayRules: WayTurnRule[] = graph.isPedestrian ? [] : [...(graph.turnRestrictions?.byViaWay.values() ?? [])].flat();
+  let states: LegalPathState[] = [{ pending: [] }];
+
+  for (let step = 1; step < path.length; step++) {
+    const from = path[step - 1]!;
+    const to = path[step]!;
+    const edges = (graph.adj.get(from) ?? []).filter((edge) => edge.to === to);
+    if (edges.length === 0) return false;
+
+    const nextStates: LegalPathState[] = [];
+    for (const state of states) {
+      for (const edge of edges) {
+        const outgoingWay = edge.wayId;
+        const nodeRules = graph.isPedestrian ? [] : (graph.turnRestrictions?.byNode.get(from) ?? []);
+        const nodeTurnAllowed = !nodeRules.some((rule) => {
+          if (state.incomingWay !== rule.fromWay || outgoingWay === undefined) return false;
+          return rule.only ? outgoingWay !== rule.toWay : outgoingWay === rule.toWay;
+        });
+        if (!nodeTurnAllowed) continue;
+
+        let viaTurnAllowed = true;
+        const pending: number[] = [];
+        for (const ruleIndex of state.pending) {
+          const rule = wayRules[ruleIndex];
+          if (!rule) {
+            viaTurnAllowed = false;
+            break;
+          }
+          if (outgoingWay === rule.viaWay) {
+            pending.push(ruleIndex);
+          } else {
+            const prohibited = rule.only ? outgoingWay !== rule.toWay : outgoingWay === rule.toWay;
+            if (prohibited) {
+              viaTurnAllowed = false;
+              break;
+            }
+          }
+        }
+        if (!viaTurnAllowed) continue;
+
+        if (state.incomingWay !== undefined && outgoingWay !== undefined && state.incomingWay !== outgoingWay) {
+          wayRules.forEach((rule, index) => {
+            if (rule.fromWay === state.incomingWay && rule.viaWay === outgoingWay && !pending.includes(index)) pending.push(index);
+          });
+        }
+        nextStates.push({ ...(outgoingWay !== undefined ? { incomingWay: outgoingWay } : {}), pending });
+      }
+    }
+    if (nextStates.length === 0) return false;
+    states = nextStates;
+  }
+  return states.length > 0;
+}
+
+/** Verifies both path legality and that its endpoints match the requested route. */
+export function isLegalGraphRoute(graph: RoadGraph, path: readonly NodeId[], start: NodeId, goal: NodeId): boolean {
+  return path.length > 0 && path[0] === start && path[path.length - 1] === goal && isLegalGraphPath(graph, path);
+}

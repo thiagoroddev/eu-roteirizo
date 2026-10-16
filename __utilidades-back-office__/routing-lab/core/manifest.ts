@@ -26,6 +26,8 @@ export interface ComparisonContext {
   readonly protocolFingerprint: string;
   readonly formulaFingerprint: string;
   readonly deliveries: readonly { readonly id: string; readonly packageIds: readonly string[]; readonly accessWalkMeters?: number }[];
+  /** Effective policies used to build the vehicle legs; absent only in older stored attempts. */
+  readonly endpoints?: ScenarioEndpoints;
   readonly fixedPartitionFingerprint?: string;
   readonly limits?: GroupingConfig;
 }

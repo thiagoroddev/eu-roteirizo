@@ -1,0 +1,78 @@
+{
+  "id": "TASK-TEST-011-casos-campanha-v1",
+  "proposito": "Catálogo dos cenários ao vivo e dos casos automatizados que sustentam a série F1. Casos simulados testam o protocolo; não são apresentados como ocorrências reais.",
+  "casos": [
+    {
+      "id": "sintetico-8-entregas",
+      "tipo": "campanha_ao_vivo",
+      "cenario": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "modalidades": [
+        "individual",
+        "grouped"
+      ],
+      "repeticoes": 30,
+      "evidencia": "baseline-series/report.md e samples/*",
+      "resultado_esperado": "Comparações separadas por receita, modalidade e fingerprints. O oráculo exato só se aplica à modalidade individual até oito entregas; gaps de heurística não provam defeito."
+    },
+    {
+      "id": "controle-3-enderecos-5-pacotes",
+      "tipo": "campanha_ao_vivo",
+      "cenario": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "modalidades": [
+        "individual",
+        "grouped"
+      ],
+      "repeticoes": 30,
+      "evidencia": "baseline-series/report.md e samples/*",
+      "resultado_esperado": "Agregação canônica rua+número com três endereços e cinco pacotes classificada como comportamento normal quando a auditoria conserva o multiconjunto; endereço e número continuam visíveis sem identificador pessoal."
+    },
+    {
+      "id": "falha-de-amostra",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: retains a thrown sample and keeps it in the requested denominator",
+      "resultado_esperado": "Falha permanece no denominador e é registrada; não desaparece das estatísticas."
+    },
+    {
+      "id": "fingerprint-divergente",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: splits attempts with changed fingerprints and marks each resulting comparison inconclusive",
+      "resultado_esperado": "Coortes incompatíveis são separadas e classificadas como inconclusivas."
+    },
+    {
+      "id": "provedor-alinhado-ao-cenario",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: applies a graph only to its aligned scenario and records provider provenance",
+      "resultado_esperado": "Provedor/fonte de matriz é registrado e não cruza cenários."
+    },
+    {
+      "id": "servico-ortools-offline",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.test.ts: classifica serviço indisponível ou offline; mantém resiliência quando servidor está offline",
+      "resultado_esperado": "Ausência de serviço é reconhecida como indisponibilidade/inconclusivo, sem conclusão de defeito no algoritmo."
+    },
+    {
+      "id": "tentativa-inviavel",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.test.ts: classifica timeout (ROUTING_FAIL_TIMEOUT) como inviável",
+      "resultado_esperado": "Timeout é reportado como tentativa inviável."
+    },
+    {
+      "id": "limite-do-oraculo-exato",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: keeps the exact oracle within eight individual deliveries and quality gaps are not defects",
+      "resultado_esperado": "Oráculo limitado a oito entregas individuais; lacuna de qualidade isolada não recebe classificação de defeito."
+    },
+    {
+      "id": "agregacao-normal-auditoria-independente",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: classifies the three-address/five-package control as normal aggregation when audit passes",
+      "resultado_esperado": "Agregação é comportamento normal quando cobertura integral de pacotes e demais invariantes passam."
+    },
+    {
+      "id": "fixture-sem-identificadores-pessoais",
+      "tipo": "teste_automatizado_simulado",
+      "teste": "__utilidades-back-office__/routing-lab/node/benchmarkSeries.test.ts: uses the static eight-delivery fixture without personal identifiers",
+      "resultado_esperado": "Fixture sintética não contém identificadores pessoais."
+    }
+  ]
+}

@@ -96,7 +96,7 @@ export const aStar = (graph: RoadGraph, startId: NodeId, goalId: NodeId): AStarR
     return c ? haversine(c, goal) : 0;
   };
 
-  const stateKey = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.pending ?? ""}`;
+  const stateKey = (s: State): string => JSON.stringify([s.node, s.fromNode, s.pending]) as string;
 
   const gScore = new Map<string, number>([[stateKey({ node: startId, fromNode: null, pending: null }), 0]]);
   const cameFrom = new Map<string, State>();

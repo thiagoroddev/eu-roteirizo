@@ -731,6 +731,39 @@
       "padrao": "docs-mentor/padroes-de-stack/tsx.md",
       "adotada_em": "09/10/26 08:59",
       "adr": null
+    },
+    {
+      "nome": "fast-check",
+      "papel": "property-based tests no routing-lab",
+      "versao": "4.10.0",
+      "padrao": "docs-mentor/padroes-de-stack/fast-check.md",
+      "dispensa_motivo": null,
+      "adotada_em": "11/10/26",
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "fast-check"
+        ],
+        "arquivos": [
+          "__utilidades-back-office__/routing-lab/node/**/*.test.ts"
+        ]
+      }
+    },
+    {
+      "nome": "pino",
+      "papel": "logger estruturado da CLI routing-lab",
+      "versao": "10.4.0",
+      "padrao": "docs-mentor/padroes-de-stack/pino.md",
+      "adotada_em": "11/10/26 19:29",
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "pino"
+        ],
+        "arquivos": [
+          "__utilidades-back-office__/routing-lab/node/campaignLogger.ts"
+        ]
+      }
     }
   ],
   "gates": {
@@ -802,10 +835,10 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 181,
-    "tarefas_abertas": 44,
+    "tarefas_concluidas": 192,
+    "tarefas_abertas": 42,
     "tarefas_no_ciclo": 1,
-    "tarefas_na_reserva": 43,
+    "tarefas_na_reserva": 41,
     "validacoes_pendentes": 3,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
@@ -813,7 +846,7 @@
     "divida_tecnica_aberta": 5,
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
-    "tarefas_desde_revisao_geral": 181,
+    "tarefas_desde_revisao_geral": 192,
     "adrs": 1,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,

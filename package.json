@@ -44,10 +44,12 @@
     "lab:run": "tsx __utilidades-back-office__/routing-lab/node/run.ts",
     "lab:explain": "tsx __utilidades-back-office__/routing-lab/node/explain.ts",
     "lab:benchmark-ortools": "tsx __utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+    "lab:benchmark-series": "tsx __utilidades-back-office__/routing-lab/node/benchmarkSeries.ts",
     "dev:lab": "vite --mode laboratory",
     "build:lab": "vite build --mode laboratory",
     "lab:audit": "tsx __utilidades-back-office__/routing-lab/node/audit.ts",
-    "lab:generate": "tsx --tsconfig tsconfig.app.json __utilidades-back-office__/routing-lab/node/generate.ts"
+    "lab:generate": "tsx --tsconfig tsconfig.app.json __utilidades-back-office__/routing-lab/node/generate.ts",
+    "lab:campaign": "tsx __utilidades-back-office__/routing-lab/node/campaign.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",
@@ -85,10 +87,12 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "fake-indexeddb": "^6.2.5",
+    "fast-check": "4.10.0",
     "fast-xml-parser": "^5.3.2",
     "globals": "^17.12.0",
     "jsdom": "^27.3.0",
     "mentor-agent": "github:thiagoroddev/mentor-agent#v0.16.0",
+    "pino": "10.4.0",
     "postcss": "^8.5.28",
     "prettier": "^3.6.2",
     "puppeteer": "^25.9.0",

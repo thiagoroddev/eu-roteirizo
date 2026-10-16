@@ -1,0 +1,575 @@
+[
+  {
+    "recipeId": "nearest-neighbor-road-v1",
+    "classification": "inconclusivo",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        },
+        {
+          "code": "exact-sequence-gap",
+          "classification": "quality",
+          "message": "Diferença para o mínimo de tempo veicular desta matriz; heurística subótima não é automaticamente defeito e isto não prova ótimo operacional/global.",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1",
+          "expected": 652,
+          "observed": {
+            "vehicleSeconds": 762,
+            "gapSeconds": 110
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-road-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "cheapest-insertion-road-v1",
+    "classification": "inconclusivo",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        },
+        {
+          "code": "exact-sequence-gap",
+          "classification": "quality",
+          "message": "Diferença para o mínimo de tempo veicular desta matriz; heurística subótima não é automaticamente defeito e isto não prova ótimo operacional/global.",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1",
+          "expected": 652,
+          "observed": {
+            "vehicleSeconds": 696,
+            "gapSeconds": 44
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-road-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "relocate-v1",
+    "classification": "inconclusivo",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        },
+        {
+          "code": "exact-sequence-gap",
+          "classification": "quality",
+          "message": "Diferença para o mínimo de tempo veicular desta matriz; heurística subótima não é automaticamente defeito e isto não prova ótimo operacional/global.",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1",
+          "expected": 652,
+          "observed": {
+            "vehicleSeconds": 762,
+            "gapSeconds": 110
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "nearest-neighbor-grouped-v1",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-grouped-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-grouped-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-grouped-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-grouped-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "not-applicable",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_nearest-neighbor-grouped-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "cheapest-insertion-grouped-v1",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-grouped-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-grouped-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-grouped-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-grouped-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "not-applicable",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_cheapest-insertion-grouped-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "relocate-grouped-v1",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-grouped-v1"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-grouped-v1"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-grouped-v1"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-grouped-v1"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "not-applicable",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_relocate-grouped-v1"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "ortools-ind-duration-1s",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-duration-1s"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-duration-1s"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-duration-1s"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-duration-1s"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-duration-1s"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "ortools-ind-distance-1s",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-distance-1s"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-distance-1s"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-distance-1s"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-distance-1s"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-ind-distance-1s"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "ortools-grp-duration-1s",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-duration-1s"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-duration-1s"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-duration-1s"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-duration-1s"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "not-applicable",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-duration-1s"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  },
+  {
+    "recipeId": "ortools-grp-distance-1s",
+    "classification": "comportamento normal",
+    "report": {
+      "schemaVersion": 1,
+      "runId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13",
+      "exitCode": 0,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit",
+          "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+        }
+      ],
+      "coverage": [
+        {
+          "scope": "source-identity",
+          "status": "checked"
+        },
+        {
+          "scope": "delivery-coverage",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-distance-1s"
+        },
+        {
+          "scope": "leg-continuity",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-distance-1s"
+        },
+        {
+          "scope": "operational-parcels",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-distance-1s"
+        },
+        {
+          "scope": "matrix-cost",
+          "status": "checked",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-distance-1s"
+        },
+        {
+          "scope": "exact-sequence",
+          "status": "not-applicable",
+          "attemptId": "benchmark-series-2026-10-12T01-55-53-581Z-s01-r13_ortools-grp-distance-1s"
+        }
+      ],
+      "limitations": [
+        "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+        "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+        "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+        "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+        "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+      ]
+    }
+  }
+]

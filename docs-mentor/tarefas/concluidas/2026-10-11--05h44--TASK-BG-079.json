@@ -1,0 +1,334 @@
+{
+  "id": "TASK-BG-079",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Validar conjunto completo de pernas na integridade e elegibilidade de rotas",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 03:56",
+  "iniciada_em": "11/10/26 03:56",
+  "commit_base": "d07ca73939fb74c965075a1f8d717331a65925d0",
+  "concluida_em": "11/10/26 05:44",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/validation.ts - conferir a lista ordenada e completa de pares esperados quando pernas forem fornecidas, incluindo extremos e retorno.",
+      "__utilidades-back-office__/routing-lab/core/validation.test.ts - reproduzir omissão intermediária e cobrir pernas ausentes, extras, duplicadas, reordenadas e políticas de extremos.",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts e core/runner.ts - incluir a política efetiva de extremos no contexto comparável de cada tentativa.",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts - recomputar completude da cadeia no ranking, sem confiar nos rótulos serializados.",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts - provar que a injeção B07 não vence, com controles de extremo e agrupamento de pacotes.",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - conferir captura das políticas efetivas de extremos.",
+      "core/eligibility.ts e core/eligibility.test.ts - permitir apenas bordas externas exatas em históricos sem endpoints no perfil aproximado, preservando a verificação exata dos arcos internos.",
+      "__utilidades-back-office__/routing-lab/browser/__fixtures__/referenceAttempt.ts - alinhar fixture visual de referência à cadeia de pernas e política de extremos efetiva.",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - alinhar controles de comparação a pernas completas.",
+      "__utilidades-back-office__/routing-lab/core/categorization.test.ts - atualizar fixture de categorização para a cadeia válida exigida.",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - atualizar fixture de exportação para a cadeia válida exigida."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com legs fornecidas, integridade exige correspondência exata e ordenada entre arcos esperados e gravados; omissões, extras, duplicações e reordenações invalidam. Legs ausentes continuam sendo ausência de evidência; lista explicitamente vazia falha se há arcos esperados.",
+        "teste": "__utilidades-back-office__/routing-lab/core/validation.test.ts: reprodução B07; controles free, externalCoordinate, returnToOrigin, lista vazia e rota sem arco esperado."
+      },
+      {
+        "texto": "O ranking recalcula integridade a partir de sequência, paradas, extremos e pernas. Remover arco intermediário mantendo validade, elegibilidade e métricas antigas torna a tentativa inelegível e impede vencedor.",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts: injeção B07 com 4 entregas e perna intermediária removida; resultado inelegível e sem vencedor."
+      },
+      {
+        "texto": "Tentativas novas registram extremos efetivos; grouped íntegro preserva um ponto por endereço com múltiplos pacotes; histórico sem extremos não é certificado no strict e pode ser comparado no approximate somente com cadeia interna exata, tolerando apenas bordas externas exatas desconhecidas.",
+        "teste": "core/runner.test.ts: extremos capturados; core/eligibility.test.ts: grouped de 5 pacotes/3 endereços, strict histórico bloqueado, approximate histórico com extremos externos íntegros permitido e omissão interna ainda reprovada."
+      }
+    ],
+    "pedido_original": "“Investigue qualquer inconsistência, erro que possa ter no código”; após BG-078 o mantenedor autorizou fechar e iniciar a próxima fatia. TASK-BG-075 documenta B07: remover uma perna intermediária mantém validity=valid e eligibility=true, pois integridade e ranking não conferem a cadeia completa.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      {
+        "pratica": "Validar invariantes semânticos da cadeia no núcleo e repetir a verificação na elegibilidade, usando o contexto efetivo já registrado.",
+        "pegaria_o_caso": "Sim. Compara cada arco consecutivo, incluindo extremos, com a evidência gravada; rótulos serializados não mascaram uma tentativa corrompida.",
+        "custo": "Pequenas mudanças aditivas em contexto e módulos puros; testes determinísticos, sem rede ou dependência nova."
+      },
+      {
+        "pratica": "Deixar somente o auditor offline identificar a cadeia divergente.",
+        "pegaria_o_caso": "O auditor atual já detecta leg-sequence-mismatch, mas isso não impede que uma tentativa mutada vença durante a execução.",
+        "custo": "Menos código imediato, mas mantém o defeito operacional e requer auditoria posterior."
+      }
+    ],
+    "problema_canonico": "Consistência entre sequência e cobertura ordenada de arcos: as pernas físicas devem corresponder exatamente à sequência de atendimento e às políticas de extremos.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao recorte: reutilizar os contratos atuais sem criar outro formato de rota.",
+      "o_que_preocupa": "Contextos históricos podem não conter política de extremos; completude sem esses dados é inconclusiva. Ausência não pode virar zero nem prova de rota aberta.",
+      "o_que_existe_pronto_80_porcento": "O auditor Node já calcula expectedArcs; validateRouteIntegrity recebe sequência, extremos e legs; ComparisonContext já inclui universo e fingerprint que incorpora endpoints. Falta conferir o contrato no core e no ranking."
+    },
+    "impacto": "Tentativas com cadeia incompleta deixam de ser válidas/elegíveis e não podem vencer. Resultados completos preservam sequência, custos e ranking. Não muda receitas, motores, custos, agrupamento de endereços ou quantidade de pacotes.",
+    "riscos": [
+      "Extremos externos e retorno usam IDs null; a expectativa deve seguir evaluateRoute/evaluateGroupedSolution sem dupla contagem.",
+      "No modo grouped as pernas usam representantes de paradas; pacote, entrega, parada/marcador e perna são unidades diferentes.",
+      "Históricos sem extremos no contexto não comprovam todos os arcos e podem deixar de disputar ranking estrito; precisam de motivo claro e não devem ser reescritos.",
+      "legs omitido e legs explicitamente vazio têm semânticas distintas."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Correção delimitada da B07, causa reproduzida e auditor independente já existente. Altera somente integridade, contexto e elegibilidade do core; não introduz algoritmo, dependência, formato de importação ou serviço. Esforço IA M.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Uma parada/endereço pode representar vários pacotes; pontos, pacotes e pernas são unidades distintas.",
+        "onde_foi_escrita": "TASK-BG-075, core/validation.ts, core/eligibility.ts e importador real de planilha.",
+        "o_que_elimina_nesta_tarefa": "O agrupamento compara pernas com a sequência de paradas; não exige um marcador/perna por pacote nem reinterpreta 5 pacotes→3 pontos.",
+        "reconfirmada": true,
+        "porque": "Evita falso positivo e preserva a regra de negócio do importador."
+      },
+      {
+        "restricao": "Vencedor operacional precisa de validade e evidência estrutural completas, não só rótulos salvos.",
+        "onde_foi_escrita": "TASK-BG-075 e core/eligibility.ts.",
+        "o_que_elimina_nesta_tarefa": "A elegibilidade recalcula a cadeia; sem extremos explícitos no histórico, a completude não é certificada.",
+        "reconfirmada": true,
+        "porque": "A injeção demonstrou que validity/eligibility persistidos continuam true após remover arco."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Mutação com 4 entregas, omissão de arco interno mantendo metadados, controles de extremos e grouped, captura do contexto novo.",
+      "por_que_nao_basta": "Algoritmos e totalizadores exigem conferência humana também em rota íntegra para descartar falso positivo de agrupamento.",
+      "porque_nao_automatizado": null,
+      "roteiro": "Após a implementação, executar npm test -- __utilidades-back-office__/routing-lab/core/validation.test.ts __utilidades-back-office__/routing-lab/core/eligibility.test.ts __utilidades-back-office__/routing-lab/core/runner.test.ts. No laboratório, rodar receita/motor conhecido com 4+ endereços e conferir cada perna sequencial uma vez, tentativa íntegra elegível e pacote múltiplo no mesmo endereço preservado como um ponto. A mutação deliberada é testada automaticamente porque a UI não oferece edição de pernas.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/missing-leg-injection.json",
+      "casos": "B07 mutado; controle íntegro; free/free; início/fim externos; retorno; uma entrega sem arco; legs ausente versus []; grouped com múltiplos pacotes; histórico sem extremos."
+    },
+    "composicao": {
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "Auditoria offline já encontra a perna ausente, mas isso não protege elegibilidade e vencedor durante a execução; os invariantes precisam estar nas fronteiras compartilhadas que alimentam o ranking.",
+      "o_que_esta_fatia_entrega": "Fecha B07 na validação de rota e no ranking, expondo extremos efetivos no contexto de cada tentativa.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mantém a direção de converter contraexemplos da campanha em verificações locais, reproduzíveis e com controles."
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR adicional se aplica; reusa o núcleo puro e o contrato entre fatias registrado em TASK-BG-075.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "core/validation.ts: validação de cobertura; auditor independente de sequência e pernas.",
+        "core/eligibility.ts: elegibilidade e escolha de vencedores.",
+        "core/manifest.ts e core/runner.ts: ComparisonContext, fingerprint e extremos efetivos.",
+        "node/audit.ts e node/oracles.ts: auditoria externa de expectedArcs.",
+        "Fixture B07: missing-leg-injection.json no diretório de evidências científicas da TASK-BG-075."
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar a próxima fronteira D prevista em TASK-BG-075.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Reproduzir B07 e localizar as duas fronteiras vulneráveis.",
+          "origem": ".agents/skills/spike-e-investigacao/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Aplicar TDD com mutação, controles e casos de extremos/agrupamento.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Separar validade da cadeia de qualidade de otimização.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar o diff antes do Portão 2.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "media",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Causa e artefato são conhecidos; pontos sensíveis são extremos null, modo grouped e contexto histórico.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "media",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Toca validação, contexto e ranking, reutilizando módulos puros e sem alterar solver.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/teste.md"
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 04:26",
+      "comando": "arquivo:/tmp/bg079-gate-evidence.txt",
+      "codigo_saida": 0,
+      "saida": "Command: ROUTING_LAB_PYTHON=/tmp/bg079-ortools/bin/python npm run test\nPython: 3.14.4\nOR-Tools: 9.15.6755\n... [14 linhas omitidas] ...\n      Tests  2061 passed (2061)\n   Start at  04:34:14\n   Duration  39.29s (transform 12.80s, setup 27.93s, import 31.55s, tests 147.02s, environment 125.39s)",
+      "executado_em": "11/10/26 04:36",
+      "commit_execucao": "d07ca73939fb74c965075a1f8d717331a65925d0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-079-testes-1791704215258.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 04:35",
+      "commit_execucao": "d07ca73939fb74c965075a1f8d717331a65925d0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-079-tipos-1791704149162.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 04:36",
+      "commit_execucao": "d07ca73939fb74c965075a1f8d717331a65925d0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-079-lint-1791704174456.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 04:36",
+      "commit_execucao": "d07ca73939fb74c965075a1f8d717331a65925d0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-079-build-1791704191596.log",
+      "chave_cache": null,
+      "digest_insumos": null,
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuário confirmou que executou a validação manual no Lab e reportou tudo validado, sem problema observado.",
+      "executado_em": "11/10/26 05:43",
+      "commit_execucao": "d07ca73939fb74c965075a1f8d717331a65925d0",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "11/10/26 05:43",
+  "validacao_motivo": "Usuário confirmou que executou a validação manual no Lab e reportou tudo validado, sem problema observado.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--05h44--TASK-BG-079--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 04:35",
+    "commit_base": "d07ca73939fb74c965075a1f8d717331a65925d0",
+    "digest_do_codigo": "78bb5745b80082874f0f23fefc7e82358a3e38b910ef733c4bc9b1763b597474",
+    "duracao_ms": 2877,
+    "linhas_adicionadas": 394,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/__fixtures__/referenceAttempt.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/categorization.test.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.test.ts",
+      "__utilidades-back-office__/routing-lab/core/validation.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:spike-e-investigacao",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Revisão leve final do diff de TASK-BG-079, 11 arquivos: validação ordenada dos arcos, elegibilidade/ranking, captura da política efetiva de extremos, agrupamento por entrega representante e fixtures. Verifiquei reutilização, vazio/omissão/excesso/duplicata/ordem, históricos sem política, limites de agrupamento, pureza, padrões carregados e RNF-20/21. A borda de extremos históricos foi corrigida e reavaliada; não restam achados. Nenhum endereço ou dado vinculado a pessoa foi introduzido; não houve mudança de interface, I/O ou logging. Veredito: APROVADO. Evidências: 133 testes focados e suíte completa 173/173 arquivos, 2061/2061 testes com Python 3.14.4 e OR-Tools 9.15.6755 fixados pelo projeto em ambiente temporário; typecheck, lint, build e diff check aprovados. O roteiro manual no Lab permanece uma validação de tarefa pendente, não uma limitação desta revisão de código.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Validação de integridade agora detecta pernas de rota ausentes, extras, duplicadas ou fora de ordem antes de marcar uma tentativa válida ou elegível; o usuário confirmou a validação manual no Lab.",
+    "aprendizados": [
+      "A sequência de entregas define uma cadeia de arcos esperados; examinar somente as pernas presentes não prova que a rota está completa.",
+      "Pacotes agrupados permanecem representados pela parada/endereço da rota, então pernas são contadas entre paradas, não por pacote.",
+      "O total de 48 endereços importados neste romaneio é compatível com 83 linhas/pacotes após agrupamento por rua e número e não mede a integridade das pernas."
+    ],
+    "limites_conhecidos": [
+      "Tentativas históricas sem configuração explícita de extremos não podem provar a completude das pernas externas no ranking estrito; o modo aproximado tolera apenas bordas externas exatas desconhecidas e continua exigindo toda a cadeia interna."
+    ]
+  }
+}

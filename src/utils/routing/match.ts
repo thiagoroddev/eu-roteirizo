@@ -6,8 +6,8 @@
  * onto the nearest EDGE (street segment) places it on the correct street, which
  * makes the start/end of a traced route faithful (ADR-002).
  *
- * `matchToGraph` inserts a SYNTHETIC node at the projection (splitting the matched
- * edge) so A* can route to/from the actual address, not just the corner.
+ * `matchToGraph` inserts a SYNTHETIC node for an interior projection (splitting the
+ * matched edge), and reuses the existing node when the projection clamps to an endpoint.
  * Pure: no fetch/Leaflet/DOM.
  */
 
@@ -32,10 +32,12 @@ export interface EdgeMatch {
   from: NodeId;
   to: NodeId;
   point: LatLng;
+  /** Position on the directed edge, 0 at `from` and 1 at `to`. */
+  t: number;
   distance: number;
 }
 
-/** A graph with a synthetic node inserted on a street at the matched point. */
+/** The graph and node representing a matched point (existing endpoint or synthetic interior node). */
 export interface GraphMatch {
   graph: RoadGraph;
   node: NodeId;
@@ -111,7 +113,7 @@ export const nearestEdgeByTiers = (graph: RoadGraph, target: LatLng, tiers: read
         const current = best[i];
         if (current && proj.distance >= current.distance) continue;
         if (!tiers[i](edge, proj.distance)) continue;
-        best[i] = { from, to: edge.to, point: proj.point, distance: proj.distance };
+        best[i] = { from, to: edge.to, point: proj.point, t: proj.t, distance: proj.distance };
       }
     }
   }
@@ -167,19 +169,23 @@ export const nearestWayName = (graph: RoadGraph | null, target: LatLng): string 
 };
 
 /**
- * Inserts a synthetic node at the projection of `target` onto its nearest street
- * segment, splitting that edge (and its reverse, for two-way streets), so A* can
- * route to/from the matched point. The original graph is NOT mutated.
+ * Matches `target` to its nearest street segment. An interior projection inserts
+ * a synthetic node and splits the matched edge (and reverse edge, for two-way
+ * streets); a projection at an endpoint reuses that endpoint's existing node id.
+ * The original graph is NOT mutated.
  *
  * @param graph - The road graph.
  * @param target - The point to match onto the streets.
- * @returns A new graph plus the synthetic node id, or `null` for an empty graph.
+ * @returns The graph plus the matched node id, or `null` for an empty graph.
  */
 export const matchToGraph = (graph: RoadGraph, target: LatLng): GraphMatch | null => {
   const match = nearestEdge(graph, target);
   if (!match) return null;
 
-  const { from, to, point } = match;
+  const { from, to, point, t } = match;
+  if (t === 0) return { graph, node: from };
+  if (t === 1) return { graph, node: to };
+
   const a = graph.coords.get(from);
   const b = graph.coords.get(to);
   if (!a || !b) return null;

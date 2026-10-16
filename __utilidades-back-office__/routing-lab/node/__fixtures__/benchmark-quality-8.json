@@ -1,0 +1,202 @@
+{
+  "id": "benchmark-quality-8",
+  "revision": 1,
+  "title": "Synthetic baseline quality control (8 deliveries)",
+  "importedAt": "2026-10-12T01:35:17.145Z",
+  "deliveries": [
+    {
+      "id": "del_syn_pt_001",
+      "pointId": "syn_pt_001",
+      "coordinate": {
+        "lat": -22.95,
+        "lng": -43.19
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.95,
+          "lng": -43.19
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_1",
+          "sequence": 1
+        }
+      ],
+      "importedSequence": 1
+    },
+    {
+      "id": "del_syn_pt_002",
+      "pointId": "syn_pt_002",
+      "coordinate": {
+        "lat": -22.95,
+        "lng": -43.184999999999995
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.95,
+          "lng": -43.184999999999995
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_2",
+          "sequence": 2
+        }
+      ],
+      "importedSequence": 2
+    },
+    {
+      "id": "del_syn_pt_003",
+      "pointId": "syn_pt_003",
+      "coordinate": {
+        "lat": -22.95,
+        "lng": -43.18
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.95,
+          "lng": -43.18
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_3",
+          "sequence": 3
+        }
+      ],
+      "importedSequence": 3
+    },
+    {
+      "id": "del_syn_pt_004",
+      "pointId": "syn_pt_004",
+      "coordinate": {
+        "lat": -22.95,
+        "lng": -43.175
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.95,
+          "lng": -43.175
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_4",
+          "sequence": 4
+        }
+      ],
+      "importedSequence": 4
+    },
+    {
+      "id": "del_syn_pt_005",
+      "pointId": "syn_pt_005",
+      "coordinate": {
+        "lat": -22.95,
+        "lng": -43.169999999999995
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.95,
+          "lng": -43.169999999999995
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_5",
+          "sequence": 5
+        }
+      ],
+      "importedSequence": 5
+    },
+    {
+      "id": "del_syn_pt_006",
+      "pointId": "syn_pt_006",
+      "coordinate": {
+        "lat": -22.955,
+        "lng": -43.19
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.955,
+          "lng": -43.19
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_6",
+          "sequence": 6
+        }
+      ],
+      "importedSequence": 6
+    },
+    {
+      "id": "del_syn_pt_007",
+      "pointId": "syn_pt_007",
+      "coordinate": {
+        "lat": -22.955,
+        "lng": -43.184999999999995
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.955,
+          "lng": -43.184999999999995
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_7",
+          "sequence": 7
+        }
+      ],
+      "importedSequence": 7
+    },
+    {
+      "id": "del_syn_pt_008",
+      "pointId": "syn_pt_008",
+      "coordinate": {
+        "lat": -22.955,
+        "lng": -43.18
+      },
+      "roadProjection": {
+        "position": {
+          "lat": -22.955,
+          "lng": -43.18
+        }
+      },
+      "estimatedAccessMeters": 0,
+      "packages": [
+        {
+          "id": "pkg_8",
+          "sequence": 8
+        }
+      ],
+      "importedSequence": 8
+    }
+  ],
+  "importedOrder": [
+    "del_syn_pt_001",
+    "del_syn_pt_002",
+    "del_syn_pt_003",
+    "del_syn_pt_004",
+    "del_syn_pt_005",
+    "del_syn_pt_006",
+    "del_syn_pt_007",
+    "del_syn_pt_008"
+  ],
+  "endpoints": {
+    "start": {
+      "kind": "free"
+    },
+    "end": {
+      "kind": "free"
+    }
+  }
+}

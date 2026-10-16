@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "campaign": "routing-lab-e2-topology",
+  "family": "topology",
+  "seed": 750079,
+  "runs": 100,
+  "properties": {
+    "topologyLegality": {
+      "passed": true,
+      "numRuns": 100,
+      "numShrinks": 0,
+      "seed": 750083,
+      "counterexample": null,
+      "counterexamplePath": null
+    }
+  },
+  "controls": {
+    "topologyFixtures": {
+      "oneway-reverse": {
+        "passed": true,
+        "details": {
+          "kind": "oneway-reverse",
+          "astarReachable": false,
+          "oracleReachable": false,
+          "oracleStatus": "unreachable",
+          "astarPath": null,
+          "pathLegal": true,
+          "blockedControlPath": null,
+          "blockedControlRestrictedLegal": null,
+          "blockedControlUnrestrictedLegal": null,
+          "blockedControl": true,
+          "forwardControlRoute": {
+            "start": "s",
+            "goal": "g",
+            "astarReachable": true,
+            "astarPath": [
+              "s",
+              "g"
+            ],
+            "astarDistance": 2,
+            "oracleReachable": true,
+            "oracleStatus": "optimal",
+            "pathLegal": true
+          },
+          "forwardControl": true
+        }
+      },
+      "node-no": {
+        "passed": true,
+        "details": {
+          "kind": "node-no",
+          "astarReachable": true,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "astarPath": [
+            "s",
+            "a",
+            "x",
+            "g"
+          ],
+          "pathLegal": true,
+          "blockedControlPath": [
+            "s",
+            "a",
+            "g"
+          ],
+          "blockedControlRestrictedLegal": false,
+          "blockedControlUnrestrictedLegal": true,
+          "blockedControl": true,
+          "forwardControlRoute": null,
+          "forwardControl": true
+        }
+      },
+      "node-only": {
+        "passed": true,
+        "details": {
+          "kind": "node-only",
+          "astarReachable": true,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "astarPath": [
+            "s",
+            "a",
+            "x",
+            "g"
+          ],
+          "pathLegal": true,
+          "blockedControlPath": [
+            "s",
+            "a",
+            "g"
+          ],
+          "blockedControlRestrictedLegal": false,
+          "blockedControlUnrestrictedLegal": true,
+          "blockedControl": true,
+          "forwardControlRoute": null,
+          "forwardControl": true
+        }
+      },
+      "via-way-no": {
+        "passed": true,
+        "details": {
+          "kind": "via-way-no",
+          "astarReachable": true,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "astarPath": [
+            "s",
+            "a",
+            "b",
+            "x",
+            "g"
+          ],
+          "pathLegal": true,
+          "blockedControlPath": [
+            "s",
+            "a",
+            "b",
+            "g"
+          ],
+          "blockedControlRestrictedLegal": false,
+          "blockedControlUnrestrictedLegal": true,
+          "blockedControl": true,
+          "forwardControlRoute": null,
+          "forwardControl": true
+        }
+      },
+      "via-way-only": {
+        "passed": true,
+        "details": {
+          "kind": "via-way-only",
+          "astarReachable": true,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "astarPath": [
+            "s",
+            "a",
+            "b",
+            "g"
+          ],
+          "pathLegal": true,
+          "blockedControlPath": [
+            "s",
+            "a",
+            "b",
+            "x",
+            "g"
+          ],
+          "blockedControlRestrictedLegal": false,
+          "blockedControlUnrestrictedLegal": true,
+          "blockedControl": true,
+          "forwardControlRoute": null,
+          "forwardControl": true
+        }
+      },
+      "unrestricted": {
+        "passed": true,
+        "details": {
+          "kind": "unrestricted",
+          "astarReachable": true,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "astarPath": [
+            "s",
+            "a",
+            "g"
+          ],
+          "pathLegal": true,
+          "blockedControlPath": null,
+          "blockedControlRestrictedLegal": null,
+          "blockedControlUnrestrictedLegal": null,
+          "blockedControl": true,
+          "forwardControlRoute": null,
+          "forwardControl": true
+        }
+      }
+    },
+    "topologyFault": {
+      "failed": true,
+      "seed": 750084,
+      "path": "0:0:0:0:0:0:0:0",
+      "numShrinks": 0,
+      "counterexample": [
+        {
+          "kind": "node-no",
+          "weights": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "replayed": true,
+      "oracle": "directed-path-and-turn-rules",
+      "classification": "fault-control-detected"
+    }
+  },
+  "findings": [],
+  "overallClassification": "normal",
+  "campaignCodeFingerprint": "588b4162615d1cf059bbf041b4e28426ca55de2b08c2a642a10bb48766171cec",
+  "outputDirectory": "/tmp/eu-roteirizo-bg079/.mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/replay",
+  "replay": {
+    "campaignSeed": 750079,
+    "family": "topology",
+    "topologyFault": {
+      "seed": 750084,
+      "path": "0:0:0:0:0:0:0:0"
+    }
+  }
+}

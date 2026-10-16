@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "disposition": "inconclusivo",
+  "supersedes": "scenarioIndex=1 classifications in series.json and report.md",
+  "reason": "The supplied RF-095 control graph contains only three nodes around the control coordinates. All eight distinct fixture coordinates were projected to a degenerate zero-cost matrix, so the repetition cannot discriminate route quality.",
+  "reproduction": {
+    "seriesId": "benchmark-series-2026-10-12T01-40-27-222Z",
+    "samples": 30,
+    "matrices": 60,
+    "distinctDirectedPairs": 3360,
+    "connectedZeroCostPairs": 3360,
+    "distinctScenarioFingerprints": [
+      "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8"
+    ],
+    "classification": "inconclusivo"
+  },
+  "interpretation": "This demonstrates a mismatched synthetic fixture/graph setup, not a routing-product defect. The corrected campaign assigns no road graph to the synthetic fixture and retains the RF-095 graph for its control."
+}

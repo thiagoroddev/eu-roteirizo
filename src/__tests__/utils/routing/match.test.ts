@@ -54,8 +54,14 @@ describe("nearestEdge", () => {
     const m = nearestEdge(street(), { lat: -22.9805, lng: -43.199 });
     expect(m).not.toBeNull();
     expect([m?.from, m?.to].sort()).toEqual([1, 2]);
+    expect(m?.t).toBeCloseTo(0.5, 2);
     expect(m?.point.lng).toBeCloseTo(-43.199, 4); // projected mid-block onto the street
     expect(m?.point.lat).toBeCloseTo(-22.98, 5);
+  });
+
+  it("preserves the projection fraction when the nearest point clamps to an endpoint", () => {
+    expect(nearestEdge(street(), { lat: -22.98, lng: -43.201 })?.t).toBe(0);
+    expect(nearestEdge(street(), { lat: -22.98, lng: -43.197 })?.t).toBe(1);
   });
 
   it("returns null for an empty graph", () => {
@@ -87,6 +93,24 @@ describe("matchToGraph", () => {
     const before = g.coords.size;
     matchToGraph(g, { lat: -22.9805, lng: -43.199 });
     expect(g.coords.size).toBe(before); // the synthetic node only exists in the returned graph
+  });
+
+  it("reuses the existing node when a projection clamps to either endpoint", () => {
+    const g = street();
+    const restrictions = { byNode: new Map([[1, [{ fromWay: 10, toWay: 20, only: false }]]]), byViaWay: new Map() };
+    g.turnRestrictions = restrictions;
+    const edgesBefore = [...g.adj.values()].reduce((total, edges) => total + edges.length, 0);
+    const start = matchToGraph(g, { lat: -22.98, lng: -43.201 });
+    const end = matchToGraph(g, { lat: -22.98, lng: -43.197 });
+
+    expect(start?.node).toBe(1);
+    expect(end?.node).toBe(2);
+    expect(start?.graph.coords.size).toBe(g.coords.size);
+    expect(end?.graph.coords.size).toBe(g.coords.size);
+    expect(start?.graph.turnRestrictions).toBe(restrictions);
+    expect(end?.graph.turnRestrictions).toBe(restrictions);
+    expect([...g.adj.values()].reduce((total, edges) => total + edges.length, 0)).toBe(edgesBefore);
+    expect(g.coords.size).toBe(2);
   });
 
   it("returns null for an empty graph", () => {
