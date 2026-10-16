@@ -37,7 +37,7 @@ A alternativa de manter "mês atual e anterior" no índice foi descartada pelos 
 - Tetos: o índice volta a 45.000; os mensais (`0-indice-*.md`) ganham exceção de 120.000.
 
 ## O que nao foi feito, e por que
-Mover os arquivos das tarefas concluídas para pastas por mês, pedido pelo operador durante a execução: 403 arquivos e 87 referências em 19 scripts do mentor dependem da pasta plana. Ficou para decidir à parte (ver Desfecho).
+Mover os arquivos das tarefas concluídas para pastas por mês, pedido pelo operador durante a execução: 403 arquivos e 87 referências em 19 scripts do mentor dependem da pasta plana. O operador retirou o pedido em 16/10/26 ("ignore o meu pedido de organizar pastas"): a navegação por mês fica pelos arquivos mensais do índice.
 
 ## Testes de descoberta
 Conferido no projeto real: as 204 encerradas estão nos arquivos mensais, sem faltar nem sobrar; a primeira linha do índice é a encerrada mais recente.
@@ -49,4 +49,4 @@ Data em texto "dd/mm/aa" não ordena: qualquer lista de tarefas ordenada por `co
 Abrir `docs-mentor/tarefas/concluidas/0-indice.md`: a primeira linha deve ser a tarefa encerrada mais recente, e os links do topo devem abrir `0-indice-2026-10.md` e `0-indice-2026-09.md`, com todas as tarefas de cada mês.
 
 ## Desfecho e Validacao Real
-Índice ordenado pela data real e arquivado por mês. Testes do mentor C068-1 a C068-3 aprovados, e `verificar` aprova. O índice real ficou com 31,6 mil caracteres; setembro com 20,4 mil e outubro com 33,1 mil. Melhoria do mentor (§2): sem gates do produto nem validação manual obrigatória.
+Índice ordenado pela data real e arquivado por mês. Testes do mentor C068-1 a C068-3 aprovados, e `verificar` aprova. O índice real ficou com 31,6 mil caracteres; setembro com 20,4 mil e outubro com 33,1 mil. Melhoria do mentor (§2): sem gates do produto nem validação manual obrigatória. Portão 2 autorizado em 16/10/26 ("pode fechar completamente a task").

@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: índice de concluídas ordenado pela data real (vistas.ts ordenava dd/mm/aa como texto) e arquivado por mês (0-indice.md com o mês atual e o anterior; meses antigos em 0-indice-AAAA-MM.md gerados, sem perder registro); teto do índice volta a 45.000",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "16/10/26 10:09",
   "iniciada_em": "16/10/26 10:10",
   "commit_base": "59fb8a5d25a9141ff2294b6264efda4d9fd80e4f",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 10:36",
   "plano": {
     "muda": [
       ".mentor/scripts/vistas.ts - montarIndicesDeConcluidas (pura): ordena pela data real (dd/mm/aa hh:mm vira aaaammddhhmm), índice com as 100 mais recentes da mais nova para a mais antiga e links para os meses; um arquivo por mês com todas as encerradas do mês; gerarIndiceDeConcluidas grava e remove arquivo mensal que não foi gerado",
@@ -158,17 +158,32 @@
       }
     }
   },
-  "gates": {},
+  "gates": {
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 10:36",
+      "commit_execucao": "dc83aa6407ebefc73682ea9cbfa8f9771b7ce25d",
+      "arvore_hash": "68bf40dd9da63939085cb41e56e44457218109a2",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2)",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 10:36",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2)",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--10h36--TASK-CHORE-068--estudo-humano.md",
   "plano_do_epico": null
 }
