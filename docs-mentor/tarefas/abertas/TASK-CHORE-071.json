@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: restrições sem reconfirmação falsa (task iniciar não semeia restrições antigas como reconfirmadas, TASK-CHORE-064) e restrição resolvida por ADR deixa de contar para a regra M3",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,26 +17,131 @@
     "TASK-CHORE-070"
   ],
   "ordem_motivo": "o índice é o menor e independente; o finalizar integrando vem antes dos bloqueios, que dependem de saber o que é concluída não integrada; restrições por último",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "16/10/26 10:09",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 13:28",
+  "commit_base": "a00f7e7b6e51d177ac05cfd8f7faf912b32cfcd0",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      ".mentor/scripts/restricoes.ts - adrQueResolve: qualquer ADR da pasta que cite a restrição a resolve; validarRestricoesNoFechamento aceita essa ADR na 3ª reconfirmação; lembreteDeRestricoes para o iniciar",
+      ".mentor/scripts/cmd-tarefa.ts - iniciar não semeia restricoes_reavaliadas e imprime o lembrete das vigentes; finalizar calcula o lembrete da revisão geral antes de integrar (o worktree apagado fazia o comando sair com código 1)",
+      ".mentor/scripts/cmd-doctor.ts - restrição resolvida por ADR da pasta não gera aviso",
+      "docs-mentor/arquitetura/ADR/ADR-013.md - seção Restrições consolidadas com as duas redações da regra de rede",
+      "docs-mentor/melhorias-do-pacote.test.ts - C071",
+      "docs-mentor/melhorias-do-pacote.md e docs-mentor/patches-do-pacote.json - registro",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-071.json e .md - registro"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "task iniciar não copia restrições antigas para o plano e mostra o lembrete das vigentes",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-1 e o iniciar desta própria tarefa (55 copiadas antes)"
+      },
+      {
+        "texto": "ADR da pasta que cita a restrição libera a 3ª reconfirmação sem estar em tarefa.adrs",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-2"
+      },
+      {
+        "texto": "Sem ADR que cite, a 3ª reconfirmação continua barrada",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-3"
+      },
+      {
+        "texto": "O doctor deixa de avisar as duas restrições de rede resolvidas pela ADR-013",
+        "teste": "node mentor.mjs doctor na execução"
+      },
+      {
+        "texto": "O finalizar com integração termina com código 0 e mostra o lembrete da revisão geral",
+        "teste": "fechamento desta própria tarefa"
+      }
+    ],
+    "pedido_original": "restrições sem reconfirmação falsa (TASK-CHORE-064 absorvida) e restrição resolvida por ADR deixa de contar; mais o código 1 no fim do finalizar visto ao fechar a CHORE-070 (aprovado em 16/10/26)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "rastreabilidade de decisões arquiteturais (ADR) a restrições",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "O histórico de reconfirmações infladas fica como está (é registro); só deixa de ser semeado e passa a ser resolvido por ADR.",
+      "o_que_existe_pronto_80_porcento": "textoCitaRestricao, adrCitaRestricao, coletarRestricoesReconfirmadas"
+    },
+    "impacto": "Só o mentor e a ADR-013.",
+    "riscos": [
+      "Tarefa que de fato reavalia uma restrição precisa incluí-la à mão; o lembrete do iniciar mostra as vigentes"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram parar a reconfirmação falsa e deixar a ADR resolver; proponho não semear, procurar a ADR na pasta e uma seção de restrições na ADR, mais a correção do lembrete no finalizar.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 4 da CHORE-067: restrições sem reconfirmação falsa e resolvidas por ADR; fecha o épico.",
+      "a_direcao_se_mantem": true,
+      "porque": "Última fatia; absorve a TASK-CHORE-064."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Núcleo §2: melhoria do próprio mentor",
+        "como_cumpre": "testes do mentor e registro em melhorias-do-pacote.md"
+      },
+      {
+        "decisao": "ADR-013",
+        "como_cumpre": "ganha a seção que a liga às restrições de rede"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "textoCitaRestricao",
+        "coletarRestricoesReconfirmadas",
+        "arquivoDaAdr"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "regra M3 com e sem ADR",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "iniciar, finalizar e doctor usam a mesma regra",
+        "perfil": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "provar que a ADR libera e a falta dela barra",
+        "perfil": "economico",
+        "effort": "baixo"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
