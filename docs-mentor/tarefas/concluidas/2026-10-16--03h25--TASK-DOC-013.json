@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "ADR: testes automatizados não usam rede real nem serviço externo (restrição reconfirmada em três tarefas, entre elas TASK-RF-097 e TASK-RF-098; a regra M3 do mentor exige ADR na terceira reconfirmação)",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -23,7 +23,7 @@
   "criada_em": "15/10/26 20:36",
   "iniciada_em": "16/10/26 01:15",
   "commit_base": "7349ddf5514bdcfdca649cc6b0ab3ac2e3d52b98",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 03:25",
   "plano": {
     "muda": [
       "docs-mentor/arquitetura/ADR/ADR-013.md - nova ADR: testes automatizados não acessam rede externa; loopback com processo que o próprio teste sobe é permitido",
@@ -65,9 +65,21 @@
     "pedido_original": "DOC-013: ADR 'testes automatizados não usam rede real' (regra M3 do mentor exige ADR na 3ª reconfirmação)",
     "solucao_sugerida": "escrever a ADR",
     "alternativas_profissionais": [
-      "ADR só em texto: cumpre a M3, mas é lei sem mecanismo (o núcleo diz que essa não entra)",
-      "Guarda no fetch global do setup de testes (adotada): uma linha de defesa, cobre todo o código porque nada usa outro cliente HTTP",
-      "Biblioteca de interceptação (msw ou nock com disableNetConnect): mais completa, mas é dependência nova para o que uma guarda de 20 linhas resolve"
+      {
+        "pratica": "ADR só em texto (a sugestão original)",
+        "pegaria_o_caso": "Não: registra a regra, mas um teste novo sem stub continuaria acessando a rede sem ninguém perceber",
+        "custo": "Zero de código; a verificação fica por conta de cada autor"
+      },
+      {
+        "pratica": "Guarda no fetch global do setup de testes (adotada)",
+        "pegaria_o_caso": "Sim: todo acesso à rede do código passa por fetch, e a guarda faz o teste falhar citando o host e a ADR",
+        "custo": "Cerca de 30 linhas e um teste, sem dependência nova; cobre só fetch"
+      },
+      {
+        "pratica": "msw ou nock com disableNetConnect (interceptação de rede)",
+        "pegaria_o_caso": "Sim, e também cobriria node:http",
+        "custo": "Dependência nova e configuração para o que a guarda resolve, já que nenhum código usa outro cliente HTTP"
+      }
     ],
     "problema_canonico": "hermetic tests / testes herméticos (proibição de I/O de rede não controlado em testes unitários)",
     "discordancia": {
@@ -222,9 +234,9 @@
     }
   },
   "achados": [],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [],
   "adrs": [
     "ADR-013"
@@ -233,7 +245,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--03h25--TASK-DOC-013--estudo-humano.md",
   "pausas": [
     {
       "pausada_em": "16/10/26 01:21",

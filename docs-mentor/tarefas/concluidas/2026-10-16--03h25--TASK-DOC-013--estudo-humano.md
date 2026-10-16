@@ -58,4 +58,4 @@ Ligada a guarda, a suíte inteira passou e a saída não teve nenhuma mensagem d
 Não se aplica: muda só o ambiente de testes. Para ver a guarda agir: num teste qualquer, chame `fetch("https://overpass-api.de/api/interpreter")` sem stub e rode `npx vitest run <arquivo>`. O erro cita o host e a ADR-013.
 
 ## Desfecho e Validacao Real
-ADR-013 escrita e incluída em `contexto.json → arquitetura.adrs`; guarda de `fetch` instalada no setup de testes. O gate de testes foi registrado vermelho antes da implementação (o módulo da guarda não existia). Com a guarda, a suíte passa inteira e nenhum teste acessava a rede. Gates finais registrados em `gates` no JSON da tarefa.
+ADR-013 escrita e incluída em `contexto.json → arquitetura.adrs`; guarda de `fetch` instalada no setup de testes. O gate de testes foi registrado vermelho antes da implementação (o módulo da guarda não existia). Com a guarda, a suíte passa inteira e nenhum teste acessava a rede. Gates finais: tipos, lint, testes (2.130 de 2.130) e build aprovados. Portão 2 autorizado pelo operador em 16/10/26 ("Essa pode fechar").
