@@ -22,5 +22,13 @@
       "fatias/c-receita-async-no-laboratorio.md": "8839db2ea393d5c8788f56e38ee3e18ed6d22f65d80437bc3e9db4439be13ec2",
       "fatias/d-benchmark-e-validacao.md": "167c0b6a1daad3e1f863e68101802aff98859eb5625ef6f1d3a3800658993a7e"
     }
+  },
+  {
+    "id": "PLAN-2026-10-16--epico-prototipo-pw",
+    "titulo": "Épico: Protótipo PWA de Roteirização Manual por Gestos (Laço Livre + Trilho Rígido na Via)",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-16--epico-prototipo-pwa-de-roteirizacao-por-.md",
+    "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
+    "secao": null,
+    "registrado_em": "16/10/26"
   }
 ]
