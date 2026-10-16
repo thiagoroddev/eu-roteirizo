@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 178 · **Padrao do pacote:** 25 · **Em aberto:** 19
+**Respondido por voce:** 179 · **Padrao do pacote:** 28 · **Em aberto:** 19
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -106,7 +106,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `arquitetura.processo_de_trabalho`: Mentor por tarefas: entender, planejar, aprovar, executar, registrar; TDD por padrao.
 - `arquitetura.camadas`: 7 item(s)
 - `arquitetura.decisoes_irreversiveis`: 6 item(s)
-- `arquitetura.adrs`: 10 item(s)
+- `arquitetura.adrs`: 11 item(s)
 - `persistencia.paradigma`: Local-first no navegador: IndexedDB para romaneios/roteiros/grafo e localStorage para ajustes.
 - `persistencia.justificativa_se_nao_relacional`: Sem backend/auth por decisao; app trabalha por dispositivo e cache local.
 - `persistencia.entidades_principais`: 6 item(s)
@@ -119,7 +119,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `seguranca.ameacas_mapeadas`: 6 item(s)
 - `seguranca.matriz_de_autorizacao`: Sem auth/papeis no app atual; posse e por dispositivo/localStorage/IndexedDB.
 - `seguranca.regra_de_posse`: Cada dispositivo acessa apenas os dados importados nele.
-- `seguranca.inventario_de_dado_pessoal`: Endereco, complemento, CEP, coordenada, codigo de pacote e possivel rota de entrega.
+- `seguranca.inventario_de_dado_pessoal`: O app pode importar nomes, telefones, CPF e identificadores de entrega que vinculem um destinatário; protegê-los e sua associação com endereços. No routing-lab, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço são dados operacionais de localização, não dados pessoais isoladamente, e podem ser preservados em logs/evidências de roteirização.
 - `seguranca.segredos.onde_moram`: Cliente nao deve conter segredo; Cloudflare/Play/AdMob futuros ficam fora do repositorio.
 - `operacao.ambientes`: 5 item(s)
 - `operacao.esteira.existe`: true
@@ -136,7 +136,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `operacao.observabilidade.metrica`: graphDiagnostics registra area, tempo, KB, nos/arestas e fonte rede/cache/erro.
 - `operacao.alvos.tempo_de_resposta`: A* bairro ~150ms; Overpass medido e ainda risco antes de PMTiles.
 - `operacao.teto_de_custo_mensal`: Produto mira assinatura baixa; serverless escolhido para custo fixo minimo.
-- `ferramentas`: 15 item(s)
+- `ferramentas`: 18 item(s)
 - `gates.tipos.comando`: npm run typecheck
 - `gates.tipos.declarado_em`: 2026-09-01
 - `gates.lint.comando`: npm run lint
@@ -163,9 +163,9 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `laboratorio.chaves`: 2 item(s)
 - `laboratorio.artefatos_importaveis`: 2 item(s)
 - `versionamento.ramo_principal`: main
-- `versionamento.estrategia_de_ramos`: Uma tarefa por ramo, cada uma em worktree propria (pasta separada, ex.: ../eu-roteirizo-wt/<ramo>), para varias IAs trabalharem ao mesmo tempo sem mexer nos arquivos umas das outras. A tarefa nasce na main e e commitada antes do trabalho (o ID nao colide). Ao fechar: merge da main no ramo, gates de novo, merge local na main e push, sem PR; push recusado = integrar de novo. Depois apaga worktree e ramo, encerrando antes o que roda de dentro do worktree (ex.: laboratorio aberto para validar) e conferindo que a pasta sumiu (TASK-CHORE-060). Conflito em arquivos gerados: node mentor.mjs resolver-gerados. Passo a passo no AGENTS.md (TASK-CHORE-040).
+- `versionamento.estrategia_de_ramos`: Uma tarefa por ramo, cada uma em worktree propria (pasta separada, ex.: ../eu-roteirizo-wt/<ramo>), para varias IAs trabalharem ao mesmo tempo sem mexer nos arquivos umas das outras. A tarefa nasce na main e e commitada antes do trabalho (o ID nao colide). Ao fechar: merge da main no ramo, gates de novo, merge local na main e push, sem PR; push recusado = integrar de novo. Depois apaga worktree e ramo. Conflito em arquivos gerados: node mentor.mjs resolver-gerados. Passo a passo no AGENTS.md (TASK-CHORE-040).
 - `versionamento.revisao_antes_do_merge`: Dispensado: sem PR. Integracao por merge local na main e push; o pre-push local e a esteira do GitHub conferem (a esteira avisa, nao barra).
-- `versionamento.quem_aprova`: Thiago Silva / humano dono do projeto. O 'pode fechar' do Portao 2 autoriza, na mesma resposta, fechar, commitar, fazer merge local na main e push daquela tarefa (Portao 3 incluido), e nada alem dela. Autorizacao escrita do mantenedor em 03/10/26 (TASK-CHORE-040). O 'pode fechar' tambem autoriza encerrar o que roda do worktree da tarefa (ex.: laboratorio) para apaga-lo por inteiro (TASK-CHORE-060).
+- `versionamento.quem_aprova`: Thiago Silva / humano dono do projeto. O 'pode fechar' do Portao 2 autoriza, na mesma resposta, fechar, commitar, fazer merge local na main e push daquela tarefa (Portao 3 incluido), e nada alem dela. Autorizacao escrita do mantenedor em 03/10/26 (TASK-CHORE-040).
 - `versionamento.protecao_do_ramo_principal`: Sem exigencia de PR; pre-push local aplica bloqueios proporcionais ao risco da mudanca.
 - `versionamento.esquema_de_versao`: package.json 0.1.0; sem release publico estavel.
 - `versionamento.release_automatizado`: false
@@ -173,6 +173,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `versionamento.uma_tarefa_por_ramo`: true
 - `versionamento.apaga_ramo_no_merge`: true
 - `versionamento.worktree_por_tarefa`: true
+- `versionamento.fechar_inclui_push`: true
 - `configuracoes_de_plataforma.protecao_do_ramo_principal`: GitHub ruleset 'protect-main' (id 22049629), ativo em refs/heads/main desde 01/09/26. Conferido por gh api em 02/09/26.
 - `configuracoes_de_plataforma.apagar_ramo_apos_merge`: Ligado em 02/09/26 (delete_branch_on_merge=true): o ramo de origem de um PR e apagado quando o PR e mergeado. Nao toca em main, ramo sem PR, PR fechado sem merge nem fork. Os commits seguem alcancaveis por refs/pull/<n>/head.
 - `configuracoes_de_plataforma.alertas_de_vulnerabilidade`: ATIVOS; GitHub API em 2026-09-06: GET vulnerability-alerts = HTTP 204. Evidencia em TASK-CHORE-012.
@@ -187,7 +188,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `offsets_de_id.TEST`: 3
 - `offsets_de_id.BG`: 10
 - `offsets_de_id.SPIKE`: 5
-25 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
+28 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
 Valem enquanto ninguem decidir outra coisa.
 
 > O JSON completo, com os campos em aberto, esta' em `docs-mentor/contexto.json`.

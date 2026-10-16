@@ -58,10 +58,10 @@ A revisão de task (`task revisar`) carrega também a habilidade de cada área t
 | `data-modeling` | armazenamento, IndexedDB, esquema ou migração |
 | `github-ci` | esteira (`.github/workflows/`) |
 | `contratos-de-api` | API, handler ou rota de servidor |
-| `roteirizacao-geoespacial` | geometria, grafo viário ou construção de rota (src/utils/routing/, serviços e testes correspondentes) |
-| `avaliacao-algoritmos-de-rota` | algoritmo, estrutura de grafo ou fixture de avaliação (aStar, graph, routePath, autoRouteAnchors, minHeap) |
 | `seguranca-privacidade` | identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs |
 | `observabilidade-logs` | logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO |
+
+Habilidades do próprio projeto (`docs-mentor/skills/`) entram pelos caminhos declarados em `contexto.revisao_de_task.habilidades` (`{ "<habilidade>": { "arquivos": [...] } }`); o pacote não conhece caminhos de projeto.
 
 <!-- mentor:areas-de-revisao:fim -->
 

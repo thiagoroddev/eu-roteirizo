@@ -49,6 +49,10 @@
       "fonte": ".mentor/skills/seguranca-privacidade",
       "hash": "4e5c32e1792131c6f78b23b6c95e62ac9d8a8fee35d3b410d5ae4d2728fa291a"
     },
+    "solvers-de-roteirizacao": {
+      "fonte": "docs-mentor/skills/solvers-de-roteirizacao",
+      "hash": "592303ea554b7bf1d5edb47c70b6443e3547158a056787da3965fc539b9f4624"
+    },
     "spike-e-investigacao": {
       "fonte": ".mentor/skills/spike-e-investigacao",
       "hash": "291312132743388d56f3f6203c023c61c86da6974edf89cdd6f1725f88813227"

@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-CHORE-060` | Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao 🔍 ⏸️ [PAUSADA] | - | importante | normal | M/M | - | titulo-autossuficiente |
+| 1 | `TASK-CHORE-060` | Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |

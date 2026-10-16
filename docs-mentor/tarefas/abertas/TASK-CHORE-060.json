@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao",
   "fatia_de": null,
-  "estado": "pausada",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -26,45 +26,40 @@
   "concluida_em": null,
   "plano": {
     "muda": [
-      "AGENTS.md - passo (5) do fluxo de varias IAs: antes de apagar o worktree, encerrar o que roda de dentro dele (ex.: laboratorio aberto para validar); o \"pode fechar\" autoriza; conferir que a pasta sumiu",
-      "docs-mentor/contexto.json - versionamento (estrategia_de_ramos e quem_aprova) com a mesma regra; revisao_de_task.habilidades com os caminhos que carregam a habilidade local",
-      ".mentor/processos/entrega.md - secao de worktrees: encerrar os processos que rodam da pasta antes de remover (regra geral, sem caminho do projeto)",
-      ".mentor/scripts/cmd-revisar.ts - task revisar carrega habilidades locais declaradas em contexto.revisao_de_task.habilidades (mesmos sinais por arquivo dos RNF), sem caminho de projeto no mentor base",
-      "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md - nova habilidade local: investigar, criar e aprimorar solvers do laboratorio (receitas, formulas, parametros, motores), achar defeitos e propor ferramentas de visibilidade",
-      ".claude/skills/solvers-de-roteirizacao/SKILL.md e .agents/skills/solvers-de-roteirizacao/SKILL.md - copias geradas por node mentor.mjs gerar",
-      "docs-mentor/melhorias-do-pacote.md - entrada em \"Corrigidas aqui\" (worktree e habilidades locais na revisao)",
-      "docs-mentor/melhorias-do-pacote.test.ts - C060-1 (regra do worktree no processo) e C060-2 (habilidade local carregada pelos caminhos do contexto)",
-      "docs-mentor/skills/roteirizacao-geoespacial/SKILL.md e docs-mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md - movidas do mentor base (.mentor/skills/, CHORE-059): citam modulos deste projeto (src/utils/routing/, aStar, graph, routePath, autoRouteAnchors, minHeap)",
-      ".mentor/scripts/revisao-incremental.ts - tirar do HABILIDADES_DE_REVISAO os gatilhos com caminhos do projeto (vao para contexto.revisao_de_task.habilidades)",
-      ".mentor/processos/revisao.md - tabela gerada sem as duas habilidades locais",
-      "docs-mentor/skills/referencia-para-react/SKILL.md - fonte criada a partir da copia orfa em .agents/skills/ (RF-048), para o gerar produzir as duas copias (.claude e .agents)",
+      "docs-mentor/contexto.json - revisao_de_task.habilidades com os caminhos que carregam as habilidades do projeto (as duas de rota e solvers-de-roteirizacao)",
+      ".mentor/scripts/cmd-revisar.ts - task revisar carrega habilidades do projeto declaradas em contexto.revisao_de_task.habilidades (mesmos sinais por arquivo dos RNF)",
+      ".mentor/scripts/revisao-incremental.ts - tirar do HABILIDADES_DE_REVISAO os gatilhos com caminhos do projeto; nota sobre o campo na tabela gerada",
+      ".mentor/processos/revisao.md - tabela gerada sem as duas habilidades de rota e com a nota do gatilho do projeto",
+      ".mentor/scripts/instalar.mjs - sincronizarSkills atualiza a fonte registrada quando a habilidade muda de pasta com o mesmo conteudo",
       ".mentor/skills/ui-design/SKILL.md - citar a habilidade de referencia do projeto sem amarrar o nome dela no mentor base",
-      "docs-mentor/melhorias-do-pacote.md - entrada da CHORE-059 corrigida: as duas skills sao locais, nao vao ao pacote",
-      ".mentor/scripts/instalar.mjs - sincronizarSkills atualiza a fonte registrada quando a habilidade muda de pasta com o mesmo conteudo (achado na execucao: o indice continuava apontando para .mentor/skills)",
-      ".mentor/scripts/cmd-patches.ts - patch registrar deixa uma entrada por arquivo (achado na execucao: duplicatas faziam o verificar ler a entrada mais velha)",
-      "docs-mentor/patches-do-pacote.json - sem as duas skills que sairam do pacote, sem duplicatas, com os arquivos da CHORE-060",
-      ".agents/skills/referencia-para-react/SKILL.md - copia orfa removida e recriada pelo gerar a partir da fonte nova"
+      "docs-mentor/skills/roteirizacao-geoespacial/SKILL.md e docs-mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md - movidas do mentor base (.mentor/skills/, CHORE-059): citam modulos deste projeto",
+      "docs-mentor/skills/referencia-para-react/SKILL.md - fonte criada a partir da copia orfa em .agents/skills/ (RF-048)",
+      "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md - nova habilidade local, atualizada em 16/10 contra o codigo (lab:audit, lab:generate, lab:campaign, lab:benchmark-series, events.ndjson, configuracao e preparo compartilhados, Python do OR-Tools, defeitos BG-076 a BG-080)",
+      ".claude/skills/ e .agents/skills/ - copias e indices gerados por node mentor.mjs gerar",
+      "docs-mentor/melhorias-do-pacote.md - entrada da CHORE-060 em 'Corrigidas aqui' e correcao na entrada da CHORE-059 (skills de rota sao do projeto)",
+      "docs-mentor/melhorias-do-pacote.test.ts - C060-2 a C060-4; C059-1, C059-2, C059-5 e C058-2 ajustados (skills no novo lugar; uma entrada por arquivo no registro de patches)",
+      "docs-mentor/patches-do-pacote.json - sem as duas skills que sairam do pacote; arquivos desta tarefa registrados"
     ],
     "criterios_aceite": [
       {
-        "texto": "O processo de entrega e o passo (5) do AGENTS.md mandam encerrar o que roda do worktree antes de remove-lo, sob a autorizacao do 'pode fechar'",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-1"
-      },
-      {
-        "texto": "task revisar carrega uma habilidade local quando a mudanca toca os caminhos declarados no contexto, e nao carrega quando nao toca",
+        "texto": "task revisar carrega uma habilidade do projeto quando a mudanca toca os caminhos declarados no contexto, e nao carrega quando nao toca; o pacote nao tem caminho do projeto",
         "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-2"
       },
       {
-        "texto": "A habilidade solvers-de-roteirizacao existe no projeto (docs-mentor/skills), com copias geradas, e cita so arquivos, comandos e receitas que existem",
-        "teste": "nao se aplica: conteudo de habilidade; conferido por node mentor.mjs verificar (integridade de ponteiros) e pela revisao"
+        "texto": "Nenhuma habilidade com conteudo do projeto no mentor base: roteirizacao-geoespacial, avaliacao-algoritmos-de-rota, referencia-para-react e solvers-de-roteirizacao com fonte em docs-mentor/skills, copias geradas e indice apontando para la; revisao continua carregando as duas de rota pelos mesmos caminhos",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-3, C059-1 e C059-2"
       },
       {
-        "texto": "Nenhuma habilidade com conteudo do projeto no mentor base: roteirizacao-geoespacial, avaliacao-algoritmos-de-rota e referencia-para-react com fonte em docs-mentor/skills e copias geradas; gatilhos no contexto do projeto; revisao continua carregando as duas de rota pelos mesmos caminhos",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-3 (e C059-1/C059-2 ajustados ao novo lugar)"
+        "texto": "Indice das copias acompanha a fonte que mudou de pasta",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-4"
       },
       {
-        "texto": "Indice das copias acompanha a fonte que mudou de pasta; registro de patches com uma entrada por arquivo",
-        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C060-4 e C060-5"
+        "texto": "A habilidade solvers-de-roteirizacao cita so arquivos, comandos e opcoes que existem no codigo atual",
+        "teste": "nao se aplica: conteudo de habilidade; conferido arquivo por arquivo contra o codigo (16/10) e pelo node mentor.mjs verificar"
+      },
+      {
+        "texto": "gerar idempotente e verificar aprovado",
+        "teste": "node mentor.mjs gerar (2a execucao sem mudancas) e node mentor.mjs verificar"
       }
     ],
     "pedido_original": "Mantenedor, 09/10/26: 'vou criar tarefa pra ajustar o mentor. preciso que crie habilidade que sirva pra investigar solvers de roteirizacao, especializado em criar e aprimorar, que possa verificar os codigos das receitas, parametros, motores e garantir que funcionam e identificar bugs ou sugerir criar ferramentas que permita tanto o humano quanto a IA a enxergar o que e preciso. a task vai ser de melhoria do mentor e vai fazer essas duas coisas'; 'habilidade que serve pro projeto local, nao pro mentor base'. Regra do fechamento: 'Se eu autorizar fechar entao deve encerrar tudo que for necessario do worktree da task pra poder concluir 100% (que deleta a pasta)'. Depois: 'verifique se tem habilidades que estao no local errado, pra incluir na task a correcao'.",
@@ -106,7 +101,7 @@
       "Habilidade com caminho ou comando errado ensina errado: conferir cada citacao contra o codigo."
     ],
     "dependencias_novas": [],
-    "proporcionalidade": "Pediram 1 habilidade local e 1 regra de fechamento; proponho 1 SKILL.md (copias geradas), o texto da regra em 3 lugares onde o fluxo ja e descrito, e 1 campo opcional lido pelo task revisar para o gatilho local (reusa o mecanismo dos RNF). Y do tamanho de X. Acrescimo pedido: mover 2 skills locais que a CHORE-059 pos no mentor base e dar fonte a 1 copia orfa; usa o mesmo gatilho local.",
+    "proporcionalidade": "Pediram 1 habilidade local e 1 regra de fechamento; proponho 1 SKILL.md (copias geradas), o texto da regra em 3 lugares onde o fluxo ja e descrito, e 1 campo opcional lido pelo task revisar para o gatilho local (reusa o mecanismo dos RNF). Y do tamanho de X. Acrescimo pedido: mover 2 skills locais que a CHORE-059 pos no mentor base e dar fonte a 1 copia orfa; usa o mesmo gatilho local. Replanejamento 16/10/26: o escopo diminuiu; saem a regra de encerrar processos do worktree (automatizada pela CHORE-069) e a correcao de duplicatas do patch registrar (CHORE-062).",
     "decisoes_aplicaveis": "Sem ADR. Regra de 'corrigir aqui, levar ao pacote depois' (melhorias-do-pacote.md); melhoria do mentor dispensa gates do produto (nucleo §2).",
     "reuso": {
       "existentes": [
@@ -163,11 +158,20 @@
     }
   },
   "gates": {},
-  "achados": [],
+  "achados": [
+    {
+      "classe": 5,
+      "descricao": "task revisar recorta o escopo desde o commit_base, sem a correcao da RF-091 (baseDoEscopoDaTarefa): depois de integrar a main no ramo, listou 1.492 arquivos de outras tarefas como desta. A revisao desta tarefa foi feita a mao contra origin/main. Correcao: usar baseDoEscopoDaTarefa em montarPacote (cmd-revisar.ts).",
+      "destino": "tarefa",
+      "ref": "TASK-CHORE-072"
+    }
+  ],
   "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
-  "tarefas_geradas": [],
+  "tarefas_geradas": [
+    "TASK-CHORE-072"
+  ],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
@@ -210,11 +214,11 @@
   "pausas": [
     {
       "pausada_em": "16/10/26 00:52",
-      "retomada_em": null,
+      "retomada_em": "16/10/26 15:04",
       "motivo": "retomada pendente; trabalho em execucao desde 09/10 sem sessao ativa, preservado em 16/10",
       "bloqueada_por": [],
       "commit_pausa": "a41330133942c8df3d50f30b872cf255facad548",
-      "commit_retomada": null
+      "commit_retomada": "976c1cd6a8cca729941594971eb221e4a2d332e4"
     }
   ],
   "pausada_em": "16/10/26 00:52",

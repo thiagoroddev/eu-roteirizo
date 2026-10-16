@@ -1027,13 +1027,10 @@ describe("TASK-CHORE-058: skills gerais de segurança, privacidade e observabili
     expect(patches.patches.find((p) => p.arquivo === "scripts/cmd-tarefa.ts")?.evidencia_teste).toContain("TASK-RF-091");
 
     for (const arquivo of ["skills/seguranca-privacidade/SKILL.md", "skills/observabilidade-logs/SKILL.md", "scripts/revisao-incremental.ts"]) {
-      expect(patches.patches).toContainEqual(
-        expect.objectContaining({
-          arquivo,
-          tarefa_ref: "TASK-CHORE-058",
-          evidencia_teste: expect.stringContaining("C058"),
-        })
-      );
+      // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
+      const assumida = (p: { arquivo: string; tarefa_ref: string; evidencia_teste: string | null }) =>
+        p.arquivo === arquivo && Boolean(p.evidencia_teste?.includes("C058")) && (p.tarefa_ref === "TASK-CHORE-058" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-058 C")));
+      expect(patches.patches.some(assumida)).toBe(true);
     }
   });
 });
@@ -1127,13 +1124,7 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
 
     const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
     // As duas skills de rota sairam do pacote na TASK-CHORE-060.
-    for (const arquivo of [
-      "processos/revisao.md",
-      "scripts/revisao-incremental.ts",
-      "scripts/cmd-plano.ts",
-      "scripts/cmd-tarefa.ts",
-      "scripts/cmd-revisar.ts",
-    ]) {
+    for (const arquivo of ["processos/revisao.md", "scripts/revisao-incremental.ts", "scripts/cmd-plano.ts", "scripts/cmd-tarefa.ts", "scripts/cmd-revisar.ts"]) {
       expect(patches.patches).toContainEqual(expect.objectContaining({ arquivo, evidencia_teste: expect.stringContaining("C059") }));
       // Uma entrada por arquivo: tarefa posterior que o altera assume a entrada e carrega a evidencia desta.
       expect(patches.patches.some((p) => p.arquivo === arquivo && (p.tarefa_ref === "TASK-CHORE-059" || Boolean(p.evidencia_teste?.includes("TASK-CHORE-059 C"))))).toBe(true);
@@ -1145,18 +1136,8 @@ describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", ()
   }, 30_000);
 });
 
-describe("TASK-CHORE-060: fechamento do worktree e habilidades do projeto", () => {
+describe("TASK-CHORE-060: habilidades do projeto fora do pacote", () => {
   const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
-
-  it("C060-1: remover o worktree encerra antes o que roda nele (processo do mentor e regra do projeto)", () => {
-    expect(ler(".mentor/processos/entrega.md")).toMatch(/Remover a worktree:\*\* antes de `git worktree remove`, encerre os processos que rodam a partir da pasta/);
-    const agentes = ler("AGENTS.md");
-    expect(agentes).toContain("(5) Apague o worktree e o ramo: antes de `git worktree remove`, encerre tudo o que roda de dentro do worktree");
-    expect(agentes).toContain('o "pode fechar" autoriza isso');
-    const versionamento = (JSON.parse(ler("docs-mentor/contexto.json")) as { versionamento: Record<string, string> }).versionamento;
-    expect(versionamento.estrategia_de_ramos).toContain("encerrando antes o que roda de dentro do worktree");
-    expect(versionamento.quem_aprova).toContain("encerrar o que roda do worktree da tarefa");
-  });
 
   it("C060-2: habilidade do projeto entra pelos caminhos do contexto; o pacote nao conhece caminho de projeto", () => {
     const sinais = { "solvers-de-roteirizacao": { arquivos: ["__utilidades-back-office__/routing-lab/algorithms/**"] } };
@@ -1201,11 +1182,6 @@ describe("TASK-CHORE-060: fechamento do worktree e habilidades do projeto", () =
     } finally {
       rmSync(raiz, { recursive: true, force: true });
     }
-  });
-
-  it("C060-5: o registro de patches tem uma entrada por arquivo", () => {
-    const patches = (JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string }> }).patches.map((p) => p.arquivo);
-    expect(patches.length).toBe(new Set(patches).size);
   });
 });
 

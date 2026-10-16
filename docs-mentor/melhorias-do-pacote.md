@@ -32,6 +32,29 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Habilidades do projeto fora do pacote, com gatilho no contexto (TASK-CHORE-060)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-060, sobre o pacote v0.16.0.
+- **Caso real:**
+  - Em 09/10/26, o mantenedor pediu uma habilidade para investigar solvers do laboratório e disse que ela era "do projeto local, não do mentor base".
+  - A varredura mostrou que `roteirizacao-geoespacial` e `avaliacao-algoritmos-de-rota` (CHORE-059) estavam em `.mentor/skills/` citando módulos deste repositório (`src/utils/routing/`, `aStar`, `routePath`). Os gatilhos delas estavam fixos no `HABILIDADES_DE_REVISAO` do pacote.
+  - A `referencia-para-react` só existia como cópia solta em `.agents/skills/`, sem fonte e sem cópia para o Claude.
+  - Ao mover as skills, o índice das cópias continuou apontando para `.mentor/skills/`: o `sincronizarSkills` não atualizava a fonte quando o conteúdo era o mesmo.
+- **O que mudou:**
+  - O `task revisar` lê `contexto.revisao_de_task.habilidades` (`{ "<habilidade>": { "arquivos": [...] } }`, os mesmos sinais por arquivo dos RNF) e carrega a habilidade do projeto quando a tarefa toca esses caminhos.
+  - O pacote perdeu os gatilhos com caminho do projeto, e a tabela gerada de `revisao.md` explica o campo.
+  - O `sincronizarSkills` atualiza a fonte no índice quando a skill muda de pasta com o mesmo conteúdo.
+  - No projeto: as duas skills de rota e a `referencia-para-react` passaram a ter fonte em `docs-mentor/skills/`, e foi criada a `solvers-de-roteirizacao`. A `ui-design` deixou de citar a skill de referência pelo nome.
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.mentor/scripts/instalar.mjs`, `.mentor/skills/ui-design/SKILL.md`; no projeto, `docs-mentor/contexto.json` e `docs-mentor/skills/`.
+- **Testes:** C060-2 a C060-4 em `docs-mentor/melhorias-do-pacote.test.ts`:
+  - gatilho do projeto carrega a habilidade, e sem os sinais o pacote não carrega;
+  - nenhuma skill do projeto em `.mentor/skills/`, com cópias e índice apontando para `docs-mentor/skills/`;
+  - fonte que muda de pasta atualiza o índice.
+
+  C059-1, C059-2 e C059-5 foram ajustados ao novo lugar.
+- **No pacote:** levar o campo `revisao_de_task.habilidades` (leitura no `task revisar` e nota na tabela da revisão) e documentá-lo no `_leia` de `esquemas/contexto.json`, que aqui ficou sem ele e a correção do `sincronizarSkills`. Não levar as skills de rota nem a `solvers-de-roteirizacao`, que são do projeto.
+- **Fora daqui:** o plano de 09/10 também escrevia a regra de encerrar os processos do worktree antes de apagá-lo e corrigia duplicatas no `patch registrar`. A CHORE-069 automatizou a primeira e a CHORE-062 corrigiu a segunda; as duas saíram desta tarefa.
+
 ### Restrições sem reconfirmação falsa e resolvidas por ADR da pasta (TASK-CHORE-071, absorve a TASK-CHORE-064)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-071, sobre o pacote v0.16.0.

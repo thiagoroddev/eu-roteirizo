@@ -122,19 +122,19 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "105fd0ec2b222e48",
-      "tarefa_ref": "TASK-CHORE-065",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C065-1; antes TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-053",
-      "registrado_em": "16/10/26 02:40"
+      "digest_local": "e95b532cbb637f35",
+      "tarefa_ref": "TASK-CHORE-060",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-2..C060-4; antes TASK-CHORE-065 C065-1; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-053",
+      "registrado_em": "16/10/26 15:09"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
       "versao_base": "0.16.0",
       "digest_base": "d1a5bd83a4ddfb9a",
-      "digest_local": "0252b26aef6e5adf",
-      "tarefa_ref": "TASK-CHORE-058",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2; antes TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-050",
-      "registrado_em": "16/10/26 01:51"
+      "digest_local": "8dca4000093c3a5a",
+      "tarefa_ref": "TASK-CHORE-060",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-2..C060-4; antes TASK-CHORE-058 C058-1 a C058-2; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-050",
+      "registrado_em": "16/10/26 15:09"
     },
     {
       "arquivo": "scripts/tipos.ts",
@@ -158,10 +158,10 @@
       "arquivo": "processos/revisao.md",
       "versao_base": "0.16.0",
       "digest_base": "6c8d11bbcd9d336a",
-      "digest_local": "2fa7bf74e13abca2",
-      "tarefa_ref": "TASK-CHORE-058",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2; antes TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
-      "registrado_em": "16/10/26 01:51"
+      "digest_local": "e054cceacb25cfc8",
+      "tarefa_ref": "TASK-CHORE-060",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-2..C060-4; antes TASK-CHORE-058 C058-1 a C058-2; TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
+      "registrado_em": "16/10/26 15:09"
     },
     {
       "arquivo": "esquemas/tarefa.json",
@@ -196,8 +196,8 @@
       "digest_base": "0e48d9e0d2b06cf4",
       "digest_local": "1d4336c104824a1c",
       "tarefa_ref": "TASK-CHORE-060",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-1..C060-4",
-      "registrado_em": "09/10/26 02:00"
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-2..C060-4",
+      "registrado_em": "16/10/26 15:09"
     },
     {
       "arquivo": "processos/rascunho.md",
@@ -270,24 +270,6 @@
       "tarefa_ref": "TASK-CHORE-057",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C057-5",
       "registrado_em": "08/10/26 19:34"
-    },
-    {
-      "arquivo": "skills/roteirizacao-geoespacial/SKILL.md",
-      "versao_base": "0.16.0",
-      "digest_base": null,
-      "digest_local": "38617e698d741865",
-      "tarefa_ref": "TASK-CHORE-059",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
-      "registrado_em": "08/10/26 20:19"
-    },
-    {
-      "arquivo": "skills/avaliacao-algoritmos-de-rota/SKILL.md",
-      "versao_base": "0.16.0",
-      "digest_base": null,
-      "digest_local": "16fd3d35be3867d7",
-      "tarefa_ref": "TASK-CHORE-059",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5",
-      "registrado_em": "08/10/26 20:21"
     },
     {
       "arquivo": "scripts/revisao-geral.ts",
@@ -396,6 +378,15 @@
       "tarefa_ref": "TASK-CHORE-071",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-1 a C071-3",
       "registrado_em": "16/10/26 13:31"
+    },
+    {
+      "arquivo": "scripts/instalar.mjs",
+      "versao_base": "0.16.0",
+      "digest_base": "26994bcacd7365ce",
+      "digest_local": "682491d2881d59b2",
+      "tarefa_ref": "TASK-CHORE-060",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-060 C060-2..C060-4",
+      "registrado_em": "16/10/26 15:09"
     }
   ]
 }
