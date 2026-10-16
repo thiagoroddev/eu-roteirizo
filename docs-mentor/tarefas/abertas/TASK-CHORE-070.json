@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: ao abrir ou retomar tarefa, listar todas as abertas (em execução com worktree e último commit, pausadas com motivo, concluídas não integradas); limites de 3 em execução e 3 pausadas no repositório e 1 ativa e 1 pausada por worktree; bloquear concluída não integrada, posse órfã, task nova fora da pasta principal e repositório sem remoto",
   "fatia_de": "TASK-CHORE-067",
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,26 +17,156 @@
     "TASK-CHORE-069"
   ],
   "ordem_motivo": "o índice é o menor e independente; o finalizar integrando vem antes dos bloqueios, que dependem de saber o que é concluída não integrada; restrições por último",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "16/10/26 10:09",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 11:34",
+  "commit_base": "745ae31645e9cf214d932dc629457bc507bc4533",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      ".mentor/scripts/panorama.ts - novo: tarefas abertas lidas dos ramos locais (em execução, pausada com motivo, concluída fora da main), worktree e último commit de cada uma, posse órfã; texto da lista; bloqueios para abrir (concluída fora da main, posse órfã, sem remoto, limites do repositório e do worktree)",
+      ".mentor/scripts/cmd-tarefa.ts - exigirVaga imprime a lista e aplica os bloqueios em iniciar e retomar (worktree por tarefa); task nova recusa fora da pasta principal",
+      ".mentor/scripts/integracao.ts - encerrarProcessosDaPasta preserva o grupo de processos de quem chamou (o | tail do próprio finalizar foi encerrado no fechamento da CHORE-069)",
+      ".mentor/scripts/cmd-doctor.ts - mostra a lista das abertas",
+      ".mentor/scripts/tipos.ts e .mentor/esquemas/contexto.json - limites.em_execucao_no_repositorio, pausadas_no_repositorio, pausadas_por_worktree",
+      "docs-mentor/contexto.json - limites 3, 3 e 1",
+      "docs-mentor/melhorias-do-pacote.test.ts - C070",
+      "docs-mentor/melhorias-do-pacote.md e docs-mentor/patches-do-pacote.json - registro",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-070.json e .md - registro"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A lista mostra tarefa em execução e tarefa pausada (com motivo), cada uma no seu ramo e worktree",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-1"
+      },
+      {
+        "texto": "Concluída fora da main e posse órfã bloqueiam abrir tarefa",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-2"
+      },
+      {
+        "texto": "Limites: 3 em execução e 3 pausadas no repositório, 1 ativa e 1 pausada por worktree; a própria tarefa não conta",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-3"
+      },
+      {
+        "texto": "Repositório sem remoto bloqueia abrir tarefa",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-4"
+      },
+      {
+        "texto": "task nova dentro de worktree de tarefa é recusado",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-5"
+      },
+      {
+        "texto": "Processo irmão no mesmo grupo de quem chamou não é encerrado; processo em outro grupo é",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-6"
+      },
+      {
+        "texto": "No projeto real a lista mostra a CHORE-060 pausada",
+        "teste": "node mentor.mjs doctor na execução"
+      }
+    ],
+    "pedido_original": "sempre que for abrir uma tarefa, o mentor deve listar quantas estão abertas; limite de 3 em execução e 3 pausadas, 1 ativa e 1 pausada por worktree (16/10/26)",
+    "solucao_sugerida": "listar as abertas ao abrir tarefa e limitar",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Lista lida dos ramos locais e da posse, com bloqueios só para casos verificáveis (adotada)",
+        "pegaria_o_caso": "Sim: a CHORE-060 pausada desde 09/10 apareceria em toda abertura",
+        "custo": "Leitura de cada ramo local ao abrir tarefa"
+      },
+      {
+        "pratica": "Bloqueio por tempo sem atividade",
+        "pegaria_o_caso": "Não com segurança: não distingue trabalho paralelo de abandono; recusado pelo operador",
+        "custo": "Bloqueios falsos"
+      },
+      {
+        "pratica": "Registro central de estado fora do git",
+        "pegaria_o_caso": "Sim",
+        "custo": "Mais um estado a manter sincronizado com os ramos"
+      }
+    ],
+    "problema_canonico": "limite de trabalho em andamento (WIP limit) com visibilidade do quadro",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Ramos antigos com tarefa 'em execução' gravada podem contar como abertos; a lista mostra ramo e data para o operador decidir.",
+      "o_que_existe_pronto_80_porcento": "detecção de concluídas fora da main no doctor, posse de execução e identidadeDoWorktree"
+    },
+    "impacto": "Só o mentor: abrir, retomar e criar tarefa; doctor.",
+    "riscos": [
+      "Repositório com muitos ramos locais deixa o iniciar um pouco mais lento"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram listar as abertas e limitar; proponho um módulo que lê os ramos e a posse, usado no iniciar, retomar e doctor, mais a correção da CHORE-069 no mesmo fluxo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 3 da CHORE-067: nenhuma tarefa aberta fica esquecida e os limites valem para o repositório inteiro.",
+      "a_direcao_se_mantem": true,
+      "porque": "Usa 'concluída fora da main', que depois da CHORE-069 só aparece se a integração parou no meio."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Núcleo §2: melhoria do próprio mentor",
+        "como_cumpre": "testes do mentor e registro em melhorias-do-pacote.md"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "identidadeDoWorktree",
+        "diagnosticar (posse órfã)",
+        "detecção de concluídas fora da main do doctor",
+        "arvoreDeIntegracao e temRemoto (CHORE-069)"
+      ],
+      "novos": [
+        ".mentor/scripts/panorama.ts"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "repositórios temporários com ramos em estados diferentes",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "estado espalhado entre ramos, worktrees e posse",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "bloqueios não podem barrar trabalho legítimo",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
