@@ -1467,6 +1467,9 @@ describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", 
     sh(base, "init", "-q", "--bare", "-b", "main", remoto);
     const principal = join(base, "principal");
     sh(base, "clone", "-q", remoto, principal);
+    // Identidade local (vale para o worktree): sem ela o merge depende da configuracao global, e o CI nao tem (TASK-CHORE-073).
+    sh(principal, "config", "user.name", "t");
+    sh(principal, "config", "user.email", "t@t");
     commitar(principal, "a.txt", "um\n", "inicio");
     sh(principal, "push", "-q", "origin", "main");
     const pasta = join(base, "wt-tarefa");
@@ -1502,6 +1505,20 @@ describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", 
       expect(() => trazerPrincipal(c.pasta, "main", semGerados)).toThrow(/a\.txt/);
       expect(sh(c.pasta, "rev-parse", "HEAD")).toBe(antes);
       expect(sh(c.pasta, "status", "--porcelain")).toBe("");
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C073-1: merge que nem começa (alteração local seria sobrescrita) para com a mensagem do git", () => {
+    const c = cenario();
+    try {
+      commitar(c.principal, "a.txt", "da main\n", "outra tarefa");
+      writeFileSync(join(c.pasta, "a.txt"), "editado e nao commitado\n");
+      const antes = sh(c.pasta, "rev-parse", "HEAD");
+      expect(() => trazerPrincipal(c.pasta, "main", semGerados)).toThrow(/não começou[\s\S]*a\.txt/);
+      expect(sh(c.pasta, "rev-parse", "HEAD")).toBe(antes);
+      expect(readFileSync(join(c.pasta, "a.txt"), "utf8")).toBe("editado e nao commitado\n");
     } finally {
       c.limpar();
     }

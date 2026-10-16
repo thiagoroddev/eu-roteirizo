@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Merge que nem começa parava em silêncio no fechamento (TASK-CHORE-073)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-073, sobre o pacote v0.16.0.
+- **Caso real:** a CHORE-069 deixou o lint do CI vermelho. Corrigido o lint em 16/10/26, a esteira chegou aos testes, e o C069-2 e o C069-4 falharam só no CI. O C069-2 esperava erro de conflito e nenhum erro veio; o C069-4 parou em "não foi possível enviar" depois de 3 tentativas. Reproduzido sem a configuração global do git: o CI não tem `user.name`, e o `git merge` que precisa de commit de merge recusa na hora (código 128). Ele não deixa conflito nem `MERGE_HEAD`. O `trazerPrincipal` só tratava conflito e seguia como se a `main` tivesse entrado no ramo. O mesmo vale para alteração local que o merge sobrescreveria.
+- **O que mudou:** o `trazerPrincipal` lança "o merge de X não começou e o ramo não mudou", com a mensagem do git, quando o merge falha sem conflito e sem `MERGE_HEAD`. O cenário dos testes da CHORE-069 ganhou identidade git local no clone, que vale também para o worktree, e deixou de depender da configuração global.
+- **Arquivos:** `.mentor/scripts/integracao.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C073-1 em `docs-mentor/melhorias-do-pacote.test.ts`: alteração local que seria sobrescrita impede o merge; o erro traz a mensagem do git, e o HEAD e o arquivo ficam como estavam. Ele falha no código antigo, sem lançar erro. C069-1 a C069-7, C070 e C073-1 passam com e sem `GIT_CONFIG_GLOBAL=/dev/null`.
+- **No pacote:** levar a checagem no `trazerPrincipal` e a identidade local no cenário dos testes de integração.
+
 ### Habilidades do projeto fora do pacote, com gatilho no contexto (TASK-CHORE-060)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-060, sobre o pacote v0.16.0.

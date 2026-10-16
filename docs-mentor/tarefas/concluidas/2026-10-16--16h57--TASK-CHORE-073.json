@@ -1,0 +1,150 @@
+{
+  "id": "TASK-CHORE-073",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Mentor: C069-2 e C069-4 falham sem identidade git (CI vermelho desde a CHORE-069); investigar por que o conflito em codigo nao acusa erro sem user.name e dar identidade fixa aos repositorios temporarios dos testes",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 16:20",
+  "iniciada_em": "16/10/26 16:28",
+  "commit_base": "74f7ae6d21d2fc81ed151381acc83a14d5960492",
+  "concluida_em": "16/10/26 16:57",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/integracao.ts - trazerPrincipal lanca quando o merge falha sem conflito e sem MERGE_HEAD (merge que nem comecou: sem identidade, alteracao local que seria sobrescrita), com a mensagem do git; hoje segue como se a main tivesse entrado",
+      "docs-mentor/melhorias-do-pacote.test.ts - cenario do C069 com identidade git local no clone (vale para o worktree); C073-1: merge que nao comeca e acusado e o ramo nao muda",
+      "docs-mentor/melhorias-do-pacote.md - entrada da CHORE-073 em 'Corrigidas aqui'",
+      "docs-mentor/patches-do-pacote.json - registro de .mentor/scripts/integracao.ts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Merge que nao comeca (sem conflito e sem MERGE_HEAD) faz o trazerPrincipal lancar com a mensagem do git, sem mudar o HEAD nem a arvore do ramo; o C073-1 falha no codigo de hoje",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C073-1"
+      },
+      {
+        "texto": "C069-1 a C069-7 passam com e sem identidade git global (GIT_CONFIG_GLOBAL=/dev/null), como no CI",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-1 a C069-7, rodado com e sem configuracao global"
+      },
+      {
+        "texto": "A esteira Quality volta a passar na etapa Test depois do push",
+        "teste": "nao se aplica: conferido no GitHub Actions apos o envio (gh run view)"
+      }
+    ],
+    "pedido_original": "Mantenedor, 16/10/26, sobre o CI vermelho: escolheu a opcao '1' (tarefa propria: investigar por que o C069-2 nao acusa o erro sem identidade e corrigir se for defeito; dar identidade fixa aos repositorios temporarios do teste) e depois 'prossiga, autorizado'.",
+    "solucao_sugerida": "Investigar o C069-2 sem identidade, corrigir o script se for defeito e dar identidade fixa aos repositorios temporarios dos testes.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Configurar identidade git no workflow do CI (git config --global no passo de setup)",
+        "pegaria_o_caso": "so o sintoma: o CI fica verde, mas o trazerPrincipal continua engolindo merge que nao comeca (ex.: alteracao local que seria sobrescrita)",
+        "custo": "uma linha no workflow; esconde o defeito"
+      },
+      {
+        "pratica": "Variaveis GIT_AUTHOR_*/GIT_COMMITTER_* no process.env durante o describe",
+        "pegaria_o_caso": "sim para o teste, sem tocar o defeito",
+        "custo": "muda o ambiente do processo de teste inteiro e precisa restaurar; config local no clone e mais contida"
+      },
+      {
+        "pratica": "Checar o resultado do merge pelo codigo de saida e pelo estado (MERGE_HEAD, conflitos) em vez de presumir conflito",
+        "pegaria_o_caso": "sim: e a correcao do defeito",
+        "custo": "tres linhas em trazerPrincipal e um teste"
+      }
+    ],
+    "problema_canonico": "Tratamento de erro incompleto (falha silenciosa de subprocesso): o codigo de saida diferente de zero e interpretado so como conflito",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar: a investigacao mostrou defeito real alem do ambiente do teste.",
+      "o_que_preocupa": "Outros pontos do mentor que chamam git e so olham parte do erro; fora do escopo, ficam para a revisao geral.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida; o proprio git ja da o diagnostico, falta repassa-lo."
+    },
+    "impacto": "Fechamento de tarefa em worktree (task finalizar): merge que nao comeca passa a parar com a mensagem do git em vez de seguir e falhar depois com 'nao foi possivel enviar'. Testes do C069 deixam de depender da identidade global. Codigo do produto nao muda.",
+    "riscos": [
+      "Algum merge que hoje falha sem conflito e por acaso funciona depois (ex.: commit vazio) passar a parar: conferido que o caminho de conflito, o de gerados e o de commit do merge continuam iguais (C069-1 a C069-7)."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram investigar o C069-2 e dar identidade aos repositorios do teste; proponho a correcao de 3 linhas no trazerPrincipal que a investigacao mostrou necessaria, 1 teste novo e a identidade local no cenario. Y e do tamanho de X porque nao cria comando, modulo nem dependencia.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Rodar docs-mentor/melhorias-do-pacote.test.ts com e sem GIT_CONFIG_GLOBAL=/dev/null; conferir a esteira no GitHub depois do envio.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": "Sem ADR. Regra 'corrigir aqui, levar ao pacote depois' (melhorias-do-pacote.md); melhoria do mentor dispensa gates do produto e validacao manual (nucleo §2).",
+    "reuso": {
+      "existentes": [
+        "conflitos() e o caminho de merge --abort em integracao.ts",
+        "cenario() e commitar() do describe TASK-CHORE-069"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "teste discriminatorio C073-1 (falha no codigo de hoje)",
+          "origem": ".mentor/skills/test-design"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "reproducao minima do merge sem identidade",
+          "origem": ".mentor/skills/spike-e-investigacao"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "P",
+      "tamanho_ia": "P",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Correcao pequena; o cuidado esta em provar o defeito com teste que falha antes e passa depois, com e sem identidade global."
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--16h57--TASK-CHORE-073--estudo-humano.md",
+  "memoria_operacional": {
+    "resultado": "trazerPrincipal (fechamento em worktree) passa a parar com a mensagem do git quando o merge nem comeca (sem conflito e sem MERGE_HEAD), em vez de seguir como se a main tivesse entrado no ramo; os testes de integracao da CHORE-069 ganharam identidade git local e passam com e sem configuracao global, como no CI.",
+    "aprendizados": [
+      "git merge sem identidade recusa na hora (codigo 128), sem conflito e sem MERGE_HEAD: codigo de saida diferente de zero nao e sinonimo de conflito.",
+      "Teste que cria repositorio git precisa de identidade propria; a global da maquina esconde a dependencia, o CI nao tem.",
+      "Lint vermelho no CI impede a etapa Test de rodar e esconde testes quebrados."
+    ],
+    "limites_conhecidos": [
+      "Outras chamadas git do mentor que olham so parte do erro nao foram varridas; ficam para a revisao geral."
+    ]
+  }
+}

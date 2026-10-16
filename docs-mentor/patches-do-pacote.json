@@ -347,10 +347,10 @@
       "arquivo": "scripts/integracao.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "1fd65718fc0ac8e2",
-      "tarefa_ref": "TASK-CHORE-070",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-1 a C070-6; antes TASK-CHORE-069 C069-1 a C069-7",
-      "registrado_em": "16/10/26 11:49"
+      "digest_local": "5b4d5dbaa2a39637",
+      "tarefa_ref": "TASK-CHORE-073",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C073-1; C069-1 a C069-7 sem identidade global; antes TASK-CHORE-070 C070-1 a C070-6; TASK-CHORE-069 C069-1 a C069-7",
+      "registrado_em": "16/10/26 16:44"
     },
     {
       "arquivo": "processos/entrega.md",

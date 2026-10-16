@@ -70,7 +70,13 @@ export function trazerPrincipal(raiz: string, ramoPrincipal: string, resolverGer
   }
   refs.push(ramoPrincipal)
   for (const ref of refs) {
-    if (git(raiz, 'merge', '--no-edit', '-q', ref).ok) continue
+    const merge = git(raiz, 'merge', '--no-edit', '-q', ref)
+    if (merge.ok) continue
+    // Sem conflito e sem MERGE_HEAD o merge nem comecou (sem identidade git, alteracao local que seria
+    // sobrescrita): seguir faria a main parecer integrada (TASK-CHORE-073).
+    if (!conflitos(raiz).length && !git(raiz, 'rev-parse', '-q', '--verify', 'MERGE_HEAD').ok) {
+      throw new Error(`O merge de ${ref} não começou e o ramo não mudou: ${merge.erro}`)
+    }
     if (conflitos(raiz).length) resolverGerados()
     const restantes = conflitos(raiz)
     if (restantes.length) {
