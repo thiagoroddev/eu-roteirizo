@@ -18,7 +18,15 @@ import { montarIndicesDeConcluidas } from "../.mentor/scripts/vistas.ts";
 import { adrQueResolve, lembreteDeRestricoes, validarRestricoesNoFechamento } from "../.mentor/scripts/restricoes.ts";
 import { caminhos } from "../.mentor/scripts/arquivos.ts";
 import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama } from "../.mentor/scripts/panorama.ts";
-import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, trazerPrincipal } from "../.mentor/scripts/integracao.ts";
+import {
+  arvoreDeIntegracao,
+  conferirArvoreDeIntegracao,
+  conferirMensagemDeCommit,
+  encerrarProcessosDaPasta,
+  integrarEEnviar,
+  removerWorktreeIntegrado,
+  trazerPrincipal,
+} from "../.mentor/scripts/integracao.ts";
 import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
 import {
@@ -1392,7 +1400,18 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
 
 describe("TASK-CHORE-068: índice de concluídas pela data real e arquivado por mês", () => {
   const encerrada = (id: string, quando: string, estado: "concluida" | "cancelada" = "concluida") =>
-    ({ id, tipo: "CHORE", titulo: `Tarefa ${id}`, estado, concluida_em: quando, validacao: "nao_requer", narrativa: null, fatia_de: null, absorvida_por: null, cancelamento_motivo: "teste" }) as unknown as Tarefa;
+    ({
+      id,
+      tipo: "CHORE",
+      titulo: `Tarefa ${id}`,
+      estado,
+      concluida_em: quando,
+      validacao: "nao_requer",
+      narrativa: null,
+      fatia_de: null,
+      absorvida_por: null,
+      cancelamento_motivo: "teste",
+    }) as unknown as Tarefa;
   const idsDaTabela = (texto: string) => [...texto.matchAll(/^\| [^|]+ \| `(TASK-[A-Z]+-\d+)`/gm)].map((m) => m[1]);
 
   it("C068-1: ordem pela data real, da mais nova para a mais antiga, na virada de mês e de ano", () => {
@@ -1564,8 +1583,7 @@ describe("TASK-CHORE-070: tarefas abertas listadas ao abrir, com limites", () =>
     if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
     return r.stdout.trim();
   };
-  const tarefaJson = (id: string, estado: string, motivo?: string) =>
-    JSON.stringify({ id, estado, titulo: id, ...(motivo ? { pausas: [{ em: "16/10/26 10:00", motivo }] } : {}) });
+  const tarefaJson = (id: string, estado: string, motivo?: string) => JSON.stringify({ id, estado, titulo: id, ...(motivo ? { pausas: [{ em: "16/10/26 10:00", motivo }] } : {}) });
   const gravar = (cwd: string, rel: string, texto: string, msg: string) => {
     mkdirSync(join(cwd, rel, ".."), { recursive: true });
     writeFileSync(join(cwd, rel), texto);
@@ -1684,7 +1702,12 @@ describe("TASK-CHORE-071: restrições sem reconfirmação falsa e resolvidas po
   const REDE = "Não usar rede real nos testes automatizados.";
   const ALTERAR = "Não alterar custo, ranking, seleção, agrupamento ou motores do produto.";
   const concluida = (id: string, restricoes: string[]) =>
-    ({ id, estado: "concluida", adrs: [], plano: { restricoes_reavaliadas: restricoes.map((restricao) => ({ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" })) } }) as unknown as Tarefa;
+    ({
+      id,
+      estado: "concluida",
+      adrs: [],
+      plano: { restricoes_reavaliadas: restricoes.map((restricao) => ({ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" })) },
+    }) as unknown as Tarefa;
   const projeto = (adrs: Record<string, string>) => {
     const raiz = mkdtempSync(join(tmpdir(), "chore-071-"));
     const pasta = join(raiz, "docs-mentor", "arquitetura", "ADR");
@@ -1711,7 +1734,12 @@ describe("TASK-CHORE-071: restrições sem reconfirmação falsa e resolvidas po
   });
 
   const terceira = (restricao: string) =>
-    ({ id: "TASK-RF-3", estado: "em-execucao", adrs: [], plano: { restricoes_reavaliadas: [{ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" }] } }) as unknown as Tarefa;
+    ({
+      id: "TASK-RF-3",
+      estado: "em-execucao",
+      adrs: [],
+      plano: { restricoes_reavaliadas: [{ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" }] },
+    }) as unknown as Tarefa;
 
   it("C071-2: ADR da pasta que cita a restrição libera a 3ª reconfirmação sem estar em tarefa.adrs", () => {
     const p = projeto({ "ADR-013": adr013 });
