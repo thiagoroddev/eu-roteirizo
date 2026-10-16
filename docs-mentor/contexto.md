@@ -3,7 +3,7 @@
 <!-- Gerado por `node mentor.mjs gerar`. Nao edite a mao: a proxima geracao sobrescreve. -->
 
 **Fase:** construcao · **Rigor:** N2
-**Respondido por voce:** 176 · **Padrao do pacote:** 25 · **Em aberto:** 19
+**Respondido por voce:** 176 · **Padrao do pacote:** 28 · **Em aberto:** 19
 
 Todos os portoes foram respondidos ou dispensados com motivo.
 
@@ -185,7 +185,7 @@ Todos os portoes foram respondidos ou dispensados com motivo.
 - `offsets_de_id.TEST`: 3
 - `offsets_de_id.BG`: 10
 - `offsets_de_id.SPIKE`: 5
-25 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
+28 campo(s) vieram preenchidos pelo pacote e ainda nao foram olhados.
 Valem enquanto ninguem decidir outra coisa.
 
 > O JSON completo, com os campos em aberto, esta' em `docs-mentor/contexto.json`.

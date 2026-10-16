@@ -558,7 +558,14 @@ export interface Contexto {
   ferramentas: Ferramenta[]
   gates: Record<string, { comando: string | null; [k: string]: unknown }>
   contagens: Record<string, number | null | boolean>
-  limites: { em_execucao: number; ciclo_tarefas: number }
+  limites: {
+    em_execucao: number
+    ciclo_tarefas: number
+    /** Em execucao no repositorio inteiro, somando os worktrees (TASK-CHORE-070). */
+    em_execucao_no_repositorio?: number
+    pausadas_no_repositorio?: number
+    pausadas_por_worktree?: number
+  }
   offsets_de_id?: Record<string, number>
   arquitetura?: {
     onde_ficam_as_adrs?: string | null

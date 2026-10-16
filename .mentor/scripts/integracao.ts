@@ -155,10 +155,27 @@ export function processosDaPasta(pasta: string): number[] {
   return [...achados]
 }
 
-/** Encerra o que roda da pasta (laboratorio, servidor de desenvolvimento), nunca a propria sessao. */
+/** Grupo de processos (pgrp): os processos de uma mesma linha de comando compartilham o grupo. */
+const grupoDe = (pid: number): number | null => {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, 'utf8')
+    return Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2])
+  } catch {
+    const r = spawnSync('ps', ['-o', 'pgid=', '-p', String(pid)], { encoding: 'utf8' })
+    const grupo = Number((r.stdout ?? '').trim())
+    return Number.isFinite(grupo) && grupo > 0 ? grupo : null
+  }
+}
+
+/**
+ * Encerra o que roda da pasta (laboratorio, servidor de desenvolvimento), nunca a propria sessao: nem
+ * os ancestrais nem o grupo de processos de quem chamou. Sem o grupo, o `| tail` da propria chamada
+ * do finalizar foi encerrado e a linha final se perdeu (TASK-CHORE-070).
+ */
 export function encerrarProcessosDaPasta(pasta: string): number[] {
   const preservar = ancestrais()
-  const alvos = processosDaPasta(pasta).filter((pid) => !preservar.has(pid))
+  const meuGrupo = grupoDe(process.pid)
+  const alvos = processosDaPasta(pasta).filter((pid) => !preservar.has(pid) && (meuGrupo === null || grupoDe(pid) !== meuGrupo))
   for (const pid of alvos) {
     try { process.kill(pid, 'SIGTERM') } catch { /* ja encerrado */ }
   }

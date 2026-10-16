@@ -16,6 +16,7 @@ import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts
 import { adrCitaRestricao, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
 import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 import { descobrirWorktrees } from './worktrees.ts'
+import { lerPanorama, textoDoPanorama } from './panorama.ts'
 import { diagnosticar as diagnosticarPosse, identidadeDoWorktree, problemasDaPosse } from './posse-de-execucao.ts'
 
 /**
@@ -359,6 +360,17 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
           estado: 'neutro',
           texto: `${diag.totalObservado} worktree(s) observada(s) (${diag.totalEmExecucao} tarefa(s) em execucao no total): ${infoWts.join('; ')}`,
         })
+
+        // Tarefas abertas lidas dos ramos: em execucao, pausadas e concluidas fora da main (TASK-CHORE-070).
+        try {
+          const principal = (ctx['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
+          const panorama = lerPanorama(raiz, principal)
+          const [resumo, ...itens] = textoDoPanorama(panorama)
+          const grave = panorama.abertas.some((t) => t.situacao === 'concluida-fora-da-main') || panorama.possesOrfas.length > 0
+          linhas.push({ estado: grave ? 'atencao' : 'neutro', texto: [resumo, ...itens.map((i) => i.trim())].join(' ') })
+        } catch {
+          // panorama e' informativo no doctor
+        }
 
         for (const dup of diag.duplicidades) {
           linhas.push({

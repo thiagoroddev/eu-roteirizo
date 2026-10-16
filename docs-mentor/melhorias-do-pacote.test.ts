@@ -15,6 +15,7 @@ import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano, Tarefa } from "../.mentor/scripts/tipos.ts";
 import { montarIndicesDeConcluidas } from "../.mentor/scripts/vistas.ts";
+import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama } from "../.mentor/scripts/panorama.ts";
 import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, trazerPrincipal } from "../.mentor/scripts/integracao.ts";
 import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
 import { diagnosticar, identidadeDoWorktree, liberar, liberarManualmente, listarReservas, migrar, pastaDePosse, registroIniciado, reservar } from "../.mentor/scripts/posse-de-execucao.ts";
@@ -316,6 +317,9 @@ describe("TASK-CHORE-049: posse da vaga de execucao fora dos arquivos versionado
     const antes = process.env["MENTOR_RAIZ"];
     try {
       migrar(r.principal);
+      // Repositório sem remoto é bloqueado ao abrir tarefa (TASK-CHORE-070); aqui o assunto é a árvore de integração.
+      g(r.base, "init", "-q", "--bare", "remoto.git");
+      g(r.principal, "remote", "add", "origin", join(r.base, "remoto.git"));
       const wt = r.worktree("wt-a", "task/TASK-A");
       process.env["MENTOR_RAIZ"] = r.principal;
       expect(() => exigirVaga("TASK-A", "iniciar")).toThrow(/arvore de integracao/);
@@ -1471,7 +1475,8 @@ describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", 
 
   it("C069-5: encerra o processo que roda na pasta do worktree, nunca o próprio", async () => {
     const c = cenario();
-    const filho = spawn("sleep", ["30"], { cwd: c.pasta, stdio: "ignore" });
+    // Outro grupo de processos, como um laboratório aberto em outro terminal (TASK-CHORE-070).
+    const filho = spawn("sleep", ["30"], { cwd: c.pasta, stdio: "ignore", detached: true });
     try {
       await new Promise((ok) => setTimeout(ok, 200));
       const encerrados = encerrarProcessosDaPasta(c.pasta);
@@ -1502,5 +1507,127 @@ describe("TASK-CHORE-069: finalizar integra a tarefa (worktree, main, origin)", 
     expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "fecha a tarefa")).toThrow(/<tipo>\(TASK-CHORE-069\)/);
     expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "feat(TASK-CHORE-070): outra")).toThrow();
     expect(() => conferirMensagemDeCommit("TASK-CHORE-069", "chore(TASK-CHORE-069): integrar no finalizar")).not.toThrow();
+  });
+});
+
+describe("TASK-CHORE-070: tarefas abertas listadas ao abrir, com limites", () => {
+  const sh = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const tarefaJson = (id: string, estado: string, motivo?: string) =>
+    JSON.stringify({ id, estado, titulo: id, ...(motivo ? { pausas: [{ em: "16/10/26 10:00", motivo }] } : {}) });
+  const gravar = (cwd: string, rel: string, texto: string, msg: string) => {
+    mkdirSync(join(cwd, rel, ".."), { recursive: true });
+    writeFileSync(join(cwd, rel), texto);
+    sh(cwd, "add", "-A");
+    sh(cwd, "commit", "-q", "-m", msg);
+  };
+  const A = "docs-mentor/tarefas/abertas";
+  /** Pasta principal com 3 tarefas na reserva e worktrees: A em execução, B pausada, C concluída fora da main. */
+  const cenario = (comRemoto = true) => {
+    const base = mkdtempSync(join(tmpdir(), "chore-070-"));
+    const principal = join(base, "principal");
+    mkdirSync(principal);
+    sh(principal, "init", "-q", "-b", "main");
+    mkdirSync(join(principal, A), { recursive: true });
+    for (const id of ["TASK-BG-901", "TASK-BG-902", "TASK-BG-903", "TASK-BG-904"]) writeFileSync(join(principal, A, `${id}.json`), tarefaJson(id, "aberta"));
+    sh(principal, "add", "-A");
+    sh(principal, "commit", "-q", "-m", "reserva");
+    if (comRemoto) {
+      sh(base, "init", "-q", "--bare", "-b", "main", join(base, "remoto.git"));
+      sh(principal, "remote", "add", "origin", join(base, "remoto.git"));
+    }
+    const wt = (id: string) => {
+      const pasta = join(base, `wt-${id}`);
+      sh(principal, "worktree", "add", "-q", pasta, "-b", `task/${id}`, "main");
+      return pasta;
+    };
+    const wtA = wt("TASK-BG-901");
+    gravar(wtA, `${A}/TASK-BG-901.json`, tarefaJson("TASK-BG-901", "em-execucao"), "inicia TASK-BG-901");
+    const wtB = wt("TASK-BG-902");
+    gravar(wtB, `${A}/TASK-BG-902.json`, tarefaJson("TASK-BG-902", "pausada", "aguardando o operador"), "pausa B");
+    const wtC = wt("TASK-BG-903");
+    rmSync(join(wtC, A, "TASK-BG-903.json"));
+    gravar(wtC, "docs-mentor/tarefas/concluidas/2026-10-16--10h00--TASK-BG-903.json", tarefaJson("TASK-BG-903", "concluida"), "conclui C");
+    return { base, principal, wtA, wtB, wtC, wt, limpar: () => rmSync(base, { recursive: true, force: true }) };
+  };
+  const limites = { emExecucaoNoRepositorio: 3, pausadasNoRepositorio: 3, emExecucaoPorWorktree: 1, pausadasPorWorktree: 1 };
+
+  it("C070-1: a lista mostra em execução, pausada com motivo e concluída fora da main, cada uma no seu ramo", () => {
+    const c = cenario();
+    try {
+      const p = lerPanorama(c.principal, "main");
+      const por = Object.fromEntries(p.abertas.map((t) => [t.id, t]));
+      expect(por["TASK-BG-901"]).toMatchObject({ situacao: "em-execucao", ramo: "task/TASK-BG-901", worktree: c.wtA });
+      expect(por["TASK-BG-902"]).toMatchObject({ situacao: "pausada", motivo: "aguardando o operador", worktree: c.wtB });
+      expect(por["TASK-BG-903"]).toMatchObject({ situacao: "concluida-fora-da-main", ramo: "task/TASK-BG-903" });
+      expect(por["TASK-BG-904"]).toBeUndefined();
+      const texto = textoDoPanorama(p).join("\n");
+      expect(texto).toMatch(/TASK-BG-901/);
+      expect(texto).toMatch(/aguardando o operador/);
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C070-2: concluída fora da main e posse órfã bloqueiam abrir tarefa", () => {
+    const base = { abertas: [], possesOrfas: [], temRemoto: true };
+    const fora = { ...base, abertas: [{ id: "TASK-BG-903", situacao: "concluida-fora-da-main" as const, ramo: "task/TASK-BG-903", worktree: null, ultimoCommit: "-", motivo: null }] };
+    expect(bloqueiosParaAbrir(fora, "TASK-BG-904", "/wt-d", "iniciar", limites).join(" ")).toMatch(/TASK-BG-903/);
+    expect(bloqueiosParaAbrir({ ...base, possesOrfas: ["TASK-BG-909"] }, "TASK-BG-904", "/wt-d", "iniciar", limites).join(" ")).toMatch(/TASK-BG-909/);
+    expect(bloqueiosParaAbrir(base, "TASK-BG-904", "/wt-d", "iniciar", limites)).toEqual([]);
+  });
+
+  it("C070-3: limites do repositório e do worktree, sem contar a própria tarefa", () => {
+    const t = (id: string, situacao: "em-execucao" | "pausada", worktree: string) => ({ id, situacao, ramo: `task/${id}`, worktree, ultimoCommit: "-", motivo: null });
+    const tres = { abertas: [t("T1", "em-execucao", "/w1"), t("T2", "em-execucao", "/w2"), t("T3", "em-execucao", "/w3")], possesOrfas: [], temRemoto: true };
+    expect(bloqueiosParaAbrir(tres, "T4", "/w4", "iniciar", limites).join(" ")).toMatch(/3 tarefa\(s\) em execução/);
+    expect(bloqueiosParaAbrir(tres, "T3", "/w3", "retomar", limites)).toEqual([]);
+    const pausadas = { abertas: [t("P1", "pausada", "/p1"), t("P2", "pausada", "/p2"), t("P3", "pausada", "/p3")], possesOrfas: [], temRemoto: true };
+    expect(bloqueiosParaAbrir(pausadas, "T4", "/w4", "iniciar", limites).join(" ")).toMatch(/pausada/);
+    expect(bloqueiosParaAbrir(pausadas, "P1", "/p1", "retomar", limites)).toEqual([]);
+    expect(bloqueiosParaPausar(pausadas, "T4", "/w4", limites).join(" ")).toMatch(/3 tarefa\(s\) pausada/);
+    const umaPausadaNoWorktree = { abertas: [t("P1", "pausada", "/w4")], possesOrfas: [], temRemoto: true };
+    expect(bloqueiosParaPausar(umaPausadaNoWorktree, "T4", "/w4", limites).join(" ")).toMatch(/worktree/);
+    expect(bloqueiosParaAbrir(umaPausadaNoWorktree, "T4", "/w4", "iniciar", limites)).toEqual([]);
+  });
+
+  it("C070-4: repositório sem remoto bloqueia abrir tarefa", () => {
+    const c = cenario(false);
+    try {
+      const p = lerPanorama(c.principal, "main");
+      expect(p.temRemoto).toBe(false);
+      expect(bloqueiosParaAbrir({ ...p, abertas: [] }, "TASK-BG-904", "/wt-d", "iniciar", limites).join(" ")).toMatch(/remoto/);
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C070-5: task nova só na pasta principal", () => {
+    const c = cenario();
+    try {
+      expect(() => exigirPastaPrincipal(c.principal, "task nova")).not.toThrow();
+      expect(() => exigirPastaPrincipal(c.wtA, "task nova")).toThrow(/pasta principal/);
+    } finally {
+      c.limpar();
+    }
+  });
+
+  it("C070-6: o grupo de processos de quem chamou é preservado; outro grupo é encerrado", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "chore-070-proc-"));
+    const mesmoGrupo = spawn("sleep", ["30"], { cwd: pasta, stdio: "ignore" });
+    const outroGrupo = spawn("sleep", ["30"], { cwd: pasta, stdio: "ignore", detached: true });
+    try {
+      await new Promise((ok) => setTimeout(ok, 200));
+      const encerrados = encerrarProcessosDaPasta(pasta);
+      expect(encerrados).toContain(outroGrupo.pid);
+      expect(encerrados).not.toContain(mesmoGrupo.pid);
+    } finally {
+      mesmoGrupo.kill("SIGKILL");
+      outroGrupo.kill("SIGKILL");
+      rmSync(pasta, { recursive: true, force: true });
+    }
   });
 });

@@ -12,7 +12,7 @@ import {
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
-  Cerimonia, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
+  Cerimonia, Contexto, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
 import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
@@ -32,6 +32,7 @@ import { conferirVaga, identidadeDoWorktree, liberar, reservar, temPosseNesteWor
 import type { OperacaoDePosse } from './posse-de-execucao.ts'
 import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, temRemoto, trazerPrincipal } from './integracao.ts'
 import { resolverGerados } from './cmd-resolver.ts'
+import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama, type LimitesDeAbertas } from './panorama.ts'
 
 /**
  * Recupera o log completo de uma evidência (de critério ou gate).
@@ -182,6 +183,25 @@ function opcoesDaVaga(operacao: OperacaoDePosse) {
   return { limite: ctx.limites.em_execucao, porWorktree, operacao }
 }
 
+/** Limites de tarefas abertas (TASK-CHORE-070); sem declaracao no contexto, valem os do operador. */
+function limitesDeAbertas(ctx: Contexto): LimitesDeAbertas {
+  const l = ctx.limites as Contexto['limites'] & { em_execucao_no_repositorio?: number; pausadas_no_repositorio?: number; pausadas_por_worktree?: number }
+  return {
+    emExecucaoNoRepositorio: l.em_execucao_no_repositorio ?? 3,
+    pausadasNoRepositorio: l.pausadas_no_repositorio ?? 3,
+    emExecucaoPorWorktree: l.em_execucao ?? 1,
+    pausadasPorWorktree: l.pausadas_por_worktree ?? 1,
+  }
+}
+
+/** Panorama das tarefas abertas no repositorio, lido dos ramos locais. */
+function panoramaDoRepositorio() {
+  const c = caminhos()
+  const ctx = carregarContexto()
+  const principal = (ctx['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
+  return { ctx, panorama: lerPanorama(c.raiz, principal, relative(c.raiz, c.docs)) }
+}
+
 export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
   const opcoes = opcoesDaVaga(operacao)
   const identidade = identidadeDoWorktree(caminhos().raiz)
@@ -201,6 +221,13 @@ export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
     )
   }
   conferirVaga(identidade, id, opcoes)
+  if (opcoes.porWorktree && operacao !== 'migrar') {
+    // Toda abertura mostra o que esta aberto no repositorio: nada fica esquecido (TASK-CHORE-070).
+    const { ctx, panorama } = panoramaDoRepositorio()
+    for (const linha of textoDoPanorama(panorama)) console.log(linha)
+    const bloqueios = bloqueiosParaAbrir(panorama, id, identidade.caminho, operacao, limitesDeAbertas(ctx))
+    if (bloqueios.length) throw new Error(`Nao da para ${operacao} ${id}:\n  - ${bloqueios.join('\n  - ')}`)
+  }
 }
 
 function ocuparVaga(id: string, operacao: OperacaoDePosse): void {
@@ -219,6 +246,8 @@ export function liberarVaga(id: string): void {
 
 export function nova(flags: Flags): void {
   const c = caminhos()
+  // Em worktree, o proximo ID pode colidir com o de outra sessao (TASK-CHORE-070).
+  if (opcoesDaVaga('iniciar').porWorktree) exigirPastaPrincipal(c.raiz, 'task nova')
   const tipo = umDe<TipoTarefa>(exigir(flags, 'tipo'), TIPOS_TAREFA, 'tipo')
   const [humano, ia] = exigir(flags, 'esforco').split('/')
   const reqs = (flags.requisitos ?? '').split(',').map((s) => s.trim()).filter(Boolean)
@@ -715,6 +744,15 @@ export function pausar(id: string, flags: Flags = {}): void {
   const motivo = flags.motivo?.trim()
   if (!motivo) {
     throw new Error(`Falta --motivo. Informe por que a tarefa esta sendo pausada (ex: mentor task pausar ${id} --motivo "aguardando ajuste de UI e correcao de bug").`)
+  }
+  const identidadePausa = identidadeDoWorktree(caminhos().raiz)
+  if (identidadePausa && opcoesDaVaga('iniciar').porWorktree) {
+    const { ctx, panorama } = panoramaDoRepositorio()
+    const bloqueios = bloqueiosParaPausar(panorama, id, identidadePausa.caminho, limitesDeAbertas(ctx))
+    if (bloqueios.length) {
+      for (const linha of textoDoPanorama(panorama)) console.log(linha)
+      throw new Error(`Nao da para pausar ${id}:\n  - ${bloqueios.join('\n  - ')}`)
+    }
   }
 
   const c = caminhos()

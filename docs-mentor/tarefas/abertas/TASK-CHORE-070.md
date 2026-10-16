@@ -18,19 +18,22 @@
 **Critérios.** C070-1 a C070-6; no projeto real, a lista mostra a CHORE-060 pausada.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- O estado é lido dos ramos locais. Uma tarefa só conta se o JSON dela mudou no ramo desde a separação do principal (`git diff principal...ramo`); ramos velhos não carregam estados alheios.
+- Os limites de pausadas valem em dois momentos: o `pausar` recusa passar de 3 no repositório ou de 1 no worktree, e o `iniciar` recusa começar tarefa nova com 3 pausadas. O `retomar` é sempre permitido pelos limites de pausadas, porque reduz o número delas.
+- Sem limites declarados no contexto, valem os do operador (3, 3 e 1); o projeto declara os três.
+- O `encerrarProcessosDaPasta` preserva o grupo de processos (pgrp) de quem chamou. O C069-5 passou a lançar o `sleep` em outro grupo (`detached`), como um laboratório aberto em outro terminal.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+Restrições (task iniciar semeando reconfirmações e restrição resolvida por ADR): TASK-CHORE-071, a próxima fatia.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+O cenário do C070-1 usou primeiro IDs fora do formato real (`TASK-A`), e o leitor os ignorou; os testes passaram a usar IDs realistas. No projeto real, o `doctor` mostrou a CHORE-060 pausada com o worktree, a data e o motivo.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+Estado que vive em ramos precisa ser lido dos ramos: o JSON da `main` não diz o que está acontecendo nos worktrees.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Não se aplica (melhoria do mentor). Para ver: `node mentor.mjs doctor` mostra a linha "Tarefas abertas no repositório", e o próximo `task iniciar` imprime a lista antes de começar.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Lista das abertas, limites e bloqueios implementados; testes do mentor C070-1 a C070-6 aprovados, junto com os C069. O `doctor` real mostra a CHORE-060 pausada.

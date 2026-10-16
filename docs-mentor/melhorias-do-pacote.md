@@ -32,6 +32,28 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Abrir tarefa lista as abertas do repositório e respeita limites (TASK-CHORE-070)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-070, sobre o pacote v0.16.0.
+- **Caso real:** a CHORE-060 ficou "em execução" de 09/10 a 16/10 num worktree sem sessão, enquanto outras tarefas eram abertas em outros worktrees. O `task iniciar` só conferia a vaga do próprio worktree. O estado das tarefas fica no JSON dentro de cada ramo, que nenhum outro worktree lia. Os limites do contexto valiam por worktree, então na prática não havia limite no repositório. Ao fechar a CHORE-069, o `| tail` da própria chamada do `finalizar` foi encerrado como processo do worktree, e a linha final se perdeu.
+- **O que mudou:**
+  - O novo `panorama.ts` lê os ramos locais, os worktrees e a posse. Mostra cada tarefa em execução, pausada (com o motivo) e concluída fora da main, com o worktree e o último commit, além das posses órfãs.
+  - O `exigirVaga` (`iniciar` e `retomar`) sempre imprime a lista. Ele bloqueia quando há tarefa concluída fora da main, posse órfã ou repositório sem remoto, e quando os limites estouram: `em_execucao_no_repositorio`, `pausadas_no_repositorio` e, por worktree, `em_execucao` e `pausadas_por_worktree`.
+  - O `pausar` respeita os limites de pausadas, e o `task nova` só roda na pasta principal. O `doctor` mostra a lista.
+  - Só conta a tarefa cujo JSON mudou no ramo desde que ele saiu do principal, para um ramo velho não carregar estados alheios.
+  - O `encerrarProcessosDaPasta` preserva o grupo de processos de quem chamou.
+- **Arquivos:** `.mentor/scripts/panorama.ts` (novo), `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/integracao.ts`, `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/tipos.ts`, `.mentor/esquemas/contexto.json`; no projeto, `docs-mentor/contexto.json` (limites 3, 3 e 1).
+- **Testes:** C070-1 a C070-6 em `docs-mentor/melhorias-do-pacote.test.ts`, com repositórios temporários e ramos em estados diferentes:
+  - a lista com em execução, pausada e concluída fora da main;
+  - os bloqueios por concluída fora da main e por posse órfã;
+  - os limites, sem contar a própria tarefa;
+  - o repositório sem remoto;
+  - o `task nova` em worktree;
+  - o grupo de processos.
+
+  O C069-5 passou a lançar o processo em outro grupo, como um laboratório aberto em outro terminal.
+- **No pacote:** levar o módulo, os limites do esquema e a ligação no `exigirVaga`, `pausar`, `nova` e `doctor`.
+
 ### Fechar a tarefa integra na main, envia e limpa (TASK-CHORE-069)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-069, sobre o pacote v0.16.0.
