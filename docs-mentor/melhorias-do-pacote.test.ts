@@ -438,7 +438,7 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
         ["Tailwind", "tocou src/components/Mapa.tsx"],
       ]);
       expect(carga("src/utils/x.test.ts", 'import { it } from "vitest"\n').habilidades.map((h) => h.nome)).toEqual(["revisao", "test-design"]);
-      expect(carga("src/services/routeStorage.ts").habilidades.map((h) => h.nome)).toEqual(["revisao", "data-modeling"]);
+      expect(carga("src/services/routeStorage.ts").habilidades.map((h) => h.nome)).toEqual(["revisao", "data-modeling", "seguranca-privacidade"]);
       expect(carga("src/utils/math.ts").habilidades.map((h) => h.nome)).toEqual(["revisao"]);
       expect(readFileSync(join(process.cwd(), ".mentor/processos/revisao.md"), "utf8")).toContain(tabelaDasAreasDeRevisao());
     } finally {
@@ -957,6 +957,55 @@ describe("TASK-CHORE-057: cobertura de persistencia local, algoritmos e contrato
   });
 });
 
+describe("TASK-CHORE-058: skills gerais de segurança, privacidade e observabilidade", () => {
+  const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
+
+  it("C058-1: seleciona skills por sinais fortes e não confunde nomes parecidos", () => {
+    const carregar = (caminho: string) => selecionarCarga(process.cwd(), [{ caminho, novo: true, linhas: [[1, 1]] }], { plano: undefined as never }, [], []);
+    const nomes = (caminho: string) => carregar(caminho).habilidades.map((h) => h.nome);
+
+    expect(nomes("src/services/manifestStorage.ts")).toContain("seguranca-privacidade");
+    expect(nomes("src/services/authenticateUser.ts")).toContain("seguranca-privacidade");
+    expect(nomes("src/services/graphDiagnostics.ts")).toContain("observabilidade-logs");
+    expect(nomes("src/telemetry/routeMetrics.ts")).toContain("observabilidade-logs");
+    expect(nomes("src/components/CatalogTable.tsx")).not.toEqual(expect.arrayContaining(["seguranca-privacidade", "observabilidade-logs"]));
+    expect(nomes("src/components/RouteTable.tsx")).not.toEqual(expect.arrayContaining(["seguranca-privacidade", "observabilidade-logs"]));
+  });
+
+  it("C058-2: fontes, cópias geradas, tabela e registro da correção permanecem ligados", () => {
+    const indiceAgents = JSON.parse(ler(".agents/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    const indiceClaude = JSON.parse(ler(".claude/skills/.mentor-skills.json")) as { copias: Record<string, { fonte: string; hash: string }> };
+    const patches = JSON.parse(ler("docs-mentor/patches-do-pacote.json")) as { patches: Array<{ arquivo: string; tarefa_ref: string; evidencia_teste: string | null }> };
+
+    for (const nome of ["seguranca-privacidade", "observabilidade-logs"]) {
+      const fonte = ler(`.mentor/skills/${nome}/SKILL.md`);
+      expect(fonte).toContain(`name: ${nome}`);
+      expect(fonte).toMatch(/description: .*\b(quando|use|analisar|investigar|revisar)\b/i);
+      expect(ler(`.agents/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(ler(`.claude/skills/${nome}/SKILL.md`)).toBe(fonte);
+      expect(indiceAgents.copias[nome]).toEqual(indiceClaude.copias[nome]);
+      expect(indiceAgents.copias[nome]?.fonte).toBe(`.mentor/skills/${nome}`);
+      expect(indiceAgents.copias[nome]?.hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(tabelaDasAreasDeRevisao()).toContain(`| \`${nome}\` |`);
+    }
+    expect(ler(".mentor/processos/revisao.md")).toContain(tabelaDasAreasDeRevisao());
+    expect(ler("docs-mentor/melhorias-do-pacote.md")).toContain("TASK-CHORE-058");
+    // Registrar a CHORE-058 não pode apagar o histórico de quem mexeu antes nestes arquivos.
+    expect(patches.patches.find((p) => p.arquivo === "scripts/cmd-plano.ts")?.evidencia_teste).toContain("TASK-CHORE-044");
+    expect(patches.patches.find((p) => p.arquivo === "scripts/cmd-tarefa.ts")?.evidencia_teste).toContain("TASK-RF-091");
+
+    for (const arquivo of ["skills/seguranca-privacidade/SKILL.md", "skills/observabilidade-logs/SKILL.md", "scripts/revisao-incremental.ts"]) {
+      expect(patches.patches).toContainEqual(
+        expect.objectContaining({
+          arquivo,
+          tarefa_ref: "TASK-CHORE-058",
+          evidencia_teste: expect.stringContaining("C058"),
+        })
+      );
+    }
+  });
+});
+
 describe("TASK-CHORE-059: skills de rota e forma das habilidades declaradas", () => {
   const ler = (caminho: string) => readFileSync(join(process.cwd(), caminho), "utf8");
 
@@ -1261,6 +1310,6 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
     const evidencia = (arquivo: string) => patches.find((p) => p.arquivo === arquivo)?.evidencia_teste ?? "";
     expect(evidencia("scripts/cmd-plano.ts")).toContain("antes TASK-CHORE-044");
     expect(evidencia("scripts/cmd-revisar.ts")).toContain("antes TASK-CHORE-053");
-    expect(evidencia("scripts/revisao-incremental.ts")).toContain("antes TASK-CHORE-050");
+    expect(evidencia("scripts/revisao-incremental.ts")).toMatch(/; antes .*\bTASK-CHORE-050\b/);
   });
 });

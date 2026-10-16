@@ -27,19 +27,29 @@ O resto é mesclado automaticamente, incluindo `revisao.md`, `.mentor-skills.jso
 **Validação.** É melhoria do mentor (§2): não usa os gates do produto nem validação manual.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- `contexto.json`: fiquei com as contagens da main; o mentor as regenera.
+- `melhorias-do-pacote.md`: as três entradas convivem em "Corrigidas aqui" (CHORE-062, CHORE-061 e CHORE-058, nessa ordem).
+- `patches-do-pacote.json`: montado pelo conteúdo, e não pelo texto do conflito. Ficam todas as entradas da main mais as quatro que a CHORE-058 acrescentou, e o `patch registrar --tarefa TASK-CHORE-058 --teste "...C058-1 a C058-2"` consolidou `scripts/revisao-incremental.ts` e `processos/revisao.md` numa entrada cada. A referência é a CHORE-058, que fez a mudança de conteúdo; a CHORE-066 só integrou.
+- Três asserções desatualizadas em `docs-mentor/melhorias-do-pacote.test.ts`, cada uma escrita sem conhecer o outro lado:
+  - C050-3 (main): `src/services/routeStorage.ts` passa a carregar também `seguranca-privacidade`. É o efeito pretendido pela CHORE-058, que já faz o mesmo com `manifestStorage.ts`, pois os dois guardam endereços.
+  - C058-2 (ramo): fixava as referências de `cmd-plano.ts` (CHORE-044) e `cmd-tarefa.ts` (RF-091) como estavam em 08/10. Agora confere que essas tarefas continuam no histórico da evidência, que era a intenção do teste.
+  - C062-3 (main): procurava o texto literal `antes TASK-CHORE-050`. Com a CHORE-059 na frente do histórico, passou a ser um padrão: CHORE-050 em qualquer posição depois de `; antes `.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+Nada além do plano. A remoção dos worktrees e dos ramos de origem fica para depois do push, como planejado.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+Nenhum teste novo. Os três ajustes acima são as bordas que o merge revelou.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+- Não resolver um conflito de JSON por regex depois de `git checkout -m`: o conflito recriado tem outro alinhamento, e a mesma regex partiu uma entrada ao meio (uma entrada sem `arquivo`). Montar a lista pelo conteúdo, a partir das duas versões, é determinístico.
+- `patch registrar --tarefa <integradora>` sem `--teste` apaga a evidência própria e atribui a mudança a quem só integrou. Em integração, registrar com a tarefa de origem e a evidência dela.
+- Testes de registro do mentor que fixam valores (referência de tarefa, texto exato de histórico) quebram em toda integração tardia. Conferir a propriedade (histórico preservado) é mais estável.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Não se aplica: melhoria do mentor (§2). Para conferir, se quiser: `node mentor.mjs task revisar` numa tarefa que toque `src/services/*Storage.ts` deve listar `seguranca-privacidade` entre as habilidades.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Merge de `task/TASK-CHORE-058` (`337ff38`, `3fcff22`) concluído no ramo `task/TASK-CHORE-066`. As skills `seguranca-privacidade` e `observabilidade-logs` estão em `.mentor/skills`, `.agents/skills` e `.claude/skills`, com os gatilhos em `revisao-incremental.ts` e as linhas na tabela de `processos/revisao.md`. A CHORE-058 e a CHORE-055 foram para as concluídas.
+
+Validação (melhoria do mentor, sem gates do produto): `npx vitest run docs-mentor/melhorias-do-pacote.test.ts` passa (resultado registrado abaixo), `node mentor.mjs patch` mostra 39 patches válidos e nenhum duplicado, e `verificar` e `doctor` foram conferidos antes do Portão 2.

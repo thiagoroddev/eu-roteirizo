@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Evoluir habilidades do Mentor para seguranca, roteirizacao e avaliacao",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Strict",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "08/10/26 17:07",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "08/10/26 23:17",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-08--23h17--TASK-CHORE-055--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Evoluir o catalogo de habilidades do Mentor: explicitar como identificar lacunas e decidir entre habilidade e padrao de stack; adaptar habilidades gerais para os contextos encontrados; adicionar orientacoes reutilizaveis de seguranca, privacidade, observabilidade, roteirizacao geoespacial e avaliacao de algoritmos. Incorporar as mudancas ao seletor de habilidades da revisao de task quando houver sinal confiavel e garantir que habilidades declaradas no plano sejam validadas e carregadas corretamente, com leitura compativel de registros legados.",
     "problema_canonico": "Organizacao e descoberta confiavel de conhecimento operacional para agentes de desenvolvimento: separar convencoes de ferramenta, processos de dominio e habilidades reutilizaveis, e preservar o contrato entre declaracao de habilidades no plano e selecao pela revisao.",
