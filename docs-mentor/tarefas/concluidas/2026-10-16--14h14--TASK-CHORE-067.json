@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: trabalho não pode ficar órfão. Fechar a tarefa integra na main; abrir tarefa lista todas as abertas e respeita limites (3 em execução e 3 pausadas no repositório, 1 ativa e 1 pausada por worktree); índice de concluídas em ordem e arquivado; restrições sem reconfirmação falsa. Investigação de 16/10/26: CHORE-058/055 paradas no Portão 2 (núcleo e AGENTS.md divergem sobre o push), épico BG-075 num clone sem remoto, CHORE-060 abandonada em execução, índice ordenado por dd/mm",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "16/10/26 10:09",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "16/10/26 14:14",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -43,7 +43,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--14h14--TASK-CHORE-067--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": null,
     "problema_canonico": null,
