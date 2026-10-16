@@ -184,6 +184,42 @@ function comparisonMatrixMarkdown(matrix: ComparisonMatrix, scoreText: (attempt:
   return out;
 }
 
+function isOrtoolsAttempt(attempt: LabRunAttempt): boolean {
+  return [attempt.recipeId, attempt.recipeName, attempt.recipeSnapshot?.id, attempt.recipeSnapshot?.templateId].some((value) => /or[-\s]?tools/i.test(value ?? ""));
+}
+
+function attemptDisplayName(attempt: LabRunAttempt): string {
+  const recipeVersionSuffix = attempt.recipeVersion ? `(v${attempt.recipeVersion})` : "";
+  return recipeVersionSuffix && !attempt.recipeName.includes(recipeVersionSuffix) && !attempt.recipeName.toLowerCase().includes(`v${attempt.recipeVersion}`.toLowerCase())
+    ? `${attempt.recipeName} ${recipeVersionSuffix}`
+    : attempt.recipeName;
+}
+
+function hasOrtoolsCostMetricSnapshot(attempt: LabRunAttempt): boolean {
+  return isOrtoolsAttempt(attempt) && Object.prototype.hasOwnProperty.call(attempt.recipeSnapshot?.parameters ?? {}, "costMetric");
+}
+
+function describeOrtoolsLocalObjective(attempt: LabRunAttempt): string | null {
+  if (!isOrtoolsAttempt(attempt)) return null;
+
+  const parameters = attempt.recipeSnapshot?.parameters;
+  if (!parameters || !Object.prototype.hasOwnProperty.call(parameters, "costMetric")) {
+    return "**Objetivo local OR-Tools (snapshot da receita)**: não registrado.";
+  }
+
+  const metric = parameters.costMetric;
+  if (metric === "duration") {
+    return "**Objetivo local OR-Tools (snapshot da receita)**: **Tempo** — `vehicleTravelSeconds` (segundos; `costMetric=duration`).";
+  }
+  if (metric === "distance") {
+    return "**Objetivo local OR-Tools (snapshot da receita)**: **Distância** — `vehicleDistanceMeters` (metros; `costMetric=distance`).";
+  }
+
+  const serialized = typeof metric === "string" ? metric : (JSON.stringify(metric) ?? String(metric));
+  const safeValue = serialized.replace(/`/g, "\\`").replace(/[\r\n]+/g, " ");
+  return `**Objetivo local OR-Tools (snapshot da receita)**: métrica desconhecida — valor \`${safeValue}\`; unidade não identificada.`;
+}
+
 export function generateComparisonReport(attempts: readonly LabRunAttempt[], formula: FormulaDefinition, options?: ComparisonReportOptions): string {
   if (!attempts || attempts.length === 0) {
     return "_Nenhuma tentativa registrada nesta rodada._";
@@ -245,6 +281,15 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
   lines.push(...comparisonMatrixMarkdown(matrix, scoreText));
   lines.push("");
 
+  const ortoolsAttempts = sorted.filter(isOrtoolsAttempt);
+  if (ortoolsAttempts.length > 0) {
+    lines.push("#### Objetivos locais OR-Tools por tentativa", "");
+    for (const attempt of ortoolsAttempts) {
+      lines.push(`- **${attemptDisplayName(attempt)}** · status \`${attempt.status}\`: ${describeOrtoolsLocalObjective(attempt)}`);
+    }
+    lines.push("");
+  }
+
   // Detalhes da decomposição da fórmula para as tentativas concluídas
   const completed = sorted.filter((a) => a.status === "completed" && a.scoreBreakdown);
   if (completed.length > 0) {
@@ -252,11 +297,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
     completed.forEach((att) => {
       const scoreStr = att.scoreBreakdown ? `${att.scoreBreakdown.score.toFixed(2)} ${att.scoreBreakdown.unit}` : String(att.score);
-      const recipeVersionSuffix = att.recipeVersion ? `(v${att.recipeVersion})` : "";
-      const recipeDisplay =
-        recipeVersionSuffix && !att.recipeName.includes(recipeVersionSuffix) && !att.recipeName.toLowerCase().includes(`v${att.recipeVersion}`.toLowerCase())
-          ? `${att.recipeName} ${recipeVersionSuffix}`
-          : att.recipeName;
+      const recipeDisplay = attemptDisplayName(att);
 
       lines.push(`- **${recipeDisplay}** (Score da Avaliação Comum: \`${scoreStr}\`):`);
 
@@ -273,7 +314,7 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         if (inactiveTerms.length > 0) {
           lines.push(`    - _Variáveis Desativadas na Busca_: ${inactiveTerms.map((t) => `\`${t.metric}\``).join(", ")} (desconsideradas pelo algoritmo durante a otimização)`);
         }
-      } else {
+      } else if (!hasOrtoolsCostMetricSnapshot(att)) {
         lines.push(`  - **Fórmula de Busca da Receita**: _Herdou a fórmula de objetivo global da bancada_`);
       }
 

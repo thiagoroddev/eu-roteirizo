@@ -1,0 +1,372 @@
+{
+  "id": "TASK-TEST-010",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Detectar colisões entre IDs numéricos e textuais na busca A*",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-TEST-009"
+  ],
+  "ordem_motivo": "A fatia E3 amplia o runner de campanhas, replay, shrinking, manifestos e oráculos independentes entregues em E2; depende desses contratos e testes já concluídos.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 21:12",
+  "iniciada_em": "11/10/26 21:15",
+  "commit_base": "3876ac450161c26aa9ac291311b69309ef7ec392",
+  "concluida_em": "11/10/26 21:53",
+  "plano": {
+    "versao": 2,
+    "pedido_original": "Prossiga com a próxima frente pendente de TASK-BG-075 seguindo o fluxo Mentor. Baseie conclusões em reproduções, controles e oráculos independentes; diferencie defeito demonstrado, comportamento normal e resultado inconclusivo. Preserve a agregação canônica rua+número como ponto normal e não oculte endereço/número sem dado que identifique pessoa.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "Colisão de chave composta na identidade do estado de busca em grafo; validação diferencial, baseada em propriedades e metamórfica.",
+    "discordancia": {
+      "o_que_faria_diferente": "Corrigir a codificação interna do estado para preservar a identidade primitiva de NodeId e validar alcançabilidade com o Dijkstra independente que já existe; não normalizar IDs nem substituir o A*.",
+      "o_que_preocupa": "A reprodução sintética demonstra violação do contrato declarado number|string, mas não prova que o map matching atual gere uma rota real com IDs numérico/textual conflitantes: os IDs sintéticos atuais têm prefixo. O alcance operacional fica inconclusivo até surgir reprodução real.",
+      "o_que_existe_pronto_80_porcento": "fast-check, geradores/replay/shrinking, CLI e manifestos de E1/E2; Dijkstra independente com chave JSON de tupla em node/oracles.ts; Map nativo preserva número e texto como chaves distintas."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Codificação estrutural com JSON.stringify([node, fromNode, pending]): primitivos JSON preservam número versus texto; o oráculo Dijkstra existente usa esta forma. ECMAScript/Node e browsers, sem dependência externa ou licença adicional.",
+        "Map aninhado por componente do estado, usando NodeId diretamente como chave: identidade segue a semântica SameValueZero do Map; recurso nativo ECMAScript, sem dependência externa ou licença adicional.",
+        "Chave textual com tags de tipo e campos prefixados por comprimento: padrão consolidado de codificação sem ambiguidade, mas requer implementação e manutenção local; sem licença externa."
+      ],
+      "motivo_descarte": "Adotar a tupla JSON exige a menor mudança e reutiliza um padrão já exercitado pelo Dijkstra independente. Map aninhado aumenta a complexidade de armazenamento e lookup para três componentes. Codificação própria com tags/comprimentos duplica trabalho e pode criar uma segunda fonte de erros. Bibliotecas genéricas de hash/stringify não agregam valor para esta tupla de primitivos e adicionariam dependência.",
+      "o_que_resta_construir": "Alterar a chave privada do A*, acrescentar a regressão determinística e integrar uma propriedade gerada de IDs tipados ao runner E3, com seed, caminho de replay, redução e evidências before/after."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Map/JSON do runtime, fast-check e oráculo Dijkstra já instalado no repositório.",
+      "custo_estimado": "R$ 0 e nenhuma licença adicional; não se adota pacote externo.",
+      "dependencias_ou_infra": "Nenhuma dependência ou serviço adicional. A campanha usa somente grafos sintéticos offline.",
+      "tempo_substituido": "Estimativa de cerca de 0,5 semana de investigação e implementação de uma codificação/estrutura de estado própria evitada pelo reuso da tupla JSON e do harness existente; estimativa, não medição."
+    },
+    "muda": [
+      "src/utils/routing/aStar.ts — serializar a tupla do estado sem colidir NodeId numérico e textual nem strings com separadores.",
+      "src/__tests__/utils/routing/aStar.test.ts — reproduzir o ID numérico de beco sem saída e o ID textual homônimo que alcança o destino; conferir caminho e custo conhecidos.",
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts — gerar grafos limitados com IDs n e String(n), caminho alcançável via ID textual, ramo numérico morto e controle de renomeação para ID textual prefixado.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts — conferir alcançabilidade A* versus Dijkstra e legalidade/endpoints; comparar com metamorfismo de renomeação bijetiva sem alegar igualdade geral de custo.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts — executar a família com seed fixa, shrinking, controles de colisão e renomeação.",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts — adicionar seleção CLI node-identity, ler/escrever seed e caminho E3 em replay, preservar compatibilidade dos replays E1/E2 e incluir a nova propriedade no fingerprint/manifesto.",
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts — validar relatório E3, stdout JSON, eventos stderr, fingerprint e replay do contraexemplo antes/depois da correção.",
+      "__utilidades-back-office__/routing-lab/README.md — documentar defeito contratual, execução/replay E3 e limite de alcance real; manter explícito que agregação normal rua+número não é defeito.",
+      ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/ — guardar manifestação pré-correção com seed/caminho/contraexemplo reduzido e replay pós-correção com os mesmos insumos.",
+      "docs-mentor/tarefas/abertas/TASK-TEST-010.json e .md — plano, decisão de Portão 1, evidências, revisão e desfecho da fatia.",
+      "docs-mentor/contexto.json, docs-mentor/tarefas/backlog.md, docs-mentor/tarefas/reserva.md e docs-mentor/tarefas/concluidas/0-indice.md — vistas geradas pelo CLI Mentor."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A* preserva a identidade tipada dos NodeId: quando um nó numérico n é um beco sem saída barato e o nó textual String(n) leva ao destino, a busca retorna a rota textual legal em vez de declarar inalcançável.",
+        "teste": "src/__tests__/utils/routing/aStar.test.ts > distingue NodeId numérico de textual com a mesma representação; fixture independente em node/campaignProperties.test.ts."
+      },
+      {
+        "texto": "A campanha E3 compara alcançabilidade do A* com Dijkstra independente em grafos gerados e verifica endpoint/legalidade do caminho. A renomeação bijetiva para IDs textuais prefixados preserva alcançabilidade; controles fixos distinguem colisão real, controle sem colisão e rota inalcançável normal.",
+        "teste": "node/campaignProperties.test.ts > família node-identity, propriedade diferencial, metamorfismo de renomeação e controles fixos; node/oracles.test.ts > contrato independente de Dijkstra já existente."
+      },
+      {
+        "texto": "CLI e relatório E3 registram seed, caminho de replay, contraexemplo reduzido, classificação e fingerprint dos insumos. A execução pré-correção reproduz a divergência; o replay pós-correção recebe o mesmo caso e passa. Replays E1/E2 continuam aceitos.",
+        "teste": "node/campaign.test.ts > seleção, replay E3, manifestos e compatibilidade de E1/E2; artefatos em .mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/."
+      },
+      {
+        "texto": "A documentação distingue o defeito demonstrado no contrato sintético do impacto real ainda não demonstrado e registra controles normais de IDs; não altera custo, ranking, agrupamento ou a regra de pacotes no mesmo endereço canônico rua+número.",
+        "teste": "__utilidades-back-office__/routing-lab/README.md; node mentor.mjs verificar; revisão da tarefa."
+      }
+    ],
+    "impacto": "Estado de busca do A* local e harness/CLI offline do routing-lab. API pública, regra de custo, penalidades, restrições de conversão, matriz, ranking, agrupamento, interface e persistência não mudam.",
+    "riscos": [
+      "Uma codificação que ignore o tipo ou a estrutura do estado pode conservar colisões; o teste cobre número/texto homônimos e o controle usa IDs com separadores/prefixos.",
+      "Serializar cada estado pode adicionar alocação/custo de CPU; o escopo é uma tupla curta e não inclui uma alegação de melhoria de desempenho.",
+      "Grafo sintético prova a falha do contrato NodeId number|string; não demonstra ocorrência em mapa real. Manter o alcance operacional como inconclusivo sem reprodução de map matching.",
+      "A* inclui penalidades de busca que o oráculo de custo físico não modela; propriedade gerada compara alcançabilidade e legalidade, sem exigir distância ótima em casos gerais."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O problema é a colisão demonstrada na chave composta de estado. A entrega corrige um helper privado e estende os módulos de campanha e testes que E1/E2 já criaram; usa as dependências aprovadas, não adiciona motor, UI ou serviço. Oito fontes exigem decisão manual, compatível com esforço IA G. Artefatos de saída e vistas Mentor são declarados, mas gerados.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "NodeId é number|string e a identidade de nó não pode ser normalizada por String(id).",
+        "onde_foi_escrita": "src/utils/routing/graph.ts (tipo NodeId) e Map de coords/adj; contrato exercido pela reprodução E3.",
+        "o_que_elimina_nesta_tarefa": "Elimina assumir que número 7 e texto \"7\" são o mesmo nó apenas por terem a mesma representação textual.",
+        "reconfirmada": true,
+        "porque": "Reconfirmada pela reprodução controlada: os Maps de grafo mantêm ambos como nós distintos, enquanto a antiga stateKey os colapsa."
+      },
+      {
+        "restricao": "Manter grafo dirigido, regras de conversão e custos/penalidades atuais (ADR-002); não mudar ranking ou motores.",
+        "onde_foi_escrita": "docs-mentor/arquitetura/ADR/ADR-002.md, src/utils/routing/graph.ts e TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Elimina corrigir o falso inalcançável removendo restrições ou mudando cálculo de custo; apenas a identidade estrutural do estado muda.",
+        "reconfirmada": true,
+        "porque": "A divergência acontece antes de qualquer regra de domínio; alterar custos ou restrições mascararia a causa."
+      },
+      {
+        "restricao": "Um endereço canônico rua+número pode agregar vários pacotes no mesmo ponto; quantidade menor de pontos que pacotes é normal.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-TEST-008 e TASK-TEST-009.",
+        "o_que_elimina_nesta_tarefa": "Elimina relacionar um defeito de estado do grafo a uma agregação normal de pacotes/endereço, que não é exercitada nem alterada em E3.",
+        "reconfirmada": true,
+        "porque": "E3 usa somente nós e arestas sintéticos, sem cenário de entrega ou endereço."
+      },
+      {
+        "restricao": "Campanhas automáticas devem ser locais/sintéticas e não serializar nome/CPF; conclusões exigem controle e oráculo independente.",
+        "onde_foi_escrita": "docs-mentor/contexto.json, .mentor-saidas/LEIA-ME.md e tarefas E1/E2.",
+        "o_que_elimina_nesta_tarefa": "Elimina chamada de rede e uso de dado de destinatário; restringe o diagnóstico ao A* sintético comparado com Dijkstra e verificador de caminho separados.",
+        "reconfirmada": true,
+        "porque": "A entrada é gerada pela seed; o relatório guarda IDs sintéticos e prova diferencial offline."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Regressão TDD na suite declarada, campanha fast-check seedada e replay de um contraexemplo reduzido; oráculo Dijkstra e verificador de caminho independentes.",
+      "por_que_nao_basta": "O teste da fixture isolada não demonstra poder de geração/replay; por isso há também propriedade diferencial, metamorfismo e relatório CLI.",
+      "porque_nao_automatizado": "Não requer validação manual de UI: nenhum componente visual, dado persistido ou fluxo de usuário muda.",
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/",
+      "casos": "ID numérico/textual homônimo; ramo barato sem saída; rota textual alcançável; ID textual prefixado como controle; nó ausente/inalcançável; renomeação bijetiva. Comparar alcance e legalidade; custo 11 apenas no fixture sem penalidade."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Conservar o grafo dirigido e todas as restrições; a correção altera somente codificação da chave privada do estado de busca."
+      },
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Manter a fatia coesa: regressão de produção e campanha/replay validam a mesma colisão e usam escopo de arquivos delimitado; F e campanhas de outras famílias continuam separadas."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "src/utils/routing/graph.ts: NodeId e RoadGraph tipados e Map que distingue number/string.",
+        "src/utils/routing/aStar.ts: busca existente; corrigir sua chave interna sem trocar o algoritmo.",
+        "src/__tests__/utils/routing/aStar.test.ts: suite de regressão local.",
+        "__utilidades-back-office__/routing-lab/node/oracles.ts: shortestPath (Dijkstra), isLegalGraphRoute e validação independente.",
+        "__utilidades-back-office__/routing-lab/node/campaignCases.ts e campaignProperties.ts: geradores, fast-check, seed e shrinking de E1/E2.",
+        "__utilidades-back-office__/routing-lab/node/campaign.ts e campaign.test.ts: CLI, replay, manifestos, fingerprint e logging estruturado.",
+        "docs-mentor/padroes-de-stack/fast-check.md e docs-mentor/padroes-de-stack/vitest.md."
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Delimitar a fatia E3, avaliar alternativas de identidade estrutural e aprovar plano em ondas.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Separar alcançabilidade/legalidade de otimização de custo e evitar alegar ótimo fora do oráculo.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Preservar semântica de IDs, topologia dirigida e restrições do grafo.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "TDD vermelho, controles discriminatórios, propriedade diferencial e replay reduzido.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar a mudança Standard antes do Portão 2 conforme política incremental vigente.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Causa já demonstrada, mas o plano precisa separar colisão real do comportamento normal e manter um oráculo independente; avaliar o alcance real é explicitamente limitado.",
+        "perfil_modelo": "geral",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Uma chave privada de estado será corrigida, porém a validação atravessa A*, identidade Map, Dijkstra independente, redução/replay e compatibilidade CLI E1/E2 em oito arquivos mantidos.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "E3 acrescenta evidência gerada para identidade tipada dos nós na busca, usando o harness E1/E2 e sem alterar contrato de custos ou domínio de entregas.",
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "O contrato RoadGraph admite IDs numéricos e textuais distintos; uma chave por interpolação pode contradizer essa identidade mesmo quando o grafo e o oráculo a preservam.",
+      "a_direcao_se_mantem": true,
+      "porque": "E3 aprofunda a frente E com propriedades e contraexemplos reproduzíveis. F permanece independente e continua avaliando qualidade/eficiência com baselines."
+    },
+    "documentos_herdados": [
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/planejamento.md",
+      ".mentor/processos/teste.md",
+      ".mentor/arquitetura/ADR/ADR-002.md",
+      ".mentor/arquitetura/ADR/ADR-012.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json",
+      "docs-mentor/tarefas/abertas/TASK-TEST-009.json",
+      "docs-mentor/padroes-de-stack/fast-check.md",
+      "docs-mentor/padroes-de-stack/vitest.md"
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 21:20",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /tmp/eu-roteirizo-bg079-task-010\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:201399) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 21:48",
+      "commit_execucao": "3876ac450161c26aa9ac291311b69309ef7ec392",
+      "arvore_hash": "bc357020c47a5abcc208cb15a9e1a3f45eacde24",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-010-testes-1791766120736.log",
+      "chave_cache": "41c1e9951a8c2e13356450aa8d1bd1a333df98ce8fdf155c6ab9cc2776b20e94",
+      "digest_insumos": "bc357020c47a5abcc208cb15a9e1a3f45eacde24",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 21:29",
+      "commit_execucao": "3876ac450161c26aa9ac291311b69309ef7ec392",
+      "arvore_hash": "62c141bc975bffe02e67b721dc1d1ab896cfa40f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-010-tipos-1791764962829.log",
+      "chave_cache": "ca466702ae9711aa692c418b75304adc8de5e2db703b2efe9e87fa4468d1d381",
+      "digest_insumos": "62c141bc975bffe02e67b721dc1d1ab896cfa40f",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 21:30",
+      "commit_execucao": "3876ac450161c26aa9ac291311b69309ef7ec392",
+      "arvore_hash": "978e89e15ca9d0ee70130f515d7c3992915e51e4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-010-lint-1791765052505.log",
+      "chave_cache": "49fe94fc1a75728767844c09b393487b5364aa07b537b1ca9d75c0611c5eca1f",
+      "digest_insumos": "978e89e15ca9d0ee70130f515d7c3992915e51e4",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "",
+      "executado_em": "11/10/26 21:35",
+      "commit_execucao": "3876ac450161c26aa9ac291311b69309ef7ec392",
+      "arvore_hash": "978e89e15ca9d0ee70130f515d7c3992915e51e4",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-010-build-1791765324339.log",
+      "chave_cache": "ecd47dd7bcc16938c66b01edcccd2bea212a997460ab13497985c2a388cbed94",
+      "digest_insumos": "978e89e15ca9d0ee70130f515d7c3992915e51e4",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "11/10/26 21:53",
+      "commit_execucao": "3876ac450161c26aa9ac291311b69309ef7ec392",
+      "arvore_hash": "bc357020c47a5abcc208cb15a9e1a3f45eacde24",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Dispensada nesta fatia porque a regressão TDD reproduz e corrige a colisão da chave privada do A*; 100 casos com Dijkstra independente, controles, metamorfismo e replay do contraexemplo reduzido verificam o contrato algorítmico. Não há UI, persistência ou dados reais nesta mudança. A dispensa não afirma teste manual executado nem ocorrência em rota real, que permanece inconclusiva.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "11/10/26 21:53",
+  "validacao_motivo": "Dispensada nesta fatia porque a regressão TDD reproduz e corrige a colisão da chave privada do A*; 100 casos com Dijkstra independente, controles, metamorfismo e replay do contraexemplo reduzido verificam o contrato algorítmico. Não há UI, persistência ou dados reais nesta mudança. A dispensa não afirma teste manual executado nem ocorrência em rota real, que permanece inconclusiva.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--21h53--TASK-TEST-010--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 21:37",
+    "commit_base": "3876ac450161c26aa9ac291311b69309ef7ec392",
+    "digest_do_codigo": "3b42106c313061bef2d0767f5b53b1023cd204fca6505eeb3e6ec35cb21a99db",
+    "duracao_ms": 2118,
+    "linhas_adicionadas": 682,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts",
+      ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/after-fix-replay/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/after-fix-replay/manifest.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix/manifest.json",
+      "src/__tests__/utils/routing/aStar.test.ts",
+      "src/utils/routing/aStar.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library",
+      "padrao:fast-check"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Revisei a chave de estado A*, a regressão discriminatória, o gerador e a propriedade E3, o oráculo Dijkstra, os controles, shrinking/replay/fingerprint, compatibilidade E1/E2, logging Pino e ausência de dados pessoais nos artefatos. O teste de escala existente mediu 29,6 ms/run em grade sintética de 2.500 nós; não foi feita comparação controlada antes/depois nem reprodução em rota real, cujo impacto permanece inconclusivo. A identidade número/texto, a legalidade do caminho e os endpoints estão cobertos por reprodução independente e metamorfismo. O A* continua uma função pura sem I/O ou fallback; a fronteira CLI da campanha emite eventos Pino estruturados.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "E3 acrescentou campanha diferencial de identidade tipada e replay reproduzível; a correção da chave de estado do A* evita colisões entre IDs numéricos e textuais. Os gates automatizados passaram e a dispensa de validação manual foi registrada com justificativa no Mentor.",
+    "aprendizados": [
+      "Map preserva número e texto como IDs distintos, então a chave privada do estado precisa codificar tipo e estrutura sem ambiguidade.",
+      "Dijkstra independente, controle prefixado, caso normalmente inalcançável e renomeação bijetiva distinguem regressão real de comportamento normal.",
+      "A dispensa formal não equivale a declarar que o usuário executou um roteiro manual."
+    ],
+    "limites_conhecidos": [
+      "A reprodução demonstra violação do contrato sintético NodeId number|string; o impacto em rota real permanece inconclusivo porque os IDs de map matching observados têm prefixo.",
+      "A campanha não compara eficiência em baseline controlado; a avaliação integrada F permanece pendente.",
+      "Pacotes no mesmo endereço canônico rua+número podem agregar em um ponto normal, e a fatia não altera nem oculta endereço/número sem identificação pessoal."
+    ]
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "id": "TASK-TEST-009",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Campanhas geradas de legalidade topológica das rotas",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-TEST-008"
+  ],
+  "ordem_motivo": "E2 amplia a infraestrutura de campanha, seed/replay e execução CLI criada por E1; reusa seus contratos sem duplicar o runner.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 20:13",
+  "iniciada_em": "11/10/26 20:15",
+  "commit_base": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+  "concluida_em": "11/10/26 20:57",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts — gerar grafos dirigidos sintéticos pequenos, com pesos positivos, sentidos únicos e regras no/via-way, mantendo topologias reproduzíveis.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts — comparar alcance do A* com Dijkstra independente, verificar legalidade do caminho retornado e testar monotonicidade sob remoção de arestas; preservar seed, replay e shrinking.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts — executar as propriedades topológicas com seeds fixas e controles discriminatórios no Vitest.",
+      "__utilidades-back-office__/routing-lab/node/oracles.ts — acrescentar verificação independente de caminho dirigido e de transições permitidas, sem chamar A* nem reutilizar seu avaliador.",
+      "__utilidades-back-office__/routing-lab/node/oracles.test.ts — controles de caminho de mão única, regras no/via-way e remoção/retirada de restrições.",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts — incluir a família E2 no relatório/fingerprint e habilitar replay de contraexemplo topológico por seed e caminho.",
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts — comprovar seleção/replay de E2, JSON de stdout, eventos de stderr e fingerprint dos insumos usados.",
+      "__utilidades-back-office__/routing-lab/README.md — documentar os controles topológicos, limites da comparação A*/Dijkstra e classificação dos achados E2.",
+      ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/ — manifestos e contraexemplos sintéticos com seed, caminho e fingerprint para replay.",
+      "docs-mentor/tarefas/abertas/TASK-TEST-009.json e .md — plano, decisão, evidências e desfecho da fatia.",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json e .md — registrar a fatia E2 vinculada e reconciliar o estado do épico.",
+      "docs-mentor/contexto.json, docs-mentor/tarefas/reserva.md e docs-mentor/tarefas/concluidas/0-indice.md — vistas/catálogo gerados pelo CLI do Mentor ao registrar a tarefa."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Em grafos dirigidos sintéticos limitados, a alcançabilidade calculada pelo A* coincide com o Dijkstra independente; todo caminho retornado pelo A* usa apenas arestas orientadas existentes e respeita regras no-turn e via-way.",
+        "teste": "campaignProperties.test.ts > A* coincide com Dijkstra e retorna caminho dirigido legal nas famílias geradas; oracles.test.ts > controles de validade de caminho.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Quatro gates oficiais APROVADOS no digest 3405c26ee2837ebb59af48787e600531bcde8e4c: docs-mentor/.evidencias/logs/TASK-TEST-009-tipos-1791762167604.log; docs-mentor/.evidencias/logs/TASK-TEST-009-lint-1791762191912.log; docs-mentor/.evidencias/logs/TASK-TEST-009-testes-1791762234886.log; docs-mentor/.evidencias/logs/TASK-TEST-009-build-1791762252093.log. Campanha seed 750079 passou 100 casos (seed da propriedade 750083); caminho A* confere arestas, regras e endpoints pedidos.",
+          "log_ref": null,
+          "executado_em": "11/10/26 20:44"
+        }
+      },
+      {
+        "texto": "Controles fixos distinguem sentido único, restrições no/via-way do tipo no/only e rota legal alternativa; retirar a restrição admite somente o atalho correspondente. Resultados normais não são classificados como defeito.",
+        "teste": "oracles.test.ts > mão única reversa, no-turn, only-turn, no-via-way, only-via-way e controles sem restrição; campaignProperties.test.ts > classifica casos e controles.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Manifesto seed-750079: seis fixtures passaram. Mão única reversa: A*/Dijkstra inalcançável e controle direto legal; node no/only e via-way no/only: caminho bloqueado é ilegal com regra e legal sem ela; grafo irrestrito mantém o atalho. Controle esperado classificado como normal.",
+          "log_ref": null,
+          "executado_em": "11/10/26 20:44"
+        }
+      },
+      {
+        "texto": "Remover arestas de um grafo não cria alcançabilidade em A* nem no oráculo independente; cada contraexemplo gerado conserva seed/caminho e pode ser reduzido e reproduzido pela CLI.",
+        "teste": "campaignProperties.test.ts > remoção de aresta é metamorfismo monotônico e replay reproduz o contraexemplo topológico; campaign.test.ts > replay da família E2.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Remoção de aresta passou em 100 casos com seed 750080 no gate de testes. O controle de falha topológica foi reduzido 7 vezes e reproduzido: seed 750084, caminho 0:0:0:0:0:0:0:0; replay CLI manteve seed/counterexample e confirmou replayed=true.",
+          "log_ref": null,
+          "executado_em": "11/10/26 20:44"
+        }
+      },
+      {
+        "texto": "A saída E2 é offline e determinística para os mesmos insumos, registra fingerprint do algoritmo/grafo/oráculo, mantém stdout JSON e eventos Pino em stderr, e classifica divergências apenas após reprodução, controle e oráculo independente.",
+        "teste": "campaign.test.ts > CLI E2 com seed/replay, fingerprint e streams; verificação do manifesto em .mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "O mantenedor autorizou o Portão 2 após a apresentação da campanha e dos manifestos. Registro comprova a autorização humana; não afirma execução manual independente de cada passo do roteiro.",
+          "log_ref": null,
+          "executado_em": "11/10/26 20:59"
+        }
+      }
+    ],
+    "pedido_original": "Prossiga com a próxima frente pendente seguindo o fluxo de tarefas e os gates do repositório. Antes de implementar, confira se existe tarefa/fatia registrada e se o plano está aprovado; se faltar uma aprovação exigida pelo processo, prepare a proposta concreta e peça somente essa aprovação. O mantenedor autorizou iniciar a próxima fatia em 11/10/2026.",
+    "solucao_sugerida": "Adicionar uma família E2 de propriedades para grafos dirigidos e manobras, comparando o A* de produção com Dijkstra independente e controles fixos.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Property-based e metamorphic testing com fast-check@4.10.0, usando grafos limitados e Dijkstra independente.",
+        "pegaria_o_caso": "Sim. Gera topologias e pesos reproduzíveis, reduz contraexemplos e integra ao Vitest/CLI que E1 já criou; o oráculo mede alcance e a verificação separada inspeciona o caminho produzido.",
+        "custo": "Exige modelar geradores e oráculos do domínio; fast-check já está instalado e aprovado, sem nova dependência."
+      },
+      {
+        "pratica": "Enumeração exaustiva de grafos dirigidos muito pequenos com controles fixos.",
+        "pegaria_o_caso": "Sim em até poucos nós; permite cobertura completa desse limite e funciona como controle independente dos geradores.",
+        "custo": "O número de grafos cresce exponencialmente; não substitui variedade, shrinking e replay em grafos um pouco maiores."
+      },
+      {
+        "pratica": "Hypothesis em Python com estratégias e shrinking.",
+        "pegaria_o_caso": "Sim para a técnica, mas não executa diretamente a implementação TypeScript A* nem o contrato de grafo atual.",
+        "custo": "Exigiria segunda representação ou ponte entre runtimes, aumentando manutenção sem benefício nesta fatia."
+      }
+    ],
+    "problema_canonico": "Property-based, differential e metamorphic testing de busca de caminhos em grafo dirigido com restrições de conversão.",
+    "discordancia": {
+      "o_que_faria_diferente": "Começaria pelos controles pequenos de sentido único e manobras antes de abrir a geração; manteria a comparação limitada a alcançabilidade e legalidade do caminho.",
+      "o_que_preocupa": "O A* incorpora penalidades de busca para hairpins e vias fechadas. O Dijkstra do oráculo otimiza comprimento físico sem essas penalidades; comparar custos ou exigir rota fisicamente ótima seria uma conclusão incorreta. Geradores e oráculo também podem compartilhar a mesma interpretação errada de regras.",
+      "o_que_existe_pronto_80_porcento": "fast-check fornece geração, seed, shrinking e replay; Vitest executa a campanha. O shortestPath existente oferece Dijkstra independente. Nenhuma biblioteca fornece o oráculo de manobras do domínio."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "fast-check@4.10.0 (MIT): biblioteca TypeScript/JavaScript para properties, seed, replay e shrinking; já aprovada e instalada em E1.",
+        "JSVerify (MIT): property testing JavaScript com geradores e shrinking; alternativa viável, porém com encaixe menos direto nos tipos/stack atuais.",
+        "Hypothesis (MPL-2.0): property-based testing maduro em Python; alternativa viável se o domínio/campanha migrar para Python."
+      ],
+      "motivo_descarte": "Não trocar a infraestrutura E1: fast-check já cobre o ciclo de geração/replay/shrink no mesmo runtime do A* TypeScript. JSVerify não oferece vantagem que justifique um segundo padrão; Hypothesis exigiria duplicar cenários ou criar ponte entre runtimes. Enumeração exaustiva fica como controle pequeno, não como motor da campanha.",
+      "o_que_resta_construir": "Geradores limitados de topologias, verificador independente de caminho, metamorfismo de remoção, controles de restrições e classificação reproduzível permanecem específicos do projeto."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "fast-check e Vitest já estão instalados; o Dijkstra independente shortestPath já existe em node/oracles.ts. Isso cobre infraestrutura, não a semântica do grafo.",
+      "custo_estimado": "Sem custo de licença ou serviço adicional. fast-check@4.10.0 é MIT e permanece devDependency.",
+      "dependencias_ou_infra": "Nenhuma dependência nova, rede, credencial ou serviço; testes e replay locais e sintéticos.",
+      "tempo_substituido": "Reusar geração, shrinking e replay já poupa a construção e manutenção de RNG e redutor próprios, estimada em 2 a 4 semanas no estudo E1; não substitui a modelagem dos oráculos."
+    },
+    "impacto": "Somente o laboratório offline de testes, sua CLI e documentação. Importa e mede src/utils/routing/aStar.ts e src/utils/routing/graph.ts, sem alterá-los, sem alterar algoritmo, score, ranking, seleção, agregação, sequência ou custos de produção. Sem rede ou dados reais.",
+    "riscos": [
+      "Oráculo e geradores podem compartilhar erro de interpretação; mitigar com controles fixos independentes e retirada da restrição para verificar a diferença esperada.",
+      "A* usa penalidades de busca; não comparar sua distância física com o ótimo de Dijkstra quando penalidades ou geometria afetarem a escolha.",
+      "Uma família sintética limitada não prova ausência de defeitos em todo OSM nem valida rede real; limites e número de casos ficam no manifesto.",
+      "Um achado só será defeito demonstrado após reprodução, caminho contraexemplo, controle discriminatório e oráculo; divergência sem esses elementos fica inconclusiva.",
+      "Não reabrir correções já validadas em D nem converter variação normal da malha em defeito sem evidência nova que refute o controle.",
+      "Dados de campanha são sintéticos; endereço/número operacionais sem identificação pessoal não são ocultados, e nome/CPF não entram nos artefatos."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "E1 já fornece CLI, fast-check, Pino, seed/replay e relatório. E2 amplia uma família de domínio com grafos limitados e controles; não repete conservação, matriz ou a correção de falhas de E1. O escopo reúne gerador, propriedade, oráculo, replay e documentação da mesma prova, em oito arquivos mantidos; esforço IA G, sem divisão artificial. Não avalia eficiência/qualidade comparável (F) nem a captura worker/UI.",
+    "restricoes_reavaliadas": [],
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "A skill de consistência gerada não traz regra estruturada aceita específica para a campanha. ADR-002 é a decisão de arquitetura diretamente aplicável.",
+      "itens": [
+        {
+          "adr": "ADR-002",
+          "aplicacao": "Preservar grafo local dirigido; sentido único é representado por ausência da aresta reversa, e restrições de conversão são transições proibidas. A campanha só observa o A*."
+        },
+        {
+          "adr": "ADR-012",
+          "aplicacao": "E2 é uma fatia G coesa, separada de E3 e F; o esforço se baseia nos arquivos mantidos, sem contar relatórios/vistas gerados."
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/node/campaign.ts — CLI offline, stdout JSON, stderr Pino, diretório de saída e fingerprint.",
+        "__utilidades-back-office__/routing-lab/node/campaignProperties.ts — runner fast-check, seed/replay, shrinking e classificação E1.",
+        "__utilidades-back-office__/routing-lab/node/campaignCases.ts — construtores sintéticos existentes.",
+        "__utilidades-back-office__/routing-lab/node/oracles.ts > shortestPath — Dijkstra turn-aware independente do A*.",
+        "__utilidades-back-office__/routing-lab/node/oracles.test.ts — controles determinísticos de graph routing.",
+        "src/utils/routing/aStar.ts — algoritmo de produção sob observação.",
+        "src/utils/routing/graph.ts — contrato do grafo dirigido e restrições no/via-way.",
+        "package.json — fast-check@4.10.0, Vitest e comando lab:campaign já disponíveis.",
+        ".mentor/processos/planejamento.md, .mentor/processos/teste.md, docs-mentor/padroes-de-stack/fast-check.md e docs-mentor/padroes-de-stack/pino.md."
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Descoberta, mérito técnico, escopo e Portão 1.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Validação discriminatória de busca, heurística e grafo dirigido.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Restrições de via, sentidos e manobras em rede viária.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Aplicar ADR-002 e ADR-012.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "TDD, oráculos independentes, metamorfismos e controles.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Conferir alcance e caminho legal sem declarar ótimo físico indevido.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Parecer independente antes do fechamento da tarefa.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Oito arquivos mantidos, sem mudança do produto. A dificuldade está em separar A* com penalidades do Dijkstra físico e provar legalidade das transições no/via-way com controles independentes.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Geradores, oráculo de caminho, replay e integração CLI precisam concordar em grafos limitados; impacto permanece offline e sem alteração de produção.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "meio": "passos",
+      "o_teste_cobre": "Vitest e CLI provam alcance, caminho dirigido, restrições, metamorfismo, seed/replay, fingerprint e controles sintéticos.",
+      "por_que_nao_basta": "A classificação semântica depende de comparar a reprodução com o controle e verificar se a expectativa corresponde à restrição configurada.",
+      "porque_nao_automatizado": "Uma diferença gerada não basta para atribuir defeito ao produto; é necessário interpretar limites do gerador e do oráculo e confirmar que os controles discriminam o caso.",
+      "roteiro": "Conferir no manifesto um exemplo de sentido único, um de restrição no-turn e um de via-way; repetir o replay; confirmar que o controle sem restrição permite o atalho, que o caminho A* é legal e que nenhuma distância foi declarada ótima sem hipótese válida.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Família E2 reproduzível para legalidade topológica de rotas, complementando as propriedades de conservação, integridade e matriz em E1.",
+      "a_direcao_se_mantem": true,
+      "porque": "A campanha continua observando o pipeline real por meio de propriedades e oráculos independentes. E3 amplia outras famílias; F continua responsável por avaliação comparável de qualidade e eficiência."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 20:21",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /tmp/eu-roteirizo-bg079\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:136209) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 20:43",
+      "commit_execucao": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+      "arvore_hash": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-009-testes-1791762234886.log",
+      "chave_cache": "66f0808130f1b674a19320e98357946f3e2c67f05e2410db4399ad7cda1d44c8",
+      "digest_insumos": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "11/10/26 20:42",
+      "commit_execucao": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+      "arvore_hash": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-009-tipos-1791762167604.log",
+      "chave_cache": "d091a3bdb0dd1c5ff8e2447f29186f9752c78ac1f30450475c8df113eb880453",
+      "digest_insumos": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "11/10/26 20:43",
+      "commit_execucao": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+      "arvore_hash": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-009-lint-1791762191912.log",
+      "chave_cache": "98d7bf430e73da146f6f236d877f597c19b5009878c9445bed9976f3e74375a0",
+      "digest_insumos": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "11/10/26 20:44",
+      "commit_execucao": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+      "arvore_hash": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-009-build-1791762252093.log",
+      "chave_cache": "a3f2fc4a681980301d14f227b8cd90dc167e4d797aac998979171c2ce81276a5",
+      "digest_insumos": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor autorizou o Portão 2 após a apresentação da campanha: seed 750079, 100 casos normais e seis controles aprovados; replay da falha injetada reproduziu seed/caminho com fingerprint idêntico.",
+      "executado_em": "11/10/26 20:57",
+      "commit_execucao": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+      "arvore_hash": "3405c26ee2837ebb59af48787e600531bcde8e4c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "11/10/26 20:57",
+  "validacao_motivo": "Mantenedor autorizou o Portão 2 após a apresentação da campanha: seed 750079, 100 casos normais e seis controles aprovados; replay da falha injetada reproduziu seed/caminho com fingerprint idêntico.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--20h57--TASK-TEST-009--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 20:44",
+    "commit_base": "6bddd0c09df0b219d9c0acbf60716f48480bba66",
+    "digest_do_codigo": "fcbb433018f74f57553f8d3f6d1eb18e56f2b9c04a1df10f20460cadd25d6b61",
+    "duracao_ms": 2319,
+    "linhas_adicionadas": 1457,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.test.ts",
+      "__utilidades-back-office__/routing-lab/node/oracles.ts",
+      ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/replay/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/replay/manifest.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-009/campaign-e2-topology/seed-750079/manifest.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library",
+      "padrao:fast-check"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Veredicto: APROVADO. Revisei o código e os relatórios atuais da TASK-TEST-009, seus critérios, o pacote mecânico, os guias de código/segurança, as habilidades de revisão, testes e avaliação de algoritmos, e os padrões TypeScript, Vitest e fast-check. Reuso: CLI, Pino, fast-check, Dijkstra independente e A*/RoadGraph existentes. Conferi coesão, legibilidade, shrinking/replay, extremos, falhas de I/O, restrições e streams; as duas lacunas da revisão anterior (endpoints e direção no modo pedestre) foram corrigidas e agora têm controles. Relatórios expõem apenas fixtures sintéticas; não alteram agregação de pacotes nem dados de produto. Limites: esta revisão não certifica OSM real, desempenho/qualidade da frente F, captura worker/UI ou execução humana do roteiro do Portão 2.",
+    "achados": []
+  }
+}

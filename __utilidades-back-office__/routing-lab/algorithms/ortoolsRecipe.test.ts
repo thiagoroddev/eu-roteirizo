@@ -3,7 +3,7 @@ import { runOrtoolsIndividual, runOrtoolsGrouped } from "./ortoolsRecipe";
 import type { RecipeExecutionContext } from "../core/recipe";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { Scenario, LabStop } from "../core/types";
-import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import * as ortoolsClient from "../providers/ortoolsClient";
 
 vi.mock("../providers/ortoolsClient", async (importOriginal) => {
@@ -84,6 +84,28 @@ describe("ortoolsRecipe", () => {
     getAllEntries: () => new Map(),
   };
 
+  function bestOpenOrderWithFixedStart(matrix: readonly (readonly number[])[], startIndex: number): number[] {
+    const remaining = matrix.map((_, index) => index).filter((index) => index !== startIndex);
+    const orders: number[][] = [];
+    const permute = (prefix: number[], values: number[]) => {
+      if (values.length === 0) {
+        orders.push([startIndex, ...prefix]);
+        return;
+      }
+      values.forEach((value, index) =>
+        permute(
+          [...prefix, value],
+          values.filter((_, candidate) => candidate !== index)
+        )
+      );
+    };
+    permute([], remaining);
+    return orders.reduce((best, candidate) => {
+      const cost = (order: readonly number[]) => order.slice(1).reduce((sum, to, index) => sum + matrix[order[index]][to], 0);
+      return cost(candidate) < cost(best) ? candidate : best;
+    });
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -122,10 +144,266 @@ describe("ortoolsRecipe", () => {
       expect(ortoolsClient.solveWithOrtoolsService).toHaveBeenCalledTimes(1);
       const callArg = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
       expect(callArg.nodeIds).toEqual(["d1", "d2", "d3"]);
+      expect((callArg as typeof callArg & { vehicleMetric?: string }).vehicleMetric).toBe("distance");
+      expect(callArg.matrix).toEqual([
+        [0, 1050, 1100],
+        [1100, 0, 1200],
+        [1200, 1250, 0],
+      ]);
       expect(callArg.serviceTimesSeconds).toBeDefined();
       expect(callArg.startIndex).toBeNull();
       expect(callArg.endIndex).toBeNull();
       expect(callArg.timeLimitSeconds).toBe(5);
+    });
+
+    it("preserva a métrica local escolhida mesmo quando a régua global usa outra unidade", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 3300,
+        serviceCost: 270,
+        totalCost: 3570,
+        solveDurationMs: 10,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+      const ctx: RecipeExecutionContext = {
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: PRESET_MODELED_TIME,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      };
+
+      const result = await runOrtoolsIndividual(ctx, { costMetric: "distance" });
+
+      expect(result.incompatibleReason).toBeUndefined();
+      const request = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0] as { vehicleMetric?: string; matrix: readonly (readonly number[])[] };
+      expect(request.vehicleMetric).toBe("distance");
+      expect(request.matrix[0][1]).toBe(1050);
+      expect(result.diagnostics.join(" ")).toContain("distância");
+    });
+
+    it("escolhe rotas distintas pela métrica local, com ótimos exatos diferentes em matriz dirigida", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService)
+        .mockResolvedValueOnce({
+          status: "SUCCESS",
+          rawStatusName: "ROUTING_SUCCESS",
+          sequence: ["d1", "d2", "d3"],
+          orderIndices: [0, 1, 2],
+          vehicleMetric: "distance",
+          vehicleCost: 2,
+          serviceCost: 0,
+          solveDurationMs: 1,
+          solverVersion: "9.15.6755",
+          diagnostics: [],
+        })
+        .mockResolvedValueOnce({
+          status: "SUCCESS",
+          rawStatusName: "ROUTING_SUCCESS",
+          sequence: ["d1", "d3", "d2"],
+          orderIndices: [0, 2, 1],
+          vehicleMetric: "duration",
+          vehicleCost: 2,
+          serviceCost: 0,
+          solveDurationMs: 1,
+          solverVersion: "9.15.6755",
+          diagnostics: [],
+        });
+      const distanceMatrix = [
+        [0, 1, 10],
+        [10, 0, 1],
+        [10, 10, 0],
+      ];
+      const durationMatrix = [
+        [0, 10, 1],
+        [10, 0, 10],
+        [10, 1, 0],
+      ];
+      const indexById: Record<string, number> = { d1: 0, d2: 1, d3: 2 };
+      const metricMatrix: DirectedDistanceMatrix = {
+        ...mockMatrix,
+        getDistance: (from, to) => distanceMatrix[indexById[from]][indexById[to]],
+        getDuration: (from, to) => durationMatrix[indexById[from]][indexById[to]],
+      };
+      const endpoints: RecipeExecutionContext["endpoints"] = {
+        start: { kind: "fixedDelivery", deliveryId: "d1" },
+        end: { kind: "free" },
+      };
+
+      await runOrtoolsIndividual({ scenario: mockScenario, matrix: metricMatrix, formula: PRESET_MODELED_TIME, endpoints }, { costMetric: "distance" });
+      await runOrtoolsIndividual({ scenario: mockScenario, matrix: metricMatrix, formula: PRESET_VEHICLE_DISTANCE, endpoints }, { costMetric: "duration" });
+
+      const requests = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls.map(([request]) => request);
+      expect(requests[0].matrix).toEqual(distanceMatrix);
+      expect(requests[1].matrix).toEqual(durationMatrix);
+      expect(bestOpenOrderWithFixedStart(requests[0].matrix, 0)).toEqual([0, 1, 2]);
+      expect(bestOpenOrderWithFixedStart(requests[1].matrix, 0)).toEqual([0, 2, 1]);
+    });
+
+    it("projeta tempo quando a fórmula efetiva é a única fonte de objetivo", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 330,
+        serviceCost: 270,
+        totalCost: 600,
+        solveDurationMs: 10,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+      const formula = {
+        ...PRESET_MODELED_TIME,
+        terms: [{ metric: "vehicleTravelSeconds", weight: 1, enabled: true }],
+      };
+
+      await runOrtoolsIndividual({
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      });
+
+      const request = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
+      expect((request as typeof request & { vehicleMetric?: string }).vehicleMetric).toBe("duration");
+      expect(request.matrix[0][1]).toBe(105);
+    });
+
+    it("recusa fórmula não projetável sem métrica local explícita antes da rede", async () => {
+      const formula = {
+        ...PRESET_VEHICLE_DISTANCE,
+        terms: [
+          { metric: "vehicleDistanceMeters", weight: 1, enabled: true },
+          { metric: "vehicleTravelSeconds", weight: 1, enabled: true },
+        ],
+      };
+
+      const result = await runOrtoolsIndividual({
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      });
+
+      expect(result.sequence).toEqual([]);
+      expect(result.incompatibleReason).toContain("métrica local");
+      expect(ortoolsClient.solveWithOrtoolsService).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        label: "espera dependente da ordem",
+        terms: [
+          { metric: "vehicleDistanceMeters", weight: 1, enabled: true },
+          { metric: "waitSeconds", weight: 1, enabled: true },
+        ],
+      },
+      {
+        label: "métrica desconhecida",
+        terms: [
+          { metric: "vehicleDistanceMeters", weight: 1, enabled: true },
+          { metric: "unmodeledMetric", weight: 1, enabled: true },
+        ],
+      },
+      {
+        label: "peso veicular não positivo",
+        terms: [{ metric: "vehicleDistanceMeters", weight: -1, enabled: true }],
+      },
+    ])("recusa $label sem métrica local explícita", async ({ terms }) => {
+      const result = await runOrtoolsIndividual({
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: { ...PRESET_VEHICLE_DISTANCE, terms },
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      });
+
+      expect(result.incompatibleReason).toBeTruthy();
+      expect(ortoolsClient.solveWithOrtoolsService).not.toHaveBeenCalled();
+    });
+
+    it("recusa valor de costMetric não reconhecido em vez de cair para a fórmula global", async () => {
+      const result = await runOrtoolsIndividual(
+        {
+          scenario: mockScenario,
+          matrix: mockMatrix,
+          formula: PRESET_VEHICLE_DISTANCE,
+          endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+        },
+        { costMetric: "meters" as "distance" }
+      );
+
+      expect(result.incompatibleReason).toContain("Métrica local inválida");
+      expect(ortoolsClient.solveWithOrtoolsService).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["individual", runOrtoolsIndividual],
+      ["agrupada", runOrtoolsGrouped],
+    ])("recusa resposta do bridge com métrica divergente e preserva consumo na receita %s", async (_mode, runRecipe) => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleMetric: "duration",
+        vehicleCost: 330,
+        serviceCost: 270,
+        solveDurationMs: 10,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+
+      const result = await runRecipe(
+        {
+          scenario: mockScenario,
+          matrix: mockMatrix,
+          formula: PRESET_MODELED_TIME,
+          endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+        },
+        { costMetric: "distance" }
+      );
+
+      expect(result.sequence).toEqual([]);
+      expect(result.incompatibleReason).toContain('bridge OR-Tools declarou a métrica "duration"');
+      expect(result.operationsCount).toBe(100);
+      expect(result.budgetExhausted).toBe(false);
+    });
+
+    it("usa as premissas operacionais efetivas para o tempo de atendimento reportado", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["d1", "d2", "d3"],
+        orderIndices: [0, 1, 2],
+        vehicleCost: 3300,
+        serviceCost: 190,
+        totalCost: 3490,
+        solveDurationMs: 10,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+      const result = await runOrtoolsIndividual({
+        scenario: mockScenario,
+        matrix: mockMatrix,
+        formula: PRESET_VEHICLE_DISTANCE,
+        endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+        assumptions: {
+          version: "test",
+          walkingSpeedMps: 1,
+          stopOverheadSeconds: 0,
+          serviceTimeModel: "legacy_constant",
+          baseDeliverySeconds: 45,
+          additionalPackageSeconds: 5,
+          accessPolicy: "one_way",
+        },
+      });
+
+      const request = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0];
+      expect(request.serviceTimesSeconds).toEqual([45, 45, 45]);
+      expect(result.diagnostics.join(" ")).toContain("atendimento");
     });
 
     it("respeita fixedDelivery de início e término nos índices", async () => {

@@ -1,0 +1,191 @@
+{
+  "seed": 750079,
+  "family": "topology",
+  "topologyFault": {
+    "failed": true,
+    "seed": 750084,
+    "path": "0:0:0:0:0:0:0:0",
+    "numShrinks": 0,
+    "counterexample": [
+      {
+        "kind": "node-no",
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "replayed": true,
+    "oracle": "directed-path-and-turn-rules",
+    "classification": "fault-control-detected"
+  },
+  "topologyFixtures": {
+    "oneway-reverse": {
+      "passed": true,
+      "details": {
+        "kind": "oneway-reverse",
+        "astarReachable": false,
+        "oracleReachable": false,
+        "oracleStatus": "unreachable",
+        "astarPath": null,
+        "pathLegal": true,
+        "blockedControlPath": null,
+        "blockedControlRestrictedLegal": null,
+        "blockedControlUnrestrictedLegal": null,
+        "blockedControl": true,
+        "forwardControlRoute": {
+          "start": "s",
+          "goal": "g",
+          "astarReachable": true,
+          "astarPath": [
+            "s",
+            "g"
+          ],
+          "astarDistance": 2,
+          "oracleReachable": true,
+          "oracleStatus": "optimal",
+          "pathLegal": true
+        },
+        "forwardControl": true
+      }
+    },
+    "node-no": {
+      "passed": true,
+      "details": {
+        "kind": "node-no",
+        "astarReachable": true,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "astarPath": [
+          "s",
+          "a",
+          "x",
+          "g"
+        ],
+        "pathLegal": true,
+        "blockedControlPath": [
+          "s",
+          "a",
+          "g"
+        ],
+        "blockedControlRestrictedLegal": false,
+        "blockedControlUnrestrictedLegal": true,
+        "blockedControl": true,
+        "forwardControlRoute": null,
+        "forwardControl": true
+      }
+    },
+    "node-only": {
+      "passed": true,
+      "details": {
+        "kind": "node-only",
+        "astarReachable": true,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "astarPath": [
+          "s",
+          "a",
+          "x",
+          "g"
+        ],
+        "pathLegal": true,
+        "blockedControlPath": [
+          "s",
+          "a",
+          "g"
+        ],
+        "blockedControlRestrictedLegal": false,
+        "blockedControlUnrestrictedLegal": true,
+        "blockedControl": true,
+        "forwardControlRoute": null,
+        "forwardControl": true
+      }
+    },
+    "via-way-no": {
+      "passed": true,
+      "details": {
+        "kind": "via-way-no",
+        "astarReachable": true,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "astarPath": [
+          "s",
+          "a",
+          "b",
+          "x",
+          "g"
+        ],
+        "pathLegal": true,
+        "blockedControlPath": [
+          "s",
+          "a",
+          "b",
+          "g"
+        ],
+        "blockedControlRestrictedLegal": false,
+        "blockedControlUnrestrictedLegal": true,
+        "blockedControl": true,
+        "forwardControlRoute": null,
+        "forwardControl": true
+      }
+    },
+    "via-way-only": {
+      "passed": true,
+      "details": {
+        "kind": "via-way-only",
+        "astarReachable": true,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "astarPath": [
+          "s",
+          "a",
+          "b",
+          "g"
+        ],
+        "pathLegal": true,
+        "blockedControlPath": [
+          "s",
+          "a",
+          "b",
+          "x",
+          "g"
+        ],
+        "blockedControlRestrictedLegal": false,
+        "blockedControlUnrestrictedLegal": true,
+        "blockedControl": true,
+        "forwardControlRoute": null,
+        "forwardControl": true
+      }
+    },
+    "unrestricted": {
+      "passed": true,
+      "details": {
+        "kind": "unrestricted",
+        "astarReachable": true,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "astarPath": [
+          "s",
+          "a",
+          "g"
+        ],
+        "pathLegal": true,
+        "blockedControlPath": null,
+        "blockedControlRestrictedLegal": null,
+        "blockedControlUnrestrictedLegal": null,
+        "blockedControl": true,
+        "forwardControlRoute": null,
+        "forwardControl": true
+      }
+    }
+  },
+  "topologyProperty": {
+    "seed": 750083,
+    "path": null,
+    "counterexample": null
+  }
+}

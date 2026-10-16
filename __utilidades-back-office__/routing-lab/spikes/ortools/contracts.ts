@@ -14,10 +14,13 @@ export type OrtoolsFirstSolutionStrategy = "PATH_CHEAPEST_ARC" | "SAVINGS" | "CH
 export type OrtoolsLocalSearchMetaheuristic = "GUIDED_LOCAL_SEARCH" | "SIMULATED_ANNEALING" | "TABU_SEARCH" | "GREEDY_DESCENT" | "AUTOMATIC";
 
 export type OrtoolsSolverStatus = "SUCCESS" | "PARTIAL_SUCCESS" | "OPTIMAL" | "TIMEOUT" | "INFEASIBLE" | "NOT_SOLVED" | "FAILED";
+export type OrtoolsVehicleMetric = "duration" | "distance";
 
 export interface OrtoolsSolveRequest {
   /** Matriz dirigida N x N com tempos ou distâncias finitos e não-negativos. */
   readonly matrix: readonly (readonly number[])[];
+  /** Unidade da matriz de arcos, registrada para diagnóstico e proveniência. */
+  readonly vehicleMetric?: OrtoolsVehicleMetric;
   /** Identificadores estáveis correspondentes a cada índice 0..N-1. */
   readonly nodeIds: readonly string[];
   /** Índice do ponto de partida (opcional; se omitido ou nulo, o sequenciamento tem início livre). */
@@ -43,12 +46,17 @@ export interface OrtoolsSolveResponse {
   readonly sequence: readonly string[];
   /** Lista ordenada de índices de nós (0..N-1). */
   readonly orderIndices: readonly number[];
-  /** Custo veicular total acumulado ao longo da ordem na matriz fornecida. */
+  /** Custo dos arcos na unidade de vehicleMetric (segundos ou metros). */
   readonly vehicleCost: number;
   /** Tempo total de serviço acumulado nos nós visitados. */
   readonly serviceCost: number;
-  /** Custo total modelado (veículo + serviço). */
-  readonly totalCost: number;
+  /** Métrica da matriz de arcos usada pelo chamador e ecoada pelo bridge. */
+  readonly vehicleMetric?: OrtoolsVehicleMetric;
+  /**
+   * @deprecated Bridges antigos podem enviar este campo, mas o servidor atual o omite:
+   * somar custo veicular (metros ou segundos) a serviço (segundos) não define uma unidade válida.
+   */
+  readonly totalCost?: number;
   /** Duração em milissegundos gasta estritamente na resolução do solver. */
   readonly solveDurationMs: number;
   /** Versão da biblioteca Google OR-Tools executada. */
@@ -71,6 +79,10 @@ export function validateOrtoolsRequest(req: OrtoolsSolveRequest): ValidationResu
   if (!req.matrix || !Array.isArray(req.matrix) || req.matrix.length === 0) {
     errors.push("Matriz vazia ou inválida.");
     return { isValid: false, errors };
+  }
+
+  if (req.vehicleMetric !== undefined && req.vehicleMetric !== "duration" && req.vehicleMetric !== "distance") {
+    errors.push(`vehicleMetric inválida: ${String(req.vehicleMetric)}. Use "duration" ou "distance".`);
   }
 
   const n = req.matrix.length;

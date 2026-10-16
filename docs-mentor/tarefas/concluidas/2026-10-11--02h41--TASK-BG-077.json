@@ -1,0 +1,308 @@
+{
+  "id": "TASK-BG-077",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Exibir métrica local efetiva do OR-Tools no dossiê",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Instrumentação interna do routing-lab vinculada à TASK-BG-075; expõe proveniência da métrica local no relatório sem criar regra de negócio do produto.",
+  "criada_em": "11/10/26 01:52",
+  "iniciada_em": "11/10/26 01:53",
+  "commit_base": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+  "concluida_em": "11/10/26 02:41",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - ler a métrica do snapshot imutável da tentativa e declará-la por receita, com rótulo e unidade corretos; distinguir valor ausente/desconhecido sem consultar configuração atual do catálogo.",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - provar no dossiê completo a coexistência de v1 por tempo e v2 por distância sob o mesmo motor A* por tempo e fórmula comum, além de snapshot legado sem seletor."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Cada tentativa OR-Tools com costMetric=duration ou costMetric=distance identifica o objetivo local explicitamente, usando o snapshot daquela execução; Tempo mapeia para vehicleTravelSeconds em segundos e Distância para vehicleDistanceMeters em metros.",
+        "teste": "routing-lab/core/exportReport.test.ts: gerar um relatório com duas tentativas OR-Tools e snapshots duration/distance; conferir os rótulos, unidades e fonte por tentativa."
+      },
+      {
+        "texto": "O relatório mantém separados o motor viário (A* por tempo), o objetivo local de cada receita e a fórmula global comum usada para os scores; os totais brutos de tempo e distância continuam visíveis e os scores existentes não mudam.",
+        "teste": "routing-lab/core/exportReport.test.ts: fixture com A* por tempo, fórmula global comum e métricas físicas diferentes por receita; verificar cada campo sob sua seção, score comum e componentes brutos."
+      },
+      {
+        "texto": "Snapshot sem costMetric ou com valor desconhecido não recebe inferência baseada no catálogo atual: o relatório marca a métrica efetiva como não registrada ou o valor como desconhecido, mantendo a fórmula armazenada separada.",
+        "teste": "routing-lab/core/exportReport.test.ts: tentativa OR-Tools antiga sem seletor e tentativa com costMetric inesperado; nenhuma pode ser rotulada falsamente como Tempo ou Distância."
+      }
+    ],
+    "pedido_original": "“o dossie então tem uma falha. Tem duas versoes do OR tools pq uma miniza o tempo e a outra a distancia”. A captura mostra OR-Tools Paradas Agrupadas v1 com Métrica: Tempo e v2 com Métrica: Distância, ambas na rodada cujo motor viário é A* por tempo.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      {
+        "pratica": "Renderizar o valor configurado a partir do snapshot imutável da tentativa e rotular semântica/unidade em uma seção de proveniência local.",
+        "pegaria_o_caso": "Sim; v1 e v2 são snapshots da mesma rodada com duration e distance distintos.",
+        "custo": "Dois arquivos; nenhum cálculo ou migração."
+      },
+      {
+        "pratica": "Adicionar um novo campo tipado de métrica efetiva ao manifesto e propagá-lo pelo runner e adaptador OR-Tools.",
+        "pegaria_o_caso": "Sim, mas replica no schema um valor já preservado em recipeSnapshot.parameters e exigiria mudança de contrato histórico.",
+        "custo": "Mais módulos, compatibilidade retroativa e testes de execução sem evidência de que snapshot seja insuficiente."
+      }
+    ],
+    "problema_canonico": "Proveniência de objetivo em relatório experimental: identificar por tentativa a métrica que dirige a busca OR-Tools, separada do motor viário e da fórmula global que pontua todas as rotas.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar à correção mínima: usar o snapshot por tentativa preserva a proveniência histórica sem duplicar o contrato.",
+      "o_que_preocupa": "Manifestos antigos ou customizados podem não registrar costMetric; o relatório deve indicar a lacuna, sem completar o dado pela configuração atual.",
+      "o_que_existe_pronto_80_porcento": "RecipeSnapshot já serializa parameters e exportReport já mostra score comum e medidas físicas por tentativa; falta apenas apresentar costMetric com semântica."
+    },
+    "impacto": "Somente o gerador do dossiê analítico do routing-lab e seu teste. Não altera busca, matriz, sequência, score, agrupamento, seleção de motor ou produto.",
+    "riscos": [
+      "Usar a receita atualmente cadastrada em vez do recipeSnapshot pode atribuir a configuração de hoje a uma execução histórica; a fonte deve ser exclusivamente o snapshot da tentativa.",
+      "Confundir A* por tempo com o objetivo OR-Tools ou com a fórmula comum recriaria a ambiguidade observada; o texto e o teste devem preservar três campos distintos.",
+      "Snapshots antigos podem não conter costMetric; ausência deve permanecer explícita e não ser convertida em evidência afirmativa."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido identificou uma lacuna específica de observabilidade no dossiê. Alterar dois arquivos é suficiente porque recipeSnapshot já persiste o seletor e o gerador já mostra fórmula comum e medidas físicas por tentativa; não há motivo demonstrado para alterar contratos, execução ou UI.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "A métrica objetiva local da receita OR-Tools, o motor que constrói os custos viários e a fórmula global de comparação são papéis independentes.",
+        "onde_foi_escrita": "TASK-BG-076 e contrato de objetivo no routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Impede que A* por tempo seja interpretado como métrica do solver ou que a fórmula global seja apresentada como objetivo local quando o card selecionou distância/tempo explicitamente.",
+        "reconfirmada": true,
+        "porque": "É a distinção central do defeito reproduzido pelas versões v1/v2 na mesma rodada."
+      },
+      {
+        "restricao": "Rua normalizada + número define um ponto canônico; quantidade de pacotes permanece preservada e pode exceder a quantidade de pontos/paradas.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-RF-097 e src/utils/addressImport.ts.",
+        "o_que_elimina_nesta_tarefa": "Nenhuma interpretação de agrupamento ou contagem de endereços é alterada; o foco é somente proveniência da métrica no relatório.",
+        "reconfirmada": true,
+        "porque": "O dossiê pode continuar exibindo um ponto para vários pacotes sem tratar agrupamento como perda."
+      },
+      {
+        "restricao": "Endereços, números e coordenadas sem vínculo a pessoa são dados operacionais do projeto e não devem ser ocultados por padrão.",
+        "onde_foi_escrita": ".mentor/processos/revisao.md, docs-mentor/contexto.json e orientação explícita do mantenedor.",
+        "o_que_elimina_nesta_tarefa": "A mudança não adiciona mascaramento; a fixture usa dados sintéticos.",
+        "reconfirmada": true,
+        "porque": "A saída do laboratório mantém utilidade operacional e esta tarefa só acrescenta uma métrica."
+      },
+      {
+        "restricao": "Não alterar algoritmo, score comum, agrupamento, sequência, malha viária ou comportamento de produção.",
+        "onde_foi_escrita": "Iniciativa TASK-BG-075; esta correção é uma fatia de proveniência do relatório.",
+        "o_que_elimina_nesta_tarefa": "A mudança é de apresentação do snapshot já registrado, sem novos cálculos nem efeitos colaterais.",
+        "reconfirmada": true,
+        "porque": "A comparação numérica da rodada deve permanecer exatamente igual."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Teste determinístico do gerador completo do dossiê com tentativas sintéticas, snapshot OR-Tools, fórmula comum e motor A* por tempo; execução focada do teste e gates declarados pelo projeto.",
+      "artefato": null,
+      "casos": [
+        "costMetric duration e distance simultâneos no mesmo dossiê",
+        "motor A* por tempo separado do objetivo local e score comum",
+        "tempo e distância brutos continuam legíveis por tentativa",
+        "snapshot legado sem seletor e seletor desconhecido sem inferência"
+      ]
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Identificação da métrica local de cada tentativa OR-Tools no dossiê, mantendo explícitas a fórmula de comparação e a seleção do motor da rodada.",
+      "a_direcao_se_mantem": true,
+      "porque": "Fecha uma lacuna de proveniência comprovada na evidência real e contribui para que a iniciativa TASK-BG-075 detecte divergências sem depender da captura visual."
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Nenhuma ADR altera a apresentação do snapshot já persistido; não há mudança de cálculo ou contrato de execução.",
+      "itens": []
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/core/manifest.ts - LabRunAttempt persiste recipeSnapshot por execução.",
+        "__utilidades-back-office__/routing-lab/core/recipe.ts - RecipeSnapshot preserva parâmetros efetivos serializáveis.",
+        "__utilidades-back-office__/routing-lab/core/exportReport.ts - já imprime o motor da rodada, fórmula comum, score e medidas físicas por tentativa.",
+        "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - fixtures e teste determinístico do dossiê completo."
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Delimitar a correção mínima dentro da iniciativa TASK-BG-075.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Provar rótulos distintos, ausência de inferência e separação entre motor, objetivo e score comum.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Executar a revisão leve obrigatória da mudança antes do Portão 2.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "proveniencia",
+        "justificativa": "O dado necessário já existe no snapshot; o risco é atribuir uma configuração atual a uma execução histórica ou misturar papéis.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A implementação e o contrato público ficam no gerador e no teste, sem alteração de schema ou solver.",
+        "perfil_modelo": "geral",
+        "effort": "baixo"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 02:12",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/bg076-ortools-objective/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:409211) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 02:22",
+      "commit_execucao": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+      "arvore_hash": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-077-testes-1791696166044.log",
+      "chave_cache": "32fbd363f00bb0fdc7dbb0c4dd5973ba4840792b76d6586f8b62fbca46edc4a7",
+      "digest_insumos": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "11/10/26 02:22",
+      "commit_execucao": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+      "arvore_hash": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-077-tipos-1791696179931.log",
+      "chave_cache": "f3032825a7ccf2d7fe9923ea2240f7f11967ac4ffb34617d51010ed0134e5f58",
+      "digest_insumos": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "11/10/26 02:23",
+      "commit_execucao": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+      "arvore_hash": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-077-lint-1791696206437.log",
+      "chave_cache": "93a2cea0d727b38bbf8073ea5dc53fbbda2ab11b0973534998f9e9e55820cc39",
+      "digest_insumos": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "11/10/26 02:23",
+      "commit_execucao": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+      "arvore_hash": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-077-build-1791696225432.log",
+      "chave_cache": "ba0a26ff76513178a9b8a155e62d3bb8b4093788670a451c560f3fadf5b610c6",
+      "digest_insumos": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "11/10/26 02:25",
+      "commit_execucao": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+      "arvore_hash": "6850d62376f89dcc29b6e2912dee5d3ce15982ed",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Dispensada: a mudança só apresenta o costMetric já registrado no snapshot da receita; não altera interface, persistência, fórmula, solver ou lógica de rota. O contrato da saída foi verificado com testes determinísticos e a suíte completa.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "11/10/26 02:25",
+  "validacao_motivo": "Dispensada: a mudança só apresenta o costMetric já registrado no snapshot da receita; não altera interface, persistência, fórmula, solver ou lógica de rota. O contrato da saída foi verificado com testes determinísticos e a suíte completa.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--02h41--TASK-BG-077--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 02:22",
+    "commit_base": "b0d8fc08d7c3f5e83644aefc025b4d117b3844d1",
+    "digest_do_codigo": "a4705272b1307bef3914e9bce7dec6eb0a253733e4457fdb3f456d0d42c4fcca",
+    "duracao_ms": 1849,
+    "linhas_adicionadas": 175,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Auto-revisão da TASK-BG-077: diff de __utilidades-back-office__/routing-lab/core/exportReport.ts e exportReport.test.ts contra b0d8fc0. Conferi reuso do recipeSnapshot e da renderização existente, valores duration/distance na UI e no benchmark do próprio lab, boas práticas TypeScript/Vitest, coesão, acoplamento, entrada ausente/desconhecida, tentativa falha, preservação do score e medidas físicas. RNF-20/21 não incidem: não há dados pessoais novos nem I/O, persistência, cálculo de rota ou fallback. Não executei inspeção manual do dossiê no navegador; o contrato alterado é exercitado pelo teste do gerador completo e a validação da tarefa foi planejada como automatizada.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "O dossiê identifica a métrica local OR-Tools por tentativa usando o snapshot, separada do A* e da fórmula comum.",
+    "aprendizados": [
+      "Não inferir configuração histórica pelo catálogo atual.",
+      "Exibir tentativa falha ainda pode preservar proveniência do objetivo configurado.",
+      "Scores comuns e medidas físicas devem permanecer verificáveis ao lado do objetivo local."
+    ],
+    "limites_conhecidos": [
+      "A revisão do relatório real no navegador não foi executada; a validação desta fatia usa fixtures determinísticas e a suíte automatizada.",
+      "Valores de costMetric diferentes de duration e distance aparecem como desconhecidos, sem unidade semântica."
+    ]
+  }
+}

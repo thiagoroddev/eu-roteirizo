@@ -122,19 +122,19 @@
       "arquivo": "scripts/cmd-revisar.ts",
       "versao_base": "0.16.0",
       "digest_base": null,
-      "digest_local": "0f7233624def607c",
-      "tarefa_ref": "TASK-CHORE-059",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5; antes TASK-CHORE-053",
-      "registrado_em": "08/10/26 20:19"
+      "digest_local": "105fd0ec2b222e48",
+      "tarefa_ref": "TASK-CHORE-065",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C065-1; antes TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-053",
+      "registrado_em": "16/10/26 02:40"
     },
     {
       "arquivo": "scripts/revisao-incremental.ts",
       "versao_base": "0.16.0",
       "digest_base": "d1a5bd83a4ddfb9a",
-      "digest_local": "30e29199b7be3034",
-      "tarefa_ref": "TASK-CHORE-059",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059 C059-1..C059-5; antes TASK-CHORE-050",
-      "registrado_em": "08/10/26 20:23"
+      "digest_local": "0252b26aef6e5adf",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2; antes TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-050",
+      "registrado_em": "16/10/26 01:51"
     },
     {
       "arquivo": "scripts/tipos.ts",
@@ -158,10 +158,10 @@
       "arquivo": "processos/revisao.md",
       "versao_base": "0.16.0",
       "digest_base": "6c8d11bbcd9d336a",
-      "digest_local": "118e82816370f094",
-      "tarefa_ref": "TASK-RF-099",
-      "evidencia_teste": "TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; antes TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
-      "registrado_em": "10/10/26 22:04"
+      "digest_local": "2fa7bf74e13abca2",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2; antes TASK-RF-099 política de endereço isolado; docs-mentor/melhorias-do-pacote.test.ts C056-3, C059-5 e C061; teste do cliente OR-Tools preserva del_addr:rua|número; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-CHORE-051",
+      "registrado_em": "16/10/26 01:51"
     },
     {
       "arquivo": "esquemas/tarefa.json",
@@ -333,6 +333,24 @@
       "tarefa_ref": "TASK-CHORE-062",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-062 C062-1..C062-3",
       "registrado_em": "09/10/26 03:53"
+    },
+    {
+      "arquivo": "skills/seguranca-privacidade/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "200b090be2f5afa3",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
+    },
+    {
+      "arquivo": "skills/observabilidade-logs/SKILL.md",
+      "versao_base": "0.16.0",
+      "digest_base": null,
+      "digest_local": "2250a75cfb3bd104",
+      "tarefa_ref": "TASK-CHORE-058",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C058-1 a C058-2",
+      "registrado_em": "08/10/26 22:32"
     }
   ]
 }

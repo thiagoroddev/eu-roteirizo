@@ -15,6 +15,63 @@ export interface MissingLegInfo {
   readonly toDeliveryId: string | null;
 }
 
+export interface RouteLegPair {
+  readonly fromDeliveryId: string | null;
+  readonly toDeliveryId: string | null;
+}
+
+export interface RouteLegSequenceValidationResult {
+  readonly isValid: boolean;
+  readonly errors: readonly string[];
+  readonly missingLegs: readonly MissingLegInfo[];
+}
+
+/** The physical vehicle arcs implied by a delivery sequence and its endpoint policies. */
+export function expectedRouteLegPairs(sequence: readonly string[], endpoints?: ScenarioEndpoints): readonly RouteLegPair[] {
+  if (sequence.length === 0) return [];
+
+  const pairs: RouteLegPair[] = [];
+  if (endpoints?.start.kind === "externalCoordinate") pairs.push({ fromDeliveryId: null, toDeliveryId: sequence[0] });
+  for (let index = 1; index < sequence.length; index++) {
+    pairs.push({ fromDeliveryId: sequence[index - 1], toDeliveryId: sequence[index] });
+  }
+  if (endpoints?.end.kind === "externalCoordinate" || endpoints?.end.kind === "returnToOrigin") {
+    pairs.push({ fromDeliveryId: sequence[sequence.length - 1], toDeliveryId: null });
+  }
+  return pairs;
+}
+
+/** Compares observed arcs by exact order and multiplicity against the route implied by its sequence. */
+export function validateExpectedRouteLegSequence(expected: readonly RouteLegPair[], actual: readonly RouteLeg[]): RouteLegSequenceValidationResult {
+  const firstMismatch = expected.findIndex((pair, index) => {
+    const leg = actual[index];
+    return !leg || pair.fromDeliveryId !== leg.fromDeliveryId || pair.toDeliveryId !== leg.toDeliveryId;
+  });
+  const matches = firstMismatch === -1 && expected.length === actual.length;
+  if (matches) return { isValid: true, errors: [], missingLegs: [] };
+
+  const countByPair = new Map<string, number>();
+  for (const leg of actual) {
+    const key = JSON.stringify([leg.fromDeliveryId, leg.toDeliveryId]);
+    countByPair.set(key, (countByPair.get(key) ?? 0) + 1);
+  }
+  const missingLegs: MissingLegInfo[] = [];
+  for (const pair of expected) {
+    const key = JSON.stringify([pair.fromDeliveryId, pair.toDeliveryId]);
+    const count = countByPair.get(key) ?? 0;
+    if (count === 0) missingLegs.push(pair);
+    else countByPair.set(key, count - 1);
+  }
+
+  const describe = (pair: RouteLegPair | RouteLeg | undefined) => (pair ? `"${pair.fromDeliveryId ?? "extremo"}" → "${pair.toDeliveryId ?? "extremo"}"` : "ausente");
+  const mismatchIndex = firstMismatch === -1 ? Math.min(expected.length, actual.length) : firstMismatch;
+  const expectedAt = expected[mismatchIndex];
+  const actualAt = actual[mismatchIndex];
+  const error = `A cadeia de pernas viárias diverge da sequência na posição ${mismatchIndex + 1}: esperado ${describe(expectedAt)}, recebido ${describe(actualAt)} (esperados ${expected.length}, recebidos ${actual.length}).`;
+
+  return { isValid: false, errors: [error], missingLegs };
+}
+
 export interface RouteIntegrityResult {
   readonly isValid: boolean;
   readonly validity: TechnicalValidity;
@@ -142,7 +199,7 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
 
   // Validar pernas viárias se fornecidas
   const missingLegs: MissingLegInfo[] = [];
-  if (legs && legs.length > 0) {
+  if (legs !== undefined) {
     for (const leg of legs) {
       const isInvalidLeg =
         leg.status === "missing" ||
@@ -159,6 +216,14 @@ export const validateRouteIntegrity = (scenario: Scenario, sequence: readonly st
           toDeliveryId: leg.toDeliveryId,
         });
         errors.push(`Perna desconectada ou inválida entre "${leg.fromDeliveryId ?? "extremo"}" e "${leg.toDeliveryId ?? "extremo"}".`);
+      }
+    }
+
+    const sequenceValidation = validateExpectedRouteLegSequence(expectedRouteLegPairs(sequence, activeEndpoints), legs);
+    errors.push(...sequenceValidation.errors);
+    for (const missingLeg of sequenceValidation.missingLegs) {
+      if (!missingLegs.some((item) => item.fromDeliveryId === missingLeg.fromDeliveryId && item.toDeliveryId === missingLeg.toDeliveryId)) {
+        missingLegs.push(missingLeg);
       }
     }
   }

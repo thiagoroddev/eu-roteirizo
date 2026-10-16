@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "seriesId": "benchmark-series-2026-10-12T01-55-53-581Z",
+  "createdAt": "2026-10-12T01:55:53.581Z",
+  "runs": 30,
+  "timeLimitSec": 1,
+  "scenarioPaths": [
+    "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+    ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json"
+  ],
+  "scenarioSha256": [
+    "cc2844bcd45f3b11e6d79589d42f6a20fed021cb7b4ec8673fd2e3b6a57c2adc",
+    "1c3e42e4ec0823a947e86ca6b14687a7e1e7a82d5fe589a3724f73557272c080"
+  ],
+  "roadGraphPaths": [
+    null,
+    ".mentor-saidas/routing-lab/TASK-RF-095/control/graph.json"
+  ],
+  "roadGraphSha256": [
+    null,
+    "4f25383e9711a4199e1c0121fa979910e9e675cf1d27b3cd4c348cab80edd811"
+  ],
+  "providerByScenario": [
+    "SyntheticRoadProvider",
+    "LocalRoadProvider"
+  ],
+  "serviceBaseUrl": "http://127.0.0.1:5050",
+  "motor": "local",
+  "formulaId": "preset-modeled-time",
+  "costMetrics": [
+    "duration",
+    "distance"
+  ],
+  "includeIndividual": true,
+  "includeGrouped": true,
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "logicalCpuCount": 12
+  }
+}

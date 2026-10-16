@@ -1,0 +1,4046 @@
+[
+  {
+    "matrixId": "deliveries",
+    "durationMs": 1.4005869999964489,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "del_syn_pt_001",
+        "pointCount": 8,
+        "completedPairs": 8,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_001",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "del_syn_pt_002",
+        "pointCount": 8,
+        "completedPairs": 16,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_002",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "del_syn_pt_003",
+        "pointCount": 8,
+        "completedPairs": 24,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_003",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 3,
+        "fromId": "del_syn_pt_004",
+        "pointCount": 8,
+        "completedPairs": 32,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_004",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 4,
+        "fromId": "del_syn_pt_005",
+        "pointCount": 8,
+        "completedPairs": 40,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_005",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 5,
+        "fromId": "del_syn_pt_006",
+        "pointCount": 8,
+        "completedPairs": 48,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_006",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 6,
+        "fromId": "del_syn_pt_007",
+        "pointCount": 8,
+        "completedPairs": 56,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_007",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 7,
+        "fromId": "del_syn_pt_008",
+        "pointCount": 8,
+        "completedPairs": 64,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_008",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matrixId": "stops",
+    "durationMs": 1.1763670000000275,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "stop_syn_pt_005",
+        "pointCount": 8,
+        "completedPairs": 8,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_005",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "stop_syn_pt_004",
+        "pointCount": 8,
+        "completedPairs": 16,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_004",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "stop_syn_pt_003",
+        "pointCount": 8,
+        "completedPairs": 24,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_003",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 3,
+        "fromId": "stop_syn_pt_002",
+        "pointCount": 8,
+        "completedPairs": 32,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_002",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 4,
+        "fromId": "stop_syn_pt_001",
+        "pointCount": 8,
+        "completedPairs": 40,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_001",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 5,
+        "fromId": "stop_syn_pt_008",
+        "pointCount": 8,
+        "completedPairs": 48,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_008",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 6,
+        "fromId": "stop_syn_pt_007",
+        "pointCount": 8,
+        "completedPairs": 56,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_007",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 7,
+        "fromId": "stop_syn_pt_006",
+        "pointCount": 8,
+        "completedPairs": 64,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            },
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-coordinates",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_006",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "local-road",
+                "profileId": "speed=25:fallback=true",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

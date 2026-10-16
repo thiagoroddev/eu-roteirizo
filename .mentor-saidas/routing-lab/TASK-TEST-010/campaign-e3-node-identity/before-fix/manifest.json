@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "campaign": "routing-lab-e3-node-identity",
+  "family": "node-identity",
+  "seed": 750085,
+  "runs": 100,
+  "properties": {
+    "nodeIdentityRoute": {
+      "passed": false,
+      "numRuns": 1,
+      "numShrinks": 5,
+      "seed": 750085,
+      "counterexample": [
+        {
+          "numericId": 1,
+          "deadEndWeight": 1,
+          "routeExtraWeight": 1,
+          "goalWeight": 1,
+          "routeAvailable": true
+        }
+      ],
+      "counterexamplePath": "0:0:0:0:0:0",
+      "error": "Error: Property failed by returning false"
+    }
+  },
+  "controls": {
+    "nodeIdentityFixtures": {
+      "reachableCollisionCase": {
+        "passed": true,
+        "details": {
+          "astarReachable": false,
+          "oracleReachable": true,
+          "renamedAstarReachable": true,
+          "renamedOracleReachable": true
+        }
+      },
+      "normalUnreachableCase": {
+        "passed": true,
+        "details": {
+          "astarReachable": false,
+          "oracleReachable": false,
+          "oracleStatus": "unreachable"
+        }
+      }
+    },
+    "replayApplied": false,
+    "replaySeed": 750085,
+    "replayPath": "0:0:0:0:0:0",
+    "reproducedFailure": true,
+    "oracleMismatch": true,
+    "diagnosis": {
+      "input": {
+        "numericId": 1,
+        "deadEndWeight": 1,
+        "routeExtraWeight": 1,
+        "goalWeight": 1,
+        "routeAvailable": true
+      },
+      "typedIdsRemainSeparate": true,
+      "mixedIds": {
+        "astarReachable": false,
+        "astarPath": null,
+        "astarDistance": null,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "pathLegal": true
+      },
+      "renamedIds": {
+        "astarReachable": true,
+        "astarPath": [
+          "start",
+          "textual:1",
+          "goal"
+        ],
+        "astarDistance": 3,
+        "oracleReachable": true,
+        "oracleStatus": "optimal",
+        "pathLegal": true
+      },
+      "mixedOracleAgreement": false,
+      "renamedOracleAgreement": true,
+      "renamePreservesReachability": false
+    }
+  },
+  "findings": [
+    {
+      "subject": "astar-node-identity",
+      "classification": "defect-demonstrated",
+      "code": "typed-node-state-collision",
+      "seed": 750085,
+      "path": "0:0:0:0:0:0"
+    }
+  ],
+  "overallClassification": "defect-demonstrated",
+  "campaignCodeFingerprint": "192f4b87dd7375d92955d999e4defb3f32d714246a01b46e1bc60b329aae0143",
+  "outputDirectory": "/tmp/eu-roteirizo-bg079-task-010/.mentor-saidas/routing-lab/TASK-TEST-010/campaign-e3-node-identity/before-fix",
+  "replay": null
+}

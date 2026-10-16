@@ -53,6 +53,7 @@ export const fixtureContext: ComparisonContext = {
   runId: "run_fixture",
   protocolFingerprint: "proto_fixture",
   formulaFingerprint: computeFormulaFingerprint(PRESET_MODELED_TIME),
+  endpoints: { start: { kind: "free" }, end: { kind: "free" } },
   deliveries: fixtureScenario.deliveries.map((d) => ({ id: d.id, packageIds: d.packages.map((p) => p.id) })),
 };
 

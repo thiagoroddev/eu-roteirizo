@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "campaign": "routing-lab-e1",
+  "seed": 750075,
+  "runs": 100,
+  "properties": {
+    "packageConservation": {
+      "passed": true,
+      "numRuns": 100,
+      "numShrinks": 0,
+      "seed": 750075,
+      "counterexample": null,
+      "counterexamplePath": null
+    },
+    "routeIntegrity": {
+      "passed": true,
+      "numRuns": 100,
+      "numShrinks": 0,
+      "seed": 750076,
+      "counterexample": null,
+      "counterexamplePath": null
+    },
+    "matrixEquivalence": {
+      "passed": true,
+      "numRuns": 100,
+      "numShrinks": 0,
+      "seed": 750077,
+      "counterexample": null,
+      "counterexamplePath": null
+    }
+  },
+  "controls": {
+    "sameAddressAggregation": "normal",
+    "injectedFault": {
+      "failed": true,
+      "seed": 750078,
+      "path": "0:0",
+      "numShrinks": 0,
+      "counterexample": [
+        [
+          0
+        ]
+      ],
+      "replayed": true,
+      "oracle": "identity-and-count",
+      "classification": "fault-control-detected"
+    },
+    "auditFinding": {
+      "classification": "auditor-false-positive",
+      "findingClass": "defect-demonstrated",
+      "subject": "offline-auditor",
+      "auditCode": "leg-sequence-mismatch",
+      "independentValid": true,
+      "controlHasFinding": false,
+      "expectedPhysicalLegCount": 0,
+      "observedPhysicalLegCount": 0,
+      "controlRunId": "e1-single-free-control"
+    }
+  },
+  "findings": [
+    {
+      "subject": "offline-auditor",
+      "classification": "defect-demonstrated",
+      "code": "leg-sequence-mismatch",
+      "controlRunId": "e1-single-free-control"
+    }
+  ],
+  "overallClassification": "defect-demonstrated",
+  "campaignCodeFingerprint": "2470c5e5199c2aa13065a5c01252a2852e4653ee7d8d5e779914bb02a01aa113",
+  "outputDirectory": "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-075/.mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/replay",
+  "replay": {
+    "campaignSeed": 750075,
+    "faultSeed": 750078,
+    "path": "0:0"
+  }
+}

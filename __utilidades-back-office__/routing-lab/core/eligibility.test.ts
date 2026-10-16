@@ -18,6 +18,20 @@ const mockMetrics: CanonicalRouteMetrics = {
   totalModeledTimeSeconds: 1150,
 };
 
+const freeEndpoints = { start: { kind: "free" as const }, end: { kind: "free" as const } };
+const createMockLeg = (fromDeliveryId: string, toDeliveryId: string): RouteLeg => ({
+  fromDeliveryId,
+  toDeliveryId,
+  vehiclePathCoordinates: [],
+  vehicleDistanceMeters: 1000,
+  vehicleDurationSeconds: 120,
+  walkDistanceMeters: 0,
+  status: "connected",
+  streetNames: [],
+  evidence: { source: "network", category: "network", providerId: "local-graph", isNetworkProven: true, isCoincident: false },
+});
+const createCompleteLegChain = (ids: readonly string[]) => ids.slice(1).map((toId, index) => createMockLeg(ids[index], toId));
+
 const createMockAttempt = (overrides: Partial<LabRunAttempt> = {}): LabRunAttempt => ({
   comparisonRole: "candidate",
   executionMode: "individual",
@@ -26,6 +40,7 @@ const createMockAttempt = (overrides: Partial<LabRunAttempt> = {}): LabRunAttemp
     runId: "run",
     protocolFingerprint: "same",
     formulaFingerprint: "formula",
+    endpoints: freeEndpoints,
     deliveries: ["d1", "d2", "d3", "d4", "d5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
   },
   attemptId: "att_1",
@@ -41,30 +56,19 @@ const createMockAttempt = (overrides: Partial<LabRunAttempt> = {}): LabRunAttemp
   operationsUsed: 100,
   stepsUsed: 5,
   durationMs: 25,
-  legs: [
-    {
-      fromDeliveryId: "d1",
-      toDeliveryId: "d2",
-      vehiclePathCoordinates: [],
-      vehicleDistanceMeters: 1000,
-      vehicleDurationSeconds: 120,
-      walkDistanceMeters: 0,
-      status: "connected",
-      streetNames: [],
-      evidence: {
-        source: "network",
-        category: "network",
-        providerId: "local-graph",
-        isNetworkProven: true,
-        isCoincident: false,
-      },
-    },
-  ],
+  legs: createCompleteLegChain(["d1", "d2", "d3", "d4", "d5"]),
   ...overrides,
 });
 
 describe("RF-073 operational comparison", () => {
-  const context = { version: 1, runId: "run", protocolFingerprint: "same", formulaFingerprint: "formula", deliveries: ["d1", "d2", "d3", "d4", "d5"].map((id) => ({ id, packageIds: [id + "_pkg"] })) };
+  const context = {
+    version: 1,
+    runId: "run",
+    protocolFingerprint: "same",
+    formulaFingerprint: "formula",
+    endpoints: freeEndpoints,
+    deliveries: ["d1", "d2", "d3", "d4", "d5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
+  };
   const candidate = (id: string, vehicle: number, walk: number, score: number) =>
     ({
       ...createMockAttempt({ attemptId: id, score, metrics: { ...mockMetrics, vehicleTravelSeconds: vehicle, walkingSeconds: walk, totalModeledTimeSeconds: vehicle + walk + 450 } }),
@@ -85,7 +89,7 @@ describe("RF-073 operational comparison", () => {
     expect(getWinningAttemptId([a, b])).toBeNull();
     const estimated = {
       ...a,
-      legs: [{ ...a.legs![0], evidence: { ...a.legs![0].evidence!, isNetworkProven: false } }],
+      legs: a.legs!.map((leg, index) => (index === 0 ? { ...leg, evidence: { ...leg.evidence!, isNetworkProven: false } } : leg)),
       eligibility: { isEligible: true, profile: "approximate", reasons: [], hasEstimates: true, isComplete: true, isValid: true },
     } as LabRunAttempt;
     expect(getWinningAttemptId([estimated], { profile: "strict" })).toBeNull();
@@ -107,6 +111,114 @@ describe("RF-073 operational comparison", () => {
 });
 
 describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
+  it("retira do ranking uma tentativa com arco intermediário removido e rótulos antigos válidos", () => {
+    const ids = ["d1", "d2", "d3", "d4"];
+    const context = {
+      version: 1 as const,
+      runId: "b07",
+      protocolFingerprint: "same",
+      formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
+      deliveries: ids.map((id) => ({ id, packageIds: [`${id}_pkg`] })),
+    };
+    const complete = createMockAttempt({
+      attemptId: "b07-complete",
+      comparisonContext: context,
+      routeSequence: ids,
+      legs: createCompleteLegChain(ids),
+      metrics: { ...mockMetrics, stopCount: 4, deliveryCount: 4, packageCount: 4 },
+    });
+    const injected = {
+      ...complete,
+      attemptId: "b07-middle-leg-removed",
+      legs: complete.legs!.filter((_, index) => index !== 1),
+      validity: "valid" as const,
+      validityErrors: [],
+      eligibility: { isEligible: true, profile: "strict" as const, reasons: [], hasEstimates: false, isComplete: true, isValid: true },
+    };
+
+    const eligibility = evaluateAttemptEligibility(injected, { profile: "strict" });
+    const ranking = rankLabAttempts([injected], { profile: "strict" });
+
+    expect(eligibility.isValid).toBe(false);
+    expect(eligibility.isEligible).toBe(false);
+    expect(eligibility.reasons.join(" ")).toMatch(/cadeia de pernas viárias diverge/i);
+    expect(ranking.winner).toBeNull();
+    expect(ranking.ineligible.map((attempt) => attempt.attemptId)).toEqual(["b07-middle-leg-removed"]);
+  });
+
+  it("não certifica no perfil estrito histórico sem política de extremos", () => {
+    const historical = createMockAttempt({ comparisonContext: { ...createMockAttempt().comparisonContext!, endpoints: undefined } });
+    const result = evaluateAttemptEligibility(historical, { profile: "strict" });
+
+    expect(result.isValid).toBe(false);
+    expect(result.isEligible).toBe(false);
+    expect(result.reasons.join(" ")).toMatch(/política de extremos ausente/i);
+  });
+
+  it("preserva a cadeia interna histórica no perfil aproximado com extremos desconhecidos", () => {
+    const historical = createMockAttempt({
+      comparisonContext: { ...createMockAttempt().comparisonContext!, endpoints: undefined },
+      legs: [
+        { ...createMockLeg("d1", "d2"), fromDeliveryId: null, toDeliveryId: "d1" },
+        ...createCompleteLegChain(["d1", "d2", "d3", "d4", "d5"]),
+        { ...createMockLeg("d4", "d5"), fromDeliveryId: "d5", toDeliveryId: null },
+      ],
+    });
+
+    const approximate = evaluateAttemptEligibility(historical, { profile: "approximate" });
+    const strict = evaluateAttemptEligibility(historical, { profile: "strict" });
+
+    expect(approximate.isEligible).toBe(true);
+    expect(approximate.isValid).toBe(true);
+    expect(strict.isEligible).toBe(false);
+    expect(strict.reasons.join(" ")).toMatch(/política de extremos ausente/i);
+  });
+
+  it("continua rejeitando arco interno omitido entre extremos históricos desconhecidos", () => {
+    const completeChain = createCompleteLegChain(["d1", "d2", "d3", "d4", "d5"]);
+    const historical = createMockAttempt({
+      comparisonContext: { ...createMockAttempt().comparisonContext!, endpoints: undefined },
+      legs: [
+        { ...createMockLeg("d1", "d2"), fromDeliveryId: null, toDeliveryId: "d1" },
+        ...completeChain.filter((_, index) => index !== 1),
+        { ...createMockLeg("d4", "d5"), fromDeliveryId: "d5", toDeliveryId: null },
+      ],
+    });
+
+    const result = evaluateAttemptEligibility(historical, { profile: "approximate" });
+
+    expect(result.isValid).toBe(false);
+    expect(result.isEligible).toBe(false);
+    expect(result.reasons.join(" ")).toMatch(/cadeia de pernas viárias diverge/i);
+  });
+
+  it("mantém três pontos e dois arcos para cinco pacotes agrupados em três endereços", () => {
+    const deliveries = [
+      { id: "d1", packageIds: ["d1_a", "d1_b"] },
+      { id: "d2", packageIds: ["d2_a", "d2_b"] },
+      { id: "d3", packageIds: ["d3_a"] },
+    ];
+    const grouped = createMockAttempt({
+      executionMode: "grouped",
+      comparisonContext: { ...createMockAttempt().comparisonContext!, deliveries },
+      routeSequence: ["s1", "s2", "s3"],
+      stops: [
+        { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: 2, kind: "singleton" },
+        { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2"], packageCount: 2, kind: "singleton" },
+        { id: "s3", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d3"], packageCount: 1, kind: "singleton" },
+      ],
+      legs: [createMockLeg("d1", "d2"), createMockLeg("d2", "d3")],
+      metrics: { ...mockMetrics, stopCount: 3, deliveryCount: 3, packageCount: 5 },
+    });
+    const result = evaluateAttemptEligibility(grouped, { profile: "strict" });
+
+    expect(result.isEligible).toBe(true);
+    expect(grouped.stops).toHaveLength(3);
+    expect(grouped.legs).toHaveLength(2);
+    expect(grouped.comparisonContext?.deliveries.reduce((count, delivery) => count + delivery.packageIds.length, 0)).toBe(5);
+  });
+
   it("aprova tentativa completa, válida e com pernas comprovadas no perfil estrito", () => {
     const attempt = createMockAttempt();
     const res = evaluateAttemptEligibility(attempt, { profile: "strict" });
@@ -165,7 +277,7 @@ describe("core/eligibility.ts - Avaliação de Elegibilidade e Ranking", () => {
 
     const attemptWithEstimates = createMockAttempt({
       attemptId: "att_estimated",
-      legs: [estimatedLeg],
+      legs: createCompleteLegChain(["d1", "d2", "d3", "d4", "d5"]).map((leg) => (leg.fromDeliveryId === estimatedLeg.fromDeliveryId ? estimatedLeg : leg)),
     });
 
     // No perfil estrito: REJEITADO
@@ -258,10 +370,12 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
         runId: "run",
         protocolFingerprint: "same",
         formulaFingerprint: "formula",
+        endpoints: freeEndpoints,
         deliveries: ["d1", "d2", "d3"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
         limits,
       },
       routeSequence: ["s1", "s2"],
+      legs: [createMockLeg("d1", "d2")],
       stops: [
         { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: 1, kind: "singleton" },
         { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2", "d3"], packageCount: 2, kind: "grouped" },
@@ -303,8 +417,17 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
       const total = alone + grouped[0] + grouped[1];
       return createMockAttempt({
         executionMode: "grouped",
-        comparisonContext: { version: 1, runId: "run", protocolFingerprint: "same", formulaFingerprint: "formula", deliveries, limits: { ...limits, maxPackagesPerStop: 15 } },
+        comparisonContext: {
+          version: 1,
+          runId: "run",
+          protocolFingerprint: "same",
+          formulaFingerprint: "formula",
+          endpoints: freeEndpoints,
+          deliveries,
+          limits: { ...limits, maxPackagesPerStop: 15 },
+        },
         routeSequence: ["s1", "s2"],
+        legs: [createMockLeg("d1", "d2")],
         stops: [
           { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: alone, kind: "singleton" },
           { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2", "d3"], packageCount: grouped[0] + grouped[1], kind: "grouped" },
@@ -331,6 +454,7 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
         runId: "run",
         protocolFingerprint: "same",
         formulaFingerprint: "formula",
+        endpoints: freeEndpoints,
         deliveries: [packagesOf("d1", 20), ...["d2", "d3", "d4", "d5"].map((id) => packagesOf(id, 1))],
         limits: { ...limits, maxPackagesPerStop: 15 },
       },

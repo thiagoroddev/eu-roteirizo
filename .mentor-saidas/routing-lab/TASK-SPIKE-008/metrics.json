@@ -1,0 +1,3898 @@
+{
+  "schemaVersion": 1,
+  "seriesId": "memory-cache-2026-10-12T03-55-15-368Z",
+  "state": "completed",
+  "startedAt": "2026-10-12T03:55:15.368Z",
+  "finishedAt": "2026-10-12T03:56:45.203Z",
+  "environment": {
+    "nodeVersion": "v26.10.0",
+    "pythonVersion": "Python 3.14.4",
+    "kernel": "7.0.0-38-generic",
+    "platform": "linux",
+    "architecture": "x64",
+    "logicalCpus": 12,
+    "cacheRegime": "fresh process per sample; OS page cache uncontrolled"
+  },
+  "calibration": {
+    "node": {
+      "process": "node",
+      "pid": 352911,
+      "nodeVersion": "v26.10.0",
+      "platform": "linux",
+      "measurementSource": "process.resourceUsage().maxRSS",
+      "unit": "KiB",
+      "bufferMiB": 64,
+      "baselinePeakKiB": 61028,
+      "peakKiB": 131680,
+      "peakDeltaKiB": 70652,
+      "baselineVmHwmKiB": 61580,
+      "vmHwmKiB": 132244,
+      "vmRssKiB": 132244,
+      "vmHwmDeltaKiB": 70664,
+      "crossCheckDeltaKiB": 564,
+      "observerOverheadUs": 531,
+      "controlPassed": true
+    },
+    "python": {
+      "baselinePeakKiB": 16188,
+      "baselineVmHwmKiB": 16344,
+      "bufferMiB": 64,
+      "controlPassed": true,
+      "crossCheckDeltaKiB": 160,
+      "measurementSource": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+      "observerOverheadUs": 302,
+      "peakDeltaKiB": 65536,
+      "peakKiB": 81724,
+      "pid": 352918,
+      "platform": "linux",
+      "process": "python",
+      "pythonVersion": "3.14.4",
+      "unit": "KiB",
+      "vmHwmDeltaKiB": 65540,
+      "vmHwmKiB": 81884,
+      "vmRssKiB": 81884
+    }
+  },
+  "samples": [
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 1,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r01",
+      "status": "completed",
+      "pythonPid": 352919,
+      "pythonBaselineVmHwmKiB": 42428,
+      "pythonVmHwmKiB": 47000,
+      "pythonVmRssKiB": 47000,
+      "pythonVmHwmDeltaKiB": 4572,
+      "pythonObserverOverheadUs": 410,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r01",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 352932,
+          "unit": "KiB",
+          "baselinePeakKiB": 60956,
+          "peakKiB": 93920,
+          "peakDeltaKiB": 32964,
+          "vmHwmKiB": 94728,
+          "vmRssKiB": 94728,
+          "observerOverheadUs": 519
+        },
+        "executionMs": 1117.536441
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 2,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r02",
+      "status": "completed",
+      "pythonPid": 352942,
+      "pythonBaselineVmHwmKiB": 42408,
+      "pythonVmHwmKiB": 46988,
+      "pythonVmRssKiB": 46988,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 251,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r02",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 352956,
+          "unit": "KiB",
+          "baselinePeakKiB": 60808,
+          "peakKiB": 93412,
+          "peakDeltaKiB": 32604,
+          "vmHwmKiB": 94416,
+          "vmRssKiB": 94416,
+          "observerOverheadUs": 618
+        },
+        "executionMs": 1129.904532
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 3,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r03",
+      "status": "completed",
+      "pythonPid": 352965,
+      "pythonBaselineVmHwmKiB": 42444,
+      "pythonVmHwmKiB": 47024,
+      "pythonVmRssKiB": 47024,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 243,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r03",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 352978,
+          "unit": "KiB",
+          "baselinePeakKiB": 60904,
+          "peakKiB": 93740,
+          "peakDeltaKiB": 32836,
+          "vmHwmKiB": 94400,
+          "vmRssKiB": 94400,
+          "observerOverheadUs": 495
+        },
+        "executionMs": 1116.903573
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 4,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r04",
+      "status": "completed",
+      "pythonPid": 352993,
+      "pythonBaselineVmHwmKiB": 42472,
+      "pythonVmHwmKiB": 47044,
+      "pythonVmRssKiB": 47044,
+      "pythonVmHwmDeltaKiB": 4572,
+      "pythonObserverOverheadUs": 244,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r04",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353005,
+          "unit": "KiB",
+          "baselinePeakKiB": 61008,
+          "peakKiB": 94140,
+          "peakDeltaKiB": 33132,
+          "vmHwmKiB": 94892,
+          "vmRssKiB": 94892,
+          "observerOverheadUs": 562
+        },
+        "executionMs": 1120.147626
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 5,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r05",
+      "status": "completed",
+      "pythonPid": 353013,
+      "pythonBaselineVmHwmKiB": 42500,
+      "pythonVmHwmKiB": 47056,
+      "pythonVmRssKiB": 47056,
+      "pythonVmHwmDeltaKiB": 4556,
+      "pythonObserverOverheadUs": 237,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r05",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353026,
+          "unit": "KiB",
+          "baselinePeakKiB": 60908,
+          "peakKiB": 93712,
+          "peakDeltaKiB": 32804,
+          "vmHwmKiB": 94532,
+          "vmRssKiB": 94532,
+          "observerOverheadUs": 526
+        },
+        "executionMs": 1120.9770159999998
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 6,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r06",
+      "status": "completed",
+      "pythonPid": 353049,
+      "pythonBaselineVmHwmKiB": 42380,
+      "pythonVmHwmKiB": 46960,
+      "pythonVmRssKiB": 46960,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 194,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r06",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353063,
+          "unit": "KiB",
+          "baselinePeakKiB": 61152,
+          "peakKiB": 94404,
+          "peakDeltaKiB": 33252,
+          "vmHwmKiB": 94964,
+          "vmRssKiB": 94964,
+          "observerOverheadUs": 474
+        },
+        "executionMs": 1117.214397
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 7,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r07",
+      "status": "completed",
+      "pythonPid": 353078,
+      "pythonBaselineVmHwmKiB": 42432,
+      "pythonVmHwmKiB": 47016,
+      "pythonVmRssKiB": 47016,
+      "pythonVmHwmDeltaKiB": 4584,
+      "pythonObserverOverheadUs": 223,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r07",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353097,
+          "unit": "KiB",
+          "baselinePeakKiB": 60888,
+          "peakKiB": 94216,
+          "peakDeltaKiB": 33328,
+          "vmHwmKiB": 94940,
+          "vmRssKiB": 94940,
+          "observerOverheadUs": 521
+        },
+        "executionMs": 1119.5987539999999
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 8,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r08",
+      "status": "completed",
+      "pythonPid": 353396,
+      "pythonBaselineVmHwmKiB": 42448,
+      "pythonVmHwmKiB": 47016,
+      "pythonVmRssKiB": 47016,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 160,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r08",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353408,
+          "unit": "KiB",
+          "baselinePeakKiB": 61172,
+          "peakKiB": 93904,
+          "peakDeltaKiB": 32732,
+          "vmHwmKiB": 94684,
+          "vmRssKiB": 94684,
+          "observerOverheadUs": 496
+        },
+        "executionMs": 1118.437731
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 9,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r09",
+      "status": "completed",
+      "pythonPid": 353417,
+      "pythonBaselineVmHwmKiB": 42340,
+      "pythonVmHwmKiB": 46920,
+      "pythonVmRssKiB": 46920,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 174,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r09",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353429,
+          "unit": "KiB",
+          "baselinePeakKiB": 60932,
+          "peakKiB": 94300,
+          "peakDeltaKiB": 33368,
+          "vmHwmKiB": 95036,
+          "vmRssKiB": 95036,
+          "observerOverheadUs": 477
+        },
+        "executionMs": 1117.9047620000001
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 10,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r10",
+      "status": "completed",
+      "pythonPid": 353437,
+      "pythonBaselineVmHwmKiB": 42320,
+      "pythonVmHwmKiB": 46900,
+      "pythonVmRssKiB": 46900,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 181,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r10",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353451,
+          "unit": "KiB",
+          "baselinePeakKiB": 60984,
+          "peakKiB": 94128,
+          "peakDeltaKiB": 33144,
+          "vmHwmKiB": 94668,
+          "vmRssKiB": 94668,
+          "observerOverheadUs": 492
+        },
+        "executionMs": 1119.541198
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 11,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r11",
+      "status": "completed",
+      "pythonPid": 353459,
+      "pythonBaselineVmHwmKiB": 42472,
+      "pythonVmHwmKiB": 47056,
+      "pythonVmRssKiB": 47056,
+      "pythonVmHwmDeltaKiB": 4584,
+      "pythonObserverOverheadUs": 170,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r11",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353471,
+          "unit": "KiB",
+          "baselinePeakKiB": 60540,
+          "peakKiB": 93856,
+          "peakDeltaKiB": 33316,
+          "vmHwmKiB": 94492,
+          "vmRssKiB": 94492,
+          "observerOverheadUs": 479
+        },
+        "executionMs": 1117.2043250000002
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 12,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r12",
+      "status": "completed",
+      "pythonPid": 353479,
+      "pythonBaselineVmHwmKiB": 42436,
+      "pythonVmHwmKiB": 47016,
+      "pythonVmRssKiB": 47016,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 162,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r12",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353491,
+          "unit": "KiB",
+          "baselinePeakKiB": 61260,
+          "peakKiB": 94976,
+          "peakDeltaKiB": 33716,
+          "vmHwmKiB": 95684,
+          "vmRssKiB": 95684,
+          "observerOverheadUs": 484
+        },
+        "executionMs": 1119.273206
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 13,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r13",
+      "status": "completed",
+      "pythonPid": 353499,
+      "pythonBaselineVmHwmKiB": 42552,
+      "pythonVmHwmKiB": 47140,
+      "pythonVmRssKiB": 47140,
+      "pythonVmHwmDeltaKiB": 4588,
+      "pythonObserverOverheadUs": 189,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r13",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353511,
+          "unit": "KiB",
+          "baselinePeakKiB": 60856,
+          "peakKiB": 93424,
+          "peakDeltaKiB": 32568,
+          "vmHwmKiB": 94496,
+          "vmRssKiB": 94496,
+          "observerOverheadUs": 526
+        },
+        "executionMs": 1134.782361
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 14,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r14",
+      "status": "completed",
+      "pythonPid": 353527,
+      "pythonBaselineVmHwmKiB": 42528,
+      "pythonVmHwmKiB": 47108,
+      "pythonVmRssKiB": 47108,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 168,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r14",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353541,
+          "unit": "KiB",
+          "baselinePeakKiB": 61212,
+          "peakKiB": 94856,
+          "peakDeltaKiB": 33644,
+          "vmHwmKiB": 95516,
+          "vmRssKiB": 95516,
+          "observerOverheadUs": 516
+        },
+        "executionMs": 1119.977669
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 15,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r15",
+      "status": "completed",
+      "pythonPid": 353549,
+      "pythonBaselineVmHwmKiB": 42568,
+      "pythonVmHwmKiB": 47136,
+      "pythonVmRssKiB": 47136,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 154,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r15",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353561,
+          "unit": "KiB",
+          "baselinePeakKiB": 60924,
+          "peakKiB": 94028,
+          "peakDeltaKiB": 33104,
+          "vmHwmKiB": 95016,
+          "vmRssKiB": 95016,
+          "observerOverheadUs": 542
+        },
+        "executionMs": 1118.729065
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 16,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r16",
+      "status": "completed",
+      "pythonPid": 353569,
+      "pythonBaselineVmHwmKiB": 42464,
+      "pythonVmHwmKiB": 47044,
+      "pythonVmRssKiB": 47044,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 172,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r16",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353581,
+          "unit": "KiB",
+          "baselinePeakKiB": 60548,
+          "peakKiB": 94276,
+          "peakDeltaKiB": 33728,
+          "vmHwmKiB": 95132,
+          "vmRssKiB": 95132,
+          "observerOverheadUs": 474
+        },
+        "executionMs": 1117.599068
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 17,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r17",
+      "status": "completed",
+      "pythonPid": 353616,
+      "pythonBaselineVmHwmKiB": 42416,
+      "pythonVmHwmKiB": 46984,
+      "pythonVmRssKiB": 46984,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 161,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r17",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353628,
+          "unit": "KiB",
+          "baselinePeakKiB": 61084,
+          "peakKiB": 94380,
+          "peakDeltaKiB": 33296,
+          "vmHwmKiB": 94972,
+          "vmRssKiB": 94972,
+          "observerOverheadUs": 482
+        },
+        "executionMs": 1120.42413
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 18,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r18",
+      "status": "completed",
+      "pythonPid": 353637,
+      "pythonBaselineVmHwmKiB": 42500,
+      "pythonVmHwmKiB": 47068,
+      "pythonVmRssKiB": 47068,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 183,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r18",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353651,
+          "unit": "KiB",
+          "baselinePeakKiB": 60892,
+          "peakKiB": 93588,
+          "peakDeltaKiB": 32696,
+          "vmHwmKiB": 94232,
+          "vmRssKiB": 94232,
+          "observerOverheadUs": 499
+        },
+        "executionMs": 1118.692434
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 19,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r19",
+      "status": "completed",
+      "pythonPid": 353673,
+      "pythonBaselineVmHwmKiB": 42440,
+      "pythonVmHwmKiB": 47008,
+      "pythonVmRssKiB": 47008,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 169,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r19",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353685,
+          "unit": "KiB",
+          "baselinePeakKiB": 61344,
+          "peakKiB": 93892,
+          "peakDeltaKiB": 32548,
+          "vmHwmKiB": 94548,
+          "vmRssKiB": 94548,
+          "observerOverheadUs": 502
+        },
+        "executionMs": 1123.3282780000002
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 20,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r20",
+      "status": "completed",
+      "pythonPid": 353694,
+      "pythonBaselineVmHwmKiB": 42516,
+      "pythonVmHwmKiB": 47096,
+      "pythonVmRssKiB": 47096,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 171,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r20",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353706,
+          "unit": "KiB",
+          "baselinePeakKiB": 61176,
+          "peakKiB": 93968,
+          "peakDeltaKiB": 32792,
+          "vmHwmKiB": 94632,
+          "vmRssKiB": 94632,
+          "observerOverheadUs": 474
+        },
+        "executionMs": 1115.616769
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 21,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r21",
+      "status": "completed",
+      "pythonPid": 353714,
+      "pythonBaselineVmHwmKiB": 42460,
+      "pythonVmHwmKiB": 47032,
+      "pythonVmRssKiB": 47032,
+      "pythonVmHwmDeltaKiB": 4572,
+      "pythonObserverOverheadUs": 174,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r21",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353726,
+          "unit": "KiB",
+          "baselinePeakKiB": 60864,
+          "peakKiB": 94376,
+          "peakDeltaKiB": 33512,
+          "vmHwmKiB": 95056,
+          "vmRssKiB": 95056,
+          "observerOverheadUs": 554
+        },
+        "executionMs": 1119.0951200000002
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 22,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r22",
+      "status": "completed",
+      "pythonPid": 353735,
+      "pythonBaselineVmHwmKiB": 42480,
+      "pythonVmHwmKiB": 47052,
+      "pythonVmRssKiB": 47052,
+      "pythonVmHwmDeltaKiB": 4572,
+      "pythonObserverOverheadUs": 177,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r22",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353749,
+          "unit": "KiB",
+          "baselinePeakKiB": 61260,
+          "peakKiB": 94868,
+          "peakDeltaKiB": 33608,
+          "vmHwmKiB": 95400,
+          "vmRssKiB": 95400,
+          "observerOverheadUs": 489
+        },
+        "executionMs": 1118.466436
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 23,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r23",
+      "status": "completed",
+      "pythonPid": 353757,
+      "pythonBaselineVmHwmKiB": 42540,
+      "pythonVmHwmKiB": 47100,
+      "pythonVmRssKiB": 47100,
+      "pythonVmHwmDeltaKiB": 4560,
+      "pythonObserverOverheadUs": 186,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r23",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353769,
+          "unit": "KiB",
+          "baselinePeakKiB": 61404,
+          "peakKiB": 94444,
+          "peakDeltaKiB": 33040,
+          "vmHwmKiB": 95012,
+          "vmRssKiB": 95012,
+          "observerOverheadUs": 501
+        },
+        "executionMs": 1116.668834
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 24,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r24",
+      "status": "completed",
+      "pythonPid": 353800,
+      "pythonBaselineVmHwmKiB": 42576,
+      "pythonVmHwmKiB": 47136,
+      "pythonVmRssKiB": 47136,
+      "pythonVmHwmDeltaKiB": 4560,
+      "pythonObserverOverheadUs": 227,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r24",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353818,
+          "unit": "KiB",
+          "baselinePeakKiB": 61216,
+          "peakKiB": 93808,
+          "peakDeltaKiB": 32592,
+          "vmHwmKiB": 94672,
+          "vmRssKiB": 94672,
+          "observerOverheadUs": 463
+        },
+        "executionMs": 1119.122268
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 25,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r25",
+      "status": "completed",
+      "pythonPid": 353826,
+      "pythonBaselineVmHwmKiB": 42520,
+      "pythonVmHwmKiB": 47104,
+      "pythonVmRssKiB": 47104,
+      "pythonVmHwmDeltaKiB": 4584,
+      "pythonObserverOverheadUs": 199,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r25",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353839,
+          "unit": "KiB",
+          "baselinePeakKiB": 60680,
+          "peakKiB": 93948,
+          "peakDeltaKiB": 33268,
+          "vmHwmKiB": 94736,
+          "vmRssKiB": 94736,
+          "observerOverheadUs": 500
+        },
+        "executionMs": 1118.3012019999999
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 26,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r26",
+      "status": "completed",
+      "pythonPid": 353851,
+      "pythonBaselineVmHwmKiB": 42416,
+      "pythonVmHwmKiB": 47000,
+      "pythonVmRssKiB": 47000,
+      "pythonVmHwmDeltaKiB": 4584,
+      "pythonObserverOverheadUs": 176,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r26",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353865,
+          "unit": "KiB",
+          "baselinePeakKiB": 60524,
+          "peakKiB": 94648,
+          "peakDeltaKiB": 34124,
+          "vmHwmKiB": 95432,
+          "vmRssKiB": 95432,
+          "observerOverheadUs": 530
+        },
+        "executionMs": 1118.39027
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 27,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r27",
+      "status": "completed",
+      "pythonPid": 353881,
+      "pythonBaselineVmHwmKiB": 42504,
+      "pythonVmHwmKiB": 47080,
+      "pythonVmRssKiB": 47080,
+      "pythonVmHwmDeltaKiB": 4576,
+      "pythonObserverOverheadUs": 182,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r27",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353893,
+          "unit": "KiB",
+          "baselinePeakKiB": 60748,
+          "peakKiB": 93952,
+          "peakDeltaKiB": 33204,
+          "vmHwmKiB": 94828,
+          "vmRssKiB": 94828,
+          "observerOverheadUs": 498
+        },
+        "executionMs": 1124.1894710000001
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 28,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r28",
+      "status": "completed",
+      "pythonPid": 353908,
+      "pythonBaselineVmHwmKiB": 42472,
+      "pythonVmHwmKiB": 47040,
+      "pythonVmRssKiB": 47040,
+      "pythonVmHwmDeltaKiB": 4568,
+      "pythonObserverOverheadUs": 159,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r28",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353920,
+          "unit": "KiB",
+          "baselinePeakKiB": 61140,
+          "peakKiB": 95220,
+          "peakDeltaKiB": 34080,
+          "vmHwmKiB": 95872,
+          "vmRssKiB": 95872,
+          "observerOverheadUs": 698
+        },
+        "executionMs": 1127.707539
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 29,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r29",
+      "status": "completed",
+      "pythonPid": 353929,
+      "pythonBaselineVmHwmKiB": 42456,
+      "pythonVmHwmKiB": 47036,
+      "pythonVmRssKiB": 47036,
+      "pythonVmHwmDeltaKiB": 4580,
+      "pythonObserverOverheadUs": 220,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r29",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353941,
+          "unit": "KiB",
+          "baselinePeakKiB": 60952,
+          "peakKiB": 94344,
+          "peakDeltaKiB": 33392,
+          "vmHwmKiB": 94864,
+          "vmRssKiB": 94864,
+          "observerOverheadUs": 530
+        },
+        "executionMs": 1121.885383
+      }
+    },
+    {
+      "caseId": "synthetic-quality-8",
+      "repetition": 30,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r30",
+      "status": "completed",
+      "pythonPid": 353949,
+      "pythonBaselineVmHwmKiB": 42368,
+      "pythonVmHwmKiB": 46952,
+      "pythonVmRssKiB": 46952,
+      "pythonVmHwmDeltaKiB": 4584,
+      "pythonObserverOverheadUs": 162,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-synthetic-quality-8-r30",
+        "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+        "roadGraphFingerprint": "d4d56156eccb71d3d60c1988abc15d50565cbfe0d52f76f5d13be60a282a0423",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 8,
+        "packageCount": 8,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353963,
+          "unit": "KiB",
+          "baselinePeakKiB": 61036,
+          "peakKiB": 94292,
+          "peakDeltaKiB": 33256,
+          "vmHwmKiB": 95156,
+          "vmRssKiB": 95156,
+          "observerOverheadUs": 464
+        },
+        "executionMs": 1117.621886
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 1,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r01",
+      "status": "completed",
+      "pythonPid": 353971,
+      "pythonBaselineVmHwmKiB": 42384,
+      "pythonVmHwmKiB": 46928,
+      "pythonVmRssKiB": 46928,
+      "pythonVmHwmDeltaKiB": 4544,
+      "pythonObserverOverheadUs": 159,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r01",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 353983,
+          "unit": "KiB",
+          "baselinePeakKiB": 61096,
+          "peakKiB": 95072,
+          "peakDeltaKiB": 33976,
+          "vmHwmKiB": 95708,
+          "vmRssKiB": 95708,
+          "observerOverheadUs": 459
+        },
+        "executionMs": 1127.722701
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 2,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r02",
+      "status": "completed",
+      "pythonPid": 354012,
+      "pythonBaselineVmHwmKiB": 42456,
+      "pythonVmHwmKiB": 46996,
+      "pythonVmRssKiB": 46996,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 163,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r02",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354025,
+          "unit": "KiB",
+          "baselinePeakKiB": 60696,
+          "peakKiB": 94900,
+          "peakDeltaKiB": 34204,
+          "vmHwmKiB": 95660,
+          "vmRssKiB": 95660,
+          "observerOverheadUs": 480
+        },
+        "executionMs": 1130.795693
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 3,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r03",
+      "status": "completed",
+      "pythonPid": 354033,
+      "pythonBaselineVmHwmKiB": 42452,
+      "pythonVmHwmKiB": 46992,
+      "pythonVmRssKiB": 46992,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 164,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r03",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354047,
+          "unit": "KiB",
+          "baselinePeakKiB": 60900,
+          "peakKiB": 95120,
+          "peakDeltaKiB": 34220,
+          "vmHwmKiB": 95880,
+          "vmRssKiB": 95880,
+          "observerOverheadUs": 576
+        },
+        "executionMs": 1132.683258
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 4,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r04",
+      "status": "completed",
+      "pythonPid": 354055,
+      "pythonBaselineVmHwmKiB": 42564,
+      "pythonVmHwmKiB": 47092,
+      "pythonVmRssKiB": 47092,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 158,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r04",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354069,
+          "unit": "KiB",
+          "baselinePeakKiB": 60916,
+          "peakKiB": 96036,
+          "peakDeltaKiB": 35120,
+          "vmHwmKiB": 96660,
+          "vmRssKiB": 96660,
+          "observerOverheadUs": 496
+        },
+        "executionMs": 1126.043832
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 5,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r05",
+      "status": "completed",
+      "pythonPid": 354077,
+      "pythonBaselineVmHwmKiB": 42488,
+      "pythonVmHwmKiB": 47028,
+      "pythonVmRssKiB": 47028,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 162,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r05",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354089,
+          "unit": "KiB",
+          "baselinePeakKiB": 60800,
+          "peakKiB": 96180,
+          "peakDeltaKiB": 35380,
+          "vmHwmKiB": 96688,
+          "vmRssKiB": 96688,
+          "observerOverheadUs": 518
+        },
+        "executionMs": 1131.4775060000002
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 6,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r06",
+      "status": "completed",
+      "pythonPid": 354097,
+      "pythonBaselineVmHwmKiB": 42544,
+      "pythonVmHwmKiB": 47072,
+      "pythonVmRssKiB": 47072,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 215,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r06",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354109,
+          "unit": "KiB",
+          "baselinePeakKiB": 60840,
+          "peakKiB": 95800,
+          "peakDeltaKiB": 34960,
+          "vmHwmKiB": 96612,
+          "vmRssKiB": 96612,
+          "observerOverheadUs": 512
+        },
+        "executionMs": 1128.778666
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 7,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r07",
+      "status": "completed",
+      "pythonPid": 354138,
+      "pythonBaselineVmHwmKiB": 42420,
+      "pythonVmHwmKiB": 46960,
+      "pythonVmRssKiB": 46960,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 160,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r07",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354150,
+          "unit": "KiB",
+          "baselinePeakKiB": 61000,
+          "peakKiB": 95360,
+          "peakDeltaKiB": 34360,
+          "vmHwmKiB": 96224,
+          "vmRssKiB": 96224,
+          "observerOverheadUs": 527
+        },
+        "executionMs": 1126.821156
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 8,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r08",
+      "status": "completed",
+      "pythonPid": 354159,
+      "pythonBaselineVmHwmKiB": 42440,
+      "pythonVmHwmKiB": 46984,
+      "pythonVmRssKiB": 46984,
+      "pythonVmHwmDeltaKiB": 4544,
+      "pythonObserverOverheadUs": 163,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r08",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354174,
+          "unit": "KiB",
+          "baselinePeakKiB": 60752,
+          "peakKiB": 95864,
+          "peakDeltaKiB": 35112,
+          "vmHwmKiB": 96628,
+          "vmRssKiB": 96628,
+          "observerOverheadUs": 471
+        },
+        "executionMs": 1127.775967
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 9,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r09",
+      "status": "completed",
+      "pythonPid": 354192,
+      "pythonBaselineVmHwmKiB": 42544,
+      "pythonVmHwmKiB": 47068,
+      "pythonVmRssKiB": 47068,
+      "pythonVmHwmDeltaKiB": 4524,
+      "pythonObserverOverheadUs": 162,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r09",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354204,
+          "unit": "KiB",
+          "baselinePeakKiB": 61180,
+          "peakKiB": 95504,
+          "peakDeltaKiB": 34324,
+          "vmHwmKiB": 96368,
+          "vmRssKiB": 96368,
+          "observerOverheadUs": 487
+        },
+        "executionMs": 1133.225258
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 10,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r10",
+      "status": "completed",
+      "pythonPid": 354213,
+      "pythonBaselineVmHwmKiB": 42524,
+      "pythonVmHwmKiB": 47052,
+      "pythonVmRssKiB": 47052,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 158,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r10",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354225,
+          "unit": "KiB",
+          "baselinePeakKiB": 60692,
+          "peakKiB": 95728,
+          "peakDeltaKiB": 35036,
+          "vmHwmKiB": 96580,
+          "vmRssKiB": 96580,
+          "observerOverheadUs": 470
+        },
+        "executionMs": 1128.176243
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 11,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r11",
+      "status": "completed",
+      "pythonPid": 354235,
+      "pythonBaselineVmHwmKiB": 42368,
+      "pythonVmHwmKiB": 46908,
+      "pythonVmRssKiB": 46908,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 166,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r11",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354247,
+          "unit": "KiB",
+          "baselinePeakKiB": 60924,
+          "peakKiB": 95588,
+          "peakDeltaKiB": 34664,
+          "vmHwmKiB": 96536,
+          "vmRssKiB": 96536,
+          "observerOverheadUs": 501
+        },
+        "executionMs": 1129.8133229999999
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 12,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r12",
+      "status": "completed",
+      "pythonPid": 354256,
+      "pythonBaselineVmHwmKiB": 42492,
+      "pythonVmHwmKiB": 47032,
+      "pythonVmRssKiB": 47032,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 160,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r12",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354270,
+          "unit": "KiB",
+          "baselinePeakKiB": 60952,
+          "peakKiB": 95696,
+          "peakDeltaKiB": 34744,
+          "vmHwmKiB": 96684,
+          "vmRssKiB": 96684,
+          "observerOverheadUs": 492
+        },
+        "executionMs": 1129.568818
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 13,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r13",
+      "status": "completed",
+      "pythonPid": 354280,
+      "pythonBaselineVmHwmKiB": 42436,
+      "pythonVmHwmKiB": 46964,
+      "pythonVmRssKiB": 46964,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 183,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r13",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354292,
+          "unit": "KiB",
+          "baselinePeakKiB": 61068,
+          "peakKiB": 95452,
+          "peakDeltaKiB": 34384,
+          "vmHwmKiB": 96208,
+          "vmRssKiB": 96208,
+          "observerOverheadUs": 466
+        },
+        "executionMs": 1132.380279
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 14,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r14",
+      "status": "completed",
+      "pythonPid": 354325,
+      "pythonBaselineVmHwmKiB": 42404,
+      "pythonVmHwmKiB": 46932,
+      "pythonVmRssKiB": 46932,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 161,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r14",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354337,
+          "unit": "KiB",
+          "baselinePeakKiB": 61124,
+          "peakKiB": 95624,
+          "peakDeltaKiB": 34500,
+          "vmHwmKiB": 96528,
+          "vmRssKiB": 96528,
+          "observerOverheadUs": 597
+        },
+        "executionMs": 1128.432998
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 15,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r15",
+      "status": "completed",
+      "pythonPid": 354345,
+      "pythonBaselineVmHwmKiB": 42384,
+      "pythonVmHwmKiB": 46916,
+      "pythonVmRssKiB": 46916,
+      "pythonVmHwmDeltaKiB": 4532,
+      "pythonObserverOverheadUs": 182,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r15",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354357,
+          "unit": "KiB",
+          "baselinePeakKiB": 60780,
+          "peakKiB": 95628,
+          "peakDeltaKiB": 34848,
+          "vmHwmKiB": 96384,
+          "vmRssKiB": 96384,
+          "observerOverheadUs": 477
+        },
+        "executionMs": 1128.844349
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 16,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r16",
+      "status": "completed",
+      "pythonPid": 354366,
+      "pythonBaselineVmHwmKiB": 42452,
+      "pythonVmHwmKiB": 46992,
+      "pythonVmRssKiB": 46992,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 170,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r16",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354380,
+          "unit": "KiB",
+          "baselinePeakKiB": 61300,
+          "peakKiB": 95808,
+          "peakDeltaKiB": 34508,
+          "vmHwmKiB": 96524,
+          "vmRssKiB": 96524,
+          "observerOverheadUs": 524
+        },
+        "executionMs": 1128.897254
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 17,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r17",
+      "status": "completed",
+      "pythonPid": 354396,
+      "pythonBaselineVmHwmKiB": 42488,
+      "pythonVmHwmKiB": 47028,
+      "pythonVmRssKiB": 47028,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 233,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r17",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354408,
+          "unit": "KiB",
+          "baselinePeakKiB": 61072,
+          "peakKiB": 96104,
+          "peakDeltaKiB": 35032,
+          "vmHwmKiB": 96636,
+          "vmRssKiB": 96636,
+          "observerOverheadUs": 489
+        },
+        "executionMs": 1126.562041
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 18,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r18",
+      "status": "completed",
+      "pythonPid": 354423,
+      "pythonBaselineVmHwmKiB": 42536,
+      "pythonVmHwmKiB": 47076,
+      "pythonVmRssKiB": 47076,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 217,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r18",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354435,
+          "unit": "KiB",
+          "baselinePeakKiB": 61232,
+          "peakKiB": 94836,
+          "peakDeltaKiB": 33604,
+          "vmHwmKiB": 95616,
+          "vmRssKiB": 95616,
+          "observerOverheadUs": 490
+        },
+        "executionMs": 1127.96597
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 19,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r19",
+      "status": "completed",
+      "pythonPid": 354445,
+      "pythonBaselineVmHwmKiB": 42340,
+      "pythonVmHwmKiB": 46880,
+      "pythonVmRssKiB": 46880,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 159,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r19",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354457,
+          "unit": "KiB",
+          "baselinePeakKiB": 60840,
+          "peakKiB": 96048,
+          "peakDeltaKiB": 35208,
+          "vmHwmKiB": 96984,
+          "vmRssKiB": 96984,
+          "observerOverheadUs": 482
+        },
+        "executionMs": 1131.5535889999999
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 20,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r20",
+      "status": "completed",
+      "pythonPid": 354465,
+      "pythonBaselineVmHwmKiB": 42556,
+      "pythonVmHwmKiB": 47096,
+      "pythonVmRssKiB": 47096,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 162,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r20",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354479,
+          "unit": "KiB",
+          "baselinePeakKiB": 61132,
+          "peakKiB": 94980,
+          "peakDeltaKiB": 33848,
+          "vmHwmKiB": 95844,
+          "vmRssKiB": 95844,
+          "observerOverheadUs": 482
+        },
+        "executionMs": 1125.1237070000002
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 21,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r21",
+      "status": "completed",
+      "pythonPid": 354487,
+      "pythonBaselineVmHwmKiB": 42540,
+      "pythonVmHwmKiB": 47068,
+      "pythonVmRssKiB": 47068,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 164,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r21",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354499,
+          "unit": "KiB",
+          "baselinePeakKiB": 61096,
+          "peakKiB": 95648,
+          "peakDeltaKiB": 34552,
+          "vmHwmKiB": 96224,
+          "vmRssKiB": 96224,
+          "observerOverheadUs": 501
+        },
+        "executionMs": 1126.695677
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 22,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r22",
+      "status": "completed",
+      "pythonPid": 354507,
+      "pythonBaselineVmHwmKiB": 42432,
+      "pythonVmHwmKiB": 46980,
+      "pythonVmRssKiB": 46980,
+      "pythonVmHwmDeltaKiB": 4548,
+      "pythonObserverOverheadUs": 165,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r22",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354519,
+          "unit": "KiB",
+          "baselinePeakKiB": 60844,
+          "peakKiB": 93860,
+          "peakDeltaKiB": 33016,
+          "vmHwmKiB": 94560,
+          "vmRssKiB": 94560,
+          "observerOverheadUs": 520
+        },
+        "executionMs": 1123.8204250000001
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 23,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r23",
+      "status": "completed",
+      "pythonPid": 354527,
+      "pythonBaselineVmHwmKiB": 42528,
+      "pythonVmHwmKiB": 47060,
+      "pythonVmRssKiB": 47060,
+      "pythonVmHwmDeltaKiB": 4532,
+      "pythonObserverOverheadUs": 167,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r23",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354539,
+          "unit": "KiB",
+          "baselinePeakKiB": 61316,
+          "peakKiB": 95956,
+          "peakDeltaKiB": 34640,
+          "vmHwmKiB": 96716,
+          "vmRssKiB": 96716,
+          "observerOverheadUs": 472
+        },
+        "executionMs": 1129.566364
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 24,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r24",
+      "status": "completed",
+      "pythonPid": 354548,
+      "pythonBaselineVmHwmKiB": 42428,
+      "pythonVmHwmKiB": 46968,
+      "pythonVmRssKiB": 46968,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 161,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r24",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354562,
+          "unit": "KiB",
+          "baselinePeakKiB": 60824,
+          "peakKiB": 93984,
+          "peakDeltaKiB": 33160,
+          "vmHwmKiB": 94504,
+          "vmRssKiB": 94504,
+          "observerOverheadUs": 478
+        },
+        "executionMs": 1122.1815419999998
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 25,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r25",
+      "status": "completed",
+      "pythonPid": 354570,
+      "pythonBaselineVmHwmKiB": 42432,
+      "pythonVmHwmKiB": 46960,
+      "pythonVmRssKiB": 46960,
+      "pythonVmHwmDeltaKiB": 4528,
+      "pythonObserverOverheadUs": 157,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r25",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354582,
+          "unit": "KiB",
+          "baselinePeakKiB": 60964,
+          "peakKiB": 95944,
+          "peakDeltaKiB": 34980,
+          "vmHwmKiB": 96624,
+          "vmRssKiB": 96624,
+          "observerOverheadUs": 475
+        },
+        "executionMs": 1125.998453
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 26,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r26",
+      "status": "completed",
+      "pythonPid": 354590,
+      "pythonBaselineVmHwmKiB": 42372,
+      "pythonVmHwmKiB": 46904,
+      "pythonVmRssKiB": 46904,
+      "pythonVmHwmDeltaKiB": 4532,
+      "pythonObserverOverheadUs": 157,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r26",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354602,
+          "unit": "KiB",
+          "baselinePeakKiB": 60848,
+          "peakKiB": 95448,
+          "peakDeltaKiB": 34600,
+          "vmHwmKiB": 96132,
+          "vmRssKiB": 96132,
+          "observerOverheadUs": 503
+        },
+        "executionMs": 1129.422984
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 27,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r27",
+      "status": "completed",
+      "pythonPid": 354624,
+      "pythonBaselineVmHwmKiB": 42428,
+      "pythonVmHwmKiB": 46968,
+      "pythonVmRssKiB": 46968,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 170,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r27",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354643,
+          "unit": "KiB",
+          "baselinePeakKiB": 60860,
+          "peakKiB": 93840,
+          "peakDeltaKiB": 32980,
+          "vmHwmKiB": 94380,
+          "vmRssKiB": 94380,
+          "observerOverheadUs": 467
+        },
+        "executionMs": 1121.135575
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 28,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r28",
+      "status": "completed",
+      "pythonPid": 354652,
+      "pythonBaselineVmHwmKiB": 42440,
+      "pythonVmHwmKiB": 46980,
+      "pythonVmRssKiB": 46980,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 182,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r28",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354666,
+          "unit": "KiB",
+          "baselinePeakKiB": 60872,
+          "peakKiB": 95852,
+          "peakDeltaKiB": 34980,
+          "vmHwmKiB": 96408,
+          "vmRssKiB": 96408,
+          "observerOverheadUs": 545
+        },
+        "executionMs": 1127.643472
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 29,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r29",
+      "status": "completed",
+      "pythonPid": 354682,
+      "pythonBaselineVmHwmKiB": 42468,
+      "pythonVmHwmKiB": 47008,
+      "pythonVmRssKiB": 47008,
+      "pythonVmHwmDeltaKiB": 4540,
+      "pythonObserverOverheadUs": 165,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r29",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354694,
+          "unit": "KiB",
+          "baselinePeakKiB": 61100,
+          "peakKiB": 95216,
+          "peakDeltaKiB": 34116,
+          "vmHwmKiB": 96176,
+          "vmRssKiB": 96176,
+          "observerOverheadUs": 535
+        },
+        "executionMs": 1125.296294
+      }
+    },
+    {
+      "caseId": "rf095-control-3-addresses-5-packages",
+      "repetition": 30,
+      "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r30",
+      "status": "completed",
+      "pythonPid": 354702,
+      "pythonBaselineVmHwmKiB": 42492,
+      "pythonVmHwmKiB": 47008,
+      "pythonVmRssKiB": 47008,
+      "pythonVmHwmDeltaKiB": 4516,
+      "pythonObserverOverheadUs": 201,
+      "pythonVersion": "Python 3.14.4",
+      "ortoolsVersion": "9.15.6755",
+      "worker": {
+        "runId": "memory-cache-2026-10-12T03-55-15-368Z-rf095-control-3-addresses-5-packages-r30",
+        "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+        "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "benchmarkStatus": "completed",
+        "solverHealth": {
+          "available": true,
+          "version": "9.15.6755"
+        },
+        "deliveryCount": 3,
+        "packageCount": 5,
+        "attempts": [
+          {
+            "recipeId": "nearest-neighbor-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "cheapest-insertion-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "relocate-grouped-v1",
+            "status": "completed",
+            "solverStatus": "HEURÍSTICA LOCAL",
+            "isViable": true
+          },
+          {
+            "recipeId": "ortools-grp-duration-1s",
+            "status": "completed",
+            "solverStatus": "VIÁVEL (ROUTING_SUCCESS)",
+            "isViable": true
+          }
+        ],
+        "memory": {
+          "pid": 354714,
+          "unit": "KiB",
+          "baselinePeakKiB": 61396,
+          "peakKiB": 95036,
+          "peakDeltaKiB": 33640,
+          "vmHwmKiB": 95612,
+          "vmRssKiB": 95612,
+          "observerOverheadUs": 462
+        },
+        "executionMs": 1126.1278129999998
+      }
+    }
+  ]
+}
