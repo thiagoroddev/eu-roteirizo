@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "Decidir o destino de __utilidades-back-office__/or-tools-server.md, sem commit desde 08/10, que só tem o comando local para subir o servidor OR-Tools com o Python do valhalla-teste: documentar no README do routing-lab de forma portável ou descartar",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -15,26 +15,60 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "15/10/26 20:36",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "15/10/26 23:12",
+  "commit_base": "d17d0c3592a077c423971d27200d71f4e7194b0a",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "__utilidades-back-office__/routing-lab/README.md - nova seção 2.6: subir o servidor OR-Tools que o laboratório procura em 127.0.0.1:5050, reaproveitando o Python da seção 2.5",
+      "__utilidades-back-office__/or-tools-server.md - descartado (arquivo sem commit na pasta principal; o conteúdo vira a seção 2.6)",
+      "docs-mentor/tarefas/abertas/TASK-DOC-014.json - plano e registro",
+      "docs-mentor/tarefas/abertas/TASK-DOC-014.md - narrativa"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O README do laboratório diz como subir o servidor OR-Tools na porta 5050 com um Python portável (o da seção 2.5), sem caminho de máquina",
+        "teste": "nao se aplica: documentação; conferida pelo mentor verificar e pela leitura"
+      },
+      {
+        "texto": "O arquivo solto __utilidades-back-office__/or-tools-server.md deixa de existir na pasta principal",
+        "teste": "nao se aplica: git status da pasta principal sem o arquivo"
+      }
+    ],
+    "pedido_original": "uma tarefa independente pra cada (pendência 6: or-tools-server.md sem commit desde 08/10)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "A seção 2.5 do README já monta o Python com OR-Tools; a seção nova só reaproveita."
+    },
+    "impacto": "Só documentação do laboratório.",
+    "riscos": [
+      "nenhum identificado"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram decidir o destino de uma nota de uma linha; proponho uma seção curta no README que já documenta o ambiente OR-Tools e descartar a nota. Nenhum artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
