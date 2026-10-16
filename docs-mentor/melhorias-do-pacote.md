@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Diff da revisão de task maior que o buffer do processo (TASK-CHORE-065)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-065, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26, o `task finalizar` da TASK-CHORE-065, que integrava na main o épico BG-075 órfão com 1.469 arquivos de saída de laboratório, falhou com código 1. A mensagem mostrava só `git diff -U0 ... --:`. O `escopoDaTarefa` lia o diff inteiro desde a base (84,6 MB) por `spawnSync` com `maxBuffer` de 64 MB; o estouro chega em `r.error` (ENOBUFS) com stderr vazio, e a mensagem não o mostrava. É o mesmo problema da TASK-CHORE-053, agora por inclusão em massa em vez de remoção.
+- **O que mudou:** `escopoDaTarefa` pede o diff com `git diff --output=<arquivo temporário>` e lê o arquivo, sem passar pelo buffer do processo; renomeados continuam pareados porque o diff segue sendo um só. Lotes por quantidade de arquivos foram descartados: 73 arquivos de 1 MB num lote também estouram. O `git()` de `cmd-revisar.ts` passa a incluir `r.error` na mensagem.
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C065-1 em `docs-mentor/melhorias-do-pacote.test.ts`: 70 arquivos de 1 MB alterados mais um arquivo renomeado com uma linha nova. No código antigo falha com o mesmo erro do caso real; no novo, o escopo traz as linhas certas e o renomeado só com a linha acrescentada.
+- **No pacote:** levar `gitDiffEmArquivo` e o `r.error` na mensagem; conferir os outros `spawnSync` com `maxBuffer` fixo (`cmd-auditar.ts`, `cobertura-incremental.ts`, `revisao-incremental.ts`, `cmd-tarefa.ts`) quando lerem saídas que crescem com o repositório.
+
 ### `patch registrar` deixava entradas duplicadas do mesmo arquivo (TASK-CHORE-062)
 
 - **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-062, sobre o pacote v0.16.0.

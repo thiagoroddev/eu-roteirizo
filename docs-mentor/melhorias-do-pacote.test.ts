@@ -401,6 +401,28 @@ describe("TASK-CHORE-050: revisao de task, comando e pacote", () => {
     }
   }, 60_000);
 
+  it("C065-1: escopo da revisao com diff maior que o buffer do processo (integracao de epico com saidas grandes)", () => {
+    const dezLinhas = Array.from({ length: 10 }, (_, i) => `export const v${i} = ${i}`).join("\n") + "\n";
+    const arquivos: Record<string, string> = { "src/a.ts": "export const a = 1\n", "src/velho.ts": dezLinhas };
+    for (let i = 0; i < 70; i++) arquivos[`saidas/serie-${i}.json`] = "{}\n";
+    const r = repositorio(arquivos);
+    try {
+      const grande = "{}\n" + `"${"x".repeat(1024 * 1024)}"\n`;
+      for (let i = 0; i < 70; i++) escrever(r.raiz, `saidas/serie-${i}.json`, grande);
+      escrever(r.raiz, "src/a.ts", "export const a = 1\nexport const b = 2\n");
+      spawnSync("git", ["mv", "src/velho.ts", "src/novo.ts"], { cwd: r.raiz });
+      escrever(r.raiz, "src/novo.ts", dezLinhas + "export const extra = 1\n");
+      const escopo = escopoDaTarefa(r.raiz, r.base);
+      expect(escopo).toHaveLength(72);
+      expect(escopo.find((t) => t.caminho === "src/a.ts")).toEqual({ caminho: "src/a.ts", novo: false, linhas: [[2, 2]] });
+      // Renomeado continua pareado com a origem: so' a linha acrescentada entra, nao o arquivo inteiro.
+      expect(escopo.find((t) => t.caminho === "src/novo.ts")).toEqual({ caminho: "src/novo.ts", novo: false, linhas: [[11, 11]] });
+      expect(escopo.find((t) => t.caminho === "saidas/serie-0.json")).toEqual({ caminho: "saidas/serie-0.json", novo: false, linhas: [[2, 2]] });
+    } finally {
+      r.limpar();
+    }
+  }, 60_000);
+
   it("C050-2: filtro de mensagens do eslint json pelas linhas adicionadas", () => {
     const raiz = "/projeto";
     const escopo = [
@@ -1309,7 +1331,7 @@ describe("TASK-CHORE-062: patch registrar mantem uma entrada por arquivo", () =>
     expect(new Set(arquivos).size).toBe(arquivos.length);
     const evidencia = (arquivo: string) => patches.find((p) => p.arquivo === arquivo)?.evidencia_teste ?? "";
     expect(evidencia("scripts/cmd-plano.ts")).toContain("antes TASK-CHORE-044");
-    expect(evidencia("scripts/cmd-revisar.ts")).toContain("antes TASK-CHORE-053");
+    expect(evidencia("scripts/cmd-revisar.ts")).toMatch(/; antes .*\bTASK-CHORE-053\b/);
     expect(evidencia("scripts/revisao-incremental.ts")).toMatch(/; antes .*\bTASK-CHORE-050\b/);
   });
 });
