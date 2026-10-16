@@ -1,0 +1,163 @@
+{
+  "format": "eu-roteirizo/routing-lab-rf100-evidence/v1",
+  "task": "TASK-RF-100",
+  "environment": {
+    "python": "3.14.4",
+    "ortools": "9.15.6755"
+  },
+  "syntheticInput": {
+    "matrixDirected": [
+      [
+        0,
+        1,
+        50
+      ],
+      [
+        10,
+        0,
+        1
+      ],
+      [
+        10,
+        10,
+        0
+      ]
+    ],
+    "serviceSeconds": [
+      10,
+      20,
+      30
+    ],
+    "externalServiceSeconds": [
+      0,
+      20,
+      30
+    ]
+  },
+  "cases": {
+    "fixed-start-and-destination": {
+      "status": "OPTIMAL",
+      "rawStatusName": "ROUTING_OPTIMAL",
+      "sequence": [
+        "a",
+        "b",
+        "c"
+      ],
+      "orderIndices": [
+        0,
+        1,
+        2
+      ],
+      "vehicleCost": 2.0,
+      "serviceCost": 60.0,
+      "totalCost": 62.0,
+      "solveDurationMs": 4,
+      "solverVersion": "9.15.6755",
+      "diagnostics": [
+        "Ótimo global comprovado pelo OR-Tools (ROUTING_OPTIMAL).",
+        "Estratégia inicial: PATH_CHEAPEST_ARC, Metaheurística: GREEDY_DESCENT."
+      ]
+    },
+    "return-to-origin": {
+      "status": "SUCCESS",
+      "rawStatusName": "ROUTING_SUCCESS",
+      "sequence": [
+        "a",
+        "b",
+        "c"
+      ],
+      "orderIndices": [
+        0,
+        1,
+        2
+      ],
+      "vehicleCost": 12.0,
+      "serviceCost": 60.0,
+      "totalCost": 72.0,
+      "solveDurationMs": 0,
+      "solverVersion": "9.15.6755",
+      "diagnostics": [
+        "Solução viável retornada pelo OR-Tools (ROUTING_SUCCESS).",
+        "Estratégia inicial: PATH_CHEAPEST_ARC, Metaheurística: GREEDY_DESCENT."
+      ]
+    },
+    "external-start-zero-service": {
+      "status": "SUCCESS",
+      "rawStatusName": "ROUTING_SUCCESS",
+      "sequence": [
+        "external-start",
+        "a",
+        "b"
+      ],
+      "orderIndices": [
+        0,
+        1,
+        2
+      ],
+      "vehicleCost": 2.0,
+      "serviceCost": 50.0,
+      "totalCost": 52.0,
+      "solveDurationMs": 0,
+      "solverVersion": "9.15.6755",
+      "diagnostics": [
+        "Solução viável retornada pelo OR-Tools (ROUTING_SUCCESS).",
+        "Estratégia inicial: PATH_CHEAPEST_ARC, Metaheurística: GREEDY_DESCENT."
+      ]
+    }
+  },
+  "statusEnum": {
+    "rawNamesByCode": [
+      "ROUTING_NOT_SOLVED",
+      "ROUTING_SUCCESS",
+      "ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED",
+      "ROUTING_FAIL",
+      "ROUTING_FAIL_TIMEOUT",
+      "ROUTING_INVALID",
+      "ROUTING_INFEASIBLE",
+      "ROUTING_OPTIMAL"
+    ],
+    "canonicalByCode": [
+      "NOT_SOLVED",
+      "SUCCESS",
+      "PARTIAL_SUCCESS",
+      "FAILED",
+      "TIMEOUT",
+      "FAILED",
+      "INFEASIBLE",
+      "OPTIMAL"
+    ],
+    "partialSuccessBudgetExhausted": true
+  },
+  "gates": {
+    "npm run test": {
+      "status": "APROVADO",
+      "testFiles": 173,
+      "tests": 2025,
+      "log": "docs-mentor/.evidencias/logs/TASK-RF-100-testes-1791683763798.log"
+    },
+    "npm run typecheck": {
+      "status": "APROVADO",
+      "log": "docs-mentor/.evidencias/logs/TASK-RF-100-tipos-1791683694557.log"
+    },
+    "npm run lint": {
+      "status": "APROVADO",
+      "log": "docs-mentor/.evidencias/logs/TASK-RF-100-lint-1791683719631.log"
+    },
+    "npm run build": {
+      "status": "APROVADO",
+      "log": "docs-mentor/.evidencias/logs/TASK-RF-100-build-1791683781121.log"
+    }
+  },
+  "sha256": {
+    "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py": "64366f9b759e473a17eb1e684c4896a6cfa792f6308ec890ec8fa46221b04e99",
+    "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts": "67d253d1ce276d375c09166926f8a4259c82b282d202222bf740fa0e2aa522b0",
+    "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts": "f646eae47e675f8895f869855e5eb929abd504f52871f7157d7255ca788f7f28",
+    "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts": "422249d927927379f27e5d6b5c1d5a3193999cd01cb55591b9c49527c704fa36",
+    "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts": "08a500506dc09e115ed705cb2cc06f138a5d242a6adc9a110244d82381613254",
+    "docs-mentor/.evidencias/logs/TASK-RF-100-testes-1791682541762.log": "eee9e89458df3ab5731105e65bacbe582ff823daa9027176b910954cf0e166c1",
+    "docs-mentor/.evidencias/logs/TASK-RF-100-testes-1791683763798.log": "765bf448115921b2a7666bf27e016b305c1baf39cc781f8fa93eb50538cf24bf",
+    "docs-mentor/.evidencias/logs/TASK-RF-100-tipos-1791683694557.log": "e485ef28dcbd7ceccfac945df5e5d1159d88ae51fd61466f016e2cbc917f259e",
+    "docs-mentor/.evidencias/logs/TASK-RF-100-lint-1791683719631.log": "39e3502491dbe3747d1add723995f5b1f00719d6190958d13491bcad7ff9d7c7",
+    "docs-mentor/.evidencias/logs/TASK-RF-100-build-1791683781121.log": "e6d1bf1ac50751d9486b3be59de884a0b5620fbd009dec12f34fffc7a01dee85"
+  }
+}

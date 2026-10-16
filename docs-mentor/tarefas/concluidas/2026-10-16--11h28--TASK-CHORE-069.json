@@ -1,0 +1,230 @@
+{
+  "id": "TASK-CHORE-069",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Mentor: task finalizar integra a tarefa (merge de origin/main e main no ramo, fast-forward na pasta principal, push, conferência pelo conteúdo de que nada fica de fora, encerrar processos do worktree, apagar worktree e ramo) e recusa apagar o que não estiver na main; contexto.json declara que 'pode fechar' inclui o push, resolvendo a divergência entre núcleo e AGENTS.md",
+  "fatia_de": "TASK-CHORE-067",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-CHORE-068"
+  ],
+  "ordem_motivo": "o índice é o menor e independente; o finalizar integrando vem antes dos bloqueios, que dependem de saber o que é concluída não integrada; restrições por último",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 10:09",
+  "iniciada_em": "16/10/26 11:15",
+  "commit_base": "bef63c1dba2faf00cdbb214c5ad8a68d2ea31cb9",
+  "concluida_em": "16/10/26 11:28",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/integracao.ts - novo: achar a pasta principal, conferir que ela está na main e limpa, trazer origin/main e main para o ramo (gerados pelo resolver-gerados; conflito em código aborta o merge), fast-forward e push com nova tentativa, encerrar processos da pasta do worktree (nunca a própria sessão), conferir que o ramo está na main e na origin/main antes de apagar worktree e ramo",
+      ".mentor/scripts/cmd-tarefa.ts - finalizar num worktree de tarefa: exige --commit '<tipo>(<ID>): <descrição>', integra a main antes de fechar, fecha, commita, integra, envia e limpa; tarefa concluída e ainda não integrada retoma a integração; coordenadora de épico finaliza na pasta principal com commit e push",
+      ".mentor/esquemas/contexto.json - versionamento.fechar_inclui_push",
+      ".mentor/processos/entrega.md - fechar a tarefa é um comando só (task finalizar integra)",
+      "docs-mentor/contexto.json - versionamento.fechar_inclui_push: true",
+      "AGENTS.md - passos 4 e 5 do fluxo de várias IAs viram task finalizar",
+      "docs-mentor/melhorias-do-pacote.test.ts - C069 com repositórios temporários (remoto falso, pasta principal e worktree)",
+      "docs-mentor/melhorias-do-pacote.md e docs-mentor/patches-do-pacote.json - registro",
+      "docs-mentor/tarefas/abertas/TASK-CHORE-069.json e .md - registro"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Integração completa: o ramo chega à main local e à origin/main, e o worktree e o ramo somem",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-1"
+      },
+      {
+        "texto": "Conflito em código desfaz o merge e nada é fechado nem apagado",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-2"
+      },
+      {
+        "texto": "Pasta principal fora da main ou com alterações impede a integração antes de qualquer mudança",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-3"
+      },
+      {
+        "texto": "Push recusado porque a origin andou: integra de novo e envia",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-4"
+      },
+      {
+        "texto": "Processo rodando na pasta do worktree é encerrado; o processo atual e seus ancestrais nunca",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-5"
+      },
+      {
+        "texto": "Ramo que não está na main nunca é apagado",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-6"
+      },
+      {
+        "texto": "finalizar sem --commit no worktree de tarefa é recusado com o formato esperado",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > C069-7"
+      },
+      {
+        "texto": "A própria CHORE-069 é fechada pelo finalizar novo, de ponta a ponta",
+        "teste": "nao se aplica: uso real no fechamento desta tarefa"
+      }
+    ],
+    "pedido_original": "eu não entendo por que teve tantos worktrees abertos se eu sempre via a IA confirmando que fechou a tarefa (16/10/26); decisão 2: o finalizar integra",
+    "solucao_sugerida": "o finalizar integra a tarefa",
+    "alternativas_profissionais": [
+      {
+        "pratica": "finalizar integra (adotada pelo operador)",
+        "pegaria_o_caso": "Sim: a IA não tem como dizer 'fechei' sem que a integração tenha acontecido",
+        "custo": "finalizar fica mais longo e passa a mexer na pasta principal"
+      },
+      {
+        "pratica": "Comando separado task integrar",
+        "pegaria_o_caso": "Parcialmente: depende de a IA lembrar de rodar o segundo comando, o mesmo ponto que falhou",
+        "custo": "Dois comandos"
+      },
+      {
+        "pratica": "Esteira remota com PR obrigatório",
+        "pegaria_o_caso": "Sim para o push, mas não para o clone sem remoto nem para worktree esquecido",
+        "custo": "Muda o fluxo sem PR que o operador escolheu (TASK-CHORE-040)"
+      }
+    ],
+    "problema_canonico": "integração contínua com definição de pronto verificável (definition of done automatizada)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Apagar worktree e ramo é irreversível: só depois de conferir que o ramo está na main e na origin/main. Encerrar processos não pode atingir a sessão da IA.",
+      "o_que_existe_pronto_80_porcento": "resolver-gerados, posse de execução, git worktree e o roteiro manual seguido nesta sessão"
+    },
+    "impacto": "Só o mentor: o fechamento de tarefas em worktree. Projetos sem worktree_por_tarefa ficam como estão.",
+    "riscos": [
+      "Push dispara o pre-push do projeto; se ele barrar, a integração para com a tarefa fechada e integrada só localmente, e rodar o finalizar de novo retoma",
+      "Encerrar processos usa /proc no Linux; fora dele, só o caminho na linha de comando"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que fechar não deixe nada órfão; proponho automatizar no finalizar o roteiro manual que já existe no AGENTS.md, com as conferências que fiz à mão nesta sessão. Um módulo novo e a ligação no finalizar.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 2 da CHORE-067: fechar é integrar, num comando só.",
+      "a_direcao_se_mantem": true,
+      "porque": "É a correção principal contra o trabalho órfão; a CHORE-070 usa 'concluída e não integrada' para bloquear."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Núcleo §2: melhoria do próprio mentor",
+        "como_cumpre": "testes do mentor, registro em melhorias-do-pacote.md"
+      },
+      {
+        "decisao": "Fluxo de várias IAs (TASK-CHORE-040) e quem_aprova: pode fechar inclui merge e push",
+        "como_cumpre": "vira o campo fechar_inclui_push e o próprio finalizar"
+      },
+      {
+        "decisao": "Confirmação antes de ato destrutivo",
+        "como_cumpre": "apagar worktree e ramo só sob o pode fechar e depois da conferência de que tudo está na main"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "resolver-gerados",
+        "identidadeDoWorktree e posse de execução",
+        "finalizar e finalizarCoordenadora"
+      ],
+      "novos": [
+        ".mentor/scripts/integracao.ts"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "repositórios git temporários com remoto falso e casos de falha",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "github-ci",
+          "motivo": "fluxo de integração e push",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "finalizar, pasta principal e processos",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "ato destrutivo no fim; cada falha precisa parar sem perder nada",
+        "perfil": "geral",
+        "effort": "alto"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "16/10/26 11:18",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-069\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:982949) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 11:22",
+      "commit_execucao": "7b3dcc42e9967ff911b13300b8dba098113c2647",
+      "arvore_hash": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-069-testes-1792160566802.log",
+      "chave_cache": "967bbdf966931a6ae5df4bb772fb81847b61a3a9291ab2031350c0d050fd5604",
+      "digest_insumos": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "16/10/26 11:28",
+      "commit_execucao": "9e0aa0d24598454b20c539fa7718405d653c9e1e",
+      "arvore_hash": "ffdc606b6de7320247daa780b33a1a59ff4b98e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "melhoria do proprio mentor (nucleo §2)",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "16/10/26 11:28",
+  "validacao_motivo": "melhoria do proprio mentor (nucleo §2)",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--11h28--TASK-CHORE-069--estudo-humano.md",
+  "plano_do_epico": null
+}

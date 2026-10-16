@@ -345,6 +345,11 @@ export const ComparisonTable = ({
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-foreground truncate max-w-[180px]" title={tradeOff.bestIndividual.recipeName}>
                   {tradeOff.bestIndividual.recipeName}
+                  {tradeOff.bestIndividual.recipeVersion && (
+                    <span className="text-muted-foreground font-mono font-normal ml-1">
+                      ({tradeOff.bestIndividual.recipeVersion.toLowerCase().startsWith("v") ? tradeOff.bestIndividual.recipeVersion : `v${tradeOff.bestIndividual.recipeVersion}`})
+                    </span>
+                  )}
                 </span>
                 <span className="text-[11px] font-mono font-bold text-foreground">
                   {tradeOff.bestIndividual.score?.toFixed(1)} {formula.unit}
@@ -386,6 +391,11 @@ export const ComparisonTable = ({
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-foreground truncate max-w-[180px]" title={tradeOff.bestGrouped.recipeName}>
                   {tradeOff.bestGrouped.recipeName}
+                  {tradeOff.bestGrouped.recipeVersion && (
+                    <span className="text-muted-foreground font-mono font-normal ml-1">
+                      ({tradeOff.bestGrouped.recipeVersion.toLowerCase().startsWith("v") ? tradeOff.bestGrouped.recipeVersion : `v${tradeOff.bestGrouped.recipeVersion}`})
+                    </span>
+                  )}
                 </span>
                 <span className="text-[11px] font-mono font-bold text-foreground">
                   {tradeOff.bestGrouped.score?.toFixed(1)} {formula.unit}
@@ -709,7 +719,18 @@ export const ComparisonTable = ({
           >
             {expanded ? column.fullName : column.shortName}
           </Button>
-          {getCategoryBadge(categorizeAttempt(column.attempt))}
+          <div className="flex items-center gap-1">
+            {getCategoryBadge(categorizeAttempt(column.attempt))}
+            {!column.isReference && column.attempt.recipeVersion && (
+              <span
+                data-testid={`badge-version-${id}`}
+                className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-muted/60 text-muted-foreground border border-border"
+                title={`Versão da receita: ${column.attempt.recipeVersion}`}
+              >
+                {column.attempt.recipeVersion.toLowerCase().startsWith("v") ? column.attempt.recipeVersion : `v${column.attempt.recipeVersion}`}
+              </span>
+            )}
+          </div>
           {column.isBaseline && <span className="text-[9px] font-bold text-primary">BASELINE</span>}
           {column.isReference ? (
             <span className="text-[10px] font-normal text-muted-foreground">Fora do ranking · referência avaliada</span>

@@ -1,0 +1,25 @@
+{
+  "status": "awaiting-specific-portao-2-authorization",
+  "rejections": [
+    {
+      "action": "task validar / task finalizar",
+      "reason": "Automatic approval review requires specific Portao 2 authorization; implementation authorization was deemed insufficient."
+    },
+    {
+      "action": "git commit on isolated branch while task remains open",
+      "reason": "Automatic approval review treated commit as an additional persistent effect requiring specific Portao 2 authorization."
+    }
+  ],
+  "effects": "Neither rejected command ran. Task remains em-execucao; no commit/push/PR/merge was performed for this slice.",
+  "subsequent_authorization": {
+    "request": "Autoriza validar e encerrar a TASK-RF-095, commitar e abrir o PR?",
+    "user_reply": "autorizado",
+    "scope": [
+      "validar",
+      "encerrar",
+      "commit",
+      "abrir PR"
+    ],
+    "main_merge_authorized": false
+  }
+}

@@ -63,6 +63,8 @@ export function origemNaoResolve(origem: string): string | null {
       case 'INV': if (!idsInvariante.has(id)) quebrados.push(id); break
       case 'ADR': if (!nomesAdr.some((n) => n.includes(id))) quebrados.push(id); break
       case 'REV': if (!nomesRev.some((n) => n.includes(id))) quebrados.push(id); break
+      // Achado de revisao geral (RG-NNN ou RG-NNN-Axx) cita o relatorio que o registrou.
+      case 'RG': if (!nomesRev.some((n) => n.includes(id.replace(/-A\d+$/, '')))) quebrados.push(id); break
       default: quebrados.push(`${id} (familia desconhecida)`)
     }
   }

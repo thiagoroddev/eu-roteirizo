@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { sha256, computeScenarioFingerprint, computeEndpointsFingerprint, createLabRunManifest, resolveRunRoutingEngine } from "./manifest";
+import { sha256, computeScenarioFingerprint, computeEndpointsFingerprint, computeRoadGraphFingerprint, createLabRunManifest, resolveRunRoutingEngine } from "./manifest";
 import { createIndividualScenario } from "./scenario";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
+import type { Edge, NodeTurnRule, RoadGraph } from "../../../src/utils/routing/graph";
 
 describe("core/manifest.ts - Manifesto e Hashes Determinísticos", () => {
   it("computa SHA-256 correto para vetores de teste NIST conhecidos", () => {
@@ -51,6 +52,64 @@ describe("core/manifest.ts - Manifesto e Hashes Determinísticos", () => {
     const scenarioB = createIndividualScenario({ id: "scen_b", title: "B", deliveries: rawB });
 
     expect(computeScenarioFingerprint(scenarioA)).not.toBe(computeScenarioFingerprint(scenarioB));
+  });
+
+  it("identifica topologia dirigida e restrições sem depender da ordem de inserção", () => {
+    const makeGraph = (reverseInsertion = false, changeEdge = false, changeRestriction = false): RoadGraph => {
+      const coordinates: [number, { lat: number; lng: number }][] = [
+        [1, { lat: -22.9, lng: -43.2 }],
+        [2, { lat: -22.91, lng: -43.21 }],
+        [3, { lat: -22.92, lng: -43.22 }],
+      ];
+      const edges: [number, Edge[]][] = [
+        [
+          1,
+          [
+            { to: changeEdge ? 3 : 2, weight: 10, wayName: "Rua Árvore", wayId: 10 },
+            { to: 3, weight: 11, wayName: "Rua Céu", wayId: 11 },
+          ],
+        ],
+        [2, [{ to: 3, weight: 12, wayName: "Rua Brisa", wayId: 20 }]],
+        [3, []],
+      ];
+      const restrictions: [number, NodeTurnRule[]][] = [
+        [
+          2,
+          [
+            { fromWay: 10, toWay: changeRestriction ? 30 : 20, only: false },
+            { fromWay: 11, toWay: 20, only: true },
+          ],
+        ],
+      ];
+      const orderedEdges: [number, Edge[]][] = reverseInsertion ? [...edges].reverse().map(([from, outgoing]) => [from, [...outgoing].reverse()]) : edges;
+      const orderedRestrictions: [number, NodeTurnRule[]][] = reverseInsertion ? [...restrictions].reverse().map(([via, rules]) => [via, [...rules].reverse()]) : restrictions;
+      return {
+        coords: new Map(reverseInsertion ? [...coordinates].reverse() : coordinates),
+        adj: new Map(orderedEdges),
+        turnRestrictions: {
+          byNode: new Map(orderedRestrictions),
+          byViaWay: new Map(),
+        },
+      };
+    };
+
+    const baseline = computeRoadGraphFingerprint(makeGraph());
+    const historicalV1 = sha256("road-graph-v1:1:-22.900000,-43.200000;2:-22.910000,-43.210000;3:-22.920000,-43.220000");
+    expect(baseline).toHaveLength(64);
+    expect(baseline).not.toBe(historicalV1);
+    expect(computeRoadGraphFingerprint(makeGraph(true))).toBe(baseline);
+    expect(computeRoadGraphFingerprint(makeGraph(false, true))).not.toBe(baseline);
+    expect(computeRoadGraphFingerprint(makeGraph(false, false, true))).not.toBe(baseline);
+    const reversedDirection = makeGraph();
+    reversedDirection.adj.set(
+      1,
+      reversedDirection.adj.get(1)!.filter((edge) => edge.to !== 2)
+    );
+    reversedDirection.adj.set(2, [{ to: 1, weight: 10, wayName: "Rua Árvore", wayId: 10 }, ...reversedDirection.adj.get(2)!]);
+    expect(computeRoadGraphFingerprint(reversedDirection)).not.toBe(baseline);
+    const viaWayGraph = makeGraph();
+    viaWayGraph.turnRestrictions?.byViaWay.set(40, [{ fromWay: 10, viaWay: 40, toWay: 20, only: true }]);
+    expect(computeRoadGraphFingerprint(viaWayGraph)).not.toBe(baseline);
   });
 
   it("cria manifesto completo com tentativas e metadados estruturados", () => {

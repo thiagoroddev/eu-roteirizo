@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "runId": "probe-local-time-normal-open",
+  "exitCode": 1,
+  "findings": [
+    {
+      "code": "legacy-manifest",
+      "classification": "measurement-limit",
+      "message": "Manifesto legado: somente os campos disponíveis foram aferidos."
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_imported-order-grouped"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-grouped-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-grouped-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_two-opt-grouped-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_relocate-grouped-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_spike-grouped-lab-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "code": "time-breakdown-missing",
+      "classification": "contract-violation",
+      "message": "Parcelas temporais presentes na matriz do mesmo perfil desapareceram na perna.",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "code": "matrix-domain-missing",
+      "classification": "insufficient-evidence",
+      "message": "Matriz não cobre as âncoras/extremos desta tentativa; não substituir custo agrupado pelo custo de entrega individual.",
+      "attemptId": "probe-local-time-normal-open_ortools-grouped-v1"
+    }
+  ],
+  "coverage": [
+    {
+      "scope": "source-identity",
+      "status": "checked"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-individual"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-reference"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike003-individual-lab-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-road-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-road-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-directed-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-grouped"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-grouped"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_imported-order-grouped"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_imported-order-grouped"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_nearest-neighbor-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_cheapest-insertion-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_two-opt-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_two-opt-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_relocate-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_relocate-grouped-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_spike-grouped-lab-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "scope": "exact-sequence",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-individual-v1"
+    },
+    {
+      "scope": "delivery-coverage",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-grouped-v1"
+    },
+    {
+      "scope": "leg-continuity",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-grouped-v1"
+    },
+    {
+      "scope": "operational-parcels",
+      "status": "checked",
+      "attemptId": "probe-local-time-normal-open_ortools-grouped-v1"
+    },
+    {
+      "scope": "matrix-cost",
+      "status": "inconclusive",
+      "attemptId": "probe-local-time-normal-open_ortools-grouped-v1"
+    }
+  ],
+  "limitations": [
+    "Enumeração limitada a oito entregas; certifica apenas tempo veicular da matriz fornecida.",
+    "Sem evidência geográfica independente, não certifica legalidade do OSM, map matching, atendimento real ou desempenho.",
+    "Identidade entre formatos usa multiconjunto de rastreios estáveis; quantidade de pontos não precisa coincidir com quantidade de pacotes.",
+    "Somas conferem conservação e custos por par; não recalculam serviço/caminhada a partir de regras de campo.",
+    "Tolerâncias: 0,001 s e 0,02 m. Código 0 indica ausência de violação somente nos escopos aferidos."
+  ],
+  "inputs": [
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/probe-local-time-normal-open.json",
+      "sha256": "2a48c3da82c5dacf084ddcf9173f60af49f6abe14de6122d177587e6e8e35354",
+      "bytes": 382046
+    },
+    {
+      "path": "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-time-normal-open.json",
+      "sha256": "598899cd9a873a2fccda8bf74a1caf4957fe5b42c7a7ed8585f895b6a63a1aa3",
+      "bytes": 21670
+    }
+  ]
+}

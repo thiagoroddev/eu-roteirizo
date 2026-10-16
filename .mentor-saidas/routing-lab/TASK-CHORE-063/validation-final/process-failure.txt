@@ -1,0 +1,66 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts (6 tests | 1 failed) 15ms
+     ✓ aprova requisição válida e bem-formada 2ms
+     ✓ rejeita matriz vazia ou com dimensões inconsistentes 0ms
+     ✓ rejeita identificadores duplicados 0ms
+     ✓ rejeita startIndex ou endIndex fora dos limites 0ms
+     ✓ comprova assimetria direcional na fixture sintética 1ms
+     × executa spike_solver.py e resolve matriz assimétrica com status discriminatório 8ms
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts (7 tests | 3 skipped) 174ms
+     ✓ detecta passivamente serviço offline sem lançar exceção 11ms
+     ✓ retorna status FAILED e diagnóstico amigável para requisição com serviço offline 4ms
+     ✓ rejeita requisição mal-formada antes de disparar rede 0ms
+     ✓ aceita startIndex nulo em requisicoes de inicio livre 0ms
+     ↓ responde health check positivo quando servidor está em execução
+     ↓ resolve requisição de matriz dirigida via HTTP retornando rota e custos corretos
+     ↓ resolve requisicao de matriz dirigida com inicio livre via HTTP
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 9 passed | 3 skipped (13)
+   Start at  06:14:24
+   Duration  774ms (transform 90ms, setup 205ms, import 56ms, tests 189ms, environment 716ms)
+
+JSON report written to /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-failure.json
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts --reporter=default --reporter=json --outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation-final/process-failure.json
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts > OR-Tools Client & Server · Integração Real Local
+Error: Servidor OR-Tools indisponível com /tmp/routing-lab-negative-ssw1ezbp/python-fails. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.
+
+intentional-python-failure
+
+ ❯ __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts:93:11
+     91|       await new Promise((r) => setTimeout(r, 150));
+     92|     }
+     93|     throw new Error(`Servidor OR-Tools indisponível com ${pythonPath}.…
+       |           ^
+     94|   }, 10000);
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts > OR-Tools Spike · Prova de Conceito com Solver Python > executa spike_solver.py e resolve matriz assimétrica com status discriminatório
+AssertionError: Falha na integração OR-Tools com /tmp/routing-lab-negative-ssw1ezbp/python-fails. Configure ROUTING_LAB_PYTHON e instale routing-lab/requirements-ortools.txt.
+
+stdout: 
+stderr: intentional-python-failure
+: expected 42 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 42
+
+ ❯ __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts:72:39
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -13,6 +13,17 @@ const createMockDelivery = (id: string): NormalizedDelivery => ({
   importedSequence: 1,
 });
 
+const createRouteLeg = (fromDeliveryId: string | null, toDeliveryId: string | null): RouteLeg => ({
+  fromDeliveryId,
+  toDeliveryId,
+  vehiclePathCoordinates: [],
+  vehicleDistanceMeters: 100,
+  vehicleDurationSeconds: 10,
+  walkDistanceMeters: 0,
+  status: "connected",
+  streetNames: [],
+});
+
 const createMockScenario = (deliveries: NormalizedDelivery[], endpoints?: ScenarioEndpoints): Scenario => ({
   id: "test-scenario",
   revision: 1,
@@ -103,12 +114,60 @@ describe("validation.ts - Validação de Integridade da Rota", () => {
       streetNames: [],
     };
 
-    const res = validateRouteIntegrity(scenario, ["D1", "D2", "D3"], undefined, [brokenLeg]);
+    const res = validateRouteIntegrity(scenario, ["D1", "D2", "D3"], undefined, [brokenLeg, createRouteLeg("D2", "D3")]);
 
     expect(res.isValid).toBe(false);
     expect(res.missingLegs).toHaveLength(1);
     expect(res.missingLegs[0]).toEqual({ fromDeliveryId: "D1", toDeliveryId: "D2" });
     expect(res.errors.some((e) => e.includes('Perna desconectada ou inválida entre "D1" e "D2"'))).toBe(true);
+  });
+
+  it("rejeita a omissão de um arco intermediário mesmo com sequência completa", () => {
+    const fourDeliveryScenario = createMockScenario(["D1", "D2", "D3", "D4"].map(createMockDelivery));
+    const legs = [createRouteLeg("D1", "D2"), createRouteLeg("D3", "D4")];
+
+    const result = validateRouteIntegrity(fourDeliveryScenario, ["D1", "D2", "D3", "D4"], undefined, legs);
+
+    expect(result.isValid).toBe(false);
+    expect(result.validity).toBe("invalid");
+    expect(result.errors.join(" ")).toMatch(/pernas.*sequência|sequência.*pernas/i);
+  });
+
+  it.each([
+    ["arco extra", [createRouteLeg("D1", "D2"), createRouteLeg("D2", "D3"), createRouteLeg("D3", "D4"), createRouteLeg("D4", "D1")]],
+    ["arco duplicado", [createRouteLeg("D1", "D2"), createRouteLeg("D1", "D2"), createRouteLeg("D2", "D3"), createRouteLeg("D3", "D4")]],
+    ["arcos reordenados", [createRouteLeg("D1", "D2"), createRouteLeg("D3", "D4"), createRouteLeg("D2", "D3")]],
+  ])("rejeita %s", (_label, legs) => {
+    const fourDeliveryScenario = createMockScenario(["D1", "D2", "D3", "D4"].map(createMockDelivery));
+    const result = validateRouteIntegrity(fourDeliveryScenario, ["D1", "D2", "D3", "D4"], undefined, legs as RouteLeg[]);
+
+    expect(result.isValid).toBe(false);
+    expect(result.validity).toBe("invalid");
+  });
+
+  it("considera extremos externos e retorno à origem na cadeia esperada", () => {
+    const twoDeliveryScenario = createMockScenario(["D1", "D2"].map(createMockDelivery));
+    const externalEndpoints: ScenarioEndpoints = {
+      start: { kind: "externalCoordinate", externalCoordinate: { lat: 0, lng: 0 } },
+      end: { kind: "externalCoordinate", externalCoordinate: { lat: 1, lng: 1 } },
+    };
+    const externalLegs = [createRouteLeg(null, "D1"), createRouteLeg("D1", "D2"), createRouteLeg("D2", null)];
+    const external = validateRouteIntegrity(twoDeliveryScenario, ["D1", "D2"], externalEndpoints, externalLegs);
+    const returnToOrigin = validateRouteIntegrity(twoDeliveryScenario, ["D1", "D2"], { start: { kind: "free" }, end: { kind: "returnToOrigin" } }, [
+      createRouteLeg("D1", "D2"),
+      createRouteLeg("D2", null),
+    ]);
+
+    expect(external.isValid).toBe(true);
+    expect(returnToOrigin.isValid).toBe(true);
+  });
+
+  it("distingue pernas não informadas de uma lista explicitamente vazia", () => {
+    const twoDeliveryScenario = createMockScenario(["D1", "D2"].map(createMockDelivery));
+
+    expect(validateRouteIntegrity(twoDeliveryScenario, ["D1", "D2"]).isValid).toBe(true);
+    expect(validateRouteIntegrity(twoDeliveryScenario, ["D1", "D2"], undefined, []).isValid).toBe(false);
+    expect(validateRouteIntegrity(createMockScenario([createMockDelivery("D1")]), ["D1"], undefined, []).isValid).toBe(true);
   });
 
   it("rejeita pontos duplicados desconhecidos e pacotes perdidos", () => {

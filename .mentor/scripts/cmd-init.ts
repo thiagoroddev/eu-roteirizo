@@ -107,7 +107,7 @@ export function inicializar(): void {
     `${NOME_DOS_DOCUMENTOS}/requisitos/implementados.md merge=ours`,
     `${NOME_DOS_DOCUMENTOS}/tarefas/backlog.md merge=ours`,
     `${NOME_DOS_DOCUMENTOS}/tarefas/reserva.md merge=ours`,
-    `${NOME_DOS_DOCUMENTOS}/tarefas/concluidas/0-indice.md merge=ours`,
+    `${NOME_DOS_DOCUMENTOS}/tarefas/concluidas/0-indice*.md merge=ours`,
     '# recusas.jsonl usa union: duplicatas de append entre branches sao toleradas no log',
     `${NOME_DOS_DOCUMENTOS}/tarefas/recusas.jsonl merge=union`,
   ].join('\n')

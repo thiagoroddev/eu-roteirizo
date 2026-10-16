@@ -1,0 +1,26 @@
+{
+  "baseCommit": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+  "runtime": {
+    "node": "25.9.0",
+    "python": "3.14.4",
+    "ortools": "9.15.6755"
+  },
+  "scope": "C1 source fingerprints, not an execution-wide graph/HTTP provenance contract",
+  "sources": {
+    "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts": "5130b9e08d31c93d36283be345a7fdcdf7e4e86a48392a3dd5083d15a1847384",
+    "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts": "f4e455be213de642dc5c6aca71304d037c548fbd10248ddc39c50d344118156e",
+    "__utilidades-back-office__/routing-lab/node/run.ts": "7f41e84dd2775a307061490bd65daa776a027236a498286dc24869b7da27fa19",
+    "__utilidades-back-office__/routing-lab/node/run.test.ts": "6ff85843687a7af79785290ea3bc0ea3ebafcf850b270baeab3bd6879ea74e47",
+    "__utilidades-back-office__/routing-lab/browser/lab.worker.ts": "dac001319ab2187f3429b68eba3626dc451980d560a3deaa5f1c621be6010c60",
+    "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts": "cc2df267183ec6297adfa7da730d5d44615e58d5ea52314844a43154ee655914",
+    "__utilidades-back-office__/routing-lab/browser/workerProtocol.ts": "bf151e5fd5001c5fb28735b442acc75cf6237fb89aa15099b564a5d7fdfd10a0"
+  },
+  "branch": "codex/lab-execution-final",
+  "executionCommitBase": "2064e8d0e4190c45def5ca75d5fb4321d397f1de",
+  "gateEvidenceSha256": {
+    "final-types.txt": "d9e8b412ad1d3c73e79649c23036ffa914ac8e5328616b6391a9622cd5219b2b",
+    "final-lint.txt": "0793cae537065a49facf6ac352a07977c23ea38fd646de8cffe9d49d116f3b3c",
+    "final-full-suite.txt": "2948079a10ccb5d91fa0afa107ca50e55f20849be2b4ed33a5e6075693fb226a",
+    "final-build.txt": "f733dda1fac881cd18a3bd65fe5be367534ee4c224ccb894cd1935ef71c4e826"
+  }
+}

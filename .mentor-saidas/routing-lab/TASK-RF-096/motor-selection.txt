@@ -1,0 +1,9 @@
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+
+ Test Files  2 passed (2)
+      Tests  62 passed (62)
+   Start at  18:40:24
+   Duration  972ms (transform 513ms, setup 224ms, import 584ms, tests 66ms, environment 703ms)

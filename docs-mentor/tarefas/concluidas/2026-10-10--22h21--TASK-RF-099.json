@@ -1,0 +1,413 @@
+{
+  "id": "TASK-RF-099",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Capturar chamadas HTTP do OR-Tools no diário incremental do laboratório",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [
+    "TASK-RF-098"
+  ],
+  "ordem_motivo": "O contrato versionado e o writer incremental da TASK-RF-098 fornecem o runId, sequência e diário nos quais os eventos do solver serão correlacionados.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Instrumentação interna da bancada para registrar proveniência e resposta do serviço de sequenciamento, dentro da iniciativa científica TASK-BG-075; não acrescenta regra de negócio do produto.",
+  "criada_em": "10/10/26 21:37",
+  "iniciada_em": "10/10/26 21:37",
+  "commit_base": "8e45299ca49197779ade9b3e70634bf770f7a635",
+  "concluida_em": "10/10/26 22:21",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/runEvents.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/README.md",
+      ".mentor/processos/revisao.md",
+      ".mentor/skills/revisao/SKILL.md",
+      "docs-mentor/contexto.json",
+      "docs-mentor/requisitos/requisitos.json",
+      ".agents/skills/.mentor-skills.json",
+      ".agents/skills/revisao/SKILL.md",
+      ".claude/skills/.mentor-skills.json",
+      ".claude/skills/revisao/SKILL.md",
+      "docs-mentor/contexto.md",
+      ".mentor-saidas/routing-lab/TASK-RF-099/"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O solver HTTP OR-Tools emite provider.request, provider.response e provider.error tipados no envelope existente, com hashes, método/path sanitizado e correlação ao attemptId/recipeId.",
+        "teste": "providers/ortoolsClient.test.ts: fetch fakes para sucesso, HTTP não-2xx e transporte; conferir payload, hash, path, status, duração HTTP e tentativa correlata."
+      },
+      {
+        "texto": "Os corpos HTTP efetivos de /solve ficam disponíveis para reprodução, inclusive endereço/número e IDs canônicos de localização; esses dados operacionais não são ocultados no routing-lab quando não associados a pessoa. Hostname, credenciais e query string são excluídos; nome, telefone, CPF e identificadores que vinculem a uma pessoa não entram nos eventos. Erro do event sink atravessa o client e não vira falha normal do solver.",
+        "teste": "providers/ortoolsClient.test.ts e core/runner.test.ts: confirmar endereço/número preservados em request/response, URL com segredo ausente e sink que falha propagado em vez de attempt FAILED."
+      },
+      {
+        "texto": "O CLI grava eventos do solver no mesmo events.ndjson e declara ortools-http em captureCoverage, removendo essa lacuna de captureLimitations.",
+        "teste": "node/run.test.ts: tentativa OR-Tools com fetch fake, sequência contínua, correlação attemptId e evento terminal sem rede externa."
+      },
+      {
+        "texto": "Publisher ligado/desligado conserva request/resposta, sequência, métricas, score, elegibilidade e status; durationMs HTTP é distinto do solveDurationMs interno.",
+        "teste": "providers/ortoolsClient.test.ts e core/runner.test.ts: comparar outputs determinísticos com e sem captura."
+      },
+      {
+        "texto": "Apenas POST /solve durante tentativa é atribuído à receita; health-checks fora da tentativa mantêm o contrato atual.",
+        "teste": "providers/ortoolsClient.test.ts: confirmar o path instrumentado e preservar checkOrtoolsServiceHealth."
+      }
+    ],
+    "pedido_original": "O mantenedor autorizou continuar a C2b depois da captura incremental do CLI. O pedido original é deixar de copiar logs após descobrir erros e obter evidências dos cálculos executados pelo laboratório. Esta fatia cobre o POST /solve do OR-Tools, explicitamente fora da cobertura da TASK-RF-098. O mantenedor definiu que, no routing-lab pessoal sem associação a uma pessoa, endereços e números são dados operacionais necessários para reproduzir roteirização e não devem ser ocultados; a revisão só deve apontar nomes ou identificadores que efetivamente identifiquem pessoas.",
+    "solucao_sugerida": "Propagar publisher de eventos e attemptId do runner até a receita e permitir que o cliente OR-Tools emita request/response/error no LabRunEvent existente, capturando os corpos HTTP integrais e sanitizando URL/credenciais.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Observador opcional de domínio no cliente OR-Tools, correlacionado pelo contexto de tentativa.",
+        "pegaria_o_caso": "Sim; captura o request e a resposta efetivamente consumidos pelo solver na fronteira que hoje perde essa proveniência.",
+        "custo": "Pequena extensão do contexto de receita e do cliente, coberta por testes de borda."
+      },
+      {
+        "pratica": "Interceptador global de fetch para todas as chamadas HTTP.",
+        "pegaria_o_caso": "Parcialmente; observa transporte, mas perde qual tentativa/receita consumiu a chamada e pode capturar health-checks ou tráfego alheio.",
+        "custo": "Acoplamento global, correlação frágil e maior risco de registrar segredo de URL."
+      },
+      {
+        "pratica": "Pino/OpenTelemetry sem extensão do contrato do laboratório.",
+        "pegaria_o_caso": "Não por si só; fornece transporte genérico, mas não associa matriz, payload e resposta à tentativa persistida.",
+        "custo": "SDK/exportador adicional e operação sem remover o plumbing do domínio."
+      }
+    ],
+    "problema_canonico": "Proveniência e correlação de chamada HTTP a serviço de otimização em execução experimental reproduzível.",
+    "discordancia": {
+      "o_que_faria_diferente": "Manter captura no cliente OR-Tools com callback opcional; evitar interceptador global.",
+      "o_que_preocupa": "O corpo de /solve inclui matriz O(n²), duplica parte da evidência e a leitura/cópia afeta o tempo observado.",
+      "o_que_existe_pronto_80_porcento": "LabRunEvent v1, writer NDJSON, callbacks do runner, cliente OR-Tools e testes locais do servidor Python."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "JSON Lines/NDJSON para evento local incremental, já adotado pela RF-098.",
+        "Pino para log local e OpenTelemetry Logs para exportação distribuída; são genéricos e não resolvem semântica de solver/tentativa."
+      ],
+      "motivo_descarte": "O contrato científico do laboratório já é o artefato que auditoria e replay precisam consumir. Trocar transporte não captura payloads nem a correlação com tentativa.",
+      "o_que_resta_construir": "Instrumentar /solve, correlacionar request/response/error e provar sucesso, erro, URL sanitizada e não interferência."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "NDJSON, SHA-256, client HTTP e ambiente de teste OR-Tools local; nenhum backend é necessário.",
+      "custo_estimado": "Sem licença nem pacote novo.",
+      "dependencias_ou_infra": "Fakes determinísticos nos unit tests; serviço local já existente somente para smoke opcional.",
+      "tempo_substituido": "Substitui copiar à mão payload e resposta após erro, sem substituir análise humana do resultado."
+    },
+    "impacto": "Apenas routing-lab: contrato de evento, contexto de receita, runner, cliente/receitas OR-Tools e adaptador CLI. Não altera solver Python nem decisões de rota do produto.",
+    "riscos": [
+      "Corpos de matriz O(n²) ampliam o diário; cópia afeta tempo observado, não usar como benchmark.",
+      "URL/diagnóstico pode conter host ou segredo; persistir path e mensagem sanitizada, sem headers/URL completa.",
+      "Erro do writer pode ser classificado como solver offline; preservar erro tipado de sink em toda a cadeia.",
+      "IDs técnicos do nó não são pacotes: cinco pacotes em três endereços continuam três pontos."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "M/G: esta fatia cobre uma fronteira isolada de C2b, POST /solve, ligada ao diário já criado. Worker/browser, Overpass, decisões internas e campanha automática ficam em fatias próprias; contrato e writer são reutilizados.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Um endereço canônico rua+número é um ponto; pacotes permanecem individualizados, então cinco pacotes podem corresponder a três nós.",
+        "onde_foi_escrita": "TASK-BG-075 e planos TASK-RF-095/097/098.",
+        "o_que_elimina_nesta_tarefa": "O payload registra pontos/paradas efetivamente enviados; packageCount não é tratado como nodeCount.",
+        "reconfirmada": true,
+        "porque": "A captura observa o request sem alterar geração, agrupamento ou interpretação dos pacotes."
+      },
+      {
+        "restricao": "Captura não altera custo, ranking, sequência, elegibilidade, agrupamento ou motores de produção.",
+        "onde_foi_escrita": "TASK-BG-075 e TASK-RF-098.",
+        "o_que_elimina_nesta_tarefa": "Publisher opcional e comparação com/sem observador conferem equivalência.",
+        "reconfirmada": true,
+        "porque": "Esta fatia trata proveniência HTTP, não otimização."
+      },
+      {
+        "restricao": "Testes automatizados de rede não dependem de serviço externo.",
+        "onde_foi_escrita": ".mentor/processos/teste.md e tarefas anteriores do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Fakes cobrem sucesso, HTTP, transporte e cancelamento; smoke local é separado.",
+        "reconfirmada": true,
+        "porque": "O gate deve ser reprodutível sem rede."
+      },
+      {
+        "restricao": "Não incluir nome ou CPF de destinatário em .mentor-saidas.",
+        "onde_foi_escrita": ".mentor-saidas/LEIA-ME.md e TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Capturar apenas request/response técnicos do solver, sem serializar destinatários.",
+        "reconfirmada": true,
+        "porque": "Identidade pessoal não é necessária à reprodução."
+      },
+      {
+        "restricao": "ADR-012 exige fatiar a iniciativa XG por fronteiras e executar ondas sequenciais.",
+        "onde_foi_escrita": "docs-mentor/arquitetura/ADR/ADR-012.md e plano TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Esta tarefa cobre apenas /solve; Worker, Overpass e auditor automático seguem fora do escopo.",
+        "reconfirmada": true,
+        "porque": "A fronteira HTTP é testável sem concluir telemetria total."
+      },
+      {
+        "restricao": "Na evidência do routing-lab, endereço e número sem associação pessoal são dados operacionais de localização, não dados pessoais; não ocultá-los por si sós.",
+        "onde_foi_escrita": ".mentor/processos/revisao.md, .mentor/skills/revisao/SKILL.md, docs-mentor/contexto.json e RNF-21.",
+        "o_que_elimina_nesta_tarefa": "Preservar endereço e número nos payloads e sequências HTTP do OR-Tools para reprodução e análise do resultado.",
+        "reconfirmada": true
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-RF-099/",
+      "casos": "Fetch fake para sucesso, HTTP não-2xx, rede, cancelamento e erro do sink; runner/CLI provam correlação e equivalência; serviço local fixado pode gerar smoke. Typecheck, lint, suíte completa e build. Nenhum benchmark usa duração instrumentada."
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Captura correlacionada de request/response/error do POST /solve no diário CLI, complementando matriz e Valhalla da RF-098.",
+      "a_direcao_se_mantem": true,
+      "porque": "Conclui outra fronteira de C2b sem afirmar captura total; Worker/browser, Overpass e campanhas automáticas seguem pendentes."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Dividir C2b por fronteiras independentes; entregar uma captura antes da próxima."
+      },
+      {
+        "adr": "ADR-002",
+        "aplicacao": "Preservar matriz e sequências dirigidas, sem simetrizar custos."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "core/runEvents.ts: envelope, hashes e sequência.",
+        "core/runner.ts: callbacks de tentativa e publisher CLI.",
+        "core/recipe.ts: contexto compartilhado.",
+        "providers/ortoolsClient.ts: POST /solve, timeout, cancelamento e resposta.",
+        "algorithms/ortoolsRecipe.ts: request real e conversão da resposta.",
+        "providers/ortoolsClient.test.ts: testes offline e integração Python local.",
+        "node/run.ts: writer e declaração de cobertura."
+      ],
+      "novos": [
+        {
+          "artefato": "Eventos de provedor OR-Tools e contexto de tentativa.",
+          "local": "core/runEvents.ts e core/recipe.ts",
+          "motivo": "Falta associar request/resposta do solver ao run e à receita de origem."
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Refinar C2b por fronteira e critérios científicos.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Aplicar ADR-012 e manter núcleo compartilhável.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Evoluir contrato de evento e fronteira cliente/serviço.",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Contraprovas offline de HTTP e não interferência.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Conferir invariância de matriz e custos do solver.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar contrato e evidência antes do fechamento.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Evento atravessa runner, contexto de receita, client HTTP e writer, preservando tentativa de origem.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "É preciso separar duração HTTP da duração do solver, eventos reais de erro do sink e provar saída inalterada.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "alto"
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "10/10/26 22:17",
+      "commit_execucao": "8e45299ca49197779ade9b3e70634bf770f7a635",
+      "arvore_hash": "3d0ae224544fda217c10c801d62e935959f06329",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-099-tipos-1791681431910.log",
+      "chave_cache": "84ac63ca524cd446efa8245397187b64cb8277d11deb0be8d87fa019d3637f7f",
+      "digest_insumos": "3d0ae224544fda217c10c801d62e935959f06329",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "10/10/26 22:17",
+      "commit_execucao": "8e45299ca49197779ade9b3e70634bf770f7a635",
+      "arvore_hash": "3d0ae224544fda217c10c801d62e935959f06329",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-099-lint-1791681456247.log",
+      "chave_cache": "cd715cefed07cddcde43ed77417fef3ef1b4811ba22e2061dbea74827e6bc44b",
+      "digest_insumos": "3d0ae224544fda217c10c801d62e935959f06329",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /home/th/.codex/worktrees/rf099-ortools-events/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:279382) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 22:18",
+      "commit_execucao": "8e45299ca49197779ade9b3e70634bf770f7a635",
+      "arvore_hash": "3d0ae224544fda217c10c801d62e935959f06329",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-099-testes-1791681495606.log",
+      "chave_cache": "7f6c7ca8a0e65c7c666ef7e08f0bd108e2d7a9b1af0b6934ed5415bb72abea3a",
+      "digest_insumos": "3d0ae224544fda217c10c801d62e935959f06329",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 22:18",
+      "commit_execucao": "8e45299ca49197779ade9b3e70634bf770f7a635",
+      "arvore_hash": "3d0ae224544fda217c10c801d62e935959f06329",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-099-build-1791681511145.log",
+      "chave_cache": "698c1952a0bf3e421c79c588ad7d1131da24d52baffe15e3bb3eff79e7937624",
+      "digest_insumos": "3d0ae224544fda217c10c801d62e935959f06329",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 22:20",
+      "commit_execucao": "8e45299ca49197779ade9b3e70634bf770f7a635",
+      "arvore_hash": "3d0ae224544fda217c10c801d62e935959f06329",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Não há alteração de tela, gesto, PWA, mapa ou deploy nesta fatia. A captura do POST /solve foi validada automaticamente e em smoke local do runner real contra o bridge OR-Tools; os quatro gates do projeto passaram, sem mudança de cálculo ou sequência.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 22:20",
+  "validacao_motivo": "Não há alteração de tela, gesto, PWA, mapa ou deploy nesta fatia. A captura do POST /solve foi validada automaticamente e em smoke local do runner real contra o bridge OR-Tools; os quatro gates do projeto passaram, sem mudança de cálculo ou sequência.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-10--22h21--TASK-RF-099--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 22:20",
+    "commit_base": "8e45299ca49197779ade9b3e70634bf770f7a635",
+    "digest_do_codigo": "3d5cb472e0a4fbe00a7676706cae2b1f74fa2087441a110ae445cd0a82e03526",
+    "duracao_ms": 2108,
+    "linhas_adicionadas": 1707,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/runEvents.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/artifact-sha256.json",
+      ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/events.ndjson",
+      ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/smoke-harness.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/summary.json",
+      ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/vitest.config.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/artifact-sha256.json",
+        ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/events.ndjson",
+        ".mentor-saidas/routing-lab/TASK-RF-099/smoke-ortools/summary.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Revisao final leve da TASK-RF-099 contra o commit-base 8e45299: cliente HTTP OR-Tools, propagacao do publisher/attemptId pelas receitas individual e agrupada, envelope e gravacao incremental, cobertura CLI, testes fake e harness local isolado. Verificados os eventos persistidos (dois pares request/response HTTP 200 em /solve, hashes e attemptIds correspondentes, 60 sequencias contiguas), resumo da rodada e limite do grafo sintetico. A regra aprovada pelo mantenedor foi aplicada: endereco, numero, CEP, coordenada e ID canonico isolados sao dados operacionais reproduziveis, sem achado de privacidade enquanto nao associados a pessoa; nenhum nome, telefone, CPF ou identificador pessoal foi introduzido. A revisao anterior que classificou del_addr isolado como dado pessoal foi revogada e substituida. Lint nas linhas novas, TypeScript, suite completa, build e smoke local passaram. Esta e revisao leve da sessao implementadora, nao REV independente.",
+    "achados": []
+  },
+  "solucao_sugerida": "Propagar publisher de eventos e attemptId do runner até a receita e permitir que o cliente OR-Tools emita request/response/error no LabRunEvent existente, com payload HTTP integral e URL sanitizada.",
+  "memoria_operacional": {
+    "resultado": "TASK-RF-099 conclui a captura correlacionada das chamadas HTTP do OR-Tools no diário do laboratório; todos os gates passaram e a revisão não encontrou defeitos.",
+    "aprendizados": [
+      "O smoke local precisa ficar fora da descoberta automática global porque depende de um bridge Python ativo; use config dedicado e guarde eventos, resumo e hashes.",
+      "Executar receitas com observabilidade mede a chamada e adiciona custo de serialização/gravação; não use esta rodada sintética como benchmark de eficiência.",
+      "Endereço, número e ID de localização isolados são dados operacionais neste projeto; revisão deve procurar vínculo real com pessoas, não ocultar a entrada necessária à reprodução."
+    ],
+    "limites_conhecidos": [
+      "Eventos do Worker/browser, tráfego Overpass e decisões internas do solver C++ ainda não são capturados.",
+      "O smoke usa grafo sintético e quatro entregas artificiais; não valida a correção do caso de Ipanema nem eficiência de receita.",
+      "O ambiente desta sessão não tinha o executável tsx instalado, apesar de estar declarado no lockfile; a reprodução ocorreu por Vitest com Python/OR-Tools local disponível."
+    ]
+  }
+}

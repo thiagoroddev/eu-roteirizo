@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-10-09T07:15:33.050Z",
+  "completedAt": "2026-10-09T07:15:33.282Z",
+  "sourceSha": "63fcf58",
+  "recipes": [
+    "imported-order-individual",
+    "spike003-individual-reference",
+    "spike003-individual-lab-v1",
+    "nearest-neighbor-road-v1",
+    "cheapest-insertion-road-v1",
+    "two-opt-directed-v1",
+    "relocate-v1",
+    "imported-order-grouped",
+    "nearest-neighbor-grouped-v1",
+    "cheapest-insertion-grouped-v1",
+    "two-opt-grouped-v1",
+    "relocate-grouped-v1",
+    "spike-grouped-lab-v1",
+    "ortools-individual-v1",
+    "ortools-grouped-v1"
+  ],
+  "runCount": 11,
+  "attemptCount": 163,
+  "checkCount": 561,
+  "passed": 555,
+  "failed": [
+    {
+      "name": "probe-local-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-time-fixed-end/ortools-individual-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "probe-local-time-fixed-end/ortools-grouped-v1/coverage",
+      "actual": [],
+      "expected": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "pass": false
+    },
+    {
+      "name": "xlsx-roundtrip/package-conservation",
+      "actual": 3,
+      "expected": 5,
+      "pass": false
+    },
+    {
+      "name": "cli/configuration-options-recipes",
+      "actual": false,
+      "expected": true,
+      "pass": false
+    }
+  ],
+  "hashes": {
+    "normal-open": "ca4d24b25158ef47577f06b9edb4372e8c02abb8a6367d0a4271ab8e00f58a39",
+    "fixed-end": "59c8f581daf13483447276b0a4210f3e9ea0e0e329685ef3d4818c542c19d635",
+    "closed-return": "b774c2a6db9738503828ae4096708d0c3d8f520c4132c99cd62b536269e5b567",
+    "multi-package": "e6b9da471f8aa0c798b983d5e5eb58dc00fc59916c73bdbf9d1ae7a63b3d57a4",
+    "coincident": "99a5672143538b62a1f20b3c6e5988cd1bf62a74349287c462868c94c33637a8"
+  }
+}

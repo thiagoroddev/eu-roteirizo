@@ -1,0 +1,4046 @@
+[
+  {
+    "matrixId": "deliveries",
+    "durationMs": 1.2888500000117347,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "del_syn_pt_001",
+        "pointCount": 8,
+        "completedPairs": 8,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_001",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_001",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "del_syn_pt_002",
+        "pointCount": 8,
+        "completedPairs": 16,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_002",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_002",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "del_syn_pt_003",
+        "pointCount": 8,
+        "completedPairs": 24,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_003",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_003",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 3,
+        "fromId": "del_syn_pt_004",
+        "pointCount": 8,
+        "completedPairs": 32,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_004",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_004",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 4,
+        "fromId": "del_syn_pt_005",
+        "pointCount": 8,
+        "completedPairs": 40,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_005",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_005",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 5,
+        "fromId": "del_syn_pt_006",
+        "pointCount": 8,
+        "completedPairs": 48,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_006",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_006",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 6,
+        "fromId": "del_syn_pt_007",
+        "pointCount": 8,
+        "completedPairs": 56,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_007",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_007",
+            "toId": "del_syn_pt_008",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 7,
+        "fromId": "del_syn_pt_008",
+        "pointCount": 8,
+        "completedPairs": 64,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_002",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_003",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_004",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_006",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_007",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "del_syn_pt_008",
+            "toId": "del_syn_pt_008",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "matrixId": "stops",
+    "durationMs": 1.1815590000041993,
+    "rows": [
+      {
+        "rowIndex": 0,
+        "fromId": "stop_syn_pt_005",
+        "pointCount": 8,
+        "completedPairs": 8,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_005",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_005",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 1,
+        "fromId": "stop_syn_pt_004",
+        "pointCount": 8,
+        "completedPairs": 16,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_004",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_004",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 2,
+        "fromId": "stop_syn_pt_003",
+        "pointCount": 8,
+        "completedPairs": 24,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_003",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_003",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 3,
+        "fromId": "stop_syn_pt_002",
+        "pointCount": 8,
+        "completedPairs": 32,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_002",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_002",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 4,
+        "fromId": "stop_syn_pt_001",
+        "pointCount": 8,
+        "completedPairs": 40,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2560,
+              "durationSeconds": 369,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1920,
+              "durationSeconds": 276,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_001",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_001",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 5,
+        "fromId": "stop_syn_pt_008",
+        "pointCount": 8,
+        "completedPairs": 48,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_008",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_008",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 6,
+        "fromId": "stop_syn_pt_007",
+        "pointCount": 8,
+        "completedPairs": 56,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_007",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_007",
+            "toId": "stop_syn_pt_006",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "rowIndex": 7,
+        "fromId": "stop_syn_pt_006",
+        "pointCount": 8,
+        "completedPairs": 64,
+        "totalPairs": 64,
+        "cells": [
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_005",
+            "provider": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2652,
+              "durationSeconds": 382,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_004",
+            "provider": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 2042,
+              "durationSeconds": 294,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_003",
+            "provider": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1456,
+              "durationSeconds": 210,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_002",
+            "provider": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 945,
+              "durationSeconds": 136,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_001",
+            "provider": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 695,
+              "durationSeconds": 100,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_008",
+            "provider": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 1280,
+              "durationSeconds": 184,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_007",
+            "provider": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            },
+            "normalized": {
+              "distanceMeters": 640,
+              "durationSeconds": 92,
+              "isConnected": true,
+              "evidence": {
+                "source": "synthetic",
+                "category": "estimated",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "haversine-detour-estimate",
+                "isNetworkProven": false,
+                "isCoincident": false
+              }
+            }
+          },
+          {
+            "fromId": "stop_syn_pt_006",
+            "toId": "stop_syn_pt_006",
+            "provider": null,
+            "normalized": {
+              "distanceMeters": 0,
+              "durationSeconds": 0,
+              "isConnected": true,
+              "evidence": {
+                "source": "coincident",
+                "category": "network",
+                "providerId": "synthetic-road",
+                "profileId": "speed=25:detour=1.25",
+                "reason": "coincident-point",
+                "isNetworkProven": true,
+                "isCoincident": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

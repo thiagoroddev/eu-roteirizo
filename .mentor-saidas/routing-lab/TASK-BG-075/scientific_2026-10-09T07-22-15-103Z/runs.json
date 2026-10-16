@@ -1,0 +1,1286 @@
+[
+  {
+    "runId": "probe-local-normal-open",
+    "engine": "local",
+    "scenario": "normal-open",
+    "oracle": {
+      "cost": 57.59999999988388,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-fixed-end",
+    "engine": "local",
+    "scenario": "fixed-end",
+    "oracle": {
+      "cost": 57.59999999988388,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 57.59999999988388,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Entrega final fixa \"del_syn_pt_004\" não encontrada na rota.",
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Sequência de paradas inválida: esperava 4 paradas, recebeu 3.",
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-closed-return",
+    "engine": "local",
+    "scenario": "closed-return",
+    "oracle": {
+      "cost": 115.19999999976775,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 115.19999999976775,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-multi-package",
+    "engine": "local",
+    "scenario": "multi-package",
+    "oracle": {
+      "cost": 28.799999999994313,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-coincident",
+    "engine": "local",
+    "scenario": "coincident",
+    "oracle": {
+      "cost": 28.799999999994313,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 28.799999999994313,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-time-normal-open",
+    "engine": "local-time",
+    "scenario": "normal-open",
+    "oracle": {
+      "cost": 41.14977589454574,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-time-fixed-end",
+    "engine": "local-time",
+    "scenario": "fixed-end",
+    "oracle": {
+      "cost": 41.14977589454574,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 41.14977589454574,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Entrega final fixa \"del_syn_pt_004\" não encontrada na rota.",
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "failed",
+        "validity": "invalid",
+        "error": "Sequência de paradas inválida: esperava 4 paradas, recebeu 3.",
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-time-closed-return",
+    "engine": "local-time",
+    "scenario": "closed-return",
+    "oracle": {
+      "cost": 82.29955178909148,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 82.29955178909148,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-time-multi-package",
+    "engine": "local-time",
+    "scenario": "multi-package",
+    "oracle": {
+      "cost": 20.578347323196045,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      }
+    ]
+  },
+  {
+    "runId": "probe-local-time-coincident",
+    "engine": "local-time",
+    "scenario": "coincident",
+    "oracle": {
+      "cost": 20.578347323196045,
+      "order": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003"
+      ]
+    },
+    "attempts": [
+      {
+        "recipeId": "imported-order-individual",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-reference",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "spike003-individual-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "nearest-neighbor-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "cheapest-insertion-road-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "two-opt-directed-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "relocate-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "imported-order-grouped",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "nearest-neighbor-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "cheapest-insertion-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "two-opt-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "relocate-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "spike-grouped-lab-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      },
+      {
+        "recipeId": "ortools-individual-v1",
+        "status": "completed",
+        "validity": "valid",
+        "errors": [],
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": 0
+      },
+      {
+        "recipeId": "ortools-grouped-v1",
+        "status": "completed",
+        "validity": "valid",
+        "vehicleSeconds": 20.578347323196045,
+        "optimalityGapSeconds": null
+      }
+    ]
+  }
+]

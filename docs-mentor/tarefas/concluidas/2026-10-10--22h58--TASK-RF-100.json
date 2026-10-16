@@ -1,0 +1,345 @@
+{
+  "id": "TASK-RF-100",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Corrigir extremidades e códigos de status na ponte OR-Tools",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "G",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Correção de adaptador interno do routing-lab vinculado ao épico de auditoria; sem nova regra de negócio do produto.",
+  "criada_em": "10/10/26 22:25",
+  "iniciada_em": "10/10/26 22:30",
+  "commit_base": "9983512a703466935bc587fb85d28c8c8479e260",
+  "concluida_em": "10/10/26 22:58",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/README.md",
+      ".mentor-saidas/routing-lab/TASK-RF-100/"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com início e destino fixos, a resposta contém cada entrega exatamente uma vez, inclui o destino e o custo veicular soma todos os arcos dirigidos até ele.",
+        "teste": "providers/ortoolsServer.test.ts: matriz assimétrica mínima em que o destino só pode ser atendido ao fim; comparar sequência, cobertura e soma independente dos arcos."
+      },
+      {
+        "texto": "Em retorno à origem, a sequência não duplica o ponto de partida, mas o custo veicular inclui o último arco de volta; custos de serviço incluem cada entrega fixa exatamente uma vez e não acrescentam serviço ao âncora externo de custo zero.",
+        "teste": "providers/ortoolsServer.test.ts: ciclo assimétrico com retorno caro, uma entrega fixada no início e teste de início externo com serviço zero."
+      },
+      {
+        "texto": "Os nomes crus dos status 0–7 vêm da enumeração OR-Tools instalada, e o status canônico distingue parcial, sucesso, timeout, falha, inviável e não iniciado sem trocar falha por timeout; parcial preserva solução viável e marca o orçamento esgotado.",
+        "teste": "providers/ortoolsServer.test.ts: tabela completa status→nome/status canônico usando a versão instalada; contracts.ts e ortoolsRecipe.test.ts: parcial com solução é aproveitável, inválido/erro não é sucesso."
+      },
+      {
+        "texto": "A correção preserva o contrato HTTP, unidades, event logging, caminhos de falha e consumo das receitas sem alegar ótimo para status apenas viável.",
+        "teste": "providers/ortoolsClient.test.ts, algorithms/ortoolsRecipe.test.ts e node/run.test.ts; suíte completa, lint, typecheck e build."
+      }
+    ],
+    "pedido_original": "O mantenedor pediu caça a bugs em receitas, motores e matriz, com testes rigorosos, e autorizou prosseguir após as fatias de evidência. O épico TASK-BG-075 demonstrou B01 (destino/custo final omitidos) e B02 (status 0–7 rotulados incorretamente) na ponte OR-Tools.",
+    "solucao_sugerida": "Corrigir a extração da rota e a soma das pernas no adaptador Python, mapear nomes pelo enum oficial instalado e classificar resultados sem perder distinção entre solução parcial, sucesso, timeout, falha e inviabilidade.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Adaptador mínimo sobre o caminho real de solução e enumeração oficial do OR-Tools, com fixtures assimétricas e controles negativos.",
+        "pegaria_o_caso": "Sim. Exercita a fronteira que produziu B01/B02 sem depender de mapa, rede ou interface.",
+        "custo": "Exige testes Python/TypeScript cruzando a ponte e atualização documentada do contrato canônico."
+      },
+      {
+        "pratica": "Substituir a ponte por outro solver ou recalcular métricas na UI.",
+        "pegaria_o_caso": "Não é necessário; o defeito está na tradução da resposta e na classificação local do status.",
+        "custo": "Alto acoplamento e risco de mascarar o mesmo contrato quebrado."
+      }
+    ],
+    "problema_canonico": "Contract testing de adaptador de solver, reconciliação de caminho/custo e classificação de enumeração de busca combinatória.",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar ao objetivo; limitar esta fatia a B01/B02 demonstrados.",
+      "o_que_preocupa": "Não confundir status viável com ótimo, não remover a origem da sequência e não alterar a ordem além do que as extremidades fixas exigem.",
+      "o_que_existe_pronto_80_porcento": "OR-Tools já expõe a sequência e enumera seus status; o adaptador precisa preservar a informação."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "API Python do OR-Tools RoutingModel e RoutingSearchStatus no pacote instalado."
+      ],
+      "motivo_descarte": "Manter a ponte local e corrigir sua tradução evita trocar o solver ou introduzir dependência.",
+      "o_que_resta_construir": "Mapeamento version-aware, sequência sem perda de destino, custo completo e contratos discriminatórios."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Provider OR-Tools, contratos TypeScript, integração real por Python e auditorias independentes da TASK-BG-075.",
+      "custo_estimado": "Uma fatia G com uma matriz Python pequena, testes discriminatórios e revisão cruzada de unidades/extremos.",
+      "dependencias_ou_infra": "OR-Tools já disponível no ambiente de teste; nenhuma dependência nova prevista.",
+      "tempo_substituido": "Evita investigação manual repetida de rota sem destino/custo e status malclassificado."
+    },
+    "impacto": "Corrige apenas adaptação e semântica de resultado da ponte OR-Tools; fórmulas, estratégia, pesos, agrupamento, ranking e outros motores ficam fora.",
+    "riscos": [
+      "Diferenças entre versões do enum exigem ler a enumeração em runtime e preservar solverVersion.",
+      "Uma rota que retorna à origem precisa cobrar o arco terminal sem repetir a origem como entrega.",
+      "Status parcial pode conter solução viável; só classificá-lo como sucesso se uma solução realmente foi retornada.",
+      "Início externo e entrega fixa usam índices, mas serviço do âncora externo é zero; evitar subtrair serviço de uma entrega no início."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Correção delimitada a dois defeitos reproduzidos por oráculos independentes no épico; testes locais reais sobre matrizes sintéticas não dependem de rede nem de OSM.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Preservar identidade e conteúdo operacional de endereços/números isolados no laboratório; não aplicar redação geral a dados geográficos.",
+        "onde_foi_escrita": ".mentor/processos/revisao.md e TASK-BG-075",
+        "o_que_elimina_nesta_tarefa": "Nenhum endereço real é usado nos testes; IDs e matrizes sintéticas são mantidos sem lógica de ocultação.",
+        "reconfirmada": true,
+        "porque": "A correção consome somente IDs artificiais e índices; a política do projeto não permite classificar localização isolada como dado pessoal."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": ".mentor-saidas/routing-lab/TASK-RF-100/",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Corrige B01 e B02 da ponte OR-Tools, preservando extremos e semântica de status antes das correções de fórmula, snapshots e cobertura por propriedades.",
+      "a_direcao_se_mantem": true,
+      "porque": "É a primeira fronteira de correção da onda D do TASK-BG-075; a auditoria RF-094 e a captura incremental RF-098/RF-099 fornecem reprodução e proveniência."
+    },
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Não há ADR estruturada específica para esse contrato de resposta do solver; manter a ponte e corrigir só perdas demonstradas.",
+      "itens": [
+        {
+          "adr": "ADR-002",
+          "aplicacao": "Custos assimétricos e caminhos preservam direção; os testes usam matriz dirigida."
+        },
+        {
+          "adr": "ADR-012",
+          "aplicacao": "Correções separadas por fronteira; não ampliar para fórmulas e outros provedores nesta fatia."
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts",
+        "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+        "__utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts",
+        "TASK-BG-075 B01/B02 probes e oráculos independentes"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Delimitar a próxima fronteira a partir de B01/B02 provados no épico.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Preservar contraexemplo mínimo e controle antes da correção.",
+          "origem": ".agents/skills/spike-e-investigacao/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Conferir custo dirigido, extremos e status do solver.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "Validar semântica de origem, destino e retorno sem inferir visita por geometria.",
+          "origem": ".agents/skills/roteirizacao-geoespacial/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "Teste vermelho discriminatório com controle e soma independente.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "contratos-de-api",
+          "motivo": "Manter o contrato HTTP e tipo canônico consistente entre Python e TypeScript.",
+          "origem": ".agents/skills/contratos-de-api/SKILL.md"
+        },
+        {
+          "nome": "revisao",
+          "motivo": "Revisar especificamente semântica dos status e custos de extremidades.",
+          "origem": ".agents/skills/revisao/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Dois defeitos concretos com fronteira Python/TypeScript e custo dirigido; a prova independente é pequena e clara.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "A mudança precisa preservar contratos de tentativa, unidades, endpoints e status em todos os consumidores.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "10/10/26 22:35",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:310114) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "10/10/26 22:56",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-testes-1791683763798.log",
+      "chave_cache": "d773cfe5ca22993ac9708798965be6b101bd540fc6a6548691773b4ce52bbb6b",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "10/10/26 22:54",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-tipos-1791683694557.log",
+      "chave_cache": "a1b780c94651eb92ca58f1d4e37011de24bad408b19f18c2f740df8f575a6c8c",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "10/10/26 22:55",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-lint-1791683719631.log",
+      "chave_cache": "e4489435a31f8c97b84afc0c94b7a4c84ecc2c25262470ad9bf68726ff19300f",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "10/10/26 22:56",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-100-build-1791683781121.log",
+      "chave_cache": "d18214866e62244eba2f0763e6561ae8f81b3170f8990e707cb4595ca81a896d",
+      "digest_insumos": "383030be579bf1ad60dc8708617666a5eafdb1b6",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "10/10/26 22:58",
+      "commit_execucao": "9983512a703466935bc587fb85d28c8c8479e260",
+      "arvore_hash": null,
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Sem mudança de interface, mapa ou gesto; os contratos do bridge foram exercitados por testes determinísticos da função Python real, integração HTTP e suíte completa.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "10/10/26 22:58",
+  "validacao_motivo": "Sem mudança de interface, mapa ou gesto; os contratos do bridge foram exercitados por testes determinísticos da função Python real, integração HTTP e suíte completa.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-10--22h58--TASK-RF-100--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "10/10/26 22:57",
+    "commit_base": "9983512a703466935bc587fb85d28c8c8479e260",
+    "digest_do_codigo": "8ceec535bfa09d54e37c937a3fa0aa9ae8feaa6b3336f32f8ac3b139aa9e35af",
+    "duracao_ms": 1644,
+    "linhas_adicionadas": 429,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/ortools/contracts.ts",
+      ".mentor-saidas/routing-lab/TASK-RF-100/evidence.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:contratos-de-api",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": "saida 0"
+    },
+    "escopo_examinado": "Revisei o diff de TASK-RF-100: extração de sequência e arcos dirigidos até o terminal, serviço de entregas/âncora externa, enum OR-Tools 0–7, classificação canônica, consumo individual/agrupado, diagnósticos, testes sintéticos e artefato de hashes. Confirmei que o status parcial preserva uma rota não vazia e marca budgetExhausted; `ROUTING_OPTIMAL` é a única fonte do rótulo OPTIMAL. Os valores geográficos usados pela regra do projeto permanecem operacionais; os casos desta tarefa usam apenas IDs sintéticos. O script histórico `spike_solver.py` foi distinguido da ponte integrada e não foi alterado nesta fatia. Não conferi UI, rede real, OSM de campo ou qualidade de rotas reais, pois a mudança é do contrato local e sua prova usa matrizes determinísticas.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "TASK-RF-100 corrigiu a extração de extremidades, o custo terminal e a semântica de status na ponte OR-Tools; todos os gates passaram e a revisão não encontrou defeitos.",
+    "aprendizados": [
+      "Some o custo percorrendo os índices de solução até o terminal: a lista de entregas sozinha perde o último arco e pode omitir o destino fixo.",
+      "ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED contém solução viável, mas mais tempo pode melhorá-la; preserve a sequência e sinalize orçamento esgotado.",
+      "Somente o enum ROUTING_OPTIMAL comprova ótimo global. Leia os nomes crus do enum instalado e mantenha sucesso viável, parcial, timeout e falha distintos.",
+      "No routing-lab, endereço/número/CEP/coordenada/ID isolado não é dado pessoal por si só; a revisão deve procurar associação concreta a uma pessoa antes de recomendar ocultação."
+    ],
+    "limites_conhecidos": [
+      "A correção B01/B02 não explica o salto de paradas 13 e 14 na rodada original de início externo/fim livre.",
+      "Os testes e a evidência usam matrizes sintéticas; não certificam qualidade de mapa, geocodificação, atendimento real ou eficiência em uma rota de campo.",
+      "O script histórico standalone `spike_solver.py` mantém um mapeamento separado e explicitamente não fornece a garantia do bridge integrado."
+    ]
+  }
+}

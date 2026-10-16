@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aStar, turnAngle } from "../../../utils/routing/aStar";
-import { buildGraph } from "../../../utils/routing/graph";
+import { buildGraph, type Edge, type NodeId, type RoadGraph } from "../../../utils/routing/graph";
+import type { LatLng } from "../../../types/routing";
 import { CROSSING_WAYS, MEDIAN_WAYS, restriction, way } from "./__fixtures__/turnRestrictionGraphs";
 import { squareGraph, SQUARE_WAYS, A, B, C, D, W_VERTICAL, DETOUR_B_TO_A, gridGraph } from "./__fixtures__/syntheticGraph";
 
@@ -56,6 +57,40 @@ describe("aStar", () => {
     const result = aStar(squareGraph, A, A);
     expect(result.path).toEqual([A]);
     expect(result.distance).toBe(0);
+  });
+
+  it("keeps numeric and textual NodeIds distinct when their string forms match", () => {
+    const start: NodeId = "start";
+    const numericDeadEnd: NodeId = 7;
+    const textualRouteNode: NodeId = "7";
+    const goal: NodeId = "goal";
+    const coordinate = { lat: 0, lng: 0 };
+    const graph: RoadGraph = {
+      isPedestrian: true,
+      coords: new Map<NodeId, LatLng>([
+        [start, coordinate],
+        [numericDeadEnd, coordinate],
+        [textualRouteNode, coordinate],
+        [goal, coordinate],
+      ]),
+      adj: new Map<NodeId, Edge[]>([
+        [
+          start,
+          [
+            { to: numericDeadEnd, weight: 1, wayName: "dead-end" },
+            { to: textualRouteNode, weight: 10, wayName: "textual-route" },
+          ],
+        ],
+        [numericDeadEnd, []],
+        [textualRouteNode, [{ to: goal, weight: 1, wayName: "goal" }]],
+        [goal, []],
+      ]),
+    };
+
+    const result = aStar(graph, start, goal);
+
+    expect(result.path).toEqual([start, textualRouteNode, goal]);
+    expect(result.distance).toBe(11);
   });
 
   it("connects avenues via link road instead of straight fallback", () => {

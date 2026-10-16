@@ -1,0 +1,1153 @@
+{
+  "runId": "rf098-smoke-normal",
+  "createdAt": "2026-10-11T00:25:05.468Z",
+  "completedAt": "2026-10-11T00:25:05.493Z",
+  "scenarioFingerprint": "30cf1d2e44ff4e81e591e905b896508093438b80f9b3286afde4398f5bc3a3a1",
+  "scenarioName": "Cenário Padrão CLI (15 pontos)",
+  "deliveryCount": 15,
+  "packageCount": 15,
+  "scenario": {
+    "id": "default_cli_scenario",
+    "revision": 1,
+    "title": "Cenário Padrão CLI (15 pontos)",
+    "importedAt": "2026-10-11T00:25:05.466Z",
+    "deliveries": [
+      {
+        "id": "del_syn_pt_001",
+        "pointId": "syn_pt_001",
+        "coordinate": {
+          "lat": -22.95,
+          "lng": -43.19
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.95,
+            "lng": -43.19
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_1",
+            "sequence": 1
+          }
+        ],
+        "importedSequence": 1
+      },
+      {
+        "id": "del_syn_pt_002",
+        "pointId": "syn_pt_002",
+        "coordinate": {
+          "lat": -22.95,
+          "lng": -43.184999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.95,
+            "lng": -43.184999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_2",
+            "sequence": 2
+          }
+        ],
+        "importedSequence": 2
+      },
+      {
+        "id": "del_syn_pt_003",
+        "pointId": "syn_pt_003",
+        "coordinate": {
+          "lat": -22.95,
+          "lng": -43.18
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.95,
+            "lng": -43.18
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_3",
+            "sequence": 3
+          }
+        ],
+        "importedSequence": 3
+      },
+      {
+        "id": "del_syn_pt_004",
+        "pointId": "syn_pt_004",
+        "coordinate": {
+          "lat": -22.95,
+          "lng": -43.175
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.95,
+            "lng": -43.175
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_4",
+            "sequence": 4
+          }
+        ],
+        "importedSequence": 4
+      },
+      {
+        "id": "del_syn_pt_005",
+        "pointId": "syn_pt_005",
+        "coordinate": {
+          "lat": -22.95,
+          "lng": -43.169999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.95,
+            "lng": -43.169999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_5",
+            "sequence": 5
+          }
+        ],
+        "importedSequence": 5
+      },
+      {
+        "id": "del_syn_pt_006",
+        "pointId": "syn_pt_006",
+        "coordinate": {
+          "lat": -22.955,
+          "lng": -43.19
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.955,
+            "lng": -43.19
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_6",
+            "sequence": 6
+          }
+        ],
+        "importedSequence": 6
+      },
+      {
+        "id": "del_syn_pt_007",
+        "pointId": "syn_pt_007",
+        "coordinate": {
+          "lat": -22.955,
+          "lng": -43.184999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.955,
+            "lng": -43.184999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_7",
+            "sequence": 7
+          }
+        ],
+        "importedSequence": 7
+      },
+      {
+        "id": "del_syn_pt_008",
+        "pointId": "syn_pt_008",
+        "coordinate": {
+          "lat": -22.955,
+          "lng": -43.18
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.955,
+            "lng": -43.18
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_8",
+            "sequence": 8
+          }
+        ],
+        "importedSequence": 8
+      },
+      {
+        "id": "del_syn_pt_009",
+        "pointId": "syn_pt_009",
+        "coordinate": {
+          "lat": -22.955,
+          "lng": -43.175
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.955,
+            "lng": -43.175
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_9",
+            "sequence": 9
+          }
+        ],
+        "importedSequence": 9
+      },
+      {
+        "id": "del_syn_pt_010",
+        "pointId": "syn_pt_010",
+        "coordinate": {
+          "lat": -22.955,
+          "lng": -43.169999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.955,
+            "lng": -43.169999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_10",
+            "sequence": 10
+          }
+        ],
+        "importedSequence": 10
+      },
+      {
+        "id": "del_syn_pt_011",
+        "pointId": "syn_pt_011",
+        "coordinate": {
+          "lat": -22.96,
+          "lng": -43.19
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.96,
+            "lng": -43.19
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_11",
+            "sequence": 11
+          }
+        ],
+        "importedSequence": 11
+      },
+      {
+        "id": "del_syn_pt_012",
+        "pointId": "syn_pt_012",
+        "coordinate": {
+          "lat": -22.96,
+          "lng": -43.184999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.96,
+            "lng": -43.184999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_12",
+            "sequence": 12
+          }
+        ],
+        "importedSequence": 12
+      },
+      {
+        "id": "del_syn_pt_013",
+        "pointId": "syn_pt_013",
+        "coordinate": {
+          "lat": -22.96,
+          "lng": -43.18
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.96,
+            "lng": -43.18
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_13",
+            "sequence": 13
+          }
+        ],
+        "importedSequence": 13
+      },
+      {
+        "id": "del_syn_pt_014",
+        "pointId": "syn_pt_014",
+        "coordinate": {
+          "lat": -22.96,
+          "lng": -43.175
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.96,
+            "lng": -43.175
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_14",
+            "sequence": 14
+          }
+        ],
+        "importedSequence": 14
+      },
+      {
+        "id": "del_syn_pt_015",
+        "pointId": "syn_pt_015",
+        "coordinate": {
+          "lat": -22.96,
+          "lng": -43.169999999999995
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.96,
+            "lng": -43.169999999999995
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "pkg_15",
+            "sequence": 15
+          }
+        ],
+        "importedSequence": 15
+      }
+    ],
+    "importedOrder": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004",
+      "del_syn_pt_005",
+      "del_syn_pt_006",
+      "del_syn_pt_007",
+      "del_syn_pt_008",
+      "del_syn_pt_009",
+      "del_syn_pt_010",
+      "del_syn_pt_011",
+      "del_syn_pt_012",
+      "del_syn_pt_013",
+      "del_syn_pt_014",
+      "del_syn_pt_015"
+    ],
+    "endpoints": {
+      "start": {
+        "kind": "free"
+      },
+      "end": {
+        "kind": "free"
+      }
+    }
+  },
+  "roadGraphFingerprint": "synthetic_geodesic_v1",
+  "endpoints": {
+    "start": {
+      "kind": "free"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "formula": {
+    "id": "preset-modeled-time",
+    "revision": 1,
+    "name": "Tempo Operacional Modelado",
+    "description": "Tempo total da operação: condução veicular, caminhada a pé, tempo de serviço e overhead de parada.",
+    "unit": "seconds",
+    "terms": [
+      {
+        "metric": "vehicleTravelSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "walkingSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "serviceSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "stopOverheadSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "waitSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      }
+    ]
+  },
+  "assumptions": {
+    "version": "1.0.0",
+    "routingEngine": "local",
+    "walkingSpeedMps": 1,
+    "stopOverheadSeconds": 30,
+    "serviceTimeModel": "app_profile",
+    "baseDeliverySeconds": 120,
+    "additionalPackageSeconds": 30,
+    "accessPolicy": "round_trip",
+    "valhallaAdvanced": {
+      "auto": {
+        "top_speed": 50,
+        "traffic_signal_penalty": 15,
+        "maneuver_penalty": 5,
+        "use_highways": 0.5,
+        "use_tolls": 0,
+        "service_penalty": 15
+      },
+      "pedestrian": {
+        "walking_speed": 3.6,
+        "step_penalty": 10,
+        "crossing_penalty": 15,
+        "use_hills": 0.5,
+        "service_penalty": 0
+      }
+    }
+  },
+  "status": "completed",
+  "commonPreparationMs": 11,
+  "totalDurationMs": 24,
+  "attempts": [
+    {
+      "attemptId": "rf098-smoke-normal_imported-order-individual",
+      "recipeId": "imported-order-individual",
+      "recipeName": "Ordem Original de Importação",
+      "recipeVersion": "1",
+      "recipeSnapshot": {
+        "id": "imported-order-individual",
+        "name": "Ordem Original de Importação",
+        "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+        "revision": 1,
+        "templateId": "imported-order-individual",
+        "groupingMode": "none",
+        "capabilities": {
+          "startPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate"
+          ],
+          "endPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate",
+            "returnToOrigin"
+          ],
+          "supportsFormulas": true,
+          "supportsBudgets": true,
+          "grouping": "none",
+          "supportsPedestrianCost": false,
+          "pedestrianComponents": [],
+          "deterministic": true,
+          "optimizesObjective": false
+        },
+        "parameters": {}
+      },
+      "comparisonRole": "candidate",
+      "executionMode": "individual",
+      "comparisonContext": {
+        "version": 1,
+        "runId": "rf098-smoke-normal",
+        "protocolFingerprint": "37b5c802be3e4e8d5542a5fbb05d277996e222e0eff90367b9af1741e46e4cae",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "deliveries": [
+          {
+            "id": "del_syn_pt_001",
+            "packageIds": [
+              "pkg_1"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_002",
+            "packageIds": [
+              "pkg_2"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_003",
+            "packageIds": [
+              "pkg_3"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_004",
+            "packageIds": [
+              "pkg_4"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_005",
+            "packageIds": [
+              "pkg_5"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_006",
+            "packageIds": [
+              "pkg_6"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_007",
+            "packageIds": [
+              "pkg_7"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_008",
+            "packageIds": [
+              "pkg_8"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_009",
+            "packageIds": [
+              "pkg_9"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_010",
+            "packageIds": [
+              "pkg_10"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_011",
+            "packageIds": [
+              "pkg_11"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_012",
+            "packageIds": [
+              "pkg_12"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_013",
+            "packageIds": [
+              "pkg_13"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_014",
+            "packageIds": [
+              "pkg_14"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_015",
+            "packageIds": [
+              "pkg_15"
+            ],
+            "accessWalkMeters": 0
+          }
+        ]
+      },
+      "status": "completed",
+      "validity": "valid",
+      "validityErrors": [],
+      "routeSequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004",
+        "del_syn_pt_005",
+        "del_syn_pt_006",
+        "del_syn_pt_007",
+        "del_syn_pt_008",
+        "del_syn_pt_009",
+        "del_syn_pt_010",
+        "del_syn_pt_011",
+        "del_syn_pt_012",
+        "del_syn_pt_013",
+        "del_syn_pt_014",
+        "del_syn_pt_015"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 12984,
+        "vehicleTravelSeconds": 1868,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 1800,
+        "stopOverheadSeconds": 450,
+        "stopCount": 15,
+        "deliveryCount": 15,
+        "packageCount": 15,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 4118
+      },
+      "score": 4118,
+      "scoreBreakdown": {
+        "score": 4118,
+        "unit": "seconds",
+        "status": "available",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": 1868,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 1868,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 0,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 1800,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 1800,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 450,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 450,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 0,
+            "status": "available",
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_syn_pt_001",
+          "toDeliveryId": "del_syn_pt_002",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.95,
+              "lng": -43.19
+            },
+            {
+              "lat": -22.95,
+              "lng": -43.184999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_002",
+          "toDeliveryId": "del_syn_pt_003",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.95,
+              "lng": -43.184999999999995
+            },
+            {
+              "lat": -22.95,
+              "lng": -43.18
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_003",
+          "toDeliveryId": "del_syn_pt_004",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.95,
+              "lng": -43.18
+            },
+            {
+              "lat": -22.95,
+              "lng": -43.175
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_004",
+          "toDeliveryId": "del_syn_pt_005",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.95,
+              "lng": -43.175
+            },
+            {
+              "lat": -22.95,
+              "lng": -43.169999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_005",
+          "toDeliveryId": "del_syn_pt_006",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.95,
+              "lng": -43.169999999999995
+            },
+            {
+              "lat": -22.955,
+              "lng": -43.19
+            }
+          ],
+          "vehicleDistanceMeters": 2652,
+          "vehicleDurationSeconds": 382,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_006",
+          "toDeliveryId": "del_syn_pt_007",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.955,
+              "lng": -43.19
+            },
+            {
+              "lat": -22.955,
+              "lng": -43.184999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_007",
+          "toDeliveryId": "del_syn_pt_008",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.955,
+              "lng": -43.184999999999995
+            },
+            {
+              "lat": -22.955,
+              "lng": -43.18
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_008",
+          "toDeliveryId": "del_syn_pt_009",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.955,
+              "lng": -43.18
+            },
+            {
+              "lat": -22.955,
+              "lng": -43.175
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_009",
+          "toDeliveryId": "del_syn_pt_010",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.955,
+              "lng": -43.175
+            },
+            {
+              "lat": -22.955,
+              "lng": -43.169999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_010",
+          "toDeliveryId": "del_syn_pt_011",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.955,
+              "lng": -43.169999999999995
+            },
+            {
+              "lat": -22.96,
+              "lng": -43.19
+            }
+          ],
+          "vehicleDistanceMeters": 2652,
+          "vehicleDurationSeconds": 382,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_011",
+          "toDeliveryId": "del_syn_pt_012",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.96,
+              "lng": -43.19
+            },
+            {
+              "lat": -22.96,
+              "lng": -43.184999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_012",
+          "toDeliveryId": "del_syn_pt_013",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.96,
+              "lng": -43.184999999999995
+            },
+            {
+              "lat": -22.96,
+              "lng": -43.18
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_013",
+          "toDeliveryId": "del_syn_pt_014",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.96,
+              "lng": -43.18
+            },
+            {
+              "lat": -22.96,
+              "lng": -43.175
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_014",
+          "toDeliveryId": "del_syn_pt_015",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.96,
+              "lng": -43.175
+            },
+            {
+              "lat": -22.96,
+              "lng": -43.169999999999995
+            }
+          ],
+          "vehicleDistanceMeters": 640,
+          "vehicleDurationSeconds": 92,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Conexão Geodésica Estimada"
+          ],
+          "evidence": {
+            "source": "synthetic",
+            "category": "estimated",
+            "providerId": "synthetic-road",
+            "profileId": "speed=25:detour=1.25",
+            "reason": "haversine-detour-estimate",
+            "isNetworkProven": false,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        }
+      ],
+      "decisionTrace": [],
+      "operationsUsed": 1,
+      "stepsUsed": 0,
+      "durationMs": 2,
+      "diagnostics": [
+        "Ordem original de importação preservada como baseline neutro."
+      ],
+      "eligibility": {
+        "isEligible": false,
+        "profile": "strict",
+        "reasons": [
+          "A rota utiliza pernas viárias estimadas/sintéticas, que não disputam o perfil operacional estrito.",
+          "Evidência viária veicular não comprovada."
+        ],
+        "hasEstimates": true,
+        "isComplete": true,
+        "isValid": true
+      }
+    }
+  ],
+  "winningAttemptId": null,
+  "winnersByCohort": [
+    {
+      "cohort": "[\"rf098-smoke-normal\",\"37b5c802be3e4e8d5542a5fbb05d277996e222e0eff90367b9af1741e46e4cae\",null]",
+      "individual": null,
+      "grouped": null,
+      "tiedAttemptIds": []
+    }
+  ]
+}

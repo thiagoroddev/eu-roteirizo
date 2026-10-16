@@ -374,7 +374,8 @@
       "ADR-007: Worker/cache de tiles com substituicao antes do publico.",
       "ADR-008: marcadores SVG por tipo/parada.",
       "ADR-009: interoperabilidade Original x Meu roteiro.",
-      "ADR-010: grafo viario PMTiles/R2 futuro, substituindo Overpass."
+      "ADR-010: grafo viario PMTiles/R2 futuro, substituindo Overpass.",
+      "ADR-013: testes automatizados sem rede real; guarda de fetch no setupTests."
     ]
   },
   "persistencia": {
@@ -416,7 +417,7 @@
     ],
     "matriz_de_autorizacao": "Sem auth/papeis no app atual; posse e por dispositivo/localStorage/IndexedDB.",
     "regra_de_posse": "Cada dispositivo acessa apenas os dados importados nele.",
-    "inventario_de_dado_pessoal": "Endereco, complemento, CEP, coordenada, codigo de pacote e possivel rota de entrega.",
+    "inventario_de_dado_pessoal": "O app pode importar nomes, telefones, CPF e identificadores de entrega que vinculem um destinatário; protegê-los e sua associação com endereços. No routing-lab, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço são dados operacionais de localização, não dados pessoais isoladamente, e podem ser preservados em logs/evidências de roteirização.",
     "plano_de_incidente": null,
     "segredos": {
       "onde_moram": "Cliente nao deve conter segredo; Cloudflare/Play/AdMob futuros ficam fora do repositorio.",
@@ -723,6 +724,47 @@
       "padrao": "docs-mentor/padroes-de-stack/python-ortools.md",
       "adotada_em": "08/10/26 00:59",
       "adr": null
+    },
+    {
+      "nome": "tsx",
+      "papel": "Runtime TypeScript local das ferramentas Node do laboratorio",
+      "versao": "4.23.15",
+      "padrao": "docs-mentor/padroes-de-stack/tsx.md",
+      "adotada_em": "09/10/26 08:59",
+      "adr": null
+    },
+    {
+      "nome": "fast-check",
+      "papel": "property-based tests no routing-lab",
+      "versao": "4.10.0",
+      "padrao": "docs-mentor/padroes-de-stack/fast-check.md",
+      "dispensa_motivo": null,
+      "adotada_em": "11/10/26",
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "fast-check"
+        ],
+        "arquivos": [
+          "__utilidades-back-office__/routing-lab/node/**/*.test.ts"
+        ]
+      }
+    },
+    {
+      "nome": "pino",
+      "papel": "logger estruturado da CLI routing-lab",
+      "versao": "10.4.0",
+      "padrao": "docs-mentor/padroes-de-stack/pino.md",
+      "adotada_em": "11/10/26 19:29",
+      "adr": null,
+      "sinais": {
+        "pacotes": [
+          "pino"
+        ],
+        "arquivos": [
+          "__utilidades-back-office__/routing-lab/node/campaignLogger.ts"
+        ]
+      }
     }
   ],
   "gates": {
@@ -834,19 +876,19 @@
   },
   "contagens": {
     "_gerado_por_script": true,
-    "tarefas_concluidas": 164,
-    "tarefas_abertas": 37,
-    "tarefas_no_ciclo": 1,
-    "tarefas_na_reserva": 36,
-    "validacoes_pendentes": 3,
+    "tarefas_concluidas": 202,
+    "tarefas_abertas": 38,
+    "tarefas_no_ciclo": 0,
+    "tarefas_na_reserva": 38,
+    "validacoes_pendentes": 2,
     "requisitos_total": 46,
     "requisitos_implementados": 28,
     "requisitos_pendentes": 18,
     "divida_tecnica_aberta": 5,
     "riscos_aceitos_ativos": 0,
     "riscos_aceitos_vencidos": 0,
-    "tarefas_desde_revisao_geral": null,
-    "adrs": 1,
+    "tarefas_desde_revisao_geral": 202,
+    "adrs": 2,
     "ferramentas_sem_padrao": 0,
     "campos_nulos_do_contexto": 19,
     "divida_tecnica_com_gatilho_vencido": null
@@ -858,7 +900,7 @@
     "ultima_em": "23/09/26 16:31",
     "ultima_na_tarefa": 42,
     "ultimo_commit": "79aaefa4022d7cf8ead2105bbb4ac3093995ba08",
-    "proxima_em_tarefa": 52,
+    "proxima_em_tarefa": null,
     "pendencias_reportadas": []
   },
   "laboratorio": {
@@ -913,7 +955,8 @@
     ],
     "uma_tarefa_por_ramo": true,
     "apaga_ramo_no_merge": true,
-    "worktree_por_tarefa": true
+    "worktree_por_tarefa": true,
+    "fechar_inclui_push": true
   },
   "configuracoes_de_plataforma": {
     "_leia": "Configuracao que NAO e' codigo e nenhum script alcanca: vive na web da plataforma. Por isso e' esquecida, e por isso a auditoria cobra.",
@@ -926,7 +969,10 @@
   },
   "limites": {
     "em_execucao": 1,
-    "ciclo_tarefas": 12
+    "ciclo_tarefas": 12,
+    "em_execucao_no_repositorio": 3,
+    "pausadas_no_repositorio": 3,
+    "pausadas_por_worktree": 1
   },
   "revisao_geral": {
     "_leia": "O doctor e' script e roda sempre, sem custo. Quem precisa de lembrete e' a revisao geral, que custa uma sessao inteira.",

@@ -1,0 +1,678 @@
+{
+  "runId": "probe-local-normal-open",
+  "createdAt": "2026-10-09T07:15:33.058Z",
+  "completedAt": "2026-10-09T07:15:33.136Z",
+  "scenarioFingerprint": "6cc477cc40f097f21f207b43c58aa9a40f79d56751c1187d6102cc57baa9d413",
+  "scenarioName": "normal-open",
+  "deliveryCount": 4,
+  "packageCount": 4,
+  "scenario": {
+    "id": "normal-open",
+    "revision": 1,
+    "title": "normal-open",
+    "importedAt": "2026-10-09T00:00:00.000Z",
+    "deliveries": [
+      {
+        "id": "del_syn_pt_001",
+        "pointId": "syn_pt_001",
+        "coordinate": {
+          "lat": -22.984,
+          "lng": -43.205
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.984,
+            "lng": -43.205
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "fake-normal-open-0-0",
+            "trackingNumber": "TEST-0-0",
+            "deliveryUnitKey": "unit-0",
+            "addressRaw": "Rua de Teste, 1, Apto 1"
+          }
+        ],
+        "importedSequence": 1
+      },
+      {
+        "id": "del_syn_pt_002",
+        "pointId": "syn_pt_002",
+        "coordinate": {
+          "lat": -22.984,
+          "lng": -43.204023128396884
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.984,
+            "lng": -43.204023128396884
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "fake-normal-open-1-0",
+            "trackingNumber": "TEST-1-0",
+            "deliveryUnitKey": "unit-1",
+            "addressRaw": "Rua de Teste, 101, Apto 2"
+          }
+        ],
+        "importedSequence": 2
+      },
+      {
+        "id": "del_syn_pt_003",
+        "pointId": "syn_pt_003",
+        "coordinate": {
+          "lat": -22.984,
+          "lng": -43.20304625679376
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.984,
+            "lng": -43.20304625679376
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "fake-normal-open-2-0",
+            "trackingNumber": "TEST-2-0",
+            "deliveryUnitKey": "unit-2",
+            "addressRaw": "Rua de Teste, 201, Apto 3"
+          }
+        ],
+        "importedSequence": 3
+      },
+      {
+        "id": "del_syn_pt_004",
+        "pointId": "syn_pt_004",
+        "coordinate": {
+          "lat": -22.984,
+          "lng": -43.20109251358753
+        },
+        "roadProjection": {
+          "position": {
+            "lat": -22.984,
+            "lng": -43.20109251358753
+          }
+        },
+        "estimatedAccessMeters": 0,
+        "packages": [
+          {
+            "id": "fake-normal-open-3-0",
+            "trackingNumber": "TEST-3-0",
+            "deliveryUnitKey": "unit-3",
+            "addressRaw": "Rua de Teste, 401, Apto 4"
+          }
+        ],
+        "importedSequence": 4
+      }
+    ],
+    "importedOrder": [
+      "del_syn_pt_001",
+      "del_syn_pt_002",
+      "del_syn_pt_003",
+      "del_syn_pt_004"
+    ],
+    "endpoints": {
+      "start": {
+        "kind": "fixedDelivery",
+        "deliveryId": "del_syn_pt_001"
+      },
+      "end": {
+        "kind": "free"
+      }
+    }
+  },
+  "roadGraphFingerprint": "fixture-block-local",
+  "endpoints": {
+    "start": {
+      "kind": "fixedDelivery",
+      "deliveryId": "del_syn_pt_001"
+    },
+    "end": {
+      "kind": "free"
+    }
+  },
+  "formula": {
+    "id": "preset-modeled-time",
+    "revision": 1,
+    "name": "Tempo Operacional Modelado",
+    "description": "Tempo total da operação: condução veicular, caminhada a pé, tempo de serviço e overhead de parada.",
+    "unit": "seconds",
+    "terms": [
+      {
+        "metric": "vehicleTravelSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "walkingSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "serviceSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "stopOverheadSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      },
+      {
+        "metric": "waitSeconds",
+        "weight": 1,
+        "unitLabel": "s",
+        "enabled": true
+      }
+    ]
+  },
+  "groupingConfig": {
+    "enabled": true,
+    "maxWalkingRadiusMeters": 150,
+    "searchRadiusMeters": 150,
+    "maxWalkFromStopMeters": 200,
+    "maxLoopStreetMeters": 120,
+    "maxPackagesPerStop": 15,
+    "strategy": "hierarchical-proximity-v1"
+  },
+  "assumptions": {
+    "version": "1.0.0",
+    "routingEngine": "local",
+    "walkingSpeedMps": 1,
+    "stopOverheadSeconds": 30,
+    "serviceTimeModel": "app_profile",
+    "baseDeliverySeconds": 120,
+    "additionalPackageSeconds": 30,
+    "accessPolicy": "round_trip",
+    "valhallaAdvanced": {
+      "auto": {
+        "top_speed": 50,
+        "traffic_signal_penalty": 15,
+        "maneuver_penalty": 5,
+        "use_highways": 0.5,
+        "use_tolls": 0,
+        "service_penalty": 15
+      },
+      "pedestrian": {
+        "walking_speed": 3.6,
+        "step_penalty": 10,
+        "crossing_penalty": 15,
+        "use_hills": 0.5,
+        "service_penalty": 0
+      }
+    }
+  },
+  "status": "completed",
+  "commonPreparationMs": 7,
+  "totalDurationMs": 77,
+  "attempts": [
+    {
+      "attemptId": "probe-local-normal-open_imported-order-individual",
+      "recipeId": "imported-order-individual",
+      "recipeName": "Ordem Original de Importação",
+      "recipeVersion": "1",
+      "recipeSnapshot": {
+        "id": "imported-order-individual",
+        "name": "Ordem Original de Importação",
+        "description": "Linha de base neutra que preserva a sequência original de importação do cenário.",
+        "revision": 1,
+        "groupingMode": "none",
+        "capabilities": {
+          "startPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate"
+          ],
+          "endPolicyKinds": [
+            "free",
+            "fixedDelivery",
+            "externalCoordinate",
+            "returnToOrigin"
+          ],
+          "supportsFormulas": true,
+          "supportsBudgets": true,
+          "grouping": "none",
+          "supportsPedestrianCost": false,
+          "pedestrianComponents": [],
+          "deterministic": true,
+          "optimizesObjective": false
+        },
+        "parameters": {}
+      },
+      "comparisonRole": "candidate",
+      "executionMode": "individual",
+      "comparisonContext": {
+        "version": 1,
+        "runId": "probe-local-normal-open",
+        "protocolFingerprint": "3a60d16577e5ee3cb0c8a54e9bf4aae7d0957ad6c98a70bf9201acafcbcaa299",
+        "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+        "deliveries": [
+          {
+            "id": "del_syn_pt_001",
+            "packageIds": [
+              "fake-normal-open-0-0"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_002",
+            "packageIds": [
+              "fake-normal-open-1-0"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_003",
+            "packageIds": [
+              "fake-normal-open-2-0"
+            ],
+            "accessWalkMeters": 0
+          },
+          {
+            "id": "del_syn_pt_004",
+            "packageIds": [
+              "fake-normal-open-3-0"
+            ],
+            "accessWalkMeters": 0
+          }
+        ],
+        "limits": {
+          "enabled": true,
+          "maxWalkingRadiusMeters": 150,
+          "searchRadiusMeters": 150,
+          "maxWalkFromStopMeters": 200,
+          "maxLoopStreetMeters": 120,
+          "maxPackagesPerStop": 15,
+          "strategy": "hierarchical-proximity-v1"
+        }
+      },
+      "status": "completed",
+      "validity": "valid",
+      "validityErrors": [],
+      "routeSequence": [
+        "del_syn_pt_001",
+        "del_syn_pt_002",
+        "del_syn_pt_003",
+        "del_syn_pt_004"
+      ],
+      "metrics": {
+        "vehicleDistanceMeters": 399.9999999991936,
+        "vehicleTravelSeconds": 57.59999999988388,
+        "walkStreetMeters": 0,
+        "estimatedAccessMeters": 0,
+        "walkingSeconds": 0,
+        "serviceSeconds": 480,
+        "stopOverheadSeconds": 120,
+        "stopCount": 4,
+        "deliveryCount": 4,
+        "packageCount": 4,
+        "waitSeconds": 0,
+        "totalModeledTimeSeconds": 657.5999999998838
+      },
+      "score": 657.5999999998838,
+      "scoreBreakdown": {
+        "score": 657.5999999998838,
+        "unit": "seconds",
+        "status": "available",
+        "terms": [
+          {
+            "metric": "vehicleTravelSeconds",
+            "rawValue": 57.59999999988388,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 57.59999999988388,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "walkingSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 0,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "serviceSeconds",
+            "rawValue": 480,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 480,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "stopOverheadSeconds",
+            "rawValue": 120,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 120,
+            "status": "available",
+            "unitLabel": "s"
+          },
+          {
+            "metric": "waitSeconds",
+            "rawValue": 0,
+            "weight": 1,
+            "enabled": true,
+            "contribution": 0,
+            "status": "available",
+            "unitLabel": "s"
+          }
+        ],
+        "constantContribution": 0
+      },
+      "legs": [
+        {
+          "fromDeliveryId": "del_syn_pt_001",
+          "toDeliveryId": "del_syn_pt_002",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.984,
+              "lng": -43.205
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.205
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            }
+          ],
+          "vehicleDistanceMeters": 99.99999999961656,
+          "vehicleDurationSeconds": 14.399999999944784,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Rua Visconde de Pirajá"
+          ],
+          "evidence": {
+            "source": "network",
+            "category": "network",
+            "providerId": "local-road",
+            "profileId": "speed=25:fallback=false",
+            "reason": "osm-graph-astar",
+            "isNetworkProven": true,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_002",
+          "toDeliveryId": "del_syn_pt_003",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.204023128396884
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20304625679376
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20304625679376
+            }
+          ],
+          "vehicleDistanceMeters": 100.00000000034396,
+          "vehicleDurationSeconds": 14.40000000004953,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Rua Visconde de Pirajá"
+          ],
+          "evidence": {
+            "source": "network",
+            "category": "network",
+            "providerId": "local-road",
+            "profileId": "speed=25:fallback=false",
+            "reason": "osm-graph-astar",
+            "isNetworkProven": true,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        },
+        {
+          "fromDeliveryId": "del_syn_pt_003",
+          "toDeliveryId": "del_syn_pt_004",
+          "vehiclePathCoordinates": [
+            {
+              "lat": -22.984,
+              "lng": -43.20304625679376
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20304625679376
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20304625679376
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20206938519065
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20109251358753
+            },
+            {
+              "lat": -22.984,
+              "lng": -43.20109251358753
+            }
+          ],
+          "vehicleDistanceMeters": 199.99999999923313,
+          "vehicleDurationSeconds": 28.799999999889568,
+          "walkDistanceMeters": 0,
+          "status": "connected",
+          "streetNames": [
+            "Rua Visconde de Pirajá"
+          ],
+          "evidence": {
+            "source": "network",
+            "category": "network",
+            "providerId": "local-road",
+            "profileId": "speed=25:fallback=false",
+            "reason": "osm-graph-astar",
+            "isNetworkProven": true,
+            "isCoincident": false
+          },
+          "accessWalkMeters": 0
+        }
+      ],
+      "decisionTrace": [
+        {
+          "stepIndex": 1,
+          "fromDeliveryId": "del_syn_pt_001",
+          "chosenDeliveryId": "del_syn_pt_002",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_002",
+              "pointId": "syn_pt_002",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.204023128396884
+              },
+              "distanceMeters": 99.99999999961656,
+              "straightLineDistanceMeters": 100,
+              "durationSeconds": 14.399999999944784,
+              "cost": 99.99999999961656,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": 0,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.20304625679376
+              },
+              "distanceMeters": 199.99999999996052,
+              "straightLineDistanceMeters": 200,
+              "durationSeconds": 28.799999999994313,
+              "cost": 199.99999999996052,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": 100.00000000034396,
+              "reason": "+100m em relação à escolha humana"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.20109251358753
+              },
+              "distanceMeters": 399.9999999991936,
+              "straightLineDistanceMeters": 400,
+              "durationSeconds": 57.59999999988388,
+              "cost": 399.9999999991936,
+              "chosen": false,
+              "rank": 3,
+              "deltaMeters": 299.9999999995771,
+              "reason": "+300m em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_001. Seguiu para Parada syn_pt_002 (100m) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": 99.99999999961656,
+          "cumulativeDurationSeconds": 14.399999999944784
+        },
+        {
+          "stepIndex": 2,
+          "fromDeliveryId": "del_syn_pt_002",
+          "chosenDeliveryId": "del_syn_pt_003",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_003",
+              "pointId": "syn_pt_003",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.20304625679376
+              },
+              "distanceMeters": 100.00000000034396,
+              "straightLineDistanceMeters": 100,
+              "durationSeconds": 14.40000000004953,
+              "cost": 100.00000000034396,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": 0,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            },
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.20109251358753
+              },
+              "distanceMeters": 299.9999999995771,
+              "straightLineDistanceMeters": 300,
+              "durationSeconds": 43.1999999999391,
+              "cost": 299.9999999995771,
+              "chosen": false,
+              "rank": 2,
+              "deltaMeters": 199.99999999923313,
+              "reason": "+200m em relação à escolha humana"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_002. Seguiu para Parada syn_pt_003 (100m) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": 199.99999999996052,
+          "cumulativeDurationSeconds": 28.799999999994313
+        },
+        {
+          "stepIndex": 3,
+          "fromDeliveryId": "del_syn_pt_003",
+          "chosenDeliveryId": "del_syn_pt_004",
+          "candidatesEvaluated": [
+            {
+              "deliveryId": "del_syn_pt_004",
+              "pointId": "syn_pt_004",
+              "coordinate": {
+                "lat": -22.984,
+                "lng": -43.20109251358753
+              },
+              "distanceMeters": 199.99999999923313,
+              "straightLineDistanceMeters": 200,
+              "durationSeconds": 28.799999999889568,
+              "cost": 199.99999999923313,
+              "chosen": true,
+              "rank": 1,
+              "deltaMeters": 0,
+              "reason": "Sequência original definida na importação do romaneio humano"
+            }
+          ],
+          "rationale": "Partindo de Parada syn_pt_003. Seguiu para Parada syn_pt_004 (200m) por ordem do romaneio humano.",
+          "cumulativeDistanceMeters": 399.9999999991936,
+          "cumulativeDurationSeconds": 57.59999999988388
+        }
+      ],
+      "operationsUsed": 1,
+      "stepsUsed": 3,
+      "durationMs": 3,
+      "diagnostics": [
+        "Ordem original de importação preservada como baseline neutro."
+      ],
+      "eligibility": {
+        "isEligible": true,
+        "profile": "strict",
+        "reasons": [],
+        "hasEstimates": false,
+        "isComplete": true,
+        "isValid": true
+      }
+    }
+  ],
+  "winningAttemptId": "probe-local-normal-open_cheapest-insertion-grouped-v1",
+  "winnersByCohort": [
+    {
+      "cohort": "[\"probe-local-normal-open\",\"3a60d16577e5ee3cb0c8a54e9bf4aae7d0957ad6c98a70bf9201acafcbcaa299\",null]",
+      "individual": "probe-local-normal-open_cheapest-insertion-road-v1",
+      "grouped": "probe-local-normal-open_cheapest-insertion-grouped-v1",
+      "tiedAttemptIds": [
+        "probe-local-normal-open_cheapest-insertion-road-v1",
+        "probe-local-normal-open_imported-order-individual",
+        "probe-local-normal-open_nearest-neighbor-road-v1",
+        "probe-local-normal-open_ortools-individual-v1",
+        "probe-local-normal-open_relocate-v1",
+        "probe-local-normal-open_spike003-individual-lab-v1",
+        "probe-local-normal-open_spike003-individual-reference",
+        "probe-local-normal-open_two-opt-directed-v1",
+        "probe-local-normal-open_cheapest-insertion-grouped-v1",
+        "probe-local-normal-open_imported-order-grouped",
+        "probe-local-normal-open_nearest-neighbor-grouped-v1",
+        "probe-local-normal-open_ortools-grouped-v1",
+        "probe-local-normal-open_relocate-grouped-v1",
+        "probe-local-normal-open_spike-grouped-lab-v1",
+        "probe-local-normal-open_two-opt-grouped-v1"
+      ]
+    }
+  ]
+}

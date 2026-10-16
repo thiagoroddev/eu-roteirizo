@@ -169,6 +169,18 @@ export interface HabilidadeDeRevisao {
   caminho: (arquivo: string) => boolean
 }
 
+/** Padroniza camelCase e separadores sem transformar fragmentos de palavras em sinais. */
+function normalizarCaminhoParaHabilidade(caminho: string): string {
+  return caminho
+    .replace(/\\/g, '/')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase()
+}
+
+const SINAIS_SEGURANCA_PRIVACIDADE = /\b(?:auth|authenticate|authentication|authorization|authn|authz|access|permission|permissions|token|secret|credential|security|privacy|pii|personal-data|personal-information|user-data|consent|retention|storage|log|logs|logger|logging)\b/
+const SINAIS_OBSERVABILIDADE = /\b(?:log|logs|logger|logging|telemetry|observability|trace|traces|tracing|metric|metrics|monitor|monitoring|diagnostic|diagnostics|instrumentation|sli|slo)\b/
+
 export const HABILIDADES_DE_REVISAO: HabilidadeDeRevisao[] = [
   {
     habilidade: 'ui-design',
@@ -194,6 +206,16 @@ export const HABILIDADES_DE_REVISAO: HabilidadeDeRevisao[] = [
     habilidade: 'contratos-de-api',
     quando: 'API, handler ou rota de servidor',
     caminho: (p) => /(^|\/)(api|handlers?|server)\//.test(p),
+  },
+  {
+    habilidade: 'seguranca-privacidade',
+    quando: 'identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs',
+    caminho: (p) => SINAIS_SEGURANCA_PRIVACIDADE.test(normalizarCaminhoParaHabilidade(p)),
+  },
+  {
+    habilidade: 'observabilidade-logs',
+    quando: 'logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO',
+    caminho: (p) => SINAIS_OBSERVABILIDADE.test(normalizarCaminhoParaHabilidade(p)),
   },
 ]
 

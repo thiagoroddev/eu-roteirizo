@@ -50,6 +50,42 @@ const createSyntheticRoadGraph = (): RoadGraph => {
 };
 
 describe("localRoadProvider.ts - Provedor Viário com Grafo Dirigido", () => {
+  it("conecta endpoints existentes pela rota legal e respeita a restrição de conversão", () => {
+    const coords = new Map<NodeId, { lat: number; lng: number }>([
+      ["A", { lat: -22.984, lng: -43.205 }],
+      ["B", { lat: -22.984, lng: -43.204023128396884 }],
+      ["C", { lat: -22.984, lng: -43.20304625679376 }],
+      ["D", { lat: -22.983100678394084, lng: -43.204023128396884 }],
+    ]);
+    const edge = (to: NodeId, wayId: number, wayName: string, weight: number): Edge => ({ to, wayId, wayName, weight });
+    const graph: RoadGraph = {
+      coords,
+      adj: new Map([
+        ["A", [edge("B", 10, "Test 10", haversine(coords.get("A")!, coords.get("B")!))]],
+        ["B", [edge("C", 20, "Test 20", haversine(coords.get("B")!, coords.get("C")!)), edge("D", 30, "Test 30", haversine(coords.get("B")!, coords.get("D")!))]],
+        ["D", [edge("C", 40, "Test 40", haversine(coords.get("D")!, coords.get("C")!))]],
+        ["C", []],
+      ]),
+      turnRestrictions: {
+        byNode: new Map([["B", [{ fromWay: 10, toWay: 20, only: false }]]]),
+        byViaWay: new Map(),
+      },
+    };
+    const from = coords.get("A")!;
+    const to = coords.get("C")!;
+    const expectedLegalDistance = haversine(from, coords.get("B")!) + haversine(coords.get("B")!, coords.get("D")!) + haversine(coords.get("D")!, to);
+
+    const route = new LocalRoadProvider(graph, { fallbackOnUnreachable: false }).findRoute(from, to);
+
+    expect(route.isConnected).toBe(true);
+    expect(route.evidence?.source).toBe("network");
+    expect(route.evidence?.isNetworkProven).toBe(true);
+    expect(route.streetNames).toEqual(["Test 10", "Test 30", "Test 40"]);
+    expect(route.streetNames).not.toContain("Test 20");
+    expect(route.distanceMeters).toBeCloseTo(expectedLegalDistance, 3);
+    expect(graph.turnRestrictions?.byNode.get("B")).toEqual([{ fromWay: 10, toWay: 20, only: false }]);
+  });
+
   it("retorna distância 0 e conectado quando origem e destino são idênticos", () => {
     const graph = createSyntheticRoadGraph();
     const provider = new LocalRoadProvider(graph);

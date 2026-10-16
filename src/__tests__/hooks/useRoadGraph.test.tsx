@@ -9,7 +9,8 @@ vi.mock("../../services/graphCache", async (importOriginal) => ({
   loadRoadGraph: vi.fn(),
 }));
 
-import { loadRoadGraph } from "../../services/graphCache";
+import { CACHE_COVERAGE_MARGIN_METERS, loadRoadGraph } from "../../services/graphCache";
+import { bboxFromPoints } from "../../utils/routing/osm";
 import { useRoadGraph } from "../../hooks/useRoadGraph";
 
 const pt = (id: string, lat: number, lng: number): DeliveryPoint => ({ id, lat, lng, address: id, packageCount: 1, packages: [] });
@@ -132,5 +133,14 @@ describe("useRoadGraph (lazy, ADR-009 decision B)", () => {
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(loadRoadGraph).toHaveBeenCalledTimes(2);
+  });
+
+  it("aceita do cache a malha que cobre os pontos com folga menor que a do download (TASK-BG-090)", async () => {
+    vi.mocked(loadRoadGraph).mockResolvedValue({ graph: GRAPH } as FetchRoadGraphResult);
+    renderHook(() => useRoadGraph(POINTS, true));
+    await waitFor(() => expect(loadRoadGraph).toHaveBeenCalled());
+    const [requested, options] = vi.mocked(loadRoadGraph).mock.calls[0];
+    expect(options?.coverage).toEqual(bboxFromPoints(POINTS, CACHE_COVERAGE_MARGIN_METERS));
+    expect(requested).toEqual(bboxFromPoints(POINTS, 600));
   });
 });

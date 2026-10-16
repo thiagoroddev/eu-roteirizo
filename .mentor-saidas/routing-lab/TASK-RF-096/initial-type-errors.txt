@@ -1,0 +1,54 @@
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eu-roteirizo@0.1.0 typecheck
+> tsc -b
+
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(166,19): error TS2339: Property 'abortSignal' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(167,20): error TS2339: Property 'abortSignal' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(168,47): error TS2339: Property 'abortSignal' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(170,18): error TS2339: Property 'abortSignal' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(173,52): error TS2339: Property 'abortSignal' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(184,95): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'ScenarioEndpoints | undefined'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(202,11): error TS2740: Type '{}' is missing the following properties from type 'FormulaDefinition': id, revision, name, description, and 2 more.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(203,11): error TS2322: Type 'unknown' is not assignable to type 'GroupingConfig | undefined'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(204,11): error TS2322: Type 'unknown' is not assignable to type 'ScenarioEndpoints | undefined'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(208,13): error TS2698: Spread types may only be created from object types.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(211,11): error TS2322: Type 'unknown' is not assignable to type 'number | undefined'.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(274,15): error TS2739: Type '{}' is missing the following properties from type 'ScenarioEndpoints': start, end
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(275,15): error TS2740: Type '{}' is missing the following properties from type 'FormulaDefinition': id, revision, name, description, and 2 more.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(282,13): error TS2739: Type '{}' is missing the following properties from type 'ScenarioEndpoints': start, end
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(283,13): error TS2740: Type '{}' is missing the following properties from type 'FormulaDefinition': id, revision, name, description, and 2 more.
+__utilidades-back-office__/routing-lab/browser/lab.worker.ts(284,13): error TS2322: Type 'unknown' is not assignable to type 'GroupingConfig | undefined'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(49,27): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(62,31): error TS2345: Argument of type 'Record<string, unknown>' is not assignable to parameter of type 'RecipeSnapshot'.
+  Type 'Record<string, unknown>' is missing the following properties from type 'RecipeSnapshot': id, name, description, revision, and 3 more.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(88,62): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(95,57): error TS2339: Property 'id' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(98,28): error TS2345: Argument of type '{}' is not assignable to parameter of type 'FormulaDefinition'.
+  Type '{}' is missing the following properties from type 'FormulaDefinition': id, revision, name, description, and 2 more.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(99,60): error TS2339: Property 'routingEngine' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(101,26): error TS2339: Property 'routingEngine' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(101,61): error TS2339: Property 'routingEngine' does not exist on type '{}'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(103,85): error TS2698: Spread types may only be created from object types.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(127,78): error TS18047: 'input.seed' is possibly 'null'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(127,78): error TS2365: Operator '>' cannot be applied to types '{}' and 'number'.
+__utilidades-back-office__/routing-lab/core/executionConfiguration.ts(133,114): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+__utilidades-back-office__/routing-lab/node/run.ts(105,52): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'ScenarioEndpoints | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(134,61): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'ScenarioEndpoints | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(160,5): error TS2740: Type '{}' is missing the following properties from type 'FormulaDefinition': id, revision, name, description, and 2 more.
+__utilidades-back-office__/routing-lab/node/run.ts(162,5): error TS2322: Type 'unknown' is not assignable to type 'ScenarioEndpoints | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(163,5): error TS2322: Type 'unknown' is not assignable to type 'GroupingConfig | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(164,5): error TS2322: Type 'unknown' is not assignable to type 'BudgetOptions | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(165,5): error TS2322: Type 'unknown' is not assignable to type 'number | undefined'.
+__utilidades-back-office__/routing-lab/node/run.ts(245,12): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(245,32): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(246,19): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(252,12): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(252,32): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(253,19): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(259,12): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(259,32): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(260,19): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(266,12): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(266,32): error TS2304: Cannot find name 'config'.
+__utilidades-back-office__/routing-lab/node/run.ts(267,19): error TS2304: Cannot find name 'config'.

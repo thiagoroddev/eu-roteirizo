@@ -41,6 +41,17 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
     }
   });
 
+  it("registra operator-route-anchors-v1 como nativa", () => {
+    const recipe = defaultLabRegistry.getRecipe("operator-route-anchors-v1")!;
+    expect(recipe).toBeDefined();
+    expect(recipe.groupingMode).toBe("native");
+    expect(recipe.capabilities.grouping).toBe("native");
+    expect(recipe.capabilities.formsOwnStops).toBe(true);
+    expect(recipe.objectiveFormula?.id).toBe(PRESET_MODELED_TIME.id);
+    expect(defaultLabRegistry.resolveComposition(recipe.id, { requestedMode: "individual" }).isResolved).toBe(true);
+    expect(() => recipe.execute({ scenario: { deliveries: [] } } as unknown as RecipeExecutionContext)).toThrow(/malha/);
+  });
+
   it("inicializa com os 5 presets de fórmulas canônicas", () => {
     const formulas = defaultLabRegistry.listFormulas();
     expect(formulas).toHaveLength(5);
@@ -140,7 +151,8 @@ describe("registry.ts - Catálogo Central de Receitas e Fórmulas", () => {
       captureDecisionTrace: true,
     };
 
-    const recipes = defaultLabRegistry.listRecipes().filter((r) => !r.id.startsWith("ortools-"));
+    // Receitas que formam as próprias paradas precisam da malha que só o runner entrega (TASK-BG-082).
+    const recipes = defaultLabRegistry.listRecipes().filter((r) => !r.id.startsWith("ortools-") && !r.capabilities.formsOwnStops);
     for (const r of recipes) {
       const res = r.execute(ctx) as import("./recipe").RecipeExecutionResult;
       expect(res.sequence.length).toBe(4);

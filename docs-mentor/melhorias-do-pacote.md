@@ -32,14 +32,106 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
-### Fechamento encerra o que roda no worktree e habilidades do projeto fora do pacote (TASK-CHORE-060)
+### Restrições sem reconfirmação falsa e resolvidas por ADR da pasta (TASK-CHORE-071, absorve a TASK-CHORE-064)
 
-- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-060.
-- **Caso real:** em 09/10/26, `../eu-roteirizo-wt` tinha 12 pastas "fantasma" de tarefas concluídas (só `.vite/deps`) e servidores `vite --mode laboratory` rodando de pastas já apagadas: o mantenedor valida rodando o laboratório dentro do worktree, `git worktree remove` apagava a pasta e o processo vivo a recriava, servindo código que não existia mais. Na mesma sessão, a TASK-CHORE-059 tinha posto no pacote duas skills que citam módulos deste projeto, com gatilho fixo de caminhos do projeto em `revisao-incremental.ts`, e `referencia-para-react` existia só como cópia em `.agents/skills/` (sem fonte e sem cópia para o Claude). Na execução apareceram mais dois defeitos: o índice das cópias não acompanhava a fonte que mudou de pasta com o mesmo conteúdo, e `patch registrar` deixava duplicatas por arquivo (o `verificar` lia a mais velha).
-- **O que mudou:** `processos/entrega.md` manda encerrar os processos que rodam do worktree antes de removê-lo (regra geral, sem caminho de projeto); `task revisar` carrega habilidades do projeto declaradas em `contexto.revisao_de_task.habilidades` (mesmos sinais por arquivo dos RNF) e o pacote perdeu os gatilhos com caminho do projeto; `sincronizarSkills` atualiza a fonte registrada quando a skill muda de pasta; `patch registrar` deixa uma entrada por arquivo; `ui-design` deixou de citar a skill do projeto pelo nome. No projeto: AGENTS.md passo (5) e `contexto.versionamento` com a regra do worktree; skills `roteirizacao-geoespacial`, `avaliacao-algoritmos-de-rota` e `referencia-para-react` em `docs-mentor/skills/`; skill nova `solvers-de-roteirizacao`.
-- **Arquivos:** `.mentor/processos/entrega.md`, `.mentor/processos/revisao.md` (tabela gerada), `.mentor/scripts/cmd-revisar.ts`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/scripts/instalar.mjs`, `.mentor/scripts/cmd-patches.ts`, `.mentor/skills/ui-design/SKILL.md`, `docs-mentor/patches-do-pacote.json`, `docs-mentor/melhorias-do-pacote.test.ts`.
-- **Testes:** C060-1 a C060-5 em `docs-mentor/melhorias-do-pacote.test.ts` (regra do worktree no processo e no projeto; gatilho do projeto e pacote sem caminho de projeto; skills do projeto com cópias e índice; fonte que muda de pasta; uma entrada por arquivo no registro de patches); C059-1, C059-2 e C059-5 ajustados ao novo lugar.
-- **No pacote:** levar a regra de remoção do worktree, o campo `revisao_de_task.habilidades` (leitura no `task revisar` e nota na tabela da revisão), a correção do `sincronizarSkills` e a do `patch registrar`, e o teste. Não levar as skills de rota nem a `solvers-de-roteirizacao`: são do projeto.
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-071, sobre o pacote v0.16.0.
+- **Caso real:**
+  - O `task iniciar` copiava para o plano todas as restrições já reconfirmadas, marcadas `reconfirmada: true`; o início da própria CHORE-071 copiou 55. Na 3ª contagem o `finalizar` exigia ADR: a BG-082 foi barrada sem ter reavaliado nada (TASK-CHORE-064).
+  - A ADR-013 resolvia a regra de rede, e o `doctor` seguia pedindo ADR: na 3ª reconfirmação só valia ADR listada em `tarefa.adrs`.
+  - Ao fechar a CHORE-070, o `finalizar` saiu com código 1: o lembrete da revisão geral lia o projeto a partir do worktree já apagado.
+- **O que mudou:**
+  - O plano nasce sem restrições copiadas, e o `iniciar` imprime `lembreteDeRestricoes` (as que estão a uma reconfirmação de exigir ADR e ainda não têm).
+  - `adrQueResolve` procura na pasta de ADRs uma que cite a restrição. Ela libera a 3ª reconfirmação no `finalizar` e cala o `doctor`.
+  - ADR pode declarar "Restrições consolidadas" com o texto exato.
+  - O `finalizar` calcula o lembrete antes de integrar.
+- **Arquivos:** `.mentor/scripts/restricoes.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-doctor.ts`; no projeto, `docs-mentor/arquitetura/ADR/ADR-013.md`.
+- **Testes:**
+  - C071-1 a C071-3 em `docs-mentor/melhorias-do-pacote.test.ts`: o lembrete sem as resolvidas; a ADR da pasta libera a 3ª reconfirmação; sem ADR, ela continua barrada.
+  - No projeto real, o `doctor` passou de 6 para 3 avisos de restrição.
+- **No pacote:** levar `adrQueResolve`, o lembrete, o fim da semeadura e a seção "Restrições consolidadas" no modelo de ADR.
+
+### Abrir tarefa lista as abertas do repositório e respeita limites (TASK-CHORE-070)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-070, sobre o pacote v0.16.0.
+- **Caso real:** a CHORE-060 ficou "em execução" de 09/10 a 16/10 num worktree sem sessão, enquanto outras tarefas eram abertas em outros worktrees. O `task iniciar` só conferia a vaga do próprio worktree. O estado das tarefas fica no JSON dentro de cada ramo, que nenhum outro worktree lia. Os limites do contexto valiam por worktree, então na prática não havia limite no repositório. Ao fechar a CHORE-069, o `| tail` da própria chamada do `finalizar` foi encerrado como processo do worktree, e a linha final se perdeu.
+- **O que mudou:**
+  - O novo `panorama.ts` lê os ramos locais, os worktrees e a posse. Mostra cada tarefa em execução, pausada (com o motivo) e concluída fora da main, com o worktree e o último commit, além das posses órfãs.
+  - O `exigirVaga` (`iniciar` e `retomar`) sempre imprime a lista. Ele bloqueia quando há tarefa concluída fora da main, posse órfã ou repositório sem remoto, e quando os limites estouram: `em_execucao_no_repositorio`, `pausadas_no_repositorio` e, por worktree, `em_execucao` e `pausadas_por_worktree`.
+  - O `pausar` respeita os limites de pausadas, e o `task nova` só roda na pasta principal. O `doctor` mostra a lista.
+  - Só conta a tarefa cujo JSON mudou no ramo desde que ele saiu do principal, para um ramo velho não carregar estados alheios.
+  - O `encerrarProcessosDaPasta` preserva o grupo de processos de quem chamou.
+- **Arquivos:** `.mentor/scripts/panorama.ts` (novo), `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/integracao.ts`, `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/tipos.ts`, `.mentor/esquemas/contexto.json`; no projeto, `docs-mentor/contexto.json` (limites 3, 3 e 1).
+- **Testes:** C070-1 a C070-6 em `docs-mentor/melhorias-do-pacote.test.ts`, com repositórios temporários e ramos em estados diferentes:
+  - a lista com em execução, pausada e concluída fora da main;
+  - os bloqueios por concluída fora da main e por posse órfã;
+  - os limites, sem contar a própria tarefa;
+  - o repositório sem remoto;
+  - o `task nova` em worktree;
+  - o grupo de processos.
+
+  O C069-5 passou a lançar o processo em outro grupo, como um laboratório aberto em outro terminal.
+- **No pacote:** levar o módulo, os limites do esquema e a ligação no `exigirVaga`, `pausar`, `nova` e `doctor`.
+
+### Fechar a tarefa integra na main, envia e limpa (TASK-CHORE-069)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-069, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26 apareceram 15 tarefas concluídas fora da main e vários worktrees abertos, embora as IAs tivessem confirmado o fechamento. A CHORE-058 (08/10) parou no commit, porque o núcleo diz que o Portão 2 não autoriza o push, e a autorização do projeto estava só em texto (`quem_aprova`). O épico BG-075 foi fechado num clone sem remoto. O `finalizar` só fechava no ramo; o merge, o push e a limpeza dependiam de a IA lembrar.
+- **O que mudou:** num worktree de tarefa, o `task finalizar <ID> --commit "<tipo>(<ID>): ..."` faz tudo:
+  - commita o pendente e traz `origin/main` e `main` para o ramo. Os gerados são resolvidos pelo `resolver-gerados`; conflito em código faz `merge --abort` e para;
+  - fecha com as checagens de sempre;
+  - commita, faz o fast-forward na pasta principal e o push, com nova tentativa se a origin andou;
+  - encerra os processos da pasta (nunca a própria sessão);
+  - apaga o worktree e o ramo, só depois de conferir que o ramo está na `main` e na `origin/main`.
+
+  Uma tarefa concluída e ainda fora da main retoma a integração ao rodar o comando de novo. A coordenadora de épico fecha na pasta principal, com commit e push. O campo `versionamento.fechar_inclui_push` substitui a frase em `quem_aprova`.
+- **Arquivos:** `.mentor/scripts/integracao.ts` (novo), `.mentor/scripts/cmd-tarefa.ts`, `.mentor/esquemas/contexto.json`, `.mentor/processos/entrega.md`; no projeto, `docs-mentor/contexto.json` e `AGENTS.md`.
+- **Testes:** C069-1 a C069-7 em `docs-mentor/melhorias-do-pacote.test.ts`, com repositórios temporários (remoto falso, pasta principal e worktree): integração completa, conflito em código sem mudança, pasta principal suja ou fora da main, push recusado e reintegrado, processo encerrado sem atingir o próprio, ramo fora da main não apagado e formato da mensagem. A própria CHORE-069 foi fechada pelo comando novo.
+- **No pacote:** levar o módulo, a ligação no `finalizar` e o campo do esquema; alinhar o núcleo (tabela dos portões) com `fechar_inclui_push`.
+
+### Índice de concluídas pela data real, com as 100 mais recentes e arquivo por mês (TASK-CHORE-068)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-068, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26, o operador achou que o índice de concluídas tinha parado de ser atualizado. Ele tinha as 203 tarefas, mas `gerarIndiceDeConcluidas` ordenava `concluida_em` ("dd/mm/aa hh:mm") como texto: o dia vinha antes do mês e, desde outubro, as tarefas novas caíam intercaladas no meio, com o fim do arquivo mostrando 30/09. O arquivo também já tinha 52,7 mil caracteres, acima do teto.
+- **O que mudou:** a nova função `montarIndicesDeConcluidas` (pura) ordena pela chave `aaaammddhhmm`, da mais nova para a mais antiga. O `0-indice.md` traz as 100 mais recentes e links para os meses; cada `0-indice-AAAA-MM.md` traz todas as encerradas do mês, e uma tarefa sem data iria para `0-indice-sem-data.md`. `gerarIndiceDeConcluidas` apaga arquivo mensal que não foi gerado, o `resolver-gerados` inclui os mensais e o modelo de `.gitattributes` do `init` usa `0-indice*.md merge=ours`.
+- **Arquivos:** `.mentor/scripts/vistas.ts`, `.mentor/scripts/cmd-resolver.ts`, `.mentor/scripts/cmd-init.ts`; no projeto, `.gitattributes` e `docs-mentor/tetos.json` (índice com teto de 45.000 e exceção para os mensais).
+- **Testes:** C068-1 a C068-3 em `docs-mentor/melhorias-do-pacote.test.ts`: virada de mês e de ano, corte em 100 com os links dos meses, e os mensais com exatamente todas as encerradas. No projeto real, as 204 encerradas estão nos mensais e o índice ficou com 31,6 mil caracteres.
+- **No pacote:** levar a função, a chave de data e o arquivo por mês; avaliar guardar `concluida_em` em ISO para não depender da conversão.
+
+### Diff da revisão de task maior que o buffer do processo (TASK-CHORE-065)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-065, sobre o pacote v0.16.0.
+- **Caso real:** em 16/10/26, o `task finalizar` da TASK-CHORE-065, que integrava na main o épico BG-075 órfão com 1.469 arquivos de saída de laboratório, falhou com código 1. A mensagem mostrava só `git diff -U0 ... --:`. O `escopoDaTarefa` lia o diff inteiro desde a base (84,6 MB) por `spawnSync` com `maxBuffer` de 64 MB; o estouro chega em `r.error` (ENOBUFS) com stderr vazio, e a mensagem não o mostrava. É o mesmo problema da TASK-CHORE-053, agora por inclusão em massa em vez de remoção.
+- **O que mudou:** `escopoDaTarefa` pede o diff com `git diff --output=<arquivo temporário>` e lê o arquivo, sem passar pelo buffer do processo; renomeados continuam pareados porque o diff segue sendo um só. Lotes por quantidade de arquivos foram descartados: 73 arquivos de 1 MB num lote também estouram. O `git()` de `cmd-revisar.ts` passa a incluir `r.error` na mensagem.
+- **Arquivos:** `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C065-1 em `docs-mentor/melhorias-do-pacote.test.ts`: 70 arquivos de 1 MB alterados mais um arquivo renomeado com uma linha nova. No código antigo falha com o mesmo erro do caso real; no novo, o escopo traz as linhas certas e o renomeado só com a linha acrescentada.
+- **No pacote:** levar `gitDiffEmArquivo` e o `r.error` na mensagem; conferir os outros `spawnSync` com `maxBuffer` fixo (`cmd-auditar.ts`, `cobertura-incremental.ts`, `revisao-incremental.ts`, `cmd-tarefa.ts`) quando lerem saídas que crescem com o repositório.
+
+### `patch registrar` deixava entradas duplicadas do mesmo arquivo (TASK-CHORE-062)
+
+- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-062, sobre o pacote v0.16.0.
+- **Caso real:** na TASK-CHORE-061 (09/10/26), registrar `scripts/cmd-tarefa.ts` e `processos/revisao.md` atualizou só a primeira entrada de cada um (`findIndex`), e o `verificar` reprovou a segunda, que ficou com o digest antigo. `scripts/cmd-plano.ts`, `scripts/cmd-revisar.ts` e `scripts/revisao-incremental.ts` seguiam com duas entradas, à espera da próxima tarefa que os registrasse.
+- **O que mudou:** `consolidarPatch` em `cmd-patches.ts` substitui todas as entradas do arquivo por uma e guarda no fim da evidência, depois de `; antes `, as evidências das tarefas anteriores, sem repetir e sem citar a própria tarefa; entrada sem evidência entra pelo ID da tarefa. `registrar` e `registrar-todos` usam a função. As três duplicatas do projeto foram consolidadas mantendo a entrada com o digest atual.
+- **Arquivos:** `.mentor/scripts/cmd-patches.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C062-1 a C062-3 em `docs-mentor/melhorias-do-pacote.test.ts`: registrar sobre duas entradas antigas num projeto temporário, acúmulo do histórico, e uma entrada por arquivo no registro do projeto.
+- **No pacote:** levar `consolidarPatch`; remover esta entrada e os testes quando a versão do Mentor trouxer a correção.
+
+### Lembrete da revisão geral do código atual no lugar da cadência do lote legado (TASK-CHORE-061)
+
+- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-061, sobre o pacote v0.16.0.
+- **Caso real:** em 09/10/26, com a revisão incremental (REV) desligada desde 28/09/26, o `doctor` e o `finalizar` voltaram a calcular a cadência do lote AUD e recomendar `auditar preparar --lote-legado`, isto é, auditar os diffs de tarefas antigas em lote. Com 164 tarefas concluídas, o lote é inviável, e o auditor legado é instruído a não ler o restante do repositório: código já removido continuava gerando trabalho, e defeito presente na `main` sem tarefa associada não era alcançado. Calcular o diff de cada tarefa também deixava o `doctor` lento a ponto de ser interrompido. Ao mesmo tempo, o lembrete da revisão geral nunca aparecia: o perfil enxuto o desligava, e `revisao_geral.ultima_na_tarefa` guardava `"REV-001"`, então `concluidas - "REV-001"` dava `NaN` e nenhuma comparação disparava.
+- **O que mudou:** novo módulo `revisao-geral.ts` é a fonte única do lembrete. Ele lê o `RG-NNN.md` mais recente em `docs-mentor/arquitetura/revisoes-gerais/` e conta as tarefas concluídas que não estavam concluídas no SHA examinado (`git ls-tree`). Sem SHA legível, conta pela data do registro; sem registro, pela `revisao_geral.ultima_em` do contexto; nunca por contador digitado. O `doctor`, o `finalizar` e `contagens.tarefas_desde_revisao_geral` usam o mesmo cálculo. O perfil enxuto recebe aviso e atraso, mas nunca bloqueio. A cadência do lote legado (`estadoDaCadencia`, `maioresArquivos`, `proxima_em_tarefa`) saiu, enquanto `auditar preparar --lote-legado` e os registros AUD/REV continuam legíveis sob pedido. O procedimento foi para `processos/revisao-geral.md`: fixar a `main` num SHA e lê-la num worktree destacado, montar inventário, analisar áreas por risco, conferir requisitos nos dois sentidos, declarar a cobertura e registrar o relatório `RG-NNN` com achados `RG-NNN-Axx`, que passam a resolver como origem de tarefa.
+- **Arquivos:** `.mentor/scripts/revisao-geral.ts` (novo), `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/vistas.ts`, `.mentor/scripts/cmd-auditar.ts`, `.mentor/scripts/cmd-fila.ts`, `.mentor/scripts/cli.ts`, `.mentor/processos/revisao.md`, `.mentor/processos/revisao-geral.md` (novo), `.mentor/skills/revisao/SKILL.md`.
+- **Testes:** C061-1 a C061-5 em `docs-mentor/melhorias-do-pacote.test.ts`: contagem pelo SHA mesmo no dia da RG, recuo para data do registro e do contexto sem `NaN`, enxuto sem bloqueio e estrito com bloqueio, ausência da cadência legada no `doctor`/`finalizar`/vistas e origem `RG-NNN-Axx` resolvida.
+- **No pacote:** levar o módulo, o processo novo e a remoção da cadência; decidir se `revisao_geral.ultima_na_tarefa` sai do esquema, já que nada mais o lê. Ficaram para depois: comandos para capturar o SHA e gerar o inventário, reconciliação requisito↔código (cadastro × `docs/requisitos/funcionais.md`, como RF-36 implementado num e planejado no outro) e reaproveitamento de evidências entre revisões.
+
+### Habilidades gerais de segurança, privacidade e observabilidade (TASK-CHORE-058)
+
+- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-058, sobre o pacote v0.16.0.
+- **Caso real:** na análise do escopo, das tarefas e das ferramentas do projeto, o catálogo não tinha orientação geral reutilizável para segurança e privacidade de software nem observabilidade. A revisão carregava uma skill de segurança apenas por sinais muito simples e não tinha habilidade de observabilidade; nomes em camelCase e palavras que só aparecem como parte de outro nome tornavam o acionamento incompleto ou ruidoso.
+- **O que mudou:** criadas `seguranca-privacidade`, para ameaças, acesso, dados, segredos e conteúdo não confiável quando agentes de IA participam, e `observabilidade-logs`, para escolher e proteger logs, métricas e traces com foco em diagnóstico e custo. Ambas são condicionais ao contexto, não presumem conformidade legal e não impõem provedor ou dependência. `HABILIDADES_DE_REVISAO` agora normaliza camelCase e separadores e usa palavras completas para acionar as skills por caminhos pertinentes.
+- **Arquivos:** `.mentor/skills/seguranca-privacidade/SKILL.md`, `.mentor/skills/observabilidade-logs/SKILL.md`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.agents/skills/` e `.claude/skills/` (cópias e índices gerados), `docs-mentor/melhorias-do-pacote.test.ts`.
+- **Testes:** C058-1 e C058-2 em `docs-mentor/melhorias-do-pacote.test.ts`: seleção positiva por `manifestStorage.ts`, `authenticateUser.ts`, `graphDiagnostics.ts` e `routeMetrics.ts`; seleção negativa por `CatalogTable.tsx` e `RouteTable.tsx`; integridade das fontes, cópias, índices, tabela, registro e patches. A seleção falhou antes da implementação e passou depois. `node mentor.mjs gerar` atualiza as cópias e índices; a tabela de `processos/revisao.md` é renderizada por `tabelaDasAreasDeRevisao()` sem recalcular o manifesto local.
+- **No pacote:** levar as duas skills, a normalização e os gatilhos, a tabela gerada e os testes; manter separadas as competências e preservar a seleção por contexto.
 
 ### Skills de roteirização e habilidades declaradas em formato inválido (TASK-CHORE-059)
 
@@ -438,3 +530,5 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 - **07/10/26 08:57** · task finalizar de SPIKE trata saida versionada como produto: desde a TASK-CHORE-053 este projeto versiona .mentor-saidas/ (sem dado pessoal) e a tirou de contexto.laboratorio.saidas, porque o doctor trata toda saida declarada como fora do git. Na TASK-SPIKE-006 (07/10/26), o finalizar recusou .mentor-saidas/spike-006/relatorio.json e resumo.md como 'mudanca no produto fora de contexto.laboratorio.caminhos' e so aceitou com --produto-tocado, que e o rotulo errado para saida de medicao. Falta no pacote um jeito de declarar saida versionada (nem produto, nem saida fora do git).
 
 - **08/10/26 05:36** · 08/10/26 (TASK-BG-065): o task iniciar semeia plano.restricoes_reavaliadas com a restricao fundadora 'XG (12+ arquivos) exige divisao' em reconfirmada:true por padrao, mesmo em tarefa M/P que nunca toca o limite XG. Mantida por arrasto, ela inflou o contador da regra M3 e bloqueou o finalizar da BG-065 na 3a reconfirmacao (RF-091, BG-061, BG-065), exigindo ADR para uma tarefa de 2 arquivos. Contornado esvaziando restricoes_reavaliadas (tarefa M, restricao nao reavaliada aqui). Sugestao ao pacote: o seed nao deveria marcar reconfirmada:true automaticamente, ou o contador M3 so deveria contar reconfirmacoes de tarefas onde a restricao e de fato aplicavel.
+
+- **08/10/26 22:34** · Ao registrar um patch para um arquivo de .mentor/ que já tem mais de uma entrada histórica, registrarPatch substitui a primeira ocorrência do arquivo; a verificação usa a última ocorrência, então o novo digest não fica ativo e o verificar ainda acusa a entrada anterior. Em 08/10/26, na TASK-CHORE-058, preservei os registros históricos e anexei os quatro registros atuais ao fim do arquivo. Ajustar registrarPatch para substituir a última ocorrência ou anexar a revisão nova, e cobrir a ordem com teste.

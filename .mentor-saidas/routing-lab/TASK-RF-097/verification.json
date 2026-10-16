@@ -1,0 +1,97 @@
+{
+  "task": "TASK-RF-097",
+  "date": "2026-10-10",
+  "scope": "C2a: shared provider preparation for Node CLI and browser worker; versioned local road-graph fingerprint.",
+  "deterministic_cases": [
+    {
+      "case": "valhalla-points-and-package-grouping",
+      "evidence": "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts",
+      "assertions": [
+        "Three delivery addresses remain three provider points although they contain five packages.",
+        "Both Valhalla matrices receive the three delivery coordinates, two external endpoints, and one human-reference anchor.",
+        "Selected auto costing options are retained."
+      ],
+      "live_network": false
+    },
+    {
+      "case": "cli-worker-valhalla-request-parity",
+      "evidence": [
+        "__utilidades-back-office__/routing-lab/node/run.test.ts",
+        "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts"
+      ],
+      "assertions": [
+        "Both adapters include the same external endpoints and reference coordinates in matrix preparation.",
+        "Vehicle and pedestrian costing selections are preserved."
+      ],
+      "live_network": false
+    },
+    {
+      "case": "topology-fingerprint-metamorphic-checks",
+      "evidence": "__utilidades-back-office__/routing-lab/core/manifest.test.ts",
+      "assertions": [
+        "Reversing node, edge, and restriction insertion order preserves the fingerprint, including accented street names.",
+        "Changing directed adjacency, node turn restrictions, or via-way restrictions changes the fingerprint.",
+        "The v2 fingerprint differs from the historical coordinate-only v1 preimage."
+      ]
+    },
+    {
+      "case": "large-local-time-graph-bounds",
+      "evidence": "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts",
+      "input": "150000 isolated graph nodes; fetch is stubbed with a deterministic response.",
+      "assertions": [
+        "Preparation completes without a variadic argument limit error.",
+        "The Overpass request rectangle is (0,0,0.999,0.149)."
+      ],
+      "live_network": false
+    }
+  ],
+  "gates": {
+    "focused_changed_tests": {
+      "command": "npx vitest run __utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts __utilidades-back-office__/routing-lab/core/manifest.test.ts __utilidades-back-office__/routing-lab/node/run.test.ts __utilidades-back-office__/routing-lab/browser/lab.worker.test.ts --reporter=dot",
+      "result": "PASS",
+      "files": 4,
+      "tests_passed": 48
+    },
+    "types": {
+      "result": "APROVADO",
+      "command": "npm run typecheck",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-tipos-1791674804440.log"
+    },
+    "lint": {
+      "result": "APROVADO",
+      "command": "npm run lint",
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-lint.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-lint-1791674831483.log"
+    },
+    "build": {
+      "result": "APROVADO",
+      "command": "npm run build",
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-build.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-build-1791674894399.log"
+    },
+    "full_test_suite": {
+      "result": "APROVADO",
+      "command": "npm run test",
+      "summary": {
+        "test_files_passed": 172,
+        "tests_passed": 1992,
+        "tests_failed": 0,
+        "tests_skipped": 0
+      },
+      "environment": "Python 3.14.4; ROUTING_LAB_PYTHON apontado para o Python do venv local; PYTHONPATH temporário com requirements-ortools.txt instalado sem alterar arquivos versionados.",
+      "dependency_source": "__utilidades-back-office__/routing-lab/requirements-ortools.txt",
+      "log": ".mentor-saidas/routing-lab/TASK-RF-097/gate-testes.log",
+      "mentor_log_ref": "docs-mentor/.evidencias/logs/TASK-RF-097-testes-1791675984582.log",
+      "ci_setup": ".github/workflows/quality.yml instala __utilidades-back-office__/routing-lab/requirements-ortools.txt antes de npm run test."
+    }
+  },
+  "limits": [
+    "No live Valhalla, OSM, or Overpass request was used; HTTP and provider contracts were exercised with spies or deterministic fakes.",
+    "This slice does not persist request-level events or provide real-time log inspection; that remains C2b in TASK-BG-075.",
+    "The Node snapshot adapter still drops turnRestrictions when loading legacy road-graph snapshots; this pre-existing B05/D issue is not repaired by the in-memory fingerprint work."
+  ],
+  "behavior_not_changed": [
+    "No routing engine algorithm, cost, score, ranking, grouping rule, or production route code was changed.",
+    "Address grouping and package counts remain unchanged."
+  ]
+}

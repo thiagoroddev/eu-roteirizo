@@ -1,0 +1,274 @@
+{
+  "id": "TASK-BG-090",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Cache da malha por contenção (src/services/graphCache.ts): sem a área exata, usar a menor malha guardada e válida cuja área contenha a pedida, lendo só as chaves; vale para o app e o laboratório; sem mudar a versão do banco do app, que apagaria as malhas em cache",
+  "fatia_de": "TASK-BG-084",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-089"
+  ],
+  "ordem_motivo": "a fatia 1 destrava os testes sem a Overpass; a 2 muda o cache do app e vem depois, na mesma leva",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 03:54",
+  "iniciada_em": "16/10/26 07:51",
+  "commit_base": "eb91afd0877100732af530f1d5e7640856146a33",
+  "concluida_em": "16/10/26 08:29",
+  "plano": {
+    "muda": [
+      "src/services/graphCache.ts - readCachedGraph: sem a área exata (ausente ou vencida), lista só as chaves, filtra os retângulos que contêm o pedido e usa a menor malha válida (versão e validade); estado 'contained'",
+      "src/__tests__/services/graphCache.test.ts - área contida servida sem Overpass; menor malha que contém; vencida, versão antiga e sobreposição parcial ignoradas; diagnóstico 'contained'",
+      "src/services/graphDiagnostics.ts - cacheState aceita 'contained'",
+      "src/constants/uiLabels.ts - rótulo 'área maior em cache' para o estado novo",
+      "docs-mentor/tarefas/abertas/TASK-BG-090.json e .md - registro",
+      "src/hooks/useRoadGraph.ts - o app passa a cobertura mínima (pontos + 150 m) ao loadRoadGraph; o download segue com 600 m",
+      "src/__tests__/hooks/useRoadGraph.test.tsx - o app pede a área com 600 m e aceita do cache com cobertura de 150 m",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - o laboratório passa a mesma cobertura mínima nas duas leituras do cache (rodada e validação do romaneio criado)",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - mock do graphCache ganha CACHE_COVERAGE_MARGIN_METERS e putCachedGraph"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com uma malha guardada cuja área contém a pedida, loadRoadGraph devolve essa malha sem chamar a Overpass",
+        "teste": "src/__tests__/services/graphCache.test.ts > contenção serve área contida"
+      },
+      {
+        "texto": "Entre várias malhas que contêm a área, usa a de menor área",
+        "teste": "src/__tests__/services/graphCache.test.ts > menor malha"
+      },
+      {
+        "texto": "Malha vencida, de versão antiga ou só parcialmente sobreposta não serve",
+        "teste": "src/__tests__/services/graphCache.test.ts > ignora inválidas"
+      },
+      {
+        "texto": "A área exata continua tendo prioridade e o diagnóstico registra 'contained' quando a malha veio de área maior",
+        "teste": "src/__tests__/services/graphCache.test.ts > diagnóstico"
+      },
+      {
+        "texto": "A versão do banco do app não muda (as malhas em cache não são apagadas)",
+        "teste": "revisão do diff: DB_VERSION e CURRENT_SCHEMA_VERSION iguais"
+      },
+      {
+        "texto": "Com cobertura mínima, a malha guardada que cobre os pontos (+150 m) serve mesmo sem conter a folga de 600 m do download; a que deixa pontos de fora não serve",
+        "teste": "src/__tests__/services/graphCache.test.ts > cobertura mínima"
+      },
+      {
+        "texto": "Os testes A, B, C e E abrem com a malha do arquivo do operador vinda do cache, sem Overpass",
+        "teste": "validação manual (o operador viu falhar sem a cobertura mínima em 16/10/26)"
+      }
+    ],
+    "pedido_original": "BG-084 fatia 2, aprovada em 16/10/26 ('1-sim 2-na mesma')",
+    "solucao_sugerida": "reaproveitar a malha em cache quando a área guardada contém a pedida",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Contenção por retângulo lendo só as chaves (adotada)",
+        "pegaria_o_caso": "Sim: as chaves já são os retângulos; não carrega malhas na memória para decidir",
+        "custo": "Uma listagem de chaves por falta de cache; malha maior que a pedida muda a impressão digital da rodada"
+      },
+      {
+        "pratica": "Índice espacial (R-tree) das áreas guardadas",
+        "pegaria_o_caso": "Sim",
+        "custo": "Estrutura e persistência extras para poucas dezenas de chaves; listar as chaves já basta"
+      },
+      {
+        "pratica": "Ladrilhos fixos (tiles) e montagem da malha por ladrilho",
+        "pegaria_o_caso": "Sim, e evitaria malhas duplicadas",
+        "custo": "Muda o formato do cache e a consulta à Overpass; é o caminho do PMTiles (ADR-010), de outra ordem"
+      }
+    ],
+    "problema_canonico": "consulta de contenção de retângulos (bounding box containment) em cache espacial",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "Malha maior muda a impressão digital da rodada: o mesmo romaneio pode dar números um pouco diferentes conforme a origem da malha; o estado 'contained' deixa isso visível no diagnóstico.",
+      "o_que_existe_pronto_80_porcento": "bboxKey já codifica o retângulo; idb getAllKeys"
+    },
+    "impacto": "App e laboratório: menos downloads da Overpass. Sem mudar a versão do banco nem o formato das entradas.",
+    "riscos": [
+      "Malha guardada muito maior que a pedida deixa o A* um pouco mais lento (busca num grafo maior)",
+      "Impressão digital da rodada depende da origem da malha"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram reaproveitar malha que contém a área; proponho uma busca de contenção dentro da leitura do cache e um estado novo no diagnóstico. Do tamanho do pedido.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "abrir no app um romaneio dentro de uma área já em cache, sem Overpass",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 2 da BG-084: o cache da malha passa a servir áreas contidas numa malha guardada, inclusive as malhas carregadas de arquivo pela BG-089.",
+      "a_direcao_se_mantem": true,
+      "porque": "Mesma direção do épico: não depender da Overpass a cada romaneio."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-013: testes sem rede real",
+        "como_cumpre": "fetchRoadGraph em mock e IndexedDB falso"
+      },
+      {
+        "decisao": "ADR-010: grafo viário futuro em PMTiles",
+        "como_cumpre": "a contenção melhora o cache atual sem antecipar o formato por ladrilhos"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "bboxKey",
+        "readCachedGraph",
+        "fake-indexeddb nos testes do cache"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "casos de contenção, empate de áreas e entradas inválidas",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "data-modeling",
+          "motivo": "persistência local sem mudar a versão do banco",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "cache compartilhado por app e laboratório",
+        "perfil": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "provar a escolha da menor malha válida",
+        "perfil": "economico",
+        "effort": "baixo"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "16/10/26 07:53",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-090\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:936422) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 08:15",
+      "commit_execucao": "009f63f971c89cd42e0987f0de94627ca2e0317d",
+      "arvore_hash": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-testes-1792149329425.log",
+      "chave_cache": "1125021136087a7ae2ff3257c9d4d6829273a2b65836fd8cdf9b7c33a31c459d",
+      "digest_insumos": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "16/10/26 08:14",
+      "commit_execucao": "009f63f971c89cd42e0987f0de94627ca2e0317d",
+      "arvore_hash": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-tipos-1792149261226.log",
+      "chave_cache": "0f90add96073206f4e02ee04bb4bdd871f261dc04801d8946a77d8167e21283b",
+      "digest_insumos": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "16/10/26 08:14",
+      "commit_execucao": "009f63f971c89cd42e0987f0de94627ca2e0317d",
+      "arvore_hash": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-lint-1792149288349.log",
+      "chave_cache": "e6f19561a2913b4ab097e8bbe86af60417575bb36dce149d72b30e28f400ae16",
+      "digest_insumos": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 08:15",
+      "commit_execucao": "009f63f971c89cd42e0987f0de94627ca2e0317d",
+      "arvore_hash": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-090-build-1792149346207.log",
+      "chave_cache": "1e690563be6885f2a7e902e837e158c623db668a9b320f999378898ab1e73d1b",
+      "digest_insumos": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "operador validou em 16/10/26: testes A, B e C abrem com a malha do arquivo vinda do cache, sem Overpass",
+      "executado_em": "16/10/26 08:29",
+      "commit_execucao": "4578ddc1861afcc99d7fb4885c7ac2cb1ed7f5a1",
+      "arvore_hash": "f4c3ba240cd758a2e34370d17452b64b1936effa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "16/10/26 08:29",
+  "validacao_motivo": "operador validou em 16/10/26: testes A, B e C abrem com a malha do arquivo vinda do cache, sem Overpass",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--08h29--TASK-BG-090--estudo-humano.md",
+  "plano_do_epico": null
+}

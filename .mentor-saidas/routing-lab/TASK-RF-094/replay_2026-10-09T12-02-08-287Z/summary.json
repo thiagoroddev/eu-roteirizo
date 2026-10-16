@@ -1,0 +1,367 @@
+{
+  "generatedAt": "2026-10-09T12:02:10.044Z",
+  "results": [
+    {
+      "name": "normal-open",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/normal.json",
+        "--matrix",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-normal-open.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/normal-open"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        }
+      ]
+    },
+    {
+      "name": "multi-package-control",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/multi-package.json",
+        "--matrix",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-multi-package.json",
+        "--exported-scenario",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-control.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/multi-package-control"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        }
+      ]
+    },
+    {
+      "name": "missing-leg",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/missing-leg.json",
+        "--matrix",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-normal-open.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/missing-leg"
+      ],
+      "expected": 1,
+      "actual": 1,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        },
+        {
+          "code": "leg-sequence-mismatch",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "vehicle-cost-mismatch",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "leg-matrix-cost-mismatch",
+          "classification": "contract-violation"
+        }
+      ]
+    },
+    {
+      "name": "package-loss-real-import",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/multi-package.json",
+        "--matrix",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-multi-package.json",
+        "--exported-scenario",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/reimport-export.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/package-loss-real-import"
+      ],
+      "expected": 1,
+      "actual": 1,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        },
+        {
+          "code": "export-package-identity-mismatch",
+          "classification": "contract-violation"
+        }
+      ]
+    },
+    {
+      "name": "temporal-breakdown-loss",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/probe-local-time-normal-open.json",
+        "--matrix",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z/matrix-local-time-normal-open.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/temporal-breakdown-loss"
+      ],
+      "expected": 1,
+      "actual": 1,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "time-breakdown-missing",
+          "classification": "contract-violation"
+        },
+        {
+          "code": "matrix-domain-missing",
+          "classification": "insufficient-evidence"
+        }
+      ]
+    },
+    {
+      "name": "no-matrix",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/inputs/normal.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/no-matrix"
+      ],
+      "expected": 2,
+      "actual": 2,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        }
+      ]
+    },
+    {
+      "name": "original-user-export",
+      "command": [
+        "npm",
+        "run",
+        "lab:audit",
+        "--",
+        "--file",
+        "/home/th/Downloads/experimento-run_2026-10-09T06-31-48-352Z.json",
+        "--out-dir",
+        "/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-094/replay_2026-10-09T12-02-08-287Z/original-user-export"
+      ],
+      "expected": 2,
+      "actual": 2,
+      "pass": true,
+      "findings": [
+        {
+          "code": "legacy-manifest",
+          "classification": "measurement-limit"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        },
+        {
+          "code": "matrix-evidence-missing",
+          "classification": "insufficient-evidence"
+        }
+      ]
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "packageControl": {
+    "sourcePoints": 3,
+    "sourcePackages": 5,
+    "exportedPoints": 3,
+    "exportedPackages": 3,
+    "controlPoints": 3,
+    "controlPackages": 5
+  }
+}

@@ -2,6 +2,10 @@ import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { webcrypto } from "node:crypto";
+import { installNetworkGuard } from "./__tests__/support/networkGuard";
+
+// Testes automatizados não usam rede real (ADR-013): fetch para fora do loopback falha com erro claro.
+installNetworkGuard();
 
 // jsdom não implementa crypto.subtle (usado por utils/hash.ts) — usa o webcrypto do Node.
 if (!globalThis.crypto?.subtle) {

@@ -22,6 +22,10 @@ export interface RunControlsProps {
   readonly onOpenValhallaConfig?: () => void;
   readonly isValhallaCustomized?: boolean;
   readonly onDownloadRoadGraph?: () => void;
+  /** Salva a malha da rodada no formato eu-roteirizo/routing-graph-snapshot/v1 (TASK-BG-089). */
+  readonly onSaveRoadGraph?: () => void;
+  /** Carrega uma malha salva, para calcular sem a Overpass (TASK-BG-089). */
+  readonly onLoadRoadGraphFile?: (file: File) => void;
   readonly onRun: () => void;
   readonly onCancel: () => void;
   readonly onOpenFormulaEditor: () => void;
@@ -40,6 +44,8 @@ export const RunControls = ({
   onOpenValhallaConfig,
   isValhallaCustomized,
   onDownloadRoadGraph,
+  onSaveRoadGraph,
+  onLoadRoadGraphFile,
   onRun,
   onCancel,
   onOpenFormulaEditor,
@@ -67,10 +73,43 @@ export const RunControls = ({
               {roadGraphInfo}
             </span>
           </div>
-          {roadGraphStatus === "fallback" && onDownloadRoadGraph && !isRunning && (
-            <button type="button" onClick={onDownloadRoadGraph} className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors">
-              Baixar Malha OSM
-            </button>
+          {!isRunning && (
+            <div className="flex flex-wrap items-center gap-2">
+              {roadGraphStatus === "fallback" && onDownloadRoadGraph && (
+                <button
+                  type="button"
+                  onClick={onDownloadRoadGraph}
+                  className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors"
+                >
+                  Baixar Malha OSM
+                </button>
+              )}
+              {roadGraphStatus === "ready" && onSaveRoadGraph && (
+                <button
+                  type="button"
+                  onClick={() => onSaveRoadGraph()}
+                  className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors"
+                >
+                  Salvar malha em arquivo
+                </button>
+              )}
+              {onLoadRoadGraphFile && (
+                <label className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors cursor-pointer">
+                  Carregar malha de arquivo
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      // Limpa a escolha para o mesmo arquivo poder ser carregado de novo.
+                      event.target.value = "";
+                      if (file) onLoadRoadGraphFile(file);
+                    }}
+                  />
+                </label>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -171,7 +210,8 @@ export const RunControls = ({
           {isRunning ? (
             <button
               type="button"
-              onClick={onCancel}
+              // Sem repassar o evento: o motivo do cancelamento atravessa o postMessage do worker (TASK-BG-083).
+              onClick={() => onCancel()}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors shadow-xs"
             >
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

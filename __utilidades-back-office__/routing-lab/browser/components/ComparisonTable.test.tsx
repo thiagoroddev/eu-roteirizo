@@ -15,6 +15,19 @@ const cellOf = (rowId: string, attemptId: string): HTMLElement => {
   const cells = Array.from(screen.getByTestId(`row-${rowId}`).children) as HTMLElement[];
   return cells[headerIndex(attemptId)]!;
 };
+const freeEndpoints = { start: { kind: "free" as const }, end: { kind: "free" as const } };
+const makeLeg = (fromDeliveryId: string | null, toDeliveryId: string | null): NonNullable<LabRunAttempt["legs"]>[number] => ({
+  fromDeliveryId,
+  toDeliveryId,
+  vehiclePathCoordinates: [],
+  vehicleDistanceMeters: 1,
+  vehicleDurationSeconds: 1,
+  walkDistanceMeters: 0,
+  status: "connected",
+  streetNames: [],
+  evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
+});
+const makeChain = (ids: readonly string[]) => ids.slice(1).map((id, index) => makeLeg(ids[index], id));
 
 describe("ComparisonTable component", () => {
   it("mostra caminhada em km/h, ancora editada e duracao com transporte de minutos", () => {
@@ -83,22 +96,11 @@ describe("ComparisonTable component", () => {
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: makeChain(["del_1", "del_2", "del_3", "del_4", "del_5"]),
     attemptId: "att_baseline",
     recipeId: "imported-order-individual",
     recipeName: "Ordem Original",
@@ -132,22 +134,11 @@ describe("ComparisonTable component", () => {
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: makeChain(["del_1", "del_2", "del_3", "del_4", "del_5"]),
     attemptId: "att_nn",
     recipeId: "nearest-neighbor-road-v1",
     recipeName: "Vizinho Mais Próximo",
@@ -181,22 +172,11 @@ describe("ComparisonTable component", () => {
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["del_1", "del_2", "del_3", "del_4", "del_5"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: makeChain(["del_1", "del_2", "del_3", "del_4", "del_5"]),
     attemptId: "att_two_opt",
     recipeId: "two-opt-directed-v1",
     recipeName: "2-Opt Refinado",
@@ -230,22 +210,11 @@ describe("ComparisonTable component", () => {
       runId: "run",
       protocolFingerprint: "same",
       formulaFingerprint: "formula",
+      endpoints: freeEndpoints,
       deliveries: ["del_1", "del_2", "del_3", "del_4", "del_5"].map((id) => ({ id, packageIds: [id + "_pkg"] })),
     },
     routeSequence: ["stop_1", "stop_2"],
-    legs: [
-      {
-        fromDeliveryId: "del_1",
-        toDeliveryId: "del_2",
-        vehiclePathCoordinates: [],
-        vehicleDistanceMeters: 1,
-        vehicleDurationSeconds: 1,
-        walkDistanceMeters: 0,
-        status: "connected",
-        streetNames: [],
-        evidence: { source: "network", category: "network", providerId: "test", isNetworkProven: true, isCoincident: false },
-      },
-    ],
+    legs: [makeLeg("del_1", "del_3")],
     attemptId: "att_grouped",
     recipeId: "two-opt-stops-adapted-v1",
     recipeName: "2-Opt Agrupado",
@@ -522,5 +491,17 @@ describe("ComparisonTable component", () => {
     // Soma das parcelas do /route: 90 s no trecho real (89,5 s), ao lado do tempo do veículo da matriz.
     expect(cellOf("time-parcels-sum", "att_nn").textContent).toContain("90 s");
     expect(screen.getByTestId("row-time-parcels-sum").textContent).toContain("arredonda cada trecho");
+  });
+
+  it("exibe a versao da receita no cabecalho da coluna (TASK-BG-074)", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, attemptNN]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(within(columnHead("att_two_opt")).getByText("v1.0.0")).toBeDefined();
+    expect(within(columnHead("att_nn")).getByText("v1.0.0")).toBeDefined();
+  });
+
+  it("exibe a versao nos cards de destaque de melhor receita (TASK-BG-074)", () => {
+    render(<ComparisonTable attempts={[attemptTwoOpt, attemptGrouped]} formula={mockFormula} onSelectAttempt={() => {}} />);
+    expect(screen.getByText("Melhor Individual").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
+    expect(screen.getByText("Melhor Agrupada").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
   });
 });

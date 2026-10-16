@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+(node:75226) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  6 passed (6)
+      Tests  95 passed (95)
+   Start at  17:23:37
+   Duration  12.65s (transform 2.09s, setup 679ms, import 3.03s, tests 11.27s, environment 2.91s)
+

@@ -1,0 +1,63 @@
+
+> eu-roteirizo@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts (54 tests | 2 failed) 6594ms
+     × node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento 749ms
+     × C059-5: verificar preserva o histórico e a correção tem registro e patch 734ms
+
+ Test Files  1 failed | 170 passed (171)
+      Tests  2 failed | 1969 passed (1971)
+   Start at  18:14:51
+   Duration  38.45s (transform 14.94s, setup 27.16s, import 35.46s, tests 140.98s, environment 122.57s)
+
+npm warn Unknown project config "allow-remote". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:100945) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:101743) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:102388) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto > node mentor.mjs verificar aprova marcadores, tetos, integridade referencial e carregamento
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:63:24
+     61|   it("node mentor.mjs verificar aprova marcadores, tetos, integridade …
+     62|     const res = mentor("verificar");
+     63|     expect(res.status).toBe(0);
+       |                        ^
+     64|     expect(res.saida).toContain("APROVADO");
+     65|     expect(res.saida).toContain("Cinco familias");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-059: skills de rota e forma das habilidades declaradas > C059-5: verificar preserva o histórico e a correção tem registro e patch
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ docs-mentor/melhorias-do-pacote.test.ts:1039:24
+    1037|   it("C059-5: verificar preserva o histórico e a correção tem registro…
+    1038|     const res = mentor("verificar");
+    1039|     expect(res.status).toBe(0);
+       |                        ^
+    1040|     expect(res.saida).toContain("APROVADO");
+    1041|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

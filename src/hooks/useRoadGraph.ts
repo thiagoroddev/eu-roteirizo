@@ -15,7 +15,7 @@ import type { DeliveryPoint, LatLng } from "../types/routing";
 import type { RoadGraph } from "../utils/routing/graph";
 import { bboxFromPoints } from "../utils/routing/osm";
 import { UI_LABELS } from "../constants/uiLabels";
-import { bboxKey, loadRoadGraph } from "../services/graphCache";
+import { bboxKey, CACHE_COVERAGE_MARGIN_METERS, loadRoadGraph } from "../services/graphCache";
 
 /** Margin (meters) around the points' envelope. Must reach the nearest LEGAL
  *  turnaround: reversing on a divided or turn-restricted avenue may need a loop
@@ -42,6 +42,8 @@ export const useRoadGraph = (points: DeliveryPoint[], enabled: boolean, startPoi
 
   const coords = useMemo(() => (startPoint ? [...points, startPoint] : points), [points, startPoint]);
   const bbox = useMemo(() => bboxFromPoints(coords, BBOX_MARGIN_METERS), [coords]);
+  // A malha em cache serve se cobrir os pontos com folga menor; a folga grande vale para o download (TASK-BG-090).
+  const coverage = useMemo(() => bboxFromPoints(coords, CACHE_COVERAGE_MARGIN_METERS) ?? undefined, [coords]);
   const currentBboxKey = bbox ? bboxKey(bbox) : null;
 
   const loadedBboxKeyRef = useRef<string | null>(null);
@@ -69,7 +71,7 @@ export const useRoadGraph = (points: DeliveryPoint[], enabled: boolean, startPoi
     setError(null);
     /* eslint-enable react-hooks/set-state-in-effect */
 
-    void loadRoadGraph(bbox, { signal: controller.signal }).then((result) => {
+    void loadRoadGraph(bbox, { signal: controller.signal, coverage }).then((result) => {
       if (cancelled) return;
       inFlightBboxKeyRef.current = null;
       if (result.graph && result.graph.coords.size > 0) {
@@ -89,7 +91,7 @@ export const useRoadGraph = (points: DeliveryPoint[], enabled: boolean, startPoi
         inFlightBboxKeyRef.current = null;
       }
     };
-  }, [enabled, attempt, bbox, currentBboxKey]);
+  }, [enabled, attempt, bbox, coverage, currentBboxKey]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 

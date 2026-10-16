@@ -30,7 +30,10 @@ import { useLabRunner } from "./hooks/useLabRunner";
 import { useLabStorage } from "./hooks/useLabStorage";
 import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import { bboxFromPoints } from "../../../src/utils/routing/osm";
-import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
+import { CACHE_COVERAGE_MARGIN_METERS, getCachedGraph, loadRoadGraph, putCachedGraph } from "../../../src/services/graphCache";
+import { countPointsOutsideGraph, parseGraphSnapshot, toGraphSnapshot } from "./graphSnapshot";
+import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
+import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
 import { computeRoadGraphFingerprint } from "../core/manifest";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
@@ -40,7 +43,8 @@ import { deriveScenarioSubset } from "../core/comparisonScope";
 import { createDefaultGroupingConfig, type GroupingConfig } from "../core/grouping";
 import { createRecipeSnapshot } from "../core/recipe";
 import { checkRecipeCompatibility } from "../core/capabilities";
-import { projectExecutableScenario, createIndividualScenario } from "../core/scenario";
+import { projectExecutableScenario } from "../core/scenario";
+import { createScenarioFromPoints } from "../core/scenarioCreation";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
 
@@ -350,13 +354,15 @@ export const LaboratoryPage = () => {
       }));
       const bbox = bboxFromPoints(coords, 600);
       if (!bbox) return null;
+      // A malha em cache serve se cobrir as entregas com folga menor; a de 600 m vale para o download (TASK-BG-090).
+      const coverage = bboxFromPoints(coords, CACHE_COVERAGE_MARGIN_METERS) ?? undefined;
 
       setRoadGraphStatus("loading");
       setRoadGraphInfo("Verificando malha viária...");
 
       try {
         if (!forceDownload) {
-          const cached = await getCachedGraph(bbox);
+          const cached = await getCachedGraph(bbox, { coverage });
           if (requestId !== graphRequestRef.current) return null;
           if (cached && cached.coords.size > 0) {
             setRoadGraph(cached);
@@ -367,7 +373,7 @@ export const LaboratoryPage = () => {
         }
 
         setRoadGraphInfo("Baixando malha viária do OpenStreetMap...");
-        const result = await loadRoadGraph(bbox);
+        const result = await loadRoadGraph(bbox, { coverage });
         if (requestId !== graphRequestRef.current) return null;
         if (result.graph && result.graph.coords.size > 0) {
           setRoadGraph(result.graph);
@@ -396,6 +402,54 @@ export const LaboratoryPage = () => {
   useEffect(() => {
     void loadGraphForScenario(scenario);
   }, [scenario, loadGraphForScenario]);
+
+  /** Salva a malha da rodada com os semáforos guardados para ela (TASK-BG-089). */
+  const handleSaveRoadGraph = useCallback(async () => {
+    if (!roadGraph) return;
+    const signalIds = await getStoredTrafficSignals(computeRoadGraphFingerprint(roadGraph));
+    const snapshot = toGraphSnapshot(roadGraph, {
+      routingEngine,
+      assumptions,
+      timeCosts: DEFAULT_TIME_COSTS,
+      ...(signalIds ? { trafficSignals: { source: "stored", ids: signalIds } } : {}),
+    });
+    downloadFile(`malha-${new Date().toISOString().replace(/[:.]/g, "-")}.json`, JSON.stringify(snapshot), "application/json");
+  }, [roadGraph, routingEngine, assumptions]);
+
+  /** Carrega uma malha salva e a usa na rodada, sem a Overpass (TASK-BG-089). */
+  const handleLoadRoadGraphFile = useCallback(
+    async (file: File) => {
+      const parsed = parseGraphSnapshot(await file.text());
+      if (!parsed.ok) {
+        setRoadGraphInfo(`Arquivo de malha recusado: ${parsed.error}`);
+        return;
+      }
+      // Descarta um download da Overpass em andamento: a malha do arquivo vence.
+      graphRequestRef.current++;
+      const { graph } = parsed;
+      if (parsed.trafficSignalIds) await putStoredTrafficSignals(parsed.fingerprint, parsed.trafficSignalIds);
+      // O app também aproveita a malha, pelo retângulo dos próprios nós.
+      const lats = [...graph.coords.values()].map((c) => c.lat);
+      const lngs = [...graph.coords.values()].map((c) => c.lng);
+      void putCachedGraph({ south: Math.min(...lats), west: Math.min(...lngs), north: Math.max(...lats), east: Math.max(...lngs) }, graph);
+
+      const outside = countPointsOutsideGraph(
+        graph,
+        scenario.deliveries.map((d) => d.coordinate),
+        100
+      );
+      const notes = [
+        parsed.trafficSignalIds ? `${parsed.trafficSignalIds.length} semáforos` : "sem semáforos",
+        ...(parsed.fingerprintMatches ? [] : ["impressão digital diferente da gravada no arquivo"]),
+        ...(outside > 0 ? [`${outside} entrega(s) fora da área da malha`] : []),
+      ];
+      setRoadGraph(graph);
+      setRoadGraphStatus("ready");
+      setRoadGraphInfo(`Malha carregada de arquivo (${graph.coords.size} nós viários; ${notes.join("; ")})`);
+      graphLoadRef.current = { scenario, promise: Promise.resolve(graph) };
+    },
+    [scenario]
+  );
 
   const referenceFormulaRef = useRef(formula);
   useEffect(() => {
@@ -708,6 +762,7 @@ export const LaboratoryPage = () => {
 
     const coords = creationPoints.map((p) => ({ lat: p.lat, lng: p.lng }));
     const bbox = bboxFromPoints(coords, 600);
+    const coverage = bboxFromPoints(coords, CACHE_COVERAGE_MARGIN_METERS) ?? undefined;
     if (!bbox) {
       setNetworkValidationWarning("Não foi possível calcular a área de cobertura dos pontos.");
       setIsValidatingRoadNetwork(false);
@@ -716,11 +771,11 @@ export const LaboratoryPage = () => {
 
     let graph: RoadGraph | null = null;
     try {
-      const cached = await getCachedGraph(bbox);
+      const cached = await getCachedGraph(bbox, { coverage });
       if (cached && cached.coords.size > 0) {
         graph = cached;
       } else {
-        const result = await loadRoadGraph(bbox);
+        const result = await loadRoadGraph(bbox, { coverage });
         graph = result.graph ?? null;
       }
     } catch (err) {
@@ -750,38 +805,19 @@ export const LaboratoryPage = () => {
     }
 
     const cleanTitle = creationScenarioTitle.trim() || `Romaneio Criado (${creationPoints.length} paradas)`;
-    const rawDeliveries = creationPoints.map((pt, idx) => {
-      const isCommercial = pt.locationType === "COMMERCIAL";
-      const complement = isCommercial ? `Loja ${idx + 1}` : `Apto ${(idx + 1) * 10}`;
-      const fallbackAddress = isCommercial ? `Rua Comercial ${idx + 1}, ${idx + 1}, Loja ${idx + 1}` : `Rua Residencial ${idx + 1}, ${idx + 1}, Apto ${(idx + 1) * 10}`;
-      const fullAddress = pt.address && pt.address.includes(",") ? pt.address : fallbackAddress;
-
-      return {
-        pointId: String(idx + 1),
-        coordinate: { lat: pt.lat, lng: pt.lng },
-        packages: [
-          {
-            id: `pkg_created_${idx + 1}`,
-            trackingNumber: `BRCR${String(idx + 1).padStart(7, "0")}`,
-            sequence: idx + 1,
-            addressRaw: fullAddress,
-            locationType: isCommercial ? "OFFICE" : "HOME",
-            originalIndex: idx + 1,
-          },
-        ],
-        notes: complement,
-        importedSequence: idx + 1,
-      };
-    });
-
-    const newScenarioId = `custom_scen_${Date.now()}`;
-    const newScenario = createIndividualScenario({
-      id: newScenarioId,
-      title: cleanTitle,
-      importOrigin: "synthetic",
-      deliveries: rawDeliveries,
-      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
-    });
+    let newScenario: Scenario;
+    try {
+      newScenario = createScenarioFromPoints({
+        id: `custom_scen_${Date.now()}`,
+        title: cleanTitle,
+        importedAt: new Date().toISOString(),
+        points: creationPoints,
+      });
+    } catch (error) {
+      setNetworkValidationWarning(error instanceof Error ? error.message : "Não foi possível criar o romaneio.");
+      setIsValidatingRoadNetwork(false);
+      return;
+    }
 
     try {
       await saveScenario(newScenario);
@@ -1503,6 +1539,8 @@ export const LaboratoryPage = () => {
               onRoutingEngineChange={setRoutingEngine}
               valhallaStatus={valhallaStatus}
               onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
+              onSaveRoadGraph={() => void handleSaveRoadGraph()}
+              onLoadRoadGraphFile={(file) => void handleLoadRoadGraphFile(file)}
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
               onOpenFormulaEditor={() => setIsFormulaEditorOpen(true)}

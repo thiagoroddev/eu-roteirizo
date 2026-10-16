@@ -12,10 +12,11 @@ import {
 import { CARACTERISTICAS } from './tipos.ts'
 import { chavesVencidas, laboratorioDe, saidasVersionadas } from './laboratorio.ts'
 import type { Caracteristica, Contexto, EstadoDaCaracteristica, Fase, MetaDeQualidade, Tarefa } from './tipos.ts'
-import { estadoDaCadencia, maioresArquivos } from './cmd-auditar.ts'
-import { adrCitaRestricao, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
+import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
+import { adrCitaRestricao, adrQueResolve, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
 import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 import { descobrirWorktrees } from './worktrees.ts'
+import { lerPanorama, textoDoPanorama } from './panorama.ts'
 import { diagnosticar as diagnosticarPosse, identidadeDoWorktree, problemasDaPosse } from './posse-de-execucao.ts'
 
 /**
@@ -360,6 +361,17 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
           texto: `${diag.totalObservado} worktree(s) observada(s) (${diag.totalEmExecucao} tarefa(s) em execucao no total): ${infoWts.join('; ')}`,
         })
 
+        // Tarefas abertas lidas dos ramos: em execucao, pausadas e concluidas fora da main (TASK-CHORE-070).
+        try {
+          const principal = (ctx['versionamento'] as { ramo_principal?: string | null } | undefined)?.ramo_principal ?? 'main'
+          const panorama = lerPanorama(raiz, principal)
+          const [resumo, ...itens] = textoDoPanorama(panorama)
+          const grave = panorama.abertas.some((t) => t.situacao === 'concluida-fora-da-main') || panorama.possesOrfas.length > 0
+          linhas.push({ estado: grave ? 'atencao' : 'neutro', texto: [resumo, ...itens.map((i) => i.trim())].join(' ') })
+        } catch {
+          // panorama e' informativo no doctor
+        }
+
         for (const dup of diag.duplicidades) {
           linhas.push({
             estado: 'atencao',
@@ -445,7 +457,8 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
     linhas.push({ estado: item.estado as 'ok' | 'atencao' | 'bloqueio', texto: item.texto })
   }
 
-  // Auditoria: o doctor mede a cadencia (tarefas com diff auditavel) e conta os bloqueios que ela reportou.
+  // Auditoria: o doctor conta os bloqueios reportados e, com REV ligada, as tarefas sem parecer. A cadencia
+  // do lote legado (auditar diffs de tarefas antigas) saiu: o lembrete agora e' o da revisao geral, abaixo.
   const au = ctx.auditoria
   const perfil = perfilDeProcesso(ctx)
   const classificacao = ctx.projeto.classificacao as Record<string, unknown> | undefined
@@ -460,23 +473,6 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
     const concluidasNovas = tarefas.filter((t) => t.estado === 'concluida' && politicaDaTarefa(ctx, t).revisao === 'bloqueia')
     const semParecer = concluidasNovas.filter((t) => !revs.some((r) => r.estado === 'aprovada' && r.tarefas.includes(t.id)))
     linhas.push({ estado: semParecer.length ? 'atencao' : 'ok', texto: `revisão incremental ativa, política proporcional: ${revs.filter((r) => r.estado === 'aprovada').length} aprovada(s), ${revs.filter((r) => r.estado === 'desatualizada').length} desatualizada(s), ${semParecer.length} tarefa(s) com REV exigida e sem parecer; histórico AUD preservado` })
-  } else {
-    const cad = estadoDaCadencia(ctx)
-    const naoContam = cad.pendentes.length - cad.contam.length
-    const resumo = `${cad.contam.length} tarefa(s) com codigo sem auditoria (cadencia ${cad.cadencia}` +
-      `${naoContam ? `; ${naoContam} sem diff auditavel nao conta(m)` : ''})`
-    const maiores = maioresArquivos(cad.contam)
-    const deOndeVem = maiores.length
-      ? ` Maiores arquivos: ${maiores.map((m) => `${m.caminho} (${m.linhas} linhas)`).join(', ')}.`
-      : ''
-    if (cad.estado === 'atrasada') {
-      linhas.push({ estado: 'atencao', texto: `${resumo}: o dobro da cadencia.${deOndeVem} Recomendado rodar auditoria por risco: mentor auditar preparar --lote-legado` })
-    } else if (cad.estado === 'vencida') {
-      linhas.push({ estado: 'atencao', texto: `${resumo}.${deOndeVem} Rode: mentor auditar preparar --lote-legado` })
-    } else if (au.ultima_em) {
-      linhas.push({ estado: 'ok', texto: `auditoria legada em dia: ultima em ${au.ultima_em}, ${cad.contam.length} de ${cad.cadencia} tarefa(s) com codigo desde entao` })
-    }
-    if (cad.campo_obsoleto) linhas.push({ estado: 'neutro', texto: 'auditoria.cadencia_em_caracteres nao e mais usado desde a 0.8.0; pode apagar o campo' })
   }
   const bloqueiosDeAuditoria = au.pendencias_reportadas
   if (bloqueiosDeAuditoria.length) {
@@ -484,17 +480,12 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   }
 
   // A revisao geral e' a unica auditoria que custa uma sessao. Por isso e' a unica com lembrete.
-  const concluidas = tarefas.filter((t) => t.estado === 'concluida').length
-  const desde = concluidas - (ctx.revisao_geral.ultima_na_tarefa ?? 0)
-  const r = ctx.revisao_geral
-  if (perfil === 'enxuto') {
-    // Protótipo pessoal não acumula dívida de revisão por contagem de tarefas.
-  } else if (desde >= r.bloqueio_em_tarefas) {
-    linhas.push({ estado: 'bloqueio', texto: `${desde} tarefas desde a ultima revisao geral (bloqueia em ${r.bloqueio_em_tarefas})` })
-  } else if (desde >= r.atraso_em_tarefas) {
-    linhas.push({ estado: 'atencao', texto: `revisao geral atrasada: ${desde} tarefas desde a ultima` })
-  } else if (desde >= r.aviso_em_tarefas) {
-    linhas.push({ estado: 'atencao', texto: `revisao geral pendente ha ${desde} tarefas` })
+  // Prototipo pessoal tambem e' lembrado, mas nunca bloqueia (estadoDaRevisaoGeral rebaixa).
+  const rg = estadoDaRevisaoGeral(ctx)
+  if (rg.estado === 'bloqueio') {
+    linhas.push({ estado: 'bloqueio', texto: `revisao geral: ${lembreteDaRevisaoGeral(rg)} (bloqueia em ${ctx.revisao_geral.bloqueio_em_tarefas})` })
+  } else if (rg.estado !== 'em-dia') {
+    linhas.push({ estado: 'atencao', texto: `revisao geral ${rg.estado === 'atraso' ? 'atrasada' : 'pendente'}: ${lembreteDaRevisaoGeral(rg)}` })
   }
 
   // Restrições fundadoras reavaliadas (M3 / Frente G)
@@ -502,6 +493,8 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const restricoesReconf = coletarRestricoesReconfirmadas(tarefas)
   const pastaAdrs = relativo(c.adr)
   for (const r of restricoesReconf) {
+    // Restricao resolvida por ADR da pasta nao conta mais para a regra M3 (TASK-CHORE-071).
+    if (adrQueResolve(c, r.restricao)) continue
     if (r.contagem === 2) {
       linhas.push({
         estado: 'atencao',

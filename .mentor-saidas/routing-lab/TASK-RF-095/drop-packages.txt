@@ -1,0 +1,78 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts (8 tests | 3 failed) 51ms
+     × exports one row per package; reimports three points with all five identities and metadata 10ms
+     × preserves the scenario AT set and duplicate tracking occurrences 5ms
+     × uses package identity when tracking is absent; never substitutes the same point for several packages 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > package conservation (B04) > exports one row per package; reimports three points with all five identities and metadata
+AssertionError: expected [ { __rowNum__: 1, …(10) }, …(2) ] to have a length of 5 but got 3
+
+- Expected
++ Received
+
+- 5
++ 3
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts:106:18
+    104|     const wb = XLSX.read(bytes, { type: "array" });
+    105|     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.…
+    106|     expect(rows).toHaveLength(5);
+       |                  ^
+    107|     expect(rows.map((r) => r["SPX TN"])).toEqual(["A1", "A2", "A3", "B…
+    108|     expect(rows.map((r) => r.Stop)).toEqual([1, 1, 1, 2, 3]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > package conservation (B04) > preserves the scenario AT set and duplicate tracking occurrences
+AssertionError: expected [ 'SAME' ] to deeply equal [ 'SAME', 'SAME', 'SAME' ]
+
+- Expected
++ Received
+
+  [
+    "SAME",
+-   "SAME",
+-   "SAME",
+  ]
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts:122:78
+    120|     expect(imported.atCodes).toEqual(["AT-A", "AT-B"]);
+    121|     expect(imported.deliveries).toHaveLength(1);
+    122|     expect(imported.deliveries[0].packages.map((pkg) => pkg.trackingNu…
+       |                                                                              ^
+    123|     expect(new Set(imported.deliveries[0].packages.map((pkg) => pkg.id…
+    124|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts > package conservation (B04) > uses package identity when tracking is absent; never substitutes the same point for several packages
+AssertionError: expected [ 'unique_1' ] to deeply equal [ 'unique_1', 'unique_2' ]
+
+- Expected
++ Received
+
+  [
+    "unique_1",
+-   "unique_2",
+  ]
+
+ ❯ __utilidades-back-office__/routing-lab/browser/exportSpreadsheet.test.ts:130:74
+    128|     const imported = parseRawSpreadsheet(exportScenarioToRawSpreadshee…
+    129|     expect(imported.deliveries).toHaveLength(1);
+    130|     expect(imported.deliveries[0].packages.map((p) => p.trackingNumber…
+       |                                                                          ^
+    131|   });
+    132| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  17:25:45
+   Duration  933ms (transform 274ms, setup 112ms, import 317ms, tests 51ms, environment 343ms)
+

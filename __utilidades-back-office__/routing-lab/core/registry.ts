@@ -14,10 +14,12 @@ import { runCheapestInsertionStops, runImportedStopsOrder, runNearestNeighborSto
 import { runRelocateStops, runSpikeGroupedLab, runTwoOptStops } from "../algorithms/stopRefiners";
 import { runTwoOptDirected } from "../algorithms/twoOptDirected";
 import { runOrtoolsIndividual, runOrtoolsGrouped, type OrtoolsRecipeParameters } from "../algorithms/ortoolsRecipe";
+import { DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS, runOperatorRouteAnchors, type OperatorRouteAnchorsParameters } from "../algorithms/operatorRouteAnchors";
 import type { FormulaDefinition } from "../formulas/definition";
-import { ALL_CANONICAL_PRESETS } from "../formulas/presets";
+import { ALL_CANONICAL_PRESETS, PRESET_MODELED_TIME } from "../formulas/presets";
 import { solveIndividualMultiStart } from "../references/spike003/individualReference";
-import { ADAPTED_GROUPED_CAPABILITIES, checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { ADAPTED_GROUPED_CAPABILITIES, checkRecipeCompatibility, DEFAULT_INDIVIDUAL_CAPABILITIES, NATIVE_GROUPED_CAPABILITIES } from "./capabilities";
+import { BudgetController } from "./budget";
 import type { GroupingConfig } from "./grouping";
 import { createEffectiveObjectiveEvaluator } from "./objective";
 import { cloneRecipe, type Recipe, type RecipeExecutionContext, type RecipeExecutionResult, type RecipeStageDescription } from "./recipe";
@@ -643,6 +645,52 @@ export class LabRegistry {
       execute(this: Recipe | void, ctx: RecipeExecutionContext) {
         const params = (this && "parameters" in this ? this.parameters : undefined) as OrtoolsRecipeParameters | undefined;
         return runOrtoolsGrouped(ctx, params);
+      },
+    });
+
+    // Regras do operador deduzidas dos testes A e E (TASK-BG-082): forma as próprias paradas a partir dos
+    // endereços crus, com a malha que o runner entrega.
+    this.recipes.set("operator-route-anchors-v1", {
+      id: "operator-route-anchors-v1",
+      name: "Âncoras na Rota do Operador",
+      shortName: "Rota do operador",
+      description:
+        "Âncora na rua que a rota já percorre, nunca dentro do cruzamento, a pé só até o próximo cruzamento da transversal; ordem livre e decisão pelo tempo de veículo, caminhada e paradas.",
+      revision: 1,
+      groupingMode: "native",
+      capabilities: {
+        ...NATIVE_GROUPED_CAPABILITIES,
+        startPolicyKinds: ["free", "externalCoordinate"],
+        endPolicyKinds: ["free", "externalCoordinate", "returnToOrigin"],
+        pedestrianComponents: ["walking", "overhead"],
+        formsOwnStops: true,
+      },
+      parameters: { ...DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS },
+      objectiveFormula: PRESET_MODELED_TIME,
+      stages: [{ stage: "grouping", strategy: "operator-route-anchors", parameters: { ...DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS } }],
+      execute(this: Recipe | void, ctx: RecipeExecutionContext): Promise<RecipeExecutionResult> {
+        const routing = ctx.routing;
+        if (!routing?.graph) throw new Error("A receita Âncoras na Rota do Operador precisa da malha viária da rodada.");
+        const parameters = (this && "parameters" in this ? this.parameters : undefined) as OperatorRouteAnchorsParameters | undefined;
+        const budget = new BudgetController({ maxOperations: ctx.budget?.maxOperations, timeoutMs: ctx.budget?.timeoutMs, abortSignal: ctx.budget?.abortSignal });
+        return runOperatorRouteAnchors({
+          graph: routing.graph,
+          scenario: ctx.scenario,
+          endpoints: ctx.endpoints,
+          roadProvider: routing.roadProvider,
+          walkingProvider: routing.walkingProvider,
+          assumptions: routing.assumptions,
+          parameters,
+          seed: ctx.seed,
+          signal: ctx.budget?.abortSignal,
+          onOperation: () => budget.consumeOperations(1),
+        }).then((result) => ({
+          sequence: result.sequence,
+          stops: result.stops,
+          operationsCount: result.operationsCount,
+          budgetExhausted: result.budgetExhausted,
+          diagnostics: result.diagnostics,
+        }));
       },
     });
   }

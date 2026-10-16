@@ -1,0 +1,432 @@
+{
+  "id": "TASK-BG-082",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: receita própria com as regras do operador (âncora na rua que a rota já percorre, nunca dentro do cruzamento, a pé só até o próximo cruzamento da transversal, ordem livre e decisão pelo tempo total no A* por tempo), sem depender do worktree do Codex, validada nos testes A e E de __utilidades-back-office__/romaneios/testes/analise-raciocinio-A-E.md",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "15/10/26 00:43",
+  "iniciada_em": "15/10/26 01:30",
+  "commit_base": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+  "concluida_em": "15/10/26 04:14",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts - novo: candidatas de âncora (R2 até o próximo cruzamento, R6 fora do cruzamento), matriz de tempo, objetivo e busca local",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts - novo: grafos sintéticos com a topologia dos testes A e E",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - contexto ganha routing? (grafo, provedores, premissas); resultado ganha stops? (paradas próprias)",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - pedido ganha roadGraph?; repassa routing e avalia as paradas próprias da receita",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - teste do caminho das paradas próprias e de que receitas antigas não mudam",
+      "__utilidades-back-office__/routing-lab/core/registry.ts - registra operator-route-anchors-v1 como nativa, com preset-modeled-time",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts - teste do registro",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - repassa roadGraph ao runner",
+      "__utilidades-back-office__/routing-lab/node/run.ts - repassa roadGraph ao runner",
+      "__utilidades-back-office__/routing-lab/core/capabilities.ts - capacidade formsOwnStops: receita que forma as próprias paradas é compatível com o modo individual (revisão 1)",
+      "__utilidades-back-office__/routing-lab/core/capabilities.test.ts - teste da compatibilidade no modo individual (revisão 1)",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.ts - opção preserveSingletonAnchors: a parada de um endereço só mantém a âncora escolhida pela receita (revisão 2)",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts - teste da opção, com a regra antiga valendo por padrão (revisão 2)",
+      "docs-mentor/tarefas/abertas/TASK-BG-082.json - plano e registro da tarefa",
+      "docs-mentor/tarefas/abertas/TASK-BG-082.md - narrativa com o plano integral"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Nenhuma âncora a menos de junctionClearanceMeters de um cruzamento; com a folga zerada o mesmo caso escolhe o nó do cruzamento",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > nunca ancora dentro do cruzamento"
+      },
+      {
+        "texto": "Endereço na transversal antes do próximo cruzamento é atendido a pé da rua do laço; depois do próximo cruzamento a moto entra (âncora padrão)",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > caminha só até o próximo cruzamento da transversal"
+      },
+      {
+        "texto": "Agrupa só com melhora estrita do tempo total: com caminhada extra menor que os 30 s de parada agrupa, maior separa, e empate exato fica separado (1,0 m/s); a 1,0 m/s um par a 15 m na mesma rua é empate",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > agrupa só quando o tempo total cai"
+      },
+      {
+        "texto": "Ordem livre: nas topologias dos testes A e E a receita reproduz o laço do operador (E: 5+6 a pé da Redentor; A: 4+5 a pé da Barão), sem ficar presa na volta inicial",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > reproduz o laço do teste E com ordem livre"
+      },
+      {
+        "texto": "Na topologia do teste A, com o pino do 4 mais perto da Garcia d'Ávila, a busca sai do ótimo local inicial e reproduz o laço",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > reproduz o laço do teste A sem ficar presa na volta inicial"
+      },
+      {
+        "texto": "Mesma entrada produz a mesma saída; orçamento esgotado devolve a melhor solução até ali, marcada",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > é determinística e respeita o orçamento"
+      },
+      {
+        "texto": "O runner avalia as paradas próprias de uma receita e as receitas antigas continuam iguais",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > avalia as paradas próprias de uma receita nativa"
+      },
+      {
+        "texto": "Sem malha OSM (modo sintético), a receita que forma as próprias paradas sai incompatível, com o motivo, sem executar",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > sem malha, a receita que forma as próprias paradas sai incompatível sem executar"
+      },
+      {
+        "texto": "A receita está registrada como nativa com a fórmula de pesos 1",
+        "teste": "__utilidades-back-office__/routing-lab/core/registry.test.ts > registra operator-route-anchors-v1 como nativa"
+      },
+      {
+        "texto": "Receita que forma as próprias paradas é compatível com o modo individual, e as demais agrupadas continuam incompatíveis nele; o runner não faz o agrupamento comum só por causa dela",
+        "teste": "__utilidades-back-office__/routing-lab/core/capabilities.test.ts > receita que forma as próprias paradas roda no modo individual"
+      },
+      {
+        "texto": "Nos testes A e E, com motor por tempo, 1,0 m/s e fórmula de pesos 1, a receita reproduz a partição e a ordem do operador, com âncoras fora do cruzamento e a até ~15 m das dele, e tempo <= roteiro humano + 1%",
+        "teste": "nao se aplica: validação manual no laboratório com romaneios e malha OSM reais (roteiro na narrativa)"
+      }
+    ],
+    "pedido_original": "crie uma tarefa pra salvar os arquivos que vc produzir, e a partir dele criar outra receita, para não depender do worktree do codex, cada uma com a sua. (antes: com as informações coletadas no vídeo e nas respostas, criar formas de reproduzir o mesmo resultado com algoritmo, seja criando coisas novas ou adaptando, combinando solvers e motores)",
+    "solucao_sugerida": "Uma receita própria do laboratório, separada da Busca Conjunta do worktree do Codex, construída a partir da análise dos testes A e E.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "OR-Tools (já no laboratório) com disjunções: uma âncora candidata por endereço (Generalized TSP)",
+        "pegaria_o_caso": "Parcialmente: escolhe âncora e ordem, mas não forma grupos (as opções de grupo se sobrepõem e a disjunção não expressa exatamente); R2 e R6 continuariam sendo a geração de candidatas desta tarefa",
+        "custo": "Servidor Python, matriz completa de candidatas, integração do resultado como paradas próprias"
+      },
+      {
+        "pratica": "LKH-3 para GTSP",
+        "pegaria_o_caso": "Não por inteiro: ordem e âncora, sem grupos nem caminhada",
+        "custo": "Licença acadêmica e binário externo"
+      },
+      {
+        "pratica": "Acrescentar R2 e R6 à Busca Conjunta da TASK-BG-081",
+        "pegaria_o_caso": "Sim, mas depende de trabalho sem commit de outra sessão; o operador recusou a dependência",
+        "custo": "Bloqueio até a integração da BG-081"
+      }
+    ],
+    "problema_canonico": "Covering Tour Problem com escolha de ponto de parada e sub-rotas a pé (park-and-loop routing), sobre malha dirigida com custo de conversão; equivale a Generalized TSP combinado com particionamento dos endereços em grupos",
+    "discordancia": {
+      "o_que_faria_diferente": "Uma receita só (a Busca Conjunta com R2 e R6) em vez de duas concorrentes. O operador decidiu manter as duas independentes; o laboratório existe para compará-las e a perdedora pode ser aposentada depois.",
+      "o_que_preocupa": "Conflito de merge com a TASK-BG-081 em runner.ts, recipe.ts, registry.ts e lab.worker.ts; folga de cruzamento de 8 m é estimativa sem número do operador; matriz do motor por tempo cresce com as candidatas em romaneios de 60+ entregas.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma ferramenta modela a caminhada até o próximo cruzamento; OR-Tools cobre só a ordenação."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Google OR-Tools routing (Apache-2.0), com disjunções",
+        "LKH-3 (licença acadêmica), GTSP",
+        "VROOM (BSD-2) e jsprit (Apache-2.0), VRP"
+      ],
+      "motivo_descarte": "OR-Tools e LKH-3 resolvem ordem e escolha de âncora mas não formam grupos com caminhada; VROOM e jsprit não modelam sub-rotas a pé. Em todos, as candidatas com R2 e R6 teriam de ser construídas aqui.",
+      "o_que_resta_construir": "Geração de candidatas com R2 e R6, objetivo com caminhada pela malha pedestre e a busca de grupos; a ordenação poderia passar ao OR-Tools depois, com as mesmas candidatas."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Servidor OR-Tools do laboratório (providers/ortoolsServer.py) para ordenação",
+      "custo_estimado": "Zero em licença",
+      "dependencias_ou_infra": "Nenhuma nova; o servidor OR-Tools já existe se for adotado depois",
+      "tempo_substituido": "Cerca de 1 semana de busca local, se a ordenação fosse para o OR-Tools; a geração de candidatas não é substituída"
+    },
+    "impacto": "Só o laboratório (__utilidades-back-office__/routing-lab): novo algoritmo, contrato receita↔runner (aditivo e opcional), registro, worker e CLI repassando a malha. Não toca src/ nem o app.",
+    "riscos": [
+      "Conflito de merge com a TASK-BG-081 nos mesmos arquivos do runner; mitigado com mudanças aditivas; quem integrar por último resolve",
+      "Folga de cruzamento mal calibrada deixa a âncora longe ou perto demais; fica parâmetro",
+      "Busca local presa em ótimo local em romaneios grandes; explícito no diagnóstico",
+      "Custo do motor por tempo com muitas candidatas; limitado por maxWalkOptionsPerDelivery e pelo orçamento"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma receita própria a partir da análise, sem depender do worktree do Codex. Proponho um módulo de algoritmo com testes, a menor extensão do contrato receita↔runner que permite a uma receita formar as próprias paradas e o registro dela. É do tamanho do pedido porque, sem a extensão, nenhuma receita da main pode escolher âncoras; não há UI, fórmula nem dependência nova.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Não alterar custo, ranking, seleção, agrupamento ou motores do produto.",
+        "onde_foi_escrita": "TASK-BG-075 e plano aprovado da TASK-RF-097; isolamento experimental do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Elimina ajustar o app (src/) para a receita: anchors e custo ficam no laboratório; src/ só é lido (graph, match, vehicleStop).",
+        "reconfirmada": true,
+        "porque": "Reconfirmada: a receita, o runner e o adaptador mudaram só dentro de __utilidades-back-office__/routing-lab; o DRIVABLE foi repetido em vez de exportado de src/ por isso."
+      },
+      {
+        "restricao": "Testes automatizados de rede não dependem de serviço externo.",
+        "onde_foi_escrita": ".mentor/processos/teste.md e tarefas anteriores do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Elimina testar a receita contra a Overpass real na suíte: os testes usam malhas sintéticas determinísticas.",
+        "reconfirmada": true,
+        "porque": "Reconfirmada: a fumaça com a malha OSM real rodou à parte, por script fora do repositório; nenhum teste da suíte acessa a rede."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-012 (sizing e divisão de tarefas)",
+        "como_cumpre": "Tarefa G, coesa: o algoritmo só roda com a extensão do runner; sem divisão"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "Tudo dentro de __utilidades-back-office__/routing-lab; src/ só é lido (graph, autoRouteAnchors)"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts (evaluateGroupedSolution): avaliação final",
+        "__utilidades-back-office__/routing-lab/core/stopAdapter.ts (prepareStopSequenceAdapter, reconstructGroupedSolution): avaliação no runner",
+        "__utilidades-back-office__/routing-lab/core/runner.ts (prepareWalkingCircuits): traçado da caminhada",
+        "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts (findJunctions): mesmos cruzamentos que o motor por tempo usa",
+        "__utilidades-back-office__/routing-lab/providers/matrix.ts (buildDirectedDistanceMatrixAsync): matriz de tempo",
+        "__utilidades-back-office__/routing-lab/providers/localWalkingProvider.ts (findWalkingCircuit): custo a pé",
+        "__utilidades-back-office__/routing-lab/core/budget.ts (BudgetController): orçamento",
+        "__utilidades-back-office__/routing-lab/formulas/presets.ts (preset-modeled-time): fórmula de pesos 1",
+        "src/utils/routing/graph.ts (RoadGraph, Edge): malha"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts: nenhuma receita da main forma paradas e âncoras; fica em algorithms/ como as demais"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória em planejamento individual",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "comparar receitas e fixtures de avaliação",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "malha dirigida, pedestre sem mão, unidades em metros",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "casos positivo e negativo discriminatórios por regra",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Alta",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "Regras vieram de vídeos e respostas; o contrato do runner da main teve de ser descoberto",
+        "perfil": "avancado",
+        "effort": "alto"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Alta",
+        "dimensao_dominante": "profundidade_raciocinio",
+        "justificativa": "Busca com invariantes (R2, R6, melhora estrita, partição) sobre malha dirigida; validação depende de fixtures sintéticas fiéis à topologia de A e E",
+        "perfil": "avancado",
+        "effort": "alto"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "15/10/26 02:27",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-082\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:452361) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "15/10/26 04:13",
+      "commit_execucao": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+      "arvore_hash": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-082-testes-1792048406366.log",
+      "chave_cache": "5e6c354e4e386a00c749dca1b3e0ddc8b39b6a5ece9dbb4d98c4ce5632edb7b2",
+      "digest_insumos": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "15/10/26 04:12",
+      "commit_execucao": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+      "arvore_hash": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-082-tipos-1792048331512.log",
+      "chave_cache": "5858cd4e686a0d07b488e8aa1cf81bc3b4c68f1b35de91268e95327e4d352d6f",
+      "digest_insumos": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "15/10/26 04:12",
+      "commit_execucao": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+      "arvore_hash": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-082-lint-1792048358425.log",
+      "chave_cache": "06f7cf675e83205e28badb3f7ec44365f8fe2a5657cfcf669ad57f8e14c264a1",
+      "digest_insumos": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "15/10/26 04:13",
+      "commit_execucao": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+      "arvore_hash": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-082-build-1792048423631.log",
+      "chave_cache": "3405d3d0454219b2f53a567581865a7dbd9dfdedcfe5f9a5ec3970bdda67ce65",
+      "digest_insumos": "5acbedb005e4b102608db19d16af18d350db1a41",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Operador rodou o teste E no laboratório do worktree (motor A* por tempo, rota aberta, agrupamento desligado) e confirmou: a receita Âncoras na Rota do Operador concluiu com as mesmas 5 paradas e a mesma ordem do roteiro dele (3, 4, 2, 5+6, 1), 937 m de veículo, score 1156,95 contra 1165,95 da referência; Vizinho e 2-opt ficaram 16,7% piores (2,26 km). Dossiê da rodada run_2026-10-15T06-28-59-830Z colado no chat.",
+      "executado_em": "15/10/26 03:42",
+      "commit_execucao": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+      "arvore_hash": "a7883610c2dfcb980d2744bc80b56d8fb1ebdaca",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "15/10/26 03:42",
+  "validacao_motivo": "Operador rodou o teste E no laboratório do worktree (motor A* por tempo, rota aberta, agrupamento desligado) e confirmou: a receita Âncoras na Rota do Operador concluiu com as mesmas 5 paradas e a mesma ordem do roteiro dele (3, 4, 2, 5+6, 1), 937 m de veículo, score 1156,95 contra 1165,95 da referência; Vizinho e 2-opt ficaram 16,7% piores (2,26 km). Dossiê da rodada run_2026-10-15T06-28-59-830Z colado no chat.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-15--04h14--TASK-BG-082--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "15/10/26 04:13",
+    "commit_base": "4d1b20d0a7eb5b2fc7d348221b675c31cda9a624",
+    "digest_do_codigo": "92b77c718e45532f2ffa2665cb1f35d3c5430d0793884a1c958530d3815850fa",
+    "duracao_ms": 2762,
+    "linhas_adicionadas": 1281,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.test.ts",
+      "__utilidades-back-office__/routing-lab/core/capabilities.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.test.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.test.ts",
+      "__utilidades-back-office__/routing-lab/core/stopAdapter.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "habilidade:roteirizacao-geoespacial",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff inteiro desde 4d1b20d nos 13 arquivos de código: algoritmo novo e testes, contrato receita/runner (recipe.ts, runner.ts), capacidades, adaptador de paradas, registro, worker e CLI. Conferidos reuso (inventário e lab), coesão, bordas (malha ausente, endereço sem âncora válida, rota sem conexão, orçamento), determinismo, RNF-20/21 e as habilidades de roteirização e avaliação de algoritmos. Reexaminado depois do ajuste final: a checagem de malha no runner (receita que forma as próprias paradas sai incompatível sem malha), sem achado novo. Não verificado: desempenho com malhas de cidade inteira (medido só Ipanema, 1.597 nós, 60 entregas em 12 s).",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+        "linha": 530,
+        "problema": "Empate exato de tempo entre agrupar e separar (par a 15 m a 1,0 m/s e 30 s por parada, o 3+6 do teste A) é resolvido pelo caminho da busca: versões diferentes do algoritmo devolveram o par separado e junto com o mesmo tempo.",
+        "sugestao": "Manter a regra de melhora estrita (critério 3) e registrar a calibragem da velocidade a pé e do overhead como a decisão que tira o empate.",
+        "destino": "divida",
+        "motivo": null
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+        "linha": 52,
+        "problema": "A folga de 8 m do cruzamento (R6) é estimativa sem número do operador; as âncoras dele ficaram a 10-17 m do nó.",
+        "sugestao": "Calibrar na validação manual no laboratório e, se preciso, ajustar o parâmetro padrão.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+        "linha": 310,
+        "problema": "A amostragem de candidatas percorre todas as arestas da malha para cada endereço (O(arestas × endereços)); edgeOfFront (linha 285) também faz busca linear.",
+        "sugestao": "Indexar arestas numa grade se uma malha de cidade inteira mostrar gargalo.",
+        "destino": "descartar",
+        "motivo": "Sem gargalo medido: 60 entregas e 1.597 nós rodaram em 12 s, quase tudo na busca local; otimizar sem medida contraria a habilidade de avaliação de algoritmos."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+        "linha": 99,
+        "problema": "O conjunto DRIVABLE repete o de src/utils/routing/autoRouteAnchors.ts, que não é exportado.",
+        "sugestao": "Exportar o conjunto do módulo do app e importar aqui.",
+        "destino": "descartar",
+        "motivo": "Exportar exige mudar src/ (produto) numa tarefa de laboratório; processos/laboratorio.md pede que o experimento não altere o produto."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/registry.ts",
+        "linha": null,
+        "problema": "RNF-21 pede logs estruturados por módulo único; a receita registra decisões em diagnostics da tentativa, sem logger.",
+        "sugestao": "Seguir o padrão das demais receitas do laboratório, que também usam diagnostics.",
+        "destino": "descartar",
+        "motivo": "O laboratório não tem módulo de log; todas as receitas reportam por diagnostics, que vão para o manifesto e o dossiê. Sem dado pessoal: só ids de entrega, ruas e distâncias."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Receita operator-route-anchors-v1 no laboratório: forma as próprias paradas com âncora na rua que a rota percorre, fora do cruzamento e a pé até o próximo cruzamento; na malha OSM real reproduz a partição e a ordem do operador nos testes A e E, com 937 m de veículo.",
+    "aprendizados": [
+      "O adaptador de paradas força a parada unitária para a projeção própria; receitas que movem âncora precisam de preserveSingletonAnchors.",
+      "Âncoras candidatas exigem preparar o lote dos provedores antes da matriz (A* por tempo e Valhalla).",
+      "Fumaça com a malha OSM real pegou defeitos que os grafos sintéticos não pegaram.",
+      "O gate de testes local precisa de ROUTING_LAB_PYTHON com OR-Tools 9.15.6755."
+    ],
+    "limites_conhecidos": [
+      "Folga de cruzamento de 8 m é estimativa sem número do operador.",
+      "A 1,0 m/s e 30 s por parada, par a 15 m na mesma rua é empate exato; a forma devolvida depende da busca.",
+      "Busca local iterada, sem garantia de ótimo global; medida só até 60 entregas numa malha de bairro."
+    ]
+  }
+}

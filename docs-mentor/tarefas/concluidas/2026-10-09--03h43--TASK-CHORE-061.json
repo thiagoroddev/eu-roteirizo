@@ -1,0 +1,193 @@
+{
+  "id": "TASK-CHORE-061",
+  "revisao_incremental_requerida": false,
+  "tipo": "CHORE",
+  "titulo": "Trocar aviso de auditoria em lote pela revisao geral do codigo atual",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": "Melhoria exclusiva do Mentor (.mentor/ e registros em docs-mentor/); nao altera requisito do produto.",
+  "criada_em": "09/10/26 02:18",
+  "iniciada_em": "09/10/26 02:19",
+  "commit_base": "5e2b1ae216716e663945bbc93bb84fe6e9e48b43",
+  "concluida_em": "09/10/26 03:43",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/revisao-geral.ts (novo) - fonte unica do lembrete: le o RG-NNN.md mais recente e conta tarefas concluidas depois do SHA examinado, com recuo para data do registro e do contexto",
+      ".mentor/scripts/cmd-doctor.ts - remove a cadencia do lote legado e o --lote-legado; lembrete da revisao geral passa a valer tambem no perfil enxuto, sem bloqueio",
+      ".mentor/scripts/cmd-tarefa.ts - finalizar troca a mensagem de cadencia legada pelo lembrete da revisao geral",
+      ".mentor/scripts/vistas.ts - tarefas_desde_revisao_geral usa o modulo novo (fim do NaN); proxima_em_tarefa vira null",
+      ".mentor/scripts/cmd-auditar.ts - remove estadoDaCadencia/maioresArquivos e a mencao a cadencia no relatar; lote legado fica so sob pedido",
+      ".mentor/scripts/cmd-fila.ts - origem RG-NNN e RG-NNN-Axx resolve pelo relatorio registrado",
+      ".mentor/scripts/cli.ts - ajuda do --lote-legado diz que e sob pedido e sem lembrete",
+      ".mentor/processos/revisao-geral.md (novo) e .mentor/processos/revisao.md - procedimento da revisao geral do codigo atual; revisao.md fica com ponteiro (teto de tamanho)",
+      ".mentor/skills/revisao/SKILL.md (+ copias geradas) - separa revisao geral de revisao de mudanca",
+      "docs-mentor/melhorias-do-pacote.md, docs-mentor/melhorias-do-pacote.test.ts, docs-mentor/patches-do-pacote.json - registro, testes C061 e patches locais",
+      ".agents/skills/revisao/SKILL.md, .claude/skills/revisao/SKILL.md, .agents/skills/.mentor-skills.json, .claude/skills/.mentor-skills.json - copias e indices gerados por node mentor.mjs gerar a partir de .mentor/skills/revisao"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O lembrete conta as tarefas concluidas depois do SHA da ultima RG, inclusive no mesmo dia.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 > C061-1"
+      },
+      {
+        "texto": "SHA ilegivel recua para a data do registro; sem registro, para revisao_geral.ultima_em; ultima_na_tarefa textual nao produz NaN.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 > C061-2"
+      },
+      {
+        "texto": "Perfil enxuto recebe aviso/atraso e nunca bloqueio; perfil estrito bloqueia no limite.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 > C061-3"
+      },
+      {
+        "texto": "doctor, finalizar e vistas nao recomendam mais o lote legado por cadencia; o processo descreve SHA fixo e achados RG-NNN-Axx.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 > C061-4"
+      },
+      {
+        "texto": "Achado RG-NNN-Axx resolve como origem de tarefa; RG inexistente nao resolve.",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-CHORE-061 > C061-5"
+      }
+    ],
+    "pedido_original": "Removar o processo de autitoria que pertuba avisando que falta x tarefas pra revisar os diffs em lotes (inviavel), agora vai continar avisando mas pra fazer a auditoria geral, que é desse tipo ai, do codigo atual.",
+    "solucao_sugerida": "Trocar o aviso de cadencia do lote legado por um lembrete da auditoria geral do codigo atual da main (proposta de auditoria do estado atual apresentada pelo mantenedor, reduzida a onda A1).",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Auditoria por diff de mudancas em lote (estado anterior, AUD legado).",
+        "pegaria_o_caso": "Nao: nao alcanca defeito sem tarefa, reprocessa codigo removido e escala com o numero de tarefas.",
+        "custo": "Inviavel com 164 tarefas; doctor lento."
+      },
+      {
+        "pratica": "Revisao periodica do estado atual fixada num commit (baseline audit, como em OWASP ASVS por versao).",
+        "pegaria_o_caso": "Sim: avalia o que existe na main, com escopo e cobertura declarados.",
+        "custo": "Uma sessao por revisao; o lembrete so conta tarefas."
+      },
+      {
+        "pratica": "Scanner automatico continuo (CodeQL, Semgrep) no CI.",
+        "pegaria_o_caso": "Parcial: pega classes especificas de defeito, nao reconcilia requisitos nem documentacao.",
+        "custo": "Dependencia e configuracao novas; adiado ate haver lacuna concreta."
+      }
+    ],
+    "problema_canonico": "Auditoria de linha de base (baseline audit) do estado atual versus revisao de mudanca (change review)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "O procedimento da RG ainda e manual (SHA e cabecalho escritos pela IA seguindo o processo); comandos de captura ficam para quando o uso mostrar necessidade.",
+      "o_que_existe_pronto_80_porcento": "git worktree add --detach para fixar a arvore; nenhuma ferramenta pronta reconcilia requisitos com codigo."
+    },
+    "impacto": "CLI do Mentor (doctor, finalizar, vistas, auditar, origem de tarefa), processo e skill de revisao. Nenhum codigo do produto.",
+    "riscos": [
+      "Projeto sem RG registrada passa a ver o lembrete atrasado (164 tarefas) ate a primeira RG; e o comportamento pedido.",
+      "Clone raso sem o SHA da RG recua para a data, contando pelo dia."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram trocar um aviso inviavel por um lembrete da auditoria geral do codigo atual; proponho um modulo de calculo, ajustes em quatro comandos e um processo novo, sem comando, servico ou dependencia novos. E do tamanho do pedido porque o lembrete precisa de uma base gerada (SHA) e de um procedimento para onde apontar; as ondas de ferramenta e reconciliacao ficaram fora.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "XG reavalia divisão conforme arquivos mantidos e independência; saídas geradas não contam no esforço, mas seguem declaradas e verificadas.",
+        "onde_foi_escrita": ".mentor/processos/tarefa.md e docs-mentor/arquitetura/ADR/ADR-012.md",
+        "o_que_elimina_nesta_tarefa": "Contar copias geradas de skill, vistas e registro de patches como decisoes independentes; oito fontes mantidas ficam em M, sem divisao.",
+        "reconfirmada": true,
+        "porque": "ADR-012 segue aplicavel: execucao M com um contrato unico (lembrete da revisao geral), sem entregas independentes que justifiquem fatias."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Testes focados C061 em docs-mentor/melhorias-do-pacote.test.ts, suite test:mentor, typecheck:mentor, node mentor.mjs gerar e verificar, e o doctor real no worktree. Sem gates de produto: melhoria exclusiva do Mentor (nucleo §2/§7).",
+      "artefato": null,
+      "casos": "Contagem por SHA no mesmo dia da RG; recuo para data do registro e do contexto; ultima_na_tarefa textual sem NaN; enxuto sem bloqueio e estrito com bloqueio; ausencia da cadencia legada; origem RG-NNN-Axx."
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": {
+      "motivo_ausencia": "Sem ADR de produto aplicavel: mudanca exclusiva do Mentor. ADR-012 rege o dimensionamento.",
+      "itens": [
+        {
+          "adr": "ADR-012",
+          "aplicacao": "Execucao M, contrato unico, sem divisao em fatias.",
+          "excecoes": null
+        }
+      ]
+    },
+    "reuso": {
+      "existentes": [
+        ".mentor/scripts/arquivos.ts: lerData, caminhos, relativo, listar.",
+        ".mentor/scripts/politica-rigor.ts: perfilDeProcesso.",
+        "contexto.revisao_geral: limites aviso/atraso/bloqueio ja declarados.",
+        "Pasta docs-mentor/arquitetura/revisoes-gerais/ ja lida por cmd-fila para origens REV.",
+        "node mentor.mjs gerar/verificar/patch registrar e docs-mentor/melhorias-do-pacote.test.ts."
+      ],
+      "novos": [
+        {
+          "artefato": "Calculo do lembrete da revisao geral",
+          "local": ".mentor/scripts/revisao-geral.ts",
+          "motivo": "doctor, finalizar e vistas precisavam de uma fonte unica; cmd-auditar e do lote legado."
+        },
+        {
+          "artefato": "Processo da revisao geral",
+          "local": ".mentor/processos/revisao-geral.md",
+          "motivo": "revisao.md passaria do teto de tamanho com o procedimento."
+        }
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Metodo obrigatorio de planejamento.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "revisao",
+          "motivo": "A skill e o processo de revisao sao alterados.",
+          "origem": ".mentor/skills/revisao/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Regressoes discriminatorias para a contagem.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Quatro dimensoes (1 baixo, 4 muito alto): incerteza 2, profundidade 2, acoplamento 3, validacao discriminatoria 2. Proposta ampla reduzida a um contrato.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Quatro dimensoes: incerteza 1, profundidade 2, acoplamento 3, validacao discriminatoria 2. Quatro comandos passam a usar um calculo; casos deterministicos em repositorio temporario.",
+        "perfil_modelo": "geral de alta capacidade",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-09--03h43--TASK-CHORE-061--estudo-humano.md"
+}

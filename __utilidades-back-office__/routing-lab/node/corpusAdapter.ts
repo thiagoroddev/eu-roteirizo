@@ -1,3 +1,4 @@
+import { GENERATED_SCENARIO_FORMAT, parseGeneratedArtifact } from "../core/scenarioGenerator";
 /**
  * node/corpusAdapter.ts - Adaptador de cenários e romaneios para o ambiente CLI em Node.js.
  *
@@ -12,6 +13,8 @@ import type { Scenario } from "../core/types";
 export function loadScenarioFromJson(filePath: string): Scenario {
   const content = readFileSync(filePath, "utf8");
   const parsed = JSON.parse(content);
+  if (parsed?.format === GENERATED_SCENARIO_FORMAT) return parseGeneratedArtifact(parsed).scenario;
+  if (typeof parsed?.format === "string" && parsed.format.startsWith("eu-roteirizo/lab-generated/")) throw new Error("Versão de cenário gerado não suportada.");
   return parsed as Scenario;
 }
 

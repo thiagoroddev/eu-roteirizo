@@ -19,7 +19,8 @@ import type { GroupingConfig } from "./grouping";
 import { resolveGroupingConfig } from "../grouping/strategies";
 import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
-import { buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
+import { buildDirectedDistanceMatrix, buildDirectedDistanceMatrixAsync, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { evaluateRoute } from "./evaluate";
 import { evaluateFormula } from "../formulas/evaluate";
 import { createEffectiveObjectiveEvaluator } from "./objective";
@@ -33,6 +34,7 @@ import { walkTarget } from "./vehicleAnchor";
 import { countedFinalLegMeters, measureAnchorWalk } from "./walkBreakdown";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
 import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, resolveReferenceStops, type ReferenceRunAttempt } from "./referenceEvaluation";
+import { LabRunEventSinkError, type LabRunEventPublisher } from "./runEvents";
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -48,6 +50,8 @@ export interface LabRunRequest {
   readonly scenario: Scenario;
   readonly roadProvider: RoadRoutingProvider;
   readonly roadGraphFingerprint: string;
+  /** Malha da rodada, entregue às receitas que formam as próprias paradas (TASK-BG-082). */
+  readonly roadGraph?: RoadGraph | null;
   readonly recipes: readonly Recipe[];
   readonly formula: FormulaDefinition;
   readonly groupingConfig?: GroupingConfig;
@@ -60,6 +64,7 @@ export interface LabRunRequest {
   readonly assumptions?: Partial<OperationalAssumptions>;
   /** Roteiro humano a avaliar depois das receitas. Campo próprio: a barreira apaga `scenario.referenceRoute`. */
   readonly reference?: ExportedRouteReference;
+  readonly onEvent?: LabRunEventPublisher;
   readonly onAttemptProgress?: (progress: LabAttemptProgress) => void;
   readonly onAttemptComplete?: (attempt: LabRunAttempt) => void;
 }
@@ -120,6 +125,7 @@ export function buildComparisonContext(input: ComparisonContextInput): Compariso
     ),
     formulaFingerprint: computeFormulaFingerprint(input.formula),
     deliveries,
+    endpoints: Object.freeze({ start: Object.freeze({ ...input.endpoints.start }), end: Object.freeze({ ...input.endpoints.end }) }),
     limits,
     fixedPartitionFingerprint: input.fixedStops ? sha256(canonicalJsonStringify(input.fixedStops)) : undefined,
   });
@@ -188,7 +194,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   }
 
   // 2. Classificação de receitas: individuais vs agrupadas
-  const hasGroupedRecipes = request.recipes.some((r) => r.capabilities.grouping !== "none" || r.groupingMode === "adapted" || r.groupingMode === "native");
+  // Receitas que formam as próprias paradas não usam o agrupamento comum nem a matriz de paradas (TASK-BG-082).
+  const hasGroupedRecipes = request.recipes.some((r) => !r.capabilities.formsOwnStops && (r.capabilities.grouping !== "none" || r.groupingMode === "adapted" || r.groupingMode === "native"));
   const hasIndividualRecipes = request.recipes.some((r) => (r.capabilities.grouping === "none" || !r.capabilities.grouping) && r.groupingMode !== "adapted" && r.groupingMode !== "native");
 
   const budgetController = new BudgetController(request.budget);
@@ -202,6 +209,26 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
   let walkingTraceDiagnostic: string | undefined;
   let stopMatrix: DirectedDistanceMatrix | null = null;
   let commonPreparationMs = 0;
+
+  const buildObservedMatrix = async (matrixId: "deliveries" | "stops", points: readonly MatrixPoint[]): Promise<DirectedDistanceMatrix> => {
+    const totalPairs = points.length * points.length;
+    request.onEvent?.({ type: "matrix.started", data: { matrixId, pointCount: points.length, totalPairs } });
+    const progressStep = Math.max(1, Math.ceil(totalPairs / 100));
+    let lastProgress = 0;
+    const matrix = await buildDirectedDistanceMatrixAsync(points, request.roadProvider, {
+      budget: budgetController,
+      signal: request.budget?.abortSignal,
+      onProgress: (completedPairs, total) => {
+        if (completedPairs - lastProgress >= progressStep || completedPairs === total) {
+          request.onEvent?.({ type: "matrix.progress", data: { matrixId, completedPairs, totalPairs: total } });
+          lastProgress = completedPairs;
+        }
+      },
+      onRowComplete: (row) => request.onEvent?.({ type: "matrix.row", data: { matrixId, row } }),
+    });
+    request.onEvent?.({ type: "matrix.completed", data: { matrixId, pointCount: points.length, totalPairs } });
+    return matrix;
+  };
 
   try {
     budgetController.checkCancelled();
@@ -228,10 +255,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         });
       }
 
-      deliveryMatrix = await buildDirectedDistanceMatrixAsync(deliveryPoints, request.roadProvider, {
-        budget: budgetController,
-        signal: request.budget?.abortSignal,
-      });
+      deliveryMatrix = await buildObservedMatrix("deliveries", deliveryPoints);
     }
 
     // 2.2 Preparação de paradas e matriz de âncoras para receitas agrupadas (se houver)
@@ -274,14 +298,12 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       }
 
       budgetController.setPhase("matrix");
-      stopMatrix = await buildDirectedDistanceMatrixAsync(stopPoints, request.roadProvider, {
-        budget: budgetController,
-        signal: request.budget?.abortSignal,
-      });
+      stopMatrix = await buildObservedMatrix("stops", stopPoints);
     }
 
     commonPreparationMs = Date.now() - prepStart;
   } catch (prepErr) {
+    if (prepErr instanceof LabRunEventSinkError) throw prepErr;
     const isCancelled = prepErr instanceof ExecutionCancelledError || Boolean(request.budget?.abortSignal?.aborted);
     const isBudgetExhausted = prepErr instanceof BudgetExhaustedError;
 
@@ -342,6 +364,9 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         incompatibilityReason = `Receita não suporta a política de início "${activeEndpoints.start.kind}".`;
       } else if (recipe.capabilities.endPolicyKinds && !recipe.capabilities.endPolicyKinds.includes(activeEndpoints.end.kind)) {
         incompatibilityReason = `Receita não suporta a política de término "${activeEndpoints.end.kind}".`;
+      } else if (recipe.capabilities.formsOwnStops && !(request.roadGraph && request.roadGraph.coords.size > 0)) {
+        // Sem malha (modo sintético) não há rua onde ancorar: incompatível, não falha (TASK-BG-082).
+        incompatibilityReason = "Receita precisa da malha OSM para escolher âncoras; a rodada está sem malha (modo sintético).";
       }
 
       if (incompatibilityReason) {
@@ -376,12 +401,17 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       const effectiveObjectiveFormula = recipe.objectiveFormula ?? request.formula;
       const objectiveEvaluator = createEffectiveObjectiveEvaluator(effectiveObjectiveFormula);
 
-      const activeMatrix = isGrouped ? stopMatrix! : deliveryMatrix!;
+      const formsOwnStops = recipe.capabilities.formsOwnStops === true;
+      const activeMatrix = formsOwnStops ? (deliveryMatrix ?? buildDirectedDistanceMatrix([], request.roadProvider)) : isGrouped ? stopMatrix! : deliveryMatrix!;
 
       const ctx: RecipeExecutionContext = {
+        attemptId,
+        onEvent: request.onEvent,
         scenario: request.scenario,
         matrix: activeMatrix,
         formula: effectiveObjectiveFormula,
+        comparisonFormula: request.formula,
+        assumptions,
         endpoints: activeEndpoints,
         budget: {
           maxOperations: request.budget?.maxOperations,
@@ -391,11 +421,49 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         seed: request.seed,
         captureDecisionTrace: request.captureDecisionTrace ?? true,
         objectiveEvaluator,
-        stops: isGrouped ? stopAdapter!.stops : undefined,
+        stops: isGrouped && !formsOwnStops ? stopAdapter!.stops : undefined,
+        routing: formsOwnStops ? { graph: request.roadGraph ?? null, roadProvider: request.roadProvider, walkingProvider, assumptions } : undefined,
       };
 
       const execResult = await recipe.execute(ctx);
       budgetController.consumeOperations(execResult.operationsCount);
+      if (execResult.incompatibleReason) {
+        const reason = execResult.incompatibleReason;
+        const incompatibleAttempt: LabRunAttempt = {
+          attemptId,
+          recipeId: recipe.id,
+          recipeName: recipe.name,
+          recipeVersion: String(recipe.revision),
+          recipeSnapshot: createRecipeSnapshot(recipe),
+          ...comparisonMetadata,
+          status: "incompatible",
+          validity: "unsupported",
+          operationsUsed: execResult.operationsCount,
+          stepsUsed: 0,
+          durationMs: Date.now() - attemptStart,
+          error: reason,
+          eligibility: {
+            isEligible: false,
+            profile: "strict",
+            reasons: [reason],
+            hasEstimates: false,
+            isComplete: false,
+            isValid: false,
+          },
+        };
+        attempts.push(incompatibleAttempt);
+        request.onAttemptComplete?.(incompatibleAttempt);
+        continue;
+      }
+
+      // As paradas avaliadas são as comuns da rodada ou, quando a receita forma as suas, as dela.
+      let evaluatedAdapter = stopAdapter;
+      let attemptWalkingDiagnostic = walkingTraceDiagnostic;
+      if (formsOwnStops) {
+        if (!execResult.stops?.length) throw new Error(`A receita "${recipe.id}" forma as próprias paradas e não devolveu nenhuma.`);
+        evaluatedAdapter = prepareStopSequenceAdapter(execResult.stops, request.scenario, { preserveSingletonAnchors: true });
+        attemptWalkingDiagnostic = await prepareWalkingCircuits(walkingProvider, evaluatedAdapter.stops, request.scenario, request.budget?.abortSignal);
+      }
 
       // Avaliação física da solução
       let metrics: LabRunAttempt["metrics"];
@@ -405,8 +473,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       let stopMetrics: LabRunAttempt["stopMetrics"];
       let constraintEvidence: LabRunAttempt["constraintEvidence"];
 
-      if (isGrouped && stopAdapter) {
-        const groupedEval = reconstructGroupedSolution(execResult.sequence, stopAdapter, request.scenario, request.roadProvider, walkingProvider, {
+      if (isGrouped && evaluatedAdapter) {
+        const groupedEval = reconstructGroupedSolution(execResult.sequence, evaluatedAdapter, request.scenario, request.roadProvider, walkingProvider, {
           endpoints: activeEndpoints,
           assumptions,
         });
@@ -418,7 +486,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         if (limits?.maxWalkFromStopMeters !== undefined) {
           // Cada endereço, não só o maior: o dossiê e o mapa mostram a medida por endereço (TASK-BG-068/070).
           const deliveriesById = new Map(request.scenario.deliveries.map((d) => [d.id, d]));
-          constraintEvidence = stopAdapter.stops.map((stop) =>
+          constraintEvidence = evaluatedAdapter.stops.map((stop) =>
             measureAnchorWalk(stop, deliveriesById, walkingProvider, assumptions.walkingSpeedMps, () => {
               budgetController.checkCancelled();
               budgetController.consumeOperations(1);
@@ -474,8 +542,8 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         operationsUsed: execResult.operationsCount,
         stepsUsed: execResult.decisionTrace?.length ?? 0,
         durationMs: Date.now() - attemptStart,
-        diagnostics: isGrouped && walkingTraceDiagnostic ? [...(execResult.diagnostics ?? []), walkingTraceDiagnostic] : execResult.diagnostics,
-        stops: isGrouped ? stopAdapter?.stops : undefined,
+        diagnostics: isGrouped && attemptWalkingDiagnostic ? [...(execResult.diagnostics ?? []), attemptWalkingDiagnostic] : execResult.diagnostics,
+        stops: isGrouped ? evaluatedAdapter?.stops : undefined,
         stopMetrics: isGrouped ? stopMetrics : undefined,
         constraintEvidence,
       };
@@ -489,6 +557,7 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
       attempts.push(attempt);
       request.onAttemptComplete?.(attempt);
     } catch (err) {
+      if (err instanceof LabRunEventSinkError) throw err;
       if (err instanceof ExecutionCancelledError) {
         let attempt: LabRunAttempt = {
           attemptId,

@@ -1,3 +1,4 @@
+import { GENERATED_SCENARIO_FORMAT, parseGeneratedArtifact } from "../core/scenarioGenerator";
 /**
  * browser/scenarioImport.ts - Adaptador inteligente de importação de cenários para o laboratório.
  *
@@ -434,6 +435,12 @@ export function parseScenarioJson(jsonString: string, fileName = "arquivo.json")
   }
 
   const data = parsed as Record<string, unknown>;
+
+  if (data.format === GENERATED_SCENARIO_FORMAT) {
+    const { scenario } = parseGeneratedArtifact(data);
+    return { scenario, formatDetected: GENERATED_SCENARIO_FORMAT, description: `Cenário sintético reproduzível: ${scenario.deliveries.length} endereços.` };
+  }
+  if (typeof data.format === "string" && data.format.startsWith("eu-roteirizo/lab-generated/")) throw new Error("Versão de cenário gerado não suportada.");
 
   // 1. Formato Roteiro Exportado da Aplicação Principal (eu-roteirizo/roteiro/v1)
   if (data.schema === ROUTE_EXPORT_SCHEMA_V1 || (data.route && Array.isArray((data.route as { stops?: unknown[] })?.stops))) {

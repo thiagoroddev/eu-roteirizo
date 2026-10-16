@@ -1,0 +1,403 @@
+{
+  "id": "TASK-SPIKE-008",
+  "revisao_incremental_requerida": false,
+  "tipo": "SPIKE",
+  "titulo": "Validar medição comparável de memória e cache no routing-lab",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "12/10/26 00:21",
+  "iniciada_em": "12/10/26 00:26",
+  "commit_base": "63d43e1229a221670668e09222b445d87d4ff48e",
+  "concluida_em": "12/10/26 01:16",
+  "plano": {
+    "versao": 2,
+    "pedido_original": "“Prossiga para a próxima, seguindo o processo do mentor, woktree no ssd.” O pedido anterior também exige consultar o registro e aprovação antes de implementar, preservar as regras do domínio e classificar evidências como defeito demonstrado, comportamento normal ou inconclusivo.",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [
+      {
+        "pratica": "Contadores nativos de pico por processo: Node process.resourceUsage().maxRSS e Python resource.getrusage(RUSAGE_SELF).ru_maxrss, com um processo novo por amostra.",
+        "pegaria_o_caso": "Sim para atribuir o pico ao Node ou ao serviço Python separadamente quando cada amostra começa em processo novo. Não mede o processo irmão e, em processo persistente, o high-water mark continua acumulado desde o início.",
+        "custo": "Sem dependências; precisa de harness que isole cada amostra e normalize a unidade no Linux. O aquecimento exigiria processo descartável com protocolo explícito."
+      },
+      {
+        "pratica": "Leitura independente do Linux procfs em /proc/<pid>/status (VmHWM e VmRSS), comparada ao contador nativo; polling de VmRSS somente como observação auxiliar.",
+        "pegaria_o_caso": "VmHWM permite conferir o high-water do mesmo PID. VmRSS amostrado pode observar um serviço persistente, mas polling pode perder picos breves e VmHWM também é acumulado durante a vida do processo.",
+        "custo": "Sem dependências e específico de Linux; requer validar PID, unidade e disponibilidade de procfs. Não será usado como soma de memória da árvore de processos."
+      }
+    ],
+    "saida_do_laboratorio": {
+      "tipo": "relatorio",
+      "artefato": "Relatório metodológico e medições brutas em .mentor-saidas/routing-lab/TASK-SPIKE-008/, acompanhados do protótipo descartável em __utilidades-back-office__/routing-lab/spikes/memory-cache/.",
+      "teste_de_contrato": null
+    },
+    "problema_canonico": "Benchmark de memória de pico por processo em aplicação multi-processo e definição reproduzível de estado de cache frio/aquecido.",
+    "discordancia": {
+      "o_que_faria_diferente": "Isolaria cada medição em processos próprios para que um high-water mark de uma execução anterior não seja atribuído à amostra seguinte; validaria cada fonte com uma alocação conhecida antes de medir o routing-lab.",
+      "o_que_preocupa": "O serviço HTTP OR-Tools é persistente e os contadores de pico são acumulados por vida do processo. Também não se deve chamar aquecimento de cache a mera repetição se o ciclo do benchmark recria provedores ou não conserva cache de rota. O cache de página do sistema e o JIT não serão rotulados como cache do produto.",
+      "o_que_existe_pronto_80_porcento": "Node oferece process.resourceUsage(); Python oferece resource.getrusage(); Linux expõe VmHWM/VmRSS em /proc. O routing-lab já tem benchmarkSeries, runner, serviço OR-Tools local, fixtures sintéticas e controle RF-095; o SPIKE só precisa provar atribuição, lifecycle e calibração."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Node.js process.resourceUsage() reporta uso do processo corrente e maxRSS; documentação oficial: https://nodejs.org/api/process.html#processresourceusage.",
+        "Python resource.getrusage(RUSAGE_SELF) expõe ru_maxrss; documentação oficial: https://docs.python.org/3/library/resource.html.",
+        "Linux procfs fornece campos de memória do PID em /proc/<pid>/status; documentação do kernel: https://docs.kernel.org/filesystems/proc.html."
+      ],
+      "motivo_descarte": "Não adicionar biblioteca de telemetria nem converter um comando externo de benchmark em fonte primária: a pergunta exige separar Node e Python, já existem APIs nativas, e procfs oferece uma checagem independente no host Linux. Um medidor que combine a árvore de processos perderia essa atribuição.",
+      "o_que_resta_construir": "Protótipo limitado para ler e registrar as fontes nativas, iniciar medições isoladas, calibrar com buffers tocados, inspecionar limites de cache entre amostras e preservar configuração, PID, versões, fingerprints e dados brutos."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "benchmarkSeries.ts e benchmarkOrtools.ts para o pipeline de referência; ortoolsClient.ts e ortoolsServer.py para a fronteira Node/Python; fixtures benchmark-quality-8.json e controle RF-095; dependências Node e Python já instaladas.",
+      "custo_estimado": "Nenhuma dependência nova. Timebox de 2 a 4 horas para calibrar o método, executar a campanha pequena e registrar decisão; o tempo evita integrar uma métrica que não consegue ser atribuída a uma amostra.",
+      "dependencias_ou_infra": "Linux no SSD, Node e Python do ambiente do projeto, procfs e serviço OR-Tools local já configurado. Os testes de alocação usam somente a biblioteca padrão e não acessam rede.",
+      "tempo_substituido": "Evita incorporar instrumentação à série F antes de saber se ela distingue processos e estados de cache. Não há estimativa de ganho de desempenho, qualidade ou memória do produto."
+    },
+    "reguas_de_medicao": {
+      "piso": "Controle negativo e positivo em processos novos: sem buffer deliberado e com 64 MiB alocados e tocados página a página. Cada contador do processo próprio precisa responder ao controle positivo em pelo menos 48 MiB acima do processo-base; caso contrário, a fonte não é aceita para esta campanha.",
+      "teto": "O único teto conhecido é o buffer de controle de 64 MiB acrescido do runtime e das bibliotecas carregadas. Ele calibra sensibilidade, não é teto de memória do routing-lab nem do OR-Tools.",
+      "padrao_industria": "Comparar os contadores nativos com VmHWM do mesmo PID no Linux, com diferença máxima de 16 MiB no controle. Não somar os picos dos processos para inferir memória total simultânea; se houver divergência ou campo indisponível, registrar inconclusivo.",
+      "protocolo": "30 amostras seriais por cenário, cada uma em processo novo, para benchmark-quality-8.json e o controle RF-095. Só executar coorte aquecida se a inspeção confirmar cache de aplicação reutilizado entre requisições; nesse caso, cada amostra recebe um aquecimento idêntico antes da medição e é identificada como pico do processo após aquecimento. Não limpar caches globais do sistema. Reportar p50, p95, mínimo, máximo, n, falhas, fingerprints, versões, overhead do observador e definição exata do regime."
+    },
+    "muda": [
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/probe.ts - NOVO: harness descartável para amostra, isolamento de processo e metadados Node/Linux.",
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/probe.py - NOVO: leitura de ru_maxrss e procfs no processo Python e controle de alocação.",
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/memory-cache.test.ts - NOVO: testes discriminatórios dos contadores, controles e fronteira entre processos.",
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/README.md - NOVO: protocolo, lifecycle de cache observado, limitações, instrução de replay e decisão técnica.",
+      ".mentor-saidas/routing-lab/TASK-SPIKE-008/cases.json - NOVO: catálogo das duas fixtures e regimes permitidos.",
+      ".mentor-saidas/routing-lab/TASK-SPIKE-008/metrics.json - NOVO: medições brutas por amostra, fonte, PID e fingerprints.",
+      ".mentor-saidas/routing-lab/TASK-SPIKE-008/report.md - NOVO: resultado, calibração, classificação e limites da conclusão.",
+      "docs-mentor/tarefas/abertas/TASK-SPIKE-008.md - ATUALIZAR: plano integral, resposta do spike, descartes e desfecho.",
+      "docs-mentor/tarefas/abertas/TASK-SPIKE-008.json - ATUALIZAR: plano estruturado, evidências e ligação ao épico.",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md - ATUALIZAR após a evidência: estado de F e próximo trabalho necessário."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Pergunta central do SPIKE: é possível atribuir picos de memória comparáveis ao runner Node e ao serviço Python OR-Tools por amostra, e o CLI conserva um cache de aplicação entre repetições que justifique um regime aquecido?",
+        "teste": "nao se aplica: SPIKE; respondida no relatório experimental com controles de alocação, inspeção do lifecycle e campanha reproduzível."
+      }
+    ],
+    "impacto": "Somente protótipo descartável em __utilidades-back-office__/routing-lab/spikes/memory-cache/, testes específicos, relatório sob .mentor-saidas/routing-lab/TASK-SPIKE-008/ e atualização documental do épico após a evidência. Nenhuma mudança em src/, UI/worker, custos, ranking, agrupamento, provedores ou solver de produção.",
+    "riscos": [
+      "High-water mark de processo persistente inclui execuções anteriores; mitigação: um processo novo por amostra e identificação explícita do PID.",
+      "ru_maxrss tem unidade dependente da plataforma e procfs é específico de Linux; normalizar somente após comparação local, registrar ambiente e marcar outros sistemas não aplicáveis.",
+      "Amostragem periódica de VmRSS pode perder picos transitórios; não usá-la como substituto do high-water mark.",
+      "O benchmark pode não conservar cache de aplicação entre rodadas; nesse caso não há regime aquecido comparável e o resultado deve dizer isso.",
+      "Concorrência ou memória de outros processos pode alterar o host, mas não deve ser atribuída aos PIDs medidos; registrar execução serial, PIDs e metadados do host.",
+      "Memória de processo não mede fidelidade de rota, ótimo, nem desempenho em ruas reais; qualquer conclusão operacional além do controle local permanece inconclusiva."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido é continuar F por medições comparáveis. A fatia fica limitada a um SPIKE M com timebox de 2 a 4 horas para responder atribuição por processo e existência de cache aquecido, usando APIs padrão e fixtures já aprovadas. Não integra telemetria ao runner nem altera produto; se a medição for viável, uma tarefa formal posterior decidirá a integração.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Experimento fica em __utilidades-back-office__ e sua saída é relatório local versionado; não alterar o produto fora da fronteira declarada do laboratório.",
+        "onde_foi_escrita": ".mentor/processos/laboratorio.md e docs-mentor/contexto.json → laboratorio.",
+        "o_que_elimina_nesta_tarefa": "Elimina mudanças em src/, worker, UI e algoritmo; o harness permanece descartável.",
+        "reconfirmada": true,
+        "porque": "A pergunta é metodológica e não pede mudança de runtime; a fronteira do laboratório continua suficiente."
+      },
+      {
+        "restricao": "Comparações usam as mesmas fixtures, cenário, fingerprint, fórmula e orçamento dentro de cada coorte.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-TEST-011 e benchmarkSeries.ts.",
+        "o_que_elimina_nesta_tarefa": "Evita atribuir diferenças de memória a input, grafo ou configuração diferentes.",
+        "reconfirmada": true,
+        "porque": "Continua necessária para comparar amostras do mesmo protocolo; as duas fixtures ficam em coortes separadas."
+      },
+      {
+        "restricao": "Pacotes com rua canônica e número iguais podem compor um único ponto; contagem menor de pontos que pacotes é normal e não indica perda.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-TEST-008, TASK-TEST-011 e controle RF-095.",
+        "o_que_elimina_nesta_tarefa": "Impede que o controle de 3 endereços e 5 pacotes seja classificado como defeito por agregação normal.",
+        "reconfirmada": true,
+        "porque": "O controle será preservado como comportamento normal e nenhum probe muda a identidade de pacote ou ponto."
+      },
+      {
+        "restricao": "Endereço e número sem dado que identifique pessoa permanecem visíveis; relatórios não incluem nome, CPF ou associação pessoal.",
+        "onde_foi_escrita": ".mentor-saidas/LEIA-ME.md, docs-mentor/contexto.json e pedido explícito do mantenedor.",
+        "o_que_elimina_nesta_tarefa": "Usa fixtures já existentes e registra apenas metadados técnicos; não aplica mascaramento genérico de endereço.",
+        "reconfirmada": true,
+        "porque": "Não há necessidade de dado pessoal para medir memória; endereço operacional válido não será ocultado."
+      },
+      {
+        "restricao": "Não mudar solver, algoritmo, score, ranking, política de agrupamento ou motor de produção dentro do SPIKE.",
+        "onde_foi_escrita": "TASK-BG-075, ADR-002, ADR-012 e .mentor/processos/laboratorio.md.",
+        "o_que_elimina_nesta_tarefa": "Limita a prova ao processo de medição e ao protocolo de cache, preservando correções validadas.",
+        "reconfirmada": true,
+        "porque": "A evidência F1 foi validada e esta investigação não apresenta contraprova de defeito funcional."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados_e_campanha_comparativa",
+      "meio": "Testes Vitest para controles dos probes e campanha offline serial com dois processos isolados, sem chamada a mapas externos.",
+      "o_teste_cobre": "Atribuição por PID, resposta do high-water a alocações conhecidas, cruzamento ru_maxrss/VmHWM, fingerprints, cache lifecycle, falhas e preservação do controle.",
+      "por_que_nao_basta": "Testes de alocação validam o instrumento, mas não comprovam o lifecycle do routing-lab nem o serviço OR-Tools local; a campanha e inspeção de código respondem a isso. Um serviço indisponível ou amostras contaminadas são inconclusivos.",
+      "porque_nao_automatizado": "A validação final do SPIKE exige o mantenedor conferir o relatório e aceitar as limitações e a decisão de continuidade da frente F.",
+      "roteiro": "Conferir que cada amostra tem PID/fonte identificados; que Node e Python não foram somados nem confundidos; que controle de 64 MiB respondeu; que somente caches de aplicação efetivamente reutilizados são chamados aquecidos; que o RF-095 continua descrito como 3 endereços/5 pacotes normal; e que a conclusão não extrapola para qualidade de rota ou uso de campo.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-SPIKE-008/report.md",
+      "casos": ".mentor-saidas/routing-lab/TASK-SPIKE-008/cases.json"
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Resposta reproduzível sobre atribuição do pico de memória a cada processo e sobre existência de um regime de cache aquecido no CLI; entrega o protocolo que F pode integrar, ou registra por que a medição por amostra não é válida.",
+      "a_direcao_se_mantem": true,
+      "porque": "A iniciativa F ainda precisa comparar eficiência, mas a base F1 não mede memória. Resolver a fronteira de processo/cache acrescenta evidência sem reabrir E, D ou alterações já validadas."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-002",
+        "aplicacao": "A medição não altera a matriz dirigida, o custo nem o algoritmo; fingerprints de grafo/cenário permanecem vinculados ao resultado.",
+        "excecoes": "As fixtures sintéticas não inferem fidelidade de ruas ou desempenho de campo."
+      },
+      {
+        "adr": "ADR-012",
+        "aplicacao": "Manter a fatia coesa e M: uma resposta técnica agora; integração de métricas de memória fica para tarefa posterior se o método for validado.",
+        "excecoes": "Saídas reproduzíveis do experimento não são código de produto nem estimativa de esforço de operação."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/node/benchmarkSeries.ts: amostras seriais, run IDs, fingerprints e artefatos por execução.",
+        "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts: criação de provedor e execução da fixture por rodada.",
+        "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts e providers/ortoolsServer.py: fronteira Node/HTTP/Python e solver existente.",
+        "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json: cenário sintético com oito entregas.",
+        ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json e graph.json: controle de três endereços e cinco pacotes.",
+        "Vitest, tsx, Node process.resourceUsage(), Python resource.getrusage() e Linux procfs; sem nova biblioteca."
+      ],
+      "novos": [
+        {
+          "artefato": "Probes TypeScript/Python e teste de calibração do high-water por processo.",
+          "local": "__utilidades-back-office__/routing-lab/spikes/memory-cache/",
+          "motivo": "Não existe atualmente um instrumento que registre os dois processos e calibre seus contadores sem alterar o runner de produção."
+        },
+        {
+          "artefato": "Relatório e dados brutos da campanha de memória/cache.",
+          "local": ".mentor-saidas/routing-lab/TASK-SPIKE-008/",
+          "motivo": "A resposta precisa ser revisável, reproduzível e distinguível de conclusões de qualidade de rota."
+        }
+      ],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Comparar alternativas, definir critérios e limitar o SPIKE antes da execução.",
+          "origem": ".agents/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "consistencia-do-projeto",
+          "motivo": "Conferir ADR-002/012 e preservar fronteiras do routing-lab.",
+          "origem": ".agents/skills/consistencia-do-projeto/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "spike-e-investigacao",
+          "motivo": "Pergunta fechada, timebox, controles e decisão explícita para uma prova descartável.",
+          "origem": ".agents/skills/spike-e-investigacao/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Usar controle de alocação conhecido e checagem discriminatória do instrumento.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "Restringir coortes e não inferir qualidade/ótimo a partir de uma métrica de recursos.",
+          "origem": ".agents/skills/avaliacao-algoritmos-de-rota/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "complexidade": "moderada",
+        "dimensao_dominante": "incerteza",
+        "justificativa": "A frente F está definida, mas a fronteira de memória entre runner, serviço persistente e cache ainda precisa ser provada; alternativas nativas evitam nova dependência.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "complexidade": "alta",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "Dois runtimes e high-water marks de vida do processo exigem isolamento, calibração conhecida, coortes estáveis e limites explícitos para regimes de cache.",
+        "perfil_modelo": "avancado",
+        "effort": "alto"
+      }
+    },
+    "documentos_herdados": [
+      ".mentor/processos/tarefa.md",
+      ".mentor/processos/planejamento.md",
+      ".mentor/processos/laboratorio.md",
+      ".mentor/processos/teste.md",
+      ".mentor/arquitetura/ADR/ADR-012.md",
+      "docs-mentor/arquitetura/ADR/ADR-002.md",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.md",
+      "__utilidades-back-office__/routing-lab/README.md",
+      "__utilidades-back-office__/routing-lab/node/benchmarkSeries.ts",
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsClient.ts",
+      "__utilidades-back-office__/routing-lab/providers/ortoolsServer.py",
+      ".agents/skills/spike-e-investigacao/SKILL.md",
+      ".agents/skills/test-design/SKILL.md"
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "12/10/26 00:39",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-SPIKE-008\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:369404) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "12/10/26 01:08",
+      "commit_execucao": "63d43e1229a221670668e09222b445d87d4ff48e",
+      "arvore_hash": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-008-testes-1791778127709.log",
+      "chave_cache": "129618340b9c57be721eb8640c90f1d957608a3cc9971fb34e7f343ad285c619",
+      "digest_insumos": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "12/10/26 01:06",
+      "commit_execucao": "63d43e1229a221670668e09222b445d87d4ff48e",
+      "arvore_hash": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-008-tipos-1791778000564.log",
+      "chave_cache": "2ce0ce442d56a0bfa1ef2501dc2f4c4a77e9ec6cbda918ac620c225dd1266f56",
+      "digest_insumos": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "12/10/26 01:07",
+      "commit_execucao": "63d43e1229a221670668e09222b445d87d4ff48e",
+      "arvore_hash": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-008-lint-1791778027911.log",
+      "chave_cache": "098cc120da965b08057a8263e3226ae75876529c489500ed1ff98dccb19c5210",
+      "digest_insumos": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "12/10/26 01:09",
+      "commit_execucao": "63d43e1229a221670668e09222b445d87d4ff48e",
+      "arvore_hash": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-SPIKE-008-build-1791778151054.log",
+      "chave_cache": "369fcf47c0985358e931499d2d405676cf7b2d1582c31b9cb6f158c2f47595e7",
+      "digest_insumos": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Conferi report.md: 60/60 amostras válidas, calibradores Node/Python passaram, fingerprints estáveis, cache de aplicação não observado; RF-095 3/5 normal e fixture sintética inconclusiva sem defeito demonstrado.",
+      "executado_em": "12/10/26 01:15",
+      "commit_execucao": "63d43e1229a221670668e09222b445d87d4ff48e",
+      "arvore_hash": "09d1e5af045c098b49a726d754b4dfd8bcf25dba",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "12/10/26 01:15",
+  "validacao_motivo": "Conferi report.md: 60/60 amostras válidas, calibradores Node/Python passaram, fingerprints estáveis, cache de aplicação não observado; RF-095 3/5 normal e fixture sintética inconclusiva sem defeito demonstrado.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-12--01h16--TASK-SPIKE-008--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "12/10/26 01:10",
+    "commit_base": "63d43e1229a221670668e09222b445d87d4ff48e",
+    "digest_do_codigo": "560b1afe91b8b924d007d5700c4431f44d639c214a92368bd6552d5e4fced7d0",
+    "duracao_ms": 1480,
+    "linhas_adicionadas": 4884,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/memory-cache.test.ts",
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/probe.py",
+      "__utilidades-back-office__/routing-lab/spikes/memory-cache/probe.ts",
+      ".mentor-saidas/routing-lab/TASK-SPIKE-008/cases.json",
+      ".mentor-saidas/routing-lab/TASK-SPIKE-008/metrics.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:spike-e-investigacao",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/routing-lab/TASK-SPIKE-008/cases.json",
+        ".mentor-saidas/routing-lab/TASK-SPIKE-008/metrics.json",
+        "__utilidades-back-office__/routing-lab/spikes/memory-cache/probe.py"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "APROVADO. Revisei probe.ts, probe.py, memory-cache.test.ts, cases.json e as 60 entradas de metrics.json; validei reuso do runner, atribuição por PID, isolamento/encerramento do servidor, calibradores, fingerprints, estatísticas, tratamento inconclusivo, protocolo stdout/stderr, RNF-20/21 e classificação de domínio. O achado Pino da rodada anterior foi corrigido usando createCampaignLogger. Sem repetição de lógica do solver, sem dependência nova, sem dado pessoal; controle RF-095 3/5 preservado como normal e qualidade sintética permanece inconclusiva. Limitações do exame: ESLint não conferiu probe.py nem JSON; a revisão leve exclui arquivos Markdown; não há padrão genérico Python listado no pacote do Mentor. O JSON do worker/self-test em stdout é protocolo consumido pelo harness, não log.",
+    "achados": []
+  },
+  "produto_tocado_motivo": "Somente os arquivos de evidência cases.json, metrics.json e report.md, explicitamente previstos em plano.muda e saida_do_laboratorio do SPIKE. .mentor-saidas é versionada por decisão TASK-CHORE-053; não houve alteração de código de produção. Uso esta justificativa porque o finalizador atual não distingue saídas versionadas do SPIKE de alterações de produto. [arquivos: .mentor-saidas/routing-lab/TASK-SPIKE-008/cases.json, .mentor-saidas/routing-lab/TASK-SPIKE-008/metrics.json, .mentor-saidas/routing-lab/TASK-SPIKE-008/report.md]",
+  "memoria_operacional": {
+    "resultado": "Instrumento por processo validado no Linux do SSD: 60 amostras completas, contadores calibrados e nenhum cache de rota/solucao de aplicacao reutilizado que justifique coorte aquecida.",
+    "aprendizados": [
+      "Node maxRSS e Python ru_maxrss podem ser medidos separadamente quando cada amostra usa processos novos; VmHWM do mesmo PID serve como contraprova independente.",
+      "Uma amostra por processo evita atribuir ao caso atual o high-water acumulado de execucoes anteriores.",
+      "Cache de pagina do sistema, JIT e cache de rota sao estados diferentes e precisam de rotulos distintos."
+    ],
+    "limites_conhecidos": [
+      "A campanha e Linux/procfs especifica e nao mede memoria agregada simultanea da arvore de processos.",
+      "Nao existe coorte quente de cache de aplicacao no lifecycle observado; a condicao do cache global do sistema permanece fora de controle.",
+      "O resultado nao demonstra defeito de rota, otimo, baseline humana ou validade em campo; F continua aberta."
+    ]
+  }
+}

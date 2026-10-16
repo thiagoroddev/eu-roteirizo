@@ -6,7 +6,7 @@
  * without a usable coordinate is reported, never dropped. Each address gets ONE pin, the source
  * coordinate holding most of ITS OWN packages; coordinates are never averaged or invented.
  *
- * Pure and inactive in F1: no current consumer calls it yet (activation is F2b/F3/F4a).
+ * Shared by the current app and routing-lab import, map and route flows.
  * Proximity never merges identity: two streets with the same number stay two addresses.
  */
 

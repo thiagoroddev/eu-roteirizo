@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts (19 tests | 1 failed) 71ms
+     × rejects invalid or ambiguous configuration: {"coordinateUnits":"radians"} 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts > deterministic fixture generation > rejects invalid or ambiguous configuration: {"coordinateUnits":"radians"}
+AssertionError: expected [Function] to throw an error
+ ❯ __utilidades-back-office__/routing-lab/core/scenarioGenerator.test.ts:99:61
+     97|     { endpoints: { start: { kind: "unknown" }, end: { kind: "free" } }…
+     98|   ])("rejects invalid or ambiguous configuration: %j", (patch) => {
+     99|     expect(() => generateScenario({ ...config, ...patch })).toThrow();
+       |                                                             ^
+    100|   });
+    101|   it("rejects loss/tampering in saved generated JSON, tolerates object…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  17:25:49
+   Duration  794ms (transform 158ms, setup 110ms, import 151ms, tests 71ms, environment 348ms)
+

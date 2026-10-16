@@ -1,0 +1,11 @@
+/home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-096/verify.ts:33
+  endpoints: { start: { kind: "fixedDelivery" as const, deliveryId: scenario.deliveries[2].id }, end: { kind: "returnToOrigin" as const } },
+                                                                             ^
+
+TypeError: Cannot read properties of undefined (reading 'deliveries')
+    at <anonymous> (/home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-RF-096/verify.ts:33:78)
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v25.9.0

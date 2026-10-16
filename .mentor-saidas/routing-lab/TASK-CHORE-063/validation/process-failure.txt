@@ -1,0 +1,3 @@
+JSON report written to /home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation/process-failure.json
+npm notice run eu-roteirizo@0.1.0 test
+npm notice run vitest run __utilidades-back-office__/routing-lab/spikes/ortools/spike.test.ts __utilidades-back-office__/routing-lab/providers/ortoolsClient.test.ts --reporter=json --outputFile=/home/th/.codex/worktrees/ci-ortools/eu-roteirizo-ubuntu/.mentor-saidas/routing-lab/TASK-CHORE-063/validation/process-failure.json

@@ -98,6 +98,21 @@ describe("core/capabilities.ts - Verificação de Capacidades e Compatibilidade 
     expect(resNative.reason).toContain("Dados de rede pedestre indisponíveis no cenário");
   });
 
+  it("receita que forma as próprias paradas roda no modo individual", () => {
+    const formsOwnStops = { ...NATIVE_GROUPED_CAPABILITIES, formsOwnStops: true };
+    const individual = checkRecipeCompatibility(formsOwnStops, { requestedMode: "individual" });
+    expect(individual.isCompatible).toBe(true);
+    expect(individual.effectiveMode).toBe("grouped");
+    expect(individual.strategy).toBe("native");
+
+    const grouped = checkRecipeCompatibility(formsOwnStops, { requestedMode: "grouped", hasPedestrianData: true, objectiveFormula: PRESET_MODELED_TIME });
+    expect(grouped.isCompatible).toBe(true);
+    expect(grouped.strategy).toBe("native");
+
+    // As demais receitas de paradas continuam fora do modo individual.
+    expect(checkRecipeCompatibility(NATIVE_GROUPED_CAPABILITIES, { requestedMode: "individual" }).isCompatible).toBe(false);
+  });
+
   it("diferencia estratégia adaptada de nativa quando compatível", () => {
     const resAdapted = checkRecipeCompatibility(ADAPTED_GROUPED_CAPABILITIES, {
       requestedMode: "grouped",

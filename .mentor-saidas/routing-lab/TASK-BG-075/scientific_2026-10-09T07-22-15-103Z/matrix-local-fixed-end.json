@@ -1,0 +1,622 @@
+[
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 99.99999999961656,
+    "durationSeconds": 14.399999999944784,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 28.799999999994313,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_001",
+    "toId": "del_syn_pt_004",
+    "distanceMeters": 399.9999999991936,
+    "durationSeconds": 57.59999999988388,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 99.99999999961656,
+    "durationSeconds": 14.399999999944784,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 100.00000000034396,
+    "durationSeconds": 14.40000000004953,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_002",
+    "toId": "del_syn_pt_004",
+    "distanceMeters": 299.9999999995771,
+    "durationSeconds": 43.1999999999391,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 199.99999999996052,
+    "durationSeconds": 28.799999999994313,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 100.00000000034396,
+    "durationSeconds": 14.40000000004953,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  },
+  {
+    "fromId": "del_syn_pt_003",
+    "toId": "del_syn_pt_004",
+    "distanceMeters": 199.99999999923313,
+    "durationSeconds": 28.799999999889568,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_004",
+    "toId": "del_syn_pt_001",
+    "distanceMeters": 399.9999999991936,
+    "durationSeconds": 57.59999999988388,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.205
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_004",
+    "toId": "del_syn_pt_002",
+    "distanceMeters": 299.9999999995771,
+    "durationSeconds": 43.1999999999391,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.204023128396884
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_004",
+    "toId": "del_syn_pt_003",
+    "distanceMeters": 199.99999999923313,
+    "durationSeconds": 28.799999999889568,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20206938519065
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      },
+      {
+        "lat": -22.984,
+        "lng": -43.20304625679376
+      }
+    ],
+    "streetNames": [
+      "Rua Visconde de Pirajá"
+    ],
+    "evidence": {
+      "source": "network",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "osm-graph-astar",
+      "isNetworkProven": true,
+      "isCoincident": false
+    }
+  },
+  {
+    "fromId": "del_syn_pt_004",
+    "toId": "del_syn_pt_004",
+    "distanceMeters": 0,
+    "durationSeconds": 0,
+    "isConnected": true,
+    "path": [
+      {
+        "lat": -22.984,
+        "lng": -43.20109251358753
+      }
+    ],
+    "streetNames": [],
+    "evidence": {
+      "source": "coincident",
+      "category": "network",
+      "providerId": "local-road",
+      "profileId": "speed=25:fallback=false",
+      "reason": "coincident-point",
+      "isNetworkProven": true,
+      "isCoincident": true
+    }
+  }
+]

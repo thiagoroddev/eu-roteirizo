@@ -28,8 +28,13 @@
     },
     {
       "caminho": "docs-mentor/tarefas/concluidas/0-indice.md",
-      "teto": 40000,
-      "motivo": "Indice gerado automaticamente por mentor gerar listando todas as tarefas concluidas do projeto (120+ tarefas). Cresce uma linha por fechamento; 25000 estourou em 05/10/26 no fechamento da TASK-CHORE-044 e quebrou o teste de integridade no CI."
+      "teto": 45000,
+      "motivo": "Índice gerado com as 100 encerradas mais recentes (TASK-CHORE-068). O histórico completo fica nos arquivos mensais 0-indice-AAAA-MM.md. Exceção limitada a este índice: 45.000 caracteres."
+    },
+    {
+      "caminho": "docs-mentor/tarefas/concluidas/0-indice-*.md",
+      "teto": 120000,
+      "motivo": "Arquivos mensais gerados com todas as encerradas do mês, sem truncar títulos (TASK-CHORE-068). Um mês movimentado passa de 45.000 caracteres (outubro de 2026 tinha 107 tarefas em 16 dias). São histórico gerado, não lido por padrão."
     }
   ]
 }

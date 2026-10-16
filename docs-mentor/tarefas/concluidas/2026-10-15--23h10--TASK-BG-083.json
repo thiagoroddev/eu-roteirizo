@@ -1,0 +1,266 @@
+{
+  "id": "TASK-BG-083",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: o botão Cancelar Execução quebra com DataCloneError e não para a rodada; RunControls.tsx passa onCancel direto ao onClick, o evento do clique vira o reason de cancelRun (browser/hooks/useLabRunner.ts) e não pode ser enviado ao worker",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "15/10/26 20:36",
+  "iniciada_em": "15/10/26 20:46",
+  "commit_base": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+  "concluida_em": "15/10/26 23:10",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx - o botão Cancelar chama onCancel() sem repassar o evento do clique",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts - cancelRun aceita só texto como motivo (outro valor vira o padrão) e, se o postMessage falhar, ainda arma o encerramento forçado de 250 ms",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx - clicar em Cancelar chama onCancel sem argumentos",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts - motivo não textual vira texto; falha no postMessage não impede o encerramento forçado",
+      "docs-mentor/tarefas/abertas/TASK-BG-083.json - plano e registro",
+      "docs-mentor/tarefas/abertas/TASK-BG-083.md - narrativa"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Clicar em Cancelar Execução chama onCancel sem repassar o evento do clique",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx > Cancelar não repassa o evento do clique"
+      },
+      {
+        "texto": "cancelRun com motivo que não é texto (como um evento) envia ao worker o motivo padrão em texto, sem DataCloneError",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts > motivo que não é texto vira o motivo padrão"
+      },
+      {
+        "texto": "Se o postMessage do CANCEL_RUN falhar, o encerramento forçado depois de 250 ms ainda acontece e a rodada termina como cancelada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts > falha ao enviar CANCEL_RUN ainda encerra o worker"
+      },
+      {
+        "texto": "No laboratório, cancelar uma rodada em andamento a interrompe, sem DataCloneError no console",
+        "teste": "nao se aplica: validação manual no navegador (roteiro na narrativa)"
+      }
+    ],
+    "pedido_original": "inicie a TASK-BG-083 (pendência 1: o botão Cancelar do laboratório quebra com DataCloneError, achado pelo Codex na TASK-BG-081 e confirmado na main)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "sem nome canonico (contrato do structured clone do postMessage com Web Workers: só dados clonáveis atravessam a fronteira)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar: mudança de duas linhas de comportamento, coberta por testes nos dois lados da fronteira.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida: é um defeito de ligação entre o botão e o hook."
+    },
+    "impacto": "Só a UI do laboratório (__utilidades-back-office__/routing-lab/browser): botão de cancelar e hook do worker. Nada no app, no runner nem nas receitas.",
+    "riscos": [
+      "Outro chamador de cancelRun que passe motivo não textual passa a usar o motivo padrão; nenhum dos atuais depende disso."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram corrigir o cancelamento; proponho corrigir a ligação no botão e proteger a fronteira no hook (motivo sempre texto e encerramento forçado mesmo se o envio falhar). É do tamanho do pedido: dois arquivos de código e seus testes, sem artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "Mudança só em __utilidades-back-office__/routing-lab/browser"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "mocks de worker de browser/hooks/useLabRunner.test.ts",
+        "renderização de browser/components/RunControls.test.tsx"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "teste que falha antes da correção nos dois lados da fronteira",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "causa demonstrada no código",
+        "perfil": "economico",
+        "effort": "baixo"
+      },
+      "execucao": {
+        "tamanho": "P",
+        "complexidade": "Baixa",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "o difícil é provar no teste que o evento não atravessa e que o fallback roda",
+        "perfil": "economico",
+        "effort": "baixo"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "15/10/26 20:52",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-083\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:707657) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "15/10/26 20:54",
+      "commit_execucao": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+      "arvore_hash": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-083-testes-1792108447199.log",
+      "chave_cache": "40407d7effa9117756c6d15e793e6b8b9156992cc3fd1aa27d3df7dbfcdaefec",
+      "digest_insumos": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "15/10/26 20:53",
+      "commit_execucao": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+      "arvore_hash": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-083-tipos-1792108382957.log",
+      "chave_cache": "517f49dfc77c90dcc4a3b1ae838e9be9d9b69d89872efbfd22690f24725e0da1",
+      "digest_insumos": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "15/10/26 20:53",
+      "commit_execucao": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+      "arvore_hash": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-083-lint-1792108408012.log",
+      "chave_cache": "839a5f6940b655d838402ecae88f16158ae455ab04cae37ac5ad8c78dcceb2cd",
+      "digest_insumos": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "15/10/26 20:54",
+      "commit_execucao": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+      "arvore_hash": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-083-build-1792108463517.log",
+      "chave_cache": "9bcb0b0d3e39cae536a4e941f1d13ad996ab8625918dc430fb2a14557647524f",
+      "digest_insumos": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "15/10/26 23:10",
+      "commit_execucao": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+      "arvore_hash": "921a778f6ab143a563d0ccb0e936ed8b009e69e6",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "Overpass sobrecarregada desde 15/10 (502 fila cheia no servidor oficial, 500 nos espelhos e no proxy Cloudflare), então o laboratório não carrega a malha e a rodada não dura o bastante para clicar em Cancelar. O defeito é reproduzido por teste automatizado com structuredClone no worker simulado, como o navegador faz no postMessage: o teste lança DataCloneError antes da correção e passa depois; o encerramento forçado tem teste próprio. Operador decidiu fechar com dispensa.",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "dispensado",
+  "validado_em": "15/10/26 23:10",
+  "validacao_motivo": "Overpass sobrecarregada desde 15/10 (502 fila cheia no servidor oficial, 500 nos espelhos e no proxy Cloudflare), então o laboratório não carrega a malha e a rodada não dura o bastante para clicar em Cancelar. O defeito é reproduzido por teste automatizado com structuredClone no worker simulado, como o navegador faz no postMessage: o teste lança DataCloneError antes da correção e passa depois; o encerramento forçado tem teste próprio. Operador decidiu fechar com dispensa.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-15--23h10--TASK-BG-083--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "15/10/26 20:55",
+    "commit_base": "bb2e1baaa4e846357832874670c6979ec53dc6f2",
+    "digest_do_codigo": "2e5f4ec43638fb0c8aa95acb7996a16eac8f705d43b2000991c4724060b4f83b",
+    "duracao_ms": 2306,
+    "linhas_adicionadas": 81,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/hooks/useLabRunner.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff inteiro desde a base nos 4 arquivos de código (RunControls.tsx e useLabRunner.ts com seus testes). Conferidos: os outros botões do laboratório ligados direto a uma função (onRun, onSave, onClearAll, onDeselectAll, onClose e os cancelamentos de cenário) recebem funções sem parâmetro, então não repetem o defeito; o tipo público cancelRun(reason?: string) não mudou; a barreira 2 continua igual quando o envio funciona (teste existente de worker sem resposta passa); sem dado pessoal nos logs. Habilidade test-design: cada teste novo falhou antes da correção.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Cancelar Execução no laboratório deixa de quebrar com DataCloneError: o botão não repassa o evento, o hook aceita só texto como motivo e o encerramento forçado roda mesmo se o envio ao worker falhar.",
+    "aprendizados": [
+      "onClick ligado direto a uma função com parâmetro opcional recebe o evento do React e anula o valor padrão.",
+      "Teste de fronteira com worker precisa de structuredClone no mock para reproduzir o erro do navegador.",
+      "Sem malha OSM o laboratório não valida nada que dependa de rodada longa; a Overpass é ponto único de falha."
+    ],
+    "limites_conhecidos": [
+      "Validação manual no navegador dispensada por indisponibilidade da Overpass."
+    ]
+  }
+}

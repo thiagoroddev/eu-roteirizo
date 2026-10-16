@@ -1,3 +1,4 @@
+import { generateScenario, GENERATOR_CONFIG_FORMAT } from "../core/scenarioGenerator";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import "fake-indexeddb/auto";
@@ -66,8 +67,10 @@ vi.mock("leaflet", () => ({
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
 
 vi.mock("../../../src/services/graphCache", () => ({
+  CACHE_COVERAGE_MARGIN_METERS: 150,
   getCachedGraph: vi.fn().mockResolvedValue(null),
   loadRoadGraph: vi.fn().mockResolvedValue({ graph: null, error: "Modo sintético para teste" }),
+  putCachedGraph: vi.fn().mockResolvedValue(true),
 }));
 
 const downloadFileMock = vi.fn();
@@ -1012,6 +1015,8 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
   });
 
   it("permite criar romaneio do zero no mapa, valida nós navegáveis da malha viária OSM e substitui o cenário ativo (TASK-RF-082)", async () => {
+    const storage = await import("./storage");
+    const saveSpy = vi.spyOn(storage, "saveScenario");
     // Grafo mockado com nós viários próximos para validação
     const mockRoadGraph: RoadGraph = {
       coords: new Map<NodeId, { lat: number; lng: number }>([
@@ -1050,6 +1055,44 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     await act(async () => {
       fireEvent.click(saveCreatedBtn);
     });
+
+    const saved = saveSpy.mock.calls.at(-1)?.[0];
+    expect(saved).toMatchObject({
+      title: "Romaneio Criado no Mapa",
+      importOrigin: "synthetic",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      importedOrder: ["del_1", "del_2"],
+      deliveries: [
+        {
+          id: "del_1",
+          pointId: "1",
+          coordinate: { lat: -22.9701, lng: -43.1901 },
+          roadProjection: { position: { lat: -22.9701, lng: -43.1901 } },
+          estimatedAccessMeters: 0,
+          notes: "Apto 10",
+          importedSequence: 1,
+          packages: [{ id: "pkg_created_1", trackingNumber: "BRCR0000001", sequence: 1, locationType: "HOME", originalIndex: 1 }],
+        },
+        { id: "del_2", pointId: "2", coordinate: { lat: -22.9801, lng: -43.2001 }, notes: "Apto 20", packages: [{ id: "pkg_created_2", trackingNumber: "BRCR0000002" }] },
+      ],
+    });
+    expect(
+      generateScenario({
+        format: GENERATOR_CONFIG_FORMAT,
+        coordinateFormat: "lat-lng",
+        coordinateUnits: "degrees",
+        distanceUnits: "meters",
+        seed: 0,
+        id: saved!.id,
+        title: saved!.title,
+        importedAt: saved!.importedAt,
+        points: [
+          { lat: -22.9701, lng: -43.1901 },
+          { lat: -22.9801, lng: -43.2001 },
+        ],
+      }).artifact.scenario
+    ).toEqual(saved);
+    saveSpy.mockRestore();
 
     // 6. O criador fecha e o novo cenário é aplicado na bancada
     await waitFor(() => expect(screen.queryByText("Criação de Romaneio no Mapa")).toBeNull());

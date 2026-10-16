@@ -11,7 +11,7 @@ Status: **Concluído e Aprovado** (TASK-SPIKE-007)
 **Resultado:**
 - **Viabilidade Matemática Comprovada:** O solver `pywrapcp` do OR-Tools consome com sucesso a matriz dirigida assimétrica $N \times N$ gerada pelo laboratório.
 - **Resolução de Rota Aberta:** A modelagem com nó dummy virtual de custo zero (`cost(i, dummy) = 0`) atende perfeitamente o TSP de rota aberta com término livre, fixando apenas o `startIndex`.
-- **Status Discriminatório:** O solver retorna `routing.status() == 1` (`ROUTING_SUCCESS`), que é uma solução viável comprovada por Guided Local Search. A integração rejeita o uso de rótulos de falso ótimo (`OPTIMAL`), reservando o termo apenas quando houver prova formal de gap zero.
+- **Status Discriminatório do bridge integrado:** Os nomes brutos são lidos da enumeração da versão instalada. `ROUTING_SUCCESS` indica solução viável; `ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED` também fornece sequência viável, marca que mais tempo poderia melhorar a solução e não declara ótimo; `ROUTING_OPTIMAL` é o único estado que comprova ótimo global. O `spike_solver.py` standalone é um exemplo histórico separado, mantém seu próprio mapeamento e não fornece essa garantia.
 - **Assimetria Direcional:** A fixture sintética demonstrou que a ordem ótima $D \to A \to B \to C$ (custo 450) reverte para custo 2300 na direção oposta, comprovando a necessidade de preservar matrizes dirigidas urbanas.
 
 ---
@@ -33,7 +33,7 @@ Status: **Concluído e Aprovado** (TASK-SPIKE-007)
 
 O contrato canônico estabelecido em `contracts.ts`:
 - **`OrtoolsSolveRequest`:** Matriz $N \times N$ de custos finitos, lista de `nodeIds`, `startIndex`, `endIndex` opcional, `serviceTimesSeconds`, `timeLimitSeconds` e parâmetros de metaheurística (`firstSolutionStrategy`, `localSearchMetaheuristic`).
-- **`OrtoolsSolveResponse`:** `status` canônico (`SUCCESS`, `TIMEOUT`, `INFEASIBLE`), `rawStatusName` do solver, sequência ordenada de `nodeIds`, custos decompostos (veículo, serviço, total), `solveDurationMs` e `solverVersion`.
+- **`OrtoolsSolveResponse`:** `status` canônico (`SUCCESS`, `PARTIAL_SUCCESS`, `OPTIMAL`, `TIMEOUT`, `INFEASIBLE`, `NOT_SOLVED` ou `FAILED`), `rawStatusName` do solver, sequência ordenada de `nodeIds` incluindo extremidades fixas, custos de veículo cobrindo cada arco até o terminal, custos de serviço das paradas retornadas, `solveDurationMs` e `solverVersion`.
 
 ---
 

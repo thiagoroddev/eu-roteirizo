@@ -28,24 +28,76 @@ except ImportError:
     ORTOOLS_AVAILABLE = False
     ORTOOLS_VERSION = "none"
 
-STATUS_NAMES = {
-    0: "ROUTING_NOT_SOLVED",
-    1: "ROUTING_SUCCESS",
-    2: "ROUTING_FAIL",
-    3: "ROUTING_FAIL_TIMEOUT",
-    4: "ROUTING_INVALID",
+def _load_status_names():
+    if not ORTOOLS_AVAILABLE:
+        return {}
+    enum_values = routing_enums_pb2.RoutingSearchStatus.DESCRIPTOR.enum_types_by_name.get("Value")
+    if enum_values is None:
+        return {}
+    return {value.number: value.name for value in enum_values.values}
+
+
+STATUS_NAMES = _load_status_names()
+CANONICAL_STATUS_BY_NAME = {
+    "ROUTING_NOT_SOLVED": "NOT_SOLVED",
+    "ROUTING_SUCCESS": "SUCCESS",
+    "ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED": "PARTIAL_SUCCESS",
+    "ROUTING_FAIL": "FAILED",
+    "ROUTING_FAIL_TIMEOUT": "TIMEOUT",
+    "ROUTING_INVALID": "FAILED",
+    "ROUTING_INFEASIBLE": "INFEASIBLE",
+    "ROUTING_OPTIMAL": "OPTIMAL",
 }
 
+
+def canonical_status(raw_status):
+    raw_status_name = STATUS_NAMES.get(raw_status, f"ROUTING_UNKNOWN_{raw_status}")
+    return CANONICAL_STATUS_BY_NAME.get(raw_status_name, "FAILED")
+
+
+def solution_diagnostic(status, raw_status_name):
+    if status == "OPTIMAL":
+        return f"Ótimo global comprovado pelo OR-Tools ({raw_status_name})."
+    if status == "PARTIAL_SUCCESS":
+        return f"Solução viável retornada; o ótimo local não foi atingido ({raw_status_name})."
+    if status == "SUCCESS":
+        return f"Solução viável retornada pelo OR-Tools ({raw_status_name})."
+    return f"A busca retornou uma atribuição com status {raw_status_name}."
+
+
+def cost_fields(vehicle_cost, service_cost, vehicle_metric=None):
+    """Return costs with their distinct units; never combine meters and seconds."""
+    fields = {
+        "vehicleCost": round(float(vehicle_cost), 2),
+        "serviceCost": round(float(service_cost), 2),
+    }
+    if vehicle_metric is not None:
+        fields["vehicleMetric"] = vehicle_metric
+    return fields
+
+
 def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
+    vehicle_metric = payload.get("vehicleMetric")
+    if vehicle_metric is not None and vehicle_metric not in ("duration", "distance"):
+        return {
+            "status": "FAILED",
+            "rawStatusName": "INVALID_VEHICLE_METRIC",
+            "sequence": [],
+            "orderIndices": [],
+            "vehicleCost": 0.0,
+            "serviceCost": 0.0,
+            "solveDurationMs": 0,
+            "solverVersion": ORTOOLS_VERSION,
+            "diagnostics": [f'Métrica veicular inválida: {vehicle_metric}'],
+        }
+
     if not ORTOOLS_AVAILABLE:
         return {
             "status": "FAILED",
             "rawStatusName": "ORTOOLS_NOT_INSTALLED",
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": 0,
             "solverVersion": "none",
             "diagnostics": ["Biblioteca Google OR-Tools não encontrada no ambiente Python."]
@@ -70,9 +122,7 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
             "rawStatusName": "EMPTY_MATRIX",
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": 0,
             "solverVersion": ORTOOLS_VERSION,
             "diagnostics": ["Matriz de custos vazia."]
@@ -147,37 +197,38 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
     duration_ms = int((time.perf_counter() - start_time) * 1000)
 
     if not solution:
+        status = canonical_status(raw_status)
+        if status in {"SUCCESS", "PARTIAL_SUCCESS", "OPTIMAL"}:
+            status = "FAILED"
         return {
-            "status": "TIMEOUT" if raw_status == 3 else "FAILED",
+            "status": status,
             "rawStatusName": raw_status_name,
             "sequence": [],
             "orderIndices": [],
-            "vehicleCost": 0.0,
-            "serviceCost": 0.0,
-            "totalCost": 0.0,
+            **cost_fields(0, 0, vehicle_metric),
             "solveDurationMs": duration_ms,
             "solverVersion": ORTOOLS_VERSION,
             "diagnostics": [f"Busca finalizada sem solução viável. Status do solver: {raw_status_name}"]
         }
 
     order_indices = []
+    vehicle_cost = 0.0
     index = routing.Start(0)
-    while not routing.IsEnd(index):
+    while True:
         node = manager.IndexToNode(index)
-        if node != dummy_node and node < real_n:
+        is_terminal = routing.IsEnd(index)
+        is_return_to_start = is_terminal and start_index is not None and end_index == start_index
+        if node != dummy_node and 0 <= node < real_n and not is_return_to_start:
             order_indices.append(node)
-        index = solution.Value(routing.NextVar(index))
+        if is_terminal:
+            break
+        next_index = solution.Value(routing.NextVar(index))
+        next_node = manager.IndexToNode(next_index)
+        vehicle_cost += float(cost_matrix[node][next_node])
+        index = next_index
 
-    v_cost = 0.0
-    for k in range(len(order_indices) - 1):
-        u = order_indices[k]
-        v = order_indices[k + 1]
-        v_cost += float(matrix[u][v])
-
-    total_service = sum(float(service_times[idx]) for idx in order_indices if (start_index is None or idx != start_index))
-    total_cost = v_cost + total_service
-
-    status_canonical = "SUCCESS" if raw_status == 1 else "TIMEOUT" if raw_status == 3 else "SUCCESS"
+    total_service = sum(float(service_times[idx]) for idx in order_indices)
+    status_canonical = canonical_status(raw_status)
     sequence = [node_ids[idx] for idx in order_indices] if node_ids else [str(idx) for idx in order_indices]
 
     return {
@@ -185,13 +236,11 @@ def solve_matrix_tsp(payload: Dict[str, Any]) -> Dict[str, Any]:
         "rawStatusName": raw_status_name,
         "sequence": sequence,
         "orderIndices": order_indices,
-        "vehicleCost": round(v_cost, 2),
-        "serviceCost": round(total_service, 2),
-        "totalCost": round(total_cost, 2),
+        **cost_fields(vehicle_cost, total_service, vehicle_metric),
         "solveDurationMs": duration_ms,
         "solverVersion": ORTOOLS_VERSION,
         "diagnostics": [
-            f"Resolvido com sucesso pelo OR-Tools ({raw_status_name}).",
+            solution_diagnostic(status_canonical, raw_status_name),
             f"Estratégia inicial: {first_strategy}, Metaheurística: {metaheuristic}."
         ]
     }

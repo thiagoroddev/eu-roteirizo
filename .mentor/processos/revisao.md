@@ -20,6 +20,16 @@ Corretude (faz o que o critério de aceite diz) · legibilidade (quem mantém da
 entende) · testes (existem, e no nível certo) · segurança e dado pessoal · desempenho com impacto de
 usuário · aderência às convenções do projeto, não às preferências do modelo.
 
+### Classificação de dados geoespaciais neste projeto
+
+No `routing-lab`, endereço, rua, número, CEP, coordenada e ID canônico derivado somente do endereço
+são dados operacionais de localização. Não os classifique como dado pessoal nem recomende ocultá-los
+apenas por serem localizações: a evidência precisa conservar esses valores para reproduzir e analisar
+a roteirização. Proteja nomes, telefones, CPF e outros campos ou associações que identifiquem uma
+pessoa; um identificador de pacote/rastreio só entra nessa categoria quando puder vincular a entrega
+a alguém. Em caso de dúvida, confira os dados efetivamente presentes e o inventário do projeto, sem
+inferir quem mora ou trabalha no endereço.
+
 ## Áreas e guia
 
 Vale para toda revisão: a pedida em conversa (revisar, review, `/review`, `/code-review`) e a `REV`
@@ -48,8 +58,10 @@ A revisão de task (`task revisar`) carrega também a habilidade de cada área t
 | `data-modeling` | armazenamento, IndexedDB, esquema ou migração |
 | `github-ci` | esteira (`.github/workflows/`) |
 | `contratos-de-api` | API, handler ou rota de servidor |
-
-Habilidades do próprio projeto (`docs-mentor/skills/`) entram pelos caminhos declarados em `contexto.revisao_de_task.habilidades` (`{ "<habilidade>": { "arquivos": [...] } }`); o pacote não conhece caminhos de projeto.
+| `roteirizacao-geoespacial` | geometria, grafo viário ou construção de rota (src/utils/routing/, serviços e testes correspondentes) |
+| `avaliacao-algoritmos-de-rota` | algoritmo, estrutura de grafo ou fixture de avaliação (aStar, graph, routePath, autoRouteAnchors, minHeap) |
+| `seguranca-privacidade` | identidade, acesso, permissões, segredos, dados pessoais, retenção, armazenamento ou logs |
+| `observabilidade-logs` | logs, telemetria, traces, métricas, monitoramento, diagnósticos, instrumentação, SLI ou SLO |
 
 <!-- mentor:areas-de-revisao:fim -->
 
@@ -103,9 +115,5 @@ que testaria para provar que está errado.
 
 ## Revisão geral do projeto
 
-Não é modo de tarefa. **Só nasce quando o humano pede** revisão completa, e vive em
-`docs-mentor/arquitetura/revisoes-gerais/REV-NNN.md`. A IA pode sugerir uma; não cria por iniciativa
-própria.
-
-Cada achado recebe ID (`REV-NNN-Axx`) e, se virar trabalho, é citado na origem da tarefa. Achado sem
-ID não é rastreável e some no arquivo.
+Avalia o projeto que existe hoje na `main`, não uma mudança. Procedimento, lembrete e relatório
+`RG-NNN` em `processos/revisao-geral.md`.

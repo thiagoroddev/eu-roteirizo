@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
 import { buildDirectedDistanceMatrix, buildDirectedDistanceMatrixAsync, makeCoordPairKey } from "./matrix";
+import { timeLegFixture } from "../core/__fixtures__/timeLeg";
 
 describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
   const pA = { id: "A", coordinate: { lat: -23.55, lng: -46.63 } };
@@ -34,6 +35,7 @@ describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
   });
 
   it("preserva assimetria viária quando fornecida pelo provedor", () => {
+    const rows: Array<{ cells: readonly { fromId: string; toId: string; normalized: { distanceMeters: number | string } }[] }> = [];
     const mockProvider: RoadRoutingProvider = {
       findRoute: vi.fn((from, to) => {
         // Se A -> B: 120m. Se B -> A (contrafluxo com desvio): 450m
@@ -65,11 +67,13 @@ describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
       }),
     };
 
-    const matrix = buildDirectedDistanceMatrix([pA, pB], mockProvider);
+    const matrix = buildDirectedDistanceMatrix([pA, pB], mockProvider, { onRowComplete: (row) => rows.push(row) });
 
     expect(matrix.getDistance("A", "B")).toBe(120);
     expect(matrix.getDistance("B", "A")).toBe(450);
     expect(matrix.getDistance("A", "B")).not.toBe(matrix.getDistance("B", "A"));
+    expect(rows[0].cells[1].normalized.distanceMeters).toBe(120);
+    expect(rows[1].cells[0].normalized.distanceMeters).toBe(450);
   });
 
   it("reutiliza o cache em memória para pernas idênticas e evita chamadas redundantes", () => {
@@ -352,5 +356,129 @@ describe("matrix.ts - Matriz Dirigida e Assimétrica de Distâncias", () => {
     // O cache não pode ser publicado como completo se a preparação foi interrompida
     expect(publishedCache.isComplete).toBe(false);
     expect(publishedCache.entries.size).toBe(0);
+  });
+
+  it("notifica progresso para todas as células da matriz, inclusive a diagonal", async () => {
+    const progress: Array<[number, number]> = [];
+    const provider: RoadRoutingProvider = {
+      findRoute: vi.fn().mockReturnValue({
+        distanceMeters: 100,
+        durationSeconds: 15,
+        path: [],
+        streetNames: [],
+        isConnected: true,
+      }),
+    };
+
+    const matrix = await buildDirectedDistanceMatrixAsync([pA, pB], provider, {
+      chunkSize: 100,
+      onProgress: (completed, total) => progress.push([completed, total]),
+    });
+
+    expect(matrix.size).toBe(2);
+    expect(progress).toEqual([
+      [1, 4],
+      [2, 4],
+      [3, 4],
+      [4, 4],
+    ]);
+  });
+
+  it("notifica a única célula da matriz unitária sem chamar o provedor", async () => {
+    const progress: Array<[number, number]> = [];
+    const rows: number[] = [];
+    const provider: RoadRoutingProvider = { findRoute: vi.fn() };
+
+    const matrix = await buildDirectedDistanceMatrixAsync([pA], provider, {
+      onProgress: (completed, total) => progress.push([completed, total]),
+      onRowComplete: (row) => rows.push(row.completedPairs),
+    });
+
+    expect(matrix.getDistance("A", "A")).toBe(0);
+    expect(provider.findRoute).not.toHaveBeenCalled();
+    expect(progress).toEqual([[1, 1]]);
+    expect(rows).toEqual([1]);
+  });
+
+  it("emite cada linha ordenada com valores do provedor e valores normalizados, preservando infinito", async () => {
+    const rows: Array<{ rowIndex: number; cells: readonly { fromId: string; toId: string; provider: { distanceMeters: number | string } | null; normalized: { distanceMeters: number | string } }[] }> =
+      [];
+    const provider: RoadRoutingProvider = {
+      findRoute: vi.fn((from, to) => ({
+        distanceMeters: from.lat === pA.coordinate.lat && to.lat === pB.coordinate.lat ? 120 : Infinity,
+        durationSeconds: from.lat === pA.coordinate.lat && to.lat === pB.coordinate.lat ? 18 : Infinity,
+        path: [],
+        streetNames: [],
+        isConnected: from.lat === pA.coordinate.lat && to.lat === pB.coordinate.lat,
+      })),
+    };
+
+    await buildDirectedDistanceMatrixAsync([pA, pB], provider, {
+      chunkSize: 100,
+      onRowComplete: (row) => rows.push(row),
+    });
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0].cells.map(({ fromId, toId }) => [fromId, toId])).toEqual([
+      ["A", "A"],
+      ["A", "B"],
+    ]);
+    expect(rows[0].cells[0].provider).toBeNull();
+    expect(rows[0].cells[1].provider?.distanceMeters).toBe(120);
+    expect(rows[0].cells[1].normalized.distanceMeters).toBe(120);
+    expect(rows[1].cells[0].provider?.distanceMeters).toBe("Infinity");
+    expect(rows[1].cells[0].normalized.distanceMeters).toBe("Infinity");
+    expect(JSON.parse(JSON.stringify(rows[1].cells[0].normalized)).distanceMeters).toBe("Infinity");
+  });
+
+  it("mantém pares dirigidos distintos quando IDs diferentes compartilham a mesma coordenada", async () => {
+    const samePlace = { id: "A2", coordinate: pA.coordinate };
+    const rows: Array<{ cells: readonly { fromId: string; toId: string; normalized: { distanceMeters: number | string } }[] }> = [];
+    const provider: RoadRoutingProvider = {
+      findRoute: vi.fn(() => ({
+        distanceMeters: 17,
+        durationSeconds: 4,
+        path: [],
+        streetNames: [],
+        isConnected: true,
+      })),
+    };
+
+    const matrix = await buildDirectedDistanceMatrixAsync([pA, samePlace], provider, { onRowComplete: (row) => rows.push(row) });
+
+    expect(rows).toHaveLength(2);
+    expect(rows.flatMap((row) => row.cells.map(({ fromId, toId }) => [fromId, toId]))).toEqual([
+      ["A", "A"],
+      ["A", "A2"],
+      ["A2", "A"],
+      ["A2", "A2"],
+    ]);
+    expect(matrix.getDistance("A", "A2")).toBe(17);
+    expect(matrix.getDistance("A2", "A")).toBe(17);
+    expect(provider.findRoute).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserva parcelas e eventos do provedor no caminho assíncrono do runner", async () => {
+    const leg = timeLegFixture(17, 2);
+    const provider: RoadRoutingProvider = {
+      findRoute: vi.fn(() => ({
+        distanceMeters: leg.vehicleDistanceMeters,
+        durationSeconds: leg.vehicleDurationSeconds,
+        path: leg.vehiclePathCoordinates,
+        streetNames: leg.streetNames,
+        isConnected: true,
+        evidence: leg.evidence,
+        timeBreakdown: leg.timeBreakdown,
+        timeEvents: leg.timeEvents,
+      })),
+    };
+    const rows: Array<{ cells: readonly { normalized: { timeBreakdown?: unknown; timeEvents?: unknown } }[] }> = [];
+
+    const matrix = await buildDirectedDistanceMatrixAsync([pA, pB], provider, { onRowComplete: (row) => rows.push(row) });
+
+    expect(matrix.getEntry("A", "B").timeBreakdown).toEqual(leg.timeBreakdown);
+    expect(matrix.getEntry("A", "B").timeEvents).toEqual(leg.timeEvents);
+    expect(rows[0].cells[1].normalized.timeBreakdown).toEqual(leg.timeBreakdown);
+    expect(rows[0].cells[1].normalized.timeEvents).toEqual(leg.timeEvents);
   });
 });

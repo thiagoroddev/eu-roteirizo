@@ -1,0 +1,283 @@
+{
+  "id": "TASK-BG-089",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: salvar e carregar a malha em arquivo (eu-roteirizo/routing-graph-snapshot/v1, botões Salvar malha em arquivo e Carregar malha de arquivo; 'Baixar Malha OSM' continua sendo o botão que tenta a Overpass) e semáforos do A* por tempo guardados no IndexedDB do laboratório pela impressão digital da malha e entregues prontos ao worker, sem a Overpass",
+  "fatia_de": "TASK-BG-084",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": "a fatia 1 destrava os testes sem a Overpass; a 2 muda o cache do app e vem depois, na mesma leva",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 03:54",
+  "iniciada_em": "16/10/26 03:54",
+  "commit_base": "29c112fa54917c93bc4e33ca93dc9ae5200bfa0d",
+  "concluida_em": "16/10/26 07:51",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/graphSnapshot.ts - novo: toGraphSnapshot (malha + perfil: motor, premissas, custos de tempo, semáforos) e parseGraphSnapshot (valida o formato eu-roteirizo/routing-graph-snapshot/v1, refaz os Map e confere a impressão digital gravada)",
+      "__utilidades-back-office__/routing-lab/browser/graphSnapshot.test.ts - ida e volta preserva a impressão digital e as restrições de conversão; formato errado e campos ausentes recusados; impressão digital divergente avisada",
+      "__utilidades-back-office__/routing-lab/browser/trafficSignalsStore.ts - novo: semáforos no IndexedDB do laboratório (banco próprio, não o do app), chave = impressão digital da malha; leitura e escrita nunca lançam",
+      "__utilidades-back-office__/routing-lab/browser/trafficSignalsStore.test.ts - grava, lê, chave ausente e falha do IndexedDB viram ausência",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - no motor local-time, usa os semáforos guardados para a malha (sem Overpass) e guarda os que vierem do Overpass; vale para a rodada e para a avaliação da referência",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts - com semáforos guardados, o worker não chama fetch e o A* recebe os semáforos; sem eles, busca e guarda",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx - botões 'Salvar malha em arquivo' (com malha pronta) e 'Carregar malha de arquivo' (seletor .json); 'Baixar Malha OSM' segue sendo o retry do Overpass",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx - botões aparecem nos estados certos e chamam as ações; nenhum novo botão se chama 'Baixar Malha OSM'",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - salvar (malha atual + semáforos guardados + premissas) e carregar (valida, avisa se entregas caem fora da área da malha, grava semáforos, usa a malha na rodada e guarda no cache do app pelo retângulo da própria malha)",
+      "docs-mentor/tarefas/abertas/TASK-BG-089.json e .md - registro"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Salvar e carregar dão a mesma malha: mesma impressão digital, mesmos nós, arestas e restrições de conversão",
+        "teste": "__utilidades-back-office__/routing-lab/browser/graphSnapshot.test.ts > ida e volta"
+      },
+      {
+        "texto": "Arquivo de outro formato ou incompleto é recusado com mensagem; impressão digital divergente é avisada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/graphSnapshot.test.ts > recusa e aviso"
+      },
+      {
+        "texto": "O arquivo malha-run_2026-10-15T06-57-29-515Z.json do operador é lido e a impressão digital confere",
+        "teste": "verificação manual na execução (o arquivo fica fora do repositório)"
+      },
+      {
+        "texto": "Com malha e semáforos guardados, a rodada local-time não faz nenhuma chamada de rede",
+        "teste": "__utilidades-back-office__/routing-lab/browser/lab.worker.test.ts > semáforos guardados"
+      },
+      {
+        "texto": "Os botões aparecem nos estados certos e chamam as ações certas",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx"
+      },
+      {
+        "texto": "No laboratório, carregar o arquivo e rodar A e E sem Overpass dá 937 m na receita da BG-082",
+        "teste": "nao se aplica: validação manual no navegador (roteiro na narrativa)"
+      }
+    ],
+    "pedido_original": "BG-084 (botão de baixar a malha em arquivo como o anexado; carregar malha de arquivo; guardar semáforos), dividida em 16/10/26: '1-sim 2-na mesma'",
+    "solucao_sugerida": "botões de salvar e carregar a malha no formato do arquivo anexado",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Arquivo JSON no formato v1 do operador (adotada)",
+        "pegaria_o_caso": "Sim: o operador já tem um arquivo nesse formato cobrindo Ipanema, e o formato carrega malha, restrições e semáforos",
+        "custo": "Arquivo maior que um binário (cerca de 370 KB para 855 nós), sem dependência nova"
+      },
+      {
+        "pratica": "Extrato OSM (.osm.pbf, Geofabrik/BBBike) lido no navegador",
+        "pegaria_o_caso": "Sim para áreas novas, mas exige parser de PBF e o filtro de vias do app",
+        "custo": "Dependência de parser e conversão; é o escopo da TASK-BG-088"
+      },
+      {
+        "pratica": "PMTiles da malha (ADR-010)",
+        "pegaria_o_caso": "Não agora: é a substituição do Overpass para o app, com infraestrutura",
+        "custo": "Geração, hospedagem e leitor; trabalho de outra ordem"
+      }
+    ],
+    "problema_canonico": "serialização e cache offline de grafo viário (snapshot de dados de referência)",
+    "discordancia": {
+      "o_que_faria_diferente": "Semáforos num banco do laboratório e não no do app: mudar a versão do banco do app apagaria as malhas em cache, pelo código atual de upgrade.",
+      "o_que_preocupa": "Malha carregada de arquivo de outra área: a página avisa quando entregas caem fora da área da malha, em vez de rodar silenciosamente com projeções distantes.",
+      "o_que_existe_pronto_80_porcento": "prepareLabRun já aceita semáforos injetados (o CLI usa); computeRoadGraphFingerprint; downloadFile em exportUtils; idb e fake-indexeddb já no projeto"
+    },
+    "impacto": "Laboratório (routing-lab/browser). O app só ganha uma escrita a mais no cache existente (putCachedGraph) quando uma malha é carregada de arquivo.",
+    "riscos": [
+      "Arquivo grande no navegador: 855 nós dão cerca de 370 KB; áreas maiores crescem linearmente, sem limite novo",
+      "Malha de arquivo com outra versão do filtro de vias: a impressão digital e o aviso de cobertura mostram, mas não impedem"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram salvar, carregar e guardar semáforos; proponho dois módulos pequenos (formato e banco de semáforos), os botões e a ligação na página e no worker. Do tamanho do pedido: sem mudar o protocolo do worker nem o banco do app.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "carregar malha-run_2026-10-15T06-57-29-515Z.json no laboratório e rodar A e E sem Overpass",
+      "artefato": null,
+      "casos": "A, E"
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Fatia 1 da BG-084: salvar e carregar a malha em arquivo e semáforos guardados, para o laboratório calcular sem a Overpass. A BG-090 (fatia 2) acrescenta o cache por contenção no graphCache.ts, que passa a aproveitar também as malhas carregadas de arquivo e guardadas no cache por esta fatia.",
+      "a_direcao_se_mantem": true,
+      "porque": "A direção do épico (não depender da Overpass a cada romaneio) se mantém; só a ordem mudou: o arquivo vem primeiro porque destrava os testes já."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-013: testes sem rede real",
+        "como_cumpre": "testes do worker com fetch em stub e IndexedDB falso"
+      },
+      {
+        "decisao": "ADR-010: grafo viário futuro em PMTiles",
+        "como_cumpre": "o arquivo v1 é ferramenta do laboratório e não substitui o plano de PMTiles do app"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "o app só recebe uma escrita pelo putCachedGraph já existente"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "prepareLabRun (trafficSignals injetados)",
+        "computeRoadGraphFingerprint (core/manifest.ts)",
+        "downloadFile (browser/exportUtils.ts)",
+        "putCachedGraph (src/services/graphCache.ts)",
+        "idb e fake-indexeddb"
+      ],
+      "novos": [
+        "browser/graphSnapshot.ts (formato do arquivo)",
+        "browser/trafficSignalsStore.ts (semáforos guardados)"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "test-design",
+          "motivo": "ida e volta, recusa e worker sem rede",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "preservar Map, sentido das arestas e restrições de conversão na serialização",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "botões e estado da malha no RunControls",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "página, worker, cache do app e banco novo",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "provar que a rodada roda sem rede e que o arquivo volta idêntico",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "16/10/26 03:58",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-089\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:874877) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 04:04",
+      "commit_execucao": "c5d59b3de0d3a486b2aa3ec1f731897960ba5428",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-089-testes-1792134242676.log",
+      "chave_cache": "0d561c98c8d0ae8619e3ed84bf9685cd8f428a07afd239cf122d965e477713a2",
+      "digest_insumos": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "16/10/26 04:02",
+      "commit_execucao": "c5d59b3de0d3a486b2aa3ec1f731897960ba5428",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-089-tipos-1792134170415.log",
+      "chave_cache": "34f636658a9427d305c2c99b54b9a5ec6b3d1bb269d4f2364c60865be596a343",
+      "digest_insumos": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "16/10/26 04:03",
+      "commit_execucao": "c5d59b3de0d3a486b2aa3ec1f731897960ba5428",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-089-lint-1792134196958.log",
+      "chave_cache": "3a981d5457d6d718066e77b0e54d90154498fb20bd2e459bba75431536c618ae",
+      "digest_insumos": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 04:04",
+      "commit_execucao": "c5d59b3de0d3a486b2aa3ec1f731897960ba5428",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-089-build-1792134260392.log",
+      "chave_cache": "5db2da443c2175292d5c2f83deca8b8edf0487dedeb91f97d54e150c2b2f82f4",
+      "digest_insumos": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "operador validou no laboratorio em 16/10/26: carregar malha de arquivo e rodar sem Overpass",
+      "executado_em": "16/10/26 07:50",
+      "commit_execucao": "9013bcff2ed34ed28f8f567a1a21a3ac881a99cc",
+      "arvore_hash": "036b8c4dc70442b9b26cfb55e43b38138a665157",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "16/10/26 07:50",
+  "validacao_motivo": "operador validou no laboratorio em 16/10/26: carregar malha de arquivo e rodar sem Overpass",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-16--07h51--TASK-BG-089--estudo-humano.md",
+  "plano_do_epico": null
+}

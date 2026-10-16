@@ -1,0 +1,56 @@
+{
+  "executed_at": "2026-10-10T06:19:44.761651-03:00",
+  "node_version": "v25.9.0",
+  "python_version": "3.14.4",
+  "ortools_version": "9.15.6755",
+  "python_executable": "/tmp/routing-lab-ci-ortools/bin/python",
+  "test_files": 167,
+  "passed_tests": 1882,
+  "gates": {
+    "tipos": {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "label": "APROVADO",
+      "executed_at": "10/10/26 06:15",
+      "log": "gate-tipos.txt",
+      "sha256": "d9e8b412ad1d3c73e79649c23036ffa914ac8e5328616b6391a9622cd5219b2b"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exit_code": 0,
+      "label": "APROVADO",
+      "executed_at": "10/10/26 06:16",
+      "log": "gate-lint.txt",
+      "sha256": "0793cae537065a49facf6ac352a07977c23ea38fd646de8cffe9d49d116f3b3c"
+    },
+    "testes": {
+      "command": "npm run test",
+      "exit_code": 0,
+      "label": "APROVADO",
+      "executed_at": "10/10/26 06:16",
+      "log": "gate-testes.txt",
+      "sha256": "3c019d9feed6d7216cf6725c923323fd8c2b9c4015b96b8c710308fb0f1d86c0"
+    },
+    "build": {
+      "command": "npm run build",
+      "exit_code": 0,
+      "label": "APROVADO",
+      "executed_at": "10/10/26 06:17",
+      "log": "gate-build.txt",
+      "sha256": "859fc13092e81c2adc7fee225f609602456ffbf3a258169a630f02f53431e388"
+    }
+  },
+  "npm_audit": {
+    "command": "npm audit --audit-level=high --json",
+    "exit_code": 0,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "remote_ci": "Ainda não executada para este ramo."
+}

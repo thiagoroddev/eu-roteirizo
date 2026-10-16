@@ -1,0 +1,14 @@
+{
+  "escopo_examinado": "Auto-revisão (mesma sessão de implementação) dos oito arquivos TypeScript da TASK-RF-097 desde 85d44dd, com as habilidades revisao, test-design, contratos-de-api e roteirizacao-geoespacial e os padrões TypeScript/Vitest listados pelo Mentor. Conferi os critérios de paridade CLI/worker, os invariantes do conjunto de pontos, fingerprints dirigidos e restrições, bordas de malha grande, entradas vazias, cancelamento, erros e logs sem dados pessoais. A ordenação foi tornada independente da localidade e a caixa geográfica recebeu uma contraprova com 150 mil nós. RNF-20: nenhum dado pessoal novo é registrado. RNF-21: APROVADO COM RESSALVAS; recomendo unificar eventos estruturados de I/O na C2b, já prevista no épico. Tipos, lint e build passaram; a suíte completa também passou com 172 arquivos e 1.992 testes, após instalar em /tmp as dependências travadas de OR-Tools. Os logs oficiais estão preservados no dossiê. Não foram feitas chamadas reais ao Valhalla, OSM ou Overpass. Não é uma REV independente; o contexto da tarefa não a exige.",
+  "achados": [
+    {
+      "nivel": "recomendacao",
+      "arquivo": "__utilidades-back-office__/routing-lab/providers/prepareLabRun.ts",
+      "linha": 73,
+      "problema": "A fronteira compartilhada inicia I/O de matrizes Valhalla e consulta Overpass, mas não emite evento por um módulo único de log; os adaptadores ainda resumem parcialmente o resultado via console e não capturam status/duração da requisição HTTP nesta camada. RNF-21 pede eventos estruturados para I/O e falhas.",
+      "sugestao": "Na C2b, emitir eventos estruturados nesta fronteira compartilhada com id da execução, motor, contagem de pontos, duração, status e classe de falha, sem endereços ou coordenadas, e evitar logs duplicados nos adaptadores.",
+      "destino": "tarefa",
+      "motivo": "A C2a limita-se à preparação compartilhada e à identidade topológica; captura incremental e proveniência HTTP/matriz já estão recortadas e planejadas para a C2b de TASK-BG-075."
+    }
+  ]
+}

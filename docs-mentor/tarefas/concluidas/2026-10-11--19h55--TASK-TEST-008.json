@@ -1,0 +1,373 @@
+{
+  "id": "TASK-TEST-008",
+  "revisao_incremental_requerida": false,
+  "tipo": "TEST",
+  "titulo": "Campanhas geradas para conservação, integridade e matriz do laboratório",
+  "fatia_de": "TASK-BG-075",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "completo",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "XG"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "11/10/26 18:54",
+  "iniciada_em": "11/10/26 18:54",
+  "commit_base": "cd180e7664d062d9b14190154820563c0214579c",
+  "concluida_em": "11/10/26 19:55",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts — cenários sintéticos e transformações determinísticas para conservação, integridade e matriz.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts — propriedades, metamorfismos, falhas controladas, seed/replay e serialização do menor contraexemplo.",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts — campanhas rápidas executadas por Vitest com oráculos e controles independentes.",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts — CLI offline com execução por seed/replay, relatório JSON em stdout e eventos estruturados Pino em stderr.",
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts — contrato do CLI, replay, stdout JSON, eventos e códigos de saída.",
+      "package.json — fast-check e pino como dependências de desenvolvimento exatas e comando lab:campaign.",
+      "package-lock.json — resolução reproduzível das dependências.",
+      "__utilidades-back-office__/routing-lab/README.md — uso da campanha, seed, replay e leitura dos rótulos.",
+      "docs-mentor/padroes-de-stack/fast-check.md — convenções de geração, seed, shrink e integração Vitest.",
+      "docs-mentor/contexto.json — registro da ferramenta de teste e seu padrão.",
+      "docs-mentor/tarefas/abertas/TASK-TEST-008.json e .md — plano, decisões, descobertas e evidências da fatia.",
+      "docs-mentor/tarefas/abertas/TASK-BG-075.json e .md — reconciliação do épico com evidências já concluídas e frentes pendentes.",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/** — relatório, sementes, manifestos e contraexemplos sintéticos reproduzíveis.",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.ts — logger Pino único da CLI, com categoria routingLab.campaign e eventos JSON seguros em stderr.",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.test.ts — contrato dos níveis, categoria, formato e ausência de dados pessoais nos eventos.",
+      "docs-mentor/padroes-de-stack/pino.md — convenção de logging estruturado do routing-lab CLI conforme RNF-21.",
+      "docs-mentor/contexto.json e docs-mentor/contexto.md — registro da ferramenta Pino e sua convenção."
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Campanhas geradas preservam a multiconjunto de pacotes e aceitam como comportamento normal vários pacotes no mesmo endereço canônico rua+número representados por um único ponto/marcador.",
+        "teste": "campaignProperties.test.ts > conserva ocorrências de pacotes e trata endereço rua+número agregado como normal",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada no docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; teste definido em campaignProperties.test.ts para conservar ocorrências e classificar agregação rua+número como normal.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:51"
+        }
+      },
+      {
+        "texto": "A integridade da sequência e das pernas é confrontada com um oráculo independente e controles conhecidos; discrepâncias do auditor são classificadas com evidência, sem mudar algoritmo, agrupamento ou custo do produto.",
+        "teste": "campaignProperties.test.ts > confere permutações e detecta perda/duplicação por oráculo de identidade independente; registra o falso positivo do auditor com controle aceito pelo validador independente",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada em docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; testes em campaignProperties.test.ts com permutações, perdas, duplicações e o falso positivo discriminado por validador independente e controle de extremos livres.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:52"
+        }
+      },
+      {
+        "texto": "A matriz síncrona, assíncrona e cacheada mantém resultados equivalentes; renomeação bijetiva de IDs preserva a estrutura e a classificação.",
+        "teste": "campaignProperties.test.ts > mantém equivalência sync/async/cache e metamorfismo por renomeação bijetiva de IDs",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada em docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; campaignProperties.test.ts verifica equivalência sync/async/cache e renomeação bijetiva de IDs.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:52"
+        }
+      },
+      {
+        "texto": "Uma falha injetada gera seed e caminho de replay reproduzíveis e reduz o contraexemplo; o relatório distingue defeito demonstrado, comportamento normal e inconclusivo.",
+        "teste": "campaignProperties.test.ts > injeta perda de pacote, reduz o contraexemplo e reproduz seed/caminho",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada em docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; campaignProperties.test.ts reduz para [[0]], preserva seed 750078 e caminho 0:0; replay/manifest.json confirma replayed=true.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:52"
+        }
+      },
+      {
+        "texto": "O CLI executa sem rede, aceita seed e replay, escreve artefatos sintéticos reproduzíveis e não inclui nome ou CPF nem oculta endereço/número isolados.",
+        "teste": "campaign.test.ts > executa offline, reproduz saída para a mesma seed e não inclui nome ou CPF; reproduz o contraexemplo exportado pela campanha",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada em docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; campanha e replay persistidos em .mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/; CLI validada com stdout JSON e sem nome/CPF.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:52"
+        }
+      },
+      {
+        "texto": "A CLI emite campaign.started e campaign.completed em nível info, ou campaign.failed em nível error, pelo logger Pino único em stderr; stdout continua JSON da campanha e falhas retornam código 1 sem expor mensagens/caminhos nem dados pessoais.",
+        "teste": "campaign.test.ts > eventos estruturados e contrato de stdout/exit code; campaignLogger.test.ts > categoria, níveis e campos seguros.",
+        "evidencia": {
+          "comando": null,
+          "codigo_saida": 0,
+          "saida": "Suite completa aprovada em docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log; campaign.test.ts e campaignLogger.test.ts validam categoria, níveis, stderr, stdout JSON, campos seguros e exit code 1.",
+          "log_ref": null,
+          "executado_em": "11/10/26 19:52"
+        }
+      }
+    ],
+    "pedido_original": "E: campanhas sistemáticas de propriedades, metamorfismos e injeção de falhas, com seeds/replay e redução de contraexemplos.",
+    "solucao_sugerida": "Recuperar a fatia E1 de campanha offline com fast-check, seed/replay e shrinking, mantendo E2, E3 e F para fatias futuras.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Property-based testing com fast-check (MIT), integrado ao Vitest e TypeScript já usados pelo projeto.",
+        "pegaria_o_caso": "Sim. Gera entradas tipadas, permite seed e replay, reduz contraexemplos e pode executar no Vitest sem um runner separado.",
+        "custo": "Uma dependência de desenvolvimento e convenções para geradores, seeds e limites de execução; não fornece os oráculos do domínio."
+      },
+      {
+        "pratica": "Property-based testing com JSVerify (MIT), com geradores, estado de RNG e shrinking.",
+        "pegaria_o_caso": "Em parte. Cobre as propriedades, mas a documentação do projeto registra busca por mantenedor e a integração de tipos/ergonomia é inferior para o código TypeScript atual.",
+        "custo": "Menor integração com tipos e manutenção adicional dos adaptadores; não fornece oráculos do domínio."
+      },
+      {
+        "pratica": "Hypothesis (MPL-2.0) em Python, com estratégias e redução automática.",
+        "pegaria_o_caso": "Sim para a técnica, mas exige reimplementar ou expor contratos TypeScript em um runner Python, criando uma segunda representação dos cenários do laboratório.",
+        "custo": "Instalação/configuração Python e ponte entre runtimes; útil se o laboratório migrar sua campanha para Python."
+      }
+    ],
+    "problema_canonico": "Property-based testing, metamorphic testing, differential testing e fault injection; shrinking/delta debugging para reduzir contraexemplos.",
+    "discordancia": {
+      "o_que_faria_diferente": "Manteria geradores mínimos e separados dos oráculos, fixaria seeds na evidência e dividiria a campanha ampla E em fatias E1/E2/E3 antes de avaliar F.",
+      "o_que_preocupa": "Um gerador pode espelhar a implementação; comparar apenas duas saídas do mesmo algoritmo não é independência. A primeira campanha deve privilegiar controles calculáveis e um oráculo independente, com escopo offline.",
+      "o_que_existe_pronto_80_porcento": "fast-check fornece geração, shrinking, seed e replay; Vitest executa e reporta os testes. Nenhuma biblioteca conhece os invariantes de pacote, rota e matriz deste laboratório."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "fast-check (MIT): biblioteca JavaScript/TypeScript com properties, seeds, replay e shrinking; escolhida por executar no stack existente.",
+        "JSVerify (MIT): biblioteca JavaScript com geradores, estado RNG e shrinking; descartada por encaixe de tipos/manutenção menos favorável ao TypeScript do projeto.",
+        "Hypothesis (MPL-2.0): biblioteca Python madura com estratégias e shrinking; descartada nesta fatia porque exigiria uma segunda implementação/runtime para cenários TypeScript."
+      ],
+      "motivo_descarte": "Vitest sozinho cobre exemplos determinísticos, mas não geração e shrinking sistemáticos. JSVerify e Hypothesis atendem à técnica, porém fast-check reduz integração e duplicação no stack atual. A seleção não implica equivalência de força entre oráculos.",
+      "o_que_resta_construir": "Geradores do domínio, metamorfismos, controles independentes, injeção de falhas, CLI de replay e classificação dos resultados permanecem específicos do laboratório."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "fast-check, JSVerify e Hypothesis oferecem infraestrutura geral de property-based testing; Vitest já é o runner do projeto.",
+      "custo_estimado": "fast-check é open source sob MIT; sem custo de licença. Hypothesis e JSVerify também são open source sob MPL-2.0 e MIT, respectivamente.",
+      "dependencias_ou_infra": "Uma dependência de desenvolvimento fast-check@4.10.0; sem serviço, credencial ou rede em execução. Versão exata fixada no lockfile.",
+      "tempo_substituido": "Evita construir e manter RNG, estratégia de redução e replay próprios, estimados em 2 a 4 semanas; não substitui o trabalho de modelar os invariantes."
+    },
+    "impacto": "Apenas laboratório de roteirização, testes, CLI offline, documentação e dependências de desenvolvimento fast-check@4.10.0 e pino@10.4.0. Pino só é importado pelo adaptador Node da CLI; não altera bundle PWA, algoritmo, score, agrupamento, sequência, motor de produção, worker ou UI. stdout preserva o relatório JSON; stderr recebe eventos fixos do logger.",
+    "riscos": [
+      "Oráculos correlacionados podem confirmar o mesmo erro; mitigar com cálculo independente e controles fixos.",
+      "Uma falha do auditor pode parecer defeito do produto; classificar cada resultado com reprodução, controle e limite do oráculo.",
+      "Execução aleatória pode flutuar; seed fixa, limites explícitos e replay no relatório.",
+      "Artefatos podem revelar pessoa; usar dados inteiramente sintéticos, sem nome/CPF, e manter endereço/número isolados sem redação.",
+      "Escopo XG; reavaliado: apesar de muitos caminhos, os módulos formam um único ciclo campanha→replay→evidência. Separar o CLI dos contratos e do relatório criaria integração fictícia; E2, E3 e F permanecem tarefas distintas.",
+      "A instrumentação pode misturar logs ao relatório de máquina; separar explicitamente Pino em stderr de JSON em stdout e cobrir ambos com teste. Campos de erro devem ser tipados/estáveis, sem mensagem livre, caminhos ou dados pessoais."
+    ],
+    "dependencias_novas": [
+      "fast-check@4.10.0 (devDependency, versão exata)",
+      "pino@10.4.0 (devDependency, versão exata; apenas CLI Node do laboratório)"
+    ],
+    "proporcionalidade": "O épico pede campanhas sistemáticas e avaliação integrada. Esta fatia E1 cobre offline três invariantes com seed/replay/shrink e evidência sintética; E2/E3 ampliam famílias de propriedades e F mede qualidade/eficiência com baselines. A emenda Pino é restrita ao cumprimento do RNF-21 na fronteira CLI: eventos iniciados/concluídos/falhos estruturados em stderr, preservando o contrato JSON em stdout. Essa redução mantém o resultado testável e não duplica D, C2a nem C2b.",
+    "restricoes_reavaliadas": [
+      {
+        "restricao": "Pacotes com a mesma rua normalizada e número podem ser um único ponto/marcador; a quantidade de pacotes continua preservada.",
+        "onde_foi_escrita": "TASK-BG-075, TASK-RF-097 e src/utils/addressImport.ts.",
+        "o_que_elimina_nesta_tarefa": "Impede que a campanha trate agrupamento normal como defeito ou exija um ponto por pacote.",
+        "reconfirmada": true,
+        "porque": "Reconfirmada pelo mantenedor para esta campanha; propriedade compara ocorrências de pacotes, e a agregação é controle de normalidade."
+      },
+      {
+        "restricao": "Endereço e número sem associação que identifique pessoa são dados operacionais e não devem ser ocultados.",
+        "onde_foi_escrita": ".mentor/processos/revisao.md, docs-mentor/contexto.json e orientação explícita do mantenedor.",
+        "o_que_elimina_nesta_tarefa": "Impede mascaramento genérico; os fixtures desta campanha ainda usam locais sintéticos.",
+        "reconfirmada": true,
+        "porque": "Reconfirmada pelo mantenedor. Nome/CPF permanecem fora das evidências."
+      },
+      {
+        "restricao": "Não alterar algoritmo, score, ranking, seleção, agrupamento, sequência nem motores do produto.",
+        "onde_foi_escrita": "TASK-BG-075 e contratos das fatias C/D.",
+        "o_que_elimina_nesta_tarefa": "Mantém E1 como ferramenta de teste e evidência, sem correções de produto dentro desta campanha.",
+        "reconfirmada": true,
+        "porque": "É requisito para separar observação de correção; qualquer defeito demonstrado será registrado para uma fatia própria."
+      },
+      {
+        "restricao": "Testes automatizados não usam rede real.",
+        "onde_foi_escrita": ".mentor/processos/teste.md e convenções do routing-lab.",
+        "o_que_elimina_nesta_tarefa": "Mantém execução e replay locais, determinísticos e reproduzíveis.",
+        "reconfirmada": true,
+        "porque": "Toda resposta de matriz e falha é sintética/fixture; rede fica fora do escopo."
+      },
+      {
+        "restricao": "Relatórios do laboratório não contêm nome ou CPF de destinatário.",
+        "onde_foi_escrita": ".mentor-saidas/LEIA-ME.md e TASK-BG-075.",
+        "o_que_elimina_nesta_tarefa": "Usa cenários sintéticos e campos técnicos necessários ao replay.",
+        "reconfirmada": true,
+        "porque": "Não há pessoa real nos cenários nem identificador pessoal nas saídas."
+      },
+      {
+        "restricao": "A avaliação F requer baselines e medições comparáveis próprios.",
+        "onde_foi_escrita": "Épico TASK-BG-075, frente F.",
+        "o_que_elimina_nesta_tarefa": "Impede atribuir à E1 qualquer conclusão de qualidade ou eficiência que só F poderá medir.",
+        "reconfirmada": true,
+        "porque": "E1 não declara ganho, taxa ou desempenho e não substitui a frente F."
+      }
+    ],
+    "meio_de_validacao": {
+      "tipo": "manual",
+      "meio": "passos",
+      "o_teste_cobre": "As propriedades automatizadas cobrem invariantes, metamorfismos, injeção e replay; não decidem sozinhas a classificação semântica do achado frente a oráculos e controles.",
+      "por_que_nao_basta": "Uma suíte pode confirmar contratos técnicos, mas não substitui a leitura crítica que separa defeito demonstrado, comportamento normal e resultado inconclusivo.",
+      "porque_nao_automatizado": "A classificação exige interpretar a reprodução, o oráculo independente e os controles: distinguir o falso positivo do auditor offline da agregação normal rua+número e limitar o alcance da conclusão.",
+      "roteiro": "Conferir o manifesto e o contraexemplo da campanha seed 750075; conferir o replay da perda injetada seed 750078, caminho 0:0 e contraexemplo [[0]]; comparar o caso de entrega única com extremos fixos ao controle de extremos livres; confirmar que rua+número foi classificado como agregação normal e que E1 não conclui qualidade ou eficiência comparável.",
+      "artefato": ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/",
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_entrega": "Primeira infraestrutura de campanha offline para gerar e reduzir contraexemplos, cobrindo conservação de pacotes, integridade de rota e equivalência da matriz com seed/replay.",
+      "a_direcao_se_mantem": true,
+      "porque": "D entrega adaptadores, snapshots e eventos usados pela campanha; E1 acrescenta verificação sistemática sem mudar a execução de produção. A frente F segue necessária para avaliar qualidade e eficiência com baselines."
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "11/10/26 19:39",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-075\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:78718) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "11/10/26 19:45",
+      "commit_execucao": "cd180e7664d062d9b14190154820563c0214579c",
+      "arvore_hash": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-008-testes-1791758706894.log",
+      "chave_cache": "e48c28f1b2cd930a6afa8414a5ac237dc9e66cf4477cd5b379a0c848794074cf",
+      "digest_insumos": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "11/10/26 19:43",
+      "commit_execucao": "cd180e7664d062d9b14190154820563c0214579c",
+      "arvore_hash": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-008-tipos-1791758631826.log",
+      "chave_cache": "a3385b236e749593d5d25a7322f7b20fb7491c11ed4573f4cfdfdfec73460e26",
+      "digest_insumos": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "11/10/26 19:44",
+      "commit_execucao": "cd180e7664d062d9b14190154820563c0214579c",
+      "arvore_hash": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-008-lint-1791758661300.log",
+      "chave_cache": "217f0fb71fa0314197296338464ec007b879984bf10d3573694712e28378701e",
+      "digest_insumos": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "11/10/26 19:45",
+      "commit_execucao": "cd180e7664d062d9b14190154820563c0214579c",
+      "arvore_hash": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-TEST-008-build-1791758725936.log",
+      "chave_cache": "8686dc40ee761c2395c7acd71c386848c3241308d5e715bf3b3093130ae931d0",
+      "digest_insumos": "fb2112f2525bccbef087e68bc2680da2c9afc1ae",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor autorizou explicitamente a finalização após receber a síntese das reproduções, controles e classificações: agregação rua+número normal, falso positivo restrito ao auditor offline e gates aprovados.",
+      "executado_em": "11/10/26 19:54",
+      "commit_execucao": "cd180e7664d062d9b14190154820563c0214579c",
+      "arvore_hash": "1ce9c17d7ac58378d7384daace7974d5b5177892",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "11/10/26 19:54",
+  "validacao_motivo": "Mantenedor autorizou explicitamente a finalização após receber a síntese das reproduções, controles e classificações: agregação rua+número normal, falso positivo restrito ao auditor offline e gates aprovados.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-11--19h55--TASK-TEST-008--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "11/10/26 19:47",
+    "commit_base": "cd180e7664d062d9b14190154820563c0214579c",
+    "digest_do_codigo": "7acff2768f1cebd305820aea0437dec0b98e57534e722e60bc5d56c86807a1d7",
+    "duracao_ms": 1629,
+    "linhas_adicionadas": 1237,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/campaign.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaign.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignCases.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignLogger.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.test.ts",
+      "__utilidades-back-office__/routing-lab/node/campaignProperties.ts",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/replay/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/replay/manifest.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/counterexample.json",
+      ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/manifest.json",
+      "package-lock.json",
+      "package.json"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library",
+      "padrao:fast-check",
+      "padrao:pino"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/replay/counterexample.json",
+        ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/replay/manifest.json",
+        ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/counterexample.json",
+        ".mentor-saidas/routing-lab/TASK-TEST-008/campaign-e1-final/seed-750075/manifest.json",
+        "package-lock.json",
+        "package.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Revisei os 13 arquivos de código e artefatos que a tarefa alterou desde cd180e7: geradores, propriedades, controles/oráculos independentes, CLI, logger Pino, testes, package/lock e relatórios sintéticos. Confirmei o reuso de createIndividualScenario, validateRouteIntegrity, builders da matriz e auditor; a rota usa comparação independente por identidade, e matriz usa tabela sintética independente, equivalência síncrona/assíncrona/cache e renomeação bijetiva. O Pino está concentrado em campaignLogger.ts, com categoria routingLab.campaign, eventos fixos, níveis info/error, stderr separado de stdout JSON, falha sem mensagem/caminho e rua/número preservados como dados operacionais. Testei subprocesso real para sucesso e falha de I/O. Os artefatos não contêm nome/CPF. O achado anterior RNF-21 foi resolvido com plano aprovado, padrão Pino aprovado e registro contextual com sinais.",
+    "achados": []
+  }
+}

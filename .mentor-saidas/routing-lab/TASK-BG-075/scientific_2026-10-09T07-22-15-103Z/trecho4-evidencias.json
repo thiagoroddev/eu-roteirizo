@@ -1,0 +1,426 @@
+{
+  "service": {
+    "version": "3.9.0",
+    "tileset_last_modified": 1791517562,
+    "available_actions": [
+      "route",
+      "locate",
+      "sources_to_targets",
+      "optimized_route",
+      "isochrone",
+      "trace_route",
+      "trace_attributes",
+      "height",
+      "transit_available",
+      "expansion",
+      "centroid",
+      "status",
+      "tile"
+    ]
+  },
+  "points": [
+    {
+      "lat": -22.98172547260448,
+      "lng": -43.206940591335304
+    },
+    {
+      "lat": -22.983015133391113,
+      "lng": -43.207754865746764
+    },
+    {
+      "lat": -22.985058814987077,
+      "lng": -43.21000088266309
+    },
+    {
+      "lat": -22.98492493148735,
+      "lng": -43.212294556109924
+    },
+    {
+      "lat": -22.983893814962038,
+      "lng": -43.21121868135047
+    },
+    {
+      "lat": -22.98395885981549,
+      "lng": -43.21001999780425
+    },
+    {
+      "lat": -22.984038055880795,
+      "lng": -43.208734775500375
+    },
+    {
+      "lat": -22.984106221714534,
+      "lng": -43.20746635501151
+    },
+    {
+      "lat": -22.985400465309574,
+      "lng": -43.207174270429675
+    },
+    {
+      "lat": -22.986263820193948,
+      "lng": -43.20859494398821
+    },
+    {
+      "lat": -22.98614050738527,
+      "lng": -43.210844442279644
+    },
+    {
+      "lat": -22.986088177144754,
+      "lng": -43.21189855882075
+    },
+    {
+      "lat": -22.986040152229133,
+      "lng": -43.21445503382969
+    },
+    {
+      "lat": -22.983764090850613,
+      "lng": -43.21385715329863
+    },
+    {
+      "lat": -22.98382260404892,
+      "lng": -43.21278969441069
+    },
+    {
+      "lat": -22.983139610895947,
+      "lng": -43.2112804386836
+    },
+    {
+      "lat": -22.980628171920966,
+      "lng": -43.2110348084909
+    },
+    {
+      "lat": -22.981814023664334,
+      "lng": -43.21031294173608
+    },
+    {
+      "lat": -22.981344680973837,
+      "lng": -43.21355947008381
+    },
+    {
+      "lat": -22.98226054880272,
+      "lng": -43.21209249653852
+    },
+    {
+      "lat": -22.982391669528013,
+      "lng": -43.209579009338
+    }
+  ],
+  "original": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "early": [
+    0,
+    1,
+    2,
+    3,
+    13,
+    14,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "matrix_original": {
+    "time": 519,
+    "distance": 5529
+  },
+  "matrix_early": {
+    "time": 520,
+    "distance": 5529
+  },
+  "route_original": {
+    "time": 532,
+    "distance": 5520
+  },
+  "original_legs": [
+    {
+      "time": 27,
+      "distance": 223
+    },
+    {
+      "time": 55,
+      "distance": 459
+    },
+    {
+      "time": 17,
+      "distance": 233
+    },
+    {
+      "time": 58,
+      "distance": 733
+    },
+    {
+      "time": 9,
+      "distance": 123
+    },
+    {
+      "time": 10,
+      "distance": 132
+    },
+    {
+      "time": 9,
+      "distance": 130
+    },
+    {
+      "time": 20,
+      "distance": 181
+    },
+    {
+      "time": 23,
+      "distance": 245
+    },
+    {
+      "time": 19,
+      "distance": 230
+    },
+    {
+      "time": 8,
+      "distance": 107
+    },
+    {
+      "time": 21,
+      "distance": 263
+    },
+    {
+      "time": 36,
+      "distance": 421
+    },
+    {
+      "time": 8,
+      "distance": 108
+    },
+    {
+      "time": 25,
+      "distance": 233
+    },
+    {
+      "time": 35,
+      "distance": 298
+    },
+    {
+      "time": 46,
+      "distance": 467
+    },
+    {
+      "time": 43,
+      "distance": 382
+    },
+    {
+      "time": 35,
+      "distance": 295
+    },
+    {
+      "time": 28,
+      "distance": 257
+    }
+  ],
+  "route_early": {
+    "time": 531,
+    "distance": 5520
+  },
+  "early_legs": [
+    {
+      "time": 27,
+      "distance": 223
+    },
+    {
+      "time": 55,
+      "distance": 459
+    },
+    {
+      "time": 17,
+      "distance": 233
+    },
+    {
+      "time": 38,
+      "distance": 464
+    },
+    {
+      "time": 8,
+      "distance": 108
+    },
+    {
+      "time": 12,
+      "distance": 161
+    },
+    {
+      "time": 9,
+      "distance": 123
+    },
+    {
+      "time": 10,
+      "distance": 132
+    },
+    {
+      "time": 9,
+      "distance": 130
+    },
+    {
+      "time": 20,
+      "distance": 181
+    },
+    {
+      "time": 23,
+      "distance": 245
+    },
+    {
+      "time": 19,
+      "distance": 230
+    },
+    {
+      "time": 8,
+      "distance": 107
+    },
+    {
+      "time": 21,
+      "distance": 263
+    },
+    {
+      "time": 68,
+      "distance": 762
+    },
+    {
+      "time": 35,
+      "distance": 298
+    },
+    {
+      "time": 46,
+      "distance": 467
+    },
+    {
+      "time": 43,
+      "distance": 382
+    },
+    {
+      "time": 35,
+      "distance": 295
+    },
+    {
+      "time": 28,
+      "distance": 257
+    }
+  ],
+  "relevant_arcs": {
+    "3->4": {
+      "from_index": 3,
+      "to_index": 4,
+      "time": 57,
+      "distance": 0.733,
+      "cost": 117.976,
+      "begin_heading": 272.9,
+      "end_heading": 92.9,
+      "begin_lat": -22.984926,
+      "begin_lon": -43.212268,
+      "end_lat": -22.983894,
+      "end_lon": -43.211218
+    },
+    "3->13": {
+      "from_index": 3,
+      "to_index": 13,
+      "time": 38,
+      "distance": 0.464,
+      "cost": 76.912,
+      "begin_heading": 272.9,
+      "end_heading": 93.6,
+      "begin_lat": -22.984926,
+      "begin_lon": -43.212268,
+      "end_lat": -22.983766,
+      "end_lon": -43.213814
+    },
+    "13->14": {
+      "from_index": 13,
+      "to_index": 14,
+      "time": 7,
+      "distance": 0.108,
+      "cost": 18.873,
+      "begin_heading": 107.9,
+      "end_heading": 92.8,
+      "begin_lat": -22.983766,
+      "begin_lon": -43.213814,
+      "end_lat": -22.983822,
+      "end_lon": -43.212789
+    },
+    "14->4": {
+      "from_index": 14,
+      "to_index": 4,
+      "time": 11,
+      "distance": 0.161,
+      "cost": 19.79,
+      "begin_heading": 92.8,
+      "end_heading": 92.9,
+      "begin_lat": -22.983822,
+      "begin_lon": -43.212789,
+      "end_lat": -22.983894,
+      "end_lon": -43.211218
+    },
+    "12->13": {
+      "from_index": 12,
+      "to_index": 13,
+      "time": 35,
+      "distance": 0.421,
+      "cost": 78.47,
+      "begin_heading": 263.0,
+      "end_heading": 93.6,
+      "begin_lat": -22.986039,
+      "begin_lon": -43.214455,
+      "end_lat": -22.983766,
+      "end_lon": -43.213814
+    },
+    "14->15": {
+      "from_index": 14,
+      "to_index": 15,
+      "time": 24,
+      "distance": 0.234,
+      "cost": 35.785,
+      "begin_heading": 92.8,
+      "end_heading": 3.3,
+      "begin_lat": -22.983822,
+      "begin_lon": -43.212789,
+      "end_lat": -22.983139,
+      "end_lon": -43.21128
+    },
+    "12->15": {
+      "from_index": 12,
+      "to_index": 15,
+      "time": 68,
+      "distance": 0.763,
+      "cost": 135.529,
+      "begin_heading": 263.0,
+      "end_heading": 3.3,
+      "begin_lat": -22.986039,
+      "begin_lon": -43.214455,
+      "end_lat": -22.983139,
+      "end_lon": -43.21128
+    }
+  }
+}

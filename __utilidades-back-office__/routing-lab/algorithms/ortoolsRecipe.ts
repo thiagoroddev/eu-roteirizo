@@ -16,7 +16,7 @@ import type { RecipeExecutionContext, RecipeExecutionResult } from "../core/reci
 import { generateSequenceDecisionTraces } from "../core/trace";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type NormalizedDelivery } from "../core/types";
 import { solveWithOrtoolsService } from "../providers/ortoolsClient";
-import type { OrtoolsFirstSolutionStrategy, OrtoolsLocalSearchMetaheuristic, OrtoolsSolveRequest } from "../spikes/ortools/contracts";
+import type { OrtoolsFirstSolutionStrategy, OrtoolsLocalSearchMetaheuristic, OrtoolsSolveRequest, OrtoolsVehicleMetric } from "../spikes/ortools/contracts";
 
 export interface OrtoolsRecipeParameters {
   readonly timeLimitSec?: number;
@@ -24,6 +24,62 @@ export interface OrtoolsRecipeParameters {
   readonly localSearchMetaheuristic?: string;
   readonly costMetric?: "duration" | "distance";
   readonly serviceBaseUrl?: string;
+}
+
+const ADDITIVE_VISIT_METRICS = new Set(["walkingSeconds", "walkStreetMeters", "estimatedAccessMeters", "serviceSeconds", "stopOverheadSeconds", "stopCount"]);
+
+function resolveVehicleMetric(ctx: RecipeExecutionContext, params?: OrtoolsRecipeParameters): { metric?: OrtoolsVehicleMetric; incompatibleReason?: string } {
+  // O seletor do card é o objetivo local do solver. A fórmula do runner continua sendo
+  // a régua comum para comparar as rotas, e pode usar outra unidade deliberadamente.
+  if (params?.costMetric !== undefined) {
+    if (params.costMetric === "duration" || params.costMetric === "distance") return { metric: params.costMetric };
+    return { incompatibleReason: `Métrica local inválida "${String(params.costMetric)}"; use tempo ou distância.` };
+  }
+
+  const activeTerms = ctx.formula.terms.filter((term) => term.enabled !== false && term.weight !== 0);
+  const vehicleTerms: Array<(typeof activeTerms)[number]> = [];
+  for (const term of activeTerms) {
+    if (!Number.isFinite(term.weight)) {
+      return { incompatibleReason: `A fórmula contém peso inválido em "${term.metric}"; informe uma métrica local de busca.` };
+    }
+    if (term.metric === "vehicleDistanceMeters" || term.metric === "vehicleTravelSeconds") {
+      vehicleTerms.push(term);
+    } else if (!ADDITIVE_VISIT_METRICS.has(term.metric)) {
+      return { incompatibleReason: `A fórmula contém "${term.metric}", que não pode ser projetado para o custo de arco OR-Tools; informe uma métrica local de busca.` };
+    }
+  }
+
+  if (vehicleTerms.length !== 1 || vehicleTerms[0].weight <= 0) {
+    return { incompatibleReason: "A fórmula não define uma única métrica veicular positiva para os arcos; informe a métrica local de busca (tempo ou distância)." };
+  }
+
+  return { metric: vehicleTerms[0].metric === "vehicleDistanceMeters" ? "distance" : "duration" };
+}
+
+function getIncompatibleMetricResult(reason: string, operationsCount = 0, budgetExhausted = false, diagnosticContext: readonly string[] = []): RecipeExecutionResult {
+  return {
+    sequence: [],
+    operationsCount,
+    budgetExhausted,
+    diagnostics: [reason, ...diagnosticContext],
+    incompatibleReason: reason,
+  };
+}
+
+function describeBridgeCosts(metric: OrtoolsVehicleMetric, vehicleCost: number, serviceCost: number): string {
+  const unit = metric === "distance" ? "m" : "s";
+  const label = metric === "distance" ? "distância veicular" : "tempo veicular";
+  return `Custo retornado pelo bridge — ${label}: ${Math.round(vehicleCost)} ${unit}; atendimento das paradas cobertas: ${Math.round(serviceCost)} s.`;
+}
+
+function describeLocalObjective(metric: OrtoolsVehicleMetric, params?: OrtoolsRecipeParameters): string {
+  const source = params?.costMetric !== undefined ? "parâmetro da receita" : "fórmula efetiva";
+  return `Objetivo local OR-Tools: ${metric === "distance" ? "distância veicular" : "tempo veicular"} (${source}).`;
+}
+
+function describeCommonFormula(ctx: RecipeExecutionContext): string {
+  const formula = ctx.comparisonFormula ?? ctx.formula;
+  return `Régua comum de avaliação: ${formula.name} [${formula.id}], unidade ${formula.unit}.`;
 }
 
 /**
@@ -40,10 +96,14 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
     };
   }
 
-  const useDistance = params?.costMetric === "distance";
+  const objective = resolveVehicleMetric(ctx, params);
+  if (!objective.metric) return getIncompatibleMetricResult(objective.incompatibleReason ?? "Métrica de busca OR-Tools não definida.");
+  const vehicleMetric = objective.metric;
+  const useDistance = vehicleMetric === "distance";
+  const assumptions = ctx.assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
   const items = deliveries.map((d) => ({
     id: d.id,
-    serviceTimeSeconds: computeDeliveryServiceSeconds(d, DEFAULT_OPERATIONAL_ASSUMPTIONS).serviceSeconds,
+    serviceTimeSeconds: computeDeliveryServiceSeconds(d, assumptions).serviceSeconds,
   }));
 
   const isExternalStart = ctx.endpoints.start.kind === "externalCoordinate" && Boolean(ctx.endpoints.start.externalCoordinate);
@@ -112,6 +172,7 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
   const solveRequest: OrtoolsSolveRequest = {
     matrix: costMatrix,
     nodeIds: allItems.map((i) => i.id),
+    vehicleMetric,
     startIndex,
     endIndex,
     serviceTimesSeconds: allItems.map((i) => i.serviceTimeSeconds),
@@ -124,28 +185,40 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
     baseUrl: params?.serviceBaseUrl,
     timeoutMs: (timeLimitSeconds + 5) * 1000,
     signal: ctx.budget?.abortSignal,
+    attemptId: ctx.attemptId,
+    onEvent: ctx.onEvent,
   });
 
-  const isSuccess = response.status === "SUCCESS";
-  const isTimeout = response.status === "TIMEOUT";
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
+  const budgetExhausted = response.status === "TIMEOUT" || response.status === "PARTIAL_SUCCESS";
+
+  if (response.vehicleMetric && response.vehicleMetric !== vehicleMetric) {
+    return getIncompatibleMetricResult(`O bridge OR-Tools declarou a métrica "${response.vehicleMetric}", mas a requisição enviou "${vehicleMetric}".`, operationsCount, budgetExhausted, [
+      describeLocalObjective(vehicleMetric, params),
+      describeCommonFormula(ctx),
+    ]);
+  }
+
+  const isSuccess = response.status === "SUCCESS" || response.status === "PARTIAL_SUCCESS" || response.status === "OPTIMAL";
 
   if (isSuccess && response.sequence.length > 0) {
     const cleanSequence = response.sequence.filter((id) => id !== "start-external" && id !== "end-external");
     const decisionTrace =
       (ctx.captureDecisionTrace ?? true) && cleanSequence.length > 1
-        ? generateSequenceDecisionTraces(cleanSequence, ctx.scenario.deliveries, ctx.matrix, `Sequência otimizada pelo Google OR-Tools (${response.rawStatusName})`)
+        ? generateSequenceDecisionTraces(cleanSequence, ctx.scenario.deliveries, ctx.matrix, `Sequência retornada pelo Google OR-Tools (${response.rawStatusName})`)
         : undefined;
 
     return {
       sequence: cleanSequence,
       operationsCount,
-      budgetExhausted: false,
+      budgetExhausted,
       decisionTrace,
       diagnostics: [
         `Google OR-Tools v${response.solverVersion} [${response.rawStatusName}]`,
+        describeLocalObjective(vehicleMetric, params),
+        describeCommonFormula(ctx),
         ...response.diagnostics,
-        `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        describeBridgeCosts(vehicleMetric, response.vehicleCost, response.serviceCost),
         `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
@@ -154,8 +227,12 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
   return {
     sequence: [],
     operationsCount,
-    budgetExhausted: isTimeout,
-    diagnostics: [`Google OR-Tools falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`],
+    budgetExhausted,
+    diagnostics: [
+      describeLocalObjective(vehicleMetric, params),
+      describeCommonFormula(ctx),
+      `Google OR-Tools falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`,
+    ],
   };
 }
 
@@ -184,12 +261,16 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
   }
 
   const deliveriesMap = new Map(ctx.scenario.deliveries.map((d) => [d.id, d]));
-  const useDistance = params?.costMetric === "distance";
+  const objective = resolveVehicleMetric(ctx, params);
+  if (!objective.metric) return getIncompatibleMetricResult(objective.incompatibleReason ?? "Métrica de busca OR-Tools não definida.");
+  const vehicleMetric = objective.metric;
+  const useDistance = vehicleMetric === "distance";
+  const assumptions = ctx.assumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
 
   // Cada item do solver é uma parada com tempo total de atendimento de seus membros
   const items = stops.map((stop) => {
     const stopDeliveries = stop.deliveryIds.map((id) => deliveriesMap.get(id)).filter((d): d is NormalizedDelivery => d !== undefined);
-    const serviceSeconds = stopDeliveries.reduce((sum, d) => sum + computeDeliveryServiceSeconds(d, DEFAULT_OPERATIONAL_ASSUMPTIONS).serviceSeconds, 0);
+    const serviceSeconds = stopDeliveries.reduce((sum, d) => sum + computeDeliveryServiceSeconds(d, assumptions).serviceSeconds, 0);
     return {
       id: stop.id,
       serviceTimeSeconds: serviceSeconds,
@@ -267,6 +348,7 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
   const solveRequest: OrtoolsSolveRequest = {
     matrix: costMatrix,
     nodeIds: allItems.map((i) => i.id),
+    vehicleMetric,
     startIndex,
     endIndex,
     serviceTimesSeconds: allItems.map((i) => i.serviceTimeSeconds),
@@ -279,22 +361,34 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
     baseUrl: params?.serviceBaseUrl,
     timeoutMs: (timeLimitSeconds + 5) * 1000,
     signal: ctx.budget?.abortSignal,
+    attemptId: ctx.attemptId,
+    onEvent: ctx.onEvent,
   });
 
-  const isSuccess = response.status === "SUCCESS";
-  const isTimeout = response.status === "TIMEOUT";
   const operationsCount = Math.max(1, Math.round(response.solveDurationMs * 10));
+  const budgetExhausted = response.status === "TIMEOUT" || response.status === "PARTIAL_SUCCESS";
+
+  if (response.vehicleMetric && response.vehicleMetric !== vehicleMetric) {
+    return getIncompatibleMetricResult(`O bridge OR-Tools declarou a métrica "${response.vehicleMetric}", mas a requisição enviou "${vehicleMetric}".`, operationsCount, budgetExhausted, [
+      describeLocalObjective(vehicleMetric, params),
+      describeCommonFormula(ctx),
+    ]);
+  }
+
+  const isSuccess = response.status === "SUCCESS" || response.status === "PARTIAL_SUCCESS" || response.status === "OPTIMAL";
 
   if (isSuccess && response.sequence.length > 0) {
     const cleanSequence = response.sequence.filter((id) => id !== "start-external" && id !== "end-external");
     return {
       sequence: cleanSequence,
       operationsCount,
-      budgetExhausted: false,
+      budgetExhausted,
       diagnostics: [
         `Google OR-Tools (Paradas) v${response.solverVersion} [${response.rawStatusName}]`,
+        describeLocalObjective(vehicleMetric, params),
+        describeCommonFormula(ctx),
         ...response.diagnostics,
-        `Custo calculado pelo solver: ${Math.round(response.totalCost)} (veículo: ${Math.round(response.vehicleCost)}, serviço: ${Math.round(response.serviceCost)})`,
+        describeBridgeCosts(vehicleMetric, response.vehicleCost, response.serviceCost),
         `Tempo de resolução (solver): ${response.solveDurationMs} ms`,
       ],
     };
@@ -303,7 +397,11 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
   return {
     sequence: [],
     operationsCount,
-    budgetExhausted: isTimeout,
-    diagnostics: [`Google OR-Tools (Paradas) falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`],
+    budgetExhausted,
+    diagnostics: [
+      describeLocalObjective(vehicleMetric, params),
+      describeCommonFormula(ctx),
+      `Google OR-Tools (Paradas) falhou ou não encontrou rota viável [${response.rawStatusName}]: ${response.diagnostics.join("; ")}`,
+    ],
   };
 }

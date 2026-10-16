@@ -93,7 +93,16 @@ export const UI_LABELS = {
       overpass: "erro informado pelo serviço",
       cancelled: "cancelado",
     },
-    CACHE_STATES: { hit: "encontrado", miss: "ausente", expired: "expirado", "read-error": "falha de leitura", stored: "salvo", "write-error": "falha ao salvar", "not-needed": "não necessária" },
+    CACHE_STATES: {
+      hit: "encontrado",
+      contained: "área maior em cache",
+      miss: "ausente",
+      expired: "expirado",
+      "read-error": "falha de leitura",
+      stored: "salvo",
+      "write-error": "falha ao salvar",
+      "not-needed": "não necessária",
+    },
     CLEAR: "Limpar histórico",
     /** Apaga o cache de ruas para que a próxima abertura de mapa force uma carga de REDE. */
     CLEAR_CACHE: "Limpar cache de ruas (forçar nova carga)",

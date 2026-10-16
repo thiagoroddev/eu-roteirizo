@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, escreverJson, lerJson } from './arquivos.ts'
 import { arquivoEhCodigo } from './cmd-hooks.ts'
@@ -60,8 +61,24 @@ interface ConfiguracaoDaRevisao {
 
 function git(raiz: string, args: string[]): string {
   const r = spawnSync('git', args, { cwd: raiz, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${(r.stderr ?? '').trim()}`)
+  // Buffer estourado chega em `r.error` (ENOBUFS) com stderr vazio: sem ele a mensagem so' repetia o comando.
+  if (r.error || r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.error?.message ?? (r.stderr ?? '').trim()}`)
   return r.stdout ?? ''
+}
+
+/**
+ * `git diff` gravado em arquivo e lido dali, sem passar pelo buffer do processo. O diff da integracao de
+ * um epico com saidas de laboratorio passou de 64 MB (TASK-CHORE-065), e nenhum teto fixo serve a todos.
+ */
+function gitDiffEmArquivo(raiz: string, args: string[]): string {
+  const pasta = mkdtempSync(join(tmpdir(), 'mentor-diff-'))
+  try {
+    const saida = join(pasta, 'diff.txt')
+    git(raiz, ['diff', `--output=${saida}`, ...args])
+    return readFileSync(saida, 'utf8')
+  } finally {
+    rmSync(pasta, { recursive: true, force: true })
+  }
 }
 
 /** Copias das skills geradas por `mentor gerar`: a fonte e' .mentor/skills/ ou docs-mentor/skills/. */
@@ -97,7 +114,7 @@ export function faixasAdicionadas(diff: string): Map<string, Array<[number, numb
 export function escopoDaTarefa(raiz: string, base: string): ArquivoTocado[] {
   const tocados: ArquivoTocado[] = []
   // Arquivo apagado nao tem linha adicionada; fora do diff, a remocao em massa nao estoura o buffer (TASK-CHORE-053).
-  for (const [caminho, linhas] of faixasAdicionadas(git(raiz, ['diff', '-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', base, '--']))) {
+  for (const [caminho, linhas] of faixasAdicionadas(gitDiffEmArquivo(raiz, ['-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', base, '--']))) {
     if (entraNaRevisao(caminho) && linhas.length) tocados.push({ caminho, novo: false, linhas })
   }
   for (const caminho of git(raiz, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {

@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /home/th/.codex/worktrees/lab-generator/eu-roteirizo-ubuntu
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts (5 tests | 1 failed) 224ms
+     × writes replayable JSON, XLSX, graph and hashes; browser and Node import identical operational input 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  __utilidades-back-office__/routing-lab/node/generate.test.ts > generation CLI > writes replayable JSON, XLSX, graph and hashes; browser and Node import identical operational input
+AssertionError: expected { id: 'custom_cli', revision: 1, …(8) } to deeply equal { id: 'custom_cli', revision: 1, …(8) }
+
+- Expected
++ Received
+
+@@ -59,19 +59,14 @@
+        },
+      },
+    ],
+    "endpoints": {
+      "end": {
+-       "deliveryId": "del_2",
+-       "kind": "fixedDelivery",
++       "kind": "free",
+      },
+      "start": {
+-       "externalCoordinate": {
+-         "lat": -22.983,
+-         "lng": -43.203,
+-       },
+-       "kind": "externalCoordinate",
++       "kind": "free",
+      },
+    },
+    "id": "custom_cli",
+    "importOrigin": "synthetic",
+    "importedAt": "2000-01-01T00:00:00.000Z",
+
+ ❯ __utilidades-back-office__/routing-lab/node/generate.test.ts:66:67
+     64|     const json = readFileSync(join(f.output, "scenario.json"), "utf8");
+     65|     const expected = JSON.parse(JSON.stringify(generateScenario(f.conf…
+     66|     expect(loadScenarioFromJson(join(f.output, "scenario.json"))).toEq…
+       |                                                                   ^
+     67|     expect(parseScenarioJson(json).scenario).toEqual(expected);
+     68|     const imported = parseRawSpreadsheet(readFileSync(join(f.output, "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  17:25:48
+   Duration  1.15s (transform 295ms, setup 109ms, import 359ms, tests 224ms, environment 340ms)
+

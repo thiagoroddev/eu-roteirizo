@@ -1,0 +1,59 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "test",
+    "--",
+    "__utilidades-back-office__/routing-lab/node/audit.test.ts",
+    "__utilidades-back-office__/routing-lab/node/oracles.test.ts"
+  ],
+  "mutants": [
+    {
+      "name": "disable-leg-continuity",
+      "file": "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "replacement": {
+        "from": "if (JSON.stringify(expectedLegs) !== JSON.stringify(actualLegs))",
+        "to": "if (false && JSON.stringify(expectedLegs) !== JSON.stringify(actualLegs))"
+      },
+      "exitCode": 1,
+      "killed": true
+    },
+    {
+      "name": "disable-export-identity",
+      "file": "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "replacement": {
+        "from": "if (!equalMultiset(expected, observed))",
+        "to": "if (false && !equalMultiset(expected, observed))"
+      },
+      "exitCode": 1,
+      "killed": true
+    },
+    {
+      "name": "disable-per-leg-cost",
+      "file": "__utilidades-back-office__/routing-lab/node/audit.ts",
+      "replacement": {
+        "from": "        entry &&\n        recorded &&",
+        "to": "        false &&\n        entry &&\n        recorded &&"
+      },
+      "exitCode": 1,
+      "killed": true
+    },
+    {
+      "name": "omit-return-arc",
+      "file": "__utilidades-back-office__/routing-lab/node/oracles.ts",
+      "replacement": {
+        "from": "if (isClosed(endpoints)) hops.push",
+        "to": "if (false && isClosed(endpoints)) hops.push"
+      },
+      "exitCode": 1,
+      "killed": true
+    }
+  ],
+  "killed": 4,
+  "total": 4,
+  "sourcesRestored": {
+    "__utilidades-back-office__/routing-lab/node/audit.ts": true,
+    "__utilidades-back-office__/routing-lab/node/oracles.ts": true
+  },
+  "scope": "Quatro mutantes direcionados; nao e pontuacao global de mutacao nem prova de ausencia de bugs."
+}

@@ -1,0 +1,3187 @@
+{
+  "schemaVersion": 1,
+  "seriesId": "benchmark-series-2026-10-12T01-40-27-222Z",
+  "samples": [
+    {
+      "scenarioIndex": 1,
+      "repetition": 1,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r01",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 7,
+      "matrixDurationsMs": {
+        "deliveries": 2.476413999999977,
+        "stops": 1.5101410000000328
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r01/manifest.json",
+        "matrices": "samples/s01-r01/matrices.json",
+        "summary": "samples/s01-r01/summary.json",
+        "audit": "samples/s01-r01/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 2,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r02",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 0.5171399999999267,
+        "stops": 1.3462079999999332
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r02/manifest.json",
+        "matrices": "samples/s01-r02/matrices.json",
+        "summary": "samples/s01-r02/summary.json",
+        "audit": "samples/s01-r02/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 3,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r03",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 1.5585810000002311,
+        "stops": 1.3639830000001893
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r03/manifest.json",
+        "matrices": "samples/s01-r03/matrices.json",
+        "summary": "samples/s01-r03/summary.json",
+        "audit": "samples/s01-r03/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 4,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r04",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 5,
+      "matrixDurationsMs": {
+        "deliveries": 1.4605629999987286,
+        "stops": 1.3438959999984945
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r04/manifest.json",
+        "matrices": "samples/s01-r04/matrices.json",
+        "summary": "samples/s01-r04/summary.json",
+        "audit": "samples/s01-r04/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 5,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r05",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 5,
+      "matrixDurationsMs": {
+        "deliveries": 1.5028280000005907,
+        "stops": 1.3215540000001056
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r05/manifest.json",
+        "matrices": "samples/s01-r05/matrices.json",
+        "summary": "samples/s01-r05/summary.json",
+        "audit": "samples/s01-r05/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 6,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r06",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 5,
+      "matrixDurationsMs": {
+        "deliveries": 1.4673710000006395,
+        "stops": 1.59482300000127
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r06/manifest.json",
+        "matrices": "samples/s01-r06/matrices.json",
+        "summary": "samples/s01-r06/summary.json",
+        "audit": "samples/s01-r06/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 7,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r07",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4716730000000098,
+        "stops": 1.348546000001079
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r07/manifest.json",
+        "matrices": "samples/s01-r07/matrices.json",
+        "summary": "samples/s01-r07/summary.json",
+        "audit": "samples/s01-r07/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 8,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r08",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3550859999995737,
+        "stops": 1.2807630000024801
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r08/manifest.json",
+        "matrices": "samples/s01-r08/matrices.json",
+        "summary": "samples/s01-r08/summary.json",
+        "audit": "samples/s01-r08/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 9,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r09",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3083060000026308,
+        "stops": 1.2974240000003192
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r09/manifest.json",
+        "matrices": "samples/s01-r09/matrices.json",
+        "summary": "samples/s01-r09/summary.json",
+        "audit": "samples/s01-r09/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 10,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r10",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 0.2572729999992589,
+        "stops": 1.184240000002319
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r10/manifest.json",
+        "matrices": "samples/s01-r10/matrices.json",
+        "summary": "samples/s01-r10/summary.json",
+        "audit": "samples/s01-r10/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 11,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r11",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 1.3717590000014752,
+        "stops": 1.1821530000015628
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r11/manifest.json",
+        "matrices": "samples/s01-r11/matrices.json",
+        "summary": "samples/s01-r11/summary.json",
+        "audit": "samples/s01-r11/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 12,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r12",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4229030000024068,
+        "stops": 1.1747620000023744
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r12/manifest.json",
+        "matrices": "samples/s01-r12/matrices.json",
+        "summary": "samples/s01-r12/summary.json",
+        "audit": "samples/s01-r12/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 13,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r13",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3346490000039921,
+        "stops": 1.166137999993225
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r13/manifest.json",
+        "matrices": "samples/s01-r13/matrices.json",
+        "summary": "samples/s01-r13/summary.json",
+        "audit": "samples/s01-r13/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 14,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r14",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 1.2998079999961192,
+        "stops": 1.1831479999964358
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r14/manifest.json",
+        "matrices": "samples/s01-r14/matrices.json",
+        "summary": "samples/s01-r14/summary.json",
+        "audit": "samples/s01-r14/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 15,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r15",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4193860000013956,
+        "stops": 1.1849010000005364
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r15/manifest.json",
+        "matrices": "samples/s01-r15/matrices.json",
+        "summary": "samples/s01-r15/summary.json",
+        "audit": "samples/s01-r15/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 16,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r16",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.2945650000037858,
+        "stops": 1.1750319999991916
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r16/manifest.json",
+        "matrices": "samples/s01-r16/matrices.json",
+        "summary": "samples/s01-r16/summary.json",
+        "audit": "samples/s01-r16/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 17,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r17",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.2723610000030021,
+        "stops": 1.385150000001886
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r17/manifest.json",
+        "matrices": "samples/s01-r17/matrices.json",
+        "summary": "samples/s01-r17/summary.json",
+        "audit": "samples/s01-r17/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 18,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r18",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.428914000003715,
+        "stops": 1.1767260000051465
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r18/manifest.json",
+        "matrices": "samples/s01-r18/matrices.json",
+        "summary": "samples/s01-r18/summary.json",
+        "audit": "samples/s01-r18/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 19,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r19",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3909529999946244,
+        "stops": 1.2548939999978757
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r19/manifest.json",
+        "matrices": "samples/s01-r19/matrices.json",
+        "summary": "samples/s01-r19/summary.json",
+        "audit": "samples/s01-r19/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 20,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r20",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4005869999964489,
+        "stops": 1.1763670000000275
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r20/manifest.json",
+        "matrices": "samples/s01-r20/matrices.json",
+        "summary": "samples/s01-r20/summary.json",
+        "audit": "samples/s01-r20/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 21,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r21",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3284599999969942,
+        "stops": 1.193982999997388
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r21/manifest.json",
+        "matrices": "samples/s01-r21/matrices.json",
+        "summary": "samples/s01-r21/summary.json",
+        "audit": "samples/s01-r21/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 22,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r22",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3006749999985914,
+        "stops": 1.2750490000034915
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r22/manifest.json",
+        "matrices": "samples/s01-r22/matrices.json",
+        "summary": "samples/s01-r22/summary.json",
+        "audit": "samples/s01-r22/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 23,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r23",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.2967270000008284,
+        "stops": 1.2039999999979045
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r23/manifest.json",
+        "matrices": "samples/s01-r23/matrices.json",
+        "summary": "samples/s01-r23/summary.json",
+        "audit": "samples/s01-r23/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 24,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r24",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 1.4411440000039875,
+        "stops": 1.3134460000001127
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r24/manifest.json",
+        "matrices": "samples/s01-r24/matrices.json",
+        "summary": "samples/s01-r24/summary.json",
+        "audit": "samples/s01-r24/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 25,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r25",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.2417419999983395,
+        "stops": 1.3399250000074971
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r25/manifest.json",
+        "matrices": "samples/s01-r25/matrices.json",
+        "summary": "samples/s01-r25/summary.json",
+        "audit": "samples/s01-r25/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 26,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r26",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4386949999898206,
+        "stops": 1.1692890000122134
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r26/manifest.json",
+        "matrices": "samples/s01-r26/matrices.json",
+        "summary": "samples/s01-r26/summary.json",
+        "audit": "samples/s01-r26/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 27,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r27",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4293259999976726,
+        "stops": 1.3368119999940973
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r27/manifest.json",
+        "matrices": "samples/s01-r27/matrices.json",
+        "summary": "samples/s01-r27/summary.json",
+        "audit": "samples/s01-r27/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 28,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r28",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.2829669999919133,
+        "stops": 1.1700130000099307
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r28/manifest.json",
+        "matrices": "samples/s01-r28/matrices.json",
+        "summary": "samples/s01-r28/summary.json",
+        "audit": "samples/s01-r28/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 29,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r29",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.4194389999902342,
+        "stops": 1.165896000005887
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r29/manifest.json",
+        "matrices": "samples/s01-r29/matrices.json",
+        "summary": "samples/s01-r29/summary.json",
+        "audit": "samples/s01-r29/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "repetition": 30,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s01-r30",
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "status": "completed",
+      "scenarioFingerprint": "58c9c46795ac29f247be5b6be3f90c728b6f792b64d86a99b52e1dd7590b0ee8",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3946460000006482,
+        "stops": 1.2574380000005476
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s01-r30/manifest.json",
+        "matrices": "samples/s01-r30/matrices.json",
+        "summary": "samples/s01-r30/summary.json",
+        "audit": "samples/s01-r30/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 1,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r01",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 4,
+      "matrixDurationsMs": {
+        "deliveries": 1.3187270000053104,
+        "stops": 0.18088499999430496
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r01/manifest.json",
+        "matrices": "samples/s02-r01/matrices.json",
+        "summary": "samples/s02-r01/summary.json",
+        "audit": "samples/s02-r01/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 2,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r02",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.18656499999633525,
+        "stops": 0.26596600000630133
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r02/manifest.json",
+        "matrices": "samples/s02-r02/matrices.json",
+        "summary": "samples/s02-r02/summary.json",
+        "audit": "samples/s02-r02/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 3,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r03",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 3,
+      "matrixDurationsMs": {
+        "deliveries": 0.1769920000078855,
+        "stops": 0.17251999999280088
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r03/manifest.json",
+        "matrices": "samples/s02-r03/matrices.json",
+        "summary": "samples/s02-r03/summary.json",
+        "audit": "samples/s02-r03/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 4,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r04",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.12231599999358878,
+        "stops": 0.1040659999998752
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r04/manifest.json",
+        "matrices": "samples/s02-r04/matrices.json",
+        "summary": "samples/s02-r04/summary.json",
+        "audit": "samples/s02-r04/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 5,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r05",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.12686000000394415,
+        "stops": 0.10566600000311155
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r05/manifest.json",
+        "matrices": "samples/s02-r05/matrices.json",
+        "summary": "samples/s02-r05/summary.json",
+        "audit": "samples/s02-r05/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 6,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r06",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.14269199999398552,
+        "stops": 0.08667900000000373
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r06/manifest.json",
+        "matrices": "samples/s02-r06/matrices.json",
+        "summary": "samples/s02-r06/summary.json",
+        "audit": "samples/s02-r06/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 7,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r07",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.11565399999381043,
+        "stops": 0.10111899999901652
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r07/manifest.json",
+        "matrices": "samples/s02-r07/matrices.json",
+        "summary": "samples/s02-r07/summary.json",
+        "audit": "samples/s02-r07/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 8,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r08",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.11921099999744911,
+        "stops": 0.08174500000313856
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r08/manifest.json",
+        "matrices": "samples/s02-r08/matrices.json",
+        "summary": "samples/s02-r08/summary.json",
+        "audit": "samples/s02-r08/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 9,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r09",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.10280800001055468,
+        "stops": 0.08371799999440555
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r09/manifest.json",
+        "matrices": "samples/s02-r09/matrices.json",
+        "summary": "samples/s02-r09/summary.json",
+        "audit": "samples/s02-r09/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 10,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r10",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.12866300001041964,
+        "stops": 0.08178100000077393
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r10/manifest.json",
+        "matrices": "samples/s02-r10/matrices.json",
+        "summary": "samples/s02-r10/summary.json",
+        "audit": "samples/s02-r10/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 11,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r11",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.1165669999900274,
+        "stops": 0.08877799999027047
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r11/manifest.json",
+        "matrices": "samples/s02-r11/matrices.json",
+        "summary": "samples/s02-r11/summary.json",
+        "audit": "samples/s02-r11/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 12,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r12",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.10589700000127777,
+        "stops": 0.11970799999835435
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r12/manifest.json",
+        "matrices": "samples/s02-r12/matrices.json",
+        "summary": "samples/s02-r12/summary.json",
+        "audit": "samples/s02-r12/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 13,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r13",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.12485299998661503,
+        "stops": 0.10078400000929832
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r13/manifest.json",
+        "matrices": "samples/s02-r13/matrices.json",
+        "summary": "samples/s02-r13/summary.json",
+        "audit": "samples/s02-r13/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 14,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r14",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.16477599999052472,
+        "stops": 0.3385159999888856
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r14/manifest.json",
+        "matrices": "samples/s02-r14/matrices.json",
+        "summary": "samples/s02-r14/summary.json",
+        "audit": "samples/s02-r14/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 15,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r15",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.18550500000128523,
+        "stops": 0.312588999979198
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r15/manifest.json",
+        "matrices": "samples/s02-r15/matrices.json",
+        "summary": "samples/s02-r15/summary.json",
+        "audit": "samples/s02-r15/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 16,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r16",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.11837399998330511,
+        "stops": 0.08983000001171604
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r16/manifest.json",
+        "matrices": "samples/s02-r16/matrices.json",
+        "summary": "samples/s02-r16/summary.json",
+        "audit": "samples/s02-r16/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 17,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r17",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.1035400000109803,
+        "stops": 0.11830000000190921
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r17/manifest.json",
+        "matrices": "samples/s02-r17/matrices.json",
+        "summary": "samples/s02-r17/summary.json",
+        "audit": "samples/s02-r17/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 18,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r18",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.09545199997955933,
+        "stops": 0.12653000000864267
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r18/manifest.json",
+        "matrices": "samples/s02-r18/matrices.json",
+        "summary": "samples/s02-r18/summary.json",
+        "audit": "samples/s02-r18/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 19,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r19",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.09679000001051463,
+        "stops": 0.07576300000073388
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r19/manifest.json",
+        "matrices": "samples/s02-r19/matrices.json",
+        "summary": "samples/s02-r19/summary.json",
+        "audit": "samples/s02-r19/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 20,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r20",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.08484699999098666,
+        "stops": 0.07405699999071658
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r20/manifest.json",
+        "matrices": "samples/s02-r20/matrices.json",
+        "summary": "samples/s02-r20/summary.json",
+        "audit": "samples/s02-r20/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 21,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r21",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.09548899999936111,
+        "stops": 0.3400250000122469
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r21/manifest.json",
+        "matrices": "samples/s02-r21/matrices.json",
+        "summary": "samples/s02-r21/summary.json",
+        "audit": "samples/s02-r21/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 22,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r22",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.09267300000647083,
+        "stops": 0.26809999998658895
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r22/manifest.json",
+        "matrices": "samples/s02-r22/matrices.json",
+        "summary": "samples/s02-r22/summary.json",
+        "audit": "samples/s02-r22/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 23,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r23",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.07516300000133924,
+        "stops": 0.07505499999388121
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r23/manifest.json",
+        "matrices": "samples/s02-r23/matrices.json",
+        "summary": "samples/s02-r23/summary.json",
+        "audit": "samples/s02-r23/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 24,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r24",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.07669099999475293,
+        "stops": 0.06738600000971928
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r24/manifest.json",
+        "matrices": "samples/s02-r24/matrices.json",
+        "summary": "samples/s02-r24/summary.json",
+        "audit": "samples/s02-r24/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 25,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r25",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.07698099999106489,
+        "stops": 0.08045400000992231
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r25/manifest.json",
+        "matrices": "samples/s02-r25/matrices.json",
+        "summary": "samples/s02-r25/summary.json",
+        "audit": "samples/s02-r25/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 26,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r26",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.09050299998489209,
+        "stops": 0.09983200000715442
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r26/manifest.json",
+        "matrices": "samples/s02-r26/matrices.json",
+        "summary": "samples/s02-r26/summary.json",
+        "audit": "samples/s02-r26/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 27,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r27",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.08515699999406934,
+        "stops": 0.06722399999853224
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r27/manifest.json",
+        "matrices": "samples/s02-r27/matrices.json",
+        "summary": "samples/s02-r27/summary.json",
+        "audit": "samples/s02-r27/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 28,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r28",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.08294900000328198,
+        "stops": 0.06838700000662357
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r28/manifest.json",
+        "matrices": "samples/s02-r28/matrices.json",
+        "summary": "samples/s02-r28/summary.json",
+        "audit": "samples/s02-r28/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 29,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r29",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 2,
+      "matrixDurationsMs": {
+        "deliveries": 0.07503900001756847,
+        "stops": 0.06469300002208911
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r29/manifest.json",
+        "matrices": "samples/s02-r29/matrices.json",
+        "summary": "samples/s02-r29/summary.json",
+        "audit": "samples/s02-r29/audit.json"
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "repetition": 30,
+      "runId": "benchmark-series-2026-10-12T01-40-27-222Z-s02-r30",
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "status": "completed",
+      "scenarioFingerprint": "62814c27f610491eae99a422e9f07a643f8b888d7490150b592bf67771b4d52e",
+      "roadGraphFingerprint": "dd64e5439f4fbac7a7a58f74eab086b896ed7f4f202fdb45b6f76002040fd36d",
+      "formulaFingerprint": "c8ae1a57f4acdccf0c257a2be01e5887aae638a9c69ab47735223272667efb81",
+      "commonPreparationMs": 1,
+      "matrixDurationsMs": {
+        "deliveries": 0.1052849999978207,
+        "stops": 0.06989399998565204
+      },
+      "solverHealth": {
+        "available": true,
+        "version": "9.15.6755"
+      },
+      "attemptCount": 10,
+      "failedAttemptCount": 0,
+      "classification": "comportamento normal",
+      "artifacts": {
+        "manifest": "samples/s02-r30/manifest.json",
+        "matrices": "samples/s02-r30/matrices.json",
+        "summary": "samples/s02-r30/summary.json",
+        "audit": "samples/s02-r30/audit.json"
+      }
+    }
+  ],
+  "aggregates": [
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "nearest-neighbor-road-v1",
+      "recipeName": "Vizinho Mais Próximo (Nearest Neighbor)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28,
+          "p95": 28,
+          "p95Comparable": true,
+          "min": 28,
+          "max": 28
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 2
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "cheapest-insertion-road-v1",
+      "recipeName": "Inserção Mais Econômica (Cheapest Insertion)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 84,
+          "p95": 84,
+          "p95Comparable": true,
+          "min": 84,
+          "max": 84
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "relocate-v1",
+      "recipeName": "Relocate / Or-opt 1 (com Construtor NN)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 84,
+          "p95": 84,
+          "p95Comparable": true,
+          "min": 84,
+          "max": 84
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "nearest-neighbor-grouped-v1",
+      "recipeName": "Vizinho Mais Próximo sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28,
+          "p95": 28,
+          "p95Comparable": true,
+          "min": 28,
+          "max": 28
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "cheapest-insertion-grouped-v1",
+      "recipeName": "Inserção Mais Econômica sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 154,
+          "p95": 154,
+          "p95Comparable": true,
+          "min": 154,
+          "max": 154
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "relocate-grouped-v1",
+      "recipeName": "Relocate / Or-opt 1 sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 84,
+          "p95": 84,
+          "p95Comparable": true,
+          "min": 84,
+          "max": 84
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "ortools-ind-duration-1s",
+      "recipeName": "OR-Tools Ind (Tempo 1s)",
+      "category": "ortools",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1,
+          "p95": 10,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 40
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 2,
+          "p95": 4,
+          "p95Comparable": true,
+          "min": 2,
+          "max": 11
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "ortools-ind-distance-1s",
+      "recipeName": "OR-Tools Ind (Distância 1s)",
+      "category": "ortools",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 10
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 2,
+          "p95": 3,
+          "p95Comparable": true,
+          "min": 2,
+          "max": 4
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "ortools-grp-duration-1s",
+      "recipeName": "OR-Tools Grp (Tempo 1s)",
+      "category": "ortools",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1,
+          "p95": 10,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 10
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 2,
+          "p95": 4,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 4
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "scenarioIndex": 1,
+      "scenarioPath": "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "recipeId": "ortools-grp-distance-1s",
+      "recipeName": "OR-Tools Grp (Distância 1s)",
+      "category": "ortools",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 58500,
+          "p95": 58500,
+          "p95Comparable": true,
+          "min": 58500,
+          "max": 58500
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 10
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 2,
+          "p95": 3,
+          "p95Comparable": true,
+          "min": 1,
+          "max": 5
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "nearest-neighbor-road-v1",
+      "recipeName": "Vizinho Mais Próximo (Nearest Neighbor)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 3,
+          "p95": 3,
+          "p95Comparable": true,
+          "min": 3,
+          "max": 3
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "cheapest-insertion-road-v1",
+      "recipeName": "Inserção Mais Econômica (Cheapest Insertion)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 4,
+          "p95": 4,
+          "p95Comparable": true,
+          "min": 4,
+          "max": 4
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "relocate-v1",
+      "recipeName": "Relocate / Or-opt 1 (com Construtor NN)",
+      "category": "baseline",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 9,
+          "p95": 9,
+          "p95Comparable": true,
+          "min": 9,
+          "max": 9
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "nearest-neighbor-grouped-v1",
+      "recipeName": "Vizinho Mais Próximo sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 620,
+          "p95": 620,
+          "p95Comparable": true,
+          "min": 620,
+          "max": 620
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 270,
+          "p95": 270,
+          "p95Comparable": true,
+          "min": 270,
+          "max": 270
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 38,
+          "p95": 38,
+          "p95Comparable": true,
+          "min": 38,
+          "max": 38
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 3,
+          "p95": 3,
+          "p95Comparable": true,
+          "min": 3,
+          "max": 3
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 0,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 0
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "cheapest-insertion-grouped-v1",
+      "recipeName": "Inserção Mais Econômica sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 9,
+          "p95": 9,
+          "p95Comparable": true,
+          "min": 9,
+          "max": 9
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "relocate-grouped-v1",
+      "recipeName": "Relocate / Or-opt 1 sobre Paradas",
+      "category": "baseline",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 620,
+          "p95": 620,
+          "p95Comparable": true,
+          "min": 620,
+          "max": 620
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 270,
+          "p95": 270,
+          "p95Comparable": true,
+          "min": 270,
+          "max": 270
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 38,
+          "p95": 38,
+          "p95Comparable": true,
+          "min": 38,
+          "max": 38
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 9,
+          "p95": 9,
+          "p95Comparable": true,
+          "min": 9,
+          "max": 9
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 0,
+          "p95": 1,
+          "p95Comparable": true,
+          "min": 0,
+          "max": 1
+        },
+        "solveDurationMs": {
+          "n": 0,
+          "attempted": 30,
+          "missing": 30,
+          "p50": null,
+          "p95": null,
+          "p95Comparable": false,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "ortools-ind-duration-1s",
+      "recipeName": "OR-Tools Ind (Tempo 1s)",
+      "category": "ortools",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 10000,
+          "p95": 10000,
+          "p95Comparable": true,
+          "min": 10000,
+          "max": 10010
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1002,
+          "p95": 1003,
+          "p95Comparable": true,
+          "min": 1002,
+          "max": 1003
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1000,
+          "p95": 1000,
+          "p95Comparable": true,
+          "min": 1000,
+          "max": 1001
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "ortools-ind-distance-1s",
+      "recipeName": "OR-Tools Ind (Distância 1s)",
+      "category": "ortools",
+      "groupingMode": "individual",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 10000,
+          "p95": 10000,
+          "p95Comparable": true,
+          "min": 10000,
+          "max": 10000
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1002,
+          "p95": 1003,
+          "p95Comparable": true,
+          "min": 1002,
+          "max": 1003
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1000,
+          "p95": 1000,
+          "p95Comparable": true,
+          "min": 1000,
+          "max": 1000
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "ortools-grp-duration-1s",
+      "recipeName": "OR-Tools Grp (Tempo 1s)",
+      "category": "ortools",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 10000,
+          "p95": 10000,
+          "p95Comparable": true,
+          "min": 10000,
+          "max": 10010
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1002,
+          "p95": 1003,
+          "p95Comparable": true,
+          "min": 1002,
+          "max": 1003
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1000,
+          "p95": 1000,
+          "p95Comparable": true,
+          "min": 1000,
+          "max": 1001
+        }
+      }
+    },
+    {
+      "scenarioIndex": 2,
+      "scenarioPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "recipeId": "ortools-grp-distance-1s",
+      "recipeName": "OR-Tools Grp (Distância 1s)",
+      "category": "ortools",
+      "groupingMode": "grouped",
+      "attempted": 30,
+      "failedAttempts": 0,
+      "classification": "comportamento normal",
+      "metrics": {
+        "score": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 610.799999999976,
+          "p95": 610.799999999976,
+          "p95Comparable": true,
+          "min": 610.799999999976,
+          "max": 610.799999999976
+        },
+        "vehicleDistanceMeters": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 199.99999999983308,
+          "p95": 199.99999999983308,
+          "p95Comparable": true,
+          "min": 199.99999999983308,
+          "max": 199.99999999983308
+        },
+        "vehicleTravelSeconds": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 28.799999999975963,
+          "p95": 28.799999999975963,
+          "p95Comparable": true,
+          "min": 28.799999999975963,
+          "max": 28.799999999975963
+        },
+        "operationsUsed": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 10000,
+          "p95": 10000,
+          "p95Comparable": true,
+          "min": 10000,
+          "max": 10000
+        },
+        "executionDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1002,
+          "p95": 1003,
+          "p95Comparable": true,
+          "min": 1002,
+          "max": 1003
+        },
+        "solveDurationMs": {
+          "n": 30,
+          "attempted": 30,
+          "missing": 0,
+          "p50": 1000,
+          "p95": 1000,
+          "p95Comparable": true,
+          "min": 1000,
+          "max": 1000
+        }
+      }
+    }
+  ],
+  "control": {
+    "deliveryCount": 3,
+    "packageCount": 5,
+    "classification": "comportamento normal"
+  },
+  "configuration": {
+    "schemaVersion": 1,
+    "seriesId": "benchmark-series-2026-10-12T01-40-27-222Z",
+    "createdAt": "2026-10-12T01:40:27.222Z",
+    "runs": 30,
+    "timeLimitSec": 1,
+    "scenarioPaths": [
+      "__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      ".mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json"
+    ],
+    "scenarioSha256": [
+      "cc2844bcd45f3b11e6d79589d42f6a20fed021cb7b4ec8673fd2e3b6a57c2adc",
+      "1c3e42e4ec0823a947e86ca6b14687a7e1e7a82d5fe589a3724f73557272c080"
+    ],
+    "roadGraphPath": ".mentor-saidas/routing-lab/TASK-RF-095/control/graph.json",
+    "roadGraphSha256": "4f25383e9711a4199e1c0121fa979910e9e675cf1d27b3cd4c348cab80edd811",
+    "serviceBaseUrl": "http://127.0.0.1:5050",
+    "motor": "local",
+    "formulaId": "preset-modeled-time",
+    "costMetrics": [
+      "duration",
+      "distance"
+    ],
+    "includeIndividual": true,
+    "includeGrouped": true,
+    "environment": {
+      "node": "v26.10.0",
+      "platform": "linux",
+      "release": "7.0.0-38-generic",
+      "arch": "x64",
+      "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+      "logicalCpuCount": 12
+    }
+  }
+}

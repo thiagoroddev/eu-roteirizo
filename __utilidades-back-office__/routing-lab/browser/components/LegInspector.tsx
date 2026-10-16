@@ -5,7 +5,7 @@
  * e modo expandido com telemetria analítica completa e relatório para IA.
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
@@ -122,6 +122,10 @@ export const LegInspector = ({
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
 
+  useEffect(() => {
+    setIsExpanded(initialExpanded);
+  }, [initialExpanded]);
+
   // Se houver parada focada, exibe o painel de inspeção de parada com navegação entre endereços
   if (focusedStop) {
     const {
@@ -147,9 +151,9 @@ export const LegInspector = ({
     const hasNextAddr = onNextAddress !== undefined && activeAddrIdx < totalAddr - 1;
 
     return (
-      <div className="p-3 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-2xl text-xs space-y-2.5 select-none max-w-sm w-full animate-in fade-in duration-150">
+      <div className="h-[460px] p-3 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-2xl text-xs flex flex-col select-none max-w-sm w-full animate-in fade-in duration-150">
         {/* Cabeçalho com Título, Ações e Navegação de Endereços */}
-        <div className="border-b border-border pb-2 space-y-1.5">
+        <div className="border-b border-border pb-2 space-y-1.5 shrink-0">
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 font-semibold text-foreground min-w-0">
               <MapPin className="h-4 w-4 text-orange-500 shrink-0" aria-hidden="true" />
@@ -231,84 +235,86 @@ export const LegInspector = ({
           </div>
         </div>
 
-        {/* Trecho Pedestre De ➔ Para (empilhados verticalmente sem truncamento) */}
-        {legFrom && legTo && (
-          <div className="bg-muted/40 p-2 rounded space-y-1.5 text-xs border border-border/40 font-mono">
-            <div className="flex items-start gap-1.5 leading-tight text-foreground">
-              <span className="shrink-0">{activeAddrIdx === 0 ? "🚗" : "📍"}</span>
-              <span className="font-medium break-words">{legFrom}</span>
+        <div className="flex-1 overflow-y-auto min-h-0 space-y-2.5 pr-1 pt-2.5">
+          {/* Trecho Pedestre De ➔ Para (empilhados verticalmente sem truncamento) */}
+          {legFrom && legTo && (
+            <div className="bg-muted/40 p-2 rounded space-y-1.5 text-xs border border-border/40 font-mono">
+              <div className="flex items-start gap-1.5 leading-tight text-foreground">
+                <span className="shrink-0">{activeAddrIdx === 0 ? "🚗" : "📍"}</span>
+                <span className="font-medium break-words">{legFrom}</span>
+              </div>
+              <div className="flex items-start gap-1.5 leading-tight text-foreground">
+                <span className="shrink-0 text-emerald-600 dark:text-emerald-400">➔</span>
+                <span className="font-medium break-words">{legTo}</span>
+              </div>
             </div>
-            <div className="flex items-start gap-1.5 leading-tight text-foreground">
-              <span className="shrink-0 text-emerald-600 dark:text-emerald-400">➔</span>
-              <span className="font-medium break-words">{legTo}</span>
-            </div>
-          </div>
-        )}
+          )}
 
-        {legFromCoordinate && legToCoordinate && (
-          <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
-            <a href={googleMapsDirectionsUrl(legFromCoordinate, legToCoordinate, "walking")} target="_blank" rel="noopener noreferrer" title="Abrir trajeto a pé no Google Maps em uma nova aba">
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              <span>Comparar no Google Maps</span>
-            </a>
-          </Button>
-        )}
+          {legFromCoordinate && legToCoordinate && (
+            <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
+              <a href={googleMapsDirectionsUrl(legFromCoordinate, legToCoordinate, "walking")} target="_blank" rel="noopener noreferrer" title="Abrir trajeto a pé no Google Maps em uma nova aba">
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <span>Comparar no Google Maps</span>
+              </a>
+            </Button>
+          )}
 
-        {/* Métricas do Trecho a Pé do Endereço Focal: como a conta usou, rede + trecho final (TASK-BG-043) */}
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
-          {walkLeg ? (
-            (() => {
-              const totalSec = Math.round(walkLeg.totalSeconds);
-              const netSec = Math.round((walkLeg.networkMeters / (walkLeg.totalMeters || 1)) * walkLeg.totalSeconds);
-              const fromSec = walkLeg.finalLegFromMeters > 0 ? Math.round((walkLeg.finalLegFromMeters / (walkLeg.totalMeters || 1)) * walkLeg.totalSeconds) : 0;
-              const toSec = walkLeg.finalLegToMeters > 0 ? Math.max(0, totalSec - netSec - fromSec) : 0;
+          {/* Métricas do Trecho a Pé do Endereço Focal: como a conta usou, rede + trecho final (TASK-BG-043) */}
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
+            {walkLeg ? (
+              (() => {
+                const totalSec = Math.round(walkLeg.totalSeconds);
+                const netSec = Math.round((walkLeg.networkMeters / (walkLeg.totalMeters || 1)) * walkLeg.totalSeconds);
+                const fromSec = walkLeg.finalLegFromMeters > 0 ? Math.round((walkLeg.finalLegFromMeters / (walkLeg.totalMeters || 1)) * walkLeg.totalSeconds) : 0;
+                const toSec = walkLeg.finalLegToMeters > 0 ? Math.max(0, totalSec - netSec - fromSec) : 0;
 
-              return (
-                <>
-                  <div>
-                    <span>Distância total do trecho:</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.totalMeters)}</strong>
-                  </div>
-                  <div>
-                    <span>Tempo total do trecho:</span> <strong className="text-foreground font-mono">{formatDuration(walkLeg.totalSeconds)}</strong>
-                  </div>
-                  <div className="col-span-2 text-[10px] space-y-0.5 border-t border-border/30 pt-1 mt-0.5">
-                    {walkLeg.finalLegFromMeters > 0 && (
-                      <div>
-                        <span>• Saída (pino ➔ rua):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegFromMeters)}</strong> ({formatDuration(fromSec)})
-                      </div>
-                    )}
+                return (
+                  <>
                     <div>
-                      <span>• Pela rede{isWalkingStreet ? "" : " (estimada)"}:</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.networkMeters)}</strong> (
-                      {formatDuration(netSec)})
+                      <span>Distância total do trecho:</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.totalMeters)}</strong>
                     </div>
-                    {walkLeg.finalLegToMeters > 0 && (
+                    <div>
+                      <span>Tempo total do trecho:</span> <strong className="text-foreground font-mono">{formatDuration(walkLeg.totalSeconds)}</strong>
+                    </div>
+                    <div className="col-span-2 text-[10px] space-y-0.5 border-t border-border/30 pt-1 mt-0.5">
+                      {walkLeg.finalLegFromMeters > 0 && (
+                        <div>
+                          <span>• Saída (pino ➔ rua):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegFromMeters)}</strong> ({formatDuration(fromSec)})
+                        </div>
+                      )}
                       <div>
-                        <span>• Chegada (rua ➔ pino):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegToMeters)}</strong> ({formatDuration(toSec)})
+                        <span>• Pela rede{isWalkingStreet ? "" : " (estimada)"}:</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.networkMeters)}</strong> (
+                        {formatDuration(netSec)})
                       </div>
-                    )}
-                  </div>
-                </>
-              );
-            })()
-          ) : (
-            <>
-              <div>
-                <span>Distância de caminhada ({isWalkingStreet ? "malha viária" : "linha reta/aérea"}):</span>{" "}
-                <strong className="text-foreground font-mono">{formatDist(walkingDistanceMeters)}</strong>
-              </div>
-              <div>
-                <span>Tempo de caminhada:</span> <strong className="text-foreground font-mono">{formatDuration(walkingDurationSeconds)}</strong>
-              </div>
-            </>
+                      {walkLeg.finalLegToMeters > 0 && (
+                        <div>
+                          <span>• Chegada (rua ➔ pino):</span> <strong className="text-foreground font-mono">{formatDist(walkLeg.finalLegToMeters)}</strong> ({formatDuration(toSec)})
+                        </div>
+                      )}
+                    </div>
+                  </>
+                );
+              })()
+            ) : (
+              <>
+                <div>
+                  <span>Distância de caminhada ({isWalkingStreet ? "malha viária" : "linha reta/aérea"}):</span>{" "}
+                  <strong className="text-foreground font-mono">{formatDist(walkingDistanceMeters)}</strong>
+                </div>
+                <div>
+                  <span>Tempo de caminhada:</span> <strong className="text-foreground font-mono">{formatDuration(walkingDurationSeconds)}</strong>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Vias Percorridas a Pé no Trecho */}
+          {streetNames && streetNames.length > 0 && (
+            <div className="text-[11px] bg-muted/30 p-1.5 px-2 rounded border border-border/50 text-muted-foreground">
+              <span className="font-semibold text-foreground">Vias a pé:</span> <span className="text-foreground/90 font-medium italic">{streetNames.join(" ➔ ")}</span>
+            </div>
           )}
         </div>
-
-        {/* Vias Percorridas a Pé no Trecho */}
-        {streetNames && streetNames.length > 0 && (
-          <div className="text-[11px] bg-muted/30 p-1.5 px-2 rounded border border-border/50 text-muted-foreground">
-            <span className="font-semibold text-foreground">Vias a pé:</span> <span className="text-foreground/90 font-medium italic">{streetNames.join(" ➔ ")}</span>
-          </div>
-        )}
       </div>
     );
   }
@@ -328,9 +334,9 @@ export const LegInspector = ({
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
   if (!isExpanded) {
     return (
-      <div className="p-1.5 px-2.5 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-xl flex items-center gap-2 text-xs select-none">
+      <div className="h-14 p-1.5 px-2.5 rounded-lg border border-border bg-card/95 backdrop-blur-md shadow-xl flex items-center gap-2 text-xs select-none max-w-xl w-auto">
         {/* Controles de Navegação < Trecho X/Y > */}
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5 shrink-0">
           <Button type="button" variant="outline" size="icon" onClick={onPrevLeg} disabled={!hasPrev} aria-label="Trecho anterior" title="Navegar para o trecho anterior" className="h-6 w-6 rounded">
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
@@ -342,24 +348,24 @@ export const LegInspector = ({
           </Button>
         </div>
 
-        {/* Resumo De ➔ Para (empilhado verticalmente sem corte de endereço) */}
-        <div className="flex flex-col gap-0.5 font-mono text-[11px] text-muted-foreground border-l border-border pl-2 min-w-0 max-w-xs">
-          <div className="flex items-start gap-1 text-foreground font-medium" title={fromLabel}>
+        {/* Resumo De ➔ Para (empilhado verticalmente com altura fixa e truncate) */}
+        <div className="flex flex-col justify-center gap-0.5 font-mono text-[11px] text-muted-foreground border-l border-border pl-2 min-w-0 max-w-xs overflow-hidden">
+          <div className="flex items-center gap-1 text-foreground font-medium truncate" title={fromLabel}>
             <span className="shrink-0">🚗</span>
-            <span className="break-words leading-tight">{fromLabel}</span>
+            <span className="truncate whitespace-nowrap leading-tight">{fromLabel}</span>
           </div>
-          <div className="flex items-start gap-1 text-foreground font-medium" title={toLabel}>
+          <div className="flex items-center gap-1 text-foreground font-medium truncate" title={toLabel}>
             <span className="shrink-0 text-emerald-600 dark:text-emerald-400">➔</span>
-            <span className="break-words leading-tight">{toLabel}</span>
+            <span className="truncate whitespace-nowrap leading-tight">{toLabel}</span>
           </div>
         </div>
-        <div className="flex flex-col text-[10px] text-foreground font-semibold border-l border-border pl-1.5 leading-tight whitespace-nowrap">
+        <div className="flex flex-col justify-center text-[10px] text-foreground font-semibold border-l border-border pl-1.5 leading-tight whitespace-nowrap shrink-0">
           <span>{(leg.vehicleDistanceMeters / 1000).toFixed(2)} km</span>
           <span className="text-muted-foreground font-normal">({formatEstimatedMinutes(leg.vehicleDurationSeconds)})</span>
         </div>
 
         {/* Botão de Inspecionar Endereços da Parada, Expansão e Fechar */}
-        <div className="flex items-center gap-1 border-l border-border pl-1.5 ml-auto">
+        <div className="flex items-center gap-1 border-l border-border pl-1.5 ml-auto shrink-0">
           {onInspectStopAddresses && (
             <Button
               type="button"
@@ -396,9 +402,9 @@ export const LegInspector = ({
 
   // 2. Modo Expandido: Card rico com todas as métricas analíticas e vias
   return (
-    <div className="p-3 rounded-lg border border-border bg-card shadow-2xl space-y-2.5 text-xs max-w-md w-full animate-in fade-in duration-150">
+    <div className="h-[460px] p-3 rounded-lg border border-border bg-card shadow-2xl flex flex-col text-xs max-w-lg w-full animate-in fade-in duration-150">
       {/* Cabeçalho com Navegação Integrada e Ações */}
-      <div className="flex items-center justify-between border-b border-border pb-2">
+      <div className="flex items-center justify-between border-b border-border pb-2 shrink-0">
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
           <Info className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
           <div className="flex items-center gap-1">
@@ -454,124 +460,126 @@ export const LegInspector = ({
         </div>
       </div>
 
-      {/* Trajeto De ➔ Para (empilhado verticalmente sem corte) */}
-      <div className="bg-muted/40 p-2 rounded space-y-1.5 text-xs border border-border/40 font-mono">
-        <div className="flex items-start gap-1.5 leading-tight text-foreground">
-          <span className="shrink-0">🚗</span>
-          <span className="font-medium break-words">{fromLabel}</span>
+      <div className="flex-1 overflow-y-auto min-h-0 space-y-2.5 pr-1 pt-2.5">
+        {/* Trajeto De ➔ Para (empilhado verticalmente com truncate) */}
+        <div className="bg-muted/40 p-2 rounded space-y-1.5 text-xs border border-border/40 font-mono shrink-0">
+          <div className="flex items-start gap-1.5 leading-tight text-foreground" title={fromLabel}>
+            <span className="shrink-0">🚗</span>
+            <span className="font-medium truncate whitespace-nowrap">{fromLabel}</span>
+          </div>
+          <div className="flex items-start gap-1.5 leading-tight text-foreground" title={toLabel}>
+            <span className="shrink-0 text-emerald-600 dark:text-emerald-400">➔</span>
+            <span className="font-medium truncate whitespace-nowrap">{toLabel}</span>
+          </div>
         </div>
-        <div className="flex items-start gap-1.5 leading-tight text-foreground">
-          <span className="shrink-0 text-emerald-600 dark:text-emerald-400">➔</span>
-          <span className="font-medium break-words">{toLabel}</span>
-        </div>
-      </div>
 
-      {vehicleFromCoordinate && vehicleToCoordinate && (
-        <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
-          <a
-            href={googleMapsDirectionsUrl(vehicleFromCoordinate, vehicleToCoordinate, "driving")}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Abrir trajeto de veículo no Google Maps em uma nova aba"
+        {vehicleFromCoordinate && vehicleToCoordinate && (
+          <Button asChild variant="outline" size="sm" className="w-full h-7 text-[10px] font-semibold">
+            <a
+              href={googleMapsDirectionsUrl(vehicleFromCoordinate, vehicleToCoordinate, "driving")}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abrir trajeto de veículo no Google Maps em uma nova aba"
+            >
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <span>Comparar no Google Maps</span>
+            </a>
+          </Button>
+        )}
+
+        {/* Botão de Ação Rápida para Inspecionar Endereços da Parada de Destino (se for parada agrupada) */}
+        {onInspectStopAddresses && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onInspectStopAddresses}
+            className="w-full h-8 border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-semibold text-xs flex items-center justify-center gap-1.5"
           >
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            <span>Comparar no Google Maps</span>
-          </a>
-        </Button>
-      )}
+            <MapPin className="h-3.5 w-3.5 text-orange-500" />
+            <span>Inspecionar Endereços desta Parada a Pé</span>
+          </Button>
+        )}
 
-      {/* Botão de Ação Rápida para Inspecionar Endereços da Parada de Destino (se for parada agrupada) */}
-      {onInspectStopAddresses && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onInspectStopAddresses}
-          className="w-full h-8 border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 font-semibold text-xs flex items-center justify-center gap-1.5"
-        >
-          <MapPin className="h-3.5 w-3.5 text-orange-500" />
-          <span>Inspecionar Endereços desta Parada a Pé</span>
-        </Button>
-      )}
+        {/* Grid de Métricas Principais */}
+        <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
+          <div>
+            <span>Distância de veículo ({isEstimated ? "linha reta/aérea" : "malha viária"}):</span>{" "}
+            <strong className="text-foreground font-mono">
+              {(leg.vehicleDistanceMeters / 1000).toFixed(2)} km ({leg.vehicleDistanceMeters.toFixed(0)}m)
+            </strong>
+          </div>
+          <div>
+            <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
+          </div>
+          {leg.toDeliveryId && leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0) > 0 && (
+            // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo: rede até o ponto em
+            // frente ao endereço + trecho final até o pino (TASK-BG-035, TASK-BG-043).
+            <div className="col-span-2">
+              <span>Caminhada da âncora ao endereço:</span> <strong className="text-foreground font-mono">{Math.round(leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0))} m (ida e volta)</strong>
+              {leg.accessWalkMeters !== undefined && (
+                <span className="text-[10px]">
+                  {" "}
+                  (rede {Math.round(leg.walkDistanceMeters)} m · trecho final {Math.round(leg.accessWalkMeters)} m)
+                </span>
+              )}
+            </div>
+          )}
+          <div>
+            <span>Pontos no traçado:</span> <strong className="text-foreground font-mono">{leg.vehiclePathCoordinates.length}</strong>
+          </div>
+          <div>
+            <span>Status:</span>{" "}
+            <strong className={isEstimated ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}>
+              {leg.streetNames?.includes("Conexão Geodésica Estimada") ? "Estimativa Geodésica (Linha Reta)" : leg.status === "connected" ? "Conectado à via" : "Estimado"}
+            </strong>
+          </div>
+        </div>
 
-      {/* Grid de Métricas Principais */}
-      <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
-        <div>
-          <span>Distância de veículo ({isEstimated ? "linha reta/aérea" : "malha viária"}):</span>{" "}
-          <strong className="text-foreground font-mono">
-            {(leg.vehicleDistanceMeters / 1000).toFixed(2)} km ({leg.vehicleDistanceMeters.toFixed(0)}m)
-          </strong>
-        </div>
-        <div>
-          <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
-        </div>
-        {leg.toDeliveryId && leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0) > 0 && (
-          // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo: rede até o ponto em
-          // frente ao endereço + trecho final até o pino (TASK-BG-035, TASK-BG-043).
-          <div className="col-span-2">
-            <span>Caminhada da âncora ao endereço:</span> <strong className="text-foreground font-mono">{Math.round(leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0))} m (ida e volta)</strong>
-            {leg.accessWalkMeters !== undefined && (
-              <span className="text-[10px]">
-                {" "}
-                (rede {Math.round(leg.walkDistanceMeters)} m · trecho final {Math.round(leg.accessWalkMeters)} m)
-              </span>
+        {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
+        {leg.timeBreakdown && (
+          <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded space-y-1">
+            <div data-testid="leg-time-breakdown">
+              <span className="font-medium text-foreground">Tempo do trecho por tipo: </span>
+              <span>{timeBreakdownLines(leg.timeBreakdown).join(" · ")}</span>
+            </div>
+            {leg.timeEvents && leg.timeEvents.length > 0 && (
+              <ol className="list-decimal pl-4 space-y-0.5">
+                {leg.timeEvents.map((event, i) => (
+                  <li key={i} data-testid="leg-time-event">
+                    {TIME_EVENT_LABELS[event.kind]} aos {Math.round(event.atMeters)} m ({Math.round(event.atSeconds)} s)
+                    {event.kind === "signal" ? (event.toStreet ? ` · ${event.toStreet}` : "") : ` · ${event.fromStreet ?? "?"} ➔ ${event.toStreet ?? "?"}`} · +{Math.round(event.seconds)} s
+                    {event.kind === "signal" && leg.timeBreakdown?.source === "valhalla" ? ` (${VALHALLA_SIGNALS_NOTE})` : ""}
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
         )}
-        <div>
-          <span>Pontos no traçado:</span> <strong className="text-foreground font-mono">{leg.vehiclePathCoordinates.length}</strong>
-        </div>
-        <div>
-          <span>Status:</span>{" "}
-          <strong className={isEstimated ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}>
-            {leg.streetNames?.includes("Conexão Geodésica Estimada") ? "Estimativa Geodésica (Linha Reta)" : leg.status === "connected" ? "Conectado à via" : "Estimado"}
-          </strong>
-        </div>
-      </div>
 
-      {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
-      {leg.timeBreakdown && (
-        <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded space-y-1">
-          <div data-testid="leg-time-breakdown">
-            <span className="font-medium text-foreground">Tempo do trecho por tipo: </span>
-            <span>{timeBreakdownLines(leg.timeBreakdown).join(" · ")}</span>
+        {/* Nomes das Vias */}
+        {leg.streetNames && leg.streetNames.length > 0 && (
+          <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
+            <span className="font-medium text-foreground">Vias percorridas: </span>
+            <span>{leg.streetNames.join(" ➔ ")}</span>
           </div>
-          {leg.timeEvents && leg.timeEvents.length > 0 && (
-            <ol className="list-decimal pl-4 space-y-0.5">
-              {leg.timeEvents.map((event, i) => (
-                <li key={i} data-testid="leg-time-event">
-                  {TIME_EVENT_LABELS[event.kind]} aos {Math.round(event.atMeters)} m ({Math.round(event.atSeconds)} s)
-                  {event.kind === "signal" ? (event.toStreet ? ` · ${event.toStreet}` : "") : ` · ${event.fromStreet ?? "?"} ➔ ${event.toStreet ?? "?"}`} · +{Math.round(event.seconds)} s
-                  {event.kind === "signal" && leg.timeBreakdown?.source === "valhalla" ? ` (${VALHALLA_SIGNALS_NOTE})` : ""}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+        )}
 
-      {/* Nomes das Vias */}
-      {leg.streetNames && leg.streetNames.length > 0 && (
-        <div className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded">
-          <span className="font-medium text-foreground">Vias percorridas: </span>
-          <span>{leg.streetNames.join(" ➔ ")}</span>
-        </div>
-      )}
+        {/* Avisos Técnicos de Traçado */}
+        {leg.streetNames?.includes("Conexão Geodésica Estimada") && (
+          <div className="p-2 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-start gap-1.5 font-medium">
+            <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-500 shrink-0" />
+            <span>Malha viária OSM não carregada para esta região: este trecho é uma linha reta aproximada.</span>
+          </div>
+        )}
 
-      {/* Avisos Técnicos de Traçado */}
-      {leg.streetNames?.includes("Conexão Geodésica Estimada") && (
-        <div className="p-2 rounded bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] flex items-start gap-1.5 font-medium">
-          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-500 shrink-0" />
-          <span>Malha viária OSM não carregada para esta região: este trecho é uma linha reta aproximada.</span>
-        </div>
-      )}
-
-      {leg.vehiclePathCoordinates.length <= 1 && (
-        <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-[11px] flex items-start gap-1.5">
-          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 shrink-0" />
-          <span>Trecho sem geometria detalhada na malha (conexão direta entre os pontos de entrega).</span>
-        </div>
-      )}
+        {leg.vehiclePathCoordinates.length <= 1 && (
+          <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-[11px] flex items-start gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 shrink-0" />
+            <span>Trecho sem geometria detalhada na malha (conexão direta entre os pontos de entrega).</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

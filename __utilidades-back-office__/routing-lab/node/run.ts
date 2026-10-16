@@ -5,28 +5,22 @@
  * gravando manifestos e relatórios estruturados em '.mentor-saidas/routing-lab/<runId>/'.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { executeLabRun } from "../core/runner";
-import { LabRegistry } from "../core/registry";
-import { cloneRecipe, type Recipe, type RecipeSnapshot } from "../core/recipe";
-import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
+import { BudgetExhaustedError, ExecutionCancelledError } from "../core/budget";
+import { createLabRunEventPublisher, LabRunEventSinkError, toJsonNumber } from "../core/runEvents";
+import { resolveExecutionConfiguration, type ExecutionConfigurationInput } from "../core/executionConfiguration";
+import type { RecipeSnapshot } from "../core/recipe";
 import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
-import { computeRoadGraphFingerprint, loadRoadGraphFromJson } from "./snapshotAdapter";
-import { collectScenarioPoints } from "../core/scenario";
-import { assignVehicleAnchors } from "../core/vehicleAnchor";
+import { loadRoadGraphFromJson } from "./snapshotAdapter";
 import type { LabRunManifest } from "../core/manifest";
-import type { OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
+import type { ExportedRouteReference, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
-import { LocalRoadProvider, type RoadRoutingProvider } from "../providers/localRoadProvider";
-import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
-import { SyntheticRoadProvider } from "../providers/syntheticRoadProvider";
-import { ValhallaClient, ValhallaRoadProvider, ValhallaWalkingProvider } from "../providers/valhallaProvider";
-import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
-import { fetchTrafficSignals } from "../providers/trafficSignals";
+import { prepareLabRun } from "../providers/prepareLabRun";
 
-export interface LabCliOptions {
+export interface LabCliOptions extends ExecutionConfigurationInput {
   readonly runId?: string;
   readonly scenarioPath?: string;
   readonly scenario?: Scenario;
@@ -45,12 +39,56 @@ export interface LabCliOptions {
   readonly trafficSignals?: ReadonlySet<number>;
   readonly assumptions?: Partial<OperationalAssumptions>;
   readonly valhallaUrl?: string;
+  readonly reference?: ExportedRouteReference;
 }
 
-export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunManifest> {
+export type LabRunEventFileWriter = (fd: number, bytes: Buffer, offset: number, length: number) => number;
+
+const CLI_OPTION_KEYS = new Set([
+  "runId",
+  "scenarioPath",
+  "scenario",
+  "roadGraphPath",
+  "roadGraph",
+  "recipeIds",
+  "customRecipes",
+  "formulaId",
+  "formula",
+  "endpoints",
+  "groupingConfig",
+  "assumptions",
+  "budget",
+  "seed",
+  "routingEngine",
+  "captureDecisionTrace",
+  "maxOperations",
+  "outputDir",
+  "motor",
+  "trafficSignals",
+  "valhallaUrl",
+  "reference",
+]);
+
+export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: LabRunEventFileWriter = (fd, bytes, offset, length) => writeSync(fd, bytes, offset, length)): Promise<LabRunManifest> {
+  for (const key of Object.keys(options)) if (!CLI_OPTION_KEYS.has(key)) throw new Error(`Opção desconhecida: ${key}`);
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const runId = options.runId ?? `cli_run_${timestamp}`;
-  const registry = new LabRegistry();
+  if (options.motor && options.routingEngine && options.motor !== options.routingEngine) throw new Error("Motores conflitantes.");
+  if (options.maxOperations !== undefined && options.budget?.maxOperations !== undefined && options.maxOperations !== options.budget.maxOperations) throw new Error("Orçamentos conflitantes.");
+  if (options.budget !== undefined && (!options.budget || typeof options.budget !== "object" || Array.isArray(options.budget))) throw new Error("Orçamento inválido.");
+  const config = resolveExecutionConfiguration({
+    recipeIds: options.recipeIds ?? (options.customRecipes?.length ? undefined : ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"]),
+    customRecipes: options.customRecipes,
+    formulaId: options.formulaId,
+    formula: options.formula,
+    endpoints: options.endpoints,
+    groupingConfig: options.groupingConfig,
+    assumptions: options.assumptions,
+    budget: { ...options.budget, maxOperations: options.maxOperations ?? options.budget?.maxOperations },
+    seed: options.seed,
+    routingEngine: options.motor ?? options.routingEngine,
+    captureDecisionTrace: options.captureDecisionTrace,
+  });
 
   // 1. Cenário
   let scenario: Scenario;
@@ -75,192 +113,235 @@ export async function runLabCli(options: LabCliOptions = {}): Promise<LabRunMani
     roadGraph = loadRoadGraphFromJson(options.roadGraphPath);
   }
 
-  // 2.1 Âncora do veículo na via em frente a cada pino, pela regra do app e igual ao worker (TASK-BG-035)
-  const anchored = assignVehicleAnchors(scenario, roadGraph);
-  scenario = anchored.scenario;
-  anchored.diagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
-
-  // 3. Receitas
-  const resolvedRecipes: Recipe[] = [];
-  const seenIds = new Set<string>();
-
-  if (options.customRecipes && options.customRecipes.length > 0) {
-    for (const snapshot of options.customRecipes) {
-      const templateId = snapshot.templateId ?? snapshot.id;
-      let baseRecipe = registry.getRecipe(templateId) ?? registry.getRecipe(snapshot.id);
-      if (!baseRecipe && snapshot.id.includes("-grouped")) {
-        baseRecipe = registry.getRecipe(snapshot.id.replace(/-grouped$/, ""));
-      }
-      if (baseRecipe) {
-        resolvedRecipes.push(
-          cloneRecipe(baseRecipe, snapshot.id, {
-            name: snapshot.name,
-            description: snapshot.description,
-            parameters: snapshot.parameters,
-            objectiveFormula: snapshot.objectiveFormula,
-            groupingMode: snapshot.groupingMode,
-            stages: snapshot.stages,
-          })
-        );
-        seenIds.add(snapshot.id);
-      }
-    }
-  }
-
-  const defaultRecipeIds = ["imported-order-individual", "nearest-neighbor-road-v1", "two-opt-directed-v1"];
-  const targetRecipeIds = options.recipeIds ?? (options.customRecipes ? [] : defaultRecipeIds);
-
-  for (const id of targetRecipeIds) {
-    if (!seenIds.has(id)) {
-      const r = registry.getRecipe(id);
-      if (r) {
-        resolvedRecipes.push(r);
-        seenIds.add(id);
-      }
-    }
-  }
-
-  if (resolvedRecipes.length === 0) {
-    throw new Error(`Nenhuma receita válida encontrada para execução.`);
-  }
-
-  // 4. Fórmula
-  let formula: FormulaDefinition;
-  if (options.formula) {
-    formula = options.formula;
-  } else if (options.formulaId === "preset-vehicle-distance") {
-    formula = PRESET_VEHICLE_DISTANCE;
-  } else if (options.formulaId) {
-    const found = registry.getFormula(options.formulaId);
-    formula = found ?? PRESET_MODELED_TIME;
-  } else {
-    formula = PRESET_MODELED_TIME;
-  }
-
-  // 5. Provedores viário e pedestre
-  const engine: RoutingEngineId = options.motor ?? options.routingEngine ?? "local";
-  let roadProvider: RoadRoutingProvider;
-  let walkingProvider: WalkingRoutingProvider;
-  let roadGraphFingerprint: string;
-  let timeProviderStats: TimeAwareRoadProvider["stats"] | null = null;
-
-  if (engine === "valhalla") {
-    const valhallaClient = new ValhallaClient(options.valhallaUrl);
-    const walkingSpeedMps =
-      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0 ? options.assumptions.walkingSpeedMps : 1.0;
-    const vRoad = new ValhallaRoadProvider(valhallaClient, {
-      autoOptions: options.assumptions?.valhallaAdvanced?.auto,
-      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
-    });
-    const vWalk = new ValhallaWalkingProvider(valhallaClient, {
-      walkingSpeedMps,
-      pedestrianOptions: options.assumptions?.valhallaAdvanced?.pedestrian,
-      valhallaAdvanced: options.assumptions?.valhallaAdvanced,
-      // Cruzamentos da malha local viram travessias na calçada desenhada (TASK-BG-041)
-      roadGraph,
-    });
-    const points = collectScenarioPoints(scenario);
-    if (points.length > 0) {
-      await vRoad.preparar(points);
-      await vWalk.preparar(points);
-    }
-    roadProvider = vRoad;
-    walkingProvider = vWalk;
-    roadGraphFingerprint = "valhalla:local";
-  } else {
-    const vehicleSpeedKmH =
-      options.assumptions?.vehicleSpeedKmH !== undefined && Number.isFinite(options.assumptions.vehicleSpeedKmH) && options.assumptions.vehicleSpeedKmH > 0
-        ? options.assumptions.vehicleSpeedKmH
-        : undefined;
-    const walkingSpeedMps =
-      options.assumptions?.walkingSpeedMps !== undefined && Number.isFinite(options.assumptions.walkingSpeedMps) && options.assumptions.walkingSpeedMps > 0
-        ? options.assumptions.walkingSpeedMps
-        : undefined;
-
-    if (engine === "local-time" && roadGraph) {
-      // A* por tempo (TASK-SPIKE-006).
-      let signals = options.trafficSignals;
-      if (!signals) {
-        const lats = [...roadGraph.coords.values()].map((c) => c.lat);
-        const lngs = [...roadGraph.coords.values()].map((c) => c.lng);
-        const fetched = await fetchTrafficSignals({ south: Math.min(...lats), west: Math.min(...lngs), north: Math.max(...lats), east: Math.max(...lngs) });
-        if (fetched.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${fetched.error}`);
-        signals = fetched.ids;
-      }
-      const timeProvider = new TimeAwareRoadProvider(roadGraph, { fallbackOnUnreachable: true, signals });
-      timeProvider.preparar(collectScenarioPoints(scenario));
-      roadProvider = timeProvider;
-      timeProviderStats = timeProvider.stats;
-    } else {
-      roadProvider = roadGraph ? new LocalRoadProvider(roadGraph, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH });
-    }
-    walkingProvider = new LocalWalkingProvider(roadGraph ? roadGraph : null, {
-      fallbackOnUnreachable: true,
-      walkingSpeedMps,
-    });
-    roadGraphFingerprint = `${computeRoadGraphFingerprint(roadGraph)}${engine === "local-time" && roadGraph ? ":time" : ""}`;
-  }
-
-  const effectiveAssumptions: Partial<OperationalAssumptions> = {
-    ...options.assumptions,
-    routingEngine: engine,
-  };
-
-  // 6. Execução
-  const manifest = await executeLabRun({
-    runId,
-    scenario,
-    roadProvider,
-    walkingProvider,
-    roadGraphFingerprint,
-    recipes: resolvedRecipes,
-    formula,
-    assumptions: effectiveAssumptions,
-    budget: {
-      maxOperations: options.maxOperations,
-    },
-    seed: options.seed,
-    captureDecisionTrace: true,
-  });
-  if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
-
-  // 7. Gravação de artefatos
+  const reference = options.reference !== undefined ? options.reference : scenario.referenceRoute;
+  const { recipes: resolvedRecipes, formula, routingEngine: engine } = config;
   const outDir = options.outputDir ?? join(process.cwd(), ".mentor-saidas", "routing-lab", runId);
-  if (!existsSync(outDir)) {
-    mkdirSync(outDir, { recursive: true });
+  if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
+
+  const eventFd = openSync(join(outDir, "events.ndjson"), "w");
+  let eventSinkFailed = false;
+  let eventSinkCause: unknown;
+  const publishEvent = createLabRunEventPublisher(runId, (event) => {
+    if (eventSinkFailed) throw new LabRunEventSinkError("O diário de eventos não pôde continuar sendo gravado.", { cause: eventSinkCause });
+    try {
+      const bytes = Buffer.from(`${JSON.stringify(event)}\n`, "utf8");
+      let offset = 0;
+      while (offset < bytes.length) offset += writeEventBytes(eventFd, bytes, offset, bytes.length - offset);
+    } catch (cause) {
+      eventSinkFailed = true;
+      eventSinkCause = cause;
+      throw new LabRunEventSinkError("Falha ao gravar events.ndjson.", { cause });
+    }
+  });
+
+  let manifest: LabRunManifest | undefined;
+  let runError: unknown;
+  let hasRunError = false;
+  let summaryArtifactsMayExist = false;
+  let terminalStatus: "complete" | "partial" | "cancelled" | "failed" | "budget-exhausted" = "failed";
+  try {
+    publishEvent({
+      type: "run.started",
+      data: {
+        scenarioId: scenario.id,
+        deliveryCount: scenario.deliveries.length,
+        packageCount: scenario.deliveries.reduce((sum, delivery) => sum + delivery.packages.length, 0),
+        engine,
+        recipeIds: resolvedRecipes.map((recipe) => recipe.id),
+        formulaId: formula.id,
+        captureCoverage: ["valhalla-http", "ortools-http", "directed-matrix", "attempt-boundaries"],
+        captureLimitations: ["overpass-http", "worker-events", "solver-internal-decisions"],
+      },
+    });
+
+    let phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "provider-preparation" } });
+    const prepared = await prepareLabRun({
+      scenario,
+      roadGraph,
+      configuration: config,
+      reference,
+      trafficSignals: options.trafficSignals,
+      valhallaUrl: options.valhallaUrl,
+      onEvent: publishEvent,
+    });
+    publishEvent({ type: "phase.completed", data: { phase: "provider-preparation", durationMs: Date.now() - phaseStartedAt } });
+    scenario = prepared.scenario;
+    prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
+    if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${prepared.trafficSignals.error}`);
+    const { roadProvider, walkingProvider, roadGraphFingerprint, timeProviderStats } = prepared;
+
+    const effectiveAssumptions: Partial<OperationalAssumptions> = {
+      ...config.assumptions,
+      routingEngine: engine,
+    };
+
+    phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "execution" } });
+    manifest = await executeLabRun({
+      runId,
+      scenario,
+      roadProvider,
+      walkingProvider,
+      roadGraphFingerprint,
+      // Receitas que formam as próprias paradas escolhem âncoras na malha (TASK-BG-082).
+      roadGraph,
+      reference,
+      recipes: resolvedRecipes,
+      formula,
+      assumptions: effectiveAssumptions,
+      endpoints: config.endpoints,
+      groupingConfig: config.groupingConfig,
+      budget: config.budget,
+      seed: config.seed,
+      captureDecisionTrace: config.captureDecisionTrace,
+      onEvent: publishEvent,
+      onAttemptProgress: (progress) =>
+        publishEvent({
+          type: "attempt.started",
+          data: { recipeId: progress.recipeId, index: progress.currentRecipeIndex, total: progress.totalRecipes, operationsUsed: progress.operationsUsed },
+        }),
+      onAttemptComplete: (attempt) =>
+        publishEvent({
+          type: "attempt.completed",
+          data: {
+            attemptId: attempt.attemptId,
+            recipeId: attempt.recipeId,
+            status: attempt.status,
+            ...(attempt.validity ? { validity: attempt.validity } : {}),
+            operationsUsed: attempt.operationsUsed,
+            stepsUsed: attempt.stepsUsed,
+            durationMs: attempt.durationMs,
+            ...(attempt.metrics?.vehicleDistanceMeters !== undefined ? { vehicleDistanceMeters: toJsonNumber(attempt.metrics.vehicleDistanceMeters) } : {}),
+            ...(attempt.metrics?.totalModeledTimeSeconds !== undefined ? { totalModeledTimeSeconds: toJsonNumber(attempt.metrics.totalModeledTimeSeconds) } : {}),
+            ...(attempt.score !== undefined ? { score: toJsonNumber(attempt.score) } : {}),
+          },
+        }),
+    });
+    publishEvent({ type: "phase.completed", data: { phase: "execution", durationMs: Date.now() - phaseStartedAt } });
+    if (timeProviderStats) console.info(`[routing-lab/cli] A* por tempo: ${timeProviderStats.preparedHits} pares do cache preparado, ${timeProviderStats.pairwiseSearches} buscas par a par.`);
+
+    phaseStartedAt = Date.now();
+    publishEvent({ type: "phase.started", data: { phase: "artifact-write" } });
+    summaryArtifactsMayExist = true;
+    writeFileSync(join(outDir, "summary.json"), JSON.stringify(manifest, null, 2), "utf8");
+
+    const mdLines = [
+      `# Relatório de Rodada de Laboratório: ${runId}`,
+      "",
+      `- **Cenário:** ${manifest.scenarioName} (${manifest.deliveryCount} entregas, ${manifest.packageCount} pacotes)`,
+      `- **Fórmula:** ${manifest.formula.name} (${manifest.formula.unit})`,
+      `- **Motor:** ${effectiveAssumptions.routingEngine ?? "local"}`,
+      `- **Status:** ${manifest.status}`,
+      `- **Duração Total:** ${manifest.totalDurationMs}ms (Preparação: ${manifest.commonPreparationMs}ms)`,
+      "",
+      "## Resultados por Receita",
+      "",
+      "| Receita | Status | Score | Distância (m) | Tempo (s) | Operações | Duração (ms) |",
+      "|---|---|---|---|---|---|---|",
+    ];
+
+    for (const attempt of manifest.attempts) {
+      const distance = attempt.metrics?.vehicleDistanceMeters != null ? attempt.metrics.vehicleDistanceMeters.toFixed(1) : "-";
+      const time = attempt.metrics?.totalModeledTimeSeconds != null ? attempt.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
+      const score = attempt.score != null ? attempt.score.toFixed(1) : "-";
+      mdLines.push(`| ${attempt.recipeName} | ${attempt.status} | ${score} | ${distance} | ${time} | ${attempt.operationsUsed} | ${attempt.durationMs}ms |`);
+    }
+    writeFileSync(join(outDir, "summary.md"), mdLines.join("\n") + "\n", "utf8");
+    publishEvent({ type: "phase.completed", data: { phase: "artifact-write", durationMs: Date.now() - phaseStartedAt } });
+
+    terminalStatus = manifest.status === "completed" ? "complete" : manifest.status === "cancelled" ? "cancelled" : manifest.status === "budget-exhausted" ? "budget-exhausted" : "failed";
+  } catch (error) {
+    hasRunError = true;
+    runError = error;
+    terminalStatus = eventSinkFailed
+      ? "partial"
+      : error instanceof ExecutionCancelledError || (error instanceof Error && error.name === "AbortError")
+        ? "cancelled"
+        : error instanceof BudgetExhaustedError
+          ? "budget-exhausted"
+          : "failed";
   }
 
-  writeFileSync(join(outDir, "summary.json"), JSON.stringify(manifest, null, 2), "utf8");
-
-  // Relatório formatado em Markdown
-  const mdLines = [
-    `# Relatório de Rodada de Laboratório: ${runId}`,
-    "",
-    `- **Cenário:** ${manifest.scenarioName} (${manifest.deliveryCount} entregas, ${manifest.packageCount} pacotes)`,
-    `- **Fórmula:** ${manifest.formula.name} (${manifest.formula.unit})`,
-    `- **Motor:** ${effectiveAssumptions.routingEngine ?? "local"}`,
-    `- **Status:** ${manifest.status}`,
-    `- **Duração Total:** ${manifest.totalDurationMs}ms (Preparação: ${manifest.commonPreparationMs}ms)`,
-    "",
-    "## Resultados por Receita",
-    "",
-    "| Receita | Status | Score | Distância (m) | Tempo (s) | Operações | Duração (ms) |",
-    "|---|---|---|---|---|---|---|",
-  ];
-
-  for (const a of manifest.attempts) {
-    const dist = a.metrics && a.metrics.vehicleDistanceMeters != null ? a.metrics.vehicleDistanceMeters.toFixed(1) : "-";
-    const time = a.metrics && a.metrics.totalModeledTimeSeconds != null ? a.metrics.totalModeledTimeSeconds.toFixed(1) : "-";
-    const score = a.score != null ? a.score.toFixed(1) : "-";
-    mdLines.push(`| ${a.recipeName} | ${a.status} | ${score} | ${dist} | ${time} | ${a.operationsUsed} | ${a.durationMs}ms |`);
+  let finalizationError: unknown;
+  try {
+    if (!eventSinkFailed) {
+      publishEvent({
+        type: "run.terminal",
+        data: {
+          status: terminalStatus,
+          ...(manifest ? { manifestStatus: manifest.status } : {}),
+          ...(hasRunError && runError instanceof Error ? { errorClass: runError.name } : {}),
+        },
+      });
+    }
+  } catch (error) {
+    finalizationError = error;
+  }
+  try {
+    fsyncSync(eventFd);
+  } catch (error) {
+    finalizationError ??= error;
+  }
+  try {
+    closeSync(eventFd);
+  } catch (error) {
+    finalizationError ??= error;
   }
 
-  writeFileSync(join(outDir, "summary.md"), mdLines.join("\n") + "\n", "utf8");
+  // A complete summary without a durable terminal event is contradictory evidence.
+  // Remove files from this run if event persistence or finalization failed.
+  if (summaryArtifactsMayExist && (hasRunError || finalizationError)) {
+    for (const artifactPath of [join(outDir, "summary.json"), join(outDir, "summary.md")]) {
+      try {
+        unlinkSync(artifactPath);
+      } catch (error) {
+        if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) finalizationError ??= error;
+      }
+    }
+  }
 
+  if (hasRunError) throw runError;
+  if (finalizationError) throw finalizationError;
+  if (!manifest) throw new Error("A rodada terminou sem manifesto.");
   return manifest;
 }
 
 export function parseCliArgs(args: readonly string[]): LabCliOptions {
+  const allowed = new Set([
+    "--motor",
+    "--scenario",
+    "--road-graph",
+    "--run-id",
+    "--formula",
+    "--max-ops",
+    "--out-dir",
+    "--top-speed",
+    "--traffic-signal-penalty",
+    "--maneuver-penalty",
+    "--crossing-penalty",
+    "--seed",
+    "--recipes",
+  ]);
+  const seen = new Set<string>();
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i],
+      value = args[i + 1];
+    if (!allowed.has(flag) || seen.has(flag) || value === undefined || value.startsWith("--") || !value.trim()) throw new Error(`Argumento inválido/duplicado/sem valor: ${flag}`);
+    seen.add(flag);
+    if (flag === "--motor" && !["local", "local-time", "valhalla"].includes(value)) throw new Error(`Motor desconhecido: ${value}`);
+    if (["--max-ops", "--seed", "--top-speed", "--traffic-signal-penalty", "--maneuver-penalty", "--crossing-penalty"].includes(flag)) {
+      const number = Number(value);
+      if (
+        !Number.isFinite(number) ||
+        number < 0 ||
+        (["--max-ops", "--seed"].includes(flag) && !Number.isSafeInteger(number)) ||
+        (flag === "--seed" && number > 0xffffffff) ||
+        (flag === "--top-speed" && number === 0)
+      )
+        throw new Error(`Número inválido: ${flag}`);
+    }
+  }
   const options: Record<string, unknown> = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -269,6 +350,10 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
       if (val === "local" || val === "valhalla" || val === "local-time") {
         options.motor = val;
       }
+    } else if (arg === "--seed") {
+      options.seed = Number(args[++i]);
+    } else if (arg === "--recipes") {
+      options.recipeIds = args[++i].split(",");
     } else if (arg === "--scenario" && args[i + 1]) {
       options.scenarioPath = args[++i];
     } else if (arg === "--road-graph" && args[i + 1]) {
@@ -316,8 +401,14 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
 
 // Execução direta via CLI se chamado como script principal
 if (process.argv[1]?.endsWith("run.ts")) {
-  const parsed = parseCliArgs(process.argv.slice(2));
-  void runLabCli(parsed).then((m) => {
-    console.log(`Rodada ${m.runId} concluída com status: ${m.status}`);
-  });
+  void (async () => {
+    try {
+      const manifest = await runLabCli(parseCliArgs(process.argv.slice(2)));
+      console.log(`Rodada ${manifest.runId} concluída com status: ${manifest.status}`);
+      if (manifest.status === "failed") process.exitCode = 1;
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 2;
+    }
+  })();
 }

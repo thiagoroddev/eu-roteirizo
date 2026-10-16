@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { handleWorkerMessage, setPostMessageForTest } from "./lab.worker";
 import { isValidWorkerRequest, type LabWorkerRequest, type LabWorkerResponse } from "./workerProtocol";
@@ -8,6 +9,9 @@ import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../core/capabilities";
 import { at, blockGraph } from "../core/__fixtures__/blockGraph";
 import { fakeValhallaFetch } from "../providers/__fixtures__/fakeValhalla";
 import { haversine } from "../../../src/utils/routing/geo";
+import type { RoadGraph } from "../../../src/utils/routing/graph";
+import { computeRoadGraphFingerprint } from "../core/manifest";
+import { clearStoredTrafficSignals, getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
 
 describe("browser/lab.worker.ts - Web Worker do Laboratório", () => {
   const responses: LabWorkerResponse[] = [];
@@ -219,6 +223,59 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
     }
   });
 
+  it("START_RUN prepara as mesmas coordenadas únicas, incluindo extremos e referência", async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchMock = fakeValhallaFetch();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.94, lng: -43.18 } },
+      end: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.97, lng: -43.21 } },
+    };
+    try {
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: {
+          runId: "worker_provider_prep_reference",
+          scenario,
+          reference,
+          roadGraphFingerprint: "valhalla:local",
+          recipeIds: ["imported-order-individual"],
+          formula: PRESET_MODELED_TIME,
+          routingEngine: "valhalla",
+          endpoints,
+          assumptions: { valhallaAdvanced: { auto: { top_speed: 54 }, pedestrian: { walking_speed: 4.2 } } },
+        },
+      });
+
+      const matrixBodies = fetchMock.mock.calls
+        .filter(([url]) => url.includes("/sources_to_targets"))
+        .map(
+          ([, init]) =>
+            JSON.parse(init?.body ?? "{}") as {
+              costing: string;
+              costing_options?: { auto?: { top_speed?: number }; pedestrian?: { walking_speed?: number } };
+              sources: { lat: number; lon: number }[];
+              targets: { lat: number; lon: number }[];
+            }
+        );
+      const coordinates = new Set(matrixBodies.flatMap((body) => [...body.sources, ...body.targets].map((point) => `${point.lat},${point.lon}`)));
+      const expected = [
+        [-22.95, -43.19],
+        [-22.96, -43.2],
+        [-22.94, -43.18],
+        [-22.97, -43.21],
+        [-22.955, -43.195],
+      ].map(([lat, lon]) => `${lat},${lon}`);
+
+      expect(matrixBodies.length).toBeGreaterThanOrEqual(2);
+      expect(expected.every((point) => coordinates.has(point))).toBe(true);
+      expect(matrixBodies.find((body) => body.costing === "auto")?.costing_options?.auto?.top_speed).toBe(54);
+      expect(matrixBodies.find((body) => body.costing === "pedestrian")?.costing_options?.pedestrian?.walking_speed).toBe(4.2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("EVALUATE_REFERENCE responde com o requestId e marca a avaliação geodésica sem malha", async () => {
     await handleWorkerMessage({ type: "EVALUATE_REFERENCE", payload: { requestId: "ref_7", scenario, reference, roadGraphFingerprint: "synthetic_geodesic_v1", formula: PRESET_MODELED_TIME } });
     const response = responses.find((r) => r.type === "REFERENCE_EVALUATED");
@@ -379,6 +436,7 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
           formula: PRESET_MODELED_TIME,
           routingEngine: "valhalla",
           assumptions: {
+            routingEngine: "local", // Persisted selection before changing the engine selector.
             valhallaAdvanced: {
               auto: {
                 top_speed: 65,
@@ -403,6 +461,9 @@ describe("browser/lab.worker.ts - referência avaliada e velocidades da bancada 
       expect(autoReq).toBeDefined();
       expect(autoReq?.costing_options?.auto?.traffic_signal_penalty).toBe(28);
       expect(autoReq?.costing_options?.auto?.top_speed).toBe(65);
+      const completed = responses.find((response) => response.type === "RUN_COMPLETED");
+      expect(completed?.type).toBe("RUN_COMPLETED");
+      if (completed?.type === "RUN_COMPLETED") expect(completed.manifest.assumptions?.routingEngine).toBe("valhalla");
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -463,5 +524,137 @@ describe("browser/lab.worker.ts - âncora do veículo na malha (TASK-BG-035)", (
     const withoutGraph = responses.find((r) => r.type === "REFERENCE_EVALUATED");
     if (withoutGraph?.type !== "REFERENCE_EVALUATED") throw new Error("referência sem malha não avaliada");
     expect(withoutGraph.attempt.comparisonContext?.protocolFingerprint).not.toBe(evaluated.attempt.comparisonContext?.protocolFingerprint);
+  });
+});
+
+describe("C1 rejected configuration produces a worker error before starting", () => {
+  it("reports the unknown selection instead of running only the known recipe", async () => {
+    const responses: LabWorkerResponse[] = [];
+    const scenario = createIndividualScenario({ id: "c1-unknown", title: "C1", deliveries: [{ pointId: "a", coordinate: at(0, 0) }] });
+    setPostMessageForTest((r) => responses.push(r));
+    try {
+      await handleWorkerMessage({
+        type: "START_RUN",
+        payload: { runId: "c1-invalid", scenario, roadGraphFingerprint: "synthetic", formula: PRESET_MODELED_TIME, recipeIds: ["imported-order-individual", "typo"] },
+      });
+      expect(responses).toHaveLength(1);
+      expect(responses[0]).toMatchObject({ type: "ERROR", runId: "c1-invalid" });
+    } finally {
+      setPostMessageForTest(null);
+    }
+  });
+});
+
+it("C1 malformed START_RUN returns an error instead of disappearing", () => {
+  const responses: LabWorkerResponse[] = [];
+  setPostMessageForTest((r) => responses.push(r));
+  try {
+    self.dispatchEvent(new MessageEvent("message", { data: { type: "START_RUN", payload: { runId: "bad-shape" } } }));
+    expect(responses).toEqual([{ type: "ERROR", runId: "bad-shape", error: "Pedido de execução inválido no protocolo do worker." }]);
+  } finally {
+    setPostMessageForTest(null);
+  }
+});
+
+it("C1 rejects unknown top-level START_RUN fields instead of silently ignoring them", async () => {
+  const responses: LabWorkerResponse[] = [];
+  const scenario = createIndividualScenario({ id: "c1-unknown-field", title: "C1", deliveries: [{ pointId: "a", coordinate: at(0, 0) }] });
+  setPostMessageForTest((response) => responses.push(response));
+  try {
+    await handleWorkerMessage({
+      type: "START_RUN",
+      payload: {
+        runId: "bad-seed-field",
+        scenario,
+        roadGraphFingerprint: "synthetic",
+        recipeIds: ["imported-order-individual"],
+        formula: PRESET_MODELED_TIME,
+        seedd: 42,
+      } as never,
+    });
+    expect(responses).toEqual([{ type: "ERROR", runId: "bad-seed-field", error: "Pedido de execução inválido no protocolo do worker." }]);
+  } finally {
+    setPostMessageForTest(null);
+  }
+});
+
+describe("browser/lab.worker.ts - semáforos guardados por malha (TASK-BG-089)", () => {
+  const responses: LabWorkerResponse[] = [];
+  beforeEach(() => {
+    responses.length = 0;
+    setPostMessageForTest((res) => responses.push(res));
+  });
+  afterEach(async () => {
+    setPostMessageForTest(null);
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    await clearStoredTrafficSignals();
+  });
+
+  /** blockGraph com um nó isolado extra: muda a área e a impressão digital, e o cache em memória do Overpass não serve. */
+  const graphWithExtraNode = (extraNodeId: string, x: number): RoadGraph => {
+    const graph = blockGraph();
+    graph.coords.set(extraNodeId, at(x, 400));
+    graph.adj.set(extraNodeId, []);
+    return graph;
+  };
+  const scenario = createIndividualScenario({
+    id: "scen_worker_signals",
+    title: "Semáforos guardados",
+    deliveries: [
+      { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "k1" }] },
+      { pointId: "p2", coordinate: at(600, 30), packages: [{ id: "k2" }] },
+    ],
+  });
+  const startLocalTime = (runId: string, roadGraph: RoadGraph) =>
+    handleWorkerMessage({
+      type: "START_RUN",
+      payload: {
+        runId,
+        scenario,
+        roadGraph,
+        roadGraphFingerprint: `${computeRoadGraphFingerprint(roadGraph)}:time`,
+        recipeIds: ["imported-order-individual"],
+        formula: PRESET_MODELED_TIME,
+        routingEngine: "local-time",
+      },
+    });
+
+  it("com semáforos guardados para a malha, a rodada por tempo não acessa a rede", async () => {
+    const graph = graphWithExtraNode("extra-guardado", 1500);
+    await putStoredTrafficSignals(computeRoadGraphFingerprint(graph), [7, 8]);
+    const fetchSpy = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetchSpy);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await startLocalTime("signals_stored", graph);
+
+    expect(responses.find((r) => r.type === "RUN_COMPLETED")?.type).toBe("RUN_COMPLETED");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(info.mock.calls.some(([message]) => String(message).includes("2 nos de semaforo"))).toBe(true);
+  });
+
+  it("sem semáforos guardados, busca no Overpass e guarda para a próxima rodada", async () => {
+    const graph = graphWithExtraNode("extra-novo", 2500);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              elements: [
+                { type: "node", id: 41 },
+                { type: "node", id: 42 },
+              ],
+            })
+          )
+      )
+    );
+    vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await startLocalTime("signals_fetched", graph);
+
+    expect(responses.find((r) => r.type === "RUN_COMPLETED")?.type).toBe("RUN_COMPLETED");
+    expect(await getStoredTrafficSignals(computeRoadGraphFingerprint(graph))).toEqual([41, 42]);
   });
 });

@@ -104,7 +104,7 @@ mentor <comando>
   relatorio-de-campo [--detalhado]     medicao do uso real, para levar ao repositorio do pacote
   doctor                               folha de saude com veredito binario. Nunca cria tarefa
   auditar preparar --tarefa TASK-ID    monta revisao incremental de uma tarefa
-       preparar --lote-legado          monta explicitamente lote historico AUD
+       preparar --lote-legado          lote historico AUD, so sob pedido (sem lembrete)
        contexto REV-ID --arquivo <path> --motivo "pergunta" inclui contexto adicional seguro
        registrar <REV-ID|AUD-ID>       valida parecer, partes e retrato atual
        resolver <REV-ID-Bxx|AUD-ID-Bxx> decide o destino do achado

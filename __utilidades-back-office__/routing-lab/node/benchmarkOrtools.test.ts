@@ -117,6 +117,8 @@ describe("benchmarkOrtools.ts - Benchmark comparativo OR-Tools", () => {
         formulaName: "Tempo Total Modelado",
         formulaUnit: "segundos",
         matrixBuildMs: 35,
+        matrixDurationsMs: { deliveries: 35 },
+        commonPreparationMs: 41,
         serviceBaseUrl: "http://127.0.0.1:5050",
         solverHealth: { available: true, version: "9.11.4210" },
         attempts: [
@@ -194,7 +196,8 @@ describe("benchmarkOrtools.ts - Benchmark comparativo OR-Tools", () => {
       const md = formatBenchmarkMarkdown(mockSummary);
 
       expect(md).toContain("# Relatório de Benchmark Comparativo: Google OR-Tools vs Heurísticas");
-      expect(md).toContain("Tempo de Montagem da Matriz Viária:** **35 ms** (isolado)");
+      expect(md).toContain("Tempo medido das matrizes viárias:** **35 ms**");
+      expect(md).toContain("Preparação comum integral:** **41 ms**");
       expect(md).toContain("Discriminação de Status Heurístico vs Ótimo Global");
       expect(md).toContain("Não equivale a uma prova matemática de ótimo global");
       expect(md).toContain("ROUTING_SUCCESS");
@@ -272,6 +275,9 @@ describe("benchmarkOrtools.ts - Benchmark comparativo OR-Tools", () => {
       expect(result.summary.runId).toBe("bench_e2e_test");
       expect(result.summary.deliveryCount).toBe(3);
       expect(typeof result.summary.matrixBuildMs).toBe("number");
+      expect(typeof result.summary.commonPreparationMs).toBe("number");
+      expect(result.matrices).toEqual([expect.objectContaining({ matrixId: "deliveries", durationMs: expect.any(Number), rows: expect.any(Array) })]);
+      expect(result.matrices[0]?.rows.length).toBe(3);
       expect(result.summary.solverHealth.available).toBe(true);
 
       // Verifica arquivos gerados

@@ -37,6 +37,15 @@ describe("browser/components/RunControls.tsx", () => {
     expect(screen.getByText(/Valhalla offline/i)).toBeInTheDocument();
   });
 
+  it("Cancelar não repassa o evento do clique", () => {
+    // O motivo do cancelamento atravessa o postMessage do worker: um evento não pode ser clonado (TASK-BG-083).
+    const onCancel = vi.fn();
+    render(<RunControls {...baseProps} status="running" onCancel={onCancel} />);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar Execução" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onCancel).toHaveBeenCalledWith();
+  });
+
   it("renders settings button and calls onOpenValhallaConfig for both engines", () => {
     const handleOpenConfig = vi.fn();
     const { rerender } = render(<RunControls {...baseProps} routingEngine="valhalla" onOpenValhallaConfig={handleOpenConfig} isValhallaCustomized={true} />);
@@ -52,5 +61,49 @@ describe("browser/components/RunControls.tsx", () => {
     expect(localConfigBtn).toBeInTheDocument();
     fireEvent.click(localConfigBtn);
     expect(handleOpenConfig).toHaveBeenCalledTimes(2);
+  });
+
+  describe("malha em arquivo (TASK-BG-089)", () => {
+    const graphFile = () => new File([JSON.stringify({ format: "eu-roteirizo/routing-graph-snapshot/v1" })], "malha.json", { type: "application/json" });
+
+    it("com malha pronta, salva em arquivo e permite carregar outra", () => {
+      const onSaveRoadGraph = vi.fn();
+      const onLoadRoadGraphFile = vi.fn();
+      render(<RunControls {...baseProps} roadGraphStatus="ready" roadGraphInfo="Malha OSM pronta (855 nós viários)" onSaveRoadGraph={onSaveRoadGraph} onLoadRoadGraphFile={onLoadRoadGraphFile} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Salvar malha em arquivo" }));
+      expect(onSaveRoadGraph).toHaveBeenCalledTimes(1);
+      expect(onSaveRoadGraph).toHaveBeenCalledWith();
+
+      const file = graphFile();
+      fireEvent.change(screen.getByLabelText("Carregar malha de arquivo"), { target: { files: [file] } });
+      expect(onLoadRoadGraphFile).toHaveBeenCalledWith(file);
+    });
+
+    it("sem malha (modo sintético), carrega de arquivo e mantém o Baixar Malha OSM como nova tentativa", () => {
+      const onDownloadRoadGraph = vi.fn();
+      render(
+        <RunControls
+          {...baseProps}
+          roadGraphStatus="fallback"
+          roadGraphInfo="Sem malha OSM. Modo sintético ativo."
+          onDownloadRoadGraph={onDownloadRoadGraph}
+          onSaveRoadGraph={vi.fn()}
+          onLoadRoadGraphFile={vi.fn()}
+        />
+      );
+
+      expect(screen.queryByRole("button", { name: "Salvar malha em arquivo" })).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Carregar malha de arquivo")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Baixar Malha OSM" }));
+      expect(onDownloadRoadGraph).toHaveBeenCalledTimes(1);
+      expect(screen.getAllByRole("button", { name: /Baixar Malha OSM/ })).toHaveLength(1);
+    });
+
+    it("durante a execução, não troca nem salva a malha", () => {
+      render(<RunControls {...baseProps} status="running" roadGraphStatus="ready" roadGraphInfo="Malha OSM pronta" onSaveRoadGraph={vi.fn()} onLoadRoadGraphFile={vi.fn()} />);
+      expect(screen.queryByRole("button", { name: "Salvar malha em arquivo" })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Carregar malha de arquivo")).not.toBeInTheDocument();
+    });
   });
 });

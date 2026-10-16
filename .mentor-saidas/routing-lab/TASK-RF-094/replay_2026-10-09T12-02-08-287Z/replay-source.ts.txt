@@ -1,0 +1,47 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { parseRawSpreadsheet } from '/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu/__utilidades-back-office__/routing-lab/browser/scenarioImport.ts';
+
+const root = '/home/th/.codex/worktrees/rf094-lab-audit/eu-roteirizo-ubuntu';
+const old = join(root, '.mentor-saidas/routing-lab/TASK-BG-075/scientific_2026-10-09T07-22-15-103Z');
+const run = join(root, '.mentor-saidas/routing-lab/TASK-RF-094', `replay_${new Date().toISOString().replace(/[:.]/g, '-')}`);
+mkdirSync(join(run, 'inputs'), { recursive: true });
+const read = (name: string) => JSON.parse(readFileSync(join(old, name), 'utf8'));
+const write = (name: string, value: unknown) => { const path = join(run, 'inputs', name); writeFileSync(path, JSON.stringify(value, null, 2) + '\n'); return path; };
+const normal = read('probe-local-normal-open.json');
+normal.attempts = normal.attempts.slice(0, 1);
+const normalPath = write('normal.json', normal);
+const missing = { ...normal, attempts: [read('missing-leg-injection.json').mutated] };
+const missingPath = write('missing-leg.json', missing);
+const multi = read('probe-local-multi-package.json'); multi.attempts = multi.attempts.slice(0, 1);
+const multiPath = write('multi-package.json', multi);
+const imported = parseRawSpreadsheet(new Uint8Array(readFileSync(join(old, 'multi-package.xlsx'))), 'multi-package.xlsx').scenario;
+const control = parseRawSpreadsheet(new Uint8Array(readFileSync(join(old, 'control-multi-package.xlsx'))), 'control-multi-package.xlsx').scenario;
+const exportedPath = write('reimport-export.json', imported);
+const controlPath = write('reimport-control.json', control);
+const cases: {name: string; expected: number; args: string[]}[] = [
+  {name: 'normal-open', expected: 0, args: ['--file', normalPath, '--matrix', join(old, 'matrix-local-normal-open.json')]},
+  {name: 'multi-package-control', expected: 0, args: ['--file', multiPath, '--matrix', join(old, 'matrix-local-multi-package.json'), '--exported-scenario', controlPath]},
+  {name: 'missing-leg', expected: 1, args: ['--file', missingPath, '--matrix', join(old, 'matrix-local-normal-open.json')]},
+  {name: 'package-loss-real-import', expected: 1, args: ['--file', multiPath, '--matrix', join(old, 'matrix-local-multi-package.json'), '--exported-scenario', exportedPath]},
+  {name: 'temporal-breakdown-loss', expected: 1, args: ['--file', join(old, 'probe-local-time-normal-open.json'), '--matrix', join(old, 'matrix-local-time-normal-open.json')]},
+  {name: 'no-matrix', expected: 2, args: ['--file', normalPath]},
+  {name: 'original-user-export', expected: 2, args: ['--file', '/home/th/Downloads/experimento-run_2026-10-09T06-31-48-352Z.json']},
+];
+const results = cases.map((test) => {
+  const args = ['run', 'lab:audit', '--', ...test.args, '--out-dir', join(run, test.name)];
+  const result = spawnSync('npm', args, {cwd: root, encoding: 'utf8', timeout: 60000});
+  writeFileSync(join(run, `${test.name}.stdout.log`), result.stdout ?? '');
+  writeFileSync(join(run, `${test.name}.stderr.log`), result.stderr ?? '');
+  const reportPath = join(run, test.name, 'findings.json');
+  let report;
+  try { report = JSON.parse(readFileSync(reportPath, 'utf8')); } catch { report = null; }
+  return { name: test.name, command: ['npm', ...args], expected: test.expected, actual: result.status, pass: result.status === test.expected, findings: report?.findings.map((f: {code:string; classification:string}) => ({code:f.code,classification:f.classification})), error: result.error?.message };
+});
+const summary = { generatedAt: new Date().toISOString(), results, passed: results.filter(r => r.pass).length, total: results.length, packageControl: {sourcePoints:multi.scenario.deliveries.length,sourcePackages:multi.packageCount,exportedPoints:imported.deliveries.length,exportedPackages:imported.deliveries.reduce((n,d)=>n+d.packages.length,0),controlPoints:control.deliveries.length,controlPackages:control.deliveries.reduce((n,d)=>n+d.packages.length,0)} };
+writeFileSync(join(run, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+writeFileSync(join(run, 'replay-source.ts.txt'), readFileSync('/tmp/rf094/replay.ts'));
+console.log(JSON.stringify({run, ...summary}));
+process.exitCode = results.every(r=>r.pass) ? 0 : 1;

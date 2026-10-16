@@ -16,6 +16,7 @@ export interface SpreadsheetExportRow {
   City: string;
   Latitude: number;
   Longitude: number;
+  "Location Type": string;
 }
 
 /**
@@ -46,40 +47,44 @@ export function exportScenarioToRawSpreadsheet(scenario: Scenario): Uint8Array {
     throw new Error("Não é possível exportar um romaneio sem entregas.");
   }
 
-  const atCode = scenario.atCodes?.[0] || "AT-TEST";
-  const rows: SpreadsheetExportRow[] = scenario.deliveries.map((delivery, index) => {
-    const pkg = delivery.packages?.[0];
-    const tracking = pkg?.trackingNumber || delivery.pointId || `SPXBR${String(index + 1).padStart(7, "0")}`;
+  const atCode = scenario.atCodes?.join(", ") || "AT-TEST";
+  let sequence = 0;
+  const rows: SpreadsheetExportRow[] = scenario.deliveries.flatMap((delivery, index) => {
+    if (!delivery.packages.length) throw new Error(`Entrega ${delivery.id} não contém pacotes para exportar.`);
+    return delivery.packages.map((pkg) => {
+      const tracking = pkg.trackingNumber || pkg.id || delivery.pointId || `SPXBR${String(index + 1).padStart(7, "0")}`;
 
-    // Determina o endereço completo com complemento para inferLocationType
-    let address = pkg?.addressRaw || delivery.notes || "";
-    const isCommercial = pkg?.locationType === "COMMERCIAL" || address.toLowerCase().includes("loja");
+      // Determina o endereço completo com complemento para inferLocationType
+      let address = pkg.addressRaw || delivery.notes || "";
+      const isCommercial = ["COMMERCIAL", "OFFICE", "OFFICE_CORRECTED"].includes(pkg.locationType ?? "") || address.toLowerCase().includes("loja");
 
-    if (!address) {
-      const complement = isCommercial ? `Loja ${index + 1}` : `Apto ${(index + 1) * 10}`;
-      address = `Rua Ponto ${index + 1}, ${index + 1}, ${complement}`;
-    }
-
-    // Extrai ou estima o bairro
-    let neighborhood = "Copacabana";
-    if (address.includes(",")) {
-      const parts = address.split(",").map((p) => p.trim());
-      if (parts.length >= 4) {
-        neighborhood = parts[parts.length - 1] || "Copacabana";
+      if (!address) {
+        const complement = isCommercial ? `Loja ${index + 1}` : `Apto ${(index + 1) * 10}`;
+        address = `Rua Ponto ${index + 1}, ${index + 1}, ${complement}`;
       }
-    }
 
-    return {
-      "AT ID": atCode,
-      Sequence: index + 1,
-      Stop: index + 1,
-      "SPX TN": tracking,
-      "Destination Address": address,
-      Neighborhood: neighborhood,
-      City: "Rio de Janeiro",
-      Latitude: delivery.coordinate.lat,
-      Longitude: delivery.coordinate.lng,
-    };
+      // Extrai ou estima o bairro
+      let neighborhood = "Copacabana";
+      if (address.includes(",")) {
+        const parts = address.split(",").map((p) => p.trim());
+        if (parts.length >= 4) {
+          neighborhood = parts[parts.length - 1] || "Copacabana";
+        }
+      }
+
+      return {
+        "AT ID": atCode,
+        Sequence: ++sequence,
+        Stop: index + 1,
+        "SPX TN": tracking,
+        "Destination Address": address,
+        Neighborhood: neighborhood,
+        City: "Rio de Janeiro",
+        Latitude: delivery.coordinate.lat,
+        Longitude: delivery.coordinate.lng,
+        "Location Type": pkg.locationType ?? "",
+      };
+    });
   });
 
   const ws = XLSX.utils.json_to_sheet(rows);

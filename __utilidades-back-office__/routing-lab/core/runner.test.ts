@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { executeLabRun, reEvaluateRunManifest, type LabAttemptProgress } from "./runner";
 import { createIndividualScenario } from "./scenario";
 import { LabRegistry } from "./registry";
@@ -7,12 +7,14 @@ import type { FormulaDefinition, MetricField } from "../formulas/definition";
 import { LocalRoadProvider, type RoadRoutingProvider, type RoadRouteSegment } from "../providers/localRoadProvider";
 import type { Coordinate } from "./types";
 import { cloneRecipe, type Recipe } from "./recipe";
-import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "./capabilities";
+import { DEFAULT_INDIVIDUAL_CAPABILITIES, NATIVE_GROUPED_CAPABILITIES } from "./capabilities";
 import { at, blockGraph } from "./__fixtures__/blockGraph";
 import { assignVehicleAnchors } from "./vehicleAnchor";
 import { LocalWalkingProvider, type WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { haversine } from "../../../src/utils/routing/geo";
 import { HIERARCHICAL_GROUPING_ID, SEQUENTIAL_GROUPING_ID } from "../grouping/strategies";
+import { createLabRunEventPublisher, type LabRunEvent } from "./runEvents";
+import { timeLegFixture } from "./__fixtures__/timeLeg";
 
 // Provedor sintético simples baseado em distância euclidiana/manhattan
 const createMockRoadProvider = (): RoadRoutingProvider => ({
@@ -115,9 +117,103 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(reeval.winnersByCohort).toEqual(replay.winnersByCohort);
     expect(reeval.attempts[0].metrics).toEqual(replay.attempts[0].metrics);
     expect(reeval.attempts[0].score).not.toBe(replay.attempts[0].score);
+    expect(replay.attempts[0].comparisonContext?.endpoints).toEqual(scenario.endpoints);
     const visualChange = await executeLabRun({ ...request, scenario: { ...scenario, importedOrder: [...scenario.importedOrder].reverse() } });
     expect(visualChange.attempts[0].comparisonContext).toEqual(manifest.attempts[0].comparisonContext);
     expect(reEvaluateRunManifest({ ...replay, status: "cancelled", winningAttemptId: null }, PRESET_MODELED_TIME).winningAttemptId).toBeNull();
+  });
+
+  it("records effective endpoint overrides in each comparison context", async () => {
+    const endpoints = {
+      start: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.94, lng: -43.18 } },
+      end: { kind: "externalCoordinate" as const, externalCoordinate: { lat: -22.98, lng: -43.22 } },
+    };
+    const manifest = await executeLabRun({
+      runId: "context-endpoints",
+      scenario,
+      endpoints,
+      roadProvider,
+      roadGraphFingerprint: "graph",
+      recipes: [registry.getRecipe("nearest-neighbor-road-v1")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    expect(manifest.attempts[0].comparisonContext?.endpoints).toEqual(endpoints);
+    expect(manifest.attempts[0].legs?.[0]).toMatchObject({ fromDeliveryId: null, toDeliveryId: expect.any(String) });
+    expect(manifest.attempts[0].legs?.at(-1)).toMatchObject({ toDeliveryId: null });
+  });
+
+  it("capturar eventos não altera a rota, métricas, score ou elegibilidade", async () => {
+    const request = {
+      runId: "event-observer-parity",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph",
+      recipes: [registry.getRecipe("nearest-neighbor-road-v1")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    };
+    const baseline = await executeLabRun(request);
+    const events: LabRunEvent[] = [];
+    const observed = await executeLabRun({
+      ...request,
+      onEvent: createLabRunEventPublisher(request.runId, (event) => events.push(event)),
+    });
+    const outcomes = (manifest: typeof baseline) =>
+      manifest.attempts.map((attempt) => ({
+        status: attempt.status,
+        validity: attempt.validity,
+        validityErrors: attempt.validityErrors,
+        routeSequence: attempt.routeSequence,
+        metrics: attempt.metrics,
+        score: attempt.score,
+        eligibility: attempt.eligibility,
+        decisionTrace: attempt.decisionTrace,
+      }));
+
+    expect(outcomes(observed)).toEqual(outcomes(baseline));
+    expect(observed.winningAttemptId).toBe(baseline.winningAttemptId);
+    expect(events.filter((event) => event.type === "matrix.started")).toHaveLength(1);
+    expect(events.filter((event) => event.type === "matrix.row")).toHaveLength(scenario.deliveries.length);
+    const lastProgress = events.filter((event) => event.type === "matrix.progress").at(-1);
+    expect(lastProgress?.type === "matrix.progress" ? lastProgress.data.completedPairs : 0).toBe(scenario.deliveries.length ** 2);
+  });
+
+  it("mantém parcelas do motor por tempo nas pernas publicadas pelo runner", async () => {
+    const fixture = timeLegFixture(17, 2);
+    const timeProvider: RoadRoutingProvider = {
+      findRoute: () => ({
+        distanceMeters: fixture.vehicleDistanceMeters,
+        durationSeconds: fixture.vehicleDurationSeconds,
+        path: fixture.vehiclePathCoordinates,
+        streetNames: fixture.streetNames,
+        isConnected: true,
+        evidence: fixture.evidence,
+        timeBreakdown: fixture.timeBreakdown,
+        timeEvents: fixture.timeEvents,
+      }),
+    };
+    const smallScenario = createIndividualScenario({
+      id: "async-time-evidence",
+      title: "Preservação de evidência temporal",
+      deliveries: [
+        { pointId: "time_a", coordinate: { lat: -22.951, lng: -43.191 }, packages: [{ id: "time_pkg_a" }] },
+        { pointId: "time_b", coordinate: { lat: -22.958, lng: -43.198 }, packages: [{ id: "time_pkg_b" }] },
+      ],
+    });
+
+    const manifest = await executeLabRun({
+      runId: "async-time-evidence",
+      scenario: smallScenario,
+      roadProvider: timeProvider,
+      roadGraphFingerprint: "time-evidence-fixture",
+      recipes: [registry.getRecipe("imported-order-individual")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+    const deliveryLegs = manifest.attempts[0]?.legs?.filter((leg) => leg.toDeliveryId) ?? [];
+
+    expect(deliveryLegs.length).toBeGreaterThan(0);
+    expect(deliveryLegs.map((leg) => leg.timeBreakdown)).toEqual(deliveryLegs.map(() => fixture.timeBreakdown));
+    expect(deliveryLegs.map((leg) => leg.timeEvents)).toEqual(deliveryLegs.map(() => fixture.timeEvents));
   });
 
   it.each(["one_way", "round_trip"] as const)("individual and grouped singletons share access policy %s", async (accessPolicy) => {
@@ -277,6 +373,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
   });
 
   it("executa receita assíncrona (Promise<RecipeExecutionResult>) e avalia solução na régua neutra", async () => {
+    let receivedAssumptionsBaseSeconds: number | undefined;
     const asyncRecipe: Recipe = {
       id: "async-test-recipe",
       name: "Receita Assíncrona de Teste",
@@ -285,6 +382,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
       parameters: {},
       execute: async (ctx) => {
+        receivedAssumptionsBaseSeconds = ctx.assumptions?.baseDeliverySeconds;
         await new Promise((resolve) => setTimeout(resolve, 10));
         return {
           sequence: ctx.scenario.deliveries.map((d) => d.id).reverse(),
@@ -302,6 +400,15 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
       roadGraphFingerprint: "graph_hash_123",
       recipes: [asyncRecipe],
       formula: PRESET_VEHICLE_DISTANCE,
+      assumptions: {
+        version: "runner-assumption-test",
+        walkingSpeedMps: 1,
+        stopOverheadSeconds: 0,
+        serviceTimeModel: "legacy_constant",
+        baseDeliverySeconds: 37,
+        additionalPackageSeconds: 0,
+        accessPolicy: "one_way",
+      },
     });
 
     expect(manifest.status).toBe("completed");
@@ -311,6 +418,7 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(attempt.validity).toBe("valid");
     expect(attempt.operationsUsed).toBe(42);
     expect(attempt.routeSequence).toEqual(scenario.deliveries.map((d) => d.id).reverse());
+    expect(receivedAssumptionsBaseSeconds).toBe(37);
   });
 
   it("registra incompatibilidade de capacidade sem executar algoritmo", async () => {
@@ -356,6 +464,108 @@ describe("core/runner.ts - Executor Sequencial Repetível do Laboratório", () =
     expect(attempt.operationsUsed).toBe(0);
     expect(attempt.eligibility?.isEligible).toBe(false);
     expect(manifest.winningAttemptId).toBeNull();
+  });
+
+  it("registra incompatibilidade declarada pela receita sem calcular métricas ou score", async () => {
+    const rejectedRecipe: Recipe = {
+      id: "objective-incompatible-recipe",
+      name: "Receita com objetivo não projetável",
+      description: "Declara a incompatibilidade antes de produzir sequência.",
+      revision: 1,
+      capabilities: DEFAULT_INDIVIDUAL_CAPABILITIES,
+      parameters: {},
+      execute: () => ({
+        sequence: [],
+        operationsCount: 0,
+        budgetExhausted: false,
+        diagnostics: ["A fórmula não define uma métrica veicular única."],
+        incompatibleReason: "A fórmula não define uma métrica veicular única.",
+      }),
+    };
+
+    const manifest = await executeLabRun({
+      runId: "run_objective_incompatible",
+      scenario,
+      roadProvider,
+      roadGraphFingerprint: "graph_hash_123",
+      recipes: [rejectedRecipe],
+      formula: PRESET_VEHICLE_DISTANCE,
+    });
+
+    const attempt = manifest.attempts[0];
+    expect(attempt.status).toBe("incompatible");
+    expect(attempt.validity).toBe("unsupported");
+    expect(attempt.error).toContain("métrica veicular única");
+    expect(attempt.routeSequence).toBeUndefined();
+    expect(attempt.metrics).toBeUndefined();
+    expect(attempt.score).toBeUndefined();
+    expect(attempt.operationsUsed).toBe(0);
+    expect(manifest.winningAttemptId).toBeNull();
+  });
+
+  it("executa a receita OR-Tools registrada pelo runner e compara pela fórmula comum", async () => {
+    const originalFetch = globalThis.fetch;
+    let requestedVehicleMetric: string | undefined;
+    let requestedNodeIds: string[] = [];
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const solveRequest = JSON.parse(String(init?.body)) as { nodeIds: string[]; vehicleMetric?: string };
+      requestedVehicleMetric = solveRequest.vehicleMetric;
+      requestedNodeIds = solveRequest.nodeIds;
+      const sequence = [...solveRequest.nodeIds].reverse();
+      return new Response(
+        JSON.stringify({
+          status: "SUCCESS",
+          rawStatusName: "ROUTING_SUCCESS",
+          sequence,
+          orderIndices: sequence.map((id) => solveRequest.nodeIds.indexOf(id)),
+          vehicleMetric: solveRequest.vehicleMetric,
+          vehicleCost: 123,
+          serviceCost: 90,
+          solveDurationMs: 2,
+          solverVersion: "test",
+          diagnostics: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      const baseRecipe = registry.getRecipe("ortools-individual-v1");
+      expect(baseRecipe).toBeDefined();
+      const ortoolsRecipe = cloneRecipe(baseRecipe!, "ortools-integration-test", {
+        parameters: { costMetric: "distance" },
+      });
+      const comparisonFormula: FormulaDefinition = {
+        id: "common-time-test",
+        name: "Régua comum por tempo",
+        description: "Compara pela duração veicular medida no runner.",
+        revision: 1,
+        unit: "seconds",
+        terms: [{ metric: "vehicleTravelSeconds", weight: 1 }],
+      };
+
+      const manifest = await executeLabRun({
+        runId: "run_ortools_registered_recipe",
+        scenario,
+        roadProvider,
+        roadGraphFingerprint: "graph_hash_123",
+        recipes: [ortoolsRecipe],
+        formula: comparisonFormula,
+      });
+
+      const attempt = manifest.attempts[0];
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(requestedVehicleMetric).toBe("distance");
+      expect(attempt.status).toBe("completed");
+      expect(attempt.routeSequence).toEqual([...requestedNodeIds].reverse());
+      expect(attempt.metrics?.vehicleTravelSeconds).toBeGreaterThan(0);
+      expect(attempt.score).toBe(attempt.metrics?.vehicleTravelSeconds);
+      expect(attempt.diagnostics?.join(" ")).toContain("Objetivo local OR-Tools: distância veicular");
+      expect(attempt.diagnostics?.join(" ")).toContain("Régua comum por tempo [common-time-test]");
+    } finally {
+      vi.stubGlobal("fetch", originalFetch);
+    }
   });
 
   // Critério 1: lote preserva objetivos distintos e compara por uma única régua
@@ -1024,5 +1234,105 @@ describe("core/runner.ts - limites do card aplicados (TASK-BG-038)", () => {
     // A evidencia "a pe desde a ancora" mede ate o endereco (~30 m da via), nao ate a ancora de rua do membro (0 m).
     expect(attempt.constraintEvidence).toHaveLength(2);
     for (const evidence of attempt.constraintEvidence ?? []) expect(evidence.maxWalkFromAnchorMeters).toBeGreaterThan(25);
+  });
+});
+
+describe("core/runner.ts - receita que forma as próprias paradas (TASK-BG-082)", () => {
+  it("avalia as paradas próprias de uma receita nativa", async () => {
+    const graph = blockGraph();
+    const raw = createIndividualScenario({
+      id: "scen_own_stops",
+      title: "Paradas próprias",
+      deliveries: [
+        { pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] },
+        { pointId: "p2", coordinate: at(150, 30), packages: [{ id: "pkg2" }] },
+        { pointId: "p3", coordinate: at(500, 30), packages: [{ id: "pkg3" }] },
+      ],
+    });
+    const { scenario } = assignVehicleAnchors(raw, graph);
+    const [d1, d2, d3] = scenario.deliveries;
+    // A parada de um endereço só tem a âncora movida 40 m: o runner precisa avaliar essa, não a padrão.
+    const ownStops = [
+      { id: "own-1", anchor: { position: at(120, 0) }, deliveryIds: [d1.id, d2.id], packageCount: 2, kind: "grouped" as const },
+      { id: "own-2", anchor: { position: at(540, 0) }, deliveryIds: [d3.id], packageCount: 1, kind: "singleton" as const },
+    ];
+    let receivedGraph: unknown;
+    const ownRecipe: Recipe = {
+      id: "own-stops-recipe",
+      name: "Receita com paradas próprias",
+      description: "Forma as próprias paradas a partir da malha entregue pelo runner",
+      revision: 1,
+      groupingMode: "native",
+      capabilities: { ...NATIVE_GROUPED_CAPABILITIES, formsOwnStops: true },
+      parameters: {},
+      execute: (ctx) => {
+        receivedGraph = ctx.routing?.graph;
+        return { sequence: ["own-1", "own-2"], stops: ownStops, operationsCount: 1, budgetExhausted: false, diagnostics: [] };
+      },
+    };
+    const events: LabRunEvent[] = [];
+    const registry = new LabRegistry();
+    const manifest = await executeLabRun({
+      runId: "own_stops",
+      scenario,
+      roadProvider: new LocalRoadProvider(graph, { fallbackOnUnreachable: true }),
+      walkingProvider: new LocalWalkingProvider(graph, { fallbackOnUnreachable: true }),
+      roadGraph: graph,
+      roadGraphFingerprint: "block",
+      recipes: [registry.getRecipe("imported-order-individual")!, ownRecipe],
+      formula: PRESET_MODELED_TIME,
+      onEvent: createLabRunEventPublisher("own_stops", (event) => events.push(event)),
+    });
+
+    expect(receivedGraph).toBe(graph);
+    const [individual, own] = manifest.attempts;
+    expect(individual.status).toBe("completed");
+    expect(individual.routeSequence).toHaveLength(3);
+    expect(own.status).toBe("completed");
+    expect(own.executionMode).toBe("grouped");
+    expect(own.stops).toEqual(ownStops);
+    expect(own.metrics?.stopCount).toBe(2);
+    const lastLeg = own.legs!.at(-1)!;
+    expect(haversine(lastLeg.vehiclePathCoordinates.at(-1)!, at(540, 0))).toBeLessThan(1);
+    expect(own.metrics?.walkStreetMeters).toBeGreaterThan(0);
+    // Só a matriz das entregas: a receita forma as próprias paradas, sem o agrupamento comum.
+    const matrices = events.filter((event) => event.type === "matrix.started").map((event) => (event.type === "matrix.started" ? event.data.matrixId : ""));
+    expect(matrices).toEqual(["deliveries"]);
+  });
+
+  it("sem malha, a receita que forma as próprias paradas sai incompatível sem executar", async () => {
+    const raw = createIndividualScenario({
+      id: "scen_no_graph",
+      title: "Sem malha",
+      deliveries: [{ pointId: "p1", coordinate: at(100, 30), packages: [{ id: "pkg1" }] }],
+    });
+    let executed = false;
+    const ownRecipe: Recipe = {
+      id: "own-stops-no-graph",
+      name: "Receita com paradas próprias",
+      description: "Precisa da malha",
+      revision: 1,
+      groupingMode: "native",
+      capabilities: { ...NATIVE_GROUPED_CAPABILITIES, formsOwnStops: true },
+      parameters: {},
+      execute: () => {
+        executed = true;
+        throw new Error("não deveria executar sem malha");
+      },
+    };
+    const manifest = await executeLabRun({
+      runId: "own_stops_no_graph",
+      scenario: raw,
+      roadProvider: createMockRoadProvider(),
+      roadGraph: null,
+      roadGraphFingerprint: "synthetic",
+      recipes: [ownRecipe],
+      formula: PRESET_MODELED_TIME,
+    });
+
+    expect(executed).toBe(false);
+    const [attempt] = manifest.attempts;
+    expect(attempt.status).toBe("incompatible");
+    expect(attempt.error).toContain("malha OSM");
   });
 });
