@@ -81,6 +81,16 @@ ROUTING_LAB_PYTHON=/tmp/roteirizo-ortools/bin/python npm run test:lab
 
 O contrato do bridge preserva os nós inicial e final fixos na sequência e soma cada arco dirigido até o terminal, incluindo o retorno à origem. O retorno canônico distingue `SUCCESS`, `PARTIAL_SUCCESS`, `OPTIMAL`, `TIMEOUT`, `INFEASIBLE`, `NOT_SOLVED` e `FAILED`; somente `ROUTING_OPTIMAL` autoriza afirmar ótimo global. `ROUTING_SUCCESS` e `ROUTING_PARTIAL_SUCCESS_LOCAL_OPTIMUM_NOT_REACHED` entregam soluções viáveis sem essa afirmação. O status parcial também marca o orçamento de busca como esgotado, pois a definição do OR-Tools informa que mais tempo poderia melhorar a solução. Nomes crus vêm do enum da versão instalada, e custos de serviço contam cada parada retornada uma vez; âncoras externas precisam chegar com serviço zero.
 
+### 2.6. Servidor OR-Tools para a bancada e o CLI
+
+As receitas OR-Tools da bancada e do `lab:run` procuram o serviço local em `http://127.0.0.1:5050` (`providers/ortoolsClient.ts`). Os testes sobem e encerram o próprio servidor (seção 2.5); para usar o OR-Tools fora deles, suba-o à parte, com o Python montado na seção 2.5, a partir da raiz do repositório:
+
+```bash
+/tmp/roteirizo-ortools/bin/python __utilidades-back-office__/routing-lab/providers/ortoolsServer.py --port 5050
+```
+
+O servidor ouve só em `127.0.0.1`, e 5050 já é a porta padrão do servidor e do cliente. Para conferir, `curl http://127.0.0.1:5050/health` deve responder com `ortoolsAvailable: true` e a versão instalada; com o servidor no ar, o catálogo de receitas da bancada mostra o OR-Tools como disponível. Só o `lab:benchmark-ortools` aceita outro endereço, pela variável `ORTOOLS_SERVICE_URL`.
+
 ## 3. Catálogo de Receitas e Algoritmos
 
 | ID da Receita | Nome | Descrição |

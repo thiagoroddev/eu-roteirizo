@@ -4,7 +4,7 @@
   "tipo": "DOC",
   "titulo": "Decidir o destino de __utilidades-back-office__/or-tools-server.md, sem commit desde 08/10, que só tem o comando local para subir o servidor OR-Tools com o Python do valhalla-teste: documentar no README do routing-lab de forma portável ou descartar",
   "fatia_de": null,
-  "estado": "pausada",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "desejavel",
@@ -23,7 +23,7 @@
   "criada_em": "15/10/26 20:36",
   "iniciada_em": "15/10/26 23:12",
   "commit_base": "d17d0c3592a077c423971d27200d71f4e7194b0a",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 00:17",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/README.md - nova seção 2.6: subir o servidor OR-Tools que o laboratório procura em 127.0.0.1:5050, reaproveitando o Python da seção 2.5",
@@ -68,24 +68,24 @@
   },
   "gates": {},
   "achados": [],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--00h17--TASK-DOC-014--estudo-humano.md",
   "pausas": [
     {
       "pausada_em": "15/10/26 23:17",
-      "retomada_em": null,
+      "retomada_em": "15/10/26 23:31",
       "motivo": "handoff para outra sessão: plano aprovado no Portão 1, execução ainda não começou",
       "bloqueada_por": [],
       "commit_pausa": "78c9d12f95b5d4f8c10acc350bff2a8ca455a37d",
-      "commit_retomada": null
+      "commit_retomada": "0b4fbd564f2264073ba360ae36caf6933f536f0d"
     }
   ],
   "pausada_em": "15/10/26 23:17",
