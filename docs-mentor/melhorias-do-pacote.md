@@ -32,6 +32,24 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Restrições sem reconfirmação falsa e resolvidas por ADR da pasta (TASK-CHORE-071, absorve a TASK-CHORE-064)
+
+- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-071, sobre o pacote v0.16.0.
+- **Caso real:**
+  - O `task iniciar` copiava para o plano todas as restrições já reconfirmadas, marcadas `reconfirmada: true`; o início da própria CHORE-071 copiou 55. Na 3ª contagem o `finalizar` exigia ADR: a BG-082 foi barrada sem ter reavaliado nada (TASK-CHORE-064).
+  - A ADR-013 resolvia a regra de rede, e o `doctor` seguia pedindo ADR: na 3ª reconfirmação só valia ADR listada em `tarefa.adrs`.
+  - Ao fechar a CHORE-070, o `finalizar` saiu com código 1: o lembrete da revisão geral lia o projeto a partir do worktree já apagado.
+- **O que mudou:**
+  - O plano nasce sem restrições copiadas, e o `iniciar` imprime `lembreteDeRestricoes` (as que estão a uma reconfirmação de exigir ADR e ainda não têm).
+  - `adrQueResolve` procura na pasta de ADRs uma que cite a restrição. Ela libera a 3ª reconfirmação no `finalizar` e cala o `doctor`.
+  - ADR pode declarar "Restrições consolidadas" com o texto exato.
+  - O `finalizar` calcula o lembrete antes de integrar.
+- **Arquivos:** `.mentor/scripts/restricoes.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-doctor.ts`; no projeto, `docs-mentor/arquitetura/ADR/ADR-013.md`.
+- **Testes:**
+  - C071-1 a C071-3 em `docs-mentor/melhorias-do-pacote.test.ts`: o lembrete sem as resolvidas; a ADR da pasta libera a 3ª reconfirmação; sem ADR, ela continua barrada.
+  - No projeto real, o `doctor` passou de 6 para 3 avisos de restrição.
+- **No pacote:** levar `adrQueResolve`, o lembrete, o fim da semeadura e a seção "Restrições consolidadas" no modelo de ADR.
+
 ### Abrir tarefa lista as abertas do repositório e respeita limites (TASK-CHORE-070)
 
 - **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-070, sobre o pacote v0.16.0.

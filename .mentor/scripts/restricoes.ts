@@ -45,6 +45,34 @@ export function adrCitaRestricao(c: Caminhos, adrId: string, restricao: string):
   return arq !== null && textoCitaRestricao(lerTexto(arq), restricao)
 }
 
+/**
+ * A ADR da pasta que cita a restricao, ou null (TASK-CHORE-071). Restricao resolvida por ADR deixa de
+ * contar para a regra M3, esteja a ADR em `tarefa.adrs` ou nao: a ADR-013 resolvia a regra de rede e o
+ * doctor continuava pedindo ADR, porque so' olhava as ADRs vinculadas a tarefa.
+ */
+export function adrQueResolve(c: Caminhos, restricao: string): string | null {
+  for (const arq of listar(c.adr, '.md')) {
+    const id = /\b(ADR-\d+)\b/i.exec(basename(arq))?.[1]
+    if (id && textoCitaRestricao(lerTexto(arq), restricao)) return id.toUpperCase()
+  }
+  return null
+}
+
+/**
+ * Lembrete do task iniciar (TASK-CHORE-071): o plano nao nasce mais com todas as restricoes antigas
+ * marcadas como reconfirmadas, que inflavam a regra M3. Mostra as que estao a uma reconfirmacao de
+ * exigir ADR e ainda nao tem ADR; quem de fato reavaliar uma restricao a inclui no plano.
+ */
+export function lembreteDeRestricoes(tarefas: Tarefa[], c: Caminhos): string[] {
+  const grupos = coletarRestricoesReconfirmadas(tarefas)
+  const pendentes = grupos.filter((g) => g.contagem >= 2 && !adrQueResolve(c, g.restricao))
+  const saida = [
+    `${grupos.length} restrição(ões) já reconfirmada(s) em tarefas anteriores. Inclua em plano.restricoes_reavaliadas só as que esta tarefa reavalia, decidindo reconfirmada true ou false.`,
+  ]
+  for (const g of pendentes) saida.push(`  - a ${g.contagem + 1}a reconfirmação exige ADR: "${g.restricao}" (${g.tarefas.join(', ')})`)
+  return saida
+}
+
 export interface RestricaoAgrupada {
   chave: string
   restricao: string
@@ -140,7 +168,7 @@ export function validarRestricoesNoFechamento(
 
       if (totalContagem >= 3) {
         // Exige ADR vinculada que exista e cite a restricao: so' preencher tarefa.adrs nao basta.
-        const temAdrVinculada = (tarefa.adrs ?? []).some((adrId) => adrCitaRestricao(c, adrId, r.restricao))
+        const temAdrVinculada = (tarefa.adrs ?? []).some((adrId) => adrCitaRestricao(c, adrId, r.restricao)) || adrQueResolve(c, r.restricao) !== null
 
         if (!temAdrVinculada) {
           const tarefasAnteriores = passado ? passado.tarefas.join(', ') : 'anteriores'

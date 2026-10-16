@@ -15,6 +15,8 @@ import { baseDoEscopoDaTarefa, descreverContrato, exigirVaga } from "../.mentor/
 import { localizarArquivoDaTarefa } from "../.mentor/scripts/executor-gates.ts";
 import type { Plano, Tarefa } from "../.mentor/scripts/tipos.ts";
 import { montarIndicesDeConcluidas } from "../.mentor/scripts/vistas.ts";
+import { adrQueResolve, lembreteDeRestricoes, validarRestricoesNoFechamento } from "../.mentor/scripts/restricoes.ts";
+import { caminhos } from "../.mentor/scripts/arquivos.ts";
 import { bloqueiosParaAbrir, bloqueiosParaPausar, exigirPastaPrincipal, lerPanorama, textoDoPanorama } from "../.mentor/scripts/panorama.ts";
 import { arvoreDeIntegracao, conferirArvoreDeIntegracao, conferirMensagemDeCommit, encerrarProcessosDaPasta, integrarEEnviar, removerWorktreeIntegrado, trazerPrincipal } from "../.mentor/scripts/integracao.ts";
 import { escopoExclusivoDoMentor } from "../.mentor/scripts/cobertura-incremental.ts";
@@ -1628,6 +1630,60 @@ describe("TASK-CHORE-070: tarefas abertas listadas ao abrir, com limites", () =>
       mesmoGrupo.kill("SIGKILL");
       outroGrupo.kill("SIGKILL");
       rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("TASK-CHORE-071: restrições sem reconfirmação falsa e resolvidas por ADR", () => {
+  const REDE = "Não usar rede real nos testes automatizados.";
+  const ALTERAR = "Não alterar custo, ranking, seleção, agrupamento ou motores do produto.";
+  const concluida = (id: string, restricoes: string[]) =>
+    ({ id, estado: "concluida", adrs: [], plano: { restricoes_reavaliadas: restricoes.map((restricao) => ({ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" })) } }) as unknown as Tarefa;
+  const projeto = (adrs: Record<string, string>) => {
+    const raiz = mkdtempSync(join(tmpdir(), "chore-071-"));
+    const pasta = join(raiz, "docs-mentor", "arquitetura", "ADR");
+    mkdirSync(pasta, { recursive: true });
+    writeFileSync(join(raiz, "docs-mentor", "contexto.json"), "{}");
+    for (const [nome, texto] of Object.entries(adrs)) writeFileSync(join(pasta, `${nome}.md`), texto);
+    return { raiz, c: caminhos(raiz), limpar: () => rmSync(raiz, { recursive: true, force: true }) };
+  };
+  const adr013 = `# ADR-013: Testes sem rede\n\n## Restrições consolidadas\n\n- ${REDE}\n`;
+
+  it("C071-1: o lembrete lista as vigentes perto de exigir ADR e não as já resolvidas por ADR", () => {
+    const p = projeto({ "ADR-013": adr013 });
+    try {
+      const tarefas = [concluida("TASK-RF-1", [REDE, ALTERAR]), concluida("TASK-RF-2", [REDE, ALTERAR])];
+      const texto = lembreteDeRestricoes(tarefas, p.c).join("\n");
+      expect(texto).toContain(ALTERAR);
+      expect(texto).not.toContain(REDE);
+      expect(texto).toMatch(/2 restriç/);
+      expect(adrQueResolve(p.c, REDE)).toBe("ADR-013");
+      expect(adrQueResolve(p.c, ALTERAR)).toBeNull();
+    } finally {
+      p.limpar();
+    }
+  });
+
+  const terceira = (restricao: string) =>
+    ({ id: "TASK-RF-3", estado: "em-execucao", adrs: [], plano: { restricoes_reavaliadas: [{ restricao, onde_foi_escrita: "contexto", o_que_elimina_nesta_tarefa: "x", reconfirmada: true, porque: "x" }] } }) as unknown as Tarefa;
+
+  it("C071-2: ADR da pasta que cita a restrição libera a 3ª reconfirmação sem estar em tarefa.adrs", () => {
+    const p = projeto({ "ADR-013": adr013 });
+    try {
+      const anteriores = [concluida("TASK-RF-1", [REDE]), concluida("TASK-RF-2", [REDE])];
+      expect(validarRestricoesNoFechamento(terceira(REDE), anteriores, p.c)).toEqual([]);
+    } finally {
+      p.limpar();
+    }
+  });
+
+  it("C071-3: sem ADR que cite a restrição, a 3ª reconfirmação continua barrada", () => {
+    const p = projeto({ "ADR-013": adr013 });
+    try {
+      const anteriores = [concluida("TASK-RF-1", [ALTERAR]), concluida("TASK-RF-2", [ALTERAR])];
+      expect(validarRestricoesNoFechamento(terceira(ALTERAR), anteriores, p.c).join(" ")).toMatch(/3a reconfirmacao/);
+    } finally {
+      p.limpar();
     }
   });
 });

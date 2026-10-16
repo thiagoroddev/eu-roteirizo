@@ -18,19 +18,21 @@
 **Critérios.** C071-1 a C071-3; o `doctor` sem os avisos de rede; o fechamento desta tarefa termina com código 0.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- O plano nasce com `restricoes_reavaliadas` vazio. O `iniciar` imprime quantas restrições existem e quais estão a uma reconfirmação de exigir ADR sem ter uma.
+- Qualquer ADR da pasta que cite a restrição a resolve, para o `finalizar` (regra M3) e para o `doctor`. A citação usa a mesma comparação de antes (`textoCitaRestricao`); por isso a ADR-013 ganhou a seção "Restrições consolidadas", com o texto exato das duas redações.
+- O lembrete da revisão geral é calculado logo depois de fechar e mostrado no fim; integrar apaga o worktree, e a leitura do projeto a partir dele falhava.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+O histórico de reconfirmações infladas das tarefas concluídas ficou como está: é registro. As três restrições que seguem no `doctor` são reconfirmações reais ainda sem ADR.
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+No projeto real, o aviso da restrição que cita a ADR-012 pelo número também sumiu: a ADR-012 existe e a resolve. O `doctor` passou de 6 para 3 avisos.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+Contagem que começa inflada pelo próprio modelo vira burocracia falsa: o `iniciar` não deve decidir pela tarefa o que ela reavalia.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Não se aplica (melhoria do mentor). O próximo `task iniciar` mostra o lembrete das restrições, e o plano nasce sem elas.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+Semeadura retirada, ADR da pasta resolvendo restrições e lembrete do `finalizar` calculado antes de integrar. Testes do mentor C071-1 a C071-3 aprovados. O fechamento desta tarefa confere se o `finalizar` agora termina com código 0.

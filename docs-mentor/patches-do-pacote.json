@@ -14,10 +14,10 @@
       "arquivo": "scripts/cmd-tarefa.ts",
       "versao_base": "0.16.0",
       "digest_base": "9c67d37d3c3271e1",
-      "digest_local": "4eac341cad628a89",
-      "tarefa_ref": "TASK-CHORE-070",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-1 a C070-6; antes TASK-CHORE-069 C069-1 a C069-7; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-RF-091",
-      "registrado_em": "16/10/26 11:49"
+      "digest_local": "4266f476b0c4d86c",
+      "tarefa_ref": "TASK-CHORE-071",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-1 a C071-3; antes TASK-CHORE-070 C070-1 a C070-6; TASK-CHORE-069 C069-1 a C069-7; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-059 C059-1..C059-5; TASK-RF-091",
+      "registrado_em": "16/10/26 13:31"
     },
     {
       "arquivo": "scripts/cmd-verificar.ts",
@@ -86,10 +86,10 @@
       "arquivo": "scripts/cmd-doctor.ts",
       "versao_base": "0.16.0",
       "digest_base": "2f9b58086c7d1a80",
-      "digest_local": "9c7451c2195ad890",
-      "tarefa_ref": "TASK-CHORE-070",
-      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-1 a C070-6; antes TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-052",
-      "registrado_em": "16/10/26 11:49"
+      "digest_local": "4f46bcc9b31e0476",
+      "tarefa_ref": "TASK-CHORE-071",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-1 a C071-3; antes TASK-CHORE-070 C070-1 a C070-6; TASK-CHORE-061 C061-1..C061-5; TASK-CHORE-052",
+      "registrado_em": "16/10/26 13:31"
     },
     {
       "arquivo": "scripts/cli.ts",
@@ -387,6 +387,15 @@
       "tarefa_ref": "TASK-CHORE-070",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C070-1 a C070-6",
       "registrado_em": "16/10/26 11:49"
+    },
+    {
+      "arquivo": "scripts/restricoes.ts",
+      "versao_base": "0.16.0",
+      "digest_base": "82b04c9d01108986",
+      "digest_local": "69e017bf4fbdbafa",
+      "tarefa_ref": "TASK-CHORE-071",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > C071-1 a C071-3",
+      "registrado_em": "16/10/26 13:31"
     }
   ]
 }

@@ -12,14 +12,14 @@ import {
   ROTULOS_QUE_EXIGEM_MOTIVO, ROTULOS_QUE_NAO_FECHAM, TIPOS_TAREFA,
 } from './tipos.ts'
 import type {
-  Cerimonia, Contexto, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
+  Cerimonia, Contexto, RestricaoReavaliada, ContratoEntreFatias, Escala, MetodoDeTeste, PerfilTarefa, Requisito, Rotulo, Tarefa, TipoTarefa, Urgencia, ValorTarefa,
 } from './tipos.ts'
 import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
 import { arquivoIntactoDoPacote } from './cmd-pacote.ts'
 import { categoriasSensiveis, MOTIVO_MINIMO_DE_DISPENSA } from './sensivel.ts'
 import { foraDoLaboratorio, laboratorioDe, problemasDaSaidaDoSpike } from './laboratorio.ts'
 import { lerCasosDeValidacao } from './casos.ts'
-import { coletarRestricoesReconfirmadas, validarRestricoesNoFechamento } from './restricoes.ts'
+import { lembreteDeRestricoes, validarRestricoesNoFechamento } from './restricoes.ts'
 import { problemasDeFormaDoPlano, resolverPlano } from './cmd-plano.ts'
 import { calcularFingerprintDosInsumos } from './fingerprint.ts'
 import { caminhosAuditaveisEntre, escopoExclusivoDoMentor, fonteLocal, lightApenasFormatacao, nomesAlteradosLocais, verificarCobertura } from './cobertura-incremental.ts'
@@ -512,14 +512,11 @@ export function iniciar(id: string, flags: Flags = {}): void {
   const ehGrande = tarefa.esforco.ia === 'G' || tarefa.esforco.ia === 'XG'
   const ehSpikeDeMedicao = ehSpike && /\b(melhor|ganh|otimiz|reduz|desempenho|latenci|taxa|bench|med)/i.test(tarefa.titulo)
 
-  const restricoesAnteriores = coletarRestricoesReconfirmadas(todasTarefas)
-  const restricoesIniciais = restricoesAnteriores.map((r) => ({
-    restricao: r.restricao,
-    onde_foi_escrita: r.onde_foi_escrita,
-    o_que_elimina_nesta_tarefa: r.o_que_elimina_nesta_tarefa ?? '',
-    reconfirmada: true,
-    porque: `${MARCADOR} confirmada novamente nesta tarefa? Se nao, explique e aponte ADR`,
-  }))
+  // O plano nasce sem restricoes copiadas: semear todas como reconfirmadas inflava a regra M3 e exigia
+  // ADR de tarefa que nao reavaliou nada (TASK-CHORE-064, absorvida pela TASK-CHORE-071). O lembrete
+  // mostra as vigentes; a tarefa inclui so' as que reavalia.
+  const restricoesIniciais: RestricaoReavaliada[] = []
+  for (const linha of lembreteDeRestricoes(todasTarefas, caminhos())) console.log(linha)
 
   // Plano preenchido antes do inicio e' o que o humano aprovou no portao 1: o modelo so' semeia plano vazio.
   const planoPreenchido = (tarefa.plano?.muda?.length ?? 0) > 0 || (tarefa.plano?.criterios_aceite?.length ?? 0) > 0
@@ -1795,6 +1792,10 @@ export function finalizar(id: string, flags: Flags = {}): void {
 
   const ctxAtualizado = regenerarTudoEDevolverContexto()
   console.log(`${id} concluida.`)
+  // O lembrete e' calculado antes de integrar: depois, o worktree ja foi apagado e a leitura do projeto
+  // a partir dele falhava, deixando o comando com codigo 1 (TASK-CHORE-071).
+  const revisaoGeral = estadoDaRevisaoGeral(ctxAtualizado)
+  const lembrete = revisaoGeral.estado !== 'em-dia' ? `\n>>> Revisao geral: ${lembreteDaRevisaoGeral(revisaoGeral)}` : null
   if (integ) {
     try {
       commitarPendente(c.raiz, flags['commit'] as string)
@@ -1805,9 +1806,8 @@ export function finalizar(id: string, flags: Flags = {}): void {
     }
   }
 
-  // O lembrete da revisao geral e' conferido aqui porque e' aqui que a contagem muda.
-  const revisaoGeral = estadoDaRevisaoGeral(ctxAtualizado)
-  if (revisaoGeral.estado !== 'em-dia') console.log(`\n>>> Revisao geral: ${lembreteDaRevisaoGeral(revisaoGeral)}`)
+  // O lembrete da revisao geral e' mostrado aqui porque e' no fechamento que a contagem muda.
+  if (lembrete) console.log(lembrete)
 }
 
 function regenerarTudoEDevolverContexto() {

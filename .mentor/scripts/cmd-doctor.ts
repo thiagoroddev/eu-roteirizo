@@ -13,7 +13,7 @@ import { CARACTERISTICAS } from './tipos.ts'
 import { chavesVencidas, laboratorioDe, saidasVersionadas } from './laboratorio.ts'
 import type { Caracteristica, Contexto, EstadoDaCaracteristica, Fase, MetaDeQualidade, Tarefa } from './tipos.ts'
 import { estadoDaRevisaoGeral, lembreteDaRevisaoGeral } from './revisao-geral.ts'
-import { adrCitaRestricao, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
+import { adrCitaRestricao, adrQueResolve, arquivoDaAdr, coletarRestricoesReconfirmadas } from './restricoes.ts'
 import { perfilDeProcesso, politicaDaTarefa } from './politica-rigor.ts'
 import { descobrirWorktrees } from './worktrees.ts'
 import { lerPanorama, textoDoPanorama } from './panorama.ts'
@@ -493,6 +493,8 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const restricoesReconf = coletarRestricoesReconfirmadas(tarefas)
   const pastaAdrs = relativo(c.adr)
   for (const r of restricoesReconf) {
+    // Restricao resolvida por ADR da pasta nao conta mais para a regra M3 (TASK-CHORE-071).
+    if (adrQueResolve(c, r.restricao)) continue
     if (r.contagem === 2) {
       linhas.push({
         estado: 'atencao',
