@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Mentor: fechamento encerra o que roda no worktree da tarefa e habilidade de investigacao de solvers de roteirizacao",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "09/10/26 01:37",
   "iniciada_em": "09/10/26 01:37",
   "commit_base": "d238d4a8b4400f8d31a4a409df0c4c1643a33d93",
-  "concluida_em": null,
+  "concluida_em": "16/10/26 15:17",
   "plano": {
     "muda": [
       "docs-mentor/contexto.json - revisao_de_task.habilidades com os caminhos que carregam as habilidades do projeto (as duas de rota e solvers-de-roteirizacao)",
@@ -32,13 +32,14 @@
       ".mentor/processos/revisao.md - tabela gerada sem as duas habilidades de rota e com a nota do gatilho do projeto",
       ".mentor/scripts/instalar.mjs - sincronizarSkills atualiza a fonte registrada quando a habilidade muda de pasta com o mesmo conteudo",
       ".mentor/skills/ui-design/SKILL.md - citar a habilidade de referencia do projeto sem amarrar o nome dela no mentor base",
-      "docs-mentor/skills/roteirizacao-geoespacial/SKILL.md e docs-mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md - movidas do mentor base (.mentor/skills/, CHORE-059): citam modulos deste projeto",
+      "docs-mentor/skills/roteirizacao-geoespacial/SKILL.md, docs-mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md - movidas do mentor base (.mentor/skills/, CHORE-059): citam modulos deste projeto",
       "docs-mentor/skills/referencia-para-react/SKILL.md - fonte criada a partir da copia orfa em .agents/skills/ (RF-048)",
       "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md - nova habilidade local, atualizada em 16/10 contra o codigo (lab:audit, lab:generate, lab:campaign, lab:benchmark-series, events.ndjson, configuracao e preparo compartilhados, Python do OR-Tools, defeitos BG-076 a BG-080)",
-      ".claude/skills/ e .agents/skills/ - copias e indices gerados por node mentor.mjs gerar",
+      ".agents/skills/.mentor-skills.json, .agents/skills/solvers-de-roteirizacao/SKILL.md, .agents/skills/ui-design/SKILL.md, .claude/skills/.mentor-skills.json, .claude/skills/referencia-para-react/SKILL.md, .claude/skills/solvers-de-roteirizacao/SKILL.md, .claude/skills/ui-design/SKILL.md - copias e indices gerados por node mentor.mjs gerar",
       "docs-mentor/melhorias-do-pacote.md - entrada da CHORE-060 em 'Corrigidas aqui' e correcao na entrada da CHORE-059 (skills de rota sao do projeto)",
       "docs-mentor/melhorias-do-pacote.test.ts - C060-2 a C060-4; C059-1, C059-2, C059-5 e C058-2 ajustados (skills no novo lugar; uma entrada por arquivo no registro de patches)",
-      "docs-mentor/patches-do-pacote.json - sem as duas skills que sairam do pacote; arquivos desta tarefa registrados"
+      "docs-mentor/patches-do-pacote.json - sem as duas skills que sairam do pacote; arquivos desta tarefa registrados",
+      ".mentor/processos/entrega.md, .mentor/scripts/cmd-patches.ts, AGENTS.md - alterados nos commits de 09/10 (regra do worktree e duplicatas de patch) e devolvidos ao texto da main no replanejamento de 16/10: sem diferenca final em relacao a main"
     ],
     "criterios_aceite": [
       {
@@ -166,9 +167,9 @@
       "ref": "TASK-CHORE-072"
     }
   ],
-  "validacao": "pendente",
+  "validacao": "nao_requer",
   "validado_em": null,
-  "validacao_motivo": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
   "tarefas_geradas": [
     "TASK-CHORE-072"
   ],
@@ -177,7 +178,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-16--15h17--TASK-CHORE-060--estudo-humano.md",
   "revisao_de_task": {
     "em": "09/10/26 02:02",
     "commit_base": "d238d4a8b4400f8d31a4a409df0c4c1643a33d93",
@@ -223,5 +224,18 @@
   ],
   "pausada_em": "16/10/26 00:52",
   "pausa_motivo": "retomada pendente; trabalho em execucao desde 09/10 sem sessao ativa, preservado em 16/10",
-  "bloqueada_por": []
+  "bloqueada_por": [],
+  "memoria_operacional": {
+    "resultado": "Habilidades do projeto saem do mentor base: roteirizacao-geoespacial, avaliacao-algoritmos-de-rota e referencia-para-react com fonte em docs-mentor/skills, e a nova solvers-de-roteirizacao atualizada contra o laboratorio de 16/10; o task revisar carrega habilidades do projeto pelos caminhos de contexto.revisao_de_task.habilidades; sincronizarSkills acompanha a fonte que muda de pasta. A regra do worktree e as duplicatas de patch sairam do escopo, resolvidas pela CHORE-069 e pela CHORE-062.",
+    "aprendizados": [
+      "Skill que cita modulo do projeto e local (docs-mentor/skills); gatilho de revisao do projeto vai em contexto.revisao_de_task.habilidades, nunca no HABILIDADES_DE_REVISAO do pacote.",
+      "Tarefa pausada por uma semana com a main andando: integrar a main antes de retomar e replanejar tirando o que outras tarefas ja entregaram.",
+      "Ao resolver conflito em indice de skills a favor da main, copias criadas so no ramo ficam sem registro e o gerar recusa sobrescreve-las: apagar a copia igual a fonte e gerar de novo.",
+      "task revisar ainda recorta desde o commit_base; depois de integrar a main, revisar contra origin/main."
+    ],
+    "limites_conhecidos": [
+      "task revisar sem a base da RF-091: TASK-CHORE-072.",
+      "O _leia de esquemas/contexto.json nao documenta revisao_de_task.habilidades; fica para quando for ao pacote."
+    ]
+  }
 }
