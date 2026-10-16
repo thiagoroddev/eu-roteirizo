@@ -1,0 +1,50 @@
+{
+  "id": "TASK-BG-090",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Cache da malha por contenção (src/services/graphCache.ts): sem a área exata, usar a menor malha guardada e válida cuja área contenha a pedida, lendo só as chaves; vale para o app e o laboratório; sem mudar a versão do banco do app, que apagaria as malhas em cache",
+  "fatia_de": "TASK-BG-084",
+  "estado": "aberta",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-BG-089"
+  ],
+  "ordem_motivo": "a fatia 1 destrava os testes sem a Overpass; a 2 muda o cache do app e vem depois, na mesma leva",
+  "fila": "reserva",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "16/10/26 03:54",
+  "iniciada_em": null,
+  "commit_base": null,
+  "concluida_em": null,
+  "plano": {
+    "muda": [],
+    "criterios_aceite": [],
+    "impacto": null,
+    "riscos": [],
+    "dependencias_novas": [],
+    "proporcionalidade": null
+  },
+  "gates": {},
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": null,
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": null,
+  "plano_do_epico": null
+}
