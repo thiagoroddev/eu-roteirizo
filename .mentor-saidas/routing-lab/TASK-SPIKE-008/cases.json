@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "seriesId": "memory-cache-2026-10-12T03-55-15-368Z",
+  "runsPerCase": 30,
+  "comparison": {
+    "motor": "local",
+    "formulaId": "preset-modeled-time",
+    "timeLimitSeconds": 1,
+    "groupingMode": "grouped",
+    "costMetric": "duration"
+  },
+  "cacheRegime": {
+    "id": "fresh-process",
+    "applicationCache": "empty at each sample",
+    "osPageCache": "uncontrolled",
+    "warmCohort": "not applicable unless a persistent application route/solution cache is found"
+  },
+  "cases": [
+    {
+      "id": "synthetic-quality-8",
+      "title": "Synthetic baseline quality control (8 deliveries)",
+      "scenarioPath": "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-SPIKE-008/__utilidades-back-office__/routing-lab/node/__fixtures__/benchmark-quality-8.json",
+      "roadGraphPath": null,
+      "expectedDeliveryCount": 8,
+      "expectedPackageCount": 8,
+      "domainClassification": "inconclusivo",
+      "domainNote": "A fixture sintética de oito entregas continua inconclusiva para qualidade ótima conforme F1; esta campanha não reavalia sua rota."
+    },
+    {
+      "id": "rf095-control-3-addresses-5-packages",
+      "title": "Controle local RF-095",
+      "scenarioPath": "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-SPIKE-008/.mentor-saidas/routing-lab/TASK-RF-095/control/scenario.json",
+      "roadGraphPath": "/run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-SPIKE-008/.mentor-saidas/routing-lab/TASK-RF-095/control/graph.json",
+      "expectedDeliveryCount": 3,
+      "expectedPackageCount": 5,
+      "domainClassification": "comportamento normal",
+      "domainNote": "Três endereços canônicos com cinco pacotes são o controle de agregação normal; menor contagem de pontos não significa perda."
+    }
+  ]
+}

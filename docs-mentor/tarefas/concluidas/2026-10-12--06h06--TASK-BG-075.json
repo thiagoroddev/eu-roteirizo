@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Automatizar campanhas científicas do laboratório: gerar romaneios, executar receitas e motores com evidência ao vivo, auditar matrizes e detectar falhas de integridade, qualidade e eficiência",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Strict",
   "perfil": "completo",
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "09/10/26 03:56",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "12/10/26 06:06",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/node/campaignCases.ts",
@@ -301,7 +301,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-12--06h06--TASK-BG-075--estudo-humano.md",
   "plano_do_epico": {
     "objetivo": "Detecção automática reproduzível em todo o processo do laboratório, sem depender de descoberta manual prévia.",
     "problema_canonico": "Testes baseados em propriedades, diferenciais e metamórficos; oráculos independentes; otimização combinatória e injeção de falhas.",
