@@ -78,15 +78,46 @@ export const bboxKey = (bbox: BBox): string => [bbox.south, bbox.west, bbox.nort
  * @param options - Optional TTL override.
  * @returns The cached RoadGraph, or `null` on miss/stale/failure.
  */
-type CacheReadState = "hit" | "miss" | "expired" | "read-error";
+type CacheReadState = "hit" | "contained" | "miss" | "expired" | "read-error";
+
+const isUsable = (record: CacheRecord | undefined, options: GraphCacheOptions): record is CacheRecord =>
+  !!record && !!record.schemaVersion && record.schemaVersion >= CURRENT_SCHEMA_VERSION && Date.now() - record.storedAt < (options.ttlMs ?? DEFAULT_TTL_MS);
+
+/** Inverse of `bboxKey`; `null` for a key that is not a bbox. */
+const bboxFromKey = (key: IDBValidKey): BBox | null => {
+  if (typeof key !== "string") return null;
+  const [south, west, north, east] = key.split(",").map(Number);
+  return [south, west, north, east].every(Number.isFinite) ? { south, west, north, east } : null;
+};
+
+const contains = (outer: BBox, inner: BBox): boolean => outer.south <= inner.south && outer.west <= inner.west && outer.north >= inner.north && outer.east >= inner.east;
+
+/**
+ * Smallest usable cached graph whose bbox contains `bbox` (TASK-BG-090). Only the keys are listed to
+ * choose: they already are the bboxes, so no graph is loaded just to be discarded.
+ */
+const readContainingGraph = async (db: IDBPDatabase, bbox: BBox, options: GraphCacheOptions): Promise<RoadGraph | null> => {
+  const requested = bboxFromKey(bboxKey(bbox))!;
+  const candidates = (await db.getAllKeys(STORE))
+    .map((key) => ({ key, box: bboxFromKey(key) }))
+    .filter((c): c is { key: IDBValidKey; box: BBox } => c.box !== null && c.key !== bboxKey(bbox) && contains(c.box, requested))
+    .sort((a, b) => (a.box.north - a.box.south) * (a.box.east - a.box.west) - (b.box.north - b.box.south) * (b.box.east - b.box.west));
+  for (const { key } of candidates) {
+    const record = (await db.get(STORE, key)) as CacheRecord | undefined;
+    if (isUsable(record, options)) return record.graph;
+  }
+  return null;
+};
+
 const readCachedGraph = async (bbox: BBox, options: GraphCacheOptions = {}): Promise<{ graph: RoadGraph | null; state: CacheReadState }> => {
   try {
     const db = await getDb();
     const record = (await db.get(STORE, bboxKey(bbox))) as CacheRecord | undefined;
-    if (!record) return { graph: null, state: "miss" };
-    if (!record.schemaVersion || record.schemaVersion < CURRENT_SCHEMA_VERSION) return { graph: null, state: "expired" };
-    if (Date.now() - record.storedAt >= (options.ttlMs ?? DEFAULT_TTL_MS)) return { graph: null, state: "expired" };
-    return { graph: record.graph, state: "hit" };
+    if (isUsable(record, options)) return { graph: record.graph, state: "hit" };
+    // Exact area absent or stale: a larger cached area that contains it serves without the network.
+    const containing = await readContainingGraph(db, bbox, options);
+    if (containing) return { graph: containing, state: "contained" };
+    return { graph: null, state: record ? "expired" : "miss" };
   } catch {
     return { graph: null, state: "read-error" };
   }

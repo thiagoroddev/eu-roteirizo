@@ -31,7 +31,7 @@ export interface GraphFetchSample {
   at: string;
   schemaVersion?: 1;
   diagnostics?: GraphDiagnostics;
-  cacheState?: "hit" | "miss" | "expired" | "read-error";
+  cacheState?: "hit" | "contained" | "miss" | "expired" | "read-error";
   cacheWrite?: "stored" | "write-error" | "not-needed";
   /** Rede, cache ou falha. */
   source: GraphFetchSource;

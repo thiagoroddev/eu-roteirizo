@@ -29,19 +29,26 @@
 **Proporcionalidade.** Uma busca dentro da leitura do cache e um estado novo no diagnóstico.
 
 ## Decisoes tomadas
-PREENCHER: o que foi decidido durante a execucao, e por que
+- A contenção compara a área pedida já arredondada pelo `bboxKey` com as chaves guardadas. Os dois lados ficam com a mesma precisão (cerca de 11 m).
+- Entre as candidatas, a ordem é a área do retângulo, da menor para a maior. Uma candidata vencida ou de versão antiga é pulada e a seguinte é usada.
+- A área exata continua com prioridade. Se ela estiver vencida, uma malha maior e válida serve: antes isso virava download da Overpass.
+- O estado `contained` aparece no diagnóstico da tela de configurações como "área maior em cache".
+- A versão do banco (`DB_VERSION`) e a do esquema (`CURRENT_SCHEMA_VERSION`) não mudaram, então as malhas em cache dos usuários continuam lá.
 
 ## O que nao foi feito, e por que
-PREENCHER: escopo recusado, adiado, ou impossivel agora
+Malhas duplicadas ou sobrepostas no cache não são unificadas nem limpas: cada área baixada continua sendo uma entrada. Unificar é o caminho dos ladrilhos/PMTiles (ADR-010).
 
 ## Testes de descoberta
-PREENCHER: bordas que so apareceram ao implementar e viraram teste. "Nenhuma" e' resposta
+Os três controles negativos (sobreposição parcial, versão antiga e prioridade da área exata) já passavam antes da implementação e continuam passando, o que prova que a contenção não aceita o que não deve.
 
 ## Aprendizados
-PREENCHER: o que a proxima tarefa deveria saber. "Nada" e resposta legitima
+A chave do cache já é o retângulo: decidir a contenção só pelas chaves evita carregar malhas inteiras na memória para descartar.
 
 ## Roteiro Sugerido de Validacao Manual (Usuario)
-PREENCHER: o que ja esta pronto para testar e sugestoes de passos praticos para o operador verificar no app (orientativo/sem bloqueio em prototipo)
+Pronto para testar no app ou no laboratório:
+1. Com a malha do teste A carregada de arquivo no laboratório (TASK-BG-089), ou com qualquer área já aberta no app antes, abra um romaneio menor dentro da mesma região.
+2. A malha deve vir sem a Overpass. Em Configurações → diagnóstico da malha, a última amostra deve dizer "área maior em cache".
+3. Atenção: um romaneio que sai da área guardada continua precisando da Overpass, e isso é o esperado.
 
 ## Desfecho e Validacao Real
-PREENCHER: resultado da validacao manual e comportamento real observado no app, armadilhas de ambiente/concorrencia/UX e conclusao dos gates
+O cache por contenção foi implementado em `graphCache.ts` e serve ao app e ao laboratório. O gate de testes foi registrado vermelho antes (três casos de contenção falhando) e passou depois. Os resultados finais dos gates estão em `gates` no JSON.

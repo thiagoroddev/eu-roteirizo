@@ -179,3 +179,64 @@ describe("BG-011 — evidencia do cache", () => {
     expect(await getCachedGraph(BB)).toBeNull();
   });
 });
+
+describe("contenção: malha guardada que cobre a área pedida (TASK-BG-090)", () => {
+  /** Área pedida, dentro de BB. */
+  const INNER: BBox = { south: -22.986, west: -43.206, north: -22.983, east: -43.2 };
+  /** Contém INNER e é menor que BB. */
+  const MIDDLE: BBox = { south: -22.988, west: -43.208, north: -22.982, east: -43.198 };
+  /** Cruza INNER sem contê-la. */
+  const PARTIAL: BBox = { south: -22.985, west: -43.21, north: -22.98, east: -43.19 };
+
+  const graphWithNodes = (count: number) => {
+    const graph = sampleGraph();
+    for (let i = 0; i < count; i++) graph.coords.set(`extra-${i}`, { lat: -22.985, lng: -43.2 });
+    return graph;
+  };
+
+  it("serve a área contida sem chamar a Overpass", async () => {
+    await putCachedGraph(BB, sampleGraph());
+    const result = await loadRoadGraph(INNER);
+    expect(fetchRoadGraph).not.toHaveBeenCalled();
+    expect(result.graph?.coords.size).toBe(2);
+    expect(recordGraphSample).toHaveBeenLastCalledWith(expect.objectContaining({ source: "cache", cacheState: "contained" }));
+    expect(await getCachedGraph(INNER)).not.toBeNull();
+  });
+
+  it("entre várias malhas que contêm a área, usa a de menor área", async () => {
+    await putCachedGraph(BB, graphWithNodes(5));
+    await putCachedGraph(MIDDLE, graphWithNodes(1));
+    expect((await getCachedGraph(INNER))?.coords.size).toBe(3);
+  });
+
+  it("a área exata continua com prioridade sobre a que a contém", async () => {
+    await putCachedGraph(BB, graphWithNodes(5));
+    await putCachedGraph(INNER, sampleGraph());
+    await loadRoadGraph(INNER);
+    expect(recordGraphSample).toHaveBeenLastCalledWith(expect.objectContaining({ cacheState: "hit" }));
+    expect((await getCachedGraph(INNER))?.coords.size).toBe(2);
+  });
+
+  it("malha que só cruza a área não serve", async () => {
+    await putCachedGraph(PARTIAL, sampleGraph());
+    expect(await getCachedGraph(INNER)).toBeNull();
+  });
+
+  it("malha que contém a área mas venceu não serve, e a válida seguinte é usada", async () => {
+    await putCachedGraph(MIDDLE, graphWithNodes(1));
+    const { openDB } = await import("idb");
+    const db = await openDB("eu-roteirizo-routing", 2);
+    await db.put("graphs", { graph: graphWithNodes(5), storedAt: Date.now(), schemaVersion: 3 }, bboxKey(BB));
+    // MIDDLE fica velha; BB, maior, continua válida.
+    const middle = await db.get("graphs", bboxKey(MIDDLE));
+    await db.put("graphs", { ...middle, storedAt: 0 }, bboxKey(MIDDLE));
+    expect((await getCachedGraph(INNER))?.coords.size).toBe(7);
+  });
+
+  it("malha de versão antiga que contém a área não serve", async () => {
+    const { openDB } = await import("idb");
+    const db = await openDB("eu-roteirizo-routing", 2);
+    await db.put("graphs", { graph: sampleGraph(), storedAt: Date.now(), schemaVersion: 2 }, bboxKey(BB));
+    expect(await getCachedGraph(INNER)).toBeNull();
+  });
+});
