@@ -17,4 +17,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-BG-090` | Cache da malha por contenção (src/services/graphCache.ts): sem a área exata, usar a menor malha guardada e válida cuja área contenha a pedida, lendo só as chaves; vale para o app e o laboratório; sem mudar a versão do banco do app, que apagaria as malhas em cache 🔍 | 2/2 de TASK-BG-084 | importante | normal | M/M | - | titulo-autossuficiente |
+| 1 | `TASK-BG-090` | Cache da malha por contenção (src/services/graphCache.ts): sem a área exata, usar a menor malha guardada e válida cuja área contenha a pedida, lendo só as chaves; vale para o app e o laboratório; sem mudar a versão do banco do app, que apagaria as malhas em cache | 2/2 de TASK-BG-084 | importante | normal | M/M | - | titulo-autossuficiente |

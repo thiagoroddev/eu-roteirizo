@@ -53,4 +53,4 @@ Pronto para testar no app ou no laboratório:
 3. Atenção: um romaneio que sai da área guardada continua precisando da Overpass, e isso é o esperado.
 
 ## Desfecho e Validacao Real
-O cache por contenção foi implementado em `graphCache.ts` e serve ao app e ao laboratório. O gate de testes foi registrado vermelho antes (três casos de contenção falhando) e passou depois. Os resultados finais dos gates estão em `gates` no JSON.
+O cache por contenção foi implementado em `graphCache.ts` e serve ao app e ao laboratório. O gate de testes foi registrado vermelho antes (três casos de contenção falhando) e passou depois. Os resultados finais dos gates estão em `gates` no JSON (2.157 de 2.157 testes). Validação manual: na primeira tentativa, os testes A, B e C não abriram com a malha do cache por causa da folga de 600 m (ver Decisões). Com a cobertura mínima de 150 m, o operador validou em 16/10/26 ("validado").
