@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Extrato minimo para a malha local (TASK-BG-088). Area de teste: -22.990,-43.205,-22.980,-43.195.
+  Dentro: via 10 (1-2-3, mao dupla), via 20 (3-4, mao unica), via 30 (2-5), calcada 40 (5-6, fora da lista
+  de vias de carro), semaforo no no 3 (highway) e no no 6 (crossing), restricao 100 (sem esquerda de 10 para 30
+  em 2). Cruza a area sem no dentro: via 60 (11-12). Fora: via 50 (7-8), semaforo 9, restricao 200 (em 50).
+-->
+<osm version="0.6" generator="eu-roteirizo">
+  <bounds minlat="-23.000" minlon="-43.300" maxlat="-22.900" maxlon="-43.000"/>
+  <node id="1" version="1" lat="-22.985" lon="-43.204"/>
+  <node id="2" version="1" lat="-22.985" lon="-43.200"/>
+  <node id="3" version="1" lat="-22.985" lon="-43.196"><tag k="highway" v="traffic_signals"/></node>
+  <node id="4" version="1" lat="-22.982" lon="-43.196"/>
+  <node id="5" version="1" lat="-22.988" lon="-43.200"/>
+  <node id="6" version="1" lat="-22.989" lon="-43.199"><tag k="crossing" v="traffic_signals"/></node>
+  <node id="7" version="1" lat="-22.950" lon="-43.100"/>
+  <node id="8" version="1" lat="-22.950" lon="-43.090"/>
+  <node id="9" version="1" lat="-22.950" lon="-43.095"><tag k="highway" v="traffic_signals"/></node>
+  <node id="11" version="1" lat="-22.9845" lon="-43.210"/>
+  <node id="12" version="1" lat="-22.9845" lon="-43.190"/>
+  <way id="10" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><tag k="highway" v="residential"/><tag k="name" v="Rua Um"/></way>
+  <way id="20" version="1"><nd ref="3"/><nd ref="4"/><tag k="highway" v="primary"/><tag k="oneway" v="yes"/><tag k="name" v="Avenida Dois"/></way>
+  <way id="30" version="1"><nd ref="2"/><nd ref="5"/><tag k="highway" v="residential"/><tag k="name" v="Rua Tres"/></way>
+  <way id="40" version="1"><nd ref="5"/><nd ref="6"/><tag k="highway" v="footway"/></way>
+  <way id="50" version="1"><nd ref="7"/><nd ref="8"/><tag k="highway" v="residential"/></way>
+  <way id="60" version="1"><nd ref="11"/><nd ref="12"/><tag k="highway" v="tertiary"/><tag k="name" v="Rua Atravessada"/></way>
+  <relation id="100" version="1">
+    <member type="way" ref="10" role="from"/><member type="node" ref="2" role="via"/><member type="way" ref="30" role="to"/>
+    <tag k="type" v="restriction"/><tag k="restriction" v="no_left_turn"/>
+  </relation>
+  <relation id="200" version="1">
+    <member type="way" ref="50" role="from"/><member type="node" ref="7" role="via"/><member type="way" ref="50" role="to"/>
+    <tag k="type" v="restriction"/><tag k="restriction" v="no_u_turn"/>
+  </relation>
+</osm>

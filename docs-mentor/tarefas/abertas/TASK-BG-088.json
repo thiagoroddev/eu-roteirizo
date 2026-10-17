@@ -2,9 +2,9 @@
   "id": "TASK-BG-088",
   "revisao_incremental_requerida": false,
   "tipo": "BG",
-  "titulo": "Laboratório: malha OSM local só para os testes, sem Overpass: converter um extrato do OSM guardado no HD (Geofabrik região Sudeste ou recorte do Rio no BBBike) para o formato eu-roteirizo/routing-graph-snapshot/v1 com ruas, mão, restrições de conversão e semáforos, carregável pelo laboratório (TASK-BG-084), para validar a receita Âncoras na Rota do Operador nos romaneios reais de outras áreas além de Ipanema",
+  "titulo": "Malha viaria carregando com a Overpass instavel: Worker da Cloudflare com servidores Overpass escalonados, cache por consulta e log por servidor (objetivo atingido, mudanca fora do repositorio); e malha OSM local do municipio do Rio para o laboratorio (lab:malha-local, extrato Geofabrik com pyosmium)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,33 +17,322 @@
     "TASK-BG-084"
   ],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "15/10/26 23:11",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "17/10/26 05:09",
+  "commit_base": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
-    "dependencias_novas": [],
-    "proporcionalidade": null
+    "muda": [
+      "__utilidades-back-office__/routing-lab/node/osmExtract.py - novo: com pyosmium, le o .osm.pbf e devolve, para uma area, os mesmos elementos que a Overpass devolve ao laboratorio (vias navegaveis com geometria, relacoes de restricao dessas vias) e os ids dos semaforos; comando recortar grava so as vias, restricoes e semaforos de uma area de um extrato grande e a area com a origem em <saida>.area.json",
+      "__utilidades-back-office__/routing-lab/node/localGraph.ts - novo: comando lab:malha-local (--pbf, --romaneio ou --bbox, --margem 600, --saida); monta a malha com o buildGraph do app e grava eu-roteirizo/routing-graph-snapshot/v1 com os semaforos e a origem (arquivo e sha256)",
+      "__utilidades-back-office__/routing-lab/node/localGraph.test.ts - novo: elementos de exemplo viram a malha certa (mao unica, restricao, semaforos); ida e volta pelo leitor do laboratorio; integracao com o Python num extrato minusculo (.osm) quando ROUTING_LAB_PYTHON tem pyosmium",
+      "__utilidades-back-office__/routing-lab/node/__fixtures__/extrato-minimo.osm - novo: extrato OSM de poucas vias com mao unica, restricao e semaforo",
+      "__utilidades-back-office__/routing-lab/node/run.ts - com --road-graph de um arquivo que traz semaforos, usa os do arquivo e nao a Overpass",
+      "src/utils/routing/osm.ts - exportar NAVIGABLE_HIGHWAYS, para o conversor usar a mesma lista de vias da consulta da Overpass",
+      "__utilidades-back-office__/routing-lab/requirements-ortools.txt - osmium==4.3.1 (a mesma versao do setup do Valhalla), para o CI rodar o teste de integracao",
+      "package.json - script lab:malha-local",
+      "__utilidades-back-office__/routing-lab/README.md - secao: gerar a malha de um romaneio a partir do extrato local",
+      "__utilidades-back-office__/routing-lab/node/osmExtract.py, __utilidades-back-office__/routing-lab/node/localGraph.ts, __utilidades-back-office__/routing-lab/node/localGraph.test.ts - recorte do municipio grava a area ao lado (<recorte>.area.json) para a trava de area fora do extrato; teste do recorte"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "A partir do extrato do Rio, o comando gera a malha da area de um romaneio sem acessar a Overpass, com vias, mao unica, restricoes de conversao e semaforos",
+        "teste": "__utilidades-back-office__/routing-lab/node/localGraph.test.ts (integracao no extrato minimo) e rodada real em romaneios"
+      },
+      {
+        "texto": "A malha gerada usa as mesmas regras da Overpass: mesma lista de vias, mesmo buildGraph, restricoes das vias da area",
+        "teste": "__utilidades-back-office__/routing-lab/node/localGraph.test.ts"
+      },
+      {
+        "texto": "O arquivo abre no laboratorio por 'Carregar malha de arquivo' e roda o A* por tempo com os semaforos do arquivo; o CLI com --road-graph tambem usa os semaforos do arquivo",
+        "teste": "__utilidades-back-office__/routing-lab/node/localGraph.test.ts (leitura pelo parser do laboratorio) e validacao manual"
+      },
+      {
+        "texto": "O extrato cobre o municipio do Rio inteiro (conferido pela area do arquivo)",
+        "teste": "nao se aplica: conferido no cabecalho do .osm.pbf ao executar; se nao cobrir, paro e pergunto"
+      },
+      {
+        "texto": "Gates tipos, lint, testes e build verdes",
+        "teste": "node mentor.mjs task gates TASK-BG-088 (Node 25, ROUTING_LAB_PYTHON com OR-Tools e pyosmium)"
+      },
+      {
+        "texto": "Objetivo (a malha carregar com a Overpass instavel) atingido pelo Worker da Cloudflare: servidores Overpass escalonados, cache por consulta e log por servidor",
+        "teste": "nao se aplica: Worker fora do repositorio; conferido pelo mantenedor em 17/10/26 (malha de 2596 nos na primeira tentativa, cabecalho x-overpass-upstream e Workers Logs com a tentativa de cada servidor)"
+      }
+    ],
+    "pedido_original": "Mantenedor, 16/10/26: 'bg-88, osm local, do municipio rio de janeiro no minimo, nao so ipanema'; 'pra usar principalmente com motor A* tempo'. Decisoes: leitor 'pyosmium', area 'Recorte por romaneio'.",
+    "solucao_sugerida": "Converter um extrato do OSM no HD (Geofabrik Sudeste ou recorte do Rio no BBBike) para eu-roteirizo/routing-graph-snapshot/v1, carregavel pelo laboratorio.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Overpass local (servidor proprio que responde as consultas do laboratorio a partir do extrato)",
+        "pegaria_o_caso": "sim, sem mudar o laboratorio",
+        "custo": "instalar e manter um servidor Overpass com banco de dezenas de GB; desproporcional para um uso pessoal"
+      },
+      {
+        "pratica": "Recorte por romaneio com pyosmium e o buildGraph do app",
+        "pegaria_o_caso": "sim: mesma malha que a Overpass daria, sem rede",
+        "custo": "um script Python, um comando Node e uma dependencia ja fixada no projeto"
+      },
+      {
+        "pratica": "Malha do municipio inteiro num arquivo so",
+        "pegaria_o_caso": "sim, mas pesada",
+        "custo": "centenas de MB e copia da malha inteira a cada parada ligada; recusada pelo mantenedor"
+      },
+      {
+        "pratica": "Leitor de PBF em JavaScript (pacote npm)",
+        "pegaria_o_caso": "sim",
+        "custo": "pacotes sem manutencao e leitura do arquivo inteiro na memoria; recusado pelo mantenedor"
+      }
+    ],
+    "problema_canonico": "Extracao offline de rede viaria do OSM (osmium) com a mesma semantica da Overpass API; uso de malha por area de interesse",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar.",
+      "o_que_preocupa": "O recorte BBBike pode nao cobrir a zona oeste inteira; confiro a area no cabecalho e, se faltar, peco para baixar o extrato da Geofabrik Sudeste. A malha local fica com a data do extrato (03/10), nao a da Overpass do dia.",
+      "o_que_existe_pronto_80_porcento": "buildGraph do app, toGraphSnapshot e o leitor da BG-089, o cache por area da BG-090 e o recorte do Rio ja baixado pelo setup do Valhalla."
+    },
+    "impacto": "Laboratorio (CLI novo e leitura de semaforos no run.ts); no app, so a exportacao de uma constante. Nao muda o calculo de rotas, os motores nem o laboratorio no navegador.",
+    "riscos": [
+      "Extrato BBBike sem a zona oeste inteira: confiro a area antes de tudo.",
+      "Diferenca de semantica com a Overpass em vias que cruzam a borda da area sem no dentro dela: aceito, com a margem de 600 m.",
+      "pyosmium sem pacote pronto para o Python 3.14 do CI: confiro na instalacao; se faltar, o teste de integracao fica so local e eu aviso."
+    ],
+    "dependencias_novas": [
+      "osmium==4.3.1 (pyosmium, Python), mesma versao ja fixada em valhalla/preparar.mjs"
+    ],
+    "proporcionalidade": "Pediram malha OSM local do municipio para o A* por tempo; proponho um conversor (script Python + comando Node) que gera a malha da area de cada romaneio no formato que o laboratorio ja carrega, reaproveitando buildGraph, o formato da BG-089 e o extrato ja baixado. Y e do tamanho de X: sem servidor, sem mudar o calculo. Replanejamento 17/10/26: o pedido real e a malha carregar sozinha ao abrir o romaneio; proponho a ponte pelo proprio servidor do dev:lab (sem processo novo), um botao e um comando unico de preparacao. Encerramento 17/10/26: o replanejamento (malha local automatica na tela) nao foi executado; o objetivo foi atingido pelo Worker, a pedido do mantenedor.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Eu subo o laboratorio do worktree e passo o endereco; o mantenedor abre um romaneio fora de Ipanema e ve a malha local carregar, sem internet.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "osmium-tool e pyosmium (extract por area, leitura em fluxo)",
+        "Overpass API em servidor proprio",
+        "osm2pgsql com PostGIS"
+      ],
+      "motivo_descarte": "Overpass proprio e osm2pgsql exigem servidor e banco; pyosmium faz o recorte sozinho e ja e a versao fixada pelo setup do Valhalla.",
+      "o_que_resta_construir": "Traduzir o recorte para os elementos que o buildGraph espera, juntar os semaforos e gravar no formato da BG-089."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "pyosmium (BSD-2) e o extrato BBBike do Rio ja no disco",
+      "custo_estimado": "Sem custo de licenca",
+      "dependencias_ou_infra": "pyosmium no ambiente Python dos testes e do CI; nenhum servidor",
+      "tempo_substituido": "Evita montar um servidor Overpass proprio (dias de infraestrutura)"
+    },
+    "decisoes_aplicaveis": "ADR-012: com o replanejamento sao 18 arquivos mantidos (XG). Mantida uma tarefa: o conversor sozinho nao serve ao mantenedor, e a validacao so faz sentido com a malha carregando na tela (validacao conjunta, justificada no plano). ADR-013: testes sem rede (extrato minimo, extrator falso no servidor).",
+    "reuso": {
+      "existentes": [
+        "buildGraph e NAVIGABLE_HIGHWAYS (src/utils/routing/osm.ts e graph.ts)",
+        "toGraphSnapshot/parseGraphSnapshot (browser/graphSnapshot.ts, BG-089)",
+        "bboxFromPoints com margem de 600 m (como a LaboratoryPage)",
+        "loadRoadGraphFromJson (node/snapshotAdapter.ts)",
+        "recorte rio.osm.pbf do setup do Valhalla"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/node/osmExtract.py e __utilidades-back-office__/routing-lab/node/localGraph.ts: nao ha leitor de PBF no projeto"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "dados OSM, malha e restricoes de conversao",
+          "origem": "docs-mentor/skills/roteirizacao-geoespacial"
+        },
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "motor A* por tempo e semaforos da bancada",
+          "origem": "docs-mentor/skills/solvers-de-roteirizacao"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "fixture minima e teste de integracao",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "XG",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio",
+      "justificativa": "Junta Python, servidor do Vite, tela e cache; cada parte e simples, o cuidado e a ordem cache-local-Overpass e os caminhos entre worktrees."
+    }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "17/10/26 05:47",
+      "commit_execucao": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+      "arvore_hash": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-088-tipos-1792226871121.log",
+      "chave_cache": "0cff709ac60827e3d944f33a364d3f3a49bb1a2236f911bbe5887c5fe9f7cf3b",
+      "digest_insumos": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "17/10/26 05:48",
+      "commit_execucao": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+      "arvore_hash": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-088-lint-1792226897488.log",
+      "chave_cache": "fbf891d47857a35ee5e280bc46bc6eb161190e6d92ffce41dc374506eedfc0c6",
+      "digest_insumos": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1365807) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "17/10/26 05:48",
+      "commit_execucao": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+      "arvore_hash": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-088-testes-1792226937826.log",
+      "chave_cache": "8bbd5337dcaa410ac71fde99efc710e108d510d52814a42027f631f0e02b56cd",
+      "digest_insumos": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "vermelho_dispensado": {
+        "dispensado_em": "17/10/26 07:30",
+        "motivo": "Prova por mutacao em 17/10/26: com segment_crosses do osmExtract.py devolvendo sempre False, o teste de integracao 'le o extrato com o pyosmium e grava a malha da area' falhou (1 failed, via 60 que atravessa a area sem no dentro); restaurado, 6 de 6 passam. Sem o pyosmium os testes de integracao falham com ModuleNotFoundError."
+      }
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "17/10/26 05:49",
+      "commit_execucao": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+      "arvore_hash": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-088-build-1792226954757.log",
+      "chave_cache": "1718b046f91e26c9efd4294a78c04b3586079faa8ba3879c72d97c46cc037f7b",
+      "digest_insumos": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor validou em 17/10/26 o objetivo (malha carregando): no laboratorio, o romaneio 18-06-2026 carregou a malha na primeira tentativa (fetchRoadGraph nos=2596, arestas=4171, tentativas=1) pelo Worker novo, com x-overpass-upstream maps.mail.ru e x-overpass-cache MISS; no Workers Logs viu a tentativa de cada servidor (overpass-api.de http-521, maps.mail.ru ok em 18 s, private.coffee e kumi http-500) e um pedido servido do cache. Pediu para encerrar como concluida registrando a mudanca de metodo.",
+      "executado_em": "17/10/26 07:30",
+      "commit_execucao": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+      "arvore_hash": "75bf2a90a933ceda7f9e9c1b6950f1fc36cbe999",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "17/10/26 07:30",
+  "validacao_motivo": "Mantenedor validou em 17/10/26 o objetivo (malha carregando): no laboratorio, o romaneio 18-06-2026 carregou a malha na primeira tentativa (fetchRoadGraph nos=2596, arestas=4171, tentativas=1) pelo Worker novo, com x-overpass-upstream maps.mail.ru e x-overpass-cache MISS; no Workers Logs viu a tentativa de cada servidor (overpass-api.de http-521, maps.mail.ru ok em 18 s, private.coffee e kumi http-500) e um pedido servido do cache. Pediu para encerrar como concluida registrando a mudanca de metodo.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "17/10/26 05:49",
+    "commit_base": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
+    "digest_do_codigo": "3679900c76bb072e65a3b7a4693dd24e86ff8ebde87ee8c083d9c39cb5888ce5",
+    "duracao_ms": 1713,
+    "linhas_adicionadas": 570,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/node/__fixtures__/extrato-minimo.osm",
+      "__utilidades-back-office__/routing-lab/node/localGraph.test.ts",
+      "__utilidades-back-office__/routing-lab/node/localGraph.ts",
+      "__utilidades-back-office__/routing-lab/node/osmExtract.py",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "package.json",
+      "src/utils/routing/osm.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        "__utilidades-back-office__/routing-lab/node/__fixtures__/extrato-minimo.osm",
+        "__utilidades-back-office__/routing-lab/node/osmExtract.py",
+        "package.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Diff da TASK-BG-088 desde 2cc1525: osmExtract.py (extrair, recortar, area ao lado do recorte), localGraph.ts e testes, fixture extrato-minimo.osm, run.ts (semaforos do arquivo), exportacao de NAVIGABLE_HIGHWAYS e script no package.json. Conferido que a malha sai do buildGraph do app e que o comando nao grava malha quando o Python falha.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/node/osmExtract.py",
+        "linha": 83,
+        "problema": "extrair usa o indice de posicoes em memoria (with_locations): direto sobre o extrato do Sudeste (862 MB) precisaria de varios GB, mais que os 4 GB livres desta maquina.",
+        "sugestao": "Usar sempre o recorte do municipio, como o README manda; bloquear no comando so se o uso direto acontecer.",
+        "destino": "descartar",
+        "motivo": "O README do laboratorio (secao 2.7) manda recortar o municipio uma vez e gerar as malhas sobre o recorte; medido: 6 s por romaneio sobre ele."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/node/osmExtract.py",
+        "linha": null,
+        "problema": "O projeto nao tem lint de Python: o osmExtract.py so e conferido pelos testes de integracao.",
+        "sugestao": "Aceitar enquanto o Python do laboratorio for so a ponte do OR-Tools e este script; criar lint de Python se aparecer mais codigo Python.",
+        "destino": "descartar",
+        "motivo": "Os testes de integracao exercitam os dois comandos no extrato minimo; o mesmo vale para o ortoolsServer.py."
+      }
+    ]
+  }
 }

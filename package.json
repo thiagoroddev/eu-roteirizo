@@ -49,7 +49,8 @@
     "build:lab": "vite build --mode laboratory",
     "lab:audit": "tsx __utilidades-back-office__/routing-lab/node/audit.ts",
     "lab:generate": "tsx --tsconfig tsconfig.app.json __utilidades-back-office__/routing-lab/node/generate.ts",
-    "lab:campaign": "tsx __utilidades-back-office__/routing-lab/node/campaign.ts"
+    "lab:campaign": "tsx __utilidades-back-office__/routing-lab/node/campaign.ts",
+    "lab:malha-local": "tsx --tsconfig tsconfig.app.json __utilidades-back-office__/routing-lab/node/localGraph.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",

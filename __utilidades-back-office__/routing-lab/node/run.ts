@@ -5,7 +5,7 @@
  * gravando manifestos e relatórios estruturados em '.mentor-saidas/routing-lab/<runId>/'.
  */
 
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { executeLabRun } from "../core/runner";
 import { BudgetExhaustedError, ExecutionCancelledError } from "../core/budget";
@@ -106,11 +106,15 @@ export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: La
 
   // 2. Malha viária (OSM)
   let roadGraph: RoadGraph | null = options.roadGraph ?? null;
+  let fileTrafficSignals: ReadonlySet<number> | undefined;
   if (options.roadGraphPath) {
     if (!existsSync(options.roadGraphPath)) {
       throw new Error(`Arquivo de malha viária não encontrado: "${options.roadGraphPath}"`);
     }
     roadGraph = loadRoadGraphFromJson(options.roadGraphPath);
+    // Malha em arquivo que traz os semaforos (TASK-BG-089, TASK-BG-088): o A* por tempo usa os do arquivo, sem Overpass.
+    const ids = (JSON.parse(readFileSync(options.roadGraphPath, "utf8")) as { profile?: { trafficSignals?: { ids?: unknown } } }).profile?.trafficSignals?.ids;
+    if (Array.isArray(ids)) fileTrafficSignals = new Set(ids.filter((id): id is number => typeof id === "number"));
   }
 
   const reference = options.reference !== undefined ? options.reference : scenario.referenceRoute;
@@ -161,7 +165,7 @@ export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: La
       roadGraph,
       configuration: config,
       reference,
-      trafficSignals: options.trafficSignals,
+      trafficSignals: options.trafficSignals ?? fileTrafficSignals,
       valhallaUrl: options.valhallaUrl,
       onEvent: publishEvent,
     });

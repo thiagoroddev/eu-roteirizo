@@ -99,6 +99,33 @@ As receitas OR-Tools da bancada e do `lab:run` procuram o serviço local em `htt
 
 O servidor ouve só em `127.0.0.1`, e 5050 já é a porta padrão do servidor e do cliente. Para conferir, `curl http://127.0.0.1:5050/health` deve responder com `ortoolsAvailable: true` e a versão instalada; com o servidor no ar, o catálogo de receitas da bancada mostra o OR-Tools como disponível. Só o `lab:benchmark-ortools` aceita outro endereço, pela variável `ORTOOLS_SERVICE_URL`.
 
+### 2.7. Malha local a partir de um extrato do OSM (`lab:malha-local`, TASK-BG-088)
+
+Gera a malha da área de um romaneio sem a Overpass, no formato que a bancada carrega em "Carregar malha de arquivo" (`eu-roteirizo/routing-graph-snapshot/v1`, TASK-BG-089), com os semáforos do A* por tempo. A malha sai do mesmo `buildGraph` e da mesma lista de vias da consulta da Overpass; a área é a das entregas com 600 m de margem, como na tela. Só os dados mudam: a data é a do extrato.
+
+Precisa do Python com o pyosmium (`osmium==4.3.1`, em `requirements-ortools.txt`), por `ROUTING_LAB_PYTHON` ou `--python`.
+
+**Extrato do município (uma vez).** O recorte BBBike do Valhalla (`valhalla/.local/rio.osm.pbf`) não cobre a zona oeste: vai até -43,58 de longitude. Baixe o extrato da Geofabrik para `valhalla/.local/` (fora do git) e recorte o município:
+
+```bash
+curl -L -o __utilidades-back-office__/valhalla/.local/sudeste-latest.osm.pbf https://download.geofabrik.de/south-america/brazil/sudeste-latest.osm.pbf
+npm run lab:malha-local -- recortar --pbf __utilidades-back-office__/valhalla/.local/sudeste-latest.osm.pbf --bbox -23.12,-43.82,-22.72,-42.95 --saida __utilidades-back-office__/valhalla/.local/rio-municipio.osm.pbf
+```
+
+A caixa cobre o município com folga e Niterói. Medido em 17/10/26 (extrato de 16/10, 862 MB): 14 min 46 s, pico de 3,4 GB de memória, recorte de 10,9 MB com 164.523 vias, 2.299 restrições e 7.935 semáforos. A área e o sha256 do extrato de origem ficam em `rio-municipio.osm.pbf.area.json`: o recorte não grava a área no cabeçalho, e é por ela que o comando recusa área fora do extrato. Uma via que só atravessa a borda da caixa, sem nó dentro, fica fora do recorte.
+
+**Malha de um romaneio:**
+
+```bash
+npm run lab:malha-local -- --pbf __utilidades-back-office__/valhalla/.local/rio-municipio.osm.pbf --romaneio <romaneio.xlsx|.json> --saida <malha.json>
+```
+
+`--bbox sul,oeste,norte,leste` no lugar de `--romaneio` gera uma área qualquer. Cerca de 6 s por romaneio. O resumo traz nós, arestas, restrições, semáforos e a área. Código 2 para entrada inválida, área fora do extrato ou falha do Python (a mensagem diz qual); nada é gravado nesses casos.
+
+**Usar a malha:** na bancada, "Carregar malha de arquivo" (os semáforos são guardados junto, e o A* por tempo não chama a Overpass). No CLI, `npm run lab:run -- --road-graph <malha.json> --motor local-time ...`: os semáforos vêm do arquivo.
+
+Conferido em 17/10/26: a malha do teste A (Ipanema) deu 855 nós, o mesmo número da malha da Overpass no cache da bancada; Santa Cruz e Sepetiba, fora do recorte BBBike, geraram malha; a rodada do romaneio 15-05-2026 (Botafogo, 60 entregas) com `--motor local-time` terminou com a rede bloqueada e os 150 semáforos do arquivo.
+
 ## 3. Catálogo de Receitas e Algoritmos
 
 | ID da Receita | Nome | Descrição |
