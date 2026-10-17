@@ -13,6 +13,7 @@
  * - No perfil aproximado (approximate), pernas estimadas completas e estruturalmente válidas são admitidas para estudo comparativo.
  */
 
+import { groupingLimitsApply, type GroupingConfig } from "./grouping";
 import type { CohortWinners, LabRunAttempt } from "./manifest";
 import type { AttemptEligibility, EligibilityProfile } from "./types";
 import { expectedRouteLegPairs, validateExpectedRouteLegSequence } from "./validation";
@@ -35,6 +36,15 @@ export const TIME_TOLERANCE_SECONDS = 0.001;
 export function comparisonCohort(attempt: LabRunAttempt): string | null {
   const c = attempt.comparisonContext;
   return c?.version === 1 && c.runId && c.protocolFingerprint ? JSON.stringify([c.runId, c.protocolFingerprint, c.fixedPartitionFingerprint ?? null]) : null;
+}
+
+/**
+ * Limites do card que valem para esta tentativa: os da rodada, menos quando o card estava desligado e a receita
+ * forma as próprias paradas (TASK-BG-092). Elegibilidade, dossiê e mapa leem por aqui.
+ */
+export function appliedGroupingLimits(attempt: Pick<LabRunAttempt, "comparisonContext" | "recipeSnapshot">): GroupingConfig | undefined {
+  const limits = attempt.comparisonContext?.limits;
+  return groupingLimitsApply(limits, attempt.recipeSnapshot?.capabilities) ? limits : undefined;
 }
 
 export function areAttemptsComparable(a: LabRunAttempt, b: LabRunAttempt): boolean {
@@ -165,7 +175,7 @@ export function evaluateAttemptEligibility(attempt: LabRunAttempt, options?: Com
     ) {
       reasons.push("Cobertura de IDs de entregas e pacotes não corresponde ao universo executado.");
     }
-    const limits = attempt.comparisonContext?.limits;
+    const limits = appliedGroupingLimits(attempt);
     if (
       attempt.executionMode === "individual" &&
       limits?.maxTotalWalkMeters !== undefined &&

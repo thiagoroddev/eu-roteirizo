@@ -12,7 +12,8 @@ import type { FormulaDefinition, FormulaTerm, FormulaUnit } from "../../formulas
 import { ALL_CANONICAL_PRESETS, PRESET_VEHICLE_DISTANCE } from "../../formulas/presets";
 import { getAllMetricDescriptors, getMetricDescriptor, checkMetricOverlap } from "../../formulas/metrics";
 import { LAB_LABELS, FORMULA_METRIC_LABELS, FORMULA_METRIC_IMPACT } from "../labels";
-import { Cpu, X, Copy, Plus, AlertCircle, Info } from "lucide-react";
+import { Cpu, X, Copy, Plus, AlertCircle, Info, HelpCircle } from "lucide-react";
+import { getRecipeParameterHelp, normalizeRecipeParameters } from "../recipeHelp";
 
 export interface RecipeEditorModalProps {
   readonly isOpen: boolean;
@@ -61,7 +62,10 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
   });
 
   const [description, setDescription] = useState(() => recipe?.description ?? "");
-  const [parameters, setParameters] = useState<Record<string, unknown>>(() => (recipe?.parameters ? { ...recipe.parameters } : {}));
+  // Receitas de onde se acha a base de uma variante, para a ajuda e os nomes atuais dos parâmetros (TASK-BG-092).
+  const helpCatalog = useMemo(() => [...(availableBaseRecipes ?? []), ...(allExistingRecipes ?? [])], [availableBaseRecipes, allExistingRecipes]);
+  const [parameters, setParameters] = useState<Record<string, unknown>>(() => (recipe ? normalizeRecipeParameters(recipe, helpCatalog, recipe.parameters) : {}));
+  const parameterHelp = useMemo(() => (activeBaseRecipe ? getRecipeParameterHelp(activeBaseRecipe, helpCatalog) : {}), [activeBaseRecipe, helpCatalog]);
 
   const fallbackFormula = activeFormula ?? PRESET_VEHICLE_DISTANCE;
 
@@ -161,7 +165,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
     const suggested = `${cleanRecipeName(newBase.name)} (v${nextRev})`;
     setName(suggested);
     setDescription(newBase.description);
-    setParameters(newBase.parameters ? { ...newBase.parameters } : {});
+    setParameters(normalizeRecipeParameters(newBase, helpCatalog, newBase.parameters));
   };
 
   const handleParamChange = (key: string, value: string) => {
@@ -296,7 +300,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
 
     const finalName = name.trim() || `${cleanRecipeName(activeBaseRecipe.name)} (v${currentRevision})`;
 
-    const customRecipe = cloneRecipe(activeBaseRecipe, customId, {
+    const cloned = cloneRecipe(activeBaseRecipe, customId, {
       name: finalName,
       description: description.trim() || activeBaseRecipe.description,
       revision: currentRevision,
@@ -304,6 +308,8 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
       parameters,
       objectiveFormula: sanitizedFormula,
     });
+    // O clone soma os parâmetros da origem: a chave antiga de uma variante salva antes da TASK-BG-092 voltaria.
+    const customRecipe = { ...cloned, parameters: normalizeRecipeParameters(cloned, helpCatalog, cloned.parameters) };
 
     onSaveCustomRecipe(customRecipe);
     onClose();
@@ -476,12 +482,27 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
           ) : Object.keys(parameters).length > 0 ? (
             <div className="space-y-2 pt-3 border-t border-border">
               <span className="font-medium text-foreground block">{labels.PARAMETERS}</span>
-              <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+              <div className={`space-y-2 overflow-y-auto pr-1 ${Object.keys(parameterHelp).length > 0 ? "max-h-72" : "max-h-36"}`}>
                 {Object.entries(parameters).map(([key, val]) => (
                   <div key={key} className="flex items-center justify-between gap-2">
-                    <label htmlFor={`param-${key}`} className="text-muted-foreground truncate">
-                      {key}:
-                    </label>
+                    {parameterHelp[key] ? (
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1">
+                          <label htmlFor={`param-${key}`} className="text-foreground">
+                            {parameterHelp[key].label}
+                            {parameterHelp[key].unit ? ` (${parameterHelp[key].unit})` : ""}
+                          </label>
+                          <span title={parameterHelp[key].help} aria-label={`${labels.PARAMETER_HELP_ARIA} ${parameterHelp[key].label}`} className="cursor-help text-muted-foreground">
+                            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                        </div>
+                        <span className="block font-mono text-[10px] text-muted-foreground">{key}</span>
+                      </div>
+                    ) : (
+                      <label htmlFor={`param-${key}`} className="text-muted-foreground truncate">
+                        {key}:
+                      </label>
+                    )}
                     <input
                       id={`param-${key}`}
                       type={typeof val === "number" ? "number" : "text"}
@@ -492,6 +513,7 @@ export const RecipeEditorModal = ({ isOpen, recipe, activeFormula, availableBase
                   </div>
                 ))}
               </div>
+              {activeBaseRecipe.capabilities.formsOwnStops ? <p className="text-[11px] text-muted-foreground">{labels.OWN_STOPS_CARD_NOTE}</p> : null}
             </div>
           ) : null}
 

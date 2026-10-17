@@ -18,7 +18,8 @@ import {
 } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "./grouping";
-import { computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
+import { appliedGroupingLimits, computeCohortWinners, evaluateAttemptEligibility } from "./eligibility";
+import { resolveOperatorRouteAnchorsParameters } from "../algorithms/operatorRouteAnchors";
 import { computeTradeOffDossier, categorizeAttempt } from "./categorization";
 import { isReferenceAttempt, canCompareWithReference, summarizeEvidenceGaps } from "./referenceEvaluation";
 import { routeWalkMeters } from "./walkBreakdown";
@@ -358,7 +359,8 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
         for (const reason of att.eligibility.reasons) {
           lines.push(`    - Motivo: ${reason}`);
         }
-        const limits = att.comparisonContext?.limits;
+        // Card desligado e receita que forma as próprias paradas: os números do card não valem para ela (TASK-BG-092).
+        const limits = appliedGroupingLimits(att);
         if (limits && att.stopMetrics && att.stopMetrics.length > 0) {
           const sequence = att.routeSequence ?? [];
           const violacoes: string[] = [];
@@ -631,7 +633,11 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
  */
 function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): string[] {
   const evidence = (attempt.constraintEvidence ?? []).filter((item) => (item.addresses?.length ?? 0) > 0);
-  const limit = attempt.comparisonContext?.limits?.maxWalkFromStopMeters;
+  const limit = appliedGroupingLimits(attempt)?.maxWalkFromStopMeters;
+  // Receita que forma as próprias paradas com o card desligado: o limite é o dela, medido até a frente do endereço,
+  // sem o trecho final; por isso não vira "> limite" sobre a medida desta seção, que inclui o trecho final (TASK-BG-092).
+  const ownLimit =
+    limit === undefined && attempt.recipeSnapshot?.capabilities?.formsOwnStops ? resolveOperatorRouteAnchorsParameters(attempt.recipeSnapshot.parameters).maxWalkFromStopMeters : undefined;
   if (evidence.length === 0) {
     if (attempt.executionMode !== "grouped") return [];
     return [
@@ -653,7 +659,9 @@ function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): 
   out.push("### Caminhada da âncora até cada endereço (pela rede + trecho final)");
   out.push("");
   out.push(
-    `Distância que o limite "Distância máxima a pé da parada"${limit !== undefined ? ` (${fmtDist(limit)})` : ""} confere, sempre medida a partir da âncora. O circuito a pé só passa por ela no 1º e no último endereço.`
+    ownLimit !== undefined
+      ? `A receita forma as próprias paradas e o card de agrupamento estava desligado: vale a Distância Máxima a Pé desde a Parada (receita, ${fmtDist(ownLimit)}), medida pela rede até a frente do endereço, sem o trecho final. Abaixo, a medida a partir da âncora com o trecho final. O circuito a pé só passa pela âncora no 1º e no último endereço.`
+      : `Distância que o limite "Distância máxima a pé da parada"${limit !== undefined ? ` (${fmtDist(limit)})` : ""} confere, sempre medida a partir da âncora. O circuito a pé só passa por ela no 1º e no último endereço.`
   );
   out.push("");
   for (const item of [...evidence].sort((a, b) => position(a.stopId) - position(b.stopId))) {
@@ -924,6 +932,15 @@ export function generateFullLabReport(params: LabReportParams): string {
   if (!grouping || !grouping.enabled) {
     lines.push("- **Modo de Agrupamento**: **Desativado (Singletons / Paradas Individuais)**");
     lines.push("  - _Comportamento_: Cada entrega física é atendida diretamente pelo veículo sem formação de paradas agrupadas a pé.");
+    // Receitas que formam as próprias paradas agrupam mesmo assim, pelos parâmetros delas (TASK-BG-092).
+    const ownStops = attempts.filter((a) => a.recipeSnapshot?.capabilities?.formsOwnStops);
+    if (ownStops.length > 0) {
+      lines.push("  - _Exceção_: as receitas abaixo formam as próprias paradas, com a caminhada a pé, pelos parâmetros delas; os limites do card desligado não se aplicam a elas.");
+      for (const a of ownStops) {
+        const values = Object.entries(resolveOperatorRouteAnchorsParameters(a.recipeSnapshot?.parameters)).map(([key, value]) => `\`${key}\`: ${value}`);
+        lines.push(`    - **${a.recipeName}**: ${values.join(" · ")}`);
+      }
+    }
   } else {
     // Nome da receita de agrupamento inicial do catálogo (TASK-BG-046)
     const strategyLabel = describeGroupingStrategy(grouping.strategy);

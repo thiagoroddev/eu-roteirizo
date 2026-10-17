@@ -5,6 +5,7 @@ import type { Recipe } from "../../core/recipe";
 import { createRecipeSnapshot } from "../../core/recipe";
 import { DEFAULT_INDIVIDUAL_CAPABILITIES } from "../../core/capabilities";
 import { registerCustomMetricDescriptor, resetMetricCatalog } from "../../formulas/metrics";
+import { defaultLabRegistry } from "../../core/registry";
 
 describe("RecipeEditorModal", () => {
   const dummyRecipeA: Recipe = {
@@ -468,6 +469,63 @@ describe("RecipeEditorModal", () => {
       timeLimitSec: 30,
       firstSolutionStrategy: "SAVINGS",
       localSearchMetaheuristic: "SIMULATED_ANNEALING",
+    });
+  });
+
+  describe("parâmetros da Âncoras na Rota do Operador (TASK-BG-092)", () => {
+    const base = defaultLabRegistry.getRecipe("operator-route-anchors-v1")!;
+    // Variante salva antes da TASK-BG-092: a caminhada máxima ainda tem o nome antigo.
+    const legacyVariant: Recipe = {
+      ...base,
+      id: "custom-operator-route-anchors-v1-legacy",
+      name: "Âncoras na Rota do Operador (v2)",
+      templateId: "operator-route-anchors-v1",
+      parameters: {
+        searchRadiusMeters: 90,
+        sampleStepMeters: 15,
+        junctionClearanceMeters: 30,
+        maxCrossStreetJunctions: 1,
+        maxWalkOptionsPerDelivery: 3,
+        maxMoveEvaluations: 200000,
+        perturbationRounds: 60,
+      },
+    };
+
+    it("parâmetros da Âncoras na Rota do Operador com rótulo e ajuda", () => {
+      render(<RecipeEditorModal isOpen={true} recipe={base} onClose={vi.fn()} onSaveCustomRecipe={vi.fn()} />);
+
+      // Mesmo nome do card para a mesma ideia, com a chave interna à vista.
+      expect(screen.getByLabelText("Distância Máxima a Pé desde a Parada (m)")).toHaveValue(60);
+      expect(screen.getByText("maxWalkFromStopMeters")).toBeDefined();
+      expect(screen.getByLabelText("Folga mínima do cruzamento (m)")).toHaveValue(8);
+      expect(screen.getByLabelText("Cruzamentos que a caminhada pode atravessar")).toHaveValue(1);
+      expect(screen.getByLabelText("Paradas a pé por endereço")).toHaveValue(3);
+      expect(screen.getByLabelText("Passo entre paradas testadas (m)")).toHaveValue(5);
+      expect(screen.getByLabelText("Limite de avaliações da busca")).toHaveValue(200000);
+      expect(screen.getByLabelText("Rodadas de perturbação")).toHaveValue(60);
+      // Ajuda (?) de cada parâmetro, e a diferença de medida dita.
+      expect(screen.getByTitle(/não é o Raio de Busca Espacial do card/)).toBeDefined();
+      expect(screen.getByTitle(/nunca parar dentro do cruzamento/)).toBeDefined();
+      // Limites do card que a receita não usa.
+      expect(screen.getByText(/não usa Raio de Busca Espacial, Limite de Circuito a Pé nem Máximo de Pacotes por Parada/)).toBeDefined();
+      expect(screen.queryByText("searchRadiusMeters:")).toBeNull();
+    });
+
+    it("variante salva com a chave antiga abre e salva com a chave nova", () => {
+      const onSave = vi.fn();
+      render(<RecipeEditorModal isOpen={true} recipe={legacyVariant} onClose={vi.fn()} onSaveCustomRecipe={onSave} />);
+      expect(screen.getByLabelText("Distância Máxima a Pé desde a Parada (m)")).toHaveValue(90);
+
+      fireEvent.click(screen.getByRole("button", { name: /Salvar Variante/i }));
+      const saved = onSave.mock.calls[0][0] as Recipe;
+      expect(saved.parameters).toMatchObject({ maxWalkFromStopMeters: 90, sampleStepMeters: 15, junctionClearanceMeters: 30 });
+      expect(saved.parameters).not.toHaveProperty("searchRadiusMeters");
+    });
+
+    it("outras receitas seguem mostrando a chave", () => {
+      render(<RecipeEditorModal isOpen={true} recipe={dummyRecipeA} onClose={vi.fn()} onSaveCustomRecipe={vi.fn()} />);
+      expect(screen.getByText("maxDepth:")).toBeDefined();
+      expect(screen.queryByText(/não usa Raio de Busca Espacial/)).toBeNull();
     });
   });
 });

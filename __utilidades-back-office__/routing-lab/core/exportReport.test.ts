@@ -1144,6 +1144,47 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
       expect(second).toBeGreaterThan(first);
     });
 
+    it("dossiê da receita que forma as próprias paradas com o card desligado (TASK-BG-092)", () => {
+      // Valores que ficaram no card desligado, como na rodada de 17/10/26; a variante tem o nome antigo da chave.
+      const cardOff = { enabled: false, maxWalkingRadiusMeters: 10, searchRadiusMeters: 10, maxWalkFromStopMeters: 11, maxLoopStreetMeters: 12, maxPackagesPerStop: 13 };
+      const attemptOf = (formsOwnStops: boolean): LabRunAttempt => {
+        const base = evidenceAttempt();
+        return {
+          ...base,
+          recipeName: "Âncoras na Rota do Operador (v2)",
+          recipeSnapshot: {
+            id: "custom-operator-route-anchors-v1-v2",
+            name: "Âncoras na Rota do Operador (v2)",
+            description: "",
+            revision: 1,
+            groupingMode: "native",
+            capabilities: { grouping: "native", formsOwnStops } as never,
+            parameters: { searchRadiusMeters: 90, sampleStepMeters: 15 },
+          },
+          comparisonContext: { ...base.comparisonContext!, limits: cardOff },
+        };
+      };
+      const reportOf = (attempt: LabRunAttempt) =>
+        generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId, groupingConfig: cardOff });
+
+      const own = reportOf(attemptOf(true));
+      expect(own).not.toContain("> limite 11 m");
+      expect(own).not.toContain("> limite 12 m");
+      expect(own).toContain("- **Parada #1** · maior: 230 m");
+      expect(own).toContain("Distância Máxima a Pé desde a Parada (receita, 90 m)");
+      // 2.4: a receita forma as próprias paradas com os parâmetros dela, não é "atendida direto pelo veículo".
+      expect(own).toContain("Âncoras na Rota do Operador (v2)");
+      expect(own).toContain("`maxWalkFromStopMeters`: 90");
+      expect(own).toContain("`sampleStepMeters`: 15");
+      expect(own).toContain("`junctionClearanceMeters`: 8");
+      expect(own).not.toContain("`searchRadiusMeters`");
+
+      // Discriminação: outra receita agrupada com o mesmo card continua com as violações do card.
+      const other = reportOf(attemptOf(false));
+      expect(other).toContain("> limite 11 m");
+      expect(other).toContain("circuito a pé 280 m > limite 12 m");
+    });
+
     it("rodada agrupada sem a medida por endereço diz por quê", () => {
       const attempt = { ...evidenceAttempt(), constraintEvidence: undefined };
       const report = generateFullLabReport({ scenario: mockScenario, formula: mockFormula, attempts: [attempt], focusedAttemptId: attempt.attemptId });

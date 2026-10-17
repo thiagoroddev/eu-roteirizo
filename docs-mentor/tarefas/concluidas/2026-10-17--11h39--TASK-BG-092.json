@@ -1,0 +1,364 @@
+{
+  "id": "TASK-BG-092",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório, receita Âncoras na Rota do Operador, sem mudar o algoritmo: (1) bug: com o agrupamento inicial desligado, os popups das paradas e do circuito a pé mostram os limites do card de agrupamento (ex.: caminhada máxima da parada, vindo de groupingConfig em LaboratoryMap.tsx) como se ele estivesse ligado; para receita que forma as próprias paradas sem agrupamento inicial, mostrar os parâmetros da própria receita (ou da variante); (2) UI: no editor de variante (Personalizar), cada parâmetro do algoritmo (searchRadiusMeters, sampleStepMeters, junctionClearanceMeters, maxCrossStreetJunctions, maxWalkOptionsPerDelivery, maxMoveEvaluations, perturbationRounds) ganha nome legível e ajuda (?) com o significado, a unidade e o impacto na rota, para o operador calibrar variantes e reproduzir o comportamento validado na TASK-BG-082; (3) parâmetro equivalente a um do card de agrupamento usa o mesmo nome do card (só o rótulo; a chave gravada nas variantes não muda), e a ajuda diz a diferença de medida (ex.: searchRadiusMeters é a caminhada pela malha da âncora até a frente do endereço, como a Distância Máxima a Pé desde a Parada); limite do card que a receita não tem (circuito a pé, raio em linha reta, pacotes por parada) fica dito na tela como não aplicado a ela; (4) o mesmo bug vale para a elegibilidade e o dossiê: com o card desligado o runner ainda usa groupingConfig como limites da rodada (runner.ts, limits e constraintEvidence), as paradas próprias da receita estouram esses limites (ex.: 11 m e 12 m) e todas as variantes saem do ranking sem vencedor; o dossiê também descreve o agrupamento como desativado e as paradas como atendidas direto pelo veículo",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "17/10/26 09:25",
+  "iniciada_em": "17/10/26 10:06",
+  "commit_base": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+  "concluida_em": "17/10/26 11:39",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts - chave searchRadiusMeters vira maxWalkFromStopMeters (mesmo nome do card); normalizeOperatorRouteAnchorsParameters aceita a chave antiga das variantes já salvas; comportamento igual (revisão 1)",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts - testes usam a chave nova; teste de que a chave antiga continua valendo (revisão 1)",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md - tabela de parâmetros com a chave nova e a antiga como sinônimo (revisão 1)",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts - nova função groupingLimitsApply(limits, capabilities): os limites do card não valem para receita que forma as próprias paradas quando o card está desligado",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts - os motivos de limite da parada agrupada (pacotes, circuito, caminhada total, caminhada desde a âncora) só entram quando groupingLimitsApply for verdadeiro para a tentativa",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts - card desligado + receita que forma as próprias paradas: elegível sem motivo de limite; card ligado: motivos continuam; demais receitas agrupadas não mudam",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossiê: lista de limites estourados e o limite da seção 'Caminhada da âncora até cada endereço' seguem a mesma regra; a seção 2.4 diz que a receita forma as próprias paradas com os parâmetros dela e lista os valores efetivos",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - dossiê com card desligado e a receita: sem 'limite 11 m', com os parâmetros da receita na 2.4",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx - popup da parada: sem 'Raio de agrupamento configurado' nem aviso de limite do card para essa receita com card desligado; mostra a caminhada máxima da própria receita (rótulo do card, medida explicada)",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx - popup com card desligado e a receita mostra o limite da receita e não o do card",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts - buildOwnStopsWalkLimitHtml e o tooltip da âncora expandida com o limite da receita no lugar do raio do card (onde o HTML dos popups é montado)",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts - limite da receita no popup e na âncora expandida, com o raio do card como controle",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts - explicação 'Como funciona' da Âncoras na Rota do Operador e mapa de ajuda dos 7 parâmetros (rótulo, unidade, significado, efeito de aumentar), achado pela receita base como as explicações",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx - parâmetros com rótulo legível, (?) com a ajuda e a chave interna discreta; aviso de que os limites do card não se aplicam a esta receita",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx - editor mostra rótulo, ajuda e aviso para a receita e para uma variante; outras receitas seguem com a chave",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - textos novos do editor e do popup",
+      "docs-mentor/tarefas/abertas/TASK-BG-092.json - plano e registro da tarefa",
+      "docs-mentor/tarefas/abertas/TASK-BG-092.md - narrativa com o plano integral"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com o card desligado, a tentativa da receita que forma as próprias paradas não recebe motivo de limite do card e pode vencer a coorte; com o card ligado os motivos continuam",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > limites do card não valem para receita que forma as próprias paradas com o card desligado"
+      },
+      {
+        "texto": "Receitas agrupadas que não formam as próprias paradas e receitas individuais continuam com a avaliação de limites de hoje",
+        "teste": "__utilidades-back-office__/routing-lab/core/eligibility.test.ts > demais receitas seguem com os limites do card"
+      },
+      {
+        "texto": "Dossiê com card desligado e a receita: sem violação por limite do card, seção 2.4 com os parâmetros efetivos da receita (ou da variante)",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossiê da receita que forma as próprias paradas com o card desligado"
+      },
+      {
+        "texto": "Popup da parada da receita com card desligado não mostra raio nem limite do card; mostra a caminhada máxima da receita com o rótulo do card e a medida explicada",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > popup da receita que forma as próprias paradas usa os parâmetros dela"
+      },
+      {
+        "texto": "Editor de variante da receita mostra os 7 parâmetros com rótulo, (?) de ajuda e chave interna; searchRadiusMeters aparece como Distância Máxima a Pé desde a Parada; aviso dos limites do card que não se aplicam; a chave gravada não muda",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx > parâmetros da Âncoras na Rota do Operador com rótulo e ajuda"
+      },
+      {
+        "texto": "A chave interna passa a ser maxWalkFromStopMeters; variante salva com searchRadiusMeters dá o mesmo resultado que com a chave nova, e o editor a abre já com a chave nova",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > chave antiga searchRadiusMeters continua valendo"
+      },
+      {
+        "texto": "O algoritmo da receita não muda: mesmos resultados nos testes dela",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts (suíte existente, sem alteração)"
+      },
+      {
+        "texto": "Operador confere na tela: rodada com card desligado tem vencedor agrupado, popups e dossiê sem os limites do card, editor com as explicações",
+        "teste": "nao se aplica: validação manual no laboratório (roteiro na narrativa)"
+      }
+    ],
+    "pedido_original": "Crie uma tarefa pra resolver isso, não vamos mexer no codigo de como ela funciona, vamos só consertar o bug e melhorar a ui das config, vou descobrir o que faz cada coisa e tentar reproduzir o comportamento anterior que ela tinha. (+) ela tem agrupamento proprio, mas não tem parametros com a mesma nomenclatura do card de agrupamento, isso confunde. Ela precisa ter os mesmos termos para os parametros iguais. (+) certo pode iniciar a primeira task",
+    "solucao_sugerida": "Com o agrupamento inicial desativado, os limites mostrados para a receita devem ser os parâmetros da própria receita; cada parâmetro com explicação (?); parâmetros iguais aos do card com os mesmos termos.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Contexto de comparação próprio por tentativa (limites nulos só para a receita)",
+        "pegaria_o_caso": "Sim, mas o limite entra na impressão digital do protocolo: a receita sairia da coorte das individuais e o balanço individual × agrupada deixaria de comparar",
+        "custo": "Quebra a comparação entre modalidades na mesma rodada"
+      },
+      {
+        "pratica": "Traduzir os parâmetros da receita em limites do card (searchRadiusMeters como maxWalkFromStopMeters)",
+        "pegaria_o_caso": "Não: a receita mede pela malha até a frente do endereço e a elegibilidade mede rede + trecho final até o pino; geraria violações falsas",
+        "custo": "Mudar medida de um dos lados, o que mexe no funcionamento"
+      },
+      {
+        "pratica": "Metadados de parâmetro declarados no registro (esquema por receita, como JSON Schema de formulário)",
+        "pegaria_o_caso": "Sim para a UI",
+        "custo": "Mudar o contrato Recipe e o registro para todas as receitas; maior que o pedido. O mapa de ajuda em recipeHelp.ts segue o padrão das explicações que já existem"
+      }
+    ],
+    "problema_canonico": "sem nome canônico (aplicabilidade de restrições por variante numa bancada de comparação; ajuda contextual de parâmetros)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar no escopo. Mantenho o rótulo do card só onde a medida é equivalente (searchRadiusMeters), e a ajuda explica a diferença: a receita mede até a frente do endereço, o card conta também o trecho final até o pino.",
+      "o_que_preocupa": "Com o card ligado, a receita continua sendo julgada pelos limites do card (pedido explícito do operador ao ligar); fica registrado. Rótulo igual com medida um pouco diferente pode confundir; a ajuda precisa dizer.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma conhecida: o padrão de ajuda (?) com title já existe no GroupingControls e é reaproveitado"
+    },
+    "impacto": "Só o laboratório (__utilidades-back-office__/routing-lab): elegibilidade e dossiê das tentativas da receita que forma as próprias paradas com o card desligado, popup do mapa, editor de variante e ajuda. Não muda o algoritmo da receita, os motores, a avaliação de tempo, nem src/.",
+    "riscos": [
+      "Rodadas antigas reabertas no histórico passam a mostrar a receita como elegível (a regra é aplicada na leitura); é o comportamento desejado, mas o ranking de uma rodada antiga pode mudar ao reabrir",
+      "Popup e dossiê leem a mesma regra por caminhos diferentes; a função única em grouping.ts evita divergência"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram consertar os limites do card que aparecem para a receita com o card desligado e explicar os parâmetros com os termos do card. Proponho uma função de aplicabilidade usada pela elegibilidade, pelo dossiê e pelo popup, e um mapa de ajuda dos 7 parâmetros no arquivo de ajuda que já existe, renderizado no editor. Nenhum artefato novo além da função; é do tamanho do pedido porque o mesmo bug aparece em três leitores e precisa de uma regra só. Revisão 1 (pedido do operador na aprovação): a chave interna errada é renomeada, com a antiga aceita na leitura para não perder as variantes salvas; três arquivos a mais, sem mudar comportamento.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Validação manual no laboratório recomendada (mudança de UI): roteiro na narrativa",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-012 (sizing e divisão de tarefas)",
+        "como_cumpre": "G (11 arquivos de código), coesa: a mesma regra em três leitores e a UI de parâmetros da mesma receita; sem divisão"
+      },
+      {
+        "decisao": "ADR-013 (testes automatizados não usam rede real)",
+        "como_cumpre": "Testes com manifestos e tentativas sintéticos; nenhum acesso a Overpass ou Valhalla"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "Tudo dentro de __utilidades-back-office__/routing-lab; src/ não muda"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/core/eligibility.ts (evaluateAttemptEligibility): ponto único dos motivos de limite",
+        "__utilidades-back-office__/routing-lab/core/recipe.ts (RecipeSnapshot.capabilities.formsOwnStops, parameters): a tentativa já guarda a capacidade e os parâmetros da variante",
+        "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts (DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS): valores efetivos quando a variante não traz todos",
+        "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts (EXPLANATIONS e a busca da receita base por execute): base de variantes para a ajuda",
+        "__utilidades-back-office__/routing-lab/browser/components/GroupingControls.tsx: padrão do (?) com title e dos rótulos do card (LAB_LABELS.GROUPING_CONTROLS)",
+        "docs-mentor/padroes-de-stack/react.md, typescript.md, vitest.md, tailwind.md"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/core/grouping.ts groupingLimitsApply: regra única para elegibilidade, dossiê e mapa; fica junto de GroupingConfig"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória em planejamento individual",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "elegibilidade, ranking e dossiê de receitas do laboratório",
+          "origem": "docs-mentor/skills"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "ajuda de parâmetros e textos do popup e do editor, com os 4 estados e acessibilidade do (?)",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "casos discriminatórios: card ligado × desligado, receita que forma paradas × demais",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A mesma configuração alimenta coorte, elegibilidade, dossiê e mapa; achar onde cortar sem quebrar a comparação",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "14 arquivos de código entre algoritmo (só o nome da chave), regra simples em três leitores e UI; coesa, um pedido só; testes determinísticos",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-092\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1461373) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "17/10/26 10:35",
+      "commit_execucao": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+      "arvore_hash": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-092-testes-1792244134256.log",
+      "chave_cache": "4e9cb16a5956fb51d1df61b51501bd4e3a30d16573718ca02ebc537ea97cc698",
+      "digest_insumos": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "17/10/26 10:31",
+      "commit_execucao": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+      "arvore_hash": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-092-tipos-1792243896944.log",
+      "chave_cache": "df17f14947f975799c58797179dc2ca9bbeb7ac2c73451b79638d016c057c943",
+      "digest_insumos": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "17/10/26 10:32",
+      "commit_execucao": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+      "arvore_hash": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-092-lint-1792243923375.log",
+      "chave_cache": "532f5fec9a505223182d786f49ead081b6e0a0094f3ba36d163fd9dea9c2dc83",
+      "digest_insumos": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "17/10/26 10:35",
+      "commit_execucao": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+      "arvore_hash": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-092-build-1792244151707.log",
+      "chave_cache": "99df25ccf11312823ea5386b3ed0e72ee653795bdb72aca321fe0389b832712b",
+      "digest_insumos": "8890565dd1b64a218ab13aadbc39536309ee5a55",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-17--11h39--TASK-BG-092--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "17/10/26 10:36",
+    "commit_base": "2c2fd911394bb6fcd6b071156d29eb25a9625f11",
+    "digest_do_codigo": "962734c19447b92ccfca0d2dda80f9180fe3f82ef0f6d914539034df72625f17",
+    "duracao_ms": 4723,
+    "linhas_adicionadas": 498,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.test.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/labMapPopups.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.test.ts",
+      "__utilidades-back-office__/routing-lab/core/eligibility.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/grouping.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff inteiro desde 2c2fd91 nos 15 arquivos de código: regra de aplicabilidade (grouping.ts, eligibility.ts), dossiê (exportReport.ts), popups (LaboratoryMap.tsx, labMapPopups.ts), editor e ajuda (RecipeEditorModal.tsx, recipeHelp.ts, labels.ts), renomeação da chave com conversão (operatorRouteAnchors.ts) e os testes. Conferidos reuso (inventário; padrão do (?) do GroupingControls reaproveitado), coesão, bordas (limites ausentes, card ligado, chave antiga e nova juntas, clone que soma parâmetros, evidência sem endereços), RNF-20 (só ids, ruas e distâncias) e RNF-21 (sem I/O novo; o laboratório reporta por diagnostics). Conferido também na tela, com o servidor do worktree: editor, ranking e popup no teste E. Não verificado: largura de celular do editor de variante.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+        "linha": 640,
+        "problema": "Dossiê e mapa acham os parâmetros efetivos pela capacidade formsOwnStops e chamam o resolvedor específico da Âncoras na Rota do Operador; uma segunda receita que forme as próprias paradas mostraria parâmetros errados.",
+        "sugestao": "Quando houver uma segunda receita com a capacidade, mover o resolvedor para o registro (por receita base) e ler por ele.",
+        "destino": "descartar",
+        "motivo": "Só existe uma receita com formsOwnStops; generalizar agora seria abstração sem troca real (YAGNI). Fica no aprendizado da tarefa."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.tsx",
+        "linha": 495,
+        "problema": "A ajuda do (?) fica no atributo title: aparece ao passar o mouse, mas não com teclado nem no toque do celular.",
+        "sugestao": "Trocar, no card e no editor juntos, por um tooltip acessível (foco e toque).",
+        "destino": "descartar",
+        "motivo": "É o mesmo padrão do card de agrupamento (GroupingControls), pedido aqui para manter os termos iguais; mudar só no editor quebraria a consistência, e mudar nos dois sai do escopo."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts",
+        "linha": 160,
+        "problema": "O termo 'Distância Máxima a Pé desde a Parada' aparece escrito em recipeHelp.ts, labMapPopups.ts, exportReport.ts e labels.ts; mudar o nome no card exigiria lembrar dos quatro.",
+        "sugestao": "Usar uma constante única para o termo.",
+        "destino": "descartar",
+        "motivo": "exportReport.ts fica em core e não importa os rótulos do browser; a constante teria de nascer em core só para isso. O teste do editor e o do dossiê pegam a divergência do texto."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Com o card de agrupamento desligado, os limites dele não valem mais para a receita que forma as próprias paradas (elegibilidade, dossiê e mapa por uma regra só); a chave searchRadiusMeters da Âncoras na Rota do Operador virou maxWalkFromStopMeters, com a antiga aceita na leitura; o editor de variante mostra nome, ajuda e chave de cada parâmetro e a receita ganhou o Como funciona.",
+    "aprendizados": [
+      "comparisonContext.limits alimenta coorte, elegibilidade, dossiê e mapa; a regra de aplicabilidade fica na leitura (appliedGroupingLimits) para não separar a coorte.",
+      "Os números do card ficam no estado com ele desligado; leitor novo de limites precisa passar por appliedGroupingLimits.",
+      "cloneRecipe soma os parâmetros da origem: renomear chave exige normalizar depois do clone."
+    ],
+    "limites_conhecidos": [
+      "Com o card ligado, a receita continua julgada pelos limites do card.",
+      "Pela CLI sem configuração de agrupamento, o card padrão vale como ligado.",
+      "As variantes salvas só trocam a chave quando são reabertas e salvas no editor."
+    ]
+  }
+}

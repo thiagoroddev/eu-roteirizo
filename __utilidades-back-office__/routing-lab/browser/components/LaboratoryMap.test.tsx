@@ -1022,6 +1022,61 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(groupedStopTooltip).toContain("Endereço mais distante em linha aérea da âncora: <strong>151 m</strong>");
   });
 
+  it("popup da receita que forma as próprias paradas usa os parâmetros dela com o card desligado (TASK-BG-092)", () => {
+    const bindTooltipMock = vi.fn().mockReturnThis();
+    vi.mocked(L.marker).mockImplementation(() => ({ addTo: vi.fn(), bindTooltip: bindTooltipMock, on: vi.fn().mockReturnThis() }) as unknown as L.Marker);
+    // Valores que ficaram no card desligado, como na rodada de 17/10/26.
+    const cardOff = { enabled: false, maxWalkingRadiusMeters: 10, searchRadiusMeters: 10, maxWalkFromStopMeters: 11, maxLoopStreetMeters: 12 };
+    const attemptOf = (formsOwnStops: boolean) => ({
+      attemptId: "att_own_stops",
+      recipeId: formsOwnStops ? "custom-operator-route-anchors-v1-v2" : "k-means-road-v1",
+      recipeName: "Receita",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      executionMode: "grouped" as const,
+      routeSequence: ["stop_1"],
+      recipeSnapshot: {
+        id: "custom-operator-route-anchors-v1-v2",
+        name: "Âncoras na Rota do Operador (v2)",
+        description: "",
+        revision: 1,
+        groupingMode: "native" as const,
+        capabilities: { grouping: "native" as const, formsOwnStops },
+        // Variante salva com o nome antigo da chave.
+        parameters: { searchRadiusMeters: 90 },
+      },
+      comparisonContext: { version: 1 as const, runId: "run", protocolFingerprint: "p", formulaFingerprint: "f", deliveries: [], limits: cardOff },
+      stops: [{ id: "stop_1", anchor: { position: { lat: -22.98, lng: -43.2 } }, deliveryIds: ["del_1", "del_2"], packageCount: 4, kind: "grouped" as const, importedSequence: 1 }],
+      constraintEvidence: [
+        {
+          stopId: "stop_1",
+          maxWalkFromAnchorMeters: 42,
+          networkProven: true,
+          addresses: [{ deliveryId: "del_2", label: "Rua B", networkMeters: 19, finalLegMeters: 23, totalMeters: 42, walkingSeconds: 42, networkProven: true }],
+        },
+      ],
+    });
+    const tooltipFor = (formsOwnStops: boolean): string => {
+      bindTooltipMock.mockClear();
+      const { unmount } = render(<LaboratoryMap scenario={mockScenario} attempts={[attemptOf(formsOwnStops)] as never} selectedAttemptId="att_own_stops" groupingConfig={cardOff} />);
+      const html = bindTooltipMock.mock.calls.map((c) => String(c[0])).find((t) => t.includes("Parada Agrupada #1")) ?? "";
+      unmount();
+      return html;
+    };
+
+    const own = tooltipFor(true);
+    expect(own).not.toContain("Raio de agrupamento configurado");
+    expect(own).not.toContain("limite a pé de 11 m");
+    expect(own).toContain("Distância Máxima a Pé desde a Parada (receita): <strong>90 m</strong>");
+    // Discriminação: outra receita agrupada com o mesmo card continua mostrando o card.
+    const other = tooltipFor(false);
+    expect(other).toContain("Raio de agrupamento configurado: <strong>10 m</strong>");
+    expect(other).toContain("acima do limite a pé de 11 m");
+  });
+
   it("renderiza pernas do circuito a pe com tooltips individuais por trecho ao desagrupar parada", () => {
     let dblClickHandler: ((e: { stopPropagation: () => void }) => void) | undefined;
     const polylineTooltipMock = vi.fn().mockReturnThis();

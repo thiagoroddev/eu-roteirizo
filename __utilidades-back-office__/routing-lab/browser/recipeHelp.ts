@@ -1,5 +1,6 @@
 import type { Recipe } from "../core/recipe";
 import { defaultLabRegistry } from "../core/registry";
+import { normalizeOperatorRouteAnchorsParameters } from "../algorithms/operatorRouteAnchors";
 
 interface RecipeExplanation {
   readonly steps: readonly string[];
@@ -140,6 +141,62 @@ const EXPLANATIONS: Readonly<Record<string, RecipeExplanation>> = {
     limitations: "Ordena paradas já agrupadas; não altera os membros de cada grupo durante a busca. Requer serviço local Python ativo.",
     example: "Ordena 15 paradas veiculares garantindo que o trajeto entre âncoras seja otimizado pelo solver combinatorial.",
   },
+  "operator-route-anchors-v1": {
+    steps: [
+      "Para cada endereço, junta as paradas possíveis: a em frente a ele (o veículo entra) e pontos nas ruas próximas de onde se chega a pé, fora do cruzamento e sem passar da próxima esquina.",
+      "Mede o tempo do veículo entre todas essas paradas pelo motor da rodada e a caminhada de cada parada pela malha de ruas.",
+      "Começa com cada endereço sozinho e melhora trocando a parada, juntando ou separando endereços e mudando a ordem; só aceita o que diminui o tempo total.",
+      "Repete a busca a partir de soluções desmontadas de propósito, para sair de um falso melhor, e devolve as paradas e a ordem.",
+    ],
+    objective: "Menor tempo total: veículo + caminhada + tempo de parada (o atendimento é igual em qualquer solução). Forma as próprias paradas; não usa o card de agrupamento.",
+    limitations:
+      "Junta endereços só quando andar custa menos que parar de novo (com 30 s de parada e 1 m/s, até uns 15 m de ida). Busca local, sem garantia de ótimo global; em romaneios grandes pode parar no limite de avaliações. Precisa da malha OSM.",
+    example: "Endereço numa transversal, logo depois da esquina: compara entrar com o veículo e parar na frente com parar na rua do laço e ir a pé, e fica com o que leva menos tempo.",
+  },
+};
+
+/** Ajuda de um parâmetro de receita no editor de variante: nome na tela, unidade e o que muda ao alterar. */
+export interface RecipeParameterHelp {
+  readonly label: string;
+  readonly unit?: string;
+  readonly help: string;
+}
+
+/** Parâmetros com ajuda, pela receita base. O mesmo nome do card quando a ideia é a mesma (TASK-BG-092). */
+const PARAMETER_HELP: Readonly<Record<string, Readonly<Record<string, RecipeParameterHelp>>>> = {
+  "operator-route-anchors-v1": {
+    maxWalkFromStopMeters: {
+      label: "Distância Máxima a Pé desde a Parada",
+      unit: "m",
+      help: "Caminhada máxima, só ida, pela malha de ruas (a pé não respeita mão), da parada até a frente do endereço. Não conta o trecho final até o pino, que o card conta. Também limita onde a receita procura paradas. Aumentar: paradas e grupos mais longe do endereço; busca mais lenta. Apesar do nome antigo, não é o Raio de Busca Espacial do card de agrupamento.",
+    },
+    sampleStepMeters: {
+      label: "Passo entre paradas testadas",
+      unit: "m",
+      help: "A cada quantos metros, ao longo de cada rua, a receita testa um ponto para parar. Aumentar: menos pontos e rodada mais rápida, mas a parada pode ficar alguns metros longe do melhor lugar (até perto de um passo).",
+    },
+    junctionClearanceMeters: {
+      label: "Folga mínima do cruzamento",
+      unit: "m",
+      help: "Regra de nunca parar dentro do cruzamento: nenhuma parada, nem a em frente ao endereço, fica a menos disso de um cruzamento. Aumentar: paradas empurradas para longe das esquinas; endereço perto da esquina passa a ser atendido de uma parada mais distante.",
+    },
+    maxCrossStreetJunctions: {
+      label: "Cruzamentos que a caminhada pode atravessar",
+      help: "Com a parada em outra rua (a esquina), a caminhada pode atravessar até este número de cruzamentos; na mesma rua, um a menos (com 1, nenhum: a pé só até a próxima esquina). Aumentar: atende a pé mais para dentro da transversal e junta endereços de quarteirões diferentes.",
+    },
+    maxWalkOptionsPerDelivery: {
+      label: "Paradas a pé por endereço",
+      help: "Além da parada em frente ao endereço, quantas paradas a pé (as de menor caminhada, uma por trecho de rua) cada endereço leva para a busca. Aumentar: mais combinações; rodada mais lenta.",
+    },
+    maxMoveEvaluations: {
+      label: "Limite de avaliações da busca",
+      help: "Quantas soluções a busca avalia antes de parar com a melhor até ali; o diagnóstico avisa quando atinge. Aumentar: mais tempo e mais chance de melhorar em romaneios grandes. Não muda as regras.",
+    },
+    perturbationRounds: {
+      label: "Rodadas de perturbação",
+      help: "Depois da busca, quantas vezes ela desmonta parte da solução (com a semente da rodada) e busca de novo, para sair de um falso melhor. Aumentar: mais chance de achar o laço do operador; mais lento.",
+    },
+  },
 };
 
 const UNKNOWN: RecipeExplanation = {
@@ -153,4 +210,22 @@ export function getRecipeHelp(recipe: Recipe, catalog: readonly Recipe[]) {
   // Clones currently retain the same executor. Never infer provenance from their names or ID prefixes.
   const base = [...catalog, ...defaultLabRegistry.listRecipes()].find((candidate) => EXPLANATIONS[candidate.id] && candidate.execute === recipe.execute);
   return { explanation: base ? EXPLANATIONS[base.id] : UNKNOWN, base, isCustom: Boolean(base && base.id !== recipe.id) };
+}
+
+/** Ajuda dos parâmetros da receita base desta receita ou variante; vazio quando não há. */
+export function getRecipeParameterHelp(recipe: Recipe, catalog: readonly Recipe[]): Readonly<Record<string, RecipeParameterHelp>> {
+  const { base } = getRecipeHelp(recipe, catalog);
+  return (base && PARAMETER_HELP[base.id]) ?? {};
+}
+
+/** Nomes antigos de parâmetro trocados pelos atuais, pela receita base (TASK-BG-092). */
+const PARAMETER_NORMALIZERS: Readonly<Record<string, (parameters?: Readonly<Record<string, unknown>>) => Record<string, unknown>>> = {
+  "operator-route-anchors-v1": normalizeOperatorRouteAnchorsParameters,
+};
+
+/** Parâmetros da receita ou variante com os nomes atuais, para o editor abrir e salvar sem a chave antiga. */
+export function normalizeRecipeParameters(recipe: Recipe, catalog: readonly Recipe[], parameters?: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const { base } = getRecipeHelp(recipe, catalog);
+  const normalize = base ? PARAMETER_NORMALIZERS[base.id] : undefined;
+  return normalize ? normalize(parameters) : { ...(parameters ?? {}) };
 }

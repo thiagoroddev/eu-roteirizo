@@ -30,8 +30,11 @@ import { buildDirectedDistanceMatrix, type DirectedDistanceMatrix, type MatrixPo
 import { findJunctions } from "../providers/timeAwareAStar";
 
 export interface OperatorRouteAnchorsParameters {
-  /** Caminhada máxima, pela malha, da âncora até a frente do endereço. */
-  readonly searchRadiusMeters?: number;
+  /**
+   * Caminhada máxima, pela malha, da âncora até a frente do endereço: a "Distância Máxima a Pé desde a Parada" do
+   * card, sem o trecho final até o pino. Chamava-se `searchRadiusMeters` até a TASK-BG-092, mas não é raio.
+   */
+  readonly maxWalkFromStopMeters?: number;
   /** Passo da amostragem de âncoras ao longo das ruas. */
   readonly sampleStepMeters?: number;
   /** R6: distância mínima entre a âncora e um nó de cruzamento. Estimativa, sem número do operador. */
@@ -47,13 +50,28 @@ export interface OperatorRouteAnchorsParameters {
 }
 
 export const DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS: Required<OperatorRouteAnchorsParameters> = Object.freeze({
-  searchRadiusMeters: 60,
+  maxWalkFromStopMeters: 60,
   sampleStepMeters: 5,
   junctionClearanceMeters: 8,
   maxCrossStreetJunctions: 1,
   maxWalkOptionsPerDelivery: 3,
   maxMoveEvaluations: 200_000,
   perturbationRounds: 60,
+});
+
+/** Parâmetros como as variantes salvas antes da TASK-BG-092 os gravaram, com o nome antigo da caminhada máxima. */
+export type StoredOperatorRouteAnchorsParameters = OperatorRouteAnchorsParameters & { readonly searchRadiusMeters?: number };
+
+/** Troca o nome antigo `searchRadiusMeters` por `maxWalkFromStopMeters`; o nome novo vence se os dois existirem. */
+export const normalizeOperatorRouteAnchorsParameters = (parameters?: Readonly<Record<string, unknown>> | StoredOperatorRouteAnchorsParameters): Record<string, unknown> => {
+  const { searchRadiusMeters, ...rest } = (parameters ?? {}) as Readonly<Record<string, unknown>>;
+  return searchRadiusMeters !== undefined && rest.maxWalkFromStopMeters === undefined ? { maxWalkFromStopMeters: searchRadiusMeters, ...rest } : rest;
+};
+
+/** Valores com que a receita roda: os padrões completados pelos da variante, já com o nome novo. */
+export const resolveOperatorRouteAnchorsParameters = (parameters?: Readonly<Record<string, unknown>> | StoredOperatorRouteAnchorsParameters): Required<OperatorRouteAnchorsParameters> => ({
+  ...DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS,
+  ...(normalizeOperatorRouteAnchorsParameters(parameters) as OperatorRouteAnchorsParameters),
 });
 
 export interface OperatorRouteAnchorsInput {
@@ -63,7 +81,7 @@ export interface OperatorRouteAnchorsInput {
   readonly roadProvider: RoadRoutingProvider;
   readonly walkingProvider: WalkingRoutingProvider;
   readonly assumptions: OperationalAssumptions;
-  readonly parameters?: OperatorRouteAnchorsParameters;
+  readonly parameters?: StoredOperatorRouteAnchorsParameters;
   /** Semente das perturbações: mesma semente, mesmo resultado. */
   readonly seed?: number;
   readonly signal?: AbortSignal;
@@ -260,13 +278,11 @@ const walkFromAnchor = (anchor: { position: Coordinate; edge: StreetEdge | null;
       if (!best || meters < best.meters - EPSILON || (Math.abs(meters - best.meters) <= EPSILON && r.crossings < best.crossings)) best = { meters, crossings: r.crossings };
     }
   }
-  if (!best || best.meters > params.searchRadiusMeters + EPSILON) return null;
+  if (!best || best.meters > params.maxWalkFromStopMeters + EPSILON) return null;
   const sameStreet = anchor.streetName === walks.frontEdge.streetName;
   const allowed = sameStreet ? Math.max(0, params.maxCrossStreetJunctions - 1) : params.maxCrossStreetJunctions;
   return best.crossings <= allowed ? best : null;
 };
-
-const resolveParameters = (parameters?: OperatorRouteAnchorsParameters): Required<OperatorRouteAnchorsParameters> => ({ ...DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS, ...parameters });
 
 interface CandidateSet {
   readonly network: StreetNetwork;
@@ -285,7 +301,7 @@ const collectCandidates = (graph: RoadGraph, scenario: Scenario, params: Require
   const edgeOfFront = (w: DeliveryWalks): StreetEdge | null => network.edges.find((e) => w.frontEdge && e.u === w.frontEdge.u && e.v === w.frontEdge.v) ?? null;
 
   for (const delivery of scenario.deliveries) {
-    const w = walksFrom(graph, network, delivery, params.searchRadiusMeters);
+    const w = walksFrom(graph, network, delivery, params.maxWalkFromStopMeters);
     walks.set(delivery.id, w);
     const list: AnchorCandidate[] = [];
     const frontEdge = edgeOfFront(w);
@@ -310,7 +326,7 @@ const collectCandidates = (graph: RoadGraph, scenario: Scenario, params: Require
     for (const edge of network.edges) {
       if (!edge.drivable) continue;
       if (defaultValid && frontEdge && edge === frontEdge) continue;
-      if (Math.min(haversine(w.front, edge.a), haversine(w.front, edge.b)) - edge.lengthMeters > params.searchRadiusMeters) continue;
+      if (Math.min(haversine(w.front, edge.a), haversine(w.front, edge.b)) - edge.lengthMeters > params.maxWalkFromStopMeters) continue;
       let best: AnchorCandidate | null = null;
       const steps = Math.max(1, Math.floor(edge.lengthMeters / params.sampleStepMeters));
       for (let i = 0; i <= steps; i++) {
@@ -343,7 +359,7 @@ const collectCandidates = (graph: RoadGraph, scenario: Scenario, params: Require
       // Sem âncora que respeite as regras: fica a padrão, para o endereço não sumir da rota.
       list.push(defaultCandidate);
       if (!anchors.has(defaultCandidate.key)) anchors.set(defaultCandidate.key, { key: defaultCandidate.key, position: w.front, streetName: defaultCandidate.streetName, edge: frontEdge });
-      diagnostics.push(`${delivery.id}: nenhuma âncora fora do cruzamento a até ${params.searchRadiusMeters} m; usada a parada padrão.`);
+      diagnostics.push(`${delivery.id}: nenhuma âncora fora do cruzamento a até ${params.maxWalkFromStopMeters} m; usada a parada padrão.`);
     }
     perDelivery.set(delivery.id, list);
   }
@@ -358,7 +374,7 @@ const collectCandidates = (graph: RoadGraph, scenario: Scenario, params: Require
  */
 export const buildAnchorCandidates = (input: OperatorRouteAnchorsInput): ReadonlyMap<string, readonly AnchorCandidate[]> => {
   if (!input.graph) return new Map();
-  return collectCandidates(input.graph, input.scenario, resolveParameters(input.parameters)).perDelivery;
+  return collectCandidates(input.graph, input.scenario, resolveOperatorRouteAnchorsParameters(input.parameters)).perDelivery;
 };
 
 /** Provedor que aceita preparar um lote de pontos antes das consultas (A* por tempo, Valhalla). */
@@ -379,7 +395,7 @@ class SearchStopped extends Error {}
  * inverter trecho).
  */
 export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput): Promise<OperatorRouteAnchorsResult> => {
-  const params = resolveParameters(input.parameters);
+  const params = resolveOperatorRouteAnchorsParameters(input.parameters);
   if (!input.graph || input.graph.coords.size === 0) throw new Error("A receita Âncoras na Rota do Operador precisa da malha viária da rodada.");
   const graph = input.graph;
   const { scenario, assumptions } = input;
@@ -681,7 +697,7 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
 
   const junctionText = (meters: number): string => (Number.isFinite(meters) ? `a ${meters.toFixed(0)} m do cruzamento` : "longe de cruzamento");
   const diagnostics = [
-    `Candidatas: ${anchors.length} âncora(s) para ${deliveries.length} endereço(s); folga do cruzamento ${params.junctionClearanceMeters} m, caminhada até ${params.searchRadiusMeters} m e ${params.maxCrossStreetJunctions} cruzamento(s) na transversal.`,
+    `Candidatas: ${anchors.length} âncora(s) para ${deliveries.length} endereço(s); folga do cruzamento ${params.junctionClearanceMeters} m, caminhada até ${params.maxWalkFromStopMeters} m e ${params.maxCrossStreetJunctions} cruzamento(s) na transversal.`,
     ...candidates.diagnostics,
     `Busca local: ${evaluations} avaliação(ões), ${improvements} melhoria(s), ${rounds} perturbação(ões); tempo veículo + caminhada + paradas ${current.toFixed(1)} s.`,
     ...(budgetExhausted ? ["Orçamento da rodada atingido: devolvida a melhor solução encontrada até ali."] : []),

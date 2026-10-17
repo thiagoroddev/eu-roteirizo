@@ -83,6 +83,16 @@ export function createDefaultGroupingConfig(overrides?: Partial<GroupingConfig>)
 }
 
 /**
+ * Os limites do card valem para esta receita? Não quando o card está desligado e a receita forma as próprias
+ * paradas: ela agrupa pelas regras e parâmetros dela, e os números que ficaram no card desligado não são do
+ * operador para ela (TASK-BG-092). Sem limites, nada a aplicar. Elegibilidade, dossiê e mapa leem esta regra.
+ */
+export function groupingLimitsApply(limits: Pick<GroupingConfig, "enabled"> | undefined, capabilities: { readonly formsOwnStops?: boolean } | undefined): boolean {
+  if (!limits) return false;
+  return limits.enabled !== false || capabilities?.formsOwnStops !== true;
+}
+
+/**
  * Cria paradas individuais (singletons) a partir de uma lista de entregas normalizadas.
  * No modo individual/singleton, cada parada atende exatamente uma entrega com sua projeção viária.
  */

@@ -39,8 +39,11 @@ import {
   buildFarthestFromAnchorHtml,
   buildWalkLegTooltipHtml,
   buildAccessLineTooltipHtml,
+  buildOwnStopsWalkLimitHtml,
   createAnchorIcon,
 } from "./labMapPopups";
+import { appliedGroupingLimits } from "../../core/eligibility";
+import { resolveOperatorRouteAnchorsParameters } from "../../algorithms/operatorRouteAnchors";
 
 export interface LaboratoryMapProps {
   readonly scenario: Scenario;
@@ -787,7 +790,12 @@ export const LaboratoryMap = ({
         const maxDistToAnchor = distancesToAnchor.length > 0 ? Math.max(...distancesToAnchor) : 0;
         // A pé da âncora até cada endereço, como a conta e o limite a pé usam (TASK-BG-070); a linha aérea confere o raio.
         const anchorEvidence = anchorEvidenceFor(activeAttempt, stop.id);
-        const walkLimitMeters = isGrouped ? (activeAttempt?.comparisonContext?.limits?.maxWalkFromStopMeters ?? groupingConfig?.maxWalkFromStopMeters) : undefined;
+        // Card desligado e receita que forma as próprias paradas: vale o limite dela, não o do card (TASK-BG-092).
+        const ownStopsWalkLimit =
+          activeAttempt?.recipeSnapshot?.capabilities?.formsOwnStops && !appliedGroupingLimits(activeAttempt)
+            ? resolveOperatorRouteAnchorsParameters(activeAttempt.recipeSnapshot.parameters).maxWalkFromStopMeters
+            : undefined;
+        const walkLimitMeters = isGrouped && ownStopsWalkLimit === undefined ? (activeAttempt?.comparisonContext?.limits?.maxWalkFromStopMeters ?? groupingConfig?.maxWalkFromStopMeters) : undefined;
 
         // Métricas da parada (se calculadas na execução ativa)
         const stopMetric = activeAttempt?.stopMetrics?.find((m) => m.stopId === stop.id);
@@ -867,7 +875,7 @@ export const LaboratoryMap = ({
             `📦 Tempo de entrega${isGrouped ? " (todos os endereços)" : ""}: <strong>${serviceTimeStr}</strong><br/>` +
             `🛑 Tempo de parada (veículo): <strong>${overheadTimeStr}</strong><br/>` +
             `⏳ Tempo total na parada: <strong>${totalStopTimeStr}</strong> (caminhada + entrega + parada)<br/>` +
-            (isGrouped ? `🎯 ${radiusLabel}: <strong>${radiusMeters} m</strong><br/>` : "") +
+            (isGrouped ? (ownStopsWalkLimit !== undefined ? buildOwnStopsWalkLimitHtml(ownStopsWalkLimit) : `🎯 ${radiusLabel}: <strong>${radiusMeters} m</strong><br/>`) : "") +
             distToAnchorLabel +
             (stop.notes ? `${escapeHtml(String(stop.notes))}<br/>` : "") +
             `<span style="color: #ea580c; font-size: 10px; font-weight: 600;">👆 Clique para inspecionar no painel · Duplo-clique para desagrupar</span>`;
@@ -914,6 +922,7 @@ export const LaboratoryMap = ({
             maxDistAnchorMeters: maxDistToAnchor,
             maxWalkFromAnchorMeters: anchorEvidence?.maxWalkFromAnchorMeters,
             walkLimitMeters,
+            ownStopsWalkLimitMeters: ownStopsWalkLimit,
             isCollapsible: true,
           });
 
@@ -978,7 +987,7 @@ export const LaboratoryMap = ({
               notes: del.notes,
               packagesHtml: addressPackagesHtml(del),
               serviceTimeHtml: memServiceTimeHtml,
-              anchorDistance: { walk: anchorWalkFor(activeAttempt, del.id), airMeters: distToAnchor, walkLimitMeters, radiusMeters },
+              anchorDistance: { walk: anchorWalkFor(activeAttempt, del.id), airMeters: distToAnchor, walkLimitMeters, radiusMeters: ownStopsWalkLimit === undefined ? radiusMeters : undefined },
               isFocused: isMemFocused,
             });
 

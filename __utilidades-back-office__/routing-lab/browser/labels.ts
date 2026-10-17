@@ -340,6 +340,9 @@ export const LAB_LABELS = {
     NAME: "Nome da Variante:",
     DESCRIPTION: "Descrição:",
     PARAMETERS: "Parâmetros do Algoritmo:",
+    PARAMETER_HELP_ARIA: "Ajuda:",
+    OWN_STOPS_CARD_NOTE:
+      "Esta receita forma as próprias paradas. Do card de agrupamento ela não usa Raio de Busca Espacial, Limite de Circuito a Pé nem Máximo de Pacotes por Parada; a Distância Máxima a Pé desde a Parada é o parâmetro acima, medido até a frente do endereço.",
     OBJECTIVE_FORMULA: "Fórmula de Objetivo Local (Busca):",
     PRESET_SELECT: "Carregar Modelo de Fórmula:",
     TERMS: "Termos Ponderados do Objetivo:",

@@ -8,6 +8,7 @@ import {
   buildAnchorTooltipHtml,
   buildAddressPinTooltipHtml,
   buildAnchorDistanceHtml,
+  buildOwnStopsWalkLimitHtml,
   buildWalkLegTooltipHtml,
   buildAccessLineTooltipHtml,
   createAnchorIcon,
@@ -353,5 +354,33 @@ describe("labMapPopups", () => {
       expect(html).toContain("Distância (linha reta): <strong>30 m</strong> · Tempo: <strong>21 s</strong>");
       expect(html).not.toContain("ida e volta");
     });
+  });
+});
+
+describe("browser/components/labMapPopups.ts - limite da receita que forma as próprias paradas (TASK-BG-092)", () => {
+  it("popup da receita que forma as próprias paradas usa os parâmetros dela", () => {
+    const html = buildOwnStopsWalkLimitHtml(90);
+    expect(html).toContain("Distância Máxima a Pé desde a Parada (receita)");
+    expect(html).toContain("90 m");
+    expect(html).toContain("sem o trecho final");
+    expect(html).not.toContain("Raio de agrupamento configurado");
+  });
+
+  it("âncora expandida da receita mostra o limite dela no lugar do raio do card", () => {
+    const base = {
+      seqNumber: 3,
+      isGrouped: true,
+      addressCount: 2,
+      packageCount: 4,
+      serviceTimeHtml: "x",
+      overheadSeconds: 30,
+      totalStopSeconds: 90,
+      radiusMeters: 10,
+      radiusLabel: "Raio de agrupamento configurado",
+    };
+    expect(buildAnchorTooltipHtml({ ...base, ownStopsWalkLimitMeters: 60 })).toContain("Distância Máxima a Pé desde a Parada (receita): <strong>60 m</strong>");
+    expect(buildAnchorTooltipHtml({ ...base, ownStopsWalkLimitMeters: 60 })).not.toContain("Raio de agrupamento configurado");
+    // Discriminação: sem o limite da receita, segue o raio do card.
+    expect(buildAnchorTooltipHtml(base)).toContain("Raio de agrupamento configurado: <strong>10 m</strong>");
   });
 });

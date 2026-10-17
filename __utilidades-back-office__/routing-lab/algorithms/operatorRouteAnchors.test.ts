@@ -7,7 +7,7 @@ import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Coordinate, type NormalizedDelive
 import { LocalRoadProvider } from "../providers/localRoadProvider";
 import { LocalWalkingProvider } from "../providers/localWalkingProvider";
 import { TimeAwareRoadProvider } from "../providers/timeAwareRoadProvider";
-import { buildAnchorCandidates, runOperatorRouteAnchors, type OperatorRouteAnchorsInput } from "./operatorRouteAnchors";
+import { buildAnchorCandidates, normalizeOperatorRouteAnchorsParameters, runOperatorRouteAnchors, type OperatorRouteAnchorsInput } from "./operatorRouteAnchors";
 
 /**
  * Malhas sintéticas com a topologia dos testes A e E do operador
@@ -213,12 +213,27 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     for (const c of candidates.get("e4") ?? []) expect(c.junctionCrossings).toBeLessThanOrEqual(1);
 
     // e4x: mesmo com raio e lista largos, a Barão fica de fora porque a caminhada cruzaria a Visconde.
-    const wide = { searchRadiusMeters: 150, maxWalkOptionsPerDelivery: 50 };
+    const wide = { maxWalkFromStopMeters: 150, maxWalkOptionsPerDelivery: 50 };
     const barao = (parameters: OperatorRouteAnchorsInput["parameters"]): boolean =>
       (buildAnchorCandidates(inputOf(graph, scenario, { parameters })).get("e4x") ?? []).some((c) => !c.isDefault && Math.abs(yOf(c.position)) < 1);
     expect(barao(wide)).toBe(false);
     // Discriminação: liberando dois cruzamentos, a Barão volta a valer para e4x.
     expect(barao({ ...wide, maxCrossStreetJunctions: 2 })).toBe(true);
+  });
+
+  it("chave antiga searchRadiusMeters continua valendo (TASK-BG-092)", () => {
+    // Variantes salvas antes da TASK-BG-092 guardam a caminhada máxima com o nome antigo.
+    expect(normalizeOperatorRouteAnchorsParameters({ searchRadiusMeters: 90, sampleStepMeters: 15 })).toEqual({ maxWalkFromStopMeters: 90, sampleStepMeters: 15 });
+    expect(normalizeOperatorRouteAnchorsParameters({ searchRadiusMeters: 90, maxWalkFromStopMeters: 40 })).toEqual({ maxWalkFromStopMeters: 40 });
+    expect(normalizeOperatorRouteAnchorsParameters(undefined)).toEqual({});
+
+    const { graph } = ipanema();
+    const scenario = scenarioOf(graph, [delivery("e4", 206, -15, 1), delivery("e4x", 206, -75, 2)], START);
+    const keys = (parameters: OperatorRouteAnchorsInput["parameters"]): string[] =>
+      [...buildAnchorCandidates(inputOf(graph, scenario, { parameters })).values()].flatMap((list) => list.map((c) => c.key));
+    // Discriminação: um raio menor muda as candidatas, então a igualdade abaixo prova que a chave antiga foi lida.
+    expect(keys({ maxWalkFromStopMeters: 150, maxWalkOptionsPerDelivery: 50 })).not.toEqual(keys({ maxWalkFromStopMeters: 20, maxWalkOptionsPerDelivery: 50 }));
+    expect(keys({ searchRadiusMeters: 150, maxWalkOptionsPerDelivery: 50 })).toEqual(keys({ maxWalkFromStopMeters: 150, maxWalkOptionsPerDelivery: 50 }));
   });
 
   it("agrupa só quando o tempo total cai", async () => {

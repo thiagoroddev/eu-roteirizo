@@ -47,6 +47,8 @@ export interface AnchorTooltipParams {
   /** Maior caminhada âncora -> endereço pela rede + trecho final (confere o limite a pé), quando a rodada mediu. */
   readonly maxWalkFromAnchorMeters?: number;
   readonly walkLimitMeters?: number;
+  /** Receita que forma as próprias paradas com o card desligado: o limite dela no lugar do raio do card (TASK-BG-092). */
+  readonly ownStopsWalkLimitMeters?: number;
   readonly isCollapsible?: boolean;
 }
 
@@ -102,6 +104,14 @@ export const buildFarthestFromAnchorHtml = (params: { readonly maxWalkMeters?: n
   }
   return html;
 };
+
+/**
+ * Limite de caminhada da receita que forma as próprias paradas, no lugar do raio e do limite do card desligado
+ * (TASK-BG-092). Ela mede até a frente do endereço, sem o trecho final; a medida do popup inclui o trecho final,
+ * então não há comparação ⚠️, que daria aviso falso.
+ */
+export const buildOwnStopsWalkLimitHtml = (maxWalkFromStopMeters: number): string =>
+  `🎯 Distância Máxima a Pé desde a Parada (receita): <strong>${formatDist(maxWalkFromStopMeters)}</strong> pela rede até a frente do endereço, sem o trecho final<br/>`;
 
 export interface AnchorIconOptions {
   readonly seqNumber?: number;
@@ -306,7 +316,9 @@ export const buildAnchorTooltipHtml = (params: AnchorTooltipParams): string => {
   html += `🛑 Tempo de parada (veículo): <strong>${overheadStr}</strong><br/>`;
   html += `⏳ Tempo total na parada: <strong>${totalStr}</strong><br/>`;
 
-  if (params.radiusMeters !== undefined) {
+  if (params.ownStopsWalkLimitMeters !== undefined) {
+    html += buildOwnStopsWalkLimitHtml(params.ownStopsWalkLimitMeters);
+  } else if (params.radiusMeters !== undefined) {
     const rLabel = params.radiusLabel ?? "Raio de agrupamento";
     html += `🎯 ${escapeHtml(rLabel)}: <strong>${params.radiusMeters} m</strong><br/>`;
   }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { evaluateAttemptEligibility, getWinningAttemptId, rankLabAttempts } from "./eligibility";
+import { groupingLimitsApply } from "./grouping";
 import type { LabRunAttempt } from "./manifest";
+import type { RecipeSnapshot } from "./recipe";
 import type { CanonicalRouteMetrics, RouteLeg } from "./types";
 
 const mockMetrics: CanonicalRouteMetrics = {
@@ -461,5 +463,97 @@ describe("core/eligibility.ts - limites do card e parada unitaria (TASK-BG-038)"
       metrics: { ...mockMetrics, packageCount: 24 },
     });
     expect(reasonsOf(individual)).not.toMatch(/limites operacionais/);
+  });
+});
+
+describe("core/eligibility.ts - limites do card desligado e receita que forma as próprias paradas (TASK-BG-092)", () => {
+  // Valores que ficaram nos campos do card desligado, como na rodada de 48 entregas de 17/10/26.
+  const cardOff = { enabled: false, maxWalkingRadiusMeters: 10, searchRadiusMeters: 10, maxWalkFromStopMeters: 11, maxLoopStreetMeters: 12, maxPackagesPerStop: 13 };
+  const snapshotOf = (formsOwnStops: boolean): RecipeSnapshot =>
+    ({
+      id: formsOwnStops ? "operator-route-anchors-v1" : "cheapest-insertion-grouped-v1",
+      name: "Receita",
+      description: "",
+      revision: 1,
+      groupingMode: formsOwnStops ? "native" : "adapted",
+      capabilities: formsOwnStops ? { grouping: "native", formsOwnStops: true } : { grouping: "adapted" },
+      parameters: {},
+    }) as unknown as RecipeSnapshot;
+  const attemptOf = (limits: Record<string, unknown>, formsOwnStops: boolean) =>
+    createMockAttempt({
+      executionMode: "grouped",
+      recipeSnapshot: snapshotOf(formsOwnStops),
+      comparisonContext: {
+        version: 1,
+        runId: "run",
+        protocolFingerprint: "same",
+        formulaFingerprint: "formula",
+        endpoints: freeEndpoints,
+        deliveries: ["d1", "d2", "d3"].map((id) => ({ id, packageIds: [id + "_a", id + "_b", id + "_c", id + "_d", id + "_e"] })),
+        limits: limits as never,
+      },
+      routeSequence: ["s1", "s2"],
+      legs: [createMockLeg("d1", "d2")],
+      stops: [
+        { id: "s1", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d1"], packageCount: 5, kind: "singleton" },
+        { id: "s2", anchor: { position: { lat: 0, lng: 0 } }, deliveryIds: ["d2", "d3"], packageCount: 10, kind: "grouped" },
+      ],
+      metrics: { ...mockMetrics, deliveryCount: 3, packageCount: 15, stopCount: 2 },
+      stopMetrics: [
+        {
+          stopId: "s1",
+          walkStreetMeters: 0,
+          estimatedAccessMeters: 18,
+          totalWalkMeters: 18,
+          walkingSeconds: 18,
+          serviceSeconds: 0,
+          overheadSeconds: 0,
+          totalStopSeconds: 18,
+          deliveryCount: 1,
+          packageCount: 5,
+          deliveryUnitCount: 1,
+        },
+        {
+          stopId: "s2",
+          walkStreetMeters: 100,
+          estimatedAccessMeters: 46,
+          totalWalkMeters: 146,
+          walkingSeconds: 146,
+          serviceSeconds: 0,
+          overheadSeconds: 0,
+          totalStopSeconds: 146,
+          deliveryCount: 2,
+          packageCount: 10,
+          deliveryUnitCount: 2,
+        },
+      ],
+      constraintEvidence: [
+        { stopId: "s1", maxWalkFromAnchorMeters: 18, networkProven: true },
+        { stopId: "s2", maxWalkFromAnchorMeters: 42, networkProven: true },
+      ],
+    }) as LabRunAttempt;
+  const reasonsOf = (attempt: LabRunAttempt) => evaluateAttemptEligibility(attempt, { profile: "strict" }).reasons.join(" | ");
+
+  it("groupingLimitsApply só desliga os limites para receita que forma as próprias paradas com o card desligado", () => {
+    expect(groupingLimitsApply(cardOff, { formsOwnStops: true })).toBe(false);
+    expect(groupingLimitsApply({ ...cardOff, enabled: true }, { formsOwnStops: true })).toBe(true);
+    expect(groupingLimitsApply(cardOff, { formsOwnStops: false })).toBe(true);
+    expect(groupingLimitsApply(cardOff, undefined)).toBe(true);
+    expect(groupingLimitsApply(undefined, { formsOwnStops: true })).toBe(false);
+  });
+
+  it("limites do card não valem para receita que forma as próprias paradas com o card desligado", () => {
+    const off = attemptOf(cardOff, true);
+    expect(reasonsOf(off)).not.toMatch(/limites operacionais|desde a âncora/);
+    expect(evaluateAttemptEligibility(off, { profile: "strict" }).isEligible).toBe(true);
+    // Discriminação: com o card ligado e os mesmos números, a mesma tentativa reprova.
+    const on = attemptOf({ ...cardOff, enabled: true }, true);
+    expect(reasonsOf(on)).toMatch(/limites operacionais/);
+    expect(reasonsOf(on)).toMatch(/desde a âncora/);
+  });
+
+  it("demais receitas seguem com os limites do card", () => {
+    expect(reasonsOf(attemptOf(cardOff, false))).toMatch(/limites operacionais/);
+    expect(reasonsOf(attemptOf(cardOff, false))).toMatch(/desde a âncora/);
   });
 });
