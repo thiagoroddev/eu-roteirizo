@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Malha viaria carregando com a Overpass instavel: Worker da Cloudflare com servidores Overpass escalonados, cache por consulta e log por servidor (objetivo atingido, mudanca fora do repositorio); e malha OSM local do municipio do Rio para o laboratorio (lab:malha-local, extrato Geofabrik com pyosmium)",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "15/10/26 23:11",
   "iniciada_em": "17/10/26 05:09",
   "commit_base": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
-  "concluida_em": null,
+  "concluida_em": "17/10/26 07:30",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/node/osmExtract.py - novo: com pyosmium, le o .osm.pbf e devolve, para uma area, os mesmos elementos que a Overpass devolve ao laboratorio (vias navegaveis com geometria, relacoes de restricao dessas vias) e os ids dos semaforos; comando recortar grava so as vias, restricoes e semaforos de uma area de um extrato grande e a area com a origem em <saida>.area.json",
@@ -279,7 +279,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-17--07h30--TASK-BG-088--estudo-humano.md",
   "revisao_de_task": {
     "em": "17/10/26 05:49",
     "commit_base": "2cc1525c457e62586d925c59e8825ad4d75ff97e",
@@ -333,6 +333,23 @@
         "destino": "descartar",
         "motivo": "Os testes de integracao exercitam os dois comandos no extrato minimo; o mesmo vale para o ortoolsServer.py."
       }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Objetivo atingido pelo Worker da Cloudflare (servidores Overpass escalonados, cache por consulta, log por servidor; validado pelo mantenedor em 17/10/26). Alem disso, o comando lab:malha-local gera, a partir de um extrato do OSM no disco (pyosmium), a malha da area de um romaneio no formato routing-graph-snapshot/v1 com os semaforos do A* por tempo, sem Overpass, com o buildGraph do app; recorte do municipio do Rio (com Niteroi) feito do extrato Geofabrik Sudeste; o CLI usa os semaforos do arquivo.",
+    "aprendizados": [
+      "O recorte BBBike do Rio usado pelo Valhalla para em -43,58 de longitude: nao cobre Santa Cruz, Sepetiba, Guaratiba e Paciencia.",
+      "Recortar o Sudeste (862 MB) sem indice de posicoes leva cerca de 15 min e 3,4 GB de pico; a malha por romaneio sobre o recorte leva cerca de 6 s.",
+      "O BackReferenceWriter do pyosmium nao grava a area no cabecalho: a area do recorte vai em <arquivo>.area.json.",
+      "Malha local do teste A deu 855 nos, o mesmo da Overpass no cache da bancada.",
+      "O Worker antigo tentava os servidores Overpass em fila (25 s cada) e o app desiste em 30 s: as reservas nunca eram usadas; lz4 e z sao maquinas do proprio overpass-api.de."
+    ],
+    "limites_conhecidos": [
+      "A malha tem a data do extrato; atualizar e baixar e recortar de novo.",
+      "Via que so atravessa a borda da caixa do municipio, sem no dentro, fica fora do recorte.",
+      "Comparacao aresta a aresta com a Overpass nao foi feita: a Overpass estava fora do ar.",
+      "O codigo do Worker nao esta no repositorio (publicado no painel da Cloudflare, versao 2d8af7d5).",
+      "Carregamento automatico da malha local na tela nao foi feito (replanejamento nao executado)."
     ]
   }
 }
