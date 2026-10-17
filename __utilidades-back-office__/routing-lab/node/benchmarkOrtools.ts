@@ -549,7 +549,9 @@ export async function runOrtoolsBenchmark(options: BenchmarkOptions = {}): Promi
     if (timeMatch) timeLimitSec = Number(timeMatch[1]);
 
     const solveDurationMs = extractSolverDurationMs(attempt.diagnostics ?? []);
-    const { solverStatus, isViable } = classifySolverStatus(attempt.recipeId, attempt.status, attempt.diagnostics ?? [], attempt.validity);
+    // A falha da receita guarda o que o solver disse no erro, não nos diagnósticos (TASK-BG-093).
+    const reported = [...(attempt.diagnostics ?? []), ...(attempt.error ? [attempt.error] : [])];
+    const { solverStatus, isViable } = classifySolverStatus(attempt.recipeId, attempt.status, reported, attempt.validity);
 
     parsedAttempts.push({
       recipeId: attempt.recipeId,

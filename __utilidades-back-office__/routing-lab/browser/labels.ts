@@ -332,6 +332,15 @@ export const LAB_LABELS = {
     NOTICE_INDIVIDUAL: "Cada ponto de entrega é atendido diretamente pelo veículo.",
   },
 
+  ATTEMPT_ERROR: {
+    VIEW: "Ver erro",
+    VIEW_ARIA: "Ver erro de",
+    TITLE: "Erro da receita",
+    DESCRIPTION: "Motivo completo da falha desta receita. As outras receitas da rodada seguiram calculando.",
+    COPY: "Copiar erro",
+    COPIED: "Copiado!",
+  },
+
   RECIPE_EDITOR: {
     TITLE: "Personalizar Receita",
     TITLE_CREATE: "Criar Nova Variante",

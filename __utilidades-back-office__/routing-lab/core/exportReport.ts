@@ -291,6 +291,23 @@ export function generateComparisonReport(attempts: readonly LabRunAttempt[], for
     lines.push("");
   }
 
+  // Falhas com o motivo inteiro e avisos que não são erro, para nada passar em silêncio (TASK-BG-093).
+  const flagged = attempts.filter((a) => a.comparisonRole !== "reference" && ((a.status === "failed" && a.error) || (a.warnings?.length ?? 0) > 0));
+  if (flagged.length > 0) {
+    lines.push("#### Falhas e avisos das receitas", "");
+    for (const att of flagged) {
+      if (att.status === "failed" && att.error) {
+        lines.push(`- **${attemptDisplayName(att)}** · ❌ falhou:`);
+        for (const line of att.error.split("\n")) lines.push(line ? `    > ${line}` : "    >");
+      }
+      if (att.warnings?.length) {
+        lines.push(`- **${attemptDisplayName(att)}** · ⚠️ ${att.warnings.length} aviso(s):`);
+        for (const warning of att.warnings) lines.push(`    - ${warning}`);
+      }
+    }
+    lines.push("");
+  }
+
   // Detalhes da decomposição da fórmula para as tentativas concluídas
   const completed = sorted.filter((a) => a.status === "completed" && a.scoreBreakdown);
   if (completed.length > 0) {

@@ -14,6 +14,7 @@ import { LAB_LABELS } from "../labels";
 import { BarChart3, Eye, CheckCircle2, AlertOctagon, XCircle, Clock, Copy, Check, Trophy, Scale, Car, Footprints, Layers, Sparkles } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { generateComparisonReport } from "../../core/exportReport";
@@ -181,6 +182,9 @@ export const ComparisonTable = ({
   const [ruler, setRuler] = useState<"operational" | "experimental">("operational");
   const [isCopied, setIsCopied] = useState(false);
   const [expandedNames, setExpandedNames] = useState<ReadonlySet<string>>(new Set());
+  // Falha da receita com o motivo inteiro num popup, com cópia (TASK-BG-093).
+  const [errorAttempt, setErrorAttempt] = useState<LabRunAttempt | null>(null);
+  const [isErrorCopied, setIsErrorCopied] = useState(false);
 
   const reference = attempts.find(isReferenceAttempt);
   const withoutRoadGraph = attempts.some((attempt) => summarizeEvidenceGaps(attempt).withoutRoadGraph);
@@ -673,6 +677,29 @@ export const ComparisonTable = ({
           </>
         )}
       </div>
+      <Dialog open={errorAttempt !== null} onOpenChange={(open) => !open && setErrorAttempt(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogTitle>
+            {LAB_LABELS.ATTEMPT_ERROR.TITLE} {errorAttempt?.recipeName}
+          </DialogTitle>
+          <DialogDescription>{LAB_LABELS.ATTEMPT_ERROR.DESCRIPTION}</DialogDescription>
+          <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">{errorAttempt?.error}</pre>
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              size="sm"
+              onClick={async () => {
+                if (!errorAttempt?.error) return;
+                const ok = await copyToClipboard(`Receita: ${errorAttempt.recipeName} (${errorAttempt.recipeId})\nStatus: falhou\n\n${errorAttempt.error}`);
+                if (ok) setIsErrorCopied(true);
+              }}
+            >
+              {isErrorCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{isErrorCopied ? LAB_LABELS.ATTEMPT_ERROR.COPIED : LAB_LABELS.ATTEMPT_ERROR.COPY}</span>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 
@@ -735,7 +762,24 @@ export const ComparisonTable = ({
           {column.isReference ? (
             <span className="text-[10px] font-normal text-muted-foreground">Fora do ranking · referência avaliada</span>
           ) : column.attempt.status !== "completed" ? (
-            <span title={reasons.join("; ")}>{getStatusBadge(column.attempt.status)}</span>
+            <>
+              <span title={reasons.join("; ")}>{getStatusBadge(column.attempt.status)}</span>
+              {column.attempt.status === "failed" && column.attempt.error && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-6 px-2 text-[10px]"
+                  aria-label={`${LAB_LABELS.ATTEMPT_ERROR.VIEW_ARIA} ${column.attempt.recipeName}`}
+                  onClick={() => {
+                    setIsErrorCopied(false);
+                    setErrorAttempt(column.attempt);
+                  }}
+                >
+                  {LAB_LABELS.ATTEMPT_ERROR.VIEW}
+                </Button>
+              )}
+            </>
           ) : column.rank === null ? (
             <span className="text-[10px] font-normal text-amber-700 dark:text-amber-300" title={reasons.join("; ")}>
               Fora do ranking

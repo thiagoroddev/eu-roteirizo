@@ -1,0 +1,393 @@
+{
+  "id": "TASK-BG-093",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Laboratório: malha incompleta não pode virar trecho estimado; hoje prepareLabRun.ts e runner.ts ligam fallbackOnUnreachable nos provedores de veículo (Local A*, A* por tempo) e de caminhada, e o par sem caminho na malha vira linha reta x 1,35 tratada como conectada, que a busca escolhe por sair barato e o ranking estrito depois rejeita. Desligar a estimativa: quando um ponto obrigatório (partida, parada de um endereço, chegada) não tem caminho na malha, a tentativa não calcula, sai com erro e o motivo (quais pontos, onde, e que a malha não cobre: carregar malha maior ou de arquivo); na receita Âncoras na Rota do Operador, parada candidata sem caminho é descartada antes da busca, e só é erro se um endereço ficar sem nenhuma parada alcançável. Aparece na tela, no dossiê e no manifesto Detalhes pedidos pelo operador: (a) o erro é da tentativa, não da rodada: a receita sem caminho aparece com erro nos Resultados da Rodada e as demais receitas seguem calculando; (b) o motivo é claro e detalhado (trecho, pontos com coordenadas e rua, motor e malha usados, o que fazer), com botão para copiar e um popup para ler o erro inteiro; (c) parada candidata descartada na Âncoras na Rota do Operador não é erro mas é indício de problema: registrar no console (log) e no dossiê da receita quantas e quais foram, por endereço, nunca em silêncio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "17/10/26 14:52",
+  "iniciada_em": "17/10/26 15:24",
+  "commit_base": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+  "concluida_em": "17/10/26 17:51",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.ts - desliga fallbackOnUnreachable nos provedores de veículo (Local A*, A* por tempo) e de caminhada: par sem caminho na malha volta como sem caminho, não como estimativa",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts - sem caminho na malha, veículo (Local A* e A* por tempo) e caminhada não estimam",
+      "__utilidades-back-office__/routing-lab/core/runner.ts - caminhada padrão sem estimativa; antes de executar cada receita, confere os pontos obrigatórios na matriz e, se algum não tem caminho, a tentativa sai como falha com o motivo detalhado sem calcular; depois da avaliação, trecho sem caminho na rota escolhida também vira falha com o motivo; as demais receitas seguem; avisos da receita vão para a tentativa",
+      "__utilidades-back-office__/routing-lab/core/networkGaps.ts - novo: acha pontos obrigatórios sem caminho na matriz (a partir da partida, sem entrada, sem saída) e monta o texto detalhado (pontos com endereço, rua e coordenadas, motor, tamanho da malha, o que fazer); o mesmo texto para trecho sem caminho da rota avaliada",
+      "__utilidades-back-office__/routing-lab/core/networkGaps.test.ts - novo: ponto inalcançável a partir da partida, ponto sem saída em rota circular, rota aberta com um ponto final sem saída (válido), texto com endereço e coordenadas",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts - tentativa ganha warnings? (avisos que não são erro)",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts - resultado da receita ganha warnings?",
+      "__utilidades-back-office__/routing-lab/core/registry.ts - a receita Âncoras na Rota do Operador repassa os avisos do algoritmo ao resultado (o mapeamento fica no registro)",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts - descarta antes da busca a parada candidata sem caminho (não alcançável a partir da partida, ou sem entrada e sem saída para as demais); avisos por endereço com quantas e quais; se um endereço fica sem parada alcançável, a receita devolve a falha com o motivo",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts - candidata atrás de rua sem saída é descartada com aviso; endereço sem parada alcançável devolve falha",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts - receita com ponto obrigatório sem caminho sai como falha com o motivo e sem executar; as demais da rodada concluem; trecho sem caminho escolhido vira falha; avisos chegam à tentativa",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts - console.warn dos avisos de cada tentativa e console.error da falha com o motivo, ao concluir a tentativa",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - dossiê da tentativa mostra a falha com o texto inteiro e a seção de avisos (paradas candidatas descartadas)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - dossiê com falha detalhada e com avisos",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx - coluna da tentativa com falha mostra 'Falhou' e o botão 'Ver erro', que abre um popup com o motivo inteiro e o botão 'Copiar erro'",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx - botão abre o popup com o texto e copia",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - textos do popup e do botão",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts - par sem caminho vai ao solver com custo finito e proibitivo (UNREACHABLE_ARC_COST); o infinito virava null no JSON e o solver devolvia rota vazia (achado na validação)",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts - matriz com par sem caminho chega finita ao solver",
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts - classifica a falha também pelo erro da tentativa, onde agora fica o que o solver disse",
+      "docs-mentor/tarefas/abertas/TASK-BG-093.json - plano e registro da tarefa",
+      "docs-mentor/tarefas/abertas/TASK-BG-093.md - narrativa com o plano integral"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Par sem caminho na malha não vira estimativa em nenhuma receita da bancada (Local A* e A* por tempo, veículo e caminhada)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts > sem caminho na malha não há trecho estimado (TASK-BG-093)"
+      },
+      {
+        "texto": "Ponto obrigatório sem caminho: a tentativa da receita sai como falha, com o motivo detalhado, sem executar a receita; as demais receitas da rodada concluem",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > ponto sem caminho faz só a receita falhar, com o motivo, sem calcular"
+      },
+      {
+        "texto": "Trecho sem caminho escolhido pela receita: a tentativa sai como falha com o trecho, os dois pontos (endereço, rua, coordenadas), o motor e a malha",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > trecho sem caminho na rota escolhida vira falha detalhada"
+      },
+      {
+        "texto": "Regras de ponto obrigatório: inalcançável a partir da partida é erro; em rota aberta um único ponto sem saída é válido (é o último); em rota circular ponto sem saída é erro",
+        "teste": "__utilidades-back-office__/routing-lab/core/networkGaps.test.ts > pontos obrigatórios sem caminho"
+      },
+      {
+        "texto": "Na Âncoras na Rota do Operador, parada candidata sem caminho é descartada antes da busca e registrada como aviso por endereço; endereço sem nenhuma parada alcançável faz a receita falhar com o motivo",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > descarta parada candidata sem caminho e avisa"
+      },
+      {
+        "texto": "Avisos e falha aparecem no console do navegador ao concluir a tentativa",
+        "teste": "nao se aplica: validação manual no laboratório (console do navegador)"
+      },
+      {
+        "texto": "Dossiê mostra a falha com o texto inteiro e os avisos da receita",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossiê mostra falha detalhada e avisos"
+      },
+      {
+        "texto": "Na tabela de resultados, a tentativa com falha mostra 'Ver erro', que abre um popup com o motivo inteiro e copia o texto",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx > falha da tentativa abre popup e copia o erro"
+      },
+      {
+        "texto": "Receita sem rota, havendo entregas, sai como falha com o diagnóstico dela (nunca 'concluída' com tudo zerado); OR-Tools recebe o par sem caminho com custo finito proibitivo",
+        "teste": "__utilidades-back-office__/routing-lab/core/runner.test.ts > receita sem rota, havendo entregas, falha com o diagnóstico dela; __utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts > par sem caminho na malha vai ao solver com custo finito e proibitivo (TASK-BG-093)"
+      }
+    ],
+    "pedido_original": "se não tiver grafo completo nem é pra calcular, é pra avisar que está que deu erro e o motivo. (+) tem que aparecer no console log e dossie da receita quando uma parada candidata não é alcançada no receita ancoras do operador, pq isso não pode passar despercebido, é indicio de problema, mesmo que não de erro. O motivo do erro tem que ser claro e datalhado, se tiver o botão que de pra copiar o erro e ver num popup melhor. Erro que eu digo é na receita, nos resultados onde aparece os dados da rodada, lá aparece que deu erro, não é pra interromper o calculo da rodada. (+) inicie",
+    "solucao_sugerida": "Desligar a estimativa; receita com trecho sem caminho sai com erro detalhado nos resultados, com popup e copiar; paradas candidatas descartadas registradas no console e no dossiê.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Manter a estimativa e só marcar o par como desconectado para a busca (custo infinito), desenhando a estimativa",
+        "pegaria_o_caso": "Em parte: a busca evitaria o par, mas a rota ainda poderia sair com trecho inventado quando não há alternativa; o operador pediu para não calcular",
+        "custo": "Dois estados para o mesmo par"
+      },
+      {
+        "pratica": "Conferir antes da rodada se a malha cobre todos os pontos com margem (ex.: área das entregas + 600 m) e recusar a rodada inteira",
+        "pegaria_o_caso": "Não por inteiro: a malha pode cobrir a área e ainda não ter caminho (mão única, retorno fora dela); e o operador pediu que só a receita falhe",
+        "custo": "Bloqueia receitas que dariam certo"
+      }
+    ],
+    "problema_canonico": "Conectividade de grafo dirigido (alcançabilidade a partir da origem; componentes fortemente conexos) num problema de roteirização",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar. Distingo ponto obrigatório (erro) de parada candidata da receita (aviso, descartada), porque a receita testa centenas de pontos e falharia quase sempre se cada candidata fosse erro.",
+      "o_que_preocupa": "Com a malha que o navegador reaproveita do cache, que pode cobrir pouco além das entregas, mais rodadas vão terminar com receitas em falha; é o comportamento pedido. O Valhalla não estima trecho (malha da cidade inteira) e fica fora. A referência humana segue avaliada como hoje.",
+      "o_que_existe_pronto_80_porcento": "A avaliação já marca trecho sem caminho como 'missing' e invalida a tentativa; falta não estimar, detalhar o motivo e mostrá-lo"
+    },
+    "impacto": "Só o laboratório: provedores na preparação da rodada, runner (falha por receita), receita Âncoras na Rota do Operador (descarte de candidatas), manifesto (avisos), dossiê, tabela de resultados e console do worker. Não muda src/ nem o Valhalla.",
+    "riscos": [
+      "Testes existentes que dependiam da estimativa em malhas sintéticas podem quebrar; serão ajustados para malhas com caminho ou para o novo comportamento",
+      "Mais receitas em falha com malhas pequenas do cache; mitigado pelo motivo, que diz para carregar malha maior",
+      "OR-Tools com matriz que tem pares sem caminho: a conferência prévia evita mandar ponto obrigatório isolado; par isolado restante é tratado pelo custo infinito como hoje"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram que malha incompleta não seja calculada e que a receita mostre o erro detalhado, com popup e copiar, e que candidata descartada não passe em silêncio. Proponho desligar a estimativa, um módulo pequeno (networkGaps) que acha os pontos sem caminho e monta o texto, usado pelo runner antes e depois da receita, um campo de avisos na tentativa, e o popup na tabela. O módulo novo existe porque o mesmo texto serve ao runner, ao dossiê e à tela; o resto é extensão do que existe.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Validação manual no laboratório (popup, cópia e console): roteiro na narrativa",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-012 (sizing e divisão de tarefas)",
+        "como_cumpre": "G (cerca de 12 arquivos de código), coesa: desligar a estimativa sem o erro detalhado deixaria o operador sem motivo; sem divisão"
+      },
+      {
+        "decisao": "ADR-013 (testes automatizados não usam rede real)",
+        "como_cumpre": "Malhas sintéticas nos testes; nada de Overpass"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "Tudo em __utilidades-back-office__/routing-lab; src/ só é lido"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/providers/matrix.ts (isConnected): conectividade de cada par já calculada",
+        "__utilidades-back-office__/routing-lab/core/evaluate.ts e core/evaluateGrouped.ts (status 'missing', validityErrors): trecho sem caminho já detectado",
+        "__utilidades-back-office__/routing-lab/core/manifest.ts (LabRunAttempt.status 'failed' e error): falha por tentativa já existe",
+        "src/components/ui/dialog.tsx: popup",
+        "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx (botão Copiar Log): padrão de copiar com 'Copiado!'",
+        "docs-mentor/padroes-de-stack/react.md, typescript.md, vitest.md, tailwind.md"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/core/networkGaps.ts: o mesmo diagnóstico e texto servem ao runner (antes e depois da receita), ao dossiê e à tela; fica em core, puro"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória em planejamento individual",
+          "origem": ".mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "falha por receita, avisos e dossiê do laboratório",
+          "origem": "docs-mentor/skills"
+        },
+        {
+          "nome": "roteirizacao-geoespacial",
+          "motivo": "alcançabilidade em malha dirigida, mão única e borda da malha",
+          "origem": "docs-mentor/skills"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "popup do erro e botão de copiar, com os estados e acessibilidade",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "casos discriminatórios: com e sem caminho, aberta e circular",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "observabilidade-logs",
+          "motivo": "avisos e falha no console com contexto, sem dado pessoal",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A estimativa está ligada em dois lugares e o trecho sem caminho passa por matriz, receitas, avaliação, dossiê e tela",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Cerca de 12 arquivos; regra de alcançabilidade simples; risco de testes antigos dependerem da estimativa",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task/TASK-BG-093\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1605518) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "17/10/26 16:34",
+      "commit_execucao": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+      "arvore_hash": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-093-testes-1792265685159.log",
+      "chave_cache": "5532e32a92a2ec33d81fa26096c498270ed4d0e8167a461d3363a34f6ccf1729",
+      "digest_insumos": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "17/10/26 16:33",
+      "commit_execucao": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+      "arvore_hash": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-093-tipos-1792265609230.log",
+      "chave_cache": "6f32f70d0e7556c660ffac18f066ab9041064641411f71a605be3ff1dec67e64",
+      "digest_insumos": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "17/10/26 16:33",
+      "commit_execucao": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+      "arvore_hash": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-093-lint-1792265638351.log",
+      "chave_cache": "04ce10a3de37be020d29c95859c3e066ac3d7d11e3af27bf1928100676b78868",
+      "digest_insumos": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "17/10/26 16:35",
+      "commit_execucao": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+      "arvore_hash": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-093-build-1792265704361.log",
+      "chave_cache": "7828577d373154b2e6ac261c4412bec3b35425b3c56620a88938b0addd493059",
+      "digest_insumos": "e3a789614fcc40bb6aaf309a374266ad7c003a15",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-17--17h51--TASK-BG-093--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "17/10/26 16:35",
+    "commit_base": "1f8d95f7a2f1f711e10763cf7420eeb1887c0a4e",
+    "digest_do_codigo": "1f3874ceb1dd30b87e07580562fd9f4fb8485ff4eb11d470d6bc49a5f89a9ff1",
+    "duracao_ms": 4887,
+    "linhas_adicionadas": 757,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/ortoolsRecipe.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+      "__utilidades-back-office__/routing-lab/browser/lab.worker.ts",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts",
+      "__utilidades-back-office__/routing-lab/core/networkGaps.test.ts",
+      "__utilidades-back-office__/routing-lab/core/networkGaps.ts",
+      "__utilidades-back-office__/routing-lab/core/recipe.ts",
+      "__utilidades-back-office__/routing-lab/core/registry.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.test.ts",
+      "__utilidades-back-office__/routing-lab/core/runner.ts",
+      "__utilidades-back-office__/routing-lab/node/benchmarkOrtools.ts",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "habilidade:roteirizacao-geoespacial",
+      "habilidade:observabilidade-logs",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff inteiro desde 1f8d95f nos 17 arquivos de código: estimativa desligada na preparação (prepareLabRun.ts), regra e texto dos pontos sem caminho (networkGaps.ts, novo), conferência antes e depois da receita no runner, descarte de candidatas e avisos na Âncoras na Rota do Operador, campos de avisos (recipe.ts, manifest.ts, registry.ts), console do worker, dossiê, popup da tabela e os testes. Conferidos reuso (status failed e error já existentes, Dialog do src/components/ui, copyToClipboard e o padrão do Copiar Log), bordas (sem malha/modo sintético, partida livre com um ponto sem entrada, rota aberta com um ponto sem saída, rota circular, endereço sem candidata alcançável, receita seguinte depois da falha), RNF-20 (endereço e coordenada são dados operacionais no laboratório) e RNF-21 (console do worker com contexto, sem dado pessoal). Conferido na tela com o servidor do worktree e a malha de 150 m: Falhou, Ver erro, popup, Copiar erro e console. Não verificado: largura de celular do popup. Reexaminado depois da revisão 1 do plano: custo finito do par sem caminho no OR-Tools (individual e agrupado), falha da receita sem rota no runner, leitura do erro no benchmark e aviso sem posição repetida; reproduzido o caso do operador (romaneio de 29/09 na malha de 150 m do 06/07) com o servidor OR-Tools real: OR-Tools concluiu e ficou elegível, Vizinho falhou com o trecho.",
+    "achados": [
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/runner.ts",
+        "linha": 385,
+        "problema": "Com partida 'Primeira Entrega Fixa' (fixedDelivery), a conferência antes de calcular trata a partida como livre; um ponto que a entrega de partida não alcança só é pego depois, quando a rota escolhida usa o trecho.",
+        "sugestao": "Usar o id da entrega fixa como partida na conferência.",
+        "destino": "descartar",
+        "motivo": "A conferência depois de calcular pega o mesmo caso com o mesmo detalhe; a partida por entrega fixa é rara no laboratório e a regra conservadora não gera falso erro."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/runner.ts",
+        "linha": 628,
+        "problema": "A tentativa que falha antes de calcular herda do tratamento de falha existente o total de operações da rodada até ali (o console mostrou operações=2352, tempo=0ms).",
+        "sugestao": "Gravar zero operações na falha por malha sem caminho.",
+        "destino": "descartar",
+        "motivo": "É o comportamento já existente de toda falha da rodada; mudar só para este caso criaria duas regras. Registrado em limites conhecidos."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+        "linha": 466,
+        "problema": "Rua sem nome aparece pelo tipo da via ('residential') na lista de candidatas descartadas, porque é o nome que a malha guarda.",
+        "sugestao": "Mostrar 'rua sem nome (residential)' quando o nome for o tipo da via.",
+        "destino": "descartar",
+        "motivo": "O nome vem da construção da malha (src/), fora do laboratório; o texto continua localizável pelas coordenadas."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/ComparisonTable.tsx",
+        "linha": null,
+        "problema": "Na linha 'Operações · CPU', tentativa com falha ainda pode ter o valor destacado como melhor da linha (a tabela compara todas as colunas de receita).",
+        "sugestao": "Não destacar valores de tentativa que não concluiu.",
+        "destino": "descartar",
+        "motivo": "Comportamento anterior da tabela, não causado por esta tarefa; oferecido ao operador como correção opcional antes do fechamento."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "O laboratório não estima mais trecho sem caminho na malha (veículo e caminhada, com malha): a receita que esbarra nele sai como falha com o motivo detalhado (pontos, rua, coordenadas, motor, malha, o que fazer), antes de calcular quando um ponto obrigatório é inalcançável ou depois, quando a rota escolhida usa o trecho; as demais receitas seguem. A Âncoras na Rota do Operador descarta parada candidata sem caminho com aviso por endereço. Falhas e avisos aparecem no console, no dossiê e num popup com Copiar erro na tabela de resultados.",
+    "aprendizados": [
+      "Estimativa de trecho sem caminho sai mais barata que o real e a busca a escolhe; não estimar é a única forma de a busca não cair nela.",
+      "Sem malha (modo sintético) a caminhada precisa continuar estimada, senão toda parada fica sem caminho.",
+      "Malha com 150 m de margem já corta acessos de mão única perto da borda; 600 m cobriu o romaneio de 06/07/2026."
+    ],
+    "limites_conhecidos": [
+      "Rua sem nome aparece pelo tipo da via (residential) na lista de candidatas descartadas.",
+      "Tentativa que falha antes de calcular mostra o total de operações da rodada até ali.",
+      "Valhalla e referência humana seguem como antes."
+    ]
+  }
+}

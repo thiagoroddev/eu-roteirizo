@@ -84,6 +84,8 @@ export interface LabRunAttempt {
   readonly stepsUsed: number;
   readonly durationMs: number;
   readonly error?: string;
+  /** Avisos que não são erro, mas não podem passar em silêncio (ex.: parada candidata sem caminho descartada, TASK-BG-093). */
+  readonly warnings?: readonly string[];
   readonly stops?: readonly LabStop[];
   readonly stopMetrics?: readonly StopMetrics[];
 }

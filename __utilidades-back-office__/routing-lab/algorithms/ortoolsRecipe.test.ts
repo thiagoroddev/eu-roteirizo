@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { runOrtoolsIndividual, runOrtoolsGrouped } from "./ortoolsRecipe";
+import { runOrtoolsIndividual, runOrtoolsGrouped, UNREACHABLE_ARC_COST } from "./ortoolsRecipe";
 import type { RecipeExecutionContext } from "../core/recipe";
 import type { DirectedDistanceMatrix } from "../providers/matrix";
 import type { Scenario, LabStop } from "../core/types";
@@ -111,6 +111,34 @@ describe("ortoolsRecipe", () => {
   });
 
   describe("runOrtoolsIndividual", () => {
+    it("par sem caminho na malha vai ao solver com custo finito e proibitivo (TASK-BG-093)", async () => {
+      vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
+        status: "SUCCESS",
+        rawStatusName: "ROUTING_SUCCESS",
+        sequence: ["d1", "d3", "d2"],
+        orderIndices: [0, 2, 1],
+        vehicleCost: 250,
+        serviceCost: 270,
+        totalCost: 520,
+        solveDurationMs: 45,
+        solverVersion: "9.15.6755",
+        diagnostics: [],
+      });
+      // d1 -> d2 sem caminho: o infinito virava null no JSON e o solver devolvia rota vazia.
+      const gapMatrix: DirectedDistanceMatrix = {
+        ...mockMatrix,
+        isConnected: (from, to) => !(from === "d1" && to === "d2"),
+        getDistance: (from, to) => (from === "d1" && to === "d2" ? Infinity : mockMatrix.getDistance(from, to)),
+      };
+      await runOrtoolsIndividual({ scenario: mockScenario, matrix: gapMatrix, formula: PRESET_VEHICLE_DISTANCE, endpoints: { start: { kind: "free" }, end: { kind: "free" } } }, { timeLimitSec: 5 });
+
+      const sent = vi.mocked(ortoolsClient.solveWithOrtoolsService).mock.calls[0][0].matrix;
+      expect(sent[0][1]).toBe(UNREACHABLE_ARC_COST);
+      expect(sent.flat().every((value) => Number.isFinite(value))).toBe(true);
+      // Os demais pares seguem com o custo da malha.
+      expect(sent[1][0]).toBe(1100);
+    });
+
     it("envia startIndex nulo para inicio livre permitindo que o solver otimize o ponto de partida", async () => {
       vi.mocked(ortoolsClient.solveWithOrtoolsService).mockResolvedValueOnce({
         status: "SUCCESS",

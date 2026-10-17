@@ -690,6 +690,7 @@ export class LabRegistry {
           operationsCount: result.operationsCount,
           budgetExhausted: result.budgetExhausted,
           diagnostics: result.diagnostics,
+          warnings: result.warnings,
         }));
       },
     });

@@ -504,4 +504,26 @@ describe("ComparisonTable component", () => {
     expect(screen.getByText("Melhor Individual").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
     expect(screen.getByText("Melhor Agrupada").parentElement?.parentElement?.textContent).toContain("(v1.0.0)");
   });
+
+  it("falha da tentativa abre popup e copia o erro (TASK-BG-093)", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const error = 'Sem caminho na malha para o veículo (Local A*, malha OSM de 723 nós).\n- Parada de "Clube, S/n" (-22.970000, -43.210000): não há caminho da partida até ela dentro da malha.';
+    const failed: LabRunAttempt = { ...attemptNN, attemptId: "att_fail", recipeName: "Receita Com Falha", status: "failed", validity: "invalid", error };
+
+    render(<ComparisonTable attempts={[attemptNN, failed]} formula={mockFormula} onSelectAttempt={() => {}} />);
+
+    const head = columnHead("att_fail");
+    expect(within(head).getByText("Falhou")).toBeDefined();
+    // Só a tentativa com falha tem o botão.
+    expect(within(columnHead(attemptNN.attemptId)).queryByRole("button", { name: /Ver erro/ })).toBeNull();
+    fireEvent.click(within(head).getByRole("button", { name: /Ver erro/ }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/Receita Com Falha/)).toBeDefined();
+    expect(dialog.textContent).toContain("não há caminho da partida até ela dentro da malha");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Copiar erro/ }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining(error));
+    expect(await within(dialog).findByText("Copiado!")).toBeDefined();
+  });
 });

@@ -236,6 +236,44 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     expect(keys({ searchRadiusMeters: 150, maxWalkOptionsPerDelivery: 50 })).toEqual(keys({ maxWalkFromStopMeters: 150, maxWalkOptionsPerDelivery: 50 }));
   });
 
+  it("descarta parada candidata sem caminho e avisa (TASK-BG-093)", async () => {
+    // Rua reta de mão dupla e uma rua de mão única que só sai dela para a reta: a partida nunca chega a ela,
+    // como um acesso pela pista oposta fora da malha baixada.
+    const { graph } = graphOf([
+      {
+        name: "Rua Reta",
+        points: [
+          [0, 0],
+          [300, 0],
+          [600, 0],
+        ],
+      },
+      {
+        name: "Rua Sem Entrada",
+        oneway: true,
+        points: [
+          [300, 100],
+          [300, 50],
+          [300, 0],
+        ],
+      },
+    ]);
+    const start: ScenarioEndpoints = { start: { kind: "externalCoordinate", externalCoordinate: at(50, 0) }, end: { kind: "free" } };
+    const scenario = scenarioOf(graph, [delivery("perto", 305, 70, 1)], start);
+
+    // A pé da Rua Reta o endereço é atendido; as paradas na Rua Sem Entrada são descartadas com aviso.
+    const served = await runOperatorRouteAnchors(inputOf(graph, scenario, { parameters: { maxWalkFromStopMeters: 120 } }));
+    expect(served.stops).toHaveLength(1);
+    expect(Math.abs(yOf(served.stops[0].anchor.position))).toBeLessThan(1);
+    expect(served.warnings.length).toBeGreaterThan(0);
+    expect(served.warnings.join("\n")).toContain('"perto"');
+    expect(served.warnings.join("\n")).toContain("Rua Sem Entrada");
+    expect(served.warnings.join("\n")).toContain("não há caminho da partida");
+
+    // Sem nenhuma parada alcançável (caminhada curta demais para chegar à Rua Reta), a receita falha com o motivo.
+    await expect(runOperatorRouteAnchors(inputOf(graph, scenario, { parameters: { maxWalkFromStopMeters: 20 } }))).rejects.toThrow(/"perto".*nenhuma parada alcançável/s);
+  });
+
   it("agrupa só quando o tempo total cai", async () => {
     // Rua reta de mão dupla; uma entrega distante obriga o carro a passar pelos dois endereços de qualquer jeito.
     const { graph } = graphOf([

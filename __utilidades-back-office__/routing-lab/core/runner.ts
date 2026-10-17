@@ -35,6 +35,10 @@ import { countedFinalLegMeters, measureAnchorWalk } from "./walkBreakdown";
 import { evaluateAttemptEligibility, getWinningAttemptId, computeCohortWinners } from "./eligibility";
 import { HUMAN_REFERENCE_RECIPE_ID, evaluateReferenceAttempt, resolveReferenceStops, type ReferenceRunAttempt } from "./referenceEvaluation";
 import { LabRunEventSinkError, type LabRunEventPublisher } from "./runEvents";
+import { describeMissingLegs, describeRequiredPointGaps, findRequiredPointGaps, type GapPointLabel, type MissingLegInfo } from "./networkGaps";
+
+/** Ponto obrigatório sem caminho na malha: a receita não é calculada (TASK-BG-093). */
+class NetworkGapError extends Error {}
 
 export interface LabAttemptProgress {
   readonly runId: string;
@@ -334,6 +338,73 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
     };
   }
 
+  // 2.3 Malha sem caminho não é estimada (TASK-BG-093): a receita que esbarra nela falha com o motivo e as demais seguem.
+  const gapContext = { providerId: request.roadProvider.providerId, graphNodeCount: request.roadGraph?.coords.size };
+  const deliveryLabels = new Map<string, GapPointLabel>(
+    request.scenario.deliveries.map((d) => [d.id, { label: d.notes || d.pointId || d.id, coordinate: d.roadProjection?.position ?? d.coordinate, streetName: d.roadProjection?.streetName }])
+  );
+  const externalStart = activeEndpoints.start.kind === "externalCoordinate" && activeEndpoints.start.externalCoordinate ? activeEndpoints.start : null;
+  const externalEnd = activeEndpoints.end.kind === "externalCoordinate" && activeEndpoints.end.externalCoordinate ? activeEndpoints.end : null;
+  const startLabel: GapPointLabel | undefined = externalStart
+    ? { label: "Partida do veículo", coordinate: externalStart.roadProjection?.position ?? externalStart.externalCoordinate, streetName: externalStart.roadProjection?.streetName }
+    : undefined;
+  const endLabel: GapPointLabel | undefined = externalEnd
+    ? { label: "Chegada", coordinate: externalEnd.roadProjection?.position ?? externalEnd.externalCoordinate, streetName: externalEnd.roadProjection?.streetName }
+    : activeEndpoints.end.kind === "returnToOrigin"
+      ? startLabel
+      : undefined;
+  /** Rótulo de uma parada: o endereço (ou o primeiro e quantos mais), a rua e a coordenada da âncora. */
+  const stopLabel = (stop: LabStop): GapPointLabel => {
+    const first = deliveryLabels.get(stop.deliveryIds[0] ?? "")?.label ?? stop.id;
+    return { label: stop.deliveryIds.length > 1 ? `${first} e mais ${stop.deliveryIds.length - 1} endereço(s)` : first, coordinate: stop.anchor.position, streetName: stop.anchor.streetName };
+  };
+  const requiredGapMessages = new Map<"deliveries" | "stops", string | null>();
+  /** Motivo, se algum ponto obrigatório da matriz não tem caminho na malha; null quando todos têm. */
+  const requiredGapMessage = (kind: "deliveries" | "stops"): string | null => {
+    if (requiredGapMessages.has(kind)) return requiredGapMessages.get(kind)!;
+    const matrix = kind === "deliveries" ? deliveryMatrix : stopMatrix;
+    let message: string | null = null;
+    if (matrix) {
+      const labels = kind === "deliveries" ? deliveryLabels : new Map(stopAdapter!.stops.map((s) => [s.id, stopLabel(s)]));
+      const pointIds = kind === "deliveries" ? request.scenario.deliveries.map((d) => d.id) : stopAdapter!.stops.map((s) => s.id);
+      const gaps = findRequiredPointGaps(matrix, {
+        pointIds,
+        startId: externalStart ? "start-external" : undefined,
+        endId: externalEnd ? "end-external" : activeEndpoints.end.kind === "returnToOrigin" && externalStart ? "start-external" : undefined,
+      });
+      if (gaps.length > 0) message = describeRequiredPointGaps(gaps, labels, { ...gapContext, start: startLabel, end: endLabel });
+    }
+    requiredGapMessages.set(kind, message);
+    return message;
+  };
+  /** Trechos sem caminho na rota avaliada: de veículo, pelas pernas, e a pé, pelo circuito de cada parada. */
+  const missingLegsOf = (legs: LabRunAttempt["legs"], stops: readonly LabStop[] | undefined, stopMetrics: LabRunAttempt["stopMetrics"], sequence: readonly string[]): MissingLegInfo[] => {
+    const stopOfDelivery = new Map((stops ?? []).flatMap((s) => s.deliveryIds.map((id) => [id, s] as const)));
+    const labelOf = (deliveryId: string | null, external: GapPointLabel | undefined): GapPointLabel | undefined => {
+      if (deliveryId === null) return external;
+      const stop = stopOfDelivery.get(deliveryId);
+      return stop ? stopLabel(stop) : deliveryLabels.get(deliveryId);
+    };
+    const missing: MissingLegInfo[] = [];
+    (legs ?? []).forEach((leg, index) => {
+      if (leg.status !== "missing") return;
+      missing.push({
+        position: index + 1,
+        mode: "vehicle",
+        fromId: leg.fromDeliveryId ?? "partida",
+        from: labelOf(leg.fromDeliveryId, startLabel),
+        toId: leg.toDeliveryId ?? "chegada",
+        to: labelOf(leg.toDeliveryId, endLabel),
+      });
+    });
+    for (const metric of stopMetrics ?? []) {
+      if (Number.isFinite(metric.totalWalkMeters)) continue;
+      const stop = (stops ?? []).find((s) => s.id === metric.stopId);
+      missing.push({ position: sequence.indexOf(metric.stopId) + 1, mode: "walking", fromId: metric.stopId, from: stop ? stopLabel(stop) : undefined, toId: metric.stopId, to: undefined });
+    }
+    return missing;
+  };
+
   // 3. Estado da rodada pós-preparação
   let runStatus: LabRunStatus = "completed";
   const attempts: LabRunAttempt[] = [];
@@ -397,6 +468,11 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         continue;
       }
 
+      // Ponto obrigatório sem caminho na malha: a receita não é calculada e falha com o motivo (TASK-BG-093).
+      // A receita que forma as próprias paradas confere as dela.
+      const gapMessage = recipe.capabilities.formsOwnStops ? null : requiredGapMessage(isGrouped ? "stops" : "deliveries");
+      if (gapMessage) throw new NetworkGapError(gapMessage);
+
       // Prepara contexto de execução da receita com seu objetivo efetivo próprio
       const effectiveObjectiveFormula = recipe.objectiveFormula ?? request.formula;
       const objectiveEvaluator = createEffectiveObjectiveEvaluator(effectiveObjectiveFormula);
@@ -454,6 +530,14 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         attempts.push(incompatibleAttempt);
         request.onAttemptComplete?.(incompatibleAttempt);
         continue;
+      }
+
+      // Receita sem rota, havendo entregas, é falha com o que ela disse, nunca "concluída" com tudo zerado (TASK-BG-093).
+      if (execResult.sequence.length === 0 && request.scenario.deliveries.length > 0) {
+        const said = (execResult.diagnostics ?? []).filter(Boolean);
+        throw new Error(
+          `A receita não devolveu rota para ${request.scenario.deliveries.length} entrega(s).${said.length ? `\nDiagnóstico da receita:\n${said.map((line) => `- ${line}`).join("\n")}` : ""}`
+        );
       }
 
       // As paradas avaliadas são as comuns da rodada ou, quando a receita forma as suas, as dela.
@@ -546,7 +630,12 @@ export async function executeLabRun(request: LabRunRequest): Promise<LabRunManif
         stops: isGrouped ? evaluatedAdapter?.stops : undefined,
         stopMetrics: isGrouped ? stopMetrics : undefined,
         constraintEvidence,
+        ...(execResult.warnings?.length ? { warnings: execResult.warnings } : {}),
       };
+
+      // Rota escolhida com trecho sem caminho na malha: falha com o motivo, nunca estimativa (TASK-BG-093).
+      const missingLegs = missingLegsOf(legs, attempt.stops, stopMetrics, execResult.sequence);
+      if (missingLegs.length > 0) attempt = { ...attempt, status: "failed", validity: "invalid", error: describeMissingLegs(missingLegs, gapContext) };
 
       const eligibility = evaluateAttemptEligibility(attempt, { profile: "strict" });
       attempt = {

@@ -56,6 +56,18 @@ function resolveVehicleMetric(ctx: RecipeExecutionContext, params?: OrtoolsRecip
   return { metric: vehicleTerms[0].metric === "vehicleDistanceMeters" ? "distance" : "duration" };
 }
 
+/**
+ * Custo de um par sem caminho na malha (TASK-BG-093): proibitivo e finito, porque o bridge não aceita infinito (virava
+ * null e o solver devolvia rota vazia). O solver evita o par como as outras receitas; se não tiver como, o runner
+ * transforma o trecho escolhido em falha com o motivo.
+ */
+export const UNREACHABLE_ARC_COST = 1e8;
+
+function arcCost(ctx: RecipeExecutionContext, useDistance: boolean, fromId: string, toId: string): number {
+  if (!ctx.matrix.isConnected(fromId, toId)) return UNREACHABLE_ARC_COST;
+  return useDistance ? ctx.matrix.getDistance(fromId, toId) : ctx.matrix.getDuration(fromId, toId);
+}
+
 function getIncompatibleMetricResult(reason: string, operationsCount = 0, budgetExhausted = false, diagnosticContext: readonly string[] = []): RecipeExecutionResult {
   return {
     sequence: [],
@@ -130,7 +142,7 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
 
         if (toId === "start-external") {
           if (ctx.endpoints.end.kind === "returnToOrigin") {
-            costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, "start-external") : ctx.matrix.getDuration(fromId, "start-external");
+            costMatrix[i][j] = arcCost(ctx, useDistance, fromId, "start-external");
           } else {
             // Em rota aberta, impede revisitas ao ponto inicial veicular
             costMatrix[i][j] = 1e9;
@@ -138,7 +150,7 @@ export async function runOrtoolsIndividual(ctx: RecipeExecutionContext, params?:
         } else if (fromId === "end-external") {
           costMatrix[i][j] = 1e9;
         } else {
-          costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, toId) : ctx.matrix.getDuration(fromId, toId);
+          costMatrix[i][j] = arcCost(ctx, useDistance, fromId, toId);
         }
       }
     }
@@ -300,7 +312,7 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
 
         if (toId === "start-external") {
           if (ctx.endpoints.end.kind === "returnToOrigin") {
-            costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, "start-external") : ctx.matrix.getDuration(fromId, "start-external");
+            costMatrix[i][j] = arcCost(ctx, useDistance, fromId, "start-external");
           } else {
             // Em rota aberta, impede revisitas ao ponto inicial veicular
             costMatrix[i][j] = 1e9;
@@ -308,7 +320,7 @@ export async function runOrtoolsGrouped(ctx: RecipeExecutionContext, params?: Or
         } else if (fromId === "end-external") {
           costMatrix[i][j] = 1e9;
         } else {
-          costMatrix[i][j] = useDistance ? ctx.matrix.getDistance(fromId, toId) : ctx.matrix.getDuration(fromId, toId);
+          costMatrix[i][j] = arcCost(ctx, useDistance, fromId, toId);
         }
       }
     }

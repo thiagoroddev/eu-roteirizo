@@ -62,6 +62,8 @@ export interface RecipeExecutionResult {
   readonly diagnostics: readonly string[];
   /** Motivo para o runner materializar a tentativa como incompatível sem pontuar uma rota. */
   readonly incompatibleReason?: string;
+  /** Avisos que não são erro, mas não podem passar em silêncio (TASK-BG-093). */
+  readonly warnings?: readonly string[];
   /** Trilha detalhada de candidatos avaliados e escolhas passo a passo. */
   readonly decisionTrace?: readonly StepDecisionTrace[];
   /** Paradas formadas pela própria receita; `sequence` então lista os ids delas (TASK-BG-082). */

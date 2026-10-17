@@ -117,6 +117,37 @@ describe("providers/prepareLabRun", () => {
     expect(decodeURIComponent(String(fetch.mock.calls[0][1]?.body))).toContain("(0,0,0.999,0.149)");
   });
 
+  it("sem caminho na malha não há trecho estimado (TASK-BG-093)", async () => {
+    // Duas ruas sem ligação entre si: a malha não cobre o caminho de uma para a outra.
+    const graph: RoadGraph = {
+      coords: new Map([
+        [1, { lat: -22.95, lng: -43.19 }],
+        [2, { lat: -22.95, lng: -43.189 }],
+        [3, { lat: -22.96, lng: -43.19 }],
+        [4, { lat: -22.96, lng: -43.189 }],
+      ]),
+      adj: new Map([
+        [1, [{ to: 2, weight: 100, wayName: "Rua A", highway: "residential" }]],
+        [2, [{ to: 1, weight: 100, wayName: "Rua A", highway: "residential" }]],
+        [3, [{ to: 4, weight: 100, wayName: "Rua B", highway: "residential" }]],
+        [4, [{ to: 3, weight: 100, wayName: "Rua B", highway: "residential" }]],
+      ]),
+    };
+    const scenario = createIndividualScenario({ id: "provider-prep-gap", title: "Malha partida", deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.1895 } }] });
+    const config = (routingEngine: "local" | "local-time") => resolveExecutionConfiguration({ recipeIds: ["imported-order-individual"], routingEngine });
+    const from = { lat: -22.95, lng: -43.1895 };
+    const to = { lat: -22.96, lng: -43.1895 };
+
+    for (const engine of ["local", "local-time"] as const) {
+      const prepared = await prepareLabRun({ scenario, roadGraph: graph, configuration: config(engine), trafficSignals: new Set() });
+      const leg = prepared.roadProvider.findRoute(from, to);
+      expect(leg.isConnected).toBe(false);
+      expect(leg.evidence?.source).not.toBe("fallback");
+      const walk = prepared.walkingProvider.findWalkingCircuit(from, [to]);
+      expect(walk.isConnected).toBe(false);
+    }
+  });
+
   it("usa o motor sintético quando a malha está ausente", async () => {
     const scenario = createIndividualScenario({ id: "provider-prep-no-graph", title: "Sem malha", deliveries: [{ pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } }] });
     const configuration = resolveExecutionConfiguration({ recipeIds: ["imported-order-individual"], routingEngine: "local" });

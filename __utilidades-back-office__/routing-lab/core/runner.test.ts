@@ -1336,3 +1336,144 @@ describe("core/runner.ts - receita que forma as próprias paradas (TASK-BG-082)"
     expect(attempt.error).toContain("malha OSM");
   });
 });
+
+describe("core/runner.ts - malha sem caminho não é estimada (TASK-BG-093)", () => {
+  const registry = new LabRegistry();
+  const gapScenario = createIndividualScenario({
+    id: "scen_gap",
+    title: "Cenário com ponto fora da malha",
+    deliveries: [
+      { pointId: "Rua A, 10", coordinate: { lat: -22.95, lng: -43.19 }, packages: [{ id: "g1" }] },
+      { pointId: "Rua B, 20", coordinate: { lat: -22.96, lng: -43.2 }, packages: [{ id: "g2" }] },
+      { pointId: "Clube, S/n", coordinate: { lat: -22.97, lng: -43.21 }, packages: [{ id: "g3" }] },
+    ],
+  });
+  const START = { lat: -22.94, lng: -43.18 };
+  const endpoints = { start: { kind: "externalCoordinate" as const, externalCoordinate: START }, end: { kind: "free" as const } };
+  const key = (c: Coordinate) => `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
+  /** Provedor que não tem caminho nos pares listados, como uma malha que não cobre o acesso. */
+  const providerWithout = (blocked: readonly [Coordinate, Coordinate][]): RoadRoutingProvider => {
+    const base = createMockRoadProvider();
+    const cut = new Set(blocked.map(([a, b]) => `${key(a)}>${key(b)}`));
+    return {
+      providerId: "local-road",
+      findRoute(from, to) {
+        if (!cut.has(`${key(from)}>${key(to)}`)) return base.findRoute(from, to);
+        return {
+          distanceMeters: Infinity,
+          durationSeconds: Infinity,
+          path: null,
+          streetNames: [],
+          isConnected: false,
+          evidence: { source: "unavailable", category: "unavailable", providerId: "local-road", reason: "unreachable-no-network-path", isNetworkProven: false, isCoincident: false },
+        } as unknown as RoadRouteSegment;
+      },
+    };
+  };
+  const [a, b, c] = gapScenario.deliveries;
+
+  it("ponto sem caminho faz só a receita falhar, com o motivo, sem calcular", async () => {
+    let executeCalled = false;
+    const spyRecipe: Recipe = {
+      ...registry.getRecipe("imported-order-individual")!,
+      id: "spy-individual",
+      execute: (ctx) => {
+        executeCalled = true;
+        return registry.getRecipe("imported-order-individual")!.execute(ctx);
+      },
+    };
+    // A partida não alcança o clube: nenhum trecho de lugar nenhum chega até ele, como no acesso pela pista oposta.
+    const blocked: [Coordinate, Coordinate][] = [START, a.coordinate, b.coordinate].map((from) => [from, c.coordinate]);
+    const manifest = await executeLabRun({
+      runId: "run_gap",
+      scenario: gapScenario,
+      roadProvider: providerWithout(blocked),
+      roadGraphFingerprint: "graph_gap",
+      recipes: [spyRecipe, registry.getRecipe("nearest-neighbor-road-v1")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints,
+    });
+
+    expect(executeCalled).toBe(false);
+    expect(manifest.status).toBe("completed");
+    expect(manifest.attempts.map((attempt) => attempt.status)).toEqual(["failed", "failed"]);
+    const [attempt] = manifest.attempts;
+    expect(attempt.error).toContain("A receita não foi calculada");
+    expect(attempt.error).toContain('"Clube, S/n" (-22.970000, -43.210000)');
+    expect(attempt.error).toContain("não há caminho da partida");
+    expect(attempt.error).toContain("Carregue uma malha maior");
+    expect(attempt.legs).toBeUndefined();
+  });
+
+  it("trecho sem caminho na rota escolhida vira falha detalhada", async () => {
+    // Todos alcançáveis, mas a ordem importada passa de A para B, que a malha não liga nesse sentido.
+    const manifest = await executeLabRun({
+      runId: "run_gap_leg",
+      scenario: gapScenario,
+      roadProvider: providerWithout([[a.coordinate, b.coordinate]]),
+      roadGraphFingerprint: "graph_gap",
+      recipes: [registry.getRecipe("imported-order-individual")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints,
+    });
+
+    const [attempt] = manifest.attempts;
+    expect(attempt.status).toBe("failed");
+    expect(attempt.error).toContain("usa 1 trecho(s) sem caminho na malha");
+    expect(attempt.error).toContain('Trecho 2, de veículo: de "Rua A, 10" (-22.950000, -43.190000) para "Rua B, 20" (-22.960000, -43.200000)');
+    expect(attempt.eligibility?.isEligible).toBe(false);
+    expect(attempt.legs?.some((leg) => leg.evidence?.source === "fallback")).toBe(false);
+    // Discriminação: com o caminho, a mesma receita conclui.
+    const ok = await executeLabRun({
+      runId: "run_gap_ok",
+      scenario: gapScenario,
+      roadProvider: providerWithout([]),
+      roadGraphFingerprint: "graph_gap",
+      recipes: [registry.getRecipe("imported-order-individual")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints,
+    });
+    expect(ok.attempts[0].status).toBe("completed");
+  });
+
+  it("avisos da receita chegam à tentativa", async () => {
+    const warned: Recipe = {
+      ...registry.getRecipe("imported-order-individual")!,
+      id: "warned-individual",
+      execute: async (ctx) => ({ ...(await registry.getRecipe("imported-order-individual")!.execute(ctx)), warnings: ["Parada candidata descartada: teste"] }),
+    };
+    const manifest = await executeLabRun({
+      runId: "run_warn",
+      scenario: gapScenario,
+      roadProvider: providerWithout([]),
+      roadGraphFingerprint: "graph_gap",
+      recipes: [warned],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints,
+    });
+    expect(manifest.attempts[0].warnings).toEqual(["Parada candidata descartada: teste"]);
+  });
+
+  it("receita sem rota, havendo entregas, falha com o diagnóstico dela", async () => {
+    const empty: Recipe = {
+      ...registry.getRecipe("imported-order-individual")!,
+      id: "empty-individual",
+      execute: async () => ({ sequence: [], operationsCount: 1, budgetExhausted: false, diagnostics: ["Google OR-Tools falhou ou não encontrou rota viável [ROUTING_FAIL]"] }),
+    };
+    const manifest = await executeLabRun({
+      runId: "run_empty",
+      scenario: gapScenario,
+      roadProvider: providerWithout([]),
+      roadGraphFingerprint: "graph_gap",
+      recipes: [empty, registry.getRecipe("imported-order-individual")!],
+      formula: PRESET_VEHICLE_DISTANCE,
+      endpoints,
+    });
+    const [attempt, next] = manifest.attempts;
+    expect(attempt.status).toBe("failed");
+    expect(attempt.error).toContain("A receita não devolveu rota para 3 entrega(s).");
+    expect(attempt.error).toContain("- Google OR-Tools falhou ou não encontrou rota viável [ROUTING_FAIL]");
+    expect(attempt.metrics).toBeUndefined();
+    expect(next.status).toBe("completed");
+  });
+});

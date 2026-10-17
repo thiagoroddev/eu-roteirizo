@@ -94,6 +94,7 @@ export async function prepareLabRun(options: PrepareLabRunOptions): Promise<Prep
   const vehicleSpeedKmH = assumptions.vehicleSpeedKmH !== undefined && Number.isFinite(assumptions.vehicleSpeedKmH) && assumptions.vehicleSpeedKmH > 0 ? assumptions.vehicleSpeedKmH : undefined;
   const walkingSpeedMps = assumptions.walkingSpeedMps !== undefined && Number.isFinite(assumptions.walkingSpeedMps) && assumptions.walkingSpeedMps > 0 ? assumptions.walkingSpeedMps : undefined;
   const graphForProviders = hasGraph ? roadGraph! : null;
+  // Com malha, par sem caminho não é estimado (TASK-BG-093); sem malha (modo sintético) tudo é estimativa de propósito.
 
   if (engine === "local-time" && hasGraph) {
     let south = Infinity;
@@ -108,14 +109,15 @@ export async function prepareLabRun(options: PrepareLabRunOptions): Promise<Prep
     }
     const fetchedSignals = options.trafficSignals ? undefined : await fetchTrafficSignals({ south, west, north, east }, { signal });
     const signalIds = options.trafficSignals ?? fetchedSignals?.ids ?? new Set<number>();
-    const timeProvider = new TimeAwareRoadProvider(roadGraph!, { fallbackOnUnreachable: true, signals: signalIds });
+    // Sem estimativa: par sem caminho na malha volta como sem caminho e a receita falha com o motivo (TASK-BG-093).
+    const timeProvider = new TimeAwareRoadProvider(roadGraph!, { signals: signalIds });
     timeProvider.preparar(collectScenarioPoints(scenario, configuration.endpoints, options.reference));
     return {
       scenario,
       anchorDiagnostics: anchorAssignment.diagnostics,
       hasGraph,
       roadProvider: timeProvider,
-      walkingProvider: new LocalWalkingProvider(graphForProviders, { fallbackOnUnreachable: true, walkingSpeedMps }),
+      walkingProvider: new LocalWalkingProvider(graphForProviders, { fallbackOnUnreachable: !hasGraph, walkingSpeedMps }),
       roadGraphFingerprint,
       timeProviderStats: timeProvider.stats,
       trafficSignals: fetchedSignals ?? (options.trafficSignals ? { ids: options.trafficSignals, source: "injected" } : undefined),
@@ -126,8 +128,8 @@ export async function prepareLabRun(options: PrepareLabRunOptions): Promise<Prep
     scenario,
     anchorDiagnostics: anchorAssignment.diagnostics,
     hasGraph,
-    roadProvider: hasGraph ? new LocalRoadProvider(graphForProviders, { fallbackOnUnreachable: true, vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH }),
-    walkingProvider: new LocalWalkingProvider(graphForProviders, { fallbackOnUnreachable: true, walkingSpeedMps }),
+    roadProvider: hasGraph ? new LocalRoadProvider(graphForProviders, { vehicleSpeedKmH }) : new SyntheticRoadProvider({ vehicleSpeedKmH }),
+    walkingProvider: new LocalWalkingProvider(graphForProviders, { fallbackOnUnreachable: !hasGraph, walkingSpeedMps }),
     roadGraphFingerprint,
     timeProviderStats: null,
   };

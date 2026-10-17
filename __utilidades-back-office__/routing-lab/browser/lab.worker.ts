@@ -177,6 +177,9 @@ export async function handleWorkerMessage(request: LabWorkerRequest): Promise<vo
             console.info(
               `[routing-lab/worker] Receita "${attempt.recipeName}" (${attempt.recipeId}) concluída: status=${attempt.status}, score=${attempt.score ?? "n/a"}, operações=${attempt.operationsUsed}, tempo=${attempt.durationMs}ms`
             );
+            // Falha e avisos não passam em silêncio (TASK-BG-093): ex. malha sem caminho, parada candidata descartada.
+            attempt.warnings?.forEach((warning) => console.warn(`[routing-lab/worker] Receita "${attempt.recipeName}": aviso: ${warning}`));
+            if (attempt.status === "failed" && attempt.error) console.error(`[routing-lab/worker] Receita "${attempt.recipeName}" falhou:\n${attempt.error}`);
             postToMain({ type: "ATTEMPT_COMPLETED", attempt, runId });
           },
         });

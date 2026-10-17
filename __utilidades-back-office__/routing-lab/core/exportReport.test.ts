@@ -890,6 +890,45 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).not.toContain("del_pt");
   });
 
+  it("dossiê mostra falha detalhada e avisos (TASK-BG-093)", () => {
+    const failedError =
+      'Sem caminho na malha para o veículo (A* por tempo, malha OSM de 855 nós). A receita não foi calculada: 1 ponto(s) obrigatório(s) sem caminho.\n- Parada de "Clube, S/n" (-22.970000, -43.210000): não há caminho da partida até ela dentro da malha.\n\nO que fazer: carregue uma malha maior.';
+    const failed: LabRunAttempt = {
+      attemptId: "att_fail",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "1",
+      status: "failed",
+      validity: "invalid",
+      durationMs: 1,
+      operationsUsed: 0,
+      stepsUsed: 0,
+      error: failedError,
+    };
+    const warned: LabRunAttempt = {
+      attemptId: "att_warn",
+      recipeId: "operator-route-anchors-v1",
+      recipeName: "Âncoras na Rota do Operador",
+      recipeVersion: "1",
+      status: "completed",
+      score: 100,
+      durationMs: 1,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      warnings: ['Endereço "Rua A, 10": 2 de 4 paradas candidatas descartadas por falta de caminho na malha.'],
+    };
+
+    const report = generateComparisonReport([failed, warned], mockFormula);
+
+    expect(report).toContain("#### Falhas e avisos das receitas");
+    expect(report).toContain("- **Vizinho Mais Próximo (v1)** · ❌ falhou:");
+    // O texto inteiro, com cada linha, para a IA e o operador lerem sem abrir a tela.
+    expect(report).toContain('    > - Parada de "Clube, S/n" (-22.970000, -43.210000): não há caminho da partida até ela dentro da malha.');
+    expect(report).toContain("    > O que fazer: carregue uma malha maior.");
+    expect(report).toContain("- **Âncoras na Rota do Operador (v1)** · ⚠️ 1 aviso(s):");
+    expect(report).toContain('    - Endereço "Rua A, 10": 2 de 4 paradas candidatas descartadas por falta de caminho na malha.');
+  });
+
   it("dossie mostra limite violado e parada por receita (TASK-BG-061 item 3)", () => {
     const attempt: LabRunAttempt = {
       attemptId: "att_inelegivel",

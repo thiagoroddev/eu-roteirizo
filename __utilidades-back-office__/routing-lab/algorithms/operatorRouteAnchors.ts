@@ -28,6 +28,7 @@ import type { RoadRoutingProvider } from "../providers/localRoadProvider";
 import type { WalkingRoutingProvider } from "../providers/localWalkingProvider";
 import { buildDirectedDistanceMatrix, type DirectedDistanceMatrix, type MatrixPoint } from "../providers/matrix";
 import { findJunctions } from "../providers/timeAwareAStar";
+import { describeUnservedAddresses, type UnservedAddress } from "../core/networkGaps";
 
 export interface OperatorRouteAnchorsParameters {
   /**
@@ -112,6 +113,8 @@ export interface OperatorRouteAnchorsResult {
   /** Veículo + caminhada + parada, em segundos, como a busca mediu (sem o atendimento, igual em toda solução). */
   readonly objectiveSeconds: number;
   readonly diagnostics: readonly string[];
+  /** Paradas candidatas sem caminho na malha, descartadas antes da busca, por endereço (TASK-BG-093). */
+  readonly warnings: readonly string[];
 }
 
 const DRIVABLE = new Set([
@@ -443,6 +446,43 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
   const matrix: DirectedDistanceMatrix = buildDirectedDistanceMatrix(points, input.roadProvider);
   const legSeconds = (from: string, to: string): number => (matrix.isConnected(from, to) ? matrix.getDuration(from, to) : Infinity);
 
+  // Parada candidata sem caminho na malha (TASK-BG-093): descartada antes da busca, nunca em silêncio. Um aviso por
+  // endereço diz quantas e quais; endereço sem nenhuma parada alcançável faz a receita falhar com o motivo.
+  const anchorIds = anchors.map((_, i) => `a${i}`);
+  const unreachableReason = (i: number): string | null => {
+    const id = anchorIds[i];
+    if (startPoint) {
+      if (!matrix.isConnected(START_ID, id)) return "não há caminho da partida até ela";
+    } else if (!anchorIds.some((other) => other !== id && matrix.isConnected(other, id))) {
+      return "nenhuma outra parada chega até ela";
+    }
+    if (endPoint && ![...anchorIds, END_ID].some((other) => other !== id && matrix.isConnected(id, other))) return "dela não há caminho para nenhuma outra parada nem para a chegada";
+    return null;
+  };
+  const discarded = new Map<number, string>();
+  anchors.forEach((_, i) => {
+    const reason = unreachableReason(i);
+    if (reason) discarded.set(i, reason);
+  });
+  const describeDiscarded = (c: AnchorCandidate): string =>
+    `${c.streetName || "rua sem nome"} (${c.position.lat.toFixed(6)}, ${c.position.lng.toFixed(6)}${c.isDefault ? ", em frente ao endereço" : ""}): ${discarded.get(anchorIndex.get(c.key)!)}`;
+  const warnings: string[] = [];
+  const unserved: UnservedAddress[] = [];
+  const reachableCandidates = new Map<string, readonly AnchorCandidate[]>();
+  for (const d of deliveries) {
+    // A mesma posição pode vir de duas ruas que se encontram: conta e descreve cada parada uma vez.
+    const own = [...new Map((candidates.perDelivery.get(d.id) ?? []).map((c) => [c.key, c])).values()];
+    const lost = own.filter((c) => discarded.has(anchorIndex.get(c.key)!));
+    const kept = own.filter((c) => !discarded.has(anchorIndex.get(c.key)!));
+    reachableCandidates.set(d.id, kept);
+    const label = d.notes || d.pointId || d.id;
+    if (kept.length === 0) unserved.push({ label, discarded: lost.map(describeDiscarded) });
+    else if (lost.length > 0)
+      warnings.push(`Endereço "${label}": ${lost.length} de ${own.length} parada(s) candidata(s) descartada(s) por falta de caminho na malha: ${lost.map(describeDiscarded).join("; ")}.`);
+    for (const index of discarded.keys()) validity.get(d.id)!.delete(index);
+  }
+  if (unserved.length > 0) throw new Error(describeUnservedAddresses(unserved, { providerId: input.roadProvider.providerId, graphNodeCount: graph.coords.size }));
+
   // Caminhada de uma parada: circuito âncora -> frentes -> âncora, na melhor ordem dos membros (até 4).
   const walkCache = new Map<string, { seconds: number; order: readonly string[] }>();
   const permutations = (items: readonly string[]): string[][] =>
@@ -499,7 +539,7 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
     }
     return built;
   };
-  const ownCandidates = (id: string): readonly AnchorCandidate[] => candidates.perDelivery.get(id) ?? [];
+  const ownCandidates = (id: string): readonly AnchorCandidate[] => reachableCandidates.get(id) ?? [];
   // Dois inícios: a melhor âncora própria (a padrão quando vale) e a melhor a pé (quando existe).
   const firstAnchor = (id: string): number => anchorIndex.get(ownCandidates(id)[0]!.key)!;
   const walkFirstAnchor = (id: string): number => anchorIndex.get((ownCandidates(id).find((c) => !c.isDefault) ?? ownCandidates(id)[0]!).key)!;
@@ -699,6 +739,7 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
   const diagnostics = [
     `Candidatas: ${anchors.length} âncora(s) para ${deliveries.length} endereço(s); folga do cruzamento ${params.junctionClearanceMeters} m, caminhada até ${params.maxWalkFromStopMeters} m e ${params.maxCrossStreetJunctions} cruzamento(s) na transversal.`,
     ...candidates.diagnostics,
+    ...(discarded.size > 0 ? [`Paradas candidatas sem caminho na malha descartadas antes da busca: ${discarded.size} de ${anchors.length} (detalhes nos avisos).`] : []),
     `Busca local: ${evaluations} avaliação(ões), ${improvements} melhoria(s), ${rounds} perturbação(ões); tempo veículo + caminhada + paradas ${current.toFixed(1)} s.`,
     ...(budgetExhausted ? ["Orçamento da rodada atingido: devolvida a melhor solução encontrada até ali."] : []),
     ...(searchLimitReached ? [`Limite de ${params.maxMoveEvaluations} avaliações da busca atingido: devolvida a melhor solução encontrada.`] : []),
@@ -709,5 +750,5 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
     }),
   ];
 
-  return { stops, sequence: stops.map((s) => s.id), operationsCount: evaluations, budgetExhausted, objectiveSeconds: current, diagnostics };
+  return { stops, sequence: stops.map((s) => s.id), operationsCount: evaluations, budgetExhausted, objectiveSeconds: current, diagnostics, warnings };
 };
