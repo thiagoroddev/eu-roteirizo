@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratório: avaliar a sequência de paradas no A* por tempo mantendo a direção de chegada entre pernas; hoje cada perna começa sem aresta anterior e a conversão ou restrição na saída de uma parada pode sumir ou ser mal cobrada; afeta a receita Âncoras na Rota do Operador (ideia no registro docs-mentor/rascunhos/planejamentos/2026-10-15--registro-task-bg-081/README.md)",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,7 +23,7 @@
   "criada_em": "15/10/26 20:36",
   "iniciada_em": "16/10/26 19:59",
   "commit_base": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
-  "concluida_em": null,
+  "concluida_em": "17/10/26 03:36",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - busca aceita estados de partida com custo inicial e devolve todos os estados de chegada da parada; nova timeAwareSequence avalia a sequencia inteira por camadas (programacao dinamica sobre o estado de chegada), com o caminho de cada perna reconstituido; trecho sem caminho fica sem caminho e a sequencia recomeca na parada seguinte",
@@ -270,7 +270,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-17--03h36--TASK-BG-085--estudo-humano.md",
   "revisao_de_task": {
     "em": "16/10/26 21:24",
     "commit_base": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
@@ -320,6 +320,19 @@
         "destino": "descartar",
         "motivo": "Medido: grade de 1.600 nos e 20 paradas, 188 ms na sequencia contra 173 ms nos pares; a malha do laboratorio e de bairro."
       }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "No motor A* por tempo, a avaliacao agrupada e a da referencia humana passam a calcular a sequencia inteira: cada trecho parte de como o veiculo chegou a parada anterior (retorno pago, restricao do cruzamento respeitada) e a chegada a cada parada e escolhida pelo total, por programacao dinamica sobre o estado de chegada.",
+    "aprendizados": [
+      "Trecho calculado sozinho comeca com fromNode null: a primeira conversao sai de graca e a restricao do cruzamento onde a parada cai some.",
+      "Para a chegada alternativa vencer pelo futuro, a busca do trecho precisa seguir depois da primeira chegada ate cada rua de chegada; parar na primeira e o guloso.",
+      "findSequence opcional no provedor: o avaliador cai nos pares quando o motor nao oferece ou devolve null."
+    ],
+    "limites_conhecidos": [
+      "Receitas escolhem a ordem pela matriz de pares; o tempo avaliado pode divergir do custo interno delas.",
+      "Modo individual, Local A* e Valhalla seguem por pares.",
+      "Rodadas do A* por tempo anteriores a 16/10/26 nao se comparam com as novas."
     ]
   }
 }
