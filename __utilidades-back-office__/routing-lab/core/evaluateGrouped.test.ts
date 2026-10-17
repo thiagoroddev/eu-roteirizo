@@ -482,3 +482,43 @@ describe("atendimento igual ao do app (TASK-BG-055)", () => {
     expect([...labSeconds.values()].reduce((a, b) => a + b, 0)).toBe(4 * DEFAULT_ROUTING_CONFIG.deliveryBaseSeconds + 390);
   });
 });
+
+describe("pernas da sequência inteira quando o motor oferece (TASK-BG-085)", () => {
+  const deliveries = [createMockDelivery("d1", -22.95, -43.19, 0), createMockDelivery("d2", -22.951, -43.19, 0), createMockDelivery("d3", -22.952, -43.19, 0)];
+  const scenario = createMockScenario(deliveries);
+  const stops: LabStop[] = deliveries.map((d, i) => ({ id: `s${i + 1}`, anchor: { position: d.coordinate }, deliveryIds: [d.id], packageCount: 1, kind: "singleton" }));
+  const walking = {
+    findWalkingCircuit: vi.fn((anchor) => ({
+      distanceMeters: 0,
+      durationSeconds: 0,
+      path: [anchor, anchor],
+      segments: [],
+      isConnected: true,
+      evidence: { source: "network" as const, category: "network" as const, providerId: "mock", isNetworkProven: true, isCoincident: true },
+    })),
+    findWalkingSegment: vi.fn(),
+  } as unknown as LocalWalkingProvider;
+  const leg = (durationSeconds: number) => ({ distanceMeters: 100, durationSeconds, path: [], streetNames: [], isConnected: true });
+
+  it("usa os trechos da sequência e não pede os pares", () => {
+    const findRoute = vi.fn(() => leg(20));
+    const findSequence = vi.fn((points: readonly unknown[]) => points.slice(1).map((_, i) => leg(i === 0 ? 30 : 50)));
+    const result = evaluateGroupedSolution(scenario, stops, { findRoute, findSequence }, walking, { assumptions: DEFAULT_OPERATIONAL_ASSUMPTIONS });
+
+    expect(findSequence).toHaveBeenCalledTimes(1);
+    expect(findSequence.mock.calls[0][0]).toEqual(stops.map((s) => s.anchor.position));
+    expect(findRoute).not.toHaveBeenCalled();
+    expect(result.legs.map((l) => l.vehicleDurationSeconds)).toEqual([30, 50]);
+    expect(result.metrics.vehicleTravelSeconds).toBe(80);
+  });
+
+  it("volta aos pares quando a sequência não responde, e motor sem ela segue por pares", () => {
+    const findRoute = vi.fn(() => leg(20));
+    const semResposta = evaluateGroupedSolution(scenario, stops, { findRoute, findSequence: () => null }, walking, { assumptions: DEFAULT_OPERATIONAL_ASSUMPTIONS });
+    expect(findRoute).toHaveBeenCalledTimes(2);
+    expect(semResposta.metrics.vehicleTravelSeconds).toBe(40);
+
+    const porPares = evaluateGroupedSolution(scenario, stops, { findRoute: vi.fn(() => leg(20)) }, walking, { assumptions: DEFAULT_OPERATIONAL_ASSUMPTIONS });
+    expect(porPares.metrics.vehicleTravelSeconds).toBe(40);
+  });
+});

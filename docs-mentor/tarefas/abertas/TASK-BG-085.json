@@ -4,7 +4,7 @@
   "tipo": "BG",
   "titulo": "Laboratório: avaliar a sequência de paradas no A* por tempo mantendo a direção de chegada entre pernas; hoje cada perna começa sem aresta anterior e a conversão ou restrição na saída de uma parada pode sumir ou ser mal cobrada; afeta a receita Âncoras na Rota do Operador (ideia no registro docs-mentor/rascunhos/planejamentos/2026-10-15--registro-task-bg-081/README.md)",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,33 +15,311 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "15/10/26 20:36",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "16/10/26 19:59",
+  "commit_base": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - busca aceita estados de partida com custo inicial e devolve todos os estados de chegada da parada; nova timeAwareSequence avalia a sequencia inteira por camadas (programacao dinamica sobre o estado de chegada), com o caminho de cada perna reconstituido; trecho sem caminho fica sem caminho e a sequencia recomeca na parada seguinte",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts - retorno na saida da parada cobrado; restricao do OSM numa parada que cai no cruzamento respeitada; chegada mais cara que vence pelo trecho seguinte; soma das pernas igual ao total, sem custo sumido nem duplicado na fronteira",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts - findSequence(pontos): liga todos os pontos numa copia so da malha e chama timeAwareSequence; trecho sem caminho vai sozinho por pares (estimativa urbana), ponto fora da malha devolve null; evidencia 'osm-graph-time-astar-sequence'",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts - findSequence contra findRoute: igual quando nao ha conversao na parada, maior quando a saida exige retorno",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts - contrato RoadRoutingProvider ganha findSequence opcional; motores sem ele seguem por pares",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts - pede as pernas da sequencia de uma vez quando o provedor tem findSequence; senao, por pares como hoje",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts - avaliador usa a sequencia quando existe e cai nos pares quando o provedor nao tem ou devolve null"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Sair de uma parada no sentido contrario ao da chegada cobra o retorno (ou a volta no quarteirao, se mais barata), em vez de sair de graca",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts"
+      },
+      {
+        "texto": "Conversao proibida pelo OSM num cruzamento onde a parada cai nao fica permitida por ter uma parada ali",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts"
+      },
+      {
+        "texto": "Quando a chegada mais barata a uma parada torna o trecho seguinte mais caro, a sequencia escolhe a chegada que da o menor total",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts"
+      },
+      {
+        "texto": "A soma das pernas e o total da sequencia; nenhuma conversao some na fronteira nem e contada duas vezes; parcelas (deslocamento, conversoes, semaforos) conciliam",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts"
+      },
+      {
+        "texto": "A avaliacao agrupada e a da referencia humana usam a sequencia continua no motor A* por tempo; os outros motores e o modo individual continuam por pares",
+        "teste": "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts e __utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts"
+      },
+      {
+        "texto": "Gates tipos, lint, testes e build verdes",
+        "teste": "node mentor.mjs task gates TASK-BG-085 (Node 25, ROUTING_LAB_PYTHON)"
+      },
+      {
+        "texto": "Um trecho sem caminho na malha nao desfaz a continuidade dos outros: so ele vai por pares (estimativa urbana) e a sequencia recomeca na parada seguinte",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts e __utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts"
+      }
+    ],
+    "pedido_original": "Mantenedor, 16/10/26: 'BG-085: o A* por tempo manter a direcao de chegada entre um trecho e o seguinte.' Registro em docs-mentor/rascunhos/planejamentos/2026-10-15--registro-task-bg-081/README.md e onda 2 do plano-receita-A-E.md.",
+    "solucao_sugerida": "Avaliacao continua da sequencia (onda 2 do plano v2 do Codex): busca por sequencia com historico de transicoes.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Programacao dinamica sobre os estados de chegada (cada parada guarda o melhor custo por direcao de chegada; a perna seguinte parte de todos eles)",
+        "pegaria_o_caso": "sim: cobra retorno e restricao na saida e acha a chegada que vence pelo futuro, com o otimo exato para a ordem dada",
+        "custo": "generalizar a busca para varias partidas e varias chegadas; uma busca por perna, como hoje"
+      },
+      {
+        "pratica": "Encadear a perna seguinte so a partir da chegada da perna anterior (guloso), como o OSRM com continue_straight",
+        "pegaria_o_caso": "parcial: cobra o retorno, mas fixa a chegada mais barata e pode perder um total menor",
+        "custo": "menor; erra exatamente o caso 'chegada alternativa vence pelo futuro' da onda 2"
+      },
+      {
+        "pratica": "Usar o Valhalla /route com todas as paradas (ele trata pontos intermediarios nativamente)",
+        "pegaria_o_caso": "so no motor Valhalla; o A* por tempo continua sem",
+        "custo": "outro motor; fora do pedido"
+      },
+      {
+        "pratica": "Matriz com estados por direcao para as receitas escolherem a ordem (TSP com custos de conversao)",
+        "pegaria_o_caso": "sim, tambem na decisao da ordem",
+        "custo": "multiplica a matriz e muda todas as receitas; ondas 4 e 5 do plano"
+      }
+    ],
+    "problema_canonico": "Fastest path with turn costs over a fixed waypoint sequence (edge-based routing; dynamic programming over arrival states); relacionado a TSP com custos de conversao",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada no objetivo. Restrinjo ao avaliador agrupado (receitas e referencia humana): as receitas continuam escolhendo a ordem pela matriz de pares, e o modo individual segue a matriz; os dois ficam documentados como fora.",
+      "o_que_preocupa": "O tempo avaliado passa a divergir do custo interno das receitas (que ainda usa pares); e esperado e fica explicito no contrato 'objetivo da receita x regua comum'. Rodadas antigas do A* por tempo deixam de ser comparaveis.",
+      "o_que_existe_pronto_80_porcento": "searchByTime ja guarda o estado (no, no anterior, semaforo, restricao em andamento); falta partir de varios estados e devolver varias chegadas."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OSRM: grafo baseado em arestas com custo de conversao; nos pontos intermediarios, o parametro continue_straight decide se o retorno e permitido",
+        "GraphHopper: modo edge-based com custos de conversao; pass_through evita retorno nos pontos intermediarios, e heading/curbside fixam o lado de chegada",
+        "Valhalla: tipos de location (break, through, via) tratam pontos intermediarios na mesma rota"
+      ],
+      "motivo_descarte": "Os tres sao motores completos: resolveriam trocando o motor estudado, nao corrigindo o A* por tempo do laboratorio, cujos custos (sigmoide do OSRM, semaforos agrupados) sao o objeto da avaliacao. O Valhalla ja e outro motor da bancada. A ideia que importa deles (estado por aresta de chegada e continuidade nos pontos intermediarios) foi aplicada aqui.",
+      "o_que_resta_construir": "Matriz com estado por direcao para as receitas escolherem a ordem (ondas 4 e 5 do plano v2); findSequence no Valhalla, se quiser a mesma continuidade la."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "OSRM e GraphHopper (servidores de rota abertos) e o Valhalla local ja usado pela bancada",
+      "custo_estimado": "Sem licenca paga: OSRM (BSD) e GraphHopper (Apache 2.0)",
+      "dependencias_ou_infra": "Servidor proprio (Docker ou Java) com extrato OSM preparado; o laboratorio roda o A* por tempo no navegador e no Node, sem servidor",
+      "tempo_substituido": "Nenhum: trocar de motor nao corrige o A* por tempo; a mudanca aqui e de dias, nao semanas"
+    },
+    "impacto": "Laboratorio, motor A* por tempo: tempo avaliado das tentativas agrupadas e da referencia humana passa a incluir conversoes e retornos na saida das paradas. Nao muda o app, o A* do app, Local A*, Valhalla, o modo individual nem a matriz das receitas.",
+    "riscos": [
+      "Busca que precisa achar todas as chegadas de uma parada explora mais a malha; limitado ao numero de ruas que chegam ao no, e medido nos testes A-E se ficar lento.",
+      "Divergencia esperada entre o custo interno da receita (pares) e o tempo avaliado (continuo).",
+      "Rodadas do A* por tempo anteriores a esta tarefa deixam de ser comparaveis (data de corte)."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram manter a direcao de chegada entre pernas no A* por tempo; proponho a avaliacao continua so no avaliador agrupado, reaproveitando o estado que a busca ja guarda, e uma capacidade opcional no provedor. Y e menor que a onda 2 inteira (sem perfil de avaliacao, sem mudar receitas nem matriz).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Laboratorio com motor A* por tempo e a receita Ancoras na Rota do Operador num romaneio A-E: no dossie, conversoes e retornos na saida das paradas aparecem na perna seguinte.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": "ADR-012 (dimensionamento): 7 arquivos editados = G, sem divisao obrigatoria. ADR-013: testes com malhas sinteticas, sem rede.",
+    "reuso": {
+      "existentes": [
+        "searchByTime e o estado (no, no anterior, semaforo, restricao) de timeAwareAStar.ts",
+        "preparar() do TimeAwareRoadProvider (ligar todos os pontos numa copia da malha)",
+        "matchToGraph (src/utils/routing/match.ts)",
+        "evaluateGroupedSolution, usado tambem pela referencia humana"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "carregamento obrigatorio no planejamento",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "contratos de matriz dirigida, avaliacao neutra e objetivo da receita",
+          "origem": "docs-mentor/skills/solvers-de-roteirizacao"
+        },
+        {
+          "nome": "avaliacao-algoritmos-de-rota",
+          "motivo": "busca com estado e custo de conversao",
+          "origem": "docs-mentor/skills/avaliacao-algoritmos-de-rota"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "casos discriminatorios em malhas sinteticas",
+          "origem": ".mentor/skills/test-design"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho_humano": "M",
+      "tamanho_ia": "G",
+      "complexidade": "Alta",
+      "dimensao_dominante": "profundidade_raciocinio",
+      "perfil_modelo": "avancado",
+      "effort": "alto",
+      "justificativa": "Programacao dinamica sobre estados de busca com restricoes, semaforos e reconstituicao de pernas; os testes precisam provar o otimo e a conciliacao."
+    }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "16/10/26 21:47",
+      "commit_execucao": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+      "arvore_hash": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-085-tipos-1792198022574.log",
+      "chave_cache": "d9dc4caa57a2615b04e2286a163f83181c12615227a24f78316a15dc106a856a",
+      "digest_insumos": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .\n\nnpm warn Unknown project config \"allow-remote\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "executado_em": "16/10/26 21:47",
+      "commit_execucao": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+      "arvore_hash": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-085-lint-1792198049398.log",
+      "chave_cache": "225fd1a5d6e57abb09896e8c2a5c90bd17be2b10c6eaaa3f3afd2bae3f3e2f93",
+      "digest_insumos": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 test\n> vitest run\n\n... [13 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1225559) Warning: `--localstorage-file` was provided without a valid path\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "16/10/26 21:48",
+      "commit_execucao": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+      "arvore_hash": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-085-testes-1792198092932.log",
+      "chave_cache": "8c4fbad55f61e297c4c50caf46f764c3278d760b24db603e2c086524fec1e4b3",
+      "digest_insumos": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [23 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "16/10/26 21:48",
+      "commit_execucao": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+      "arvore_hash": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-085-build-1792198110508.log",
+      "chave_cache": "ae86bcff4f37bc74b3e00cb6e5ebc38cee1a70a33654570ee21160b502e5fa8e",
+      "digest_insumos": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor validou no laboratorio do worktree (npm run dev:lab) em 16/10/26 com o motor A* por tempo: no card, a receita agrupada Ancoras na Rota do Operador passou a mostrar 1 retorno (27 s) na saida de uma parada, que antes saia de graca; conversoes a direita e a esquerda seguem contadas; as receitas do modo individual (2-opt, Vizinho) seguem com 0 retornos, como previsto (avaliadas pela matriz de pares). Resposta: 'esta contabilizando conversoes normalmente'.",
+      "executado_em": "17/10/26 03:10",
+      "commit_execucao": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+      "arvore_hash": "c8e06b5acfca8f0fe0b8f7ef8663a06c57097c51",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "17/10/26 03:10",
+  "validacao_motivo": "Mantenedor validou no laboratorio do worktree (npm run dev:lab) em 16/10/26 com o motor A* por tempo: no card, a receita agrupada Ancoras na Rota do Operador passou a mostrar 1 retorno (27 s) na saida de uma parada, que antes saia de graca; conversoes a direita e a esquerda seguem contadas; as receitas do modo individual (2-opt, Vizinho) seguem com 0 retornos, como previsto (avaliadas pela matriz de pares). Resposta: 'esta contabilizando conversoes normalmente'.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "16/10/26 21:24",
+    "commit_base": "9bf3ea6044fa470baaa3901433b341dad53a99e9",
+    "digest_do_codigo": "f71c9ecef5956fb33592b91c4baf312bfe21fdfebc1b43d9ec59a8b31d9b25c6",
+    "duracao_ms": 2029,
+    "linhas_adicionadas": 428,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.test.ts",
+      "__utilidades-back-office__/routing-lab/core/evaluateGrouped.ts",
+      "__utilidades-back-office__/routing-lab/providers/localRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "habilidade:avaliacao-algoritmos-de-rota",
+      "padrao:TypeScript",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff da TASK-BG-085 desde 9bf3ea6: timeAwareAStar.ts (searchFrom, summarize, timeAwareSequence), timeAwareRoadProvider.ts (findSequence), contrato RoadRoutingProvider, evaluateGrouped.ts e os testes. Conferido que a tela e o dossie leem as pernas da tentativa e nao recalculam trechos por findRoute, e que nenhum invólucro do provedor descarta findSequence.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+        "linha": 447,
+        "problema": "A chave de chegada guardava so no anterior e restricao em andamento: uma chegada pela mesma rua com outro estado de semaforo era descartada, e o trecho seguinte podia pagar um semaforo que a outra chegada nao pagaria.",
+        "sugestao": "Incluir o grupo de semaforos na chave de chegada; a rotatoria ja sai do no anterior.",
+        "destino": "corrigir",
+        "motivo": null
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+        "linha": 415,
+        "problema": "Se uma rua que entra na parada nunca pode chegar (conversao proibida, rua sem ligacao), a busca do trecho so para quando a fila acaba e percorre o componente inteiro da malha.",
+        "sugestao": "Limitar a busca so se ficar lento em malha real; cortar antes muda o otimo.",
+        "destino": "descartar",
+        "motivo": "Medido: grade de 1.600 nos e 20 paradas, 188 ms na sequencia contra 173 ms nos pares; a malha do laboratorio e de bairro."
+      }
+    ]
+  }
 }

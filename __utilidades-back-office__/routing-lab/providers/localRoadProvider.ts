@@ -33,6 +33,12 @@ export interface RoadRoutingProvider {
   readonly providerId?: string;
   readonly profileId?: string;
   findRoute(from: Coordinate, to: Coordinate): RoadRouteSegment;
+  /**
+   * Opcional: os trechos de uma sequencia inteira, cada um partindo de como o veiculo chegou a parada
+   * anterior (TASK-BG-085). `null` quando nao da para avaliar a sequencia (ponto fora da malha, trecho
+   * sem caminho): quem chama volta a `findRoute` por pares. Motor sem o metodo segue por pares.
+   */
+  findSequence?(points: readonly Coordinate[]): RoadRouteSegment[] | null;
 }
 
 export interface LocalRoadProviderOptions {

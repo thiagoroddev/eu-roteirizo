@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| | | Nenhuma tarefa na fila | | | | | | |
+| 1 | `TASK-BG-085` | Laboratório: avaliar a sequência de paradas no A* por tempo mantendo a direção de chegada entre pernas; hoje cada perna começa sem aresta anterior e a conversão ou restrição na saída de uma parada pode sumir ou ser mal cobrada; afeta a receita Âncoras na Rota do Operador (ideia no registro docs-mentor/rascunhos/planejamentos/2026-10-15--registro-task-bg-081/README.md) | - | importante | normal | M/G | - | titulo-autossuficiente |

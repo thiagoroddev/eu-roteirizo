@@ -13,7 +13,7 @@ import { matchToGraph } from "../../../src/utils/routing/match";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate } from "../core/types";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
-import { DEFAULT_TIME_COSTS, prepareTimeSearch, timeAwareAStar, timeAwareOneToMany, type TimeAwareAStarResult, type TimeCosts, type TimeSearchContext } from "./timeAwareAStar";
+import { DEFAULT_TIME_COSTS, prepareTimeSearch, timeAwareAStar, timeAwareOneToMany, timeAwareSequence, type TimeAwareAStarResult, type TimeCosts, type TimeSearchContext } from "./timeAwareAStar";
 
 /** Chave de coordenada para o cache da matriz preparada (~1 cm). */
 const coordKey = (c: Coordinate): string => `${c.lat.toFixed(7)},${c.lng.toFixed(7)}`;
@@ -145,7 +145,40 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
     }
   }
 
-  private toSegment(from: Coordinate, to: Coordinate, graph: RoadGraph, result: TimeAwareAStarResult): RoadRouteSegment {
+  /**
+   * Trechos de uma sequencia inteira numa copia so da malha, cada um partindo de como o veiculo chegou a
+   * parada anterior (TASK-BG-085): retorno na saida pago, restricao do cruzamento respeitada, chegada
+   * escolhida pelo total. Trecho sem caminho vai sozinho por pares; ponto fora da malha: `null`, e o
+   * avaliador volta aos pares em todos.
+   */
+  public findSequence(points: readonly Coordinate[]): RoadRouteSegment[] | null {
+    if (points.length < 2) return [];
+    if (!this.graph || this.graph.coords.size === 0) return null;
+    let graph = this.graph;
+    const nodeOf = new Map<string, NodeId>();
+    for (const p of points) {
+      if (nodeOf.has(coordKey(p))) continue;
+      const match = matchToGraph(graph, p as LatLng);
+      if (!match) return null;
+      graph = match.graph;
+      nodeOf.set(coordKey(p), match.node);
+    }
+    const legs = timeAwareSequence(
+      graph,
+      points.map((p) => nodeOf.get(coordKey(p))!),
+      { signals: this.signals, costs: this.costs, context: this.context }
+    );
+    if (!legs) return null;
+    return legs.map((leg, i) => {
+      const from = points[i];
+      const to = points[i + 1];
+      // Ponto repetido ou trecho sem caminho na malha: so ele vai por pares (com a estimativa urbana, se ligada).
+      if ((from.lat === to.lat && from.lng === to.lng) || !leg.path) return this.findRoute(from, to);
+      return this.toSegment(from, to, graph, leg, "osm-graph-time-astar-sequence");
+    });
+  }
+
+  private toSegment(from: Coordinate, to: Coordinate, graph: RoadGraph, result: TimeAwareAStarResult, reason = "osm-graph-time-astar"): RoadRouteSegment {
     if (!result.path) return this.fallback(from, to);
     const streetNames = new Set<string>();
     for (let i = 0; i < result.path.length - 1; i++) {
@@ -161,7 +194,7 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
       isConnected: true,
       timeBreakdown: result.breakdown,
       timeEvents: result.events,
-      evidence: { source: "network", category: "network", providerId: this.providerId, profileId: this.profileId, reason: "osm-graph-time-astar", isNetworkProven: true, isCoincident: false },
+      evidence: { source: "network", category: "network", providerId: this.providerId, profileId: this.profileId, reason, isNetworkProven: true, isCoincident: false },
     };
   }
 }

@@ -138,3 +138,50 @@ describe("providers/trafficSignals.ts - semaforos do OSM", () => {
     expect([...result.ids]).toEqual([11, 12]);
   });
 });
+
+describe("providers/timeAwareRoadProvider.ts - sequencia com a direcao de chegada (TASK-BG-085)", () => {
+  // Paradas no meio das quadras da rua 1-6 (pontos fora dos nos viram nos sinteticos na aresta).
+  const P = at(40, 0);
+  const Q = at(110, 0);
+  const R = at(260, 0);
+
+  it("sem retorno na parada, os trechos sao os mesmos dos pares", () => {
+    const provider = new TimeAwareRoadProvider(graph, { signals: new Set() });
+    const legs = provider.findSequence([P, Q, R])!;
+
+    expect(legs).toHaveLength(2);
+    expect(legs[0].durationSeconds).toBeCloseTo(provider.findRoute(P, Q).durationSeconds, 6);
+    expect(legs[1].durationSeconds).toBeCloseTo(provider.findRoute(Q, R).durationSeconds, 6);
+    expect(legs.every((l) => l.evidence?.reason === "osm-graph-time-astar-sequence")).toBe(true);
+  });
+
+  it("voltar pelo caminho de chegada paga o retorno na parada, que o par isolado nao pagava", () => {
+    const provider = new TimeAwareRoadProvider(graph, { signals: new Set() });
+    const isolated = provider.findRoute(Q, P);
+    const [, back] = provider.findSequence([P, Q, P])!;
+
+    expect(isolated.timeBreakdown?.uTurns.count).toBe(0);
+    expect(back.timeBreakdown?.uTurns.count).toBe(1);
+    expect(back.durationSeconds).toBeCloseTo(isolated.durationSeconds + back.timeBreakdown!.uTurns.seconds, 6);
+    expect(back.distanceMeters).toBeCloseTo(isolated.distanceMeters, 6);
+  });
+
+  it("trecho sem caminho vai sozinho por pares, com a estimativa urbana; os outros seguem a sequencia", () => {
+    // Rua isolada a leste, sem ligacao com a malha principal.
+    const ilha = (x: number): OsmElement => ({ type: "way", nodes: [101, 102], geometry: [at(x, 900), at(x + 100, 900)].map((c) => ({ lat: c.lat, lon: c.lng })), tags: { highway: "residential" } });
+    const comIlha = buildGraph([way([1, 2, 3, 4, 5, 6]), way([1, 7, 8, 9]), ilha(600)]);
+    const provider = new TimeAwareRoadProvider(comIlha, { signals: new Set(), fallbackOnUnreachable: true });
+    const I = at(650, 900);
+    const legs = provider.findSequence([P, Q, P, I])!;
+
+    expect(legs).toHaveLength(3);
+    expect(legs[1].timeBreakdown?.uTurns.count).toBe(1);
+    expect(legs[1].evidence?.reason).toBe("osm-graph-time-astar-sequence");
+    expect(legs[2].evidence?.isNetworkProven).toBe(false);
+    expect(legs[2].evidence?.reason).toBe("unreachable-fallback-urban-estimate");
+  });
+
+  it("sem malha nao avalia a sequencia: o avaliador volta aos pares", () => {
+    expect(new TimeAwareRoadProvider(null).findSequence([P, Q])).toBeNull();
+  });
+});

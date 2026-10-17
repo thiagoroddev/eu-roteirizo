@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { buildGraph, type NodeId, type OsmElement, type RoadGraph } from "../../../src/utils/routing/graph";
-import { timeAwareAStar, timeAwareOneToMany, DEFAULT_TIME_COSTS } from "./timeAwareAStar";
+import { timeAwareAStar, timeAwareOneToMany, timeAwareSequence, DEFAULT_TIME_COSTS, type TimeAwareAStarResult } from "./timeAwareAStar";
 import { CROSSING_WAYS, MEDIAN_WAYS, restriction } from "../../../src/__tests__/utils/routing/__fixtures__/turnRestrictionGraphs";
 
 /**
@@ -268,5 +268,126 @@ describe("providers/timeAwareAStar.ts - A* por tempo (TASK-SPIKE-006)", () => {
 
     expect(result.path).toBeNull();
     expect(result.durationSeconds).toBe(Infinity);
+  });
+});
+
+/** Segundos que a busca minimiza num trecho: tempo mais as protecoes (curva fechada, via sem carro). */
+const searchSeconds = (legs: readonly TimeAwareAStarResult[]): number => legs.reduce((t, l) => t + l.durationSeconds + l.breakdown.protections.seconds, 0);
+
+describe("providers/timeAwareAStar.ts - sequencia com a direcao de chegada (TASK-BG-085)", () => {
+  /** Rua reta de mao dupla 1 - 2 - 3, sem outra saida: a parada 2 fica no meio da quadra. */
+  const LINE_PTS: Pts = { 1: [0, 0], 2: [100, 0], 3: [200, 0] };
+  const line = (): RoadGraph => graphOf(LINE_PTS, [[[1, 2, 3]]]);
+
+  it("sem conversao na parada, da o mesmo que os trechos calculados um a um", () => {
+    const graph = line();
+    const legs = timeAwareSequence(graph, [1, 2, 3], opts())!;
+
+    expect(legs.map((l) => l.path)).toEqual([
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(legs[0].durationSeconds).toBeCloseTo(timeAwareAStar(graph, 1, 2, opts()).durationSeconds, 9);
+    expect(legs[1].durationSeconds).toBeCloseTo(timeAwareAStar(graph, 2, 3, opts()).durationSeconds, 9);
+  });
+
+  it("sair da parada no sentido contrario ao da chegada paga o retorno, que o trecho isolado nao pagava", () => {
+    const graph = line();
+    const isolated = timeAwareAStar(graph, 2, 1, opts());
+    const [, back] = timeAwareSequence(graph, [1, 2, 1], opts())!;
+
+    expect(isolated.breakdown.uTurns.count).toBe(0);
+    expect(back.path).toEqual([2, 1]);
+    expect(back.breakdown.uTurns.count).toBe(1);
+    expect(back.breakdown.uTurns.seconds).toBeGreaterThanOrEqual(DEFAULT_TIME_COSTS.uTurnSeconds);
+    expect(back.durationSeconds).toBeCloseTo(isolated.durationSeconds + back.breakdown.uTurns.seconds, 9);
+    // O retorno e um evento do trecho seguinte, na posicao da parada.
+    expect(back.events.map((e) => e.kind)).toEqual(["uTurn"]);
+    expect(back.events[0].atSeconds).toBe(0);
+    expect(back.events[0].position).toEqual(graph.coords.get(2));
+  });
+
+  it("conversao proibida no cruzamento onde a parada cai continua proibida", () => {
+    // Proibido virar a esquerda de 10 (vindo de 1) para 20 em X (2). Parada em X.
+    const graph = buildGraph([...CROSSING_WAYS, restriction(1, { restriction: "no_left_turn" }, 10, { type: "node", ref: 2 }, 20)]);
+    const isolated = timeAwareAStar(graph, 2, 3, opts());
+    const legs = timeAwareSequence(graph, [1, 2, 3], opts())!;
+
+    expect(isolated.path).toEqual([2, 3]);
+    expect(legs.map((l) => l.path)).toEqual([
+      [1, 2],
+      [2, 4, 5, 3],
+    ]);
+  });
+
+  it("escolhe a chegada mais cara quando ela deixa o trecho seguinte mais barato", () => {
+    // De S (1) a parada B (2), e depois para oeste ate C (0). Chegar direto de 1 obriga a retornar em B
+    // (a volta da quadra 1 -> 4 -> 5 -> 3 e mao unica); contornar a quadra e chegar pelo leste deixa a
+    // saida para C em frente.
+    const pts: Pts = { 0: [-100, 0], 1: [0, 0], 2: [100, 0], 3: [200, 0], 4: [0, 50], 5: [200, 50] };
+    const graph = graphOf(pts, [[[0, 1, 2, 3]], [[1, 4, 5, 3], { oneway: "yes" }]]);
+    const isolated = timeAwareAStar(graph, 1, 2, opts());
+    const legs = timeAwareSequence(graph, [1, 2, 0], opts())!;
+
+    expect(isolated.path).toEqual([1, 2]);
+    expect(legs[0].path).toEqual([1, 4, 5, 3, 2]);
+    expect(legs[1].path).toEqual([2, 1, 0]);
+    expect(legs[1].breakdown.uTurns.count).toBe(0);
+    // O primeiro trecho paga mais que o isolado: a chegada mais barata nao foi a escolhida.
+    expect(legs[0].durationSeconds).toBeGreaterThan(isolated.durationSeconds);
+  });
+
+  it("cada trecho concilia: distancia, parcelas e eventos somam o trecho, sem custo duplicado na fronteira", () => {
+    const rand = seeded(85);
+    for (let round = 0; round < 6; round++) {
+      const { graph, signals, size } = randomGrid(rand);
+      const stops = [1, 1 + Math.floor(rand() * size), 1 + Math.floor(rand() * size), size];
+      const legs = timeAwareSequence(graph, stops, opts(signals));
+      if (!legs) continue;
+      expect(legs).toHaveLength(stops.length - 1);
+      legs.forEach((leg, i) => {
+        if (stops[i] === stops[i + 1]) {
+          expect(leg.durationSeconds).toBe(0);
+          return;
+        }
+        if (!leg.path) return; // trecho sem caminho: so ele cai fora da sequencia
+        expect(leg.path![0]).toBe(stops[i]);
+        expect(leg.path![leg.path!.length - 1]).toBe(stops[i + 1]);
+        const b = leg.breakdown;
+        const parts = b.travel.seconds + b.straight.seconds + b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds + b.signals.seconds;
+        expect(parts).toBeCloseTo(leg.durationSeconds, 6);
+        const eventSeconds = leg.events.reduce((t, e) => t + e.seconds, 0);
+        expect(eventSeconds).toBeCloseTo(b.signals.seconds + b.rightTurns.seconds + b.leftTurns.seconds + b.uTurns.seconds, 6);
+      });
+      // A sequencia nunca e mais barata para a busca do que a soma dos trechos isolados, que nao pagam a saida.
+      const isolated = stops.slice(1).map((to, i) => (to === stops[i] ? null : timeAwareAStar(graph, stops[i], to, opts(signals))));
+      if (isolated.every((r) => r === null || r.path) && legs.every((l) => l.path)) {
+        expect(searchSeconds(legs)).toBeGreaterThanOrEqual(searchSeconds(isolated.filter((r): r is TimeAwareAStarResult => r !== null)) - 1e-6);
+      }
+    }
+  });
+
+  it("trecho sem caminho fica sozinho fora da sequencia; os outros continuam pagando a saida", () => {
+    // Duas ruas sem ligacao: 1 - 2 - 3 e 11 - 12 - 13. A parada 12 nao se alcanca a partir de 2.
+    const pts: Pts = { 1: [0, 0], 2: [100, 0], 3: [200, 0], 11: [0, 500], 12: [100, 500], 13: [200, 500] };
+    const graph = graphOf(pts, [[[1, 2, 3]], [[11, 12, 13]]]);
+    const legs = timeAwareSequence(graph, [1, 2, 1, 12, 11], opts())!;
+
+    expect(legs).toHaveLength(4);
+    expect(legs[1].breakdown.uTurns.count).toBe(1); // a cadeia antes do trecho desligado continua contínua
+    expect(legs[2].path).toBeNull();
+    expect(legs[2].durationSeconds).toBe(Infinity);
+    // Depois do trecho desligado, a parada 12 recomeça sem direcao de chegada: sair para 11 nao paga retorno.
+    expect(legs[3].path).toEqual([12, 11]);
+    expect(legs[3].breakdown.uTurns.count).toBe(0);
+  });
+
+  it("paradas repetidas dao trecho vazio e ponta fora da malha devolve null", () => {
+    const graph = line();
+    const legs = timeAwareSequence(graph, [1, 2, 2, 3], opts())!;
+
+    expect(legs.map((l) => l.durationSeconds > 0)).toEqual([true, false, true]);
+    expect(timeAwareSequence(graph, [1, 999], opts())).toBeNull();
+    expect(timeAwareSequence(graph, [2], opts())).toEqual([]);
   });
 });

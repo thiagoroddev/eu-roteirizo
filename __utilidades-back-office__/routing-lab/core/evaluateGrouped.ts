@@ -305,12 +305,15 @@ export const evaluateGroupedSolution = (
       });
     }
 
-    // Calcular pernas viárias entre cada par consecutivo de hops
+    // Pernas viárias entre cada par consecutivo de hops. O motor que avalia a sequência inteira faz cada perna
+    // partir de como o veículo chegou à parada anterior (TASK-BG-085); sem ele, ou sem resposta, por pares.
+    const sequence = roadProvider.findSequence?.(hops.map((h) => h.coordinate)) ?? null;
+    const sequenceLegs = sequence && sequence.length === hops.length - 1 ? sequence : null;
     for (let i = 0; i < hops.length - 1; i++) {
       const fromHop = hops[i];
       const toHop = hops[i + 1];
 
-      const segment: RoadRouteSegment = roadProvider.findRoute(fromHop.coordinate, toHop.coordinate);
+      const segment: RoadRouteSegment = sequenceLegs?.[i] ?? roadProvider.findRoute(fromHop.coordinate, toHop.coordinate);
 
       const leg: RouteLeg = {
         fromDeliveryId: fromHop.isExternal ? null : fromHop.fromDeliveryId,

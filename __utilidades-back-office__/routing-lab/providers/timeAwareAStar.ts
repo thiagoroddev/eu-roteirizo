@@ -235,12 +235,107 @@ export const prepareTimeSearch = (graph: RoadGraph, signals: ReadonlySet<NodeId>
 
 const NO_PATH = (): TimeAwareAStarResult => ({ path: null, distanceMeters: Infinity, durationSeconds: Infinity, breakdown: emptyBreakdown(), events: [] });
 
+/** Estado da busca: a conversao, o semaforo e a restricao em andamento dependem de como se chegou ao no. */
+interface SearchState {
+  readonly node: NodeId;
+  readonly fromNode: NodeId | null;
+  readonly cluster: number | null;
+  readonly inboundRoundabout: boolean;
+  /** Restricao do OSM com via por uma via em andamento (TASK-BG-019). */
+  readonly pending: string | null;
+}
+
+/** Partida da busca com o custo ja acumulado (a chegada a parada anterior, na sequencia). */
+interface SearchSource {
+  readonly state: SearchState;
+  readonly g: number;
+}
+
+/** Um jeito de chegar a um destino: o estado, o custo de busca e o trecho desde a partida usada. */
+interface Arrival {
+  readonly state: SearchState;
+  /** Custo de busca acumulado: segundos mais as protecoes (o que a busca minimiza). */
+  readonly g: number;
+  /** Indice da partida (em `sources`) de onde o trecho saiu. */
+  readonly source: number;
+  readonly path: NodeId[];
+  readonly steps: Step[];
+}
+
+const keyOf = (s: SearchState): string => `${s.node}|${s.fromNode ?? ""}|${s.cluster ?? ""}|${s.pending ?? ""}`;
+
+const startState = (node: NodeId, context: TimeSearchContext): SearchState => ({ node, fromNode: null, cluster: context.clusterOf.get(node) ?? null, inboundRoundabout: false, pending: null });
+
 /**
- * Busca por tempo de `startId` ate cada no de `goals`. Com `heuristicGoal`, A* guiado por ele (um destino
- * so); sem, Dijkstra um-para-muitos: o primeiro estado de cada destino que sai da fila e o otimo, e a busca
- * para quando todos os destinos sairam.
+ * Parcelas, eventos e totais de um trecho ja escolhido. `prevNode` e o no de onde o veiculo chegou ao
+ * inicio do trecho (a parada anterior, na sequencia): so da nome a rua da primeira conversao.
  */
-const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<NodeId>, costs: TimeCosts, context: TimeSearchContext, heuristicGoal: LatLng | null): Map<NodeId, TimeAwareAStarResult> => {
+const summarize = (graph: RoadGraph, costs: TimeCosts, path: NodeId[], steps: readonly Step[], prevNode: NodeId | null): TimeAwareAStarResult => {
+  const { coords, adj } = graph;
+  const breakdown = emptyBreakdown();
+  let distanceMeters = 0;
+  let durationSeconds = 0;
+  const turnBucket: Record<TurnKind, TimeComponent> = { straight: breakdown.straight, right: breakdown.rightTurns, left: breakdown.leftTurns, uTurn: breakdown.uTurns };
+  const events: TimeEvent[] = [];
+  const streetOf = (a: NodeId | null | undefined, b: NodeId | undefined): string | undefined =>
+    a === undefined || a === null || b === undefined ? undefined : adj.get(a)?.find((e) => e.to === b)?.wayName;
+  steps.forEach((s, i) => {
+    // O passo i sai de path[i] para path[i + 1]: a conversao acontece em path[i], o semaforo em path[i + 1].
+    if (s.turn) {
+      turnBucket[s.turn.kind].count += 1;
+      turnBucket[s.turn.kind].seconds += s.turn.seconds;
+      if (s.turn.kind !== "straight") {
+        events.push({
+          kind: s.turn.kind,
+          seconds: s.turn.seconds,
+          atMeters: distanceMeters,
+          atSeconds: durationSeconds,
+          position: coords.get(path[i])!,
+          fromStreet: streetOf(i === 0 ? prevNode : path[i - 1], path[i]),
+          toStreet: streetOf(path[i], path[i + 1]),
+        });
+      }
+    }
+    distanceMeters += s.meters;
+    breakdown.travel.count += 1;
+    breakdown.travel.seconds += s.travelSeconds;
+    if (s.signalCharged) {
+      breakdown.signals.count += 1;
+      breakdown.signals.seconds += costs.signalSeconds;
+      events.push({
+        kind: "signal",
+        seconds: costs.signalSeconds,
+        atMeters: distanceMeters,
+        atSeconds: durationSeconds + s.seconds - costs.signalSeconds,
+        position: coords.get(path[i + 1])!,
+        toStreet: streetOf(path[i], path[i + 1]),
+      });
+    }
+    breakdown.protections.count += s.protections;
+    breakdown.protections.seconds += s.searchPenalty;
+    durationSeconds += s.seconds;
+  });
+  return { path, distanceMeters, durationSeconds, breakdown, events };
+};
+
+/**
+ * Busca por tempo a partir de `sources` ate os `goals`. Com `heuristicGoal`, A* guiado por ele (um destino
+ * so); sem, Dijkstra um-para-muitos.
+ *
+ * `allArrivals` falso: so a melhor chegada de cada destino, e a busca para quando todos sairam da fila.
+ * Verdadeiro (um destino so): guarda a melhor chegada por estado de chegada (no anterior, restricao em
+ * andamento e semaforo) e segue ate cada rua que entra no destino ter chegado ou a fila acabar. E o que a sequencia
+ * precisa: a chegada mais barata pode deixar o trecho seguinte mais caro (TASK-BG-085).
+ */
+const searchFrom = (
+  graph: RoadGraph,
+  sources: readonly SearchSource[],
+  goals: ReadonlySet<NodeId>,
+  costs: TimeCosts,
+  context: TimeSearchContext,
+  heuristicGoal: LatLng | null,
+  allArrivals: boolean
+): Map<NodeId, Arrival[]> => {
   const { coords, adj } = graph;
   const { junctions, clusterOf, centroids } = context;
   const maxSpeed = (costs.baseSpeedKmH * Math.max(1, ...Object.values(costs.classSpeedFactors)) * 1000) / 3600;
@@ -292,33 +387,39 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
     return { seconds, searchPenalty, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster, protections };
   };
 
-  interface State {
-    readonly node: NodeId;
-    readonly fromNode: NodeId | null;
-    readonly cluster: number | null;
-    readonly inboundRoundabout: boolean;
-    /** Restricao do OSM com via por uma via em andamento (TASK-BG-019). */
-    readonly pending: string | null;
-  }
-  interface Frontier extends State {
+  interface Frontier extends SearchState {
     readonly priority: number;
   }
-  const keyOf = (s: State): string => `${s.node}|${s.fromNode ?? ""}|${s.cluster ?? ""}|${s.pending ?? ""}`;
 
-  const results = new Map<NodeId, TimeAwareAStarResult>();
-  if (!coords.has(startId)) return results;
+  const results = new Map<NodeId, Arrival[]>();
   const pending = new Set([...goals].filter((g) => coords.has(g)));
-  const start: State = { node: startId, fromNode: null, cluster: clusterOf.get(startId) ?? null, inboundRoundabout: false, pending: null };
-  const gScore = new Map<string, number>([[keyOf(start), 0]]);
-  const cameFrom = new Map<string, { prev: State; step: Step }>();
-  const settled = new Set<string>();
+  const gScore = new Map<string, number>();
+  /** Partida de cada chave de estado inicial; duas partidas no mesmo estado ficam com a mais barata. */
+  const sourceOf = new Map<string, number>();
   const open = new MinHeap<Frontier>((a, b) => a.priority - b.priority);
-  open.push({ ...start, priority: heuristic(startId) });
+  sources.forEach((source, index) => {
+    if (!coords.has(source.state.node)) return;
+    const key = keyOf(source.state);
+    if (source.g >= (gScore.get(key) ?? Infinity)) return;
+    gScore.set(key, source.g);
+    sourceOf.set(key, index);
+    open.push({ ...source.state, priority: source.g + heuristic(source.state.node) });
+  });
+  if (open.size === 0) return results;
+  const cameFrom = new Map<string, { prev: SearchState; step: Step }>();
+  const settled = new Set<string>();
 
-  const finish = (best: State): TimeAwareAStarResult => {
+  // So no modo de todas as chegadas: as ruas que entram no destino e as que ja chegaram.
+  const goal = allArrivals ? [...pending][0] : undefined;
+  const entering = new Set<NodeId>();
+  if (goal !== undefined) for (const [from, edges] of adj) if (edges.some((e) => e.to === goal)) entering.add(from);
+  const arrived = new Set<NodeId>();
+  const arrivalKeys = new Set<string>();
+
+  const trace = (best: SearchState, g: number): Arrival => {
     const path: NodeId[] = [best.node];
     const steps: Step[] = [];
-    let cursor: State = best;
+    let cursor: SearchState = best;
     for (;;) {
       const link = cameFrom.get(keyOf(cursor));
       if (!link) break;
@@ -326,49 +427,7 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
       path.unshift(link.prev.node);
       cursor = link.prev;
     }
-    const breakdown = emptyBreakdown();
-    let distanceMeters = 0;
-    let durationSeconds = 0;
-    const turnBucket: Record<TurnKind, TimeComponent> = { straight: breakdown.straight, right: breakdown.rightTurns, left: breakdown.leftTurns, uTurn: breakdown.uTurns };
-    const events: TimeEvent[] = [];
-    const streetOf = (a: NodeId | undefined, b: NodeId | undefined): string | undefined => (a === undefined || b === undefined ? undefined : adj.get(a)?.find((e) => e.to === b)?.wayName);
-    steps.forEach((s, i) => {
-      // O passo i sai de path[i] para path[i + 1]: a conversao acontece em path[i], o semaforo em path[i + 1].
-      if (s.turn) {
-        turnBucket[s.turn.kind].count += 1;
-        turnBucket[s.turn.kind].seconds += s.turn.seconds;
-        if (s.turn.kind !== "straight") {
-          events.push({
-            kind: s.turn.kind,
-            seconds: s.turn.seconds,
-            atMeters: distanceMeters,
-            atSeconds: durationSeconds,
-            position: coords.get(path[i])!,
-            fromStreet: streetOf(path[i - 1], path[i]),
-            toStreet: streetOf(path[i], path[i + 1]),
-          });
-        }
-      }
-      distanceMeters += s.meters;
-      breakdown.travel.count += 1;
-      breakdown.travel.seconds += s.travelSeconds;
-      if (s.signalCharged) {
-        breakdown.signals.count += 1;
-        breakdown.signals.seconds += costs.signalSeconds;
-        events.push({
-          kind: "signal",
-          seconds: costs.signalSeconds,
-          atMeters: distanceMeters,
-          atSeconds: durationSeconds + s.seconds - costs.signalSeconds,
-          position: coords.get(path[i + 1])!,
-          toStreet: streetOf(path[i], path[i + 1]),
-        });
-      }
-      breakdown.protections.count += s.protections;
-      breakdown.protections.seconds += s.searchPenalty;
-      durationSeconds += s.seconds;
-    });
-    return { path, distanceMeters, durationSeconds, breakdown, events };
+    return { state: best, g, source: sourceOf.get(keyOf(cursor)) ?? 0, path, steps };
   };
 
   while (open.size > 0 && pending.size > 0) {
@@ -377,12 +436,23 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
     const curKey = keyOf(current);
     if (settled.has(curKey)) continue;
     settled.add(curKey);
-    if (pending.has(current.node)) {
-      results.set(current.node, finish(current));
-      pending.delete(current.node);
-      if (pending.size === 0) break;
-    }
     const curG = gScore.get(curKey) ?? Infinity;
+    if (pending.has(current.node)) {
+      if (!allArrivals) {
+        results.set(current.node, [trace(current, curG)]);
+        pending.delete(current.node);
+        if (pending.size === 0) break;
+      } else {
+        // O estado inteiro de chegada (rotatoria sai do no anterior): a saida depende de todos eles.
+        const arrivalKey = `${current.fromNode ?? ""}|${current.pending ?? ""}|${current.cluster ?? ""}`;
+        if (!arrivalKeys.has(arrivalKey)) {
+          arrivalKeys.add(arrivalKey);
+          results.set(current.node, [...(results.get(current.node) ?? []), trace(current, curG)]);
+          if (current.fromNode !== null) arrived.add(current.fromNode);
+          if ([...entering].every((n) => arrived.has(n))) break;
+        }
+      }
+    }
 
     for (const edge of adj.get(current.node) ?? []) {
       if (!coords.has(edge.to)) continue;
@@ -391,7 +461,7 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
       const wayStep = advanceWayRestriction(graph, current.pending, current.fromNode, current.node, edge.to);
       if (!wayStep.allowed) continue;
       const s = step(current.fromNode, current.node, edge, current.cluster, current.inboundRoundabout);
-      const next: State = { node: edge.to, fromNode: current.node, cluster: s.nextCluster, inboundRoundabout: edge.isRoundabout === true, pending: wayStep.pending };
+      const next: SearchState = { node: edge.to, fromNode: current.node, cluster: s.nextCluster, inboundRoundabout: edge.isRoundabout === true, pending: wayStep.pending };
       const nextKey = keyOf(next);
       if (settled.has(nextKey)) continue;
       const tentative = curG + s.seconds + s.searchPenalty;
@@ -401,6 +471,15 @@ const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<Node
         open.push({ ...next, priority: tentative + heuristic(edge.to) });
       }
     }
+  }
+  return results;
+};
+
+/** Busca de um no de partida, sem historia: a melhor chegada de cada destino ja com parcelas e eventos. */
+const searchByTime = (graph: RoadGraph, startId: NodeId, goals: ReadonlySet<NodeId>, costs: TimeCosts, context: TimeSearchContext, heuristicGoal: LatLng | null): Map<NodeId, TimeAwareAStarResult> => {
+  const results = new Map<NodeId, TimeAwareAStarResult>();
+  for (const [node, [best]] of searchFrom(graph, [{ state: startState(startId, context), g: 0 }], goals, costs, context, heuristicGoal, false)) {
+    results.set(node, summarize(graph, costs, best.path, best.steps, null));
   }
   return results;
 };
@@ -423,4 +502,73 @@ export const timeAwareOneToMany = (graph: RoadGraph, startId: NodeId, goals: Rea
   const costs = options.costs ?? DEFAULT_TIME_COSTS;
   const context = options.context ?? prepareTimeSearch(graph, options.signals, costs);
   return searchByTime(graph, startId, goals, costs, context, null);
+};
+
+/**
+ * Sequencia de paradas avaliada de uma vez (TASK-BG-085). Cada trecho parte de como o veiculo chegou a
+ * parada anterior: sair no sentido contrario paga o retorno, e a conversao proibida num cruzamento onde a
+ * parada cai continua proibida. Programacao dinamica sobre o estado de chegada: cada parada guarda a melhor
+ * chegada por rua de chegada, o trecho seguinte parte de todas, e no fim vence o menor total, mesmo que
+ * uma chegada mais cara num trecho torne o seguinte mais barato.
+ *
+ * Devolve um resultado por trecho (`nodes.length - 1`), na ordem; paradas iguais em seguida dao trecho
+ * vazio. Trecho sem caminho volta sem caminho (`path: null`) e so ele: a sequencia recomeca na parada
+ * seguinte sem direcao de chegada, para um trecho desligado nao desfazer a continuidade dos outros.
+ * Ponta fora da malha: `null` (quem chama decide voltar aos pares).
+ */
+export const timeAwareSequence = (graph: RoadGraph, nodes: readonly NodeId[], options: TimeAwareAStarOptions): TimeAwareAStarResult[] | null => {
+  if (nodes.some((n) => !graph.coords.has(n))) return null;
+  if (nodes.length < 2) return [];
+  const costs = options.costs ?? DEFAULT_TIME_COSTS;
+  const prepared = options.context ?? prepareTimeSearch(graph, options.signals, costs);
+  const context = { ...prepared, junctions: options.junctions ?? prepared.junctions };
+
+  interface Entry {
+    readonly state: SearchState;
+    readonly g: number;
+    /** Trecho que chegou aqui e a entrada da camada anterior de onde saiu. */
+    readonly back: { readonly prev: number; readonly path: NodeId[]; readonly steps: Step[]; readonly prevNode: NodeId | null } | null;
+  }
+  const legs: TimeAwareAStarResult[] = new Array(nodes.length - 1);
+  /** Camadas da cadeia em curso; a camada i e a parada `chainStart + i`. */
+  let layers: Entry[][] = [[{ state: startState(nodes[0], context), g: 0, back: null }]];
+  let chainStart = 0;
+  /** Fecha a cadeia em curso: a melhor chegada a ultima parada e, de tras para frente, os trechos dela. */
+  const closeChain = (): void => {
+    const last = layers[layers.length - 1];
+    let index = last.reduce((best, e, i) => (e.g < last[best].g ? i : best), 0);
+    for (let i = layers.length - 1; i > 0; i--) {
+      const back = layers[i][index].back!;
+      legs[chainStart + i - 1] = summarize(graph, costs, back.path, back.steps, back.prevNode);
+      index = back.prev;
+    }
+  };
+
+  for (let k = 1; k < nodes.length; k++) {
+    const previous = layers[layers.length - 1];
+    if (nodes[k] === nodes[k - 1]) {
+      layers.push(previous.map((e, i) => ({ state: e.state, g: e.g, back: { prev: i, path: [nodes[k]], steps: [], prevNode: e.state.fromNode } })));
+      continue;
+    }
+    const arrivals =
+      searchFrom(
+        graph,
+        previous.map((e) => ({ state: e.state, g: e.g })),
+        new Set([nodes[k]]),
+        costs,
+        context,
+        graph.coords.get(nodes[k])!,
+        true
+      ).get(nodes[k]) ?? [];
+    if (arrivals.length === 0) {
+      closeChain();
+      legs[k - 1] = NO_PATH();
+      layers = [[{ state: startState(nodes[k], context), g: 0, back: null }]];
+      chainStart = k;
+      continue;
+    }
+    layers.push(arrivals.map((a) => ({ state: a.state, g: a.g, back: { prev: a.source, path: a.path, steps: a.steps, prevNode: previous[a.source].state.fromNode } })));
+  }
+  closeChain();
+  return legs;
 };
