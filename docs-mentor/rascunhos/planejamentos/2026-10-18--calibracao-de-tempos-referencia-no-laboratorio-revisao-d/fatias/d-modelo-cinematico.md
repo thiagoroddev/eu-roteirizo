@@ -6,7 +6,7 @@ A, B e C fornecem régua, persistência de observações e comparação empíric
 
 Em 18/10/26, o usuário pediu que o plano fosse atualizado e autorizou prosseguir. O corpo do card deve exibir automaticamente o cálculo; o cadastro e a consulta de registros observados ficam exclusivamente no modal aberto por um botão no cabeçalho, ao lado de Copiar.
 
-A TASK-RF-104/C foi implementada e validada, mas ainda está em execução no Mentor e no seu worktree. D toca LegInspector e só pode ser iniciada em sua própria tarefa/worktree depois da integração de C. Esta restrição mantém a regra de uma tarefa por ramo e evita misturar as duas fatias.
+A TASK-RF-104/C está concluída, integrada e enviada no commit 3189e52. D foi cadastrada como RF-75/TASK-RF-105 e será executada em ramo/worktree próprios. A limpeza automática do worktree antigo de C ficou pendente devido a um experimento de outra sessão na pasta principal; isso não bloqueia D.
 
 ## Problema
 

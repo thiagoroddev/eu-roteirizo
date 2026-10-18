@@ -1,5 +1,5 @@
 {
-  "versao": 1,
+  "versao": 2,
   "muda": [
     "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts - modelo puro de movimento com limite de velocidade, aceleração, cruzeiro e frenagem",
     "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts - limites, valores numéricos, entradas inválidas e trecho sem cruzeiro",
@@ -78,20 +78,18 @@
   ],
   "dependencias_novas": [],
   "proporcionalidade": "Quatro arquivos de produção e três testes mantidos, sete no total: carga G abaixo do limite XG. Cálculo, apresentação e localização modal do registro formam uma única experiência comparativa e precisam de validação conjunta.",
-  "decisoes_aplicaveis": {
-    "itens": [
-      {
-        "adr": "ADR-012",
-        "aplicacao": "Sete arquivos mantidos ficam na faixa G; a fatia é coesa porque os três valores e o modal compõem o mesmo inspetor de comparação.",
-        "excecoes": null
-      },
-      {
-        "adr": "ADR-013",
-        "aplicacao": "Testes são puros ou usam mocks locais; nenhuma rede externa.",
-        "excecoes": null
-      }
-    ]
-  },
+  "decisoes_aplicaveis": [
+    {
+      "adr": "ADR-012",
+      "aplicacao": "Sete arquivos mantidos ficam na faixa G; a fatia é coesa porque os três valores e o modal compõem o mesmo inspetor de comparação.",
+      "excecoes": null
+    },
+    {
+      "adr": "ADR-013",
+      "aplicacao": "Testes são puros ou usam mocks locais; nenhuma rede externa.",
+      "excecoes": null
+    }
+  ],
   "reuso": {
     "existentes": [
       "core/types.ts: RouteLeg, TimeBreakdown e breakdown de eventos",
@@ -116,6 +114,11 @@
   },
   "habilidades": {
     "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Preservar plano geral e individual, contratos de reuso e execução em ondas.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      },
       {
         "nome": "solvers-de-roteirizacao",
         "motivo": "Preservar separação entre previsão do motor, referência cinemática e ranking.",
@@ -175,7 +178,9 @@
     ".mentor/skills/ui-design/SKILL.md",
     "docs-mentor/padroes-de-stack/react.md",
     "docs-mentor/padroes-de-stack/tailwind.md",
-    "docs-mentor/padroes-de-stack/vitest.md"
+    "docs-mentor/padroes-de-stack/vitest.md",
+    ".mentor/skills/planejamento/SKILL.md",
+    ".mentor/processos/planejamento.md"
   ],
   "meio_de_validacao": {
     "tipo": "Testes determinísticos de fórmula e smoke manual no Laboratório",

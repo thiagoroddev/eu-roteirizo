@@ -79,7 +79,7 @@ A · Régua de distância no criador de romaneios — concluída em TASK-RF-102.
 
 B · Registro local de tempos observados por percurso — concluída em TASK-RF-103.
 
-C · Comparação de previsões com medições — implementada e validada em TASK-RF-104, com fechamento formal ainda pendente. Não altera ranking.
+C · Comparação de previsões com medições — concluída, integrada e enviada em TASK-RF-104 (3189e52). Não altera ranking.
 
 D · Cálculo cinemático de referência no inspetor — plano individual em fatias/d-modelo-cinematico.md e contrato em fatias/d-modelo-cinematico.contrato.json. Calcula movimento sob hipóteses explícitas, soma as parcelas de eventos do breakdown e deriva equivalências constantes. Move cadastro e consulta das medições para modal; nenhum registro aparece no corpo do card.
 
@@ -119,4 +119,4 @@ Pediram uma régua para calibrar solvers por referência. A primeira versão div
 
 ## Próximo passo
 
-A, B e C já foram implementadas/validadas no ciclo; TASK-RF-104/C ainda aguarda fechamento formal no Portão 2. O usuário autorizou o plano D em 18/10/26. Como D altera o mesmo LegInspector de C e o Mentor exige uma tarefa por worktree, integrar/fechar C primeiro; em seguida criar a tarefa D em ramo próprio e executar usando este plano individual.
+A, B e C estão concluídas e integradas. O usuário autorizou o plano D em 18/10/26. RF-75/TASK-RF-105 executa D em ramo/worktree próprios com o plano individual detalhado.
