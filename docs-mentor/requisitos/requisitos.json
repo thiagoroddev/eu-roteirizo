@@ -1145,17 +1145,19 @@
     "enunciado": "Comparar previsões do Laboratório com tempos observados",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Comparar uma previsão somente quando o trecho veicular for conectado, comprovado pela rede e coincidir com a observação por fingerprint geométrico dirigido e IDs de origem/destino",
       "Exibir previsão, resumo das amostras observadas, erro com sinal em segundos e percentual, quantidade e faixa das amostras, separando perfis e condições declaradas diferentes",
       "Apresentar cobertura e indicadores de erro por tentativa em área separada do ranking, e omitir resumo agregado quando houver menos de duas geometrias observadas distintas no mesmo contexto",
       "Incluir a comparação e seus limites no relatório de inspeção/rodada sem alterar os snapshots históricos, custos, score, elegibilidade, ranking ou rotas"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-104"
+    ],
     "adr": null,
     "criado_em": "18/10/26 08:48",
-    "implementado_em": null,
+    "implementado_em": "18/10/26 11:05",
     "pendente_de_validacao": false
   }
 ]

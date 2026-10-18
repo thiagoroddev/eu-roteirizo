@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Comparar previsões do Laboratório com tempos observados",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -27,7 +27,7 @@
   "criada_em": "18/10/26 08:53",
   "iniciada_em": "18/10/26 09:00",
   "commit_base": "79802fc13e013e648c6442925236718dc7d4d4bb",
-  "concluida_em": null,
+  "concluida_em": "18/10/26 11:05",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/core/observedTravelComparison.ts - correspondência, coortes, erros e resumo por tentativa",
@@ -86,20 +86,18 @@
     "dependencias_novas": [],
     "proporcionalidade": "Seis arquivos de produção e cinco de teste: G, abaixo do limite XG. Manter coeso para compartilhar regras entre cálculo, cartão e relatório.",
     "versao": 2,
-    "decisoes_aplicaveis": {
-      "itens": [
-        {
-          "adr": "ADR-012",
-          "aplicacao": "11 arquivos mantidos ficam abaixo de XG; a coesão evita divergência entre cálculo, cartão e relatório.",
-          "excecoes": null
-        },
-        {
-          "adr": "ADR-013",
-          "aplicacao": "Testes usam fixtures/stubs sem acesso a serviços externos.",
-          "excecoes": null
-        }
-      ]
-    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "11 arquivos mantidos ficam abaixo de XG; a coesão evita divergência entre cálculo, cartão e relatório.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Testes usam fixtures/stubs sem acesso a serviços externos.",
+        "excecoes": null
+      }
+    ],
     "reuso": {
       "existentes": [
         "core/types.ts: RouteLeg, LabRunAttempt e dados observados",
@@ -184,7 +182,37 @@
       "docs-mentor/padroes-de-stack/react.md",
       "docs-mentor/padroes-de-stack/tailwind.md",
       "docs-mentor/padroes-de-stack/vitest.md"
-    ]
+    ],
+    "pedido_original": "Quero uma régua de referência para calibrar os solvers com os tempos observados.",
+    "solucao_sugerida": null,
+    "problema_canonico": "Calibração empírica de modelos de previsão de tempo de viagem (travel-time model calibration).",
+    "discordancia": {
+      "o_que_faria_diferente": "Manteria matching geométrico estrito e exibiria cobertura antes de agregar; baixa cobertura pede investigação de identidade, não relaxamento sem evidência.",
+      "o_que_preocupa": "Poucos matches; anotações livres iguais não garantem condições reais iguais; métricas com poucas geometrias são frágeis.",
+      "o_que_existe_pronto_80_porcento": "d3-array e simple-statistics fazem estatística genérica, mas não cobrem 80%: identidade geográfica, contexto, cobertura, histórico e UI são específicos."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "d3-array (ISC): mediana, quantis e agrupamento; https://github.com/d3/d3-array",
+        "simple-statistics (ISC): estatística descritiva, regressão e inferência; https://github.com/simple-statistics/simple-statistics",
+        "mathjs (Apache-2.0): matemática ampla para JS/Node; https://github.com/josdejong/mathjs"
+      ],
+      "motivo_descarte": "São operações genéricas e não resolvem a identidade/procedência; dependência nova é desproporcional para poucas contas.",
+      "o_que_resta_construir": "Matching por fingerprint/extremos, coortes, cobertura, UI, dossiê e preservação do histórico."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "d3-array e simple-statistics fornecem estatística genérica; mathjs fornece operações matemáticas gerais.",
+      "custo_estimado": "O núcleo numérico pode ser implementado e validado em até um dia; biblioteca pouparia menos de 0,1 semana.",
+      "dependencias_ou_infra": "Nenhuma dependência ou infraestrutura nova.",
+      "tempo_substituido": "A integração de domínio permanece e não seria reduzida de forma relevante por uma biblioteca."
+    },
+    "meio_de_validacao": {
+      "tipo": "Casos determinísticos e conferência manual no Laboratório",
+      "meio": "tabela-de-casos",
+      "o_teste_cobre": "Identidade, contexto, estatísticas, cobertura, histórico e ranking.",
+      "porque_nao_automatizado": "Validar se as anotações representam condições reais e se a comparação é compreensível requer pessoa.",
+      "roteiro": "Abrir tentativa com observação persistida; conferir trecho/erro/n; adicionar segundo caminho da mesma coorte; conferir resumo, cobertura, histórico e ranking."
+    }
   },
   "gates": {
     "testes": {
@@ -192,17 +220,17 @@
       "vermelho_em": "18/10/26 09:05",
       "comando": "npm run test",
       "codigo_saida": 0,
-      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-104\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2407895) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
-      "executado_em": "18/10/26 09:49",
-      "commit_execucao": "79802fc13e013e648c6442925236718dc7d4d4bb",
-      "arvore_hash": "5c4ee305492b627972fe980e7d91ae391c400722",
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-104\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2453906) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 11:04",
+      "commit_execucao": "e25ab8894e439fc43d3c55aeab35d12fd5aaefe0",
+      "arvore_hash": "19a49b79c0fc6b37dd273a5c1c4cda226ccbd045",
       "arvore_sem_documentos": true,
       "evidencia_url": null,
       "motivo": null,
       "ressalva": null,
-      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-104-testes-1792327764085.log",
-      "chave_cache": "76f3e3148a8758f1eb53760b112f531e055eedd759bbbb9ce15ae46f6c12879f",
-      "digest_insumos": "5c4ee305492b627972fe980e7d91ae391c400722",
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-104-testes-1792332296963.log",
+      "chave_cache": "f9414182ee44bb50bfd7d25251d62150bba447009c6b8b70e216113c46d01dc7",
+      "digest_insumos": "19a49b79c0fc6b37dd273a5c1c4cda226ccbd045",
       "vermelho_dispensado": null
     },
     "tipos": {
@@ -284,7 +312,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-18--11h05--TASK-RF-104--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/fatias/c-comparacao-de-calibracao.md",
     "sha256": "f62793c13d1a95cfbe4d01be5ccd2373ab4218d65183e00d151c623f2d66921b",
@@ -341,5 +369,17 @@
     },
     "escopo_examinado": "Revisão leve, na mesma sessão, dos 11 arquivos de código da TASK-RF-104: matching por caminho dirigido e prova de rede, agrupamento de observações, cálculos e agregados, estados e rótulos da interface, integração com inspetor/laboratório/dossiê, e testes. Reuso das regras da Fatia B confirmado; nenhuma escrita, alteração de ranking ou chamada de rede foi introduzida. Tipos, lint, build e 114 testes focados passaram. A suíte completa não passou por dependências Python ausentes de integrações OR-Tools e pyosmium. Não foi feita validação manual no navegador nesta revisão.",
     "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Comparação empírica de tempos por caminho/coorte, cobertura e métricas descritivas na UI e no dossiê, validada pelo usuário.",
+    "aprendizados": [
+      "A identidade dirigida do caminho evita comparar trajetos diferentes entre os mesmos pontos.",
+      "A suíte requer o ambiente Python existente com OR-Tools e pyosmium.",
+      "O plano revisado D tem registro próprio para preservar o hash histórico de A."
+    ],
+    "limites_conhecidos": [
+      "Amostras manuais e poucas geometrias não demonstram precisão física geral.",
+      "C não calcula aceleração/frenagem; esse escopo está autorizado para D."
+    ]
   }
 }
