@@ -24,7 +24,7 @@ A lista final de arquivos deve ser confirmada ao abrir a tarefa, porque o estado
 
 ## Critérios de aceite
 
-1. Com menos de dois pontos, a régua não apresenta uma distância anterior inexistente.
+1. Sem pontos criados, a régua não apresenta distância; a partir do primeiro ponto, usa o último ponto criado como origem.
 2. Com ao menos um ponto, mover o cursor mostra a distância geométrica desde o último ponto criado, atualizada durante o movimento.
 3. A legenda deixa explícito que essa prévia é em linha reta, não o caminho da rua.
 4. Confirmar o próximo ponto não gera paradas extras por eventos do mouse e torna esse ponto a nova origem da régua.
@@ -51,8 +51,9 @@ Limite intencional: a régua em movimento não calcula percurso pela malha. A di
 
 ## Decisões aplicáveis
 
-- ADR-002: manter o traçado e distância viária sobre a malha OSM local.
-- ADR-003/004: preservar SPA e componentes shadcn existentes.
+- `.mentor/processos/laboratorio.md`: manter o código deste incremento dentro do módulo do Lab; não alterar o produto fora dele.
+- `docs-mentor/padroes-de-stack/leaflet.md`: reutilizar a integração de Leaflet já existente.
+- ADR-013: os testes automatizados não acessam serviços de rede externos; esta prévia não faz chamadas de roteamento.
 - A régua geométrica é apoio visual temporário e não substitui evidência OSM nem muda o contrato de roteamento.
 - Sem nova dependência e sem nova ADR nesta fatia, salvo descoberta de mudança de arquitetura.
 

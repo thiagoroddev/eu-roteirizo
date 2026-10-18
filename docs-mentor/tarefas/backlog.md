@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-102` | Régua geodésica interativa no criador de romaneios do Lab | - | importante | normal | M/G | - | RF-72 |
+| | | Nenhuma tarefa na fila | | | | | | |

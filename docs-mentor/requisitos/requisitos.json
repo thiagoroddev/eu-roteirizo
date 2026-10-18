@@ -1101,7 +1101,7 @@
     "enunciado": "Medir em tempo real a distância em linha reta entre o último ponto criado e o cursor no mapa durante a criação do romaneio",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Com a régua ativada e ao menos um ponto criado, exibir a distância geodésica do último ponto criado até o cursor",
       "Identificar explicitamente a medida como distância em linha reta, distinta da distância viária",
@@ -1109,10 +1109,12 @@
       "Desativar a régua ou limpar/cancelar a criação remove a prévia",
       "A movimentação do cursor não solicita roteamento nem altera paradas"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-102"
+    ],
     "adr": null,
     "criado_em": "18/10/26 04:25",
-    "implementado_em": null,
+    "implementado_em": "18/10/26 05:42",
     "pendente_de_validacao": false
   }
 ]

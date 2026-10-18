@@ -92,6 +92,8 @@ export const LaboratoryPage = () => {
   const [isCreatingScenario, setIsCreatingScenario] = useState(false);
   const [creationPoints, setCreationPoints] = useState<DraftDeliveryPoint[]>([]);
   const [selectedCreationIndex, setSelectedCreationIndex] = useState(0);
+  const [isRulerEnabled, setIsRulerEnabled] = useState(false);
+  const [rulerDistanceMeters, setRulerDistanceMeters] = useState<number | null>(null);
   const [creationScenarioTitle, setCreationScenarioTitle] = useState("Romaneio Criado no Mapa");
   const [isValidatingRoadNetwork, setIsValidatingRoadNetwork] = useState(false);
   const [networkValidationWarning, setNetworkValidationWarning] = useState<string | null>(null);
@@ -544,6 +546,8 @@ export const LaboratoryPage = () => {
       setIsCreatingScenario(false);
       setCreationPoints([]);
       setSelectedCreationIndex(0);
+      setIsRulerEnabled(false);
+      setRulerDistanceMeters(null);
       setNetworkValidationWarning(null);
       setIsValidatingRoadNetwork(false);
     },
@@ -557,6 +561,8 @@ export const LaboratoryPage = () => {
         setIsCreatingScenario(false);
         setCreationPoints([]);
         setSelectedCreationIndex(0);
+        setIsRulerEnabled(false);
+        setRulerDistanceMeters(null);
         setNetworkValidationWarning(null);
         setIsValidatingRoadNetwork(false);
         setExcludedDeliveryIds(new Set());
@@ -690,6 +696,8 @@ export const LaboratoryPage = () => {
     setIsCreatingScenario(true);
     setCreationPoints([]);
     setSelectedCreationIndex(0);
+    setIsRulerEnabled(false);
+    setRulerDistanceMeters(null);
     setCreationScenarioTitle("Romaneio Criado no Mapa");
     setNetworkValidationWarning(null);
     setIsValidatingRoadNetwork(false);
@@ -699,8 +707,19 @@ export const LaboratoryPage = () => {
     setIsCreatingScenario(false);
     setCreationPoints([]);
     setSelectedCreationIndex(0);
+    setIsRulerEnabled(false);
+    setRulerDistanceMeters(null);
     setNetworkValidationWarning(null);
     setIsValidatingRoadNetwork(false);
+  }, []);
+
+  const handleToggleRuler = useCallback((enabled: boolean) => {
+    setIsRulerEnabled(enabled);
+    if (!enabled) setRulerDistanceMeters(null);
+  }, []);
+
+  const handleRulerDistanceChange = useCallback((distanceMeters: number | null) => {
+    setRulerDistanceMeters(distanceMeters);
   }, []);
 
   const handleAddCreationPoint = useCallback((coord: Coordinate) => {
@@ -719,6 +738,7 @@ export const LaboratoryPage = () => {
       return next;
     });
     setNetworkValidationWarning(null);
+    setRulerDistanceMeters(null);
   }, []);
 
   const handleToggleCreationPointType = useCallback((index: number) => {
@@ -735,19 +755,27 @@ export const LaboratoryPage = () => {
     });
   }, []);
 
-  const handleRemoveCreationPoint = useCallback((index: number) => {
-    setCreationPoints((prev) => {
-      if (index < 0 || index >= prev.length) return prev;
-      const next = prev.filter((_, i) => i !== index);
-      setSelectedCreationIndex((curr) => Math.max(0, Math.min(curr, next.length - 1)));
-      return next;
-    });
-    setNetworkValidationWarning(null);
-  }, []);
+  const handleRemoveCreationPoint = useCallback(
+    (index: number) => {
+      const removesLastPoint = creationPoints.length === 1 && index === 0;
+      setCreationPoints((prev) => {
+        if (index < 0 || index >= prev.length) return prev;
+        const next = prev.filter((_, i) => i !== index);
+        setSelectedCreationIndex((curr) => Math.max(0, Math.min(curr, next.length - 1)));
+        return next;
+      });
+      setNetworkValidationWarning(null);
+      setRulerDistanceMeters(null);
+      if (removesLastPoint) setIsRulerEnabled(false);
+    },
+    [creationPoints]
+  );
 
   const handleClearAllCreationPoints = useCallback(() => {
     setCreationPoints([]);
     setSelectedCreationIndex(0);
+    setIsRulerEnabled(false);
+    setRulerDistanceMeters(null);
     setNetworkValidationWarning(null);
   }, []);
 
@@ -841,6 +869,8 @@ export const LaboratoryPage = () => {
     setIsCreatingScenario(false);
     setCreationPoints([]);
     setSelectedCreationIndex(0);
+    setIsRulerEnabled(false);
+    setRulerDistanceMeters(null);
     setNetworkValidationWarning(null);
     setIsValidatingRoadNetwork(false);
   }, [creationPoints, creationScenarioTitle, labRunner]);
@@ -1631,6 +1661,8 @@ export const LaboratoryPage = () => {
               selectedCreationIndex={selectedCreationIndex}
               onAddCreationPoint={handleAddCreationPoint}
               onSelectCreationIndex={setSelectedCreationIndex}
+              isRulerEnabled={isRulerEnabled && creationPoints.length > 0}
+              onRulerDistanceChange={handleRulerDistanceChange}
             />
 
             {/* Criador de Romaneio Flutuante Sobre o Mapa (TASK-RF-082) */}
@@ -1649,6 +1681,9 @@ export const LaboratoryPage = () => {
                   onSave={handleSaveCreatedScenario}
                   isValidatingNetwork={isValidatingRoadNetwork}
                   networkValidationWarning={networkValidationWarning}
+                  isRulerEnabled={isRulerEnabled && creationPoints.length > 0}
+                  rulerDistanceMeters={rulerDistanceMeters}
+                  onToggleRuler={handleToggleRuler}
                 />
               </div>
             )}

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { LaboratoryPage } from "./LaboratoryPage";
+import L from "leaflet";
 import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions } from "./storage";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { generateSyntheticScenario } from "./syntheticScenarios";
@@ -22,6 +23,7 @@ const mapMethods = {
   fitBounds: vi.fn().mockReturnThis(),
   panTo: vi.fn().mockReturnThis(),
   remove: vi.fn(),
+  mouseEventToLatLng: vi.fn((event: MouseEvent) => ({ lat: event.clientY, lng: event.clientX })),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
   invalidateSize: vi.fn().mockReturnThis(),
@@ -56,7 +58,9 @@ vi.mock("leaflet", () => ({
     })),
     divIcon: vi.fn(() => ({})),
     polyline: vi.fn(() => ({
-      addTo: vi.fn(),
+      addTo: vi.fn().mockReturnThis(),
+      setLatLngs: vi.fn().mockReturnThis(),
+      remove: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
       bindTooltip: vi.fn().mockReturnThis(),
       bindPopup: vi.fn().mockReturnThis(),
@@ -65,6 +69,15 @@ vi.mock("leaflet", () => ({
 }));
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
+
+const findLatestRulerPolylineCallIndex = () => {
+  const calls = vi.mocked(L.polyline).mock.calls;
+  for (let index = calls.length - 1; index >= 0; index -= 1) {
+    const options = calls[index]?.[1];
+    if (options?.color === "#f97316" && options.dashArray === "6 6") return index;
+  }
+  return -1;
+};
 
 vi.mock("../../../src/services/graphCache", () => ({
   CACHE_COVERAGE_MARGIN_METERS: 150,
@@ -1284,5 +1297,89 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(screen.getByText(/Parada #1 — Rua Maria Quitéria/i)).toBeDefined();
     expect(screen.getByText(/Parada #2 — Rua Visconde de Pirajá/i)).toBeDefined();
     expect(screen.queryByText(/Parada #44/i)).toBeNull();
+  });
+
+  it("uses latest created point regardless of selection and advances origin after adding", () => {
+    render(<LaboratoryPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+
+    const addPointAt = (lat: number, lng: number) => {
+      const clickCalls = vi.mocked(mapMethods.on).mock.calls.filter(([event]) => event === "click");
+      const onMapClick = clickCalls.at(-1)?.[1] as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined;
+      expect(onMapClick).toBeDefined();
+      act(() => onMapClick!({ latlng: { lat, lng } }));
+    };
+
+    addPointAt(-22.9701, -43.1901);
+    addPointAt(-22.9801, -43.2001);
+    fireEvent.click(screen.getByLabelText("Ponto anterior"));
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    const cursor = { lat: -22.975, lng: -43.195 };
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+
+    const firstRulerIndex = findLatestRulerPolylineCallIndex();
+    expect(firstRulerIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[firstRulerIndex]?.[0]).toEqual([
+      [-22.9801, -43.2001],
+      [cursor.lat, cursor.lng],
+    ]);
+
+    addPointAt(-22.9851, -43.2051);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 121, clientY: 81 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 121, clientY: 81 }));
+
+    const latestRulerIndex = findLatestRulerPolylineCallIndex();
+    expect(latestRulerIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[latestRulerIndex]?.[0]).toEqual([
+      [-22.9851, -43.2051],
+      [cursor.lat, cursor.lng],
+    ]);
+  });
+
+  it("clears ruler on disable, clear, cancel, and last point removal", () => {
+    render(<LaboratoryPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+
+    const addPointAt = (lat: number, lng: number) => {
+      const clickCalls = vi.mocked(mapMethods.on).mock.calls.filter(([event]) => event === "click");
+      const onMapClick = clickCalls.at(-1)?.[1] as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined;
+      expect(onMapClick).toBeDefined();
+      act(() => onMapClick!({ latlng: { lat, lng } }));
+    };
+
+    addPointAt(-22.9701, -43.1901);
+    addPointAt(-22.9801, -43.2001);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue({ lat: -22.975, lng: -43.195 } as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    expect(screen.getByRole("status", { name: /Distância em linha reta/i })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Limpar todos/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeDisabled();
+
+    addPointAt(-22.9701, -43.1901);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    fireEvent.click(screen.getByRole("button", { name: /Remover este ponto da criação/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+
+    addPointAt(-22.9701, -43.1901);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    fireEvent.click(screen.getByRole("button", { name: /Cancelar Criação/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+    expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeDisabled();
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
   });
 });

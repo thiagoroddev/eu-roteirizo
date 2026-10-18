@@ -1,11 +1,13 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, act, createEvent } from "@testing-library/react";
+import { useState } from "react";
 import { LaboratoryMap } from "./LaboratoryMap";
 import type { Scenario, NormalizedDelivery, WalkingDisplayGeometry } from "../../core/types";
 import type { StepDecisionTrace } from "../../core/trace";
 import { createIndividualScenario } from "../../core/scenario";
 import L from "leaflet";
 import { fixtureReferenceAttempt, fixtureScenario } from "../__fixtures__/referenceAttempt";
+import { haversine } from "../../../../src/utils/routing/geo";
 
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
@@ -13,6 +15,7 @@ const mapMethods = {
   invalidateSize: vi.fn().mockReturnThis(),
   panTo: vi.fn().mockReturnThis(),
   remove: vi.fn().mockReturnThis(),
+  mouseEventToLatLng: vi.fn((event: MouseEvent) => ({ lat: event.clientY, lng: event.clientX })),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
   createPane: vi.fn(() => ({ style: {} })),
@@ -48,7 +51,9 @@ vi.mock("leaflet", () => ({
     })),
     divIcon: vi.fn((opts) => opts),
     polyline: vi.fn(() => ({
-      addTo: vi.fn(),
+      addTo: vi.fn().mockReturnThis(),
+      setLatLngs: vi.fn().mockReturnThis(),
+      remove: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
       bindTooltip: vi.fn().mockReturnThis(),
       bindPopup: vi.fn().mockReturnThis(),
@@ -57,6 +62,21 @@ vi.mock("leaflet", () => ({
 }));
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
+
+const restoreDefaultPolylineMock = () => {
+  vi.mocked(L.polyline).mockReset();
+  vi.mocked(L.polyline).mockImplementation(
+    () =>
+      ({
+        addTo: vi.fn().mockReturnThis(),
+        setLatLngs: vi.fn().mockReturnThis(),
+        remove: vi.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        bindTooltip: vi.fn().mockReturnThis(),
+        bindPopup: vi.fn().mockReturnThis(),
+      }) as unknown as L.Polyline
+  );
+};
 
 const createMockDelivery = (id: string, lat: number, lng: number, importedSequence: number): NormalizedDelivery => ({
   id,
@@ -164,7 +184,13 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
   });
 
   beforeEach(() => {
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
+    restoreDefaultPolylineMock();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("renders approximate sidewalks and explicit crossings with focused interaction instead of the centerline", () => {
@@ -1921,6 +1947,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
 describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TASK-BG-035)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    restoreDefaultPolylineMock();
   });
 
   const markerAt = (lat: number, lng: number) =>
@@ -2531,5 +2558,162 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
 
       expect(onSelect).toHaveBeenCalledWith("att_2");
     });
+  });
+
+  it("draws and updates the preview from the last created point while the right button is pressed", () => {
+    const origin = { lat: -22.98, lng: -43.2 };
+    const cursor = { lat: -22.975, lng: -43.195 };
+    const points = [{ id: "draft-1", ...origin, locationType: "RESIDENTIAL" as const, address: "Origem" }];
+    const onRulerDistanceChange = vi.fn();
+    const onAddCreationPoint = vi.fn();
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+
+    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} onAddCreationPoint={onAddCreationPoint} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} />);
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(Math.round(haversine(origin, cursor)));
+    expect(L.polyline).toHaveBeenCalledWith(
+      [
+        [origin.lat, origin.lng],
+        [cursor.lat, cursor.lng],
+      ],
+      expect.objectContaining({ dashArray: expect.any(String) })
+    );
+    const rulerCallIndex = vi.mocked(L.polyline).mock.calls.findIndex(([, options]) => options?.color === "#f97316" && options?.dashArray === "6 6");
+    expect(rulerCallIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[rulerCallIndex]?.[0]).toEqual([
+      [origin.lat, origin.lng],
+      [cursor.lat, cursor.lng],
+    ]);
+    const preview = vi.mocked(L.polyline).mock.results[rulerCallIndex]?.value;
+    const nextCursor = { lat: -22.974, lng: -43.194 };
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nextCursor as never);
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 121, clientY: 81 }));
+    expect(preview.setLatLngs).toHaveBeenLastCalledWith([
+      [origin.lat, origin.lng],
+      [nextCursor.lat, nextCursor.lng],
+    ]);
+  });
+
+  it("uses right-button drag to measure and prevents the browser context menu", () => {
+    const origin = { lat: -22.98, lng: -43.2 };
+    const start = { lat: -22.975, lng: -43.195 };
+    const end = { lat: -22.974, lng: -43.194 };
+    const afterRelease = { lat: -22.973, lng: -43.193 };
+    const points = [{ id: "draft-1", ...origin, locationType: "RESIDENTIAL" as const, address: "Origem" }];
+    const onRulerDistanceChange = vi.fn();
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(start as never);
+
+    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} />);
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    const contextMenuEvent = createEvent.contextMenu(mapRegion);
+    fireEvent(mapRegion, contextMenuEvent);
+    expect(contextMenuEvent.defaultPrevented).toBe(true);
+
+    onRulerDistanceChange.mockClear();
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    expect(onRulerDistanceChange).not.toHaveBeenCalled();
+
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(Math.round(haversine(origin, start)));
+
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(end as never);
+    act(() => fireEvent.pointerMove(mapRegion, { buttons: 2, clientX: 121, clientY: 81 }));
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(Math.round(haversine(origin, end)));
+
+    act(() => fireEvent.pointerUp(mapRegion, { button: 2, buttons: 0, clientX: 121, clientY: 81 }));
+    onRulerDistanceChange.mockClear();
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(afterRelease as never);
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 122, clientY: 82 }));
+    expect(onRulerDistanceChange).not.toHaveBeenCalled();
+  });
+
+  it("preserves the user's map zoom when the ruler distance updates", () => {
+    vi.useFakeTimers();
+    const origin = { lat: -22.98, lng: -43.2 };
+    const cursor = { lat: -22.975, lng: -43.195 };
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+
+    const RulerHarness = ({ enabled }: { enabled: boolean }) => {
+      const [, setDistance] = useState<number | null>(null);
+      return (
+        <LaboratoryMap
+          scenario={mockScenario}
+          isCreatingScenario
+          creationPoints={[{ id: "draft-1", ...origin, locationType: "RESIDENTIAL", address: "Origem" }]}
+          isRulerEnabled={enabled}
+          onRulerDistanceChange={setDistance}
+          onSelectAttempt={() => undefined}
+        />
+      );
+    };
+
+    const { rerender } = render(<RulerHarness enabled />);
+    act(() => vi.advanceTimersByTime(100));
+    mapMethods.fitBounds.mockClear();
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    rerender(<RulerHarness enabled={false} />);
+    act(() => vi.advanceTimersByTime(100));
+
+    expect(mapMethods.fitBounds).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("pointermove updates preview without adding points or invoking routing/network", () => {
+    const origin = { lat: -22.98, lng: -43.2 };
+    const cursor = { lat: -22.975, lng: -43.195 };
+    const onRulerDistanceChange = vi.fn();
+    const onAddCreationPoint = vi.fn();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+
+    render(
+      <LaboratoryMap
+        scenario={mockScenario}
+        isCreatingScenario
+        creationPoints={[{ id: "draft-1", ...origin, locationType: "RESIDENTIAL", address: "Origem" }]}
+        onAddCreationPoint={onAddCreationPoint}
+        isRulerEnabled
+        onRulerDistanceChange={onRulerDistanceChange}
+      />
+    );
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+
+    expect(onRulerDistanceChange).toHaveBeenCalled();
+    expect(onAddCreationPoint).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("clears the temporary ruler line when measurement is disabled", () => {
+    const origin = { lat: -22.98, lng: -43.2 };
+    const cursor = { lat: -22.975, lng: -43.195 };
+    const onRulerDistanceChange = vi.fn();
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+    const points = [{ id: "draft-1", ...origin, locationType: "RESIDENTIAL" as const, address: "Origem" }];
+
+    const { rerender } = render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} />);
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    const rulerCallIndex = vi.mocked(L.polyline).mock.calls.findIndex(([, options]) => options?.color === "#f97316" && options?.dashArray === "6 6");
+    const preview = vi.mocked(L.polyline).mock.results[rulerCallIndex]?.value;
+    expect(preview).toBeDefined();
+
+    rerender(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} isRulerEnabled={false} onRulerDistanceChange={onRulerDistanceChange} />);
+
+    expect(preview.remove).toHaveBeenCalledTimes(1);
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(null);
   });
 });

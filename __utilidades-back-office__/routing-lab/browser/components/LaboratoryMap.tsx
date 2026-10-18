@@ -19,6 +19,7 @@ import type { StepDecisionTrace } from "../../core/trace";
 import type { GroupingConfig } from "../../core/grouping";
 import { computeHaversineMeters } from "../../core/trace";
 import { anchorEvidenceFor, anchorWalkFor, countedFinalLegMeters, stopWalkTotals, type WalkTotals } from "../../core/walkBreakdown";
+import { haversine } from "../../../../src/utils/routing/geo";
 import { pointDominantType } from "../../../../src/utils/markers/roteiroModels";
 import { roteiroColorForLocationType, ROTEIRO_TYPE_COLORS } from "../../../../src/utils/markers/markerColors";
 import { ICON_KEYS } from "../../../../src/constants";
@@ -111,6 +112,9 @@ export interface LaboratoryMapProps {
   readonly onAddCreationPoint?: (coord: Coordinate) => void;
   /** Callback acionado ao clicar em um pino de criação */
   readonly onSelectCreationIndex?: (index: number) => void;
+  /** Exibe uma prévia geodésica entre o último ponto criado e o cursor. */
+  readonly isRulerEnabled?: boolean;
+  readonly onRulerDistanceChange?: (distanceMeters: number | null) => void;
   readonly className?: string;
 }
 
@@ -194,6 +198,8 @@ export const LaboratoryMap = ({
   selectedCreationIndex,
   onAddCreationPoint,
   onSelectCreationIndex,
+  isRulerEnabled = false,
+  onRulerDistanceChange,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -201,6 +207,10 @@ export const LaboratoryMap = ({
   const layersGroupRef = useRef<L.LayerGroup | null>(null);
   const allBoundsRef = useRef<L.LatLngBounds | null>(null);
   const lastFittedViewKeyRef = useRef<string | null>(null);
+  const lastFittedCreationPointsKeyRef = useRef<string | null>(null);
+  const rulerLineRef = useRef<L.Polyline | null>(null);
+  const isMeasuringRef = useRef(false);
+  const lastRulerDistanceRef = useRef<number | null>(null);
   const [isLegendOpen, setIsLegendOpen] = useState(false);
   const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
   const [internalExpandedStopIds, setInternalExpandedStopIds] = useState<Set<string>>(new Set());
@@ -356,6 +366,97 @@ export const LaboratoryMap = ({
     }
   }, []);
 
+  // Régua de criação: camada efêmera e eventos de ponteiro independentes do redesenho das rotas.
+  const rulerOriginLat = creationPoints[creationPoints.length - 1]?.lat;
+  const rulerOriginLng = creationPoints[creationPoints.length - 1]?.lng;
+  useEffect(() => {
+    const map = mapRef.current;
+    const container = containerRef.current;
+    const removeRulerLine = () => {
+      rulerLineRef.current?.remove();
+      rulerLineRef.current = null;
+    };
+
+    if (!map || !container || !isCreatingScenario || !isRulerEnabled || rulerOriginLat == null || rulerOriginLng == null || !onRulerDistanceChange) {
+      removeRulerLine();
+      isMeasuringRef.current = false;
+      lastRulerDistanceRef.current = null;
+      onRulerDistanceChange?.(null);
+      return undefined;
+    }
+
+    const origin: Coordinate = { lat: rulerOriginLat, lng: rulerOriginLng };
+    const drawPreview = (cursor: Coordinate) => {
+      const path: L.LatLngExpression[] = [
+        [origin.lat, origin.lng],
+        [cursor.lat, cursor.lng],
+      ];
+      if (!rulerLineRef.current) {
+        rulerLineRef.current = L.polyline(path, {
+          color: "#f97316",
+          weight: 3,
+          opacity: 0.95,
+          dashArray: "6 6",
+          interactive: false,
+          pane: "overlayPane",
+        }).addTo(map);
+      } else {
+        rulerLineRef.current.setLatLngs(path);
+      }
+
+      const distanceMeters = Math.round(haversine(origin, cursor));
+      if (lastRulerDistanceRef.current !== distanceMeters) {
+        lastRulerDistanceRef.current = distanceMeters;
+        onRulerDistanceChange(distanceMeters);
+      }
+    };
+
+    const coordinateFromEvent = (event: PointerEvent): Coordinate => {
+      const coordinate = map.mouseEventToLatLng(event);
+      return { lat: coordinate.lat, lng: coordinate.lng };
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 2) return;
+      isMeasuringRef.current = true;
+      drawPreview(coordinateFromEvent(event));
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!isMeasuringRef.current) return;
+      drawPreview(coordinateFromEvent(event));
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.button === 2 || event.buttons === 0) isMeasuringRef.current = false;
+    };
+
+    const onPointerCancel = () => {
+      isMeasuringRef.current = false;
+    };
+
+    const onContextMenu = (event: MouseEvent) => {
+      event.preventDefault();
+    };
+
+    container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("pointermove", onPointerMove, { passive: true });
+    container.addEventListener("pointerup", onPointerUp);
+    container.addEventListener("pointercancel", onPointerCancel);
+    container.addEventListener("contextmenu", onContextMenu);
+
+    return () => {
+      isMeasuringRef.current = false;
+      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", onPointerUp);
+      container.removeEventListener("pointercancel", onPointerCancel);
+      container.removeEventListener("contextmenu", onContextMenu);
+      removeRulerLine();
+      lastRulerDistanceRef.current = null;
+    };
+  }, [isCreatingScenario, isRulerEnabled, rulerOriginLat, rulerOriginLng, onRulerDistanceChange]);
+
   // Helper para resolver coordenadas, rótulos e nós de enquadramento do passo ativo
   const resolveStepCoordinateAndLabel = (
     nodeId: string | null | undefined,
@@ -460,6 +561,7 @@ export const LaboratoryMap = ({
 
     // 0. Modo de Criação Interativa de Romaneio do Zero no Mapa
     if (isCreatingScenario) {
+      const creationPointsKey = creationPoints.map((point) => `${point.id}:${point.lat}:${point.lng}`).join("|");
       let clickHandler: ((e: L.LeafletMouseEvent) => void) | null = null;
       if (onAddCreationPoint) {
         clickHandler = (e: L.LeafletMouseEvent) => {
@@ -515,7 +617,9 @@ export const LaboratoryMap = ({
 
       const fitTimeout = setTimeout(() => {
         try {
-          if (bounds.isValid() && mapRef.current) {
+          // Callbacks de criação mudam a cada rerender; só reenquadra quando os pontos mudam.
+          if (creationPointsKey !== lastFittedCreationPointsKeyRef.current && bounds.isValid() && mapRef.current) {
+            lastFittedCreationPointsKeyRef.current = creationPointsKey;
             mapRef.current.fitBounds(bounds, { padding: [35, 35], maxZoom: 16 });
           }
         } catch {

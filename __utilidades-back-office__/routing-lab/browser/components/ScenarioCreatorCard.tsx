@@ -5,7 +5,7 @@
 import { LAB_LABELS } from "../labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, X, ChevronLeft, ChevronRight, Trash2, Home, Store, Check, AlertTriangle, Loader2 } from "lucide-react";
+import { MapPin, X, ChevronLeft, ChevronRight, Trash2, Home, Store, Check, AlertTriangle, Loader2, Ruler } from "lucide-react";
 
 export interface DraftDeliveryPoint {
   id: string;
@@ -28,6 +28,9 @@ export interface ScenarioCreatorCardProps {
   readonly onSave: () => void;
   readonly isValidatingNetwork?: boolean;
   readonly networkValidationWarning?: string | null;
+  readonly isRulerEnabled?: boolean;
+  readonly rulerDistanceMeters?: number | null;
+  readonly onToggleRuler?: (enabled: boolean) => void;
 }
 
 export const ScenarioCreatorCard = ({
@@ -43,6 +46,9 @@ export const ScenarioCreatorCard = ({
   onSave,
   isValidatingNetwork = false,
   networkValidationWarning = null,
+  isRulerEnabled = false,
+  rulerDistanceMeters = null,
+  onToggleRuler = () => undefined,
 }: ScenarioCreatorCardProps) => {
   const totalPoints = points.length;
   const safeIndex = Math.max(0, Math.min(selectedIndex, totalPoints - 1));
@@ -114,6 +120,36 @@ export const ScenarioCreatorCard = ({
           className="h-8 text-xs bg-muted/40"
         />
       </div>
+
+      <div className="flex items-center gap-2 rounded-lg border border-border/80 bg-muted/20 p-2">
+        <Button
+          type="button"
+          variant={isRulerEnabled ? "secondary" : "outline"}
+          size="sm"
+          aria-pressed={isRulerEnabled}
+          disabled={totalPoints === 0 || isValidatingNetwork}
+          onClick={() => onToggleRuler(!isRulerEnabled)}
+          className="h-8 shrink-0 text-xs font-semibold"
+        >
+          <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{LAB_LABELS.SCENARIO_CREATOR.RULER_TOGGLE}</span>
+        </Button>
+
+        {totalPoints > 0 && (
+          <div role="status" aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE} aria-live="polite" className="min-w-0 flex-1 text-right">
+            <span className="block text-[10px] font-medium text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE}</span>
+            <span className="block truncate text-xs font-semibold tabular-nums text-foreground">
+              {isRulerEnabled
+                ? rulerDistanceMeters === null
+                  ? LAB_LABELS.SCENARIO_CREATOR.RULER_WAITING
+                  : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(Math.round(rulerDistanceMeters))} m`
+                : "—"}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {isRulerEnabled && totalPoints > 0 && rulerDistanceMeters === null && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
 
       {/* Corpo: Quando NÃO há pontos ainda */}
       {totalPoints === 0 && (
