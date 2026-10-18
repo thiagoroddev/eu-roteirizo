@@ -3,6 +3,7 @@ import { exportExperimentPackage, importExperimentPackage, LAB_EXPERIMENT_PACKAG
 import { createIndividualScenario, projectExecutableScenario } from "../core/scenario";
 import { parseScenarioJson } from "./scenarioImport";
 import { canonicalJsonStringify, createLabRunManifest, sha256 } from "../core/manifest";
+import { fingerprintObservedTravelPath } from "../core/observedTravelTime";
 import { PRESET_MODELED_TIME, PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { LabStop } from "../core/types";
@@ -462,5 +463,75 @@ describe("browser/importExport.ts - tentativas agrupadas e referência avaliada 
     duplicated.manifest.attempts[1].stops[0].deliveryIds = [db, db, dc];
     duplicated.checksum = sha256(canonicalJsonStringify({ scenario: duplicated.scenario, manifest: duplicated.manifest }));
     expect(() => importExperimentPackage(JSON.stringify(duplicated))).toThrow("Estrutura inválida no pacote");
+  });
+});
+
+describe("browser/importExport.ts - tempos observados", () => {
+  const packageScenario = createIndividualScenario({
+    id: "scenario-observed-package",
+    title: "Cenário observado",
+    deliveries: [
+      { pointId: "a", coordinate: { lat: -22.95, lng: -43.19 } },
+      { pointId: "b", coordinate: { lat: -22.96, lng: -43.2 } },
+    ],
+  });
+  const coordinates = [
+    { lat: -22.95, lng: -43.19 },
+    { lat: -22.96, lng: -43.2 },
+  ];
+  const measuredScenario = {
+    ...packageScenario,
+    observedTravelPaths: [
+      {
+        schemaVersion: 1 as const,
+        fingerprint: fingerprintObservedTravelPath(coordinates)!,
+        fromDeliveryId: null,
+        toDeliveryId: packageScenario.deliveries[0].id,
+        coordinates,
+        samples: [
+          {
+            measurementId: "package-measurement",
+            durationSeconds: 42.5,
+            observedAt: "2026-10-18T12:00:00.000Z",
+            followedDisplayedPath: true as const,
+            vehicleProfile: "Honda CG 160; piloto 70 kg",
+          },
+        ],
+      },
+    ],
+  };
+  const measuredManifest = createLabRunManifest({
+    runId: "observed-package",
+    scenario: measuredScenario,
+    roadGraphFingerprint: "graph_observed",
+    endpoints: packageScenario.endpoints,
+    formula: PRESET_VEHICLE_DISTANCE,
+    status: "completed",
+    attempts: [],
+  });
+  const legacyManifest = createLabRunManifest({
+    runId: "legacy-observed-package",
+    scenario: packageScenario,
+    roadGraphFingerprint: "graph_legacy",
+    endpoints: packageScenario.endpoints,
+    formula: PRESET_VEHICLE_DISTANCE,
+    status: "completed",
+    attempts: [],
+  });
+
+  it.each([LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT])("mantém tempos observados e checksum em round-trip %s", (format) => {
+    const json = exportExperimentPackage(measuredManifest, measuredScenario, { format });
+
+    expect(importExperimentPackage(json).scenario.observedTravelPaths).toEqual(measuredScenario.observedTravelPaths);
+    expect(importExperimentPackage(exportExperimentPackage(legacyManifest, packageScenario, { format })).scenario.observedTravelPaths).toBeUndefined();
+  });
+
+  it.each([LAB_EXPERIMENT_PACKAGE_V1_FORMAT, LAB_EXPERIMENT_PACKAGE_V2_FORMAT])("rejeita tempo observado malformado com checksum recalculado em %s", (format) => {
+    const forged = JSON.parse(exportExperimentPackage(measuredManifest, measuredScenario, { format }));
+    forged.scenario.observedTravelPaths[0].samples[0].durationSeconds = 0;
+    const payload = { scenario: forged.scenario, manifest: forged.manifest };
+    forged.checksum = format === LAB_EXPERIMENT_PACKAGE_V1_FORMAT ? sha256(JSON.stringify(payload)) : sha256(canonicalJsonStringify(payload));
+
+    expect(() => importExperimentPackage(JSON.stringify(forged))).toThrow(/observad|duraç|duracao/i);
   });
 });

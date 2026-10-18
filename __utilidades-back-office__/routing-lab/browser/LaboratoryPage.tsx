@@ -35,6 +35,7 @@ import { countPointsOutsideGraph, parseGraphSnapshot, toGraphSnapshot } from "./
 import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
 import { changedTimeCostKeys, resolveTimeCosts } from "../providers/timeCostSettings";
 import { computeRoadGraphFingerprint } from "../core/manifest";
+import { addObservedTravelSample, getObservedTravelSamples, removeObservedTravelSample, type ObservedTravelSampleInput } from "../core/observedTravelTime";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
 import { downloadFile, downloadBinaryFile, copyToClipboard } from "./exportUtils";
@@ -68,7 +69,7 @@ import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
 
-import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, loadLabAssumptions, saveLabAssumptions, saveScenario } from "./storage";
+import { saveActiveLabSession, loadActiveLabSession, clearActiveLabSession, listScenarios, getScenario, loadLabAssumptions, saveLabAssumptions, saveScenario } from "./storage";
 
 const DEFAULT_INDIVIDUAL_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-road-v1", "two-opt-directed-v1"]);
 const DEFAULT_GROUPED_SELECTED: readonly string[] = Object.freeze(["nearest-neighbor-grouped-v1", "two-opt-grouped-v1"]);
@@ -106,18 +107,79 @@ export const LaboratoryPage = () => {
     scenarioIdentityRef.current = baseScenario;
   }, [baseScenario]);
 
-  // Deriva dinamicamente o cenário ativo conforme o escopo de comparação selecionado
+  // Observations are local reference data and must not invalidate operational scenario identity.
+  const {
+    id: scenarioId,
+    revision: scenarioRevision,
+    title: scenarioTitle,
+    importedAt: scenarioImportedAt,
+    deliveries: scenarioDeliveries,
+    importedOrder: scenarioImportedOrder,
+    endpoints: scenarioEndpoints,
+    snapshotId: scenarioSnapshotId,
+    snapshotHash: scenarioSnapshotHash,
+    atCodes: scenarioAtCodes,
+    sourceFileName: scenarioSourceFileName,
+    referenceRoute: scenarioReferenceRoute,
+    stops: scenarioStops,
+    parentScenarioId: scenarioParentId,
+    comparisonScope: scenarioComparisonScope,
+    importOrigin: scenarioImportOrigin,
+    unlocatedPackageCount: scenarioUnlocatedPackageCount,
+  } = baseScenario;
+  const scenarioWithoutObservations = useMemo<Scenario>(
+    () => ({
+      id: scenarioId,
+      revision: scenarioRevision,
+      title: scenarioTitle,
+      importedAt: scenarioImportedAt,
+      deliveries: scenarioDeliveries,
+      importedOrder: scenarioImportedOrder,
+      endpoints: scenarioEndpoints,
+      snapshotId: scenarioSnapshotId,
+      snapshotHash: scenarioSnapshotHash,
+      atCodes: scenarioAtCodes,
+      sourceFileName: scenarioSourceFileName,
+      referenceRoute: scenarioReferenceRoute,
+      stops: scenarioStops,
+      parentScenarioId: scenarioParentId,
+      comparisonScope: scenarioComparisonScope,
+      importOrigin: scenarioImportOrigin,
+      unlocatedPackageCount: scenarioUnlocatedPackageCount,
+    }),
+    [
+      scenarioId,
+      scenarioRevision,
+      scenarioTitle,
+      scenarioImportedAt,
+      scenarioDeliveries,
+      scenarioImportedOrder,
+      scenarioEndpoints,
+      scenarioSnapshotId,
+      scenarioSnapshotHash,
+      scenarioAtCodes,
+      scenarioSourceFileName,
+      scenarioReferenceRoute,
+      scenarioStops,
+      scenarioParentId,
+      scenarioComparisonScope,
+      scenarioImportOrigin,
+      scenarioUnlocatedPackageCount,
+    ]
+  );
+
+  // Deriva dinamicamente o cenário ativo conforme o escopo de comparação selecionado.
   const scenario = useMemo(() => {
-    if (scopeMode === "reference_subset" && baseScenario.referenceRoute?.coverage.isPartial) {
+    if (scopeMode === "reference_subset" && scenarioWithoutObservations.referenceRoute?.coverage.isPartial) {
       try {
-        return deriveScenarioSubset(baseScenario, baseScenario.referenceRoute.coverage.plannedDeliveryIds);
+        return deriveScenarioSubset(scenarioWithoutObservations, scenarioWithoutObservations.referenceRoute.coverage.plannedDeliveryIds);
       } catch (err) {
         console.warn("[routing-lab] Falha ao derivar recorte da referência, mantendo universo:", err);
-        return baseScenario;
+        return scenarioWithoutObservations;
       }
     }
-    return baseScenario;
-  }, [baseScenario, scopeMode]);
+    return scenarioWithoutObservations;
+  }, [scenarioWithoutObservations, scopeMode]);
   const executableScenarioRef = useRef(scenario);
   useEffect(() => {
     executableScenarioRef.current = scenario;
@@ -240,7 +302,7 @@ export const LaboratoryPage = () => {
   // Persiste a sessão ativa continuamente para não perder estado ao trocar de abas
   useEffect(() => {
     saveActiveLabSession({
-      scenario,
+      scenario: baseScenario.observedTravelPaths ? { ...scenario, observedTravelPaths: baseScenario.observedTravelPaths } : scenario,
       endpoints,
       groupingConfig,
       formula,
@@ -251,7 +313,19 @@ export const LaboratoryPage = () => {
       currentStepIndex,
       customRecipes: customRecipes.map(createRecipeSnapshot),
     });
-  }, [scenario, endpoints, groupingConfig, formula, selectedRecipeIds, selectedRecipeIdsByMode, labRunner.manifest, selectedAttemptId, currentStepIndex, customRecipes]);
+  }, [
+    scenario,
+    baseScenario.observedTravelPaths,
+    endpoints,
+    groupingConfig,
+    formula,
+    selectedRecipeIds,
+    selectedRecipeIdsByMode,
+    labRunner.manifest,
+    selectedAttemptId,
+    currentStepIndex,
+    customRecipes,
+  ]);
 
   // 6. Handlers de Ações
   const handleToggleRecipe = (recipeId: string) => {
@@ -960,7 +1034,8 @@ export const LaboratoryPage = () => {
 
   const handleExportCurrentRun = () => {
     if (!labRunner.manifest) return;
-    const pkgJson = exportExperimentPackage(labRunner.manifest, scenario);
+    const currentScenario = baseScenario.observedTravelPaths ? { ...scenario, observedTravelPaths: baseScenario.observedTravelPaths } : scenario;
+    const pkgJson = exportExperimentPackage(labRunner.manifest, currentScenario);
 
     const blob = new Blob([pkgJson], {
       type: "application/json",
@@ -1052,6 +1127,32 @@ export const LaboratoryPage = () => {
     if (activeLegIndex === null || !focusedAttempt?.legs) return null;
     return focusedAttempt.legs[activeLegIndex] ?? null;
   }, [activeLegIndex, focusedAttempt]);
+
+  const handleSaveObservedTravelSample = useCallback(
+    async (sample: ObservedTravelSampleInput) => {
+      if (!activeLeg) throw new Error("Não há trecho ativo para associar a medição.");
+      const updatedScenario: Scenario = {
+        ...baseScenario,
+        observedTravelPaths: addObservedTravelSample(baseScenario.observedTravelPaths, activeLeg, sample),
+      };
+      await saveScenario(updatedScenario);
+      setBaseScenario(updatedScenario);
+      scenarioIdentityRef.current = updatedScenario;
+    },
+    [activeLeg, baseScenario]
+  );
+
+  const handleDeleteObservedTravelSample = useCallback(
+    async (measurementId: string) => {
+      if (!activeLeg) return;
+      const remaining = removeObservedTravelSample(baseScenario.observedTravelPaths, activeLeg, measurementId);
+      const updatedScenario: Scenario = { ...baseScenario, observedTravelPaths: remaining.length > 0 ? remaining : undefined };
+      await saveScenario(updatedScenario);
+      setBaseScenario(updatedScenario);
+      scenarioIdentityRef.current = updatedScenario;
+    },
+    [activeLeg, baseScenario]
+  );
 
   const handlePrevLeg = useCallback(() => {
     if (activeLegIndex !== null && activeLegIndex > 0) {
@@ -1732,6 +1833,9 @@ export const LaboratoryPage = () => {
                   }
                   fromLabelOverride={vehicleLegLabels.fromLabel}
                   toLabelOverride={vehicleLegLabels.toLabel}
+                  observedTravelSamples={getObservedTravelSamples(baseScenario.observedTravelPaths, activeLeg)}
+                  onSaveObservedTravelSample={handleSaveObservedTravelSample}
+                  onDeleteObservedTravelSample={handleDeleteObservedTravelSample}
                   onClose={() => setIsInspectorDismissed(true)}
                 />
               </div>
@@ -1959,7 +2063,8 @@ export const LaboratoryPage = () => {
           let presentation: Scenario | null = null;
           try {
             if (loadedManifest.scenario) {
-              presentation = loadedManifest.scenario;
+              const storedScenario = await getScenario(loadedManifest.scenario.id);
+              presentation = storedScenario?.observedTravelPaths?.length ? { ...loadedManifest.scenario, observedTravelPaths: storedScenario.observedTravelPaths } : loadedManifest.scenario;
             } else {
               // Legado sem cenário embutido: exige título e contagem, para não associar outro arquivo à rodada.
               const allScenarios = await listScenarios();

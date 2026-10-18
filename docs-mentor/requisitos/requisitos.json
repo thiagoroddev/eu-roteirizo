@@ -1116,5 +1116,27 @@
     "criado_em": "18/10/26 04:25",
     "implementado_em": "18/10/26 05:42",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-73",
+    "tipo": "RF",
+    "enunciado": "Registrar tempos observados de percursos veiculares no Laboratório",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Permitir registrar manualmente uma duração medida externamente para um trecho viário inspecionado, em segundos, com contexto mínimo da observação",
+      "Vincular cada observação à geometria dirigida identificável do percurso, à procedência e ao perfil/condições declarados, distinguindo rotas diferentes entre os mesmos extremos",
+      "Persistir observações localmente e preservá-las no pacote exportado/importado do Laboratório; pacotes antigos sem observações continuam válidos",
+      "Exibir medições separadas das previsões e impedir que alterem custos, score, elegibilidade, ranking ou cálculo de rotas",
+      "Aceitar apenas duração finita e positiva e percurso confirmado; não tratar como comparável uma medição sem identidade de caminho suficiente"
+    ],
+    "tarefas": [
+      "TASK-RF-103"
+    ],
+    "adr": null,
+    "criado_em": "18/10/26 06:07",
+    "implementado_em": "18/10/26 08:41",
+    "pendente_de_validacao": false
   }
 ]

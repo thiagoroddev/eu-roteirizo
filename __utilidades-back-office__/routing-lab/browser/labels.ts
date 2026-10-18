@@ -424,4 +424,21 @@ export const LAB_LABELS = {
     BUTTON: "Exportar Planilha (.xlsx)",
     TOOLTIP: "Baixar planilha bruta no layout SPX compatível com importadores",
   },
+
+  OBSERVED_TRAVEL: {
+    TITLE: "Tempo observado",
+    ADD: "Registrar tempo observado",
+    SAVE: "Salvar tempo observado",
+    CANCEL: "Cancelar medição",
+    DELETE: "Excluir medição",
+    DURATION: "Duração observada (segundos)",
+    VEHICLE_PROFILE: "Veículo ou perfil (opcional)",
+    CONDITIONS: "Condições do percurso (opcional)",
+    CONFIRM_PATH: "Confirmei que segui o caminho exibido",
+    EMPTY: "Nenhuma medição registrada para esta geometria.",
+    MANUAL_NOTE: "Dado de campo inserido manualmente. O tempo estimado continua separado.",
+    INVALID_DURATION: "Informe uma duração positiva e finita em segundos.",
+    SAVE_ERROR: "Não foi possível salvar a medição. Tente novamente.",
+    DELETE_ERROR: "Não foi possível excluir a medição. Tente novamente.",
+  },
 } as const;

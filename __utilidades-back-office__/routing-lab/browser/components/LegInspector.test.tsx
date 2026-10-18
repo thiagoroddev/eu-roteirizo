@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { LegInspector } from "./LegInspector";
 import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
 import type { RouteLeg } from "../../core/types";
@@ -197,6 +197,71 @@ describe("LegInspector component", () => {
     // Expande para ver o grid
     fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
     expect(screen.getByText("0.3 min (18s)")).toBeDefined();
+  });
+
+  it("permite registrar somente caminho veicular conectado e confirmado", async () => {
+    const onSave = vi.fn();
+    const provenLeg: RouteLeg = {
+      ...mockLeg,
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const { rerender } = render(<LegInspector leg={provenLeg} legIndex={0} initialExpanded onSaveObservedTravelSample={onSave} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /registrar tempo observado/i }));
+    fireEvent.change(screen.getByLabelText(/duração observada \(segundos\)/i), { target: { value: "31.75" } });
+    fireEvent.change(screen.getByLabelText(/veículo ou perfil/i), { target: { value: "Honda CG 160; piloto 70 kg" } });
+    const saveButton = screen.getByRole("button", { name: /salvar tempo observado/i });
+    expect(saveButton).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByLabelText(/confirmei que segui o caminho exibido/i));
+    expect(saveButton).toHaveProperty("disabled", false);
+    fireEvent.click(saveButton);
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          durationSeconds: 31.75,
+          followedDisplayedPath: true,
+          vehicleProfile: "Honda CG 160; piloto 70 kg",
+        })
+      )
+    );
+
+    rerender(<LegInspector leg={{ ...provenLeg, evidence: { ...provenLeg.evidence!, isNetworkProven: false } }} legIndex={0} initialExpanded onSaveObservedTravelSample={onSave} />);
+    expect(screen.queryByRole("button", { name: /registrar tempo observado/i })).toBeNull();
+  });
+
+  it("diferencia tempo observado de tempo estimado e informa falha ao excluir", async () => {
+    const provenLeg: RouteLeg = {
+      ...mockLeg,
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const onDelete = vi.fn().mockRejectedValue(new Error("IndexedDB indisponível"));
+    render(
+      <LegInspector
+        leg={provenLeg}
+        legIndex={0}
+        initialExpanded
+        observedTravelSamples={[
+          {
+            measurementId: "measurement-1",
+            durationSeconds: 31.75,
+            observedAt: "2026-10-18T12:00:00.000Z",
+            followedDisplayedPath: true,
+            vehicleProfile: "Honda CG 160; piloto 70 kg",
+            conditionsNotes: "Pista seca",
+          },
+        ]}
+        onDeleteObservedTravelSample={onDelete}
+      />
+    );
+
+    expect(screen.getByText("Tempo estimado:")).toBeDefined();
+    expect(screen.getByText("Tempo observado")).toBeDefined();
+    expect(screen.getByText(/31,75 s/)).toBeDefined();
+    expect(screen.getByText(/Honda CG 160; piloto 70 kg/)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /excluir medição/i }));
+    expect(onDelete).toHaveBeenCalledWith("measurement-1");
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/não foi possível excluir/i));
   });
 });
 

@@ -1,21 +1,23 @@
 import { generateScenario, GENERATOR_CONFIG_FORMAT } from "../core/scenarioGenerator";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { LaboratoryPage } from "./LaboratoryPage";
 import L from "leaflet";
-import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions } from "./storage";
+import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions, getScenario, saveLabRun } from "./storage";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
+import { createIndividualScenario } from "../core/scenario";
 import { generateSyntheticScenario } from "./syntheticScenarios";
 import { DEFAULT_DEMO_SCENARIO } from "./demoScenario";
 import { parseScenarioJson } from "./scenarioImport";
-import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
+import { computeScenarioFingerprint, createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
+import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
 import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { fixtureCandidate, fixtureHumanStart, fixtureHumanStops, fixtureReference, fixtureReferenceAttempt, fixtureScenario } from "./__fixtures__/referenceAttempt";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type RouteLeg } from "../core/types";
 import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 
 const mapMethods = {
@@ -1297,6 +1299,94 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(screen.getByText(/Parada #1 — Rua Maria Quitéria/i)).toBeDefined();
     expect(screen.getByText(/Parada #2 — Rua Visconde de Pirajá/i)).toBeDefined();
     expect(screen.queryByText(/Parada #44/i)).toBeNull();
+  });
+
+  it("salva observação sem invalidar ou reexecutar a tentativa e mantém exportações corrente e histórica separadas", async () => {
+    const scenario = createIndividualScenario({
+      id: "scenario-observed-page",
+      title: "Cenário observado",
+      deliveries: [
+        { pointId: "a", coordinate: { lat: -22.98, lng: -43.2 } },
+        { pointId: "b", coordinate: { lat: -22.979, lng: -43.199 } },
+      ],
+    });
+    const eligibleLeg: RouteLeg = {
+      fromDeliveryId: null,
+      toDeliveryId: scenario.deliveries[0].id,
+      vehiclePathCoordinates: [
+        { lat: -22.981, lng: -43.201 },
+        { lat: -22.98, lng: -43.2 },
+      ],
+      vehicleDistanceMeters: 160,
+      vehicleDurationSeconds: 24,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua de teste"],
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const attempt = {
+      attemptId: "attempt-observed-page",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      validity: "valid",
+      routeSequence: scenario.importedOrder,
+      legs: [eligibleLeg],
+      score: 100,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 10,
+    } as LabRunAttempt;
+    const manifest = createLabRunManifest({
+      runId: "run-observed-page",
+      scenario,
+      roadGraphFingerprint: "graph-observed-page",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      attempts: [attempt],
+    });
+    const startRun = vi.fn();
+    const reevaluateRun = vi.fn();
+    const initialFingerprint = computeScenarioFingerprint(scenario);
+
+    mockLabRunnerOverride = { status: "completed", manifest, startRun, reevaluateRun, setManifest: vi.fn() };
+    await saveLabRun(manifest);
+    saveActiveLabSession({
+      scenario,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+      manifest: null,
+    });
+    render(<LaboratoryPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /detalhes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /registrar tempo observado/i }));
+    fireEvent.change(screen.getByLabelText(/duração observada \(segundos\)/i), { target: { value: "29.5" } });
+    fireEvent.click(screen.getByLabelText(/confirmei que segui o caminho exibido/i));
+    fireEvent.click(screen.getByRole("button", { name: /salvar tempo observado/i }));
+
+    await waitFor(async () => {
+      expect((await getScenario(scenario.id))?.observedTravelPaths?.[0].samples[0].durationSeconds).toBe(29.5);
+    });
+    const currentScenario = await getScenario(scenario.id);
+    expect(currentScenario).toBeDefined();
+    expect(computeScenarioFingerprint(currentScenario!)).toBe(initialFingerprint);
+    expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
+    expect(startRun).not.toHaveBeenCalled();
+    expect(reevaluateRun).not.toHaveBeenCalled();
+
+    const currentExport = importExperimentPackage(exportExperimentPackage(manifest, currentScenario!));
+    const historicalExport = importExperimentPackage(exportExperimentPackage(manifest, manifest.scenario!));
+    expect(currentExport.scenario.observedTravelPaths).toEqual(currentScenario?.observedTravelPaths);
+    expect(historicalExport.scenario.observedTravelPaths).toBeUndefined();
+
+    fireEvent.click(screen.getByText("Histórico"));
+    const historyCard = await screen.findByTestId("history-card-run-observed-page");
+    fireEvent.click(within(historyCard).getByTitle("Carregar para a bancada"));
+    await waitFor(() => expect(screen.getByText("29,5 s")).toBeDefined());
   });
 
   it("uses latest created point regardless of selection and advances origin after adding", () => {

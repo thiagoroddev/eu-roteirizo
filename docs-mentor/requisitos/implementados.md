@@ -33,3 +33,4 @@
 | `RF-70` | RF | Penalizar semáforos e travessias no custo de trajeto usado pelos algoritmos do laboratório, para veículo e pedestre | importante | TASK-RF-083, TASK-RF-091, TASK-RF-101, TASK-SPIKE-004, TASK-SPIKE-006 |
 | `RF-71` | RF | Usar o Valhalla local como motor de rotas do laboratório, selecionável na bancada, com volta ao motor local quando indisponível | importante | TASK-RF-084, TASK-BG-038, TASK-BG-040, TASK-BG-041, TASK-BG-050, TASK-BG-036, TASK-BG-039, TASK-BG-061, TASK-BG-065, TASK-BG-066, TASK-BG-067, TASK-BG-069, TASK-BG-068, TASK-BG-070, TASK-BG-063, TASK-BG-062 |
 | `RF-72` | RF | Medir em tempo real a distância em linha reta entre o último ponto criado e o cursor no mapa durante a criação do romaneio | importante | TASK-RF-102 |
+| `RF-73` | RF | Registrar tempos observados de percursos veiculares no Laboratório | importante | TASK-RF-103 |

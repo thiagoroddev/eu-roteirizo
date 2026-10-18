@@ -5,14 +5,17 @@
  * e modo expandido com telemetria analítica completa e relatório para IA.
  */
 
-import { useState, useEffect } from "react";
-import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
+import { useState, useEffect, type FormEvent } from "react";
+import type { ObservedTravelSample, RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
-import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
+import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { formatDuration } from "../../core/formatDuration";
+import { isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
 import { copyToClipboard } from "../exportUtils";
+import { LAB_LABELS } from "../labels";
 import { formatFriendlyAddress } from "./labMapPopups";
 import { TIME_EVENT_LABELS, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "../../core/timeAudit";
 
@@ -65,6 +68,9 @@ export interface LegInspectorProps {
   readonly isStopExpanded?: boolean;
   readonly fromLabelOverride?: string;
   readonly toLabelOverride?: string;
+  readonly observedTravelSamples?: readonly ObservedTravelSample[];
+  readonly onSaveObservedTravelSample?: (sample: ObservedTravelSampleInput) => void | Promise<void>;
+  readonly onDeleteObservedTravelSample?: (measurementId: string) => void | Promise<void>;
 }
 
 const formatDist = (meters?: number): string => {
@@ -80,6 +86,8 @@ const formatEstimatedMinutes = (seconds?: number): string => {
   }
   return `${mins} min`;
 };
+
+const formatObservedSeconds = (seconds: number): string => `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(seconds)} s`;
 
 const googleMapsDirectionsUrl = (origin: Coordinate, destination: Coordinate, travelMode: "walking" | "driving"): string => {
   const params = new URLSearchParams({
@@ -118,9 +126,19 @@ export const LegInspector = ({
   isStopExpanded = false,
   fromLabelOverride,
   toLabelOverride,
+  observedTravelSamples = [],
+  onSaveObservedTravelSample,
+  onDeleteObservedTravelSample,
 }: LegInspectorProps) => {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
+  const [showObservedForm, setShowObservedForm] = useState(false);
+  const [observedDurationInput, setObservedDurationInput] = useState("");
+  const [observedVehicleProfile, setObservedVehicleProfile] = useState("");
+  const [observedConditionsNotes, setObservedConditionsNotes] = useState("");
+  const [confirmedObservedPath, setConfirmedObservedPath] = useState(false);
+  const [isSavingObservedSample, setIsSavingObservedSample] = useState(false);
+  const [observedFormError, setObservedFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsExpanded(initialExpanded);
@@ -330,6 +348,52 @@ export const LegInspector = ({
   const isEstimated = leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected";
   const vehicleFromCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[0] : undefined;
   const vehicleToCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1] : undefined;
+  const canShowObservedTime = isObservedTravelLegEligible(leg);
+  const canRecordObservedTime = canShowObservedTime && onSaveObservedTravelSample !== undefined;
+  const durationSeconds = observedDurationInput.trim() ? Number(observedDurationInput) : Number.NaN;
+  const canSaveObservedTime = Number.isFinite(durationSeconds) && durationSeconds > 0 && confirmedObservedPath && !isSavingObservedSample;
+
+  const handleSaveObservedTravelSample = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canRecordObservedTime || !onSaveObservedTravelSample || !canSaveObservedTime) {
+      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.INVALID_DURATION);
+      return;
+    }
+
+    const sample: ObservedTravelSampleInput = {
+      measurementId: crypto.randomUUID(),
+      durationSeconds,
+      observedAt: new Date().toISOString(),
+      followedDisplayedPath: true,
+      ...(observedVehicleProfile.trim() ? { vehicleProfile: observedVehicleProfile.trim() } : {}),
+      ...(observedConditionsNotes.trim() ? { conditionsNotes: observedConditionsNotes.trim() } : {}),
+    };
+
+    setIsSavingObservedSample(true);
+    setObservedFormError(null);
+    try {
+      await onSaveObservedTravelSample(sample);
+      setShowObservedForm(false);
+      setObservedDurationInput("");
+      setObservedVehicleProfile("");
+      setObservedConditionsNotes("");
+      setConfirmedObservedPath(false);
+    } catch {
+      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.SAVE_ERROR);
+    } finally {
+      setIsSavingObservedSample(false);
+    }
+  };
+
+  const handleDeleteObservedTravelSample = async (measurementId: string) => {
+    if (!onDeleteObservedTravelSample) return;
+    setObservedFormError(null);
+    try {
+      await onDeleteObservedTravelSample(measurementId);
+    } catch {
+      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.DELETE_ERROR);
+    }
+  };
 
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
   if (!isExpanded) {
@@ -535,6 +599,121 @@ export const LegInspector = ({
             </strong>
           </div>
         </div>
+
+        {canShowObservedTime && (
+          <section aria-labelledby="observed-travel-heading" className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-2.5 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h4 id="observed-travel-heading" className="font-semibold text-sky-800 dark:text-sky-200">
+                  {LAB_LABELS.OBSERVED_TRAVEL.TITLE}
+                </h4>
+                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.MANUAL_NOTE}</p>
+              </div>
+              {canRecordObservedTime && !showObservedForm && (
+                <Button type="button" variant="outline" size="sm" className="h-6 shrink-0 px-2 text-[10px]" onClick={() => setShowObservedForm(true)}>
+                  {LAB_LABELS.OBSERVED_TRAVEL.ADD}
+                </Button>
+              )}
+            </div>
+
+            {observedFormError && !showObservedForm && (
+              <p role="alert" className="text-[10px] text-destructive">
+                {observedFormError}
+              </p>
+            )}
+
+            {observedTravelSamples.length > 0 ? (
+              <ul className="space-y-1.5">
+                {observedTravelSamples.map((sample) => (
+                  <li key={sample.measurementId} className="flex items-start justify-between gap-2 rounded border border-sky-500/20 bg-background/60 px-2 py-1.5">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="font-mono font-semibold text-foreground">{formatObservedSeconds(sample.durationSeconds)}</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        <time dateTime={sample.observedAt}>{new Date(sample.observedAt).toLocaleString("pt-BR")}</time>
+                        {sample.vehicleProfile ? ` · ${sample.vehicleProfile}` : ""}
+                      </p>
+                      {sample.conditionsNotes && <p className="break-words text-[10px] text-muted-foreground">{sample.conditionsNotes}</p>}
+                    </div>
+                    {onDeleteObservedTravelSample && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={LAB_LABELS.OBSERVED_TRAVEL.DELETE}
+                        title={LAB_LABELS.OBSERVED_TRAVEL.DELETE}
+                        className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => void handleDeleteObservedTravelSample(sample.measurementId)}
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.EMPTY}</p>
+            )}
+
+            {showObservedForm && canRecordObservedTime && (
+              <form className="space-y-2 border-t border-sky-500/20 pt-2" onSubmit={(event) => void handleSaveObservedTravelSample(event)}>
+                <div>
+                  <label htmlFor="observed-travel-duration" className="mb-1 block text-[10px] font-medium text-muted-foreground">
+                    {LAB_LABELS.OBSERVED_TRAVEL.DURATION}
+                  </label>
+                  <Input
+                    id="observed-travel-duration"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    value={observedDurationInput}
+                    onChange={(event) => {
+                      setObservedDurationInput(event.target.value);
+                      setObservedFormError(null);
+                    }}
+                    className="h-8 bg-background text-xs"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label htmlFor="observed-travel-profile" className="mb-1 block text-[10px] font-medium text-muted-foreground">
+                    {LAB_LABELS.OBSERVED_TRAVEL.VEHICLE_PROFILE}
+                  </label>
+                  <Input
+                    id="observed-travel-profile"
+                    value={observedVehicleProfile}
+                    onChange={(event) => setObservedVehicleProfile(event.target.value)}
+                    placeholder="Ex.: Honda CG 160; piloto 70 kg"
+                    className="h-8 bg-background text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="observed-travel-conditions" className="mb-1 block text-[10px] font-medium text-muted-foreground">
+                    {LAB_LABELS.OBSERVED_TRAVEL.CONDITIONS}
+                  </label>
+                  <Input id="observed-travel-conditions" value={observedConditionsNotes} onChange={(event) => setObservedConditionsNotes(event.target.value)} className="h-8 bg-background text-xs" />
+                </div>
+                <label className="flex cursor-pointer items-start gap-2 text-[10px] text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={confirmedObservedPath}
+                    onChange={(event) => setConfirmedObservedPath(event.target.checked)}
+                    className="mt-0.5 rounded border-input text-sky-600 focus:ring-sky-500"
+                  />
+                  <span>{LAB_LABELS.OBSERVED_TRAVEL.CONFIRM_PATH}</span>
+                </label>
+                <div className="flex justify-end gap-1.5">
+                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setShowObservedForm(false)}>
+                    {LAB_LABELS.OBSERVED_TRAVEL.CANCEL}
+                  </Button>
+                  <Button type="submit" size="sm" className="h-7 px-2 text-[10px]" disabled={!canSaveObservedTime}>
+                    {isSavingObservedSample ? "Salvando…" : LAB_LABELS.OBSERVED_TRAVEL.SAVE}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
 
         {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
         {leg.timeBreakdown && (

@@ -1,0 +1,187 @@
+{
+  "versao": 2,
+  "muda": [
+    "__utilidades-back-office__/routing-lab/core/types.ts - declarar grupos opcionais de caminhos e amostras de tempos observados em Scenario",
+    "__utilidades-back-office__/routing-lab/core/observedTravelTime.ts - criar fingerprint direcional versionado, validação e operações puras para amostras",
+    "__utilidades-back-office__/routing-lab/core/observedTravelTime.test.ts - cobrir identidade geométrica, validação e invariância do fingerprint operacional",
+    "__utilidades-back-office__/routing-lab/browser/labels.ts - centralizar rótulos localizados de tempos observados",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - registrar/listar observações no cartão de perna elegível, separadas da estimativa",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - cobrir elegibilidade, confirmação, validação e distinção visual",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - atualizar/persistir o cenário sem recalcular a tentativa e manter exportação histórica ligada ao snapshot",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - validar persistência, isolamento operacional e exportações",
+    "__utilidades-back-office__/routing-lab/browser/storage.test.ts - provar round-trip do campo opcional no store existente",
+    "__utilidades-back-office__/routing-lab/browser/importExport.ts - validar os metadados opcionais na fronteira de importação",
+    "__utilidades-back-office__/routing-lab/browser/importExport.test.ts - validar retrocompatibilidade e round-trip dos pacotes v1/v2",
+    "__utilidades-back-office__/routing-lab/browser/storage.ts - preservar observedTravelPaths ao salvar execução com manifesto antigo"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "Só permite registrar em perna veicular conectada, com evidence.isNetworkProven, geometria finita de pelo menos dois pontos e confirmação explícita de caminho seguido.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > permite registrar somente caminho veicular conectado e confirmado"
+    },
+    {
+      "texto": "Recusa duração vazia, não numérica, não finita ou menor/igual a zero; perfil do veículo e nota de condições são opcionais.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelTime.test.ts > valida duração positiva e metadados opcionais"
+    },
+    {
+      "texto": "Agrupa amostras somente pela mesma geometria dirigida; geometria diferente ou reversa não é confundida apenas por compartilhar extremos.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelTime.test.ts > agrupa somente a mesma geometria dirigida"
+    },
+    {
+      "texto": "Exibe o tempo observado separado do estimado; criar/remover amostra preserva vehicleDurationSeconds, fingerprint do solver, tentativa, custos e ranking sem reexecutar o solver.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelTime.test.ts > mantém fingerprint do cenário ao alterar observações; __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > salva observação sem invalidar ou reexecutar a tentativa"
+    },
+    {
+      "texto": "Persiste e recupera amostras no cenário pelo IndexedDB existente; salvar atomicamente uma execução posterior e o cenário preserva as amostras e reabrir histórico apresenta as atuais sem alterar snapshot/exportação, sem mudar versão ou store.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/storage.test.ts > persiste e recupera amostras observadas no cenário; __utilidades-back-office__/routing-lab/browser/storage.test.ts > preserva tempos observados ao salvar uma rodada posterior do mesmo cenário; __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > salva observação sem invalidar ou reexecutar a tentativa e mantém exportações corrente e histórica separadas"
+    },
+    {
+      "texto": "Aceita cenários legados sem o campo; pacotes v1/v2 mantêm observações e checksum em round-trip; estrutura malformada é recusada mesmo com checksum recalculado.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/importExport.test.ts > mantém compatibilidade de pacotes antigos e valida tempos observados"
+    },
+    {
+      "texto": "Exportação corrente inclui observações presentes no cenário corrente; exportação histórica conserva apenas o snapshot original daquela execução.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > exporta observações atuais e preserva snapshot histórico"
+    },
+    {
+      "texto": "Validação manual registra amostra em perna conectada, confirma persistência após recarga, separação dos rótulos e recusa de trecho desconectado/entrada inválida.",
+      "teste": "nao se aplica: validacao manual no navegador documentada no fechamento da tarefa"
+    }
+  ],
+  "impacto": "Mudança aditiva restrita ao routing-lab. Scenario opcional usa IndexedDB e pacotes v1/v2 existentes. browser/storage.ts preserva amostras atuais na mesma transação IndexedDB em que saveLabRun grava snapshot antigo; a visualização do histórico reaplica essas amostras sem alterar manifesto ou exportação. Nenhum produto, solver, ranking, dependência, store ou versão de banco muda.",
+  "riscos": [
+    "Confirmação humana não prova que o piloto percorreu a geometria; sem GPS, o registro é auto-declarado.",
+    "Fingerprint arredondado a seis casas decimais pode unificar diferenças abaixo de aproximadamente 0,1 m.",
+    "Dados locais podem ser apagados pelo usuário ou navegador; não há backup automático.",
+    "Snapshots/exportações antigos permanecem imutáveis; o histórico visual apresenta observações locais atuais sobre uma cópia do cenário, sem regravá-las no snapshot."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Doze arquivos, sem novo store, migração, biblioteca ou serviço. Tamanho G justificado pelo acoplamento do modelo com UI, persistência, recuperação de histórico e fronteira de importação; tarefa fica separada para revisão no Portão 1.",
+  "decisoes_aplicaveis": {
+    "itens": [
+      {
+        "adr": "ADR-013",
+        "diretriz": "Testes automatizados não acessam serviços externos.",
+        "aplicacao": "Usar geometrias e valores determinísticos, fake-indexeddb e nenhuma rede ou API externa.",
+        "excecoes": null
+      }
+    ],
+    "motivo_ausencia": "A ADR-013 cobre testes determinísticos sem rede. Não há ADR específica para persistir observações de percurso nem para sobrepô-las apenas na apresentação do histórico; o escopo implementa metadados locais e mantém os snapshots imutáveis."
+  },
+  "reuso": {
+    "existentes": [
+      "__utilidades-back-office__/routing-lab/core/types.ts: RouteLeg e Scenario",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx: inspeção da perna selecionada",
+      "__utilidades-back-office__/routing-lab/browser/storage.ts: saveScenario/getScenario no store existente",
+      "__utilidades-back-office__/routing-lab/browser/importExport.ts: envelopes v1/v2, checksum e validação de pacote",
+      "__utilidades-back-office__/routing-lab/core/manifest.ts: canonicalJsonStringify, sha256 e computeScenarioFingerprint",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx: cenário atual, exportação e integração do cartão"
+    ],
+    "novos": [
+      {
+        "artefato": "observedTravelTime.ts",
+        "local": "__utilidades-back-office__/routing-lab/core/observedTravelTime.ts",
+        "motivo": "Encapsular identidade da geometria e operações de observação numa regra pura compartilhada pela UI e importador."
+      },
+      {
+        "artefato": "tipos de observações",
+        "local": "__utilidades-back-office__/routing-lab/core/types.ts",
+        "motivo": "Tipar a extensão opcional do cenário sem dependência circular."
+      }
+    ],
+    "motivo_sem_reuso": null
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Planejar por ondas, registrar alternativas e delimitar o Portão 1.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "data-modeling",
+        "motivo": "Desenhar campo opcional, identidade dirigida, procedência e compatibilidade.",
+        "origem": ".mentor/skills/data-modeling/SKILL.md"
+      },
+      {
+        "nome": "ui-design",
+        "motivo": "Apresentar o formulário e separar visualmente medição e previsão no cartão existente.",
+        "origem": ".mentor/skills/ui-design/SKILL.md"
+      },
+      {
+        "nome": "test-design",
+        "motivo": "Validar geometria dirigida, persistência, importação e isolamento do solver.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "media",
+      "dimensao_dominante": "incerteza",
+      "justificativa": "A análise após A resolveu a incerteza arquitetural principal; falta confirmar o contrato ao iniciar a implementação.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "execucao": {
+      "complexidade": "alta",
+      "dimensao_dominante": "acoplamento",
+      "justificativa": "O dado atravessa modelo de cenário, UI, persistência local e importação/exportação, devendo continuar isolado de resultados dos solvers.",
+      "perfil_modelo": "avancado",
+      "effort": "alto"
+    }
+  },
+  "documentos_herdados": [
+    "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/fatias/b-registro-de-tempo-medido.md",
+    "docs-mentor/arquitetura/ADR/ADR-013.md",
+    "docs-mentor/padroes-de-stack/idb.md",
+    ".mentor/processos/laboratorio.md",
+    ".mentor/skills/data-modeling/SKILL.md",
+    ".mentor/skills/ui-design/SKILL.md",
+    ".mentor/skills/test-design/SKILL.md"
+  ],
+  "alternativas_profissionais": [
+    {
+      "alternativa": "Scenario atual e store IndexedDB existente (escolhida)",
+      "beneficio": "Reutiliza o modelo, persistência, histórico e envelopes v1/v2; preserva a geometria dirigida sem nova migração.",
+      "custo_ou_motivo_descarte": "Acrescenta metadados opcionais ao cenário corrente; exportações históricas seguem o snapshot imutável."
+    },
+    {
+      "alternativa": "Store IndexedDB separado e pacote v3",
+      "beneficio": "Isola medições do cenário e permite ciclo de vida independente.",
+      "custo_ou_motivo_descarte": "Exige nova chave, migração/intercâmbio e regras para cenários clonados; estimativa de 1–2 semanas sem benefício comprovado no volume inicial."
+    },
+    {
+      "alternativa": "Importar trilhas GPX gravadas pelo OsmAnd (GPLv3)",
+      "beneficio": "Evita criar gravador GPS próprio; pode poupar cerca de uma semana nessa capacidade.",
+      "custo_ou_motivo_descarte": "Importação, validação e matching espacial/temporal da trilha à perna ainda exigiriam cerca de 1–2 semanas; fora do registro manual."
+    },
+    {
+      "alternativa": "Conectar à API do Strava (termos de API próprios)",
+      "beneficio": "Poderia importar atividades autorizadas pelo atleta.",
+      "custo_ou_motivo_descarte": "Adiciona autenticação, dependência externa e obrigações de privacidade a um dado que o operador pode transcrever localmente."
+    }
+  ],
+  "discordancia": {
+    "o_que_faria_diferente": "Para validar aderência física sem autodeclaração, eu planejaria futuramente importação de trilha GPX com associação espacial e temporal; ela não é necessária para registrar uma referência manual nesta fatia.",
+    "o_que_preocupa": "A observação é auto declarada e coordenadas arredondadas no fingerprint podem agrupar diferenças pequenas; gravação concorrente do histórico exigiu transação única para evitar sobrescrita.",
+    "o_que_existe_pronto_80_porcento": "OsmAnd grava trilhas GPX localmente (GPLv3), e Strava expõe atividades mediante autorização e termos da API. Ambos coletam atividades, mas nenhum fornece diretamente a associação verificada à geometria dirigida da perna do Lab."
+  },
+  "problema_canonico": "Persistência local de observações de duração associadas a geometria dirigida; não há nome canônico de algoritmo ou protocolo para o fluxo manual específico.",
+  "estado_da_arte": {
+    "implementacoes_consolidadas": [
+      "OsmAnd: aplicativo de navegação e gravação de trilhas GPX; código GPLv3 (licença oficial: https://github.com/osmandapp/Osmand/blob/master/LICENSE). Reutilizaria a captura externa, mas requer importação e matching.",
+      "Strava API: plataforma de atividades acessada sob autorização do atleta e API Agreement (https://www.strava.com/legal/api); não é uma biblioteca com licença de software permissiva. Exigiria autenticação, integração remota e política de privacidade."
+    ],
+    "motivo_descarte": "A fatia precisa guardar uma duração manual associada a uma perna e funcionar localmente. OsmAnd e Strava resolvem captura/armazenamento de atividades, mas não associam automaticamente e de forma verificável o trajeto à geometria dirigida do Lab; suas integrações adicionariam captura/importação, matching, permissões ou infraestrutura fora do escopo.",
+    "o_que_resta_construir": "No fluxo escolhido, o Lab ainda precisa validar duração/procedência, criar fingerprint dirigido, persistir no cenário, apresentar amostras sem contaminar estimativas, preservar histórico e validar pacotes; esse trabalho foi implementado nesta fatia. GPS/GPX, matching e comparação estatística continuam fora."
+  },
+  "custo_de_oportunidade": {
+    "o_que_existe_pronto": "Leaflet, RouteLeg e Scenario, IndexedDB do routing-lab, saveScenario/getScenario, histórico de rodadas e pacotes v1/v2 com checksum já existiam.",
+    "custo_estimado": "Sem licença, serviço ou dependência nova para o registro manual. A execução foi classificada como G pela integração entre modelo, UI, persistência, histórico e importação/exportação.",
+    "dependencias_ou_infra": "Nenhuma nova para esta fatia. GPX exigiria upload e matching espacial/temporal; Strava exigiria autorização, chamadas à API e tratamento de dados externos.",
+    "tempo_substituido": "Reusar banco, UI e pacotes existentes evita reconstruir aproximadamente uma semana de base de armazenamento e apresentação. OsmAnd poderia poupar cerca de uma semana de gravador GPS, mas a importação/matching adicionaria estimados 1–2 semanas. São ordens de grandeza de planejamento, não medições de produtividade."
+  }
+}
