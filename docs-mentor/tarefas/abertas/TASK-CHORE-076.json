@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Atualizar mentor-agent para v0.17.0 e retirar as correcoes locais que a versao trouxe",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -15,26 +15,71 @@
   },
   "depende_de": [],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "titulo-autossuficiente",
   "requisitos": [],
   "sem_requisito_motivo": null,
   "criada_em": "18/10/26 11:16",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "18/10/26 11:16",
+  "commit_base": "0cef563b7c9d4dd940028bdbd06fa5e783ffff0b",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "package.json e package-lock.json - mentor-agent de github:thiagoroddev/mentor-agent#v0.16.0 para #v0.17.0 (npm i -D)",
+      ".mentor/ e mentor.mjs - sobrescritos pelo node mentor.mjs instalar --forcar; as copias das skills em .agents/skills e .claude/skills sao regeneradas",
+      "docs-mentor/patches-do-pacote.json - versao_pacote 0.17.0 e lista de patches vazia: os 43 arquivos agora sao os do pacote",
+      "docs-mentor/melhorias-do-pacote.md - as 21 entradas com estado aplicada aqui passam a incorporada no mentor-agent v0.17.0 em 18/10/26, como as 21 anteriores; a regra do topo fica",
+      "docs-mentor/melhorias-do-pacote.test.ts - saem os blocos das correcoes que a 0.17.0 trouxe (os testes agora vivem no pacote, em testes/correcoes-de-campo-0-17.test.ts); fica o bloco de integridade, com a versao 0.17.0",
+      "docs-mentor/contexto.json - _meta.versao_do_pacote 0.17.0 (o instalar grava)"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "node_modules/mentor-agent e .mentor/manifesto.json na versao 0.17.0",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto"
+      },
+      {
+        "texto": "patch listar sem patch local e verificar sem divergencia do pacote",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > nenhum patch local fora do registro"
+      },
+      {
+        "texto": "verificar e doctor rodam com saida 0",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > verificar e doctor"
+      },
+      {
+        "texto": "nenhuma entrada com estado aplicada aqui em melhorias-do-pacote.md",
+        "teste": "nao se aplica: conferido por grep e registrado no Desfecho"
+      }
+    ],
+    "pedido_original": "autorizado (abrir a tarefa que atualiza o Eu Roteirizo para a 0.17.0 e limpa as entradas aplicada aqui)",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "atualizacao de dependencia vendorizada (vendored dependency upgrade)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Arquivo de outra sessao na pasta principal pode bloquear a limpeza do worktree no fechamento",
+      "o_que_existe_pronto_80_porcento": "O proprio instalar --forcar do pacote"
+    },
+    "impacto": "so o Mentor: .mentor/, mentor.mjs, copias de skills, registros em docs-mentor/ e a versao da dependencia de desenvolvimento",
+    "riscos": [
+      "Regra 7 do melhorias-do-pacote.md manda remover a entrada; o historico do arquivo sempre marcou incorporada. Sigo o historico e deixo a decisao explicita no plano",
+      "O finalizar integra e envia, mas a limpeza do worktree pode parar no arquivo de outra sessao na pasta principal, como aconteceu com a TASK-RF-105 em 18/10/26; o arquivo e preservado e a limpeza fica pendente"
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram atualizar e limpar; proponho so isso: instalar a 0.17.0, zerar o registro de patches, marcar as entradas e reduzir o arquivo de testes ao bloco de integridade. Nenhum artefato novo.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
   },
   "gates": {},
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
@@ -43,5 +88,30 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null
+  "narrativa": null,
+  "revisao_de_task": {
+    "em": "18/10/26 14:28",
+    "commit_base": "0cef563b7c9d4dd940028bdbd06fa5e783ffff0b",
+    "digest_do_codigo": "547ec22336aa4d23cf3a1f0066fc6586f2a4a1ec458c04e49a4d999ba980632f",
+    "duracao_ms": 1093,
+    "linhas_adicionadas": 4,
+    "arquivos": [
+      "package-lock.json",
+      "package.json"
+    ],
+    "carregado": [
+      "habilidade:revisao"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "package.json e package-lock.json (versao do mentor-agent) e docs-mentor/melhorias-do-pacote.test.ts reduzido.",
+    "achados": []
+  }
 }

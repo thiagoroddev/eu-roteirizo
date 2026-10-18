@@ -177,10 +177,13 @@ export { caminhoCorrespondeDeclaracao, extrairCaminhosDeclarados } from './arqui
  * `em-execucao` dos JSON, que e' historico versionado e chega velho por merge. Fora de git, a
  * contagem pelos JSON continua como antes.
  */
-function opcoesDaVaga(operacao: OperacaoDePosse) {
+/** Epico da tarefa: as fatias dele ocupam uma vaga so' no limite do repositorio. */
+const epicoDa = (id: string): string | null => carregarTarefas().find((t) => t.id === id)?.fatia_de ?? null
+
+function opcoesDaVaga(operacao: OperacaoDePosse, id: string | null = null) {
   const ctx = carregarContexto()
   const porWorktree = (ctx['versionamento'] as { worktree_por_tarefa?: boolean } | undefined)?.worktree_por_tarefa === true
-  return { limite: ctx.limites.em_execucao, porWorktree, operacao }
+  return { limite: ctx.limites.em_execucao, porWorktree, operacao, epico: id ? epicoDa(id) : null }
 }
 
 /** Limites de tarefas abertas (TASK-CHORE-070); sem declaracao no contexto, valem os do operador. */
@@ -203,7 +206,7 @@ function panoramaDoRepositorio() {
 }
 
 export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
-  const opcoes = opcoesDaVaga(operacao)
+  const opcoes = opcoesDaVaga(operacao, id)
   const identidade = identidadeDoWorktree(caminhos().raiz)
   if (!identidade) {
     const emExecucao = carregarTarefas().filter((t) => t.estado === 'em-execucao')
@@ -225,14 +228,14 @@ export function exigirVaga(id: string, operacao: OperacaoDePosse): void {
     // Toda abertura mostra o que esta aberto no repositorio: nada fica esquecido (TASK-CHORE-070).
     const { ctx, panorama } = panoramaDoRepositorio()
     for (const linha of textoDoPanorama(panorama)) console.log(linha)
-    const bloqueios = bloqueiosParaAbrir(panorama, id, identidade.caminho, operacao, limitesDeAbertas(ctx))
+    const bloqueios = bloqueiosParaAbrir(panorama, id, identidade.caminho, operacao, limitesDeAbertas(ctx), opcoes.epico)
     if (bloqueios.length) throw new Error(`Nao da para ${operacao} ${id}:\n  - ${bloqueios.join('\n  - ')}`)
   }
 }
 
 function ocuparVaga(id: string, operacao: OperacaoDePosse): void {
   if (!identidadeDoWorktree(caminhos().raiz)) return
-  const { reaproveitada } = reservar(caminhos().raiz, id, opcoesDaVaga(operacao))
+  const { reaproveitada } = reservar(caminhos().raiz, id, opcoesDaVaga(operacao, id))
   if (reaproveitada) console.log(`Posse de ${id} reaproveitada: a operacao anterior neste worktree parou antes de gravar a tarefa.`)
 }
 
@@ -745,7 +748,7 @@ export function pausar(id: string, flags: Flags = {}): void {
   const identidadePausa = identidadeDoWorktree(caminhos().raiz)
   if (identidadePausa && opcoesDaVaga('iniciar').porWorktree) {
     const { ctx, panorama } = panoramaDoRepositorio()
-    const bloqueios = bloqueiosParaPausar(panorama, id, identidadePausa.caminho, limitesDeAbertas(ctx))
+    const bloqueios = bloqueiosParaPausar(panorama, id, identidadePausa.caminho, limitesDeAbertas(ctx), epicoDa(id))
     if (bloqueios.length) {
       for (const linha of textoDoPanorama(panorama)) console.log(linha)
       throw new Error(`Nao da para pausar ${id}:\n  - ${bloqueios.join('\n  - ')}`)
@@ -1286,7 +1289,12 @@ export function finalizar(id: string, flags: Flags = {}): void {
   const impedimentos: string[] = []
   let melhoriaDoMentor = false
   if (tarefa.commit_base) {
-    try { melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base)) } catch { /* sem dispensa se o Git falhar */ }
+    // Artefato local declarado fica fora do commit; tambem nao tira a mudanca do escopo do Mentor.
+    // Se o caminho for invalido, o artefatosLocaisForaDaTarefa barra adiante.
+    const locais = new Set((flags['artefatos-locais'] ?? '').split(';').map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean))
+    try {
+      melhoriaDoMentor = escopoExclusivoDoMentor(nomesAlteradosLocais(c.raiz, tarefa.commit_base).filter((f) => !locais.has(f)))
+    } catch { /* sem dispensa se o Git falhar */ }
   }
   if (melhoriaDoMentor) {
     tarefa.revisao_incremental_requerida = false

@@ -51,12 +51,12 @@ Toda sessão preenche `.mentor/modelos/atribuicao-paralela.md`.
 1. **Cadastro sequencial**: planejar lote e gerar tarefas pai e fatias sequencialmente numa árvore de planejamento; disponibilizar IDs na base antes de codificar.
 2. **Disjunção de escopo**: fatias paralelas nunca tocam os mesmos arquivos em `plano.muda`.
 3. **Branch por tarefa**: criar da base atualizada sem checkout da main no slot (`git switch -c <prefixo>/task-<ID> origin/main`).
-4. **Ciclo Mentor**: executar `task puxar <ID>`, vincular plano e `task iniciar <ID>`. Limite de 1 tarefa em execução por árvore local.
-   A vaga é a **posse de execução**, não o estado `em-execucao` do JSON (que é histórico versionado e chega velho por
-   merge): uma reserva por tarefa em `<git-common-dir>/mentor/posse/`, criada pelo `iniciar`/`retomar` e liberada por
-   `pausar`, `finalizar`, `cancelar` e `absorver`, sem commit. Com `contexto.versionamento.worktree_por_tarefa`, o
-   limite conta por worktree e a árvore de integração recusa `iniciar`/`retomar`. Antes do primeiro uso:
-   `node mentor.mjs posse migrar`. "Slot" aqui é a pasta; "posse" é a vaga.
+4. **Ciclo Mentor**: `task puxar <ID>`, vincular plano e `task iniciar <ID>`. A vaga é a **posse de execução**, não o
+   `em-execucao` do JSON (que chega velho por merge): uma reserva por tarefa em `<git-common-dir>/mentor/posse/`
+   (subpasta do repositório: `posse/projetos/`), criada no `iniciar`/`retomar` e liberada ao pausar, fechar ou cancelar.
+   Sem `versionamento.worktree_por_tarefa`, `limites.em_execucao` conta no repositório inteiro (nenhum worktree
+   esquecido); com ela, conta por worktree, sob o teto `em_execucao_no_repositorio`, e a árvore de integração recusa
+   abrir. Fatias do mesmo épico ocupam uma vaga só no repositório. Sem registro, o `iniciar` migra sozinho.
 5. **Gates locais**: cada sessão executa os gates da sua própria fatia (Nível 1).
 
 ---

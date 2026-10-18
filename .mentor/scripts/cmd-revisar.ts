@@ -114,7 +114,8 @@ export function faixasAdicionadas(diff: string): Map<string, Array<[number, numb
 export function escopoDaTarefa(raiz: string, base: string): ArquivoTocado[] {
   const tocados: ArquivoTocado[] = []
   // Arquivo apagado nao tem linha adicionada; fora do diff, a remocao em massa nao estoura o buffer (TASK-CHORE-053).
-  for (const [caminho, linhas] of faixasAdicionadas(gitDiffEmArquivo(raiz, ['-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', base, '--']))) {
+  // --relative: projeto numa subpasta do repositorio ve so' a propria pasta, como o ls-files abaixo.
+  for (const [caminho, linhas] of faixasAdicionadas(gitDiffEmArquivo(raiz, ['-U0', '--no-color', '--no-ext-diff', '--diff-filter=d', '--relative', base, '--']))) {
     if (entraNaRevisao(caminho) && linhas.length) tocados.push({ caminho, novo: false, linhas })
   }
   for (const caminho of git(raiz, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {

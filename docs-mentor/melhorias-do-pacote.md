@@ -34,7 +34,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Merge que nem começa parava em silêncio no fechamento (TASK-CHORE-073)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-073, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-073). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** a CHORE-069 deixou o lint do CI vermelho. Corrigido o lint em 16/10/26, a esteira chegou aos testes, e o C069-2 e o C069-4 falharam só no CI. O C069-2 esperava erro de conflito e nenhum erro veio; o C069-4 parou em "não foi possível enviar" depois de 3 tentativas. Reproduzido sem a configuração global do git: o CI não tem `user.name`, e o `git merge` que precisa de commit de merge recusa na hora (código 128). Ele não deixa conflito nem `MERGE_HEAD`. O `trazerPrincipal` só tratava conflito e seguia como se a `main` tivesse entrado no ramo. O mesmo vale para alteração local que o merge sobrescreveria.
 - **O que mudou:** o `trazerPrincipal` lança "o merge de X não começou e o ramo não mudou", com a mensagem do git, quando o merge falha sem conflito e sem `MERGE_HEAD`. O cenário dos testes da CHORE-069 ganhou identidade git local no clone, que vale também para o worktree, e deixou de depender da configuração global.
 - **Arquivos:** `.mentor/scripts/integracao.ts`, `docs-mentor/patches-do-pacote.json`.
@@ -43,7 +43,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Habilidades do projeto fora do pacote, com gatilho no contexto (TASK-CHORE-060)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-060, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-060). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:**
   - Em 09/10/26, o mantenedor pediu uma habilidade para investigar solvers do laboratório e disse que ela era "do projeto local, não do mentor base".
   - A varredura mostrou que `roteirizacao-geoespacial` e `avaliacao-algoritmos-de-rota` (CHORE-059) estavam em `.mentor/skills/` citando módulos deste repositório (`src/utils/routing/`, `aStar`, `routePath`). Os gatilhos delas estavam fixos no `HABILIDADES_DE_REVISAO` do pacote.
@@ -66,7 +66,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Restrições sem reconfirmação falsa e resolvidas por ADR da pasta (TASK-CHORE-071, absorve a TASK-CHORE-064)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-071, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-071). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:**
   - O `task iniciar` copiava para o plano todas as restrições já reconfirmadas, marcadas `reconfirmada: true`; o início da própria CHORE-071 copiou 55. Na 3ª contagem o `finalizar` exigia ADR: a BG-082 foi barrada sem ter reavaliado nada (TASK-CHORE-064).
   - A ADR-013 resolvia a regra de rede, e o `doctor` seguia pedindo ADR: na 3ª reconfirmação só valia ADR listada em `tarefa.adrs`.
@@ -84,7 +84,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Abrir tarefa lista as abertas do repositório e respeita limites (TASK-CHORE-070)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-070, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-070). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** a CHORE-060 ficou "em execução" de 09/10 a 16/10 num worktree sem sessão, enquanto outras tarefas eram abertas em outros worktrees. O `task iniciar` só conferia a vaga do próprio worktree. O estado das tarefas fica no JSON dentro de cada ramo, que nenhum outro worktree lia. Os limites do contexto valiam por worktree, então na prática não havia limite no repositório. Ao fechar a CHORE-069, o `| tail` da própria chamada do `finalizar` foi encerrado como processo do worktree, e a linha final se perdeu.
 - **O que mudou:**
   - O novo `panorama.ts` lê os ramos locais, os worktrees e a posse. Mostra cada tarefa em execução, pausada (com o motivo) e concluída fora da main, com o worktree e o último commit, além das posses órfãs.
@@ -106,7 +106,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Fechar a tarefa integra na main, envia e limpa (TASK-CHORE-069)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-069, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-069). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 16/10/26 apareceram 15 tarefas concluídas fora da main e vários worktrees abertos, embora as IAs tivessem confirmado o fechamento. A CHORE-058 (08/10) parou no commit, porque o núcleo diz que o Portão 2 não autoriza o push, e a autorização do projeto estava só em texto (`quem_aprova`). O épico BG-075 foi fechado num clone sem remoto. O `finalizar` só fechava no ramo; o merge, o push e a limpeza dependiam de a IA lembrar.
 - **O que mudou:** num worktree de tarefa, o `task finalizar <ID> --commit "<tipo>(<ID>): ..."` faz tudo:
   - commita o pendente e traz `origin/main` e `main` para o ramo. Os gerados são resolvidos pelo `resolver-gerados`; conflito em código faz `merge --abort` e para;
@@ -122,7 +122,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Índice de concluídas pela data real, com as 100 mais recentes e arquivo por mês (TASK-CHORE-068)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-068, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-068). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 16/10/26, o operador achou que o índice de concluídas tinha parado de ser atualizado. Ele tinha as 203 tarefas, mas `gerarIndiceDeConcluidas` ordenava `concluida_em` ("dd/mm/aa hh:mm") como texto: o dia vinha antes do mês e, desde outubro, as tarefas novas caíam intercaladas no meio, com o fim do arquivo mostrando 30/09. O arquivo também já tinha 52,7 mil caracteres, acima do teto.
 - **O que mudou:** a nova função `montarIndicesDeConcluidas` (pura) ordena pela chave `aaaammddhhmm`, da mais nova para a mais antiga. O `0-indice.md` traz as 100 mais recentes e links para os meses; cada `0-indice-AAAA-MM.md` traz todas as encerradas do mês, e uma tarefa sem data iria para `0-indice-sem-data.md`. `gerarIndiceDeConcluidas` apaga arquivo mensal que não foi gerado, o `resolver-gerados` inclui os mensais e o modelo de `.gitattributes` do `init` usa `0-indice*.md merge=ours`.
 - **Arquivos:** `.mentor/scripts/vistas.ts`, `.mentor/scripts/cmd-resolver.ts`, `.mentor/scripts/cmd-init.ts`; no projeto, `.gitattributes` e `docs-mentor/tetos.json` (índice com teto de 45.000 e exceção para os mensais).
@@ -131,7 +131,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Diff da revisão de task maior que o buffer do processo (TASK-CHORE-065)
 
-- **Estado:** aplicada aqui em 16/10/26 na TASK-CHORE-065, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-065). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 16/10/26, o `task finalizar` da TASK-CHORE-065, que integrava na main o épico BG-075 órfão com 1.469 arquivos de saída de laboratório, falhou com código 1. A mensagem mostrava só `git diff -U0 ... --:`. O `escopoDaTarefa` lia o diff inteiro desde a base (84,6 MB) por `spawnSync` com `maxBuffer` de 64 MB; o estouro chega em `r.error` (ENOBUFS) com stderr vazio, e a mensagem não o mostrava. É o mesmo problema da TASK-CHORE-053, agora por inclusão em massa em vez de remoção.
 - **O que mudou:** `escopoDaTarefa` pede o diff com `git diff --output=<arquivo temporário>` e lê o arquivo, sem passar pelo buffer do processo; renomeados continuam pareados porque o diff segue sendo um só. Lotes por quantidade de arquivos foram descartados: 73 arquivos de 1 MB num lote também estouram. O `git()` de `cmd-revisar.ts` passa a incluir `r.error` na mensagem.
 - **Arquivos:** `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
@@ -140,7 +140,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### `patch registrar` deixava entradas duplicadas do mesmo arquivo (TASK-CHORE-062)
 
-- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-062, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 09/10/26 na TASK-CHORE-062). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** na TASK-CHORE-061 (09/10/26), registrar `scripts/cmd-tarefa.ts` e `processos/revisao.md` atualizou só a primeira entrada de cada um (`findIndex`), e o `verificar` reprovou a segunda, que ficou com o digest antigo. `scripts/cmd-plano.ts`, `scripts/cmd-revisar.ts` e `scripts/revisao-incremental.ts` seguiam com duas entradas, à espera da próxima tarefa que os registrasse.
 - **O que mudou:** `consolidarPatch` em `cmd-patches.ts` substitui todas as entradas do arquivo por uma e guarda no fim da evidência, depois de `; antes `, as evidências das tarefas anteriores, sem repetir e sem citar a própria tarefa; entrada sem evidência entra pelo ID da tarefa. `registrar` e `registrar-todos` usam a função. As três duplicatas do projeto foram consolidadas mantendo a entrada com o digest atual.
 - **Arquivos:** `.mentor/scripts/cmd-patches.ts`, `docs-mentor/patches-do-pacote.json`.
@@ -149,7 +149,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Lembrete da revisão geral do código atual no lugar da cadência do lote legado (TASK-CHORE-061)
 
-- **Estado:** aplicada aqui em 09/10/26 na TASK-CHORE-061, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 09/10/26 na TASK-CHORE-061). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 09/10/26, com a revisão incremental (REV) desligada desde 28/09/26, o `doctor` e o `finalizar` voltaram a calcular a cadência do lote AUD e recomendar `auditar preparar --lote-legado`, isto é, auditar os diffs de tarefas antigas em lote. Com 164 tarefas concluídas, o lote é inviável, e o auditor legado é instruído a não ler o restante do repositório: código já removido continuava gerando trabalho, e defeito presente na `main` sem tarefa associada não era alcançado. Calcular o diff de cada tarefa também deixava o `doctor` lento a ponto de ser interrompido. Ao mesmo tempo, o lembrete da revisão geral nunca aparecia: o perfil enxuto o desligava, e `revisao_geral.ultima_na_tarefa` guardava `"REV-001"`, então `concluidas - "REV-001"` dava `NaN` e nenhuma comparação disparava.
 - **O que mudou:** novo módulo `revisao-geral.ts` é a fonte única do lembrete. Ele lê o `RG-NNN.md` mais recente em `docs-mentor/arquitetura/revisoes-gerais/` e conta as tarefas concluídas que não estavam concluídas no SHA examinado (`git ls-tree`). Sem SHA legível, conta pela data do registro; sem registro, pela `revisao_geral.ultima_em` do contexto; nunca por contador digitado. O `doctor`, o `finalizar` e `contagens.tarefas_desde_revisao_geral` usam o mesmo cálculo. O perfil enxuto recebe aviso e atraso, mas nunca bloqueio. A cadência do lote legado (`estadoDaCadencia`, `maioresArquivos`, `proxima_em_tarefa`) saiu, enquanto `auditar preparar --lote-legado` e os registros AUD/REV continuam legíveis sob pedido. O procedimento foi para `processos/revisao-geral.md`: fixar a `main` num SHA e lê-la num worktree destacado, montar inventário, analisar áreas por risco, conferir requisitos nos dois sentidos, declarar a cobertura e registrar o relatório `RG-NNN` com achados `RG-NNN-Axx`, que passam a resolver como origem de tarefa.
 - **Arquivos:** `.mentor/scripts/revisao-geral.ts` (novo), `.mentor/scripts/cmd-doctor.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/vistas.ts`, `.mentor/scripts/cmd-auditar.ts`, `.mentor/scripts/cmd-fila.ts`, `.mentor/scripts/cli.ts`, `.mentor/processos/revisao.md`, `.mentor/processos/revisao-geral.md` (novo), `.mentor/skills/revisao/SKILL.md`.
@@ -158,7 +158,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Habilidades gerais de segurança, privacidade e observabilidade (TASK-CHORE-058)
 
-- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-058, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 08/10/26 na TASK-CHORE-058). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** na análise do escopo, das tarefas e das ferramentas do projeto, o catálogo não tinha orientação geral reutilizável para segurança e privacidade de software nem observabilidade. A revisão carregava uma skill de segurança apenas por sinais muito simples e não tinha habilidade de observabilidade; nomes em camelCase e palavras que só aparecem como parte de outro nome tornavam o acionamento incompleto ou ruidoso.
 - **O que mudou:** criadas `seguranca-privacidade`, para ameaças, acesso, dados, segredos e conteúdo não confiável quando agentes de IA participam, e `observabilidade-logs`, para escolher e proteger logs, métricas e traces com foco em diagnóstico e custo. Ambas são condicionais ao contexto, não presumem conformidade legal e não impõem provedor ou dependência. `HABILIDADES_DE_REVISAO` agora normaliza camelCase e separadores e usa palavras completas para acionar as skills por caminhos pertinentes.
 - **Arquivos:** `.mentor/skills/seguranca-privacidade/SKILL.md`, `.mentor/skills/observabilidade-logs/SKILL.md`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.agents/skills/` e `.claude/skills/` (cópias e índices gerados), `docs-mentor/melhorias-do-pacote.test.ts`.
@@ -167,7 +167,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Skills de roteirização e habilidades declaradas em formato inválido (TASK-CHORE-059)
 
-- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-059, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 08/10/26 na TASK-CHORE-059). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 08/10/26, `task revisar TASK-BG-068` exibiu habilidade `undefined` porque o plano guardava `habilidades.execucao` como lista de strings; o contrato documenta objetos com `nome`, `motivo` e `origem`. A validação local ignorava strings e não alertava tarefas abertas. Outras 14 tarefas concluídas usam o formato antigo; não devem ser revalidadas nem migradas.
 - **O que mudou:** `problemasDeFormaDoPlano` agora aponta seção e índice para strings e outros itens inválidos; `validarReferenciasDoContrato` aplica a mesma regra a planos registrados. O leitor da revisão usa o texto da string histórica, e o finalizador reaproveita o diagnóstico específico sem repetir a antiga mensagem genérica. A verificação continua isentando tarefas concluídas/canceladas. Foram criadas as habilidades `roteirizacao-geoespacial` e `avaliacao-algoritmos-de-rota`, com gatilhos nos módulos, serviços, testes e fixtures pertinentes; uma tabela de rotas sem cálculo não carrega essas skills. O aviso posterior a `task gates` (Problema 2) continua adiado.
 - **Arquivos:** `.mentor/skills/roteirizacao-geoespacial/SKILL.md`, `.mentor/skills/avaliacao-algoritmos-de-rota/SKILL.md`, `.mentor/scripts/revisao-incremental.ts`, `.mentor/processos/revisao.md` (tabela gerada), `.mentor/scripts/cmd-plano.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/melhorias-do-pacote.test.ts`.
@@ -176,7 +176,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Análise de lacunas de habilidades no planejamento (TASK-CHORE-056)
 
-- **Estado:** aplicada aqui em 08/10/26 na TASK-CHORE-056, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 08/10/26 na TASK-CHORE-056). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 08/10/26, ao revisar o escopo do projeto, suas tarefas e ferramentas, o mantenedor perguntou se os planejamentos analisam quais habilidades são necessárias e se identificam e criam as habilidades ausentes. A skill de planejamento só pedia selecionar habilidades especializadas; não exigia verificar cobertura, considerar padrões de stack e processos, nem justificar adaptações ou skills novas. A skill de revisão sugeria criar o que faltava sem distinguir ausência pertinente de irrelevante.
 - **O que mudou:** o processo e a skill de planejamento agora mapeiam cada competência necessária à cobertura por skill, padrão de stack ou processo; distinguem cobertura parcial e lacuna; e dão critérios para adaptar ou criar artefato durável, com escopo, gatilho, recorrência e manutenção registrados no plano. A skill de revisão trata lacuna como achado somente quando a mudança exige aquela cobertura, registra o que não pôde ser conferido e indica destinos sem criar ou editar skills durante a revisão. O processo de tarefa usa faixas de arquivos mantidos sem sobreposição, declara e verifica saídas geradas fora da contagem, e exige decidir divisão pela independência de entregas e validações, com justificativa para uma tarefa coesa que permaneça XG.
 - **Arquivos:** `.mentor/processos/planejamento.md`, `.mentor/processos/tarefa.md`, `.mentor/skills/planejamento/SKILL.md`, `.mentor/skills/revisao/SKILL.md`.
@@ -185,7 +185,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Habilidades gerais para persistência local, algoritmos e contratos (TASK-CHORE-057)
 
-- **Estado:** aplicada aqui em 08/10/26, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 08/10/26). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 08/10/26, a análise do escopo, tarefas e ferramentas do Eu Roteirizo encontrou uma aplicação local-first no navegador com IndexedDB, cálculos e roteamento algorítmico e sem backend. As skills disponíveis cobriam modelagem relacional, testes gerais e API Design-First, mas não orientavam a escolha de armazenamento local, as propriedades de algoritmos nem contratos entre módulos sem HTTP. Ao tentar finalizar a TASK-CHORE-057, o CLI também tratou as cópias de skills geradas em `.agents/` e `.claude/` como mudança de produto, exigindo gates que a política do Mentor dispensa para esse escopo.
 - **O que mudou:** `data-modeling` mantém modelagem relacional e acrescenta critérios condicionais de persistência local, migração, concorrência e recuperação. `test-design` inclui casos discriminatórios, invariantes, oráculos e geração determinística para algoritmos. `contratos-de-api` preserva API Design-First e cobre fronteiras internas, distinguindo tipos estáticos de validação em tempo de execução e sem impor backend ou biblioteca. `escopoExclusivoDoMentor` reconhece cópias e índices gerados de skills somente quando a fonte canônica correspondente também está no diff; diffs mistos e cópias sem fonte continuam fora da dispensa.
 - **Arquivos:** `.mentor/skills/data-modeling/SKILL.md`, `.mentor/skills/test-design/SKILL.md`, `.mentor/skills/contratos-de-api/SKILL.md`, `.mentor/scripts/cobertura-incremental.ts`.
@@ -194,7 +194,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Escopo do `finalizar` depois de integrar a `main` no ramo da tarefa (TASK-RF-091)
 
-- **Estado:** aplicada aqui em 08/10/26 na TASK-RF-091, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 08/10/26 na TASK-RF-091). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** a TASK-RF-091 começou em `0efa06f`. No worktree dela, a `main` foi integrada com a TASK-RF-089, a TASK-RF-090 e a TASK-RF-086, que mudaram `LaboratoryPage`, `LaboratoryMap` e `StepNavigator`. No `task finalizar`, a checagem AUD-001-B05 rodou `git diff` desde o `commit_base`, recebeu 8 arquivos dessas outras tarefas e mandou declará-los no `plano.muda` da RF-091. Declarar teria registrado um escopo falso. Era o fluxo normal de várias IAs (TASK-CHORE-040), com a `main` integrada antes de fechar.
 - **O que mudou:** a nova função `baseDoEscopoDaTarefa` em `cmd-tarefa.ts`. Num ramo de tarefa, a base do diff passa a ser o merge-base com o ramo principal (`versionamento.ramo_principal`), desde que descenda do `commit_base`. No ramo principal, ou quando o merge-base não serve, continua o `commit_base`. O caminho com pausas não mudou.
 - **Arquivos:** `.mentor/scripts/cmd-tarefa.ts`.
@@ -203,7 +203,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Diff da revisão de task sem os arquivos apagados (TASK-CHORE-053)
 
-- **Estado:** aplicada aqui em 07/10/26 na TASK-CHORE-053, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 07/10/26 na TASK-CHORE-053). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** a TASK-CHORE-053 apagou 944 arquivos de `.mentor-saidas/` (710 MB). No `task finalizar`, a checagem da revisão de task (`estadoDaRevisao` → `escopoDaTarefa`) rodou `git diff -U0` desde o início da tarefa, a saída passou do buffer de 64 MB e o comando caiu sem mensagem (`git diff ...: ` com stderr vazio).
 - **O que mudou:** `escopoDaTarefa` passa `--diff-filter=d`. Arquivo apagado não tem linha adicionada, então nada some do escopo da revisão.
 - **Arquivos:** `.mentor/scripts/cmd-revisar.ts`.
@@ -212,7 +212,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Rascunhos organizados por tipo (TASK-CHORE-052)
 
-- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-052 (F5 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 06/10/26 na TASK-CHORE-052 (F5 do épico TASK-CHORE-047)). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** `processos/rascunho.md` deixava organizar "livremente", e o `mentor anotar --sobre projeto` gravava sempre na raiz. Em 06/10/26, `docs-mentor/rascunhos/` tinha 30 itens misturados na raiz, com três convenções de nome. O mantenedor pediu pastas por tipo, criação no lugar certo e a reorganização dos existentes.
 - **O que mudou:**
   1. `PASTAS_DE_RASCUNHO` em `cmd-anotar.ts`: `analises`, `planejamentos`, `ideias`, `decisoes`, `design`, `negocio`, `mentor`, `anexos` e `outros`. Um eixo só, o tipo; o estado continua na seção Destino.
@@ -225,7 +225,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Revisão de task: registro, trava do fechamento, RNF por sinais (TASK-CHORE-051)
 
-- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-051 (F4 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 06/10/26 na TASK-CHORE-051 (F4 do épico TASK-CHORE-047)). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** a CHORE-050 montava a revisão, mas os achados sumiam com a conversa e o fechamento não sabia se houve revisão. No uso, o mantenedor viu RNFs sem relação com a tarefa (TWA, Play Billing) em toda revisão e um inventário de 102 arquivos, e pediu os dois ajustes.
 - **O que mudou:**
   1. `task revisar <ID> --registrar <json>`: no máximo 5 achados, nível `bloqueante`, `recomendacao` ou `observacao`, arquivo, problema, sugestão e destino (`corrigir`, `divida`, `tarefa` ou `descartar`, este com motivo). Grava `tarefa.revisao_de_task` com o digest do código revisado, as linhas adicionadas, o que foi carregado e a camada mecânica.
@@ -238,7 +238,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Revisão de task: comando e pacote (TASK-CHORE-050)
 
-- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-050 (F3 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 06/10/26 na TASK-CHORE-050 (F3 do épico TASK-CHORE-047)). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** entre a auditoria pelo guia (pesada, ignorada pelo custo) e a REV (dossiê por área e parecer formal), nada conferia em toda tarefa se o código novo seguia as convenções e as boas práticas do que foi tocado. O rascunho do multirão de UI (06/10/26) lista dezenas de desvios que entraram assim, tarefa a tarefa. O mantenedor pediu uma revisão leve só do código da tarefa, que carregue as habilidades e os padrões do que foi tocado e sugira criar o que buscar e não encontrar.
 - **O que mudou:**
   1. `cmd-revisar.ts` (novo), `task revisar <ID>`: escopo = diff de `commit_base` até a árvore atual (inclui não commitado e arquivo novo; exclui `docs-mentor/`, `.md` e as cópias geradas das skills), com as faixas de linhas adicionadas.
@@ -252,7 +252,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Posse da vaga de execução fora dos arquivos versionados (TASK-CHORE-049)
 
-- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-049 (F2 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 06/10/26 na TASK-CHORE-049 (F2 do épico TASK-CHORE-047)). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** em 06/10/26 a TASK-RF-085 foi pausada no worktree dela, mas a pasta principal e o worktree `task-bg-057` continuaram vendo a tarefa `em-execucao` e recusaram iniciar a fatia seguinte da BG-049. O `task iniciar` e o `task retomar` contavam a vaga pelos JSON de `tarefas/abertas/` da pasta atual, e esse estado é histórico versionado: viaja por merge e fica velho em worktree criado antes da pausa. Foi preciso um commit só para sincronizar a pausa na `main` (`8e684f4`).
 - **O que mudou:**
   1. `posse-de-execucao.ts` (novo): uma reserva por tarefa em `<git-common-dir>/mentor/posse/`, criada com `wx` dentro de uma trava curta por `mkdir`. Trava de processo morto no mesmo host é quebrada com aviso. Reserva nunca expira sozinha: órfã (worktree apagado) e interrompida (reserva sem o JSON em execução no worktree dono) aparecem no diagnóstico e só saem por `posse liberar --motivo`, com o motivo em `historico.jsonl`.
@@ -266,7 +266,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Dever de ponderar tudo no lugar do dever de contrariar (TASK-CHORE-048)
 
-- **Estado:** aplicada aqui em 06/10/26 na TASK-CHORE-048 (F1 do épico TASK-CHORE-047), sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 06/10/26 na TASK-CHORE-048 (F1 do épico TASK-CHORE-047)). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** o princípio 8 do núcleo ("O dever de contrariar") mandava discordar **no planejamento (Portão 1)**. Ordem curta e direta, executada sem plano, passava sem crivo. O mantenedor levou, em 06/10/26, uma análise que propunha renomear para "O dever de ponderar tudo" e fechar a brecha com três limites: solução sugerida é hipótese, mas objetivo, restrição explícita e decisão informada são respeitados; ponderar sempre não é perguntar sempre; discordar separa evidência de suspeita.
 - **O que mudou:**
   1. Princípio 8 reescrito como "O dever de ponderar tudo": avaliação antes de planejar ou executar qualquer pedido, inclusive curto; objeção concreta exposta antes de executar, distinguindo evidência, hipótese e preferência; exposição proporcional ao risco, sem novo portão; não reabrir decisão informada sem evidência nova. As três perguntas do texto antigo (problema com nome, ferramenta consolidada, por que não usar) foram mantidas, porque são o que torna o dever conferível no plano.
@@ -278,7 +278,7 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ### Contrato entre fatias, forma do plano no `verificar` e `task gate` em tarefa concluída (TASK-CHORE-044)
 
-- **Estado:** aplicada aqui em 05/10/26 na TASK-CHORE-044, sobre o pacote v0.16.0.
+- **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 05/10/26 na TASK-CHORE-044). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
 - **Caso real:** três defeitos na TASK-BG-052 (F1 da BG-049), em 05/10/26.
   1. O `task iniciar` imprimiu "Contrato entre fatias definido: undefined". `cmd-tarefa.ts` lia `contrato_entre_fatias.dados_compartilhados`, campo opcional que o esqueleto do épico (`cmd-fila.ts`) nem cria; os campos de verdade são `forma`, `tipo`, `onde_vive` e `fatia_que_cria`.
   2. O plano gravou `estado_da_arte` e `custo_de_oportunidade` como texto corrido. O `verificar` aprovou no Portão 1, e só o `task finalizar` recusou, às 22:15, com "seção incompleta no plano", sem dizer que campos esperava. A regra de forma vivia inline só no fechamento.
