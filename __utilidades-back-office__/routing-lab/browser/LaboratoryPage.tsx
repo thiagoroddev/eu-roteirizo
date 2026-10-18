@@ -65,6 +65,7 @@ import { LaboratoryMap } from "./components/LaboratoryMap";
 import { LegInspector, type StopInspectionInfo } from "./components/LegInspector";
 import { formatFriendlyAddress } from "./components/labMapPopups";
 import { ComparisonTable } from "./components/ComparisonTable";
+import { ObservedTravelCalibration } from "./components/ObservedTravelCalibration";
 import { ExperimentHistoryModal } from "./components/ExperimentHistoryModal";
 import { StepNavigator } from "./components/StepNavigator";
 import { RouteDetailsList } from "./components/RouteDetailsList";
@@ -1532,6 +1533,7 @@ export const LaboratoryPage = () => {
       routingEngine,
       roadGraphInfo,
       roadGraphStatus,
+      observedTravelPaths: baseScenario.observedTravelPaths ?? [],
     });
   }, [
     labRunner.manifest,
@@ -1546,6 +1548,7 @@ export const LaboratoryPage = () => {
     routingEngine,
     roadGraphInfo,
     roadGraphStatus,
+    baseScenario.observedTravelPaths,
   ]);
 
   const handleDownloadFullReport = useCallback(() => {
@@ -1834,6 +1837,7 @@ export const LaboratoryPage = () => {
                   fromLabelOverride={vehicleLegLabels.fromLabel}
                   toLabelOverride={vehicleLegLabels.toLabel}
                   observedTravelSamples={getObservedTravelSamples(baseScenario.observedTravelPaths, activeLeg)}
+                  observedTravelPaths={baseScenario.observedTravelPaths}
                   onSaveObservedTravelSample={handleSaveObservedTravelSample}
                   onDeleteObservedTravelSample={handleDeleteObservedTravelSample}
                   onClose={() => setIsInspectorDismissed(true)}
@@ -1944,6 +1948,7 @@ export const LaboratoryPage = () => {
             serviceSummary={executedServiceSummary}
             runRoadGraphFingerprint={labRunner.manifest?.roadGraphFingerprint}
           />
+          <ObservedTravelCalibration attempts={displayedAttempts} observedTravelPaths={baseScenario.observedTravelPaths ?? []} />
         </div>
 
         {/* 2. Barra de Ações Analíticas e Dossiê para IA */}

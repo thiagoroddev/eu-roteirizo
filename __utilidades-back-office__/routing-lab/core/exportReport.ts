@@ -15,6 +15,7 @@ import {
   type LabStop,
   type RoutingEngineId,
   type CanonicalRouteMetrics,
+  type ObservedTravelPath,
 } from "./types";
 import type { StepDecisionTrace } from "./trace";
 import { DEFAULT_GROUPING_CONFIG, type GroupingConfig } from "./grouping";
@@ -29,6 +30,7 @@ import { summarizeDeliveryService, type DeliveryServiceSummary } from "./evaluat
 import { parcelsSeconds, signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines, VALHALLA_PARCELS_SUM_NOTE } from "./timeAudit";
 import { TIME_COST_GROUP_LABELS, TIME_COST_SETTINGS, changedTimeCostKeys, getTimeCostValue, resolveTimeCosts, timeCostsId } from "../providers/timeCostSettings";
 import { describeGroupingStrategy } from "../grouping/strategies";
+import { formatObservedTravelSeconds, summarizeObservedTravelCalibration } from "./observedTravelComparison";
 
 export interface LabReportParams {
   readonly manifest?: LabRunManifest | null;
@@ -56,6 +58,8 @@ export interface LabReportParams {
       }
     | null;
   readonly roadGraphStatus?: "idle" | "loading" | "ready" | "fallback" | "failed";
+  /** Current scenario measurements can be supplied explicitly when reporting a historical manifest. */
+  readonly observedTravelPaths?: readonly ObservedTravelPath[];
 }
 
 /** Formata metros em km ou m */
@@ -695,6 +699,66 @@ function anchorWalkLines(attempt: LabRunAttempt, rotulos: Map<string, string>): 
   return out;
 }
 
+function reportContext(value: string | undefined): string {
+  return value === undefined ? "Não informado" : value.length === 0 ? "Em branco" : value;
+}
+
+function signedReportSeconds(seconds: number): string {
+  return `${seconds > 0 ? "+" : seconds < 0 ? "−" : ""}${formatObservedTravelSeconds(Math.abs(seconds))}`;
+}
+
+function signedReportPercent(percent: number): string {
+  return `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(Math.abs(percent))}%`;
+}
+
+function generateObservedTravelCalibrationLines(attempts: readonly LabRunAttempt[], paths: readonly ObservedTravelPath[], isCurrentSession: boolean): string[] {
+  const summary = summarizeObservedTravelCalibration(attempts, paths);
+  const lines = [
+    `> As medições são anotações humanas e não comprovam GPS. ${isCurrentSession ? "Observações atuais da sessão; não substituem o snapshot histórico." : "Observações incorporadas ao cenário usado no relatório."}`,
+    "",
+  ];
+  if (!summary.hasObservations) {
+    lines.push("- Nenhum tempo observado registrado para comparar.");
+    return lines;
+  }
+  if (summary.attempts.length === 0) {
+    lines.push("- Há medições, mas nenhuma tentativa de solver concluída para comparar.");
+    return lines;
+  }
+
+  for (const attempt of summary.attempts) {
+    lines.push(`### ${attempt.recipeName}`);
+    lines.push("");
+    lines.push(`- **Cobertura**: ${attempt.matchedLegCount} / ${attempt.totalLegCount} trechos com correspondência exata e comprovada pela rede.`);
+    if (attempt.matchedLegCount === 0) {
+      lines.push("- Nenhuma geometria da tentativa coincide com um trecho observado.");
+      lines.push("");
+      continue;
+    }
+    lines.push(`- **Fingerprints correspondentes**: ${attempt.matchedFingerprints.map((fingerprint) => `\`${fingerprint}\``).join(", ")}`);
+    for (const cohort of attempt.cohorts) {
+      lines.push(
+        `- **Coorte**: perfil ${reportContext(cohort.vehicleProfile)} · condições ${reportContext(cohort.conditionsNotes)} · ${cohort.geometryCount} geometria(s) distinta(s) · ${cohort.sampleCount} medição(ões).`
+      );
+      lines.push(`  - **Período observado**: ${cohort.earliestObservedAt} a ${cohort.latestObservedAt}.`);
+      if (cohort.meanAbsoluteErrorSeconds === null || cohort.meanAbsolutePercentageError === null) {
+        lines.push("  - Amostra insuficiente para MAE/MAPE: são necessárias 2 geometrias distintas na mesma coorte.");
+      } else {
+        lines.push(
+          `  - **MAE**: ${formatObservedTravelSeconds(cohort.meanAbsoluteErrorSeconds)} · **MAPE**: ${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(cohort.meanAbsolutePercentageError)}%.`
+        );
+      }
+      for (const geometry of cohort.geometries) {
+        lines.push(
+          `  - \`${geometry.fingerprint}\`: motor ${formatObservedTravelSeconds(geometry.estimatedSeconds)} · observado mediana ${formatObservedTravelSeconds(geometry.medianSeconds)} (n=${geometry.sampleCount}, min ${formatObservedTravelSeconds(geometry.minimumSeconds)}, max ${formatObservedTravelSeconds(geometry.maximumSeconds)}) · erro ${signedReportSeconds(geometry.signedErrorSeconds)} (${signedReportPercent(geometry.signedErrorPercent)}), absoluto ${formatObservedTravelSeconds(geometry.absoluteErrorSeconds)} (${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(geometry.absoluteErrorPercent)}%).`
+        );
+      }
+    }
+    lines.push("");
+  }
+  return lines;
+}
+
 /**
  * Gera o Dossiê Analítico Completo Unificado em Markdown.
  * Contém TODAS as variáveis de cálculo, metadados, malha viária, ranking, sequência e explicabilidade.
@@ -996,6 +1060,13 @@ export function generateFullLabReport(params: LabReportParams): string {
   lines.push("");
   const serviceSummary = summarizeDeliveryService(scenario.deliveries, { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, ...(assumptions ?? {}) });
   lines.push(generateComparisonReport(attempts, formula, { serviceSummary }));
+  lines.push("");
+
+  // Calibração descritiva, separada do ranking e alimentada por observações humanas.
+  const observedTravelPaths = params.observedTravelPaths ?? scenario.observedTravelPaths ?? [];
+  lines.push("## Calibração com tempos observados");
+  lines.push("");
+  lines.push(...generateObservedTravelCalibrationLines(attempts, observedTravelPaths, params.observedTravelPaths !== undefined));
   lines.push("");
 
   // 4. Detalhes da Rota em Foco (Vencedora ou Selecionada)

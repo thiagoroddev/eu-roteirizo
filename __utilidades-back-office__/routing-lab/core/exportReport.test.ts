@@ -8,6 +8,7 @@ import type { FormulaDefinition } from "../formulas/definition";
 import type { StepDecisionTrace } from "./trace";
 import { fixtureCandidate, fixtureReferenceAttempt, fixtureScenario } from "../browser/__fixtures__/referenceAttempt";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
+import { addObservedTravelSample } from "./observedTravelTime";
 import { HIERARCHICAL_GROUPING_ID, getGroupingStrategy } from "../grouping/strategies";
 
 describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
@@ -1269,5 +1270,76 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(dossie).toContain("Sem efeito no Valhalla 3.9 (medido em 08/10/26: semáforo não soma tempo nem custo)");
     expect(dossie).toContain("Só na escolha do caminho (custo); não entra no tempo.");
     expect(dossie).toContain("1 (0 s no Valhalla)");
+  });
+});
+
+describe("core/exportReport.ts - calibração por medições atuais", () => {
+  it("inclui observações atuais no relatório histórico sem substituir o snapshot", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "a",
+      toDeliveryId: "b",
+      vehiclePathCoordinates: [
+        { lat: -22.98, lng: -43.2 },
+        { lat: -22.979, lng: -43.199 },
+      ],
+      vehicleDistanceMeters: 100,
+      vehicleDurationSeconds: 40,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua de teste"],
+      evidence: { source: "network", category: "network", providerId: "fixture", isNetworkProven: true, isCoincident: false },
+    };
+    const observedTravelPaths = addObservedTravelSample(undefined, leg, {
+      measurementId: "current-observation",
+      durationSeconds: 50,
+      observedAt: "2026-10-18T12:00:00.000Z",
+      followedDisplayedPath: true,
+      vehicleProfile: "Honda CG 160",
+      conditionsNotes: "Pista seca",
+    });
+    const attempt: LabRunAttempt = {
+      attemptId: "historical-attempt",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "1",
+      status: "completed",
+      comparisonRole: "candidate",
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      legs: [leg],
+    };
+    const manifest = {
+      runId: "historical-run",
+      createdAt: "2026-10-18T11:00:00.000Z",
+      scenarioFingerprint: "historical-scenario",
+      scenarioName: fixtureScenario.title,
+      deliveryCount: 3,
+      packageCount: 3,
+      roadGraphFingerprint: "fixture-road-graph",
+      endpoints: fixtureScenario.endpoints,
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      commonPreparationMs: 1,
+      totalDurationMs: 1,
+      scenario: fixtureScenario,
+      attempts: [attempt],
+    } as LabRunManifest;
+
+    const report = generateFullLabReport({
+      manifest,
+      scenario: fixtureScenario,
+      formula: PRESET_MODELED_TIME,
+      attempts: [attempt],
+      observedTravelPaths,
+    });
+
+    expect(report).toContain("## Calibração com tempos observados");
+    expect(report).toContain("Observações atuais da sessão");
+    expect(report).toContain("Honda CG 160");
+    expect(report).toContain("50 s");
+    expect(report).toContain("absoluto 10 s (20%)");
+    expect(report).toContain("Amostra insuficiente para MAE/MAPE");
+    expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
   });
 });

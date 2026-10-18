@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect, type FormEvent } from "react";
-import type { ObservedTravelSample, RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
+import type { ObservedTravelPath, ObservedTravelSample, RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { formatDuration } from "../../core/formatDuration";
 import { isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
+import { compareObservedTravelLeg, formatObservedTravelSeconds } from "../../core/observedTravelComparison";
 import { copyToClipboard } from "../exportUtils";
 import { LAB_LABELS } from "../labels";
 import { formatFriendlyAddress } from "./labMapPopups";
@@ -69,6 +70,7 @@ export interface LegInspectorProps {
   readonly fromLabelOverride?: string;
   readonly toLabelOverride?: string;
   readonly observedTravelSamples?: readonly ObservedTravelSample[];
+  readonly observedTravelPaths?: readonly ObservedTravelPath[];
   readonly onSaveObservedTravelSample?: (sample: ObservedTravelSampleInput) => void | Promise<void>;
   readonly onDeleteObservedTravelSample?: (measurementId: string) => void | Promise<void>;
 }
@@ -87,7 +89,14 @@ const formatEstimatedMinutes = (seconds?: number): string => {
   return `${mins} min`;
 };
 
-const formatObservedSeconds = (seconds: number): string => `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(seconds)} s`;
+const observedSecondsNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const formatObservedSecondsValue = (seconds: number): string => observedSecondsNumber.format(seconds);
+const formatObservedSeconds = formatObservedTravelSeconds;
+const formatSignedObservedSeconds = (seconds: number): string => `${seconds > 0 ? "+" : seconds < 0 ? "−" : ""}${formatObservedSeconds(Math.abs(seconds))}`;
+const formatSignedObservedPercent = (percent: number): string => `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${observedSecondsNumber.format(Math.abs(percent))}%`;
+const formatAbsoluteObservedPercent = (percent: number): string => `${observedSecondsNumber.format(Math.abs(percent))}%`;
+const formatObservedContext = (value: string | undefined): string =>
+  value === undefined ? LAB_LABELS.OBSERVED_TRAVEL.MISSING_CONTEXT : value.length === 0 ? LAB_LABELS.OBSERVED_TRAVEL.EMPTY_CONTEXT : value;
 
 const googleMapsDirectionsUrl = (origin: Coordinate, destination: Coordinate, travelMode: "walking" | "driving"): string => {
   const params = new URLSearchParams({
@@ -127,6 +136,7 @@ export const LegInspector = ({
   fromLabelOverride,
   toLabelOverride,
   observedTravelSamples = [],
+  observedTravelPaths = [],
   onSaveObservedTravelSample,
   onDeleteObservedTravelSample,
 }: LegInspectorProps) => {
@@ -143,6 +153,8 @@ export const LegInspector = ({
   useEffect(() => {
     setIsExpanded(initialExpanded);
   }, [initialExpanded]);
+
+  const observedTravelComparison = compareObservedTravelLeg(leg, observedTravelPaths);
 
   // Se houver parada focada, exibe o painel de inspeção de parada com navegação entre endereços
   if (focusedStop) {
@@ -620,6 +632,47 @@ export const LegInspector = ({
               <p role="alert" className="text-[10px] text-destructive">
                 {observedFormError}
               </p>
+            )}
+
+            {observedTravelComparison && (
+              <div role="group" aria-label="Comparação entre motor e medição observada" className="rounded border border-sky-500/20 bg-background/70 p-2 space-y-2">
+                <h5 className="text-[11px] font-semibold text-foreground">{LAB_LABELS.OBSERVED_TRAVEL.COMPARISON_TITLE}</h5>
+                {observedTravelComparison.cohorts.map((cohort) => (
+                  <div key={JSON.stringify([cohort.vehicleProfile ?? null, cohort.conditionsNotes ?? null])} className="space-y-0.5 text-[10px]">
+                    <p className="text-muted-foreground">
+                      Perfil: {formatObservedContext(cohort.vehicleProfile)} · Condições: {formatObservedContext(cohort.conditionsNotes)}
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ESTIMATED}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatObservedSeconds(observedTravelComparison.estimatedSeconds)}</strong>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.OBSERVED_MEDIAN}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatObservedSeconds(cohort.medianSeconds)}</strong>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.SIGNED_ERROR}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatSignedObservedSeconds(cohort.signedErrorSeconds)}</strong>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ABSOLUTE_ERROR}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatObservedSeconds(cohort.absoluteErrorSeconds)}</strong>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.SIGNED_PERCENT_ERROR}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatSignedObservedPercent(cohort.signedErrorPercent)}</strong>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ABSOLUTE_PERCENT_ERROR}</span>{" "}
+                      <strong className="font-mono text-foreground">{formatAbsoluteObservedPercent(cohort.absoluteErrorPercent)}</strong>
+                    </p>
+                    <p className="text-muted-foreground">
+                      {LAB_LABELS.OBSERVED_TRAVEL.SAMPLE_RANGE(cohort.sampleCount, formatObservedSecondsValue(cohort.minimumSeconds), formatObservedSecondsValue(cohort.maximumSeconds))}
+                    </p>
+                  </div>
+                ))}
+                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.MANUAL_CONTEXT_NOTE}</p>
+              </div>
             )}
 
             {observedTravelSamples.length > 0 ? (

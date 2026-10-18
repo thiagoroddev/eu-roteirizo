@@ -40,11 +40,31 @@
     "registrado_em": "18/10/26",
     "manifesto": {
       "README.md": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
-      "fatias/README.md": "efdd4518731ec37724f63f686645416a9a9898bfd4aa9b5227e257b789ebe187",
+      "fatias/README.md": "1afd294caa109d091f2c8f4addba2d82a36e5a558289bdb793908bc41efa04ef",
       "fatias/a-regua-de-distancia.md": "f3faadf007eface378881f65cc83893d092f2ff2b0ca0b0e2731888841e19302",
       "fatias/b-registro-de-tempo-medido.contrato.json": "997d478bf6361e786707f348387d680fd9aa6e7f415eb668252d3762ca3f3851",
       "fatias/b-registro-de-tempo-medido.md": "1a6292131249df69d7f33990afddf04b87a92108a9091db133a41887e1f607c7",
-      "fatias/c-comparacao-de-calibracao.md": "2598ce4ff1e31b2dc8ed10c97b35e614fbbac1a2eb5f3d04ab072dae68a9de60"
+      "fatias/c-comparacao-de-calibracao.contrato.json": "f48d1012252455aeb1ac2e89b14ae331883797e23749623b6df8b3518c4c51bd",
+      "fatias/c-comparacao-de-calibracao.md": "f62793c13d1a95cfbe4d01be5ccd2373ab4218d65183e00d151c623f2d66921b"
+    }
+  },
+  {
+    "id": "PLAN-2026-10-18--calib-cinematica-d",
+    "titulo": "Épico: Referência temporal medida para calibrar solvers no Laboratório — revisão D",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d",
+    "sha256": "8c6c2e298ec2fa6c9273a4547d751f8e8f2ef0056151a281b80e75c8a2770716",
+    "secao": null,
+    "registrado_em": "18/10/26",
+    "manifesto": {
+      "README.md": "8c6c2e298ec2fa6c9273a4547d751f8e8f2ef0056151a281b80e75c8a2770716",
+      "fatias/README.md": "c747c253253d8319a37014a1934f3f0f69809336848b070415967757a4e6ad64",
+      "fatias/a-regua-de-distancia.md": "f3faadf007eface378881f65cc83893d092f2ff2b0ca0b0e2731888841e19302",
+      "fatias/b-registro-de-tempo-medido.contrato.json": "997d478bf6361e786707f348387d680fd9aa6e7f415eb668252d3762ca3f3851",
+      "fatias/b-registro-de-tempo-medido.md": "1a6292131249df69d7f33990afddf04b87a92108a9091db133a41887e1f607c7",
+      "fatias/c-comparacao-de-calibracao.contrato.json": "f48d1012252455aeb1ac2e89b14ae331883797e23749623b6df8b3518c4c51bd",
+      "fatias/c-comparacao-de-calibracao.md": "f62793c13d1a95cfbe4d01be5ccd2373ab4218d65183e00d151c623f2d66921b",
+      "fatias/d-modelo-cinematico.contrato.json": "92d26819ee51378e7a96964e60379161597f0c6900c10601dc16f29dd7ac5fce",
+      "fatias/d-modelo-cinematico.md": "e2e407766c6e654ad85f9ffe16132feaec4fb8b2fe12c141aa121134d774eaa3"
     }
   }
 ]

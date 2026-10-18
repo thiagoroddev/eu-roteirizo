@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { LegInspector } from "./LegInspector";
 import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
 import type { RouteLeg } from "../../core/types";
+import { addObservedTravelSample } from "../../core/observedTravelTime";
 
 describe("LegInspector component", () => {
   const mockLeg: RouteLeg = {
@@ -262,6 +263,42 @@ describe("LegInspector component", () => {
     fireEvent.click(screen.getByRole("button", { name: /excluir medição/i }));
     expect(onDelete).toHaveBeenCalledWith("measurement-1");
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/não foi possível excluir/i));
+  });
+
+  it("apresenta previsão e medição observada lado a lado sem remover as amostras", () => {
+    const provenLeg: RouteLeg = {
+      ...mockLeg,
+      vehicleDurationSeconds: 24,
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    let paths = addObservedTravelSample(undefined, provenLeg, {
+      measurementId: "comparison-1",
+      durationSeconds: 20,
+      observedAt: "2026-10-18T12:00:00.000Z",
+      followedDisplayedPath: true,
+      vehicleProfile: "Honda CG 160",
+      conditionsNotes: "Pista seca",
+    });
+    paths = addObservedTravelSample(paths, provenLeg, {
+      measurementId: "comparison-2",
+      durationSeconds: 24,
+      observedAt: "2026-10-18T12:05:00.000Z",
+      followedDisplayedPath: true,
+      vehicleProfile: "Honda CG 160",
+      conditionsNotes: "Pista seca",
+    });
+
+    const { container } = render(<LegInspector leg={provenLeg} legIndex={0} initialExpanded observedTravelPaths={paths} observedTravelSamples={paths[0]?.samples} />);
+
+    expect(container.textContent).toContain("Previsão do motor: 24 s");
+    expect(container.textContent).toContain("Mediana observada: 22 s");
+    expect(container.textContent).toContain("Diferença (motor − observado): +2 s");
+    expect(container.textContent).toContain("Erro absoluto: 2 s");
+    expect(container.textContent).toContain("Erro percentual: +9,09%");
+    expect(container.textContent).toContain("Erro percentual absoluto: 9,09%");
+    expect(container.textContent).toContain("Amostras: 2 · faixa: 20–24 s");
+    expect(container.textContent).toContain("Honda CG 160");
+    expect(screen.getAllByText(/Pista seca/)).toHaveLength(3);
   });
 });
 

@@ -1,0 +1,188 @@
+{
+  "versao": 2,
+  "muda": [
+    "__utilidades-back-office__/routing-lab/core/observedTravelComparison.ts - correspondência, coortes, erros e resumo por tentativa",
+    "__utilidades-back-office__/routing-lab/core/observedTravelComparison.test.ts - identidade dirigida, coortes, métricas, cobertura e limiar de agregação",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - exibir desvio observado na inspeção",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - comparar, amostra única e ausência de correspondência",
+    "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelCalibration.tsx - cartão read-only separado do ranking",
+    "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelCalibration.test.tsx - estados, cobertura e agregado",
+    "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos localizados",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - compor cartão e passar observações atuais ao dossiê",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - isolamento da comparação e histórico",
+    "__utilidades-back-office__/routing-lab/core/exportReport.ts - seção de calibração do relatório",
+    "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - métricas e preservação de snapshot"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "Só compara com mesma geometria dirigida, extremos, conectividade e prova de rede; reversão e caminho diferente não casam.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelComparison.test.ts > exige identidade dirigida completa para comparar"
+    },
+    {
+      "texto": "Resume n, mínimo, mediana e máximo por coorte; não mistura perfil/condições; calcula erros assinado, absoluto e percentual.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelComparison.test.ts > resume coortes e calcula erros com sinal"
+    },
+    {
+      "texto": "Uma amostra permite comparação individual; só agrega MAE/MAPE com duas geometrias distintas da mesma coorte.",
+      "teste": "__utilidades-back-office__/routing-lab/core/observedTravelComparison.test.ts > omite agregado com menos de duas geometrias"
+    },
+    {
+      "texto": "Cartão mostra cobertura e métricas por tentativa concluída em seção independente, sem ordenar nem alterar ranking/score.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelCalibration.test.tsx > apresenta calibração fora do ranking operacional"
+    },
+    {
+      "texto": "Inspetor exibe previsão, mediana, desvio, percentual, n e faixa, mantendo as amostras.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > apresenta previsão e medição lado a lado"
+    },
+    {
+      "texto": "Dossiê usa observações atuais ao abrir histórico sem substituir cenário do manifesto.",
+      "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > inclui observações atuais sem substituir snapshot histórico"
+    },
+    {
+      "texto": "Exibir calibração não altera tentativa, custos, previsões, fingerprints, rota ou ranking nem reexecuta receita.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > mantém ranking e tentativa ao mostrar calibração"
+    },
+    {
+      "texto": "Conferência manual valida conta de trecho, insuficiência de amostra, agregado e ranking inalterado.",
+      "teste": "nao se aplica: validação manual no navegador documentada no fechamento"
+    }
+  ],
+  "pedido_original": "Quero uma régua de referência para calibrar os solvers com os tempos observados.",
+  "solucao_sugerida": null,
+  "problema_canonico": "Calibração empírica de modelos de previsão de tempo de viagem (travel-time model calibration).",
+  "discordancia": {
+    "o_que_faria_diferente": "Manteria matching geométrico estrito e exibiria cobertura antes de agregar; baixa cobertura pede investigação de identidade, não relaxamento sem evidência.",
+    "o_que_preocupa": "Poucos matches; anotações livres iguais não garantem condições reais iguais; métricas com poucas geometrias são frágeis.",
+    "o_que_existe_pronto_80_porcento": "d3-array e simple-statistics fazem estatística genérica, mas não cobrem 80%: identidade geográfica, contexto, cobertura, histórico e UI são específicos."
+  },
+  "estado_da_arte": {
+    "implementacoes_consolidadas": [
+      "d3-array (ISC): mediana, quantis e agrupamento; https://github.com/d3/d3-array",
+      "simple-statistics (ISC): estatística descritiva, regressão e inferência; https://github.com/simple-statistics/simple-statistics",
+      "mathjs (Apache-2.0): matemática ampla para JS/Node; https://github.com/josdejong/mathjs"
+    ],
+    "motivo_descarte": "São operações genéricas e não resolvem a identidade/procedência; dependência nova é desproporcional para poucas contas.",
+    "o_que_resta_construir": "Matching por fingerprint/extremos, coortes, cobertura, UI, dossiê e preservação do histórico."
+  },
+  "custo_de_oportunidade": {
+    "o_que_existe_pronto": "d3-array e simple-statistics fornecem estatística genérica; mathjs fornece operações matemáticas gerais.",
+    "custo_estimado": "O núcleo numérico pode ser implementado e validado em até um dia; biblioteca pouparia menos de 0,1 semana.",
+    "dependencias_ou_infra": "Nenhuma dependência ou infraestrutura nova.",
+    "tempo_substituido": "A integração de domínio permanece e não seria reduzida de forma relevante por uma biblioteca."
+  },
+  "impacto": "Mudança aditiva só no routing-lab. Comparação derivada não alimenta custos, solver, ranking, score, rotas, persistência ou snapshots.",
+  "riscos": [
+    "Matching estrito reduz cobertura; exibir denominador e fingerprints.",
+    "Texto livre não comprova contexto físico; coortes não devem ser misturadas.",
+    "Resumo escasso não prova precisão; exigir duas geometrias na mesma coorte.",
+    "Medições atuais podem ser posteriores ao manifesto histórico; rotular sem modificar snapshot."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Seis arquivos de produção e cinco de teste: G, abaixo do limite XG. Manter coeso para compartilhar regras entre cálculo, cartão e relatório.",
+  "decisoes_aplicaveis": {
+    "itens": [
+      {
+        "adr": "ADR-012",
+        "aplicacao": "11 arquivos mantidos ficam abaixo de XG; a coesão evita divergência entre cálculo, cartão e relatório.",
+        "excecoes": null
+      },
+      {
+        "adr": "ADR-013",
+        "aplicacao": "Testes usam fixtures/stubs sem acesso a serviços externos.",
+        "excecoes": null
+      }
+    ]
+  },
+  "reuso": {
+    "existentes": [
+      "core/types.ts: RouteLeg, LabRunAttempt e dados observados",
+      "core/observedTravelTime.ts: fingerprint, elegibilidade e consulta",
+      "core/manifest.ts: tentativas e pernas",
+      "core/formatDuration.ts e browser/labels.ts: formatação",
+      "browser/components/LegInspector.tsx e ComparisonTable.tsx",
+      "browser/LaboratoryPage.tsx e core/exportReport.ts"
+    ],
+    "novos": [
+      {
+        "artefato": "comparador puro de tempos observados",
+        "local": "__utilidades-back-office__/routing-lab/core/observedTravelComparison.ts",
+        "motivo": "Compartilhar identidade, coortes e estatísticas entre tela e relatório."
+      },
+      {
+        "artefato": "cartão read-only de calibração",
+        "local": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelCalibration.tsx",
+        "motivo": "Mostrar cobertura separada do ranking operacional."
+      }
+    ]
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "solvers-de-roteirizacao",
+        "motivo": "Separar previsão, referência e ranking.",
+        "origem": "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md"
+      },
+      {
+        "nome": "test-design",
+        "motivo": "Casos negativos e amostras insuficientes.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      },
+      {
+        "nome": "ui-design",
+        "motivo": "Estados, acessibilidade e reuso.",
+        "origem": ".mentor/skills/ui-design/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "solvers-de-roteirizacao",
+        "motivo": "Integrar sem contaminar ranking ou relatório.",
+        "origem": "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md"
+      },
+      {
+        "nome": "test-design",
+        "motivo": "Provar fórmulas e invariantes.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      },
+      {
+        "nome": "ui-design",
+        "motivo": "Implementar estados e rótulos claros.",
+        "origem": ".mentor/skills/ui-design/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "media",
+      "dimensao_dominante": "incerteza",
+      "justificativa": "O contrato de B está implementado; resta interpretar medições esparsas sem alegar precisão.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "execucao": {
+      "complexidade": "alta",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "Só pares compatíveis produzem erro e dados de referência não podem entrar no ranking.",
+      "perfil_modelo": "avancado",
+      "effort": "alto"
+    }
+  },
+  "documentos_herdados": [
+    "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/fatias/c-comparacao-de-calibracao.md",
+    "docs-mentor/arquitetura/ADR/ADR-012.md",
+    "docs-mentor/arquitetura/ADR/ADR-013.md",
+    ".mentor/skills/ui-design/SKILL.md",
+    ".mentor/skills/test-design/SKILL.md",
+    "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md",
+    "docs-mentor/padroes-de-stack/react.md",
+    "docs-mentor/padroes-de-stack/tailwind.md",
+    "docs-mentor/padroes-de-stack/vitest.md"
+  ],
+  "meio_de_validacao": {
+    "tipo": "Casos determinísticos e conferência manual no Laboratório",
+    "meio": "tabela-de-casos",
+    "o_teste_cobre": "Identidade, contexto, estatísticas, cobertura, histórico e ranking.",
+    "porque_nao_automatizado": "Validar se as anotações representam condições reais e se a comparação é compreensível requer pessoa.",
+    "roteiro": "Abrir tentativa com observação persistida; conferir trecho/erro/n; adicionar segundo caminho da mesma coorte; conferir resumo, cobertura, histórico e ranking."
+  }
+}

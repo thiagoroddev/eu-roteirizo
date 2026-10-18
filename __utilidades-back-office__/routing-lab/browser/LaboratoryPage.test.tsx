@@ -1377,6 +1377,15 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
     expect(startRun).not.toHaveBeenCalled();
     expect(reevaluateRun).not.toHaveBeenCalled();
+    expect(manifest.attempts[0]?.score).toBe(100);
+    expect(screen.getByRole("region", { name: /calibração com tempos observados/i })).toBeDefined();
+    expect(screen.getByText(/1 \/ 1 trechos com correspondência/)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Baixar Dossiê \(\.md\)/i }));
+    const [, reportContent] = downloadFileMock.mock.calls.at(-1) as [string, string];
+    expect(reportContent).toContain("Observações atuais da sessão");
+    expect(reportContent).toContain("29,5 s");
+    expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
 
     const currentExport = importExperimentPackage(exportExperimentPackage(manifest, currentScenario!));
     const historicalExport = importExperimentPackage(exportExperimentPackage(manifest, manifest.scenario!));
@@ -1386,7 +1395,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     fireEvent.click(screen.getByText("Histórico"));
     const historyCard = await screen.findByTestId("history-card-run-observed-page");
     fireEvent.click(within(historyCard).getByTitle("Carregar para a bancada"));
-    await waitFor(() => expect(screen.getByText("29,5 s")).toBeDefined());
+    await waitFor(() => expect(screen.getAllByText("29,5 s")).toHaveLength(2));
   });
 
   it("uses latest created point regardless of selection and advances origin after adding", () => {
