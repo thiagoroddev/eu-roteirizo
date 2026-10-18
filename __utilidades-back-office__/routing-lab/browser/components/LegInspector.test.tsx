@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { LegInspector } from "./LegInspector";
 import { timeLegFixture } from "../../core/__fixtures__/timeLeg";
 import type { RouteLeg } from "../../core/types";
@@ -257,7 +257,9 @@ describe("LegInspector component", () => {
     );
 
     expect(screen.getByText("Tempo estimado:")).toBeDefined();
-    expect(screen.getByText("Tempo observado")).toBeDefined();
+    expect(screen.queryByText("Tempo observado")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    expect(screen.getByRole("dialog", { name: "Tempo observado" })).toBeDefined();
     expect(screen.getByText(/31,75 s/)).toBeDefined();
     expect(screen.getByText(/Honda CG 160; piloto 70 kg/)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /excluir medição/i }));
@@ -288,7 +290,9 @@ describe("LegInspector component", () => {
       conditionsNotes: "Pista seca",
     });
 
-    const { container } = render(<LegInspector leg={provenLeg} legIndex={0} initialExpanded observedTravelPaths={paths} observedTravelSamples={paths[0]?.samples} />);
+    render(<LegInspector leg={provenLeg} legIndex={0} initialExpanded observedTravelPaths={paths} observedTravelSamples={paths[0]?.samples} />);
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    const container = screen.getByRole("dialog");
 
     expect(container.textContent).toContain("Previsão do motor: 24 s");
     expect(container.textContent).toContain("Mediana observada: 22 s");
@@ -829,5 +833,72 @@ describe("LegInspector - comparação veicular no Google Maps (TASK-BG-064)", ()
       const expandedCard = container.firstElementChild as HTMLElement;
       expect(expandedCard.className).toContain("h-[460px]");
     });
+  });
+});
+
+describe("LegInspector - referência cinemática automática", () => {
+  const sampleLeg = (): RouteLeg => {
+    const source = timeLegFixture();
+    return {
+      ...source,
+      vehicleDistanceMeters: 262,
+      vehicleDurationSeconds: 34,
+      timeBreakdown: {
+        ...source.timeBreakdown!,
+        travel: { count: 1, seconds: 19 },
+        signals: { count: 1, seconds: 15 },
+        straight: { count: 0, seconds: 0 },
+        rightTurns: { count: 0, seconds: 0 },
+        leftTurns: { count: 0, seconds: 0 },
+        uTurns: { count: 0, seconds: 0 },
+      },
+    };
+  };
+
+  it("mostra equivalências de movimento e total com penalidade, atualizando somente o cálculo derivado", () => {
+    const input = sampleLeg();
+    const save = vi.fn();
+    const before = structuredClone(input);
+    const { rerender } = render(<LegInspector leg={input} legIndex={0} initialExpanded onSaveObservedTravelSample={save} />);
+    const reference = screen.getByRole("region", { name: "Referência com aceleração e frenagem" });
+    expect(within(reference).getByText("49,64 km/h")).toBeDefined();
+    expect(within(reference).getByText("27,75 s")).toBeDefined();
+    expect(within(reference).getByText("42,75 s")).toBeDefined();
+    expect(within(reference).getByText("33,99 km/h")).toBeDefined();
+    expect(input).toEqual(before);
+    expect(save).not.toHaveBeenCalled();
+
+    rerender(
+      <LegInspector
+        leg={{ ...input, vehicleDistanceMeters: 100, timeBreakdown: { ...input.timeBreakdown!, signals: { count: 0, seconds: 0 } } }}
+        legIndex={1}
+        initialExpanded
+        onSaveObservedTravelSample={save}
+      />
+    );
+    expect(within(reference).queryByText("49,64 km/h")).toBeNull();
+    expect(within(reference).getAllByText("13,17 s")).toHaveLength(2);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("mantém registros fora do corpo do card e descarta rascunho ao trocar de caminho", () => {
+    const input = sampleLeg();
+    const { container, rerender } = render(<LegInspector leg={input} legIndex={0} initialExpanded onSaveObservedTravelSample={() => {}} />);
+    expect(container.textContent).toContain("Referência com aceleração e frenagem");
+    expect(container.textContent).not.toContain("Nenhuma medição registrada");
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    fireEvent.change(screen.getByLabelText("Duração observada (segundos)"), { target: { value: "99" } });
+    rerender(<LegInspector leg={{ ...input, toDeliveryId: "outra-parada" }} legIndex={1} initialExpanded onSaveObservedTravelSample={() => {}} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    expect(screen.getByLabelText("Duração observada (segundos)")).toHaveProperty("value", "");
+  });
+
+  it("explica a ausência de parcelas em vez de apresentar total com eventos zerados", () => {
+    render(<LegInspector leg={{ ...sampleLeg(), timeBreakdown: undefined }} legIndex={0} initialExpanded />);
+    const reference = screen.getByRole("region", { name: "Referência com aceleração e frenagem" });
+    expect(within(reference).getByText(/Este motor não forneceu parcelas temporais válidas/)).toBeDefined();
+    expect(within(reference).queryByText("42,75 s")).toBeNull();
+    expect(within(reference).getByText("27,75 s")).toBeDefined();
   });
 });

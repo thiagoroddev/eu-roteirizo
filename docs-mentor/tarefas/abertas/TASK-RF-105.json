@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Calcular referência cinemática e equivalências no inspetor do Lab",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,7 +17,7 @@
     "TASK-RF-104"
   ],
   "ordem_motivo": null,
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "RF-75",
   "requisitos": [
@@ -25,8 +25,8 @@
   ],
   "sem_requisito_motivo": null,
   "criada_em": "18/10/26 11:07",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "18/10/26 11:08",
+  "commit_base": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
   "concluida_em": null,
   "plano": {
     "muda": [
@@ -36,7 +36,8 @@
       "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - comparação com breakdown, ausência de duplicidade e corpo sem observações",
       "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx - cadastro e consulta de observações exclusivamente em modal",
       "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx - acessibilidade básica, escopo visual do modal e persistência/reabertura",
-      "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos dos cálculos e hipóteses"
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos dos cálculos e hipóteses",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - adaptar o fluxo integrado de IndexedDB/histórico para abrir e fechar o modal"
     ],
     "criterios_aceite": [
       {
@@ -65,7 +66,7 @@
       },
       {
         "texto": "O botão ao lado de Copiar abre o modal; formulário e registros aparecem somente dentro do modal e a persistência existente sobrevive ao fechar/reabrir.",
-        "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx > mantém observações acessíveis apenas no modal"
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx e browser/LaboratoryPage.test.tsx > registro fica no modal e sobrevive ao histórico"
       },
       {
         "texto": "A atualização do cálculo não reexecuta receita, não altera tentativa, ranking, previsões ou persistência de observações.",
@@ -84,7 +85,7 @@
       "Edição de LegInspector depende da integração de TASK-RF-104/C para manter uma tarefa por worktree."
     ],
     "dependencias_novas": [],
-    "proporcionalidade": "Quatro arquivos de produção e três testes mantidos, sete no total: carga G abaixo do limite XG. Cálculo, apresentação e localização modal do registro formam uma única experiência comparativa e precisam de validação conjunta.",
+    "proporcionalidade": "Quatro arquivos de produção e quatro testes mantidos, oito no total: carga G. O teste integrado existente de IndexedDB/histórico precisa acompanhar a mudança autorizada do registro para modal; não há alteração adicional de produto.",
     "versao": 2,
     "decisoes_aplicaveis": [
       {
@@ -220,11 +221,98 @@
       "roteiro": "Selecionar trecho de 262 m com breakdown 19 s + 15 s; conferir os três valores; abrir/fechar modal; registrar ou consultar uma observação e confirmar que o corpo mostra somente o cálculo."
     }
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "18/10/26 11:09",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-105\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:3084801) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 12:20",
+      "commit_execucao": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+      "arvore_hash": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-105-testes-1792336806149.log",
+      "chave_cache": "14f5f090efecb33f8db6178427061a757e2790743dcfd4969d74366d63d532c4",
+      "digest_insumos": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "18/10/26 12:18",
+      "commit_execucao": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+      "arvore_hash": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-105-tipos-1792336715281.log",
+      "chave_cache": "87a4e062f0778503b35e43c3a24863e8025cbcd8e23e122317605f7b884d7ade",
+      "digest_insumos": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "18/10/26 12:19",
+      "commit_execucao": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+      "arvore_hash": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-105-lint-1792336751552.log",
+      "chave_cache": "82423bf68703ce65536a1f8d5545957365b4e6b57cc9ccc0e2fa7d8a975156ba",
+      "digest_insumos": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "18/10/26 12:20",
+      "commit_execucao": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+      "arvore_hash": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-105-build-1792336835457.log",
+      "chave_cache": "0df41c6c7b38b3a7272ae98d2e2d0b22fa35e0f1d9abb070f3ab2776dc659da6",
+      "digest_insumos": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuário confirmou: ok, validado, após conferir o cálculo de 90 m e enviar captura do inspetor com os três itens automáticos, fases de movimento e botão Registro no cabeçalho. Captura atual mostra motor 25 km/h, modelo total 33,77 s e equivalente 35,04 km/h. Validação humana recebida nesta conversa.",
+      "executado_em": "18/10/26 13:43",
+      "commit_execucao": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+      "arvore_hash": "10dc3edf068eef257d4982b9b517d69cf4741e8c",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "aprovado",
+  "validado_em": "18/10/26 13:43",
+  "validacao_motivo": "Usuário confirmou: ok, validado, após conferir o cálculo de 90 m e enviar captura do inspetor com os três itens automáticos, fases de movimento e botão Registro no cabeçalho. Captura atual mostra motor 25 km/h, modelo total 33,77 s e equivalente 35,04 km/h. Validação humana recebida nesta conversa.",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
@@ -234,11 +322,11 @@
   "narrativa": null,
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md",
-    "sha256": "6fc3c9fb754d951d6af637cb827cd076cc78824edf4dae7b8a2b260e460b42a7",
+    "sha256": "40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64",
     "secao": null,
     "manifesto": {
-      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md": "6fc3c9fb754d951d6af637cb827cd076cc78824edf4dae7b8a2b260e460b42a7",
-      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.contrato.json": "447e39778447c892d66df2e405b5a3bd3cf154339c27726181d457a50a471375",
+      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md": "40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64",
+      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.contrato.json": "36eac892f79823b7f823b847d17cb0e6a724724f0fed147580516ac656d12b86",
       "docs-mentor/arquitetura/ADR/ADR-012.md": "bac63455b43ac983a0c7ee1c6e40778a9361f3c7ba01e2c88ee972d580bdd739",
       "docs-mentor/arquitetura/ADR/ADR-013.md": "b7f45eb99f069997fad394455b4c876f3004280f5cafd63abb8b0586c4e90f66",
       "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md": "8f209ed94e22574cb5508558089f598a643dfb90cbb3815117ec4da6b24073f0",
@@ -250,5 +338,42 @@
       ".mentor/skills/planejamento/SKILL.md": "6ad0da9b03686b2358d5b69d332a1e2d81c9db8abe3002388988d00843cd66fb",
       ".mentor/processos/planejamento.md": "9815a81d6b5287be32c215911cb81cafc244d8ea7efb3d69a8682d8f652c618b"
     }
+  },
+  "revisao_de_task": {
+    "em": "18/10/26 12:54",
+    "commit_base": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
+    "digest_do_codigo": "24cc1271a27f3fc3f7c129899b54f1d4e4fccb125b2aca36bc9c91cd4b2b9305",
+    "duracao_ms": 4536,
+    "linhas_adicionadas": 720,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts",
+      "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:idb",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisão leve da própria sessão: oito arquivos de produção/testes da TASK-RF-105 desde 6e61bc8. Conferidos fórmulas trapezoidal/triangular, unidades, domínio numérico, exclusão de esperas das velocidades, soma única do breakdown sem protections/timeEvents, ausência de mutação de custos, reuso de Dialog e persistência/callbacks existentes, estados de erro e reset por geometria, testes discriminatórios e integração IndexedDB. RNF: função pura sem I/O novo; gravações permanecem no serviço existente, sem novas exposições de dados. Tipos, lint, 2299 testes e build passaram. Conferência de navegador com cenário sintético; não mede fidelidade física nem substitui validação humana. Nenhum achado concreto; não é revisão independente.",
+    "achados": []
   }
 }

@@ -5,16 +5,16 @@
  * e modo expandido com telemetria analítica completa e relatório para IA.
  */
 
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect } from "react";
 import type { ObservedTravelPath, ObservedTravelSample, RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
-import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink, Trash2 } from "lucide-react";
+import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { formatDuration } from "../../core/formatDuration";
-import { isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
-import { compareObservedTravelLeg, formatObservedTravelSeconds } from "../../core/observedTravelComparison";
+import { fingerprintObservedTravelPath, isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
+import { compareKinematicLeg, REFERENCE_MOTORCYCLE_PROFILE } from "../../core/kinematicTravelTime";
+import { ObservedTravelDialog } from "./ObservedTravelDialog";
 import { copyToClipboard } from "../exportUtils";
 import { LAB_LABELS } from "../labels";
 import { formatFriendlyAddress } from "./labMapPopups";
@@ -89,14 +89,8 @@ const formatEstimatedMinutes = (seconds?: number): string => {
   return `${mins} min`;
 };
 
-const observedSecondsNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
-const formatObservedSecondsValue = (seconds: number): string => observedSecondsNumber.format(seconds);
-const formatObservedSeconds = formatObservedTravelSeconds;
-const formatSignedObservedSeconds = (seconds: number): string => `${seconds > 0 ? "+" : seconds < 0 ? "−" : ""}${formatObservedSeconds(Math.abs(seconds))}`;
-const formatSignedObservedPercent = (percent: number): string => `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${observedSecondsNumber.format(Math.abs(percent))}%`;
-const formatAbsoluteObservedPercent = (percent: number): string => `${observedSecondsNumber.format(Math.abs(percent))}%`;
-const formatObservedContext = (value: string | undefined): string =>
-  value === undefined ? LAB_LABELS.OBSERVED_TRAVEL.MISSING_CONTEXT : value.length === 0 ? LAB_LABELS.OBSERVED_TRAVEL.EMPTY_CONTEXT : value;
+const kinematicNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const formatKinematicValue = (value: number | null, unit: string): string => (value === null ? "—" : kinematicNumber.format(value) + " " + unit);
 
 const googleMapsDirectionsUrl = (origin: Coordinate, destination: Coordinate, travelMode: "walking" | "driving"): string => {
   const params = new URLSearchParams({
@@ -142,19 +136,9 @@ export const LegInspector = ({
 }: LegInspectorProps) => {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
-  const [showObservedForm, setShowObservedForm] = useState(false);
-  const [observedDurationInput, setObservedDurationInput] = useState("");
-  const [observedVehicleProfile, setObservedVehicleProfile] = useState("");
-  const [observedConditionsNotes, setObservedConditionsNotes] = useState("");
-  const [confirmedObservedPath, setConfirmedObservedPath] = useState(false);
-  const [isSavingObservedSample, setIsSavingObservedSample] = useState(false);
-  const [observedFormError, setObservedFormError] = useState<string | null>(null);
-
   useEffect(() => {
     setIsExpanded(initialExpanded);
   }, [initialExpanded]);
-
-  const observedTravelComparison = compareObservedTravelLeg(leg, observedTravelPaths);
 
   // Se houver parada focada, exibe o painel de inspeção de parada com navegação entre endereços
   if (focusedStop) {
@@ -361,51 +345,7 @@ export const LegInspector = ({
   const vehicleFromCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[0] : undefined;
   const vehicleToCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1] : undefined;
   const canShowObservedTime = isObservedTravelLegEligible(leg);
-  const canRecordObservedTime = canShowObservedTime && onSaveObservedTravelSample !== undefined;
-  const durationSeconds = observedDurationInput.trim() ? Number(observedDurationInput) : Number.NaN;
-  const canSaveObservedTime = Number.isFinite(durationSeconds) && durationSeconds > 0 && confirmedObservedPath && !isSavingObservedSample;
-
-  const handleSaveObservedTravelSample = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!canRecordObservedTime || !onSaveObservedTravelSample || !canSaveObservedTime) {
-      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.INVALID_DURATION);
-      return;
-    }
-
-    const sample: ObservedTravelSampleInput = {
-      measurementId: crypto.randomUUID(),
-      durationSeconds,
-      observedAt: new Date().toISOString(),
-      followedDisplayedPath: true,
-      ...(observedVehicleProfile.trim() ? { vehicleProfile: observedVehicleProfile.trim() } : {}),
-      ...(observedConditionsNotes.trim() ? { conditionsNotes: observedConditionsNotes.trim() } : {}),
-    };
-
-    setIsSavingObservedSample(true);
-    setObservedFormError(null);
-    try {
-      await onSaveObservedTravelSample(sample);
-      setShowObservedForm(false);
-      setObservedDurationInput("");
-      setObservedVehicleProfile("");
-      setObservedConditionsNotes("");
-      setConfirmedObservedPath(false);
-    } catch {
-      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.SAVE_ERROR);
-    } finally {
-      setIsSavingObservedSample(false);
-    }
-  };
-
-  const handleDeleteObservedTravelSample = async (measurementId: string) => {
-    if (!onDeleteObservedTravelSample) return;
-    setObservedFormError(null);
-    try {
-      await onDeleteObservedTravelSample(measurementId);
-    } catch {
-      setObservedFormError(LAB_LABELS.OBSERVED_TRAVEL.DELETE_ERROR);
-    }
-  };
+  const kinematic = compareKinematicLeg(leg);
 
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
   if (!isExpanded) {
@@ -480,7 +420,7 @@ export const LegInspector = ({
   return (
     <div className="h-[460px] p-3 rounded-lg border border-border bg-card shadow-2xl flex flex-col text-xs max-w-lg w-full animate-in fade-in duration-150">
       {/* Cabeçalho com Navegação Integrada e Ações */}
-      <div className="flex items-center justify-between border-b border-border pb-2 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 shrink-0">
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
           <Info className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
           <div className="flex items-center gap-1">
@@ -515,6 +455,17 @@ export const LegInspector = ({
             {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
             <span>{isCopied ? "Copiado!" : "Copiar"}</span>
           </Button>
+
+          {canShowObservedTime && (
+            <ObservedTravelDialog
+              key={JSON.stringify([leg.fromDeliveryId, leg.toDeliveryId, fingerprintObservedTravelPath(leg.vehiclePathCoordinates)])}
+              leg={leg}
+              samples={observedTravelSamples}
+              paths={observedTravelPaths}
+              onSave={onSaveObservedTravelSample}
+              onDelete={onDeleteObservedTravelSample}
+            />
+          )}
 
           <Button
             type="button"
@@ -612,161 +563,66 @@ export const LegInspector = ({
           </div>
         </div>
 
-        {canShowObservedTime && (
-          <section aria-labelledby="observed-travel-heading" className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-2.5 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h4 id="observed-travel-heading" className="font-semibold text-sky-800 dark:text-sky-200">
-                  {LAB_LABELS.OBSERVED_TRAVEL.TITLE}
-                </h4>
-                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.MANUAL_NOTE}</p>
+        <section aria-labelledby="kinematic-travel-heading" className="rounded-lg border border-primary/30 bg-primary/5 p-2.5 flex flex-col gap-2">
+          <h4 id="kinematic-travel-heading" className="font-semibold text-foreground">
+            {LAB_LABELS.KINEMATIC_TRAVEL.TITLE}
+          </h4>
+          <p className="text-[10px] text-muted-foreground">
+            {LAB_LABELS.KINEMATIC_TRAVEL.ASSUMPTIONS(
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.maxSpeedKmh),
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.accelerationMps2),
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.brakingMps2)
+            )}
+          </p>
+          {kinematic ? (
+            <>
+              <div className="rounded border border-border/50 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_EQUIVALENT}</h5>
+                <strong className="font-mono text-sm">{formatKinematicValue(kinematic.motorEquivalentSpeedKmh, "km/h")}</strong>
+                <p className="text-[10px] text-muted-foreground">
+                  {LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_MOVEMENT} {formatKinematicValue(kinematic.motorMovementSeconds, "s")}
+                </p>
+                {kinematic.motorEquivalentSpeedKmh === null && <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_UNAVAILABLE}</p>}
               </div>
-              {canRecordObservedTime && !showObservedForm && (
-                <Button type="button" variant="outline" size="sm" className="h-6 shrink-0 px-2 text-[10px]" onClick={() => setShowObservedForm(true)}>
-                  {LAB_LABELS.OBSERVED_TRAVEL.ADD}
-                </Button>
-              )}
-            </div>
-
-            {observedFormError && !showObservedForm && (
-              <p role="alert" className="text-[10px] text-destructive">
-                {observedFormError}
-              </p>
-            )}
-
-            {observedTravelComparison && (
-              <div role="group" aria-label="Comparação entre motor e medição observada" className="rounded border border-sky-500/20 bg-background/70 p-2 space-y-2">
-                <h5 className="text-[11px] font-semibold text-foreground">{LAB_LABELS.OBSERVED_TRAVEL.COMPARISON_TITLE}</h5>
-                {observedTravelComparison.cohorts.map((cohort) => (
-                  <div key={JSON.stringify([cohort.vehicleProfile ?? null, cohort.conditionsNotes ?? null])} className="space-y-0.5 text-[10px]">
-                    <p className="text-muted-foreground">
-                      Perfil: {formatObservedContext(cohort.vehicleProfile)} · Condições: {formatObservedContext(cohort.conditionsNotes)}
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ESTIMATED}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatObservedSeconds(observedTravelComparison.estimatedSeconds)}</strong>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.OBSERVED_MEDIAN}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatObservedSeconds(cohort.medianSeconds)}</strong>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.SIGNED_ERROR}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatSignedObservedSeconds(cohort.signedErrorSeconds)}</strong>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ABSOLUTE_ERROR}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatObservedSeconds(cohort.absoluteErrorSeconds)}</strong>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.SIGNED_PERCENT_ERROR}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatSignedObservedPercent(cohort.signedErrorPercent)}</strong>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.ABSOLUTE_PERCENT_ERROR}</span>{" "}
-                      <strong className="font-mono text-foreground">{formatAbsoluteObservedPercent(cohort.absoluteErrorPercent)}</strong>
-                    </p>
-                    <p className="text-muted-foreground">
-                      {LAB_LABELS.OBSERVED_TRAVEL.SAMPLE_RANGE(cohort.sampleCount, formatObservedSecondsValue(cohort.minimumSeconds), formatObservedSecondsValue(cohort.maximumSeconds))}
-                    </p>
-                  </div>
-                ))}
-                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.MANUAL_CONTEXT_NOTE}</p>
+              <div className="rounded border border-border/50 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.DYNAMIC_TIME}</h5>
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+                  <dt className="text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.MOVEMENT}</dt>
+                  <dd className="font-mono text-right">{formatKinematicValue(kinematic.movement.movementSeconds, "s")}</dd>
+                  <dt className="text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.PENALTIES}</dt>
+                  <dd className="font-mono text-right">{formatKinematicValue(kinematic.eventPenaltySeconds, "s")}</dd>
+                  <dt className="font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.TOTAL}</dt>
+                  <dd className="font-mono font-semibold text-right text-primary">{formatKinematicValue(kinematic.totalSeconds, "s")}</dd>
+                </dl>
+                {kinematic.eventPenaltySeconds === null && <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.EVENTS_UNAVAILABLE}</p>}
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-border/40 pt-1 text-[10px] text-muted-foreground">
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.ACCELERATION}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.acceleration.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.acceleration.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.CRUISE}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.cruise.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.cruise.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.BRAKING}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.braking.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.braking.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.PEAK_SPEED}</dt>
+                  <dd className="text-right">{formatKinematicValue(kinematic.movement.peakSpeedKmh, "km/h")}</dd>
+                </dl>
               </div>
-            )}
-
-            {observedTravelSamples.length > 0 ? (
-              <ul className="space-y-1.5">
-                {observedTravelSamples.map((sample) => (
-                  <li key={sample.measurementId} className="flex items-start justify-between gap-2 rounded border border-sky-500/20 bg-background/60 px-2 py-1.5">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="font-mono font-semibold text-foreground">{formatObservedSeconds(sample.durationSeconds)}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        <time dateTime={sample.observedAt}>{new Date(sample.observedAt).toLocaleString("pt-BR")}</time>
-                        {sample.vehicleProfile ? ` · ${sample.vehicleProfile}` : ""}
-                      </p>
-                      {sample.conditionsNotes && <p className="break-words text-[10px] text-muted-foreground">{sample.conditionsNotes}</p>}
-                    </div>
-                    {onDeleteObservedTravelSample && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={LAB_LABELS.OBSERVED_TRAVEL.DELETE}
-                        title={LAB_LABELS.OBSERVED_TRAVEL.DELETE}
-                        className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
-                        onClick={() => void handleDeleteObservedTravelSample(sample.measurementId)}
-                      >
-                        <Trash2 className="h-3 w-3" aria-hidden="true" />
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[10px] text-muted-foreground">{LAB_LABELS.OBSERVED_TRAVEL.EMPTY}</p>
-            )}
-
-            {showObservedForm && canRecordObservedTime && (
-              <form className="space-y-2 border-t border-sky-500/20 pt-2" onSubmit={(event) => void handleSaveObservedTravelSample(event)}>
-                <div>
-                  <label htmlFor="observed-travel-duration" className="mb-1 block text-[10px] font-medium text-muted-foreground">
-                    {LAB_LABELS.OBSERVED_TRAVEL.DURATION}
-                  </label>
-                  <Input
-                    id="observed-travel-duration"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    value={observedDurationInput}
-                    onChange={(event) => {
-                      setObservedDurationInput(event.target.value);
-                      setObservedFormError(null);
-                    }}
-                    className="h-8 bg-background text-xs"
-                    autoFocus
-                  />
-                </div>
-                <div>
-                  <label htmlFor="observed-travel-profile" className="mb-1 block text-[10px] font-medium text-muted-foreground">
-                    {LAB_LABELS.OBSERVED_TRAVEL.VEHICLE_PROFILE}
-                  </label>
-                  <Input
-                    id="observed-travel-profile"
-                    value={observedVehicleProfile}
-                    onChange={(event) => setObservedVehicleProfile(event.target.value)}
-                    placeholder="Ex.: Honda CG 160; piloto 70 kg"
-                    className="h-8 bg-background text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="observed-travel-conditions" className="mb-1 block text-[10px] font-medium text-muted-foreground">
-                    {LAB_LABELS.OBSERVED_TRAVEL.CONDITIONS}
-                  </label>
-                  <Input id="observed-travel-conditions" value={observedConditionsNotes} onChange={(event) => setObservedConditionsNotes(event.target.value)} className="h-8 bg-background text-xs" />
-                </div>
-                <label className="flex cursor-pointer items-start gap-2 text-[10px] text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={confirmedObservedPath}
-                    onChange={(event) => setConfirmedObservedPath(event.target.checked)}
-                    className="mt-0.5 rounded border-input text-sky-600 focus:ring-sky-500"
-                  />
-                  <span>{LAB_LABELS.OBSERVED_TRAVEL.CONFIRM_PATH}</span>
-                </label>
-                <div className="flex justify-end gap-1.5">
-                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setShowObservedForm(false)}>
-                    {LAB_LABELS.OBSERVED_TRAVEL.CANCEL}
-                  </Button>
-                  <Button type="submit" size="sm" className="h-7 px-2 text-[10px]" disabled={!canSaveObservedTime}>
-                    {isSavingObservedSample ? "Salvando…" : LAB_LABELS.OBSERVED_TRAVEL.SAVE}
-                  </Button>
-                </div>
-              </form>
-            )}
-          </section>
-        )}
+              <div className="rounded border border-primary/20 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.DYNAMIC_EQUIVALENT}</h5>
+                <strong className="font-mono text-sm text-primary">{formatKinematicValue(kinematic.equivalentSpeedKmh, "km/h")}</strong>
+                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.EQUIVALENCE_NOTE}</p>
+              </div>
+              <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.LIMITS}</p>
+            </>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.UNAVAILABLE}</p>
+          )}
+        </section>
 
         {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
         {leg.timeBreakdown && (

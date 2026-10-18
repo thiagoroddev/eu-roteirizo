@@ -1,7 +1,7 @@
 # TASK-RF-105 · Calcular referência cinemática e equivalências no inspetor do Lab
 
 Plano de referencia: docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md
-<!-- mentor:plano:inicio sha256="6fc3c9fb754d951d6af637cb827cd076cc78824edf4dae7b8a2b260e460b42a7" -->
+<!-- mentor:plano:inicio sha256="40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64" -->
 
 # Fatia D — Cálculo cinemático de referência no inspetor
 
@@ -140,17 +140,18 @@ Arquivos de produção (4):
 - __utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx — registro/lista no modal usando callbacks e persistência existentes.
 - __utilidades-back-office__/routing-lab/browser/labels.ts — rótulos de velocidade, tempo e hipóteses.
 
-Testes (3):
+Testes (4):
 
 - __utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts — fórmulas, curto/longos, limites e valores conhecidos.
 - __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx — itens 1–3, eventos sem duplicidade, atualização por trecho e corpo sem registros.
 - __utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx — modal, formulário/lista restritos ao modal e persistência/reabertura.
+- __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx — adaptar o teste integrado existente de IndexedDB e histórico para fechar/reabrir o modal e confirmar que a medição não vaza para o card.
 
 Reutilizar RouteLeg/TimeBreakdown/timeEvents em core/types.ts, labels e utilitários de core/timeAudit.ts, o formato observado existente, callbacks do LegInspector, formatação de duração vigente, Dialog/Button/Input, ADR-012/013 e padrões React/Tailwind/Vitest. Não adicionar dependência. Revisar a superfície dos arquivos após integrar C; se os caminhos ou props diferirem, atualizar o plano da tarefa antes de codificar.
 
 ## Decisões, habilidades e avaliação
 
-- ADR-012: sete arquivos mantidos, carga G (5–12); coeso porque o cálculo, a apresentação e a separação modal/card entregam uma única comparação verificável.
+- ADR-012: oito arquivos mantidos, carga G (5–12); coeso porque o cálculo, a apresentação e a separação modal/card entregam uma única comparação verificável.
 - ADR-013: testes determinísticos sem rede; o cálculo é puro e persistência recebe doubles locais.
 - React/estados de UI: docs-mentor/padroes-de-stack/react.md e tailwind.md; reutilizar Dialog existente, sem criar primitiva.
 - Solvers de roteirização: separar custo do solver, modelo de referência e ranking; não editar o motor de produção.
@@ -173,4 +174,53 @@ Avaliação:
 8. O corpo contém o cálculo e nenhuma amostra, formulário ou texto de registro observado. O botão ao lado de Copiar abre o modal; registros e formulário só aparecem dentro dele e continuam persistidos ao fechar/reabrir.
 9. Registrar validação manual no navegador: conferir o trecho de 262 m com parcelas conhecidas, abrir e fechar o modal, criar/consultar um registro e confirmar que o corpo do card continua apenas com a seção cinemática.
 
+## Refinamento de validação após implementar o modal
+
+O teste integrado existente de LaboratoryPage pressupunha cadastro e mediana visíveis na bancada. O modal torna o restante da página inerte enquanto aberto; o teste passa a fechá-lo antes de usar exportação/histórico e a reabri-lo para consultar a medição persistida. Acrescenta-se apenas esse arquivo de teste ao escopo, mantendo a autorização e o comportamento de produto já aprovados.
+
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+Implementação entregue para validação, tarefa permanece aberta. O inspetor calcula automaticamente as três referências previstas e usa somente a parcela travel do motor nas velocidades equivalentes. A soma temporal inclui uma única vez signals/straight/rightTurns/leftTurns/uTurns; protections e timeEvents não são somados. O resultado é derivado, sem alterar motor, solver ou ranking.
+
+O registro observado foi movido integralmente ao modal Registro no cabeçalho, ao lado de Copiar, preservando os callbacks e IndexedDB existentes. O corpo não contém formulário, amostras ou comparação manual.
+
+### Evidências observadas
+
+- Gates do Mentor: tipos, lint, testes e build aprovados. Suíte completa: 191 arquivos e 2299 testes aprovados.
+- Oráculos numéricos: 100 m = 13,1667 s; 200 m = 22,1667 s. Perfil padrão 40 km/h, aceleração 2 m/s² e frenagem 4 m/s².
+- Navegador local em porta 5185, com pacote sintético importado pela interface: distância 262 m, movimento do motor 19 s e semáforo 15 s. A interface mostrou 49,64 km/h para motor, movimento calculado 27,75 s, total 42,75 s e equivalente do modelo 33,99 km/h.
+- Criada amostra explicitamente fictícia de 31,75 s, perfil “Teste sintético da interface”. Após fechar e reabrir o modal, a amostra e comparação continuaram presentes; corpo do inspetor permaneceu apenas com cálculo automático. Evidências visuais locais: /tmp/task-rf105-card.jpg e /tmp/task-rf105-modal.jpg.
+- Revisão leve da própria sessão registrada sem achados concretos; não constitui revisão independente.
+- Validação humana recebida em 18/10/2026: o usuário confirmou “ok, validado” após a conferência matemática de 90 m e enviou captura da interface atual com os três itens e o botão Registro. Sugestão: selecionar um trecho conhecido, conferir os três itens, abrir Registro ao lado de Copiar e fechar/reabrir para consultar uma medição.
+
+### Armadilhas e limites
+
+O teste integrado anterior pressupunha dados manuais inline e interação com o fundo enquanto o modal permanecia aberto. Foi atualizado para fechar o modal antes de usar histórico/exportação e reabrir para consultar persistência. O escopo de validação passou a oito arquivos, registrado no plano antes dos gates finais.
+
+A porta 5174 já estava ocupada; o Lab desta fatia ficou em 5185 sem encerrar outro servidor. O serviço OSM retornou 502 durante a conferência; foi usado cenário sintético com parcelas conhecidas, sem afirmar validação do grafo ou do comportamento físico. A importação usa alerta nativo de confirmação; esse alerta precisou ser dispensado para continuar a inspeção.
+
+Os parâmetros são hipóteses explícitas, não medições de desempenho da CG 160. Aceleração e frenagem ocorrem nos extremos da perna; não há simulação de parada/retomada em cada evento. A velocidade equivalente vale para a distância e perfil daquele trecho. Dados ausentes não se tornam penalidades zero.
+
+Varredura obrigatória: nenhum novo problema concreto de segurança, exposição de dados pessoais, performance, requisito contradito ou gate vazio identificado no escopo desta mudança.
+
+```json mentor:memoria
+{
+  "resultado": "Referência cinemática automática e duas velocidades equivalentes no inspetor; registros manuais restritos ao modal. Quatro gates aprovados; entrega validada pelo usuário e aberta aguardando autorização de fechamento.",
+  "aprendizados": [
+    "O tempo de movimento vem de timeBreakdown.travel.seconds, sem subtrair o total arredondado.",
+    "Modal torna o fundo inerte; testes de histórico devem fechá-lo antes de interagir com a bancada.",
+    "A validação visual sintética confere valores e persistência, sem medir precisão física."
+  ],
+  "limites_conhecidos": [
+    "Perfil assumido 40 km/h, a=2 m/s², b=4 m/s²; saída/chegada paradas.",
+    "Não simula frenagem e retomada em cada evento; usa penalidades atuais do motor.",
+    "Equivalência de velocidade é específica do trecho; validação humana recebida; fechamento ainda não autorizado."
+  ]
+}
+```
+
+### Confirmação humana
+
+Usuário: “ok, validado”. A captura atual exibe os três itens, incluindo motor 25 km/h, total calculado 33,77 s e equivalente do modelo 35,04 km/h. A outra captura mostra a interface anterior como referência; não é evidência de mudança adicional solicitada. A tarefa permanece aberta, sem novo commit, integração ou push nesta etapa.
