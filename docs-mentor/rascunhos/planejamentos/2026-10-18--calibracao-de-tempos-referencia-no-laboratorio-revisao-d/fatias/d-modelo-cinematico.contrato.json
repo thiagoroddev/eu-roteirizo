@@ -7,7 +7,8 @@
     "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - comparação com breakdown, ausência de duplicidade e corpo sem observações",
     "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx - cadastro e consulta de observações exclusivamente em modal",
     "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx - acessibilidade básica, escopo visual do modal e persistência/reabertura",
-    "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos dos cálculos e hipóteses"
+    "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos dos cálculos e hipóteses",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - adaptar o fluxo integrado de IndexedDB/histórico para abrir e fechar o modal"
   ],
   "criterios_aceite": [
     {
@@ -36,7 +37,7 @@
     },
     {
       "texto": "O botão ao lado de Copiar abre o modal; formulário e registros aparecem somente dentro do modal e a persistência existente sobrevive ao fechar/reabrir.",
-      "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx > mantém observações acessíveis apenas no modal"
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx e browser/LaboratoryPage.test.tsx > registro fica no modal e sobrevive ao histórico"
     },
     {
       "texto": "A atualização do cálculo não reexecuta receita, não altera tentativa, ranking, previsões ou persistência de observações.",
@@ -77,7 +78,7 @@
     "Edição de LegInspector depende da integração de TASK-RF-104/C para manter uma tarefa por worktree."
   ],
   "dependencias_novas": [],
-  "proporcionalidade": "Quatro arquivos de produção e três testes mantidos, sete no total: carga G abaixo do limite XG. Cálculo, apresentação e localização modal do registro formam uma única experiência comparativa e precisam de validação conjunta.",
+  "proporcionalidade": "Quatro arquivos de produção e quatro testes mantidos, oito no total: carga G. O teste integrado existente de IndexedDB/histórico precisa acompanhar a mudança autorizada do registro para modal; não há alteração adicional de produto.",
   "decisoes_aplicaveis": [
     {
       "adr": "ADR-012",

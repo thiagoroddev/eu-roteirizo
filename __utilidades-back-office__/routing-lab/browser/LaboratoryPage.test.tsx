@@ -1371,6 +1371,8 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     await waitFor(async () => {
       expect((await getScenario(scenario.id))?.observedTravelPaths?.[0].samples[0].durationSeconds).toBe(29.5);
     });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByText("29,5 s")).toBeNull();
     const currentScenario = await getScenario(scenario.id);
     expect(currentScenario).toBeDefined();
     expect(computeScenarioFingerprint(currentScenario!)).toBe(initialFingerprint);
@@ -1395,7 +1397,10 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     fireEvent.click(screen.getByText("Histórico"));
     const historyCard = await screen.findByTestId("history-card-run-observed-page");
     fireEvent.click(within(historyCard).getByTitle("Carregar para a bancada"));
-    await waitFor(() => expect(screen.getAllByText("29,5 s")).toHaveLength(2));
+    await waitFor(() => expect(screen.getByText(/1 \/ 1 trechos com correspondência/)).toBeDefined());
+    expect(screen.queryByText("29,5 s")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    await waitFor(() => expect(within(screen.getByRole("dialog")).getAllByText("29,5 s")).toHaveLength(2));
   });
 
   it("uses latest created point regardless of selection and advances origin after adding", () => {

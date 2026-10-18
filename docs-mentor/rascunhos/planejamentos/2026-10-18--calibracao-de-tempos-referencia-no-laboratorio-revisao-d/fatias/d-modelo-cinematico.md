@@ -135,17 +135,18 @@ Arquivos de produção (4):
 - __utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx — registro/lista no modal usando callbacks e persistência existentes.
 - __utilidades-back-office__/routing-lab/browser/labels.ts — rótulos de velocidade, tempo e hipóteses.
 
-Testes (3):
+Testes (4):
 
 - __utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts — fórmulas, curto/longos, limites e valores conhecidos.
 - __utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx — itens 1–3, eventos sem duplicidade, atualização por trecho e corpo sem registros.
 - __utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx — modal, formulário/lista restritos ao modal e persistência/reabertura.
+- __utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx — adaptar o teste integrado existente de IndexedDB e histórico para fechar/reabrir o modal e confirmar que a medição não vaza para o card.
 
 Reutilizar RouteLeg/TimeBreakdown/timeEvents em core/types.ts, labels e utilitários de core/timeAudit.ts, o formato observado existente, callbacks do LegInspector, formatação de duração vigente, Dialog/Button/Input, ADR-012/013 e padrões React/Tailwind/Vitest. Não adicionar dependência. Revisar a superfície dos arquivos após integrar C; se os caminhos ou props diferirem, atualizar o plano da tarefa antes de codificar.
 
 ## Decisões, habilidades e avaliação
 
-- ADR-012: sete arquivos mantidos, carga G (5–12); coeso porque o cálculo, a apresentação e a separação modal/card entregam uma única comparação verificável.
+- ADR-012: oito arquivos mantidos, carga G (5–12); coeso porque o cálculo, a apresentação e a separação modal/card entregam uma única comparação verificável.
 - ADR-013: testes determinísticos sem rede; o cálculo é puro e persistência recebe doubles locais.
 - React/estados de UI: docs-mentor/padroes-de-stack/react.md e tailwind.md; reutilizar Dialog existente, sem criar primitiva.
 - Solvers de roteirização: separar custo do solver, modelo de referência e ranking; não editar o motor de produção.
@@ -167,3 +168,7 @@ Avaliação:
 7. Ao selecionar outro trecho, todos os valores são recalculados para seus dados; mostrar resultado não dispara roteamento nem muda tentativa/ranking.
 8. O corpo contém o cálculo e nenhuma amostra, formulário ou texto de registro observado. O botão ao lado de Copiar abre o modal; registros e formulário só aparecem dentro dele e continuam persistidos ao fechar/reabrir.
 9. Registrar validação manual no navegador: conferir o trecho de 262 m com parcelas conhecidas, abrir e fechar o modal, criar/consultar um registro e confirmar que o corpo do card continua apenas com a seção cinemática.
+
+## Refinamento de validação após implementar o modal
+
+O teste integrado existente de LaboratoryPage pressupunha cadastro e mediana visíveis na bancada. O modal torna o restante da página inerte enquanto aberto; o teste passa a fechá-lo antes de usar exportação/histórico e a reabri-lo para consultar a medição persistida. Acrescenta-se apenas esse arquivo de teste ao escopo, mantendo a autorização e o comportamento de produto já aprovados.

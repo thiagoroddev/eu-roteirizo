@@ -425,7 +425,30 @@ export const LAB_LABELS = {
     TOOLTIP: "Baixar planilha bruta no layout SPX compatível com importadores",
   },
 
+  KINEMATIC_TRAVEL: {
+    TITLE: "Referência com aceleração e frenagem",
+    ASSUMPTIONS: (speed: string, acceleration: string, braking: string) =>
+      "Hipótese de moto: limite " + speed + " km/h · aceleração " + acceleration + " m/s² · frenagem " + braking + " m/s² · saída e chegada paradas.",
+    MOTOR_EQUIVALENT: "1. Motor: velocidade constante equivalente",
+    MOTOR_MOVEMENT: "Tempo de deslocamento do motor:",
+    MOTOR_UNAVAILABLE: "O motor não forneceu um tempo de deslocamento positivo para obter a velocidade equivalente.",
+    DYNAMIC_TIME: "2. Tempo com aceleração e frenagem",
+    MOVEMENT: "Deslocamento calculado",
+    PENALTIES: "Penalidades do trecho",
+    TOTAL: "Total calculado",
+    ACCELERATION: "Aceleração",
+    CRUISE: "Cruzeiro",
+    BRAKING: "Frenagem",
+    PEAK_SPEED: "Velocidade de pico",
+    DYNAMIC_EQUIVALENT: "3. Modelo: velocidade constante equivalente",
+    EQUIVALENCE_NOTE: "Só deslocamento, sem esperas nem conversões. Equivalência válida para a distância deste trecho.",
+    EVENTS_UNAVAILABLE: "Este motor não forneceu parcelas temporais válidas. O total com eventos está indisponível.",
+    UNAVAILABLE: "Caminho ou distância indisponível para calcular a referência deste trecho.",
+    LIMITS: "Acelera na saída e freia na chegada. Usa as penalidades exibidas abaixo; não simula frenagem e retomada em cada evento. Parâmetros assumidos, sem medição física.",
+  },
+
   OBSERVED_TRAVEL: {
+    TRIGGER: "Registro",
     TITLE: "Tempo observado",
     ADD: "Registrar tempo observado",
     SAVE: "Salvar tempo observado",
