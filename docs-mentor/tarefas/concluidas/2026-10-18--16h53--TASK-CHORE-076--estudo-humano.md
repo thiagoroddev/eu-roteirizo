@@ -9,12 +9,16 @@
 
 ### O que muda
 
-- `package.json` e package-lock.json - mentor-agent de github:thiagoroddev/mentor-agent#v0.16.0 para #v0.17.0 (npm i -D)
+- `package.json` - mentor-agent de github:thiagoroddev/mentor-agent#v0.16.0 para #v0.17.0 (npm i -D)
+- `package-lock.json` - resolucao do mentor-agent 0.17.0
 - `.mentor/` e mentor.mjs - sobrescritos pelo node mentor.mjs instalar --forcar; as copias das skills em .agents/skills e .claude/skills sao regeneradas
 - `docs-mentor/patches-do-pacote.json` - versao_pacote 0.17.0 e lista de patches vazia: os 43 arquivos agora sao os do pacote
 - `docs-mentor/melhorias-do-pacote.md` - as 21 entradas com estado aplicada aqui passam a incorporada no mentor-agent v0.17.0 em 18/10/26, como as 21 anteriores; a regra do topo fica
 - `docs-mentor/melhorias-do-pacote.test.ts` - saem os blocos das correcoes que a 0.17.0 trouxe (os testes agora vivem no pacote, em testes/correcoes-de-campo-0-17.test.ts); fica o bloco de integridade, com a versao 0.17.0
 - `docs-mentor/contexto.json` - _meta.versao_do_pacote 0.17.0 (o instalar grava)
+- `mentor.mjs` - copiado do pacote 0.17.0 pelo instalar --forcar
+- `.agents/skills/revisao/SKILL.md` e `.claude/skills/revisao/SKILL.md` - copias regeneradas da skill revisao
+- `.agents/skills/.mentor-skills.json` e `.claude/skills/.mentor-skills.json` - indices das copias, com o hash novo
 
 ### Critérios de aceite
 
@@ -64,3 +68,6 @@ Melhoria do proprio Mentor: sem validacao manual. Pelo uso: na proxima tarefa, `
 - **Gates:** melhoria exclusiva do Mentor mais a dependencia de desenvolvimento; os gates do produto nao se aplicam (nucleo, secao 2). Evidencia: `npm run test:mentor`, `verificar` e `doctor`, registrados abaixo.
 - **Varredura do secao 6:** nada encontrado.
 - **Resultado:** `npm run test:mentor` com 5 testes aprovados; `verificar` APROVADO; `doctor` com saida 0.
+- **Gate de testes do produto:** exigido pelo finalizar por causa do defeito anotado no melhorias-do-pacote.md em 18/10/26 16:45. Depois de trazer a `main`, o finalizar conta o código da TASK-RF-105 como desta tarefa. As duas primeiras rodadas falharam só por estouro de tempo, com a máquina em load average 60 (1 e depois 28 testes; o arquivo que falhou passa sozinho, 37/37). Com a carga baixa, `npm run test` deu APROVADO (saída 0, 48,6 s).
+- **Validação manual dispensada:** o que ela cobra é a UI do Lab da TASK-RF-105, que já fechou; esta tarefa não toca o produto. A correção do defeito vai numa tarefa própria.
+- **Vermelho do TDD dispensado:** pela mesma causa, a tarefa não tem teste de produto novo para nascer vermelho.

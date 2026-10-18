@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-CHORE-076` | Atualizar mentor-agent para v0.17.0 e retirar as correcoes locais que a versao trouxe 🔍 | - | importante | normal | M/M | - | titulo-autossuficiente |
+| | | Nenhuma tarefa na fila | | | | | | |

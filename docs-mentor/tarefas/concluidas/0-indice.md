@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 18/10/26 16:53 | [`TASK-CHORE-076`](./2026-10-18--16h53--TASK-CHORE-076--estudo-humano.md) | CHORE | Atualizar mentor-agent para v0.17.0 e retirar as correcoes locais que a versao trouxe | - | concluida | dispensado |
 | 18/10/26 13:44 | [`TASK-RF-105`](./2026-10-18--13h44--TASK-RF-105--estudo-humano.md) | RF | Calcular referência cinemática e equivalências no inspetor do Lab | - | concluida | aprovado |
 | 18/10/26 11:05 | [`TASK-RF-104`](./2026-10-18--11h05--TASK-RF-104--estudo-humano.md) | RF | Comparar previsões do Laboratório com tempos observados | - | concluida | aprovado |
 | 18/10/26 08:41 | [`TASK-RF-103`](./2026-10-18--08h41--TASK-RF-103--estudo-humano.md) | RF | Registrar e persistir tempos observados por trecho no Laboratório | - | concluida | aprovado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 06/10/26 17:13 | [`TASK-BG-056`](./2026-10-06--17h13--TASK-BG-056--estudo-humano.md) | BG | F4a da BG-049: Original conserva as paradas da planilha, endereco expandido no pino da ocorrencia com aviso de divergencia e escopos de pacotes por parada e por endereco | 5/7 de TASK-BG-049 | concluida | aprovado |
 | 06/10/26 14:40 | [`TASK-BG-055`](./2026-10-06--14h40--TASK-BG-055--estudo-humano.md) | BG | F3 da BG-049: laboratorio e referencia humana importam os mesmos enderecos canonicos do app | 4/7 de TASK-BG-049 | concluida | aprovado |
 | 06/10/26 02:09 | [`TASK-BG-054`](./2026-10-06--02h09--TASK-BG-054--estudo-humano.md) | BG | F2b da BG-049: ativar a identidade de endereco no roteiro do app (mapa, Sumario, exportacao JSON v1 e atendimento) com migracao antes de hidratar | 3/7 de TASK-BG-049 | concluida | aprovado |
-| 05/10/26 23:54 | [`TASK-BG-053`](./2026-10-05--23h54--TASK-BG-053--estudo-humano.md) | BG | F2a da BG-049: migracao dos roteiros salvos para a identidade de endereco e copia de recuperacao no mesmo store (DB_VERSION inalterada), ainda sem ativar | 2/7 de TASK-BG-049 | concluida | dispensado |

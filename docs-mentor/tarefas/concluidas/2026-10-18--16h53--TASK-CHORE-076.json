@@ -4,7 +4,7 @@
   "tipo": "CHORE",
   "titulo": "Atualizar mentor-agent para v0.17.0 e retirar as correcoes locais que a versao trouxe",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -23,15 +23,19 @@
   "criada_em": "18/10/26 11:16",
   "iniciada_em": "18/10/26 11:16",
   "commit_base": "0cef563b7c9d4dd940028bdbd06fa5e783ffff0b",
-  "concluida_em": null,
+  "concluida_em": "18/10/26 16:53",
   "plano": {
     "muda": [
-      "package.json e package-lock.json - mentor-agent de github:thiagoroddev/mentor-agent#v0.16.0 para #v0.17.0 (npm i -D)",
+      "package.json - mentor-agent de github:thiagoroddev/mentor-agent#v0.16.0 para #v0.17.0 (npm i -D)",
+      "package-lock.json - resolucao do mentor-agent 0.17.0",
       ".mentor/ e mentor.mjs - sobrescritos pelo node mentor.mjs instalar --forcar; as copias das skills em .agents/skills e .claude/skills sao regeneradas",
       "docs-mentor/patches-do-pacote.json - versao_pacote 0.17.0 e lista de patches vazia: os 43 arquivos agora sao os do pacote",
       "docs-mentor/melhorias-do-pacote.md - as 21 entradas com estado aplicada aqui passam a incorporada no mentor-agent v0.17.0 em 18/10/26, como as 21 anteriores; a regra do topo fica",
       "docs-mentor/melhorias-do-pacote.test.ts - saem os blocos das correcoes que a 0.17.0 trouxe (os testes agora vivem no pacote, em testes/correcoes-de-campo-0-17.test.ts); fica o bloco de integridade, com a versao 0.17.0",
-      "docs-mentor/contexto.json - _meta.versao_do_pacote 0.17.0 (o instalar grava)"
+      "docs-mentor/contexto.json - _meta.versao_do_pacote 0.17.0 (o instalar grava)",
+      "mentor.mjs - copiado do pacote 0.17.0 pelo instalar --forcar",
+      ".agents/skills/revisao/SKILL.md e .claude/skills/revisao/SKILL.md - copias regeneradas da skill revisao",
+      ".agents/skills/.mentor-skills.json e .claude/skills/.mentor-skills.json - indices das copias, com o hash novo"
     ],
     "criterios_aceite": [
       {
@@ -77,30 +81,83 @@
     },
     "composicao": null
   },
-  "gates": {},
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-CHORE-076\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2104078) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 16:53",
+      "commit_execucao": "fa9ee5ab416c7ed894c5355ec08c2efa20d0c9fc",
+      "arvore_hash": "f0d585edee6f669c5740e50eab6c7fb6741e6ed9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-CHORE-076-testes-1792353206178.log",
+      "chave_cache": "d5b6f8468ad12da72ff2d9e77c1bce7bb8d3a710b6d9d39a2ae67096ad9eff14",
+      "digest_insumos": "f0d585edee6f669c5740e50eab6c7fb6741e6ed9",
+      "vermelho_dispensado": {
+        "dispensado_em": "18/10/26 16:53",
+        "motivo": "Tarefa sem codigo de produto: so atualiza o mentor-agent; o gate entrou por causa do codigo da TASK-RF-105 trazido da main (defeito anotado em 18/10/26 16:45). Nao ha teste novo para ver vermelho."
+      }
+    },
+    "validacao_manual": {
+      "rotulo": "não se aplica",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": null,
+      "executado_em": "18/10/26 16:53",
+      "commit_execucao": "fa9ee5ab416c7ed894c5355ec08c2efa20d0c9fc",
+      "arvore_hash": "f0d585edee6f669c5740e50eab6c7fb6741e6ed9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": "A validacao cobrada e da UI do Lab da TASK-RF-105, ja concluida, que entrou pela main; esta tarefa so atualiza o mentor-agent e seus registros (defeito anotado em melhorias-do-pacote.md, 18/10/26 16:45)",
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
   "achados": [],
-  "validacao": "pendente",
-  "validado_em": null,
-  "validacao_motivo": null,
+  "validacao": "dispensado",
+  "validado_em": "18/10/26 16:53",
+  "validacao_motivo": "A validacao cobrada e da UI do Lab da TASK-RF-105, ja concluida, que entrou pela main; esta tarefa so atualiza o mentor-agent e seus registros (defeito anotado em melhorias-do-pacote.md, 18/10/26 16:45)",
   "tarefas_geradas": [],
   "adrs": [],
   "divida_tecnica": [],
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-18--16h53--TASK-CHORE-076--estudo-humano.md",
   "revisao_de_task": {
-    "em": "18/10/26 14:28",
+    "em": "18/10/26 15:41",
     "commit_base": "0cef563b7c9d4dd940028bdbd06fa5e783ffff0b",
-    "digest_do_codigo": "547ec22336aa4d23cf3a1f0066fc6586f2a4a1ec458c04e49a4d999ba980632f",
-    "duracao_ms": 1093,
-    "linhas_adicionadas": 4,
+    "digest_do_codigo": "54991dfcf9dc02e91862e04ec0e35d1375e15caaaf2866f9e097723ad4ae20ef",
+    "duracao_ms": 4722,
+    "linhas_adicionadas": 724,
     "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts",
+      "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts",
       "package-lock.json",
       "package.json"
     ],
     "carregado": [
-      "habilidade:revisao"
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:idb",
+      "padrao:Vitest + Testing Library"
     ],
     "mecanica": {
       "declarada": true,
