@@ -842,6 +842,26 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(dossie).toContain("↱1 (2 s) · ↰1 (7 s) · ↺0 (0 s)");
   });
 
+  it("dossiê do A* por tempo com custos personalizados (TASK-RF-101)", () => {
+    const comTempo = mockAttempts.map((a) => ({ ...a, legs: [timeLegFixture(239, 2)] }));
+    const assumptions = { vehicleSpeedKmH: 45, timeCosts: { signalSeconds: 25, classSpeedsKmH: { residential: 20 } } };
+
+    const dossie = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local-time", attempts: comTempo, assumptions });
+    const padrao = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local-time", attempts: comTempo, assumptions: { vehicleSpeedKmH: 45 } });
+    const local = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local", attempts: mockAttempts, assumptions });
+
+    expect(dossie).toContain("| Grupo | Item | Valor da rodada | Padrão |");
+    expect(dossie).toContain("| Velocidade por tipo de via | Residencial (`residential`) | **20 km/h** · alterado | 25 km/h |");
+    expect(dossie).toContain("| Semáforos | Espera por semáforo | **25 s** · alterado | 15 s |");
+    expect(dossie).toContain("| Velocidade por tipo de via | Principal (`primary`) | 40 km/h | 40 km/h |");
+    expect(dossie).toContain("- Custos alterados: 2 (classSpeedsKmH.residential, signalSeconds)");
+    expect(dossie).toMatch(/- Identificador dos custos: `[0-9a-f]{12}`/);
+    expect(dossie).toContain("**Velocidade Média do Veículo**: não usada pelo A* por tempo (45.0 km/h configurada; o motor usa a velocidade de cada tipo de via, seção 2.2)");
+    expect(padrao).toContain("- Custos alterados: nenhum (todos no padrão)");
+    expect(local).not.toContain("| Grupo | Item | Valor da rodada | Padrão |");
+    expect(local).toContain("**Velocidade Média do Veículo**: **45.0 km/h**");
+  });
+
   it("delta da explicabilidade sai com sinal certo, em segundos quando a decisao e por tempo", () => {
     const trace = {
       kind: "reconstructed_sequence" as const,

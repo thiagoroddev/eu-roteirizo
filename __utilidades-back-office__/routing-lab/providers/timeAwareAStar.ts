@@ -7,7 +7,8 @@
  *   OSRM (car.lua, process_turn), +2 s quando cruza o fluxo (esquerda com mao direita), 20 s no retorno;
  * - semaforo: espera ao entrar em no com semaforo; nos a menos de 30 m formam um so semaforo.
  *
- * Todos os valores sao ESTIMATIVAS de partida (DEFAULT_TIME_COSTS), nao medicoes. O estado da busca e
+ * Todos os valores sao ESTIMATIVAS de partida (DEFAULT_TIME_COSTS), nao medicoes, e ajustaveis por rodada
+ * (catalogo em providers/timeCostSettings.ts, TASK-RF-101). O estado da busca e
  * (no, no anterior, ultimo grupo de semaforos), para a conversao e a deduplicacao do semaforo
  * dependerem do caminho sem perder o otimo. Heuristica: distancia geodesica / maior velocidade, que
  * nunca superestima o tempo. O A* do app (src/utils/routing/aStar.ts) nao muda.
@@ -22,10 +23,10 @@ import { MinHeap } from "../../../src/utils/routing/minHeap";
 import type { TimeBreakdown, TimeComponent, TimeEvent } from "../core/types";
 
 export interface TimeCosts {
-  /** Velocidade da via residencial (km/h); as outras classes saem dela pelos fatores. */
-  readonly baseSpeedKmH: number;
-  /** Fator sobre a velocidade base por classe `highway` do OSM; classe ausente usa 1. */
-  readonly classSpeedFactors: Readonly<Record<string, number>>;
+  /** Velocidade (km/h) por classe `highway` do OSM (TASK-RF-101). */
+  readonly classSpeedsKmH: Readonly<Record<string, number>>;
+  /** Velocidade (km/h) de classe sem velocidade propria; tambem converte metros de protecao em segundos. */
+  readonly otherRoadSpeedKmH: number;
   /** Teto da sigmoide de conversao (OSRM `turn_penalty`). */
   readonly turnPenaltySeconds: number;
   /** Vies da sigmoide para o lado sem fluxo contrario (OSRM `turn_bias`). */
@@ -44,30 +45,37 @@ export interface TimeCosts {
   readonly signalClusterMeters: number;
   /** Longe disto do ultimo grupo de semaforos, a busca esquece o grupo. */
   readonly signalForgetMeters: number;
+  /** Curva acima deste angulo paga a protecao (so na escolha do caminho, fora do tempo). */
+  readonly protectionTurnAngleDegrees: number;
+  /** Peso, em metros na velocidade de outras vias, da curva protegida. */
+  readonly protectionTurnMeters: number;
+  /** Peso, em metros na velocidade de outras vias, da via que o OSM fecha para carro. */
+  readonly protectionNoMotorVehicleMeters: number;
 }
 
 /**
  * Estimativas de partida. Velocidades urbanas: residencial 25 km/h, servico 15, living_street 10 (as do
- * OSRM); as classes altas foram reduzidas dos valores de rodovia do OSRM para cidade.
+ * OSRM); as classes altas foram reduzidas dos valores de rodovia do OSRM para cidade. Ate a TASK-RF-101
+ * eram 25 km/h vezes um fator por classe; os valores em km/h sao os mesmos. As protecoes sao as do A* do app.
  */
 export const DEFAULT_TIME_COSTS: TimeCosts = Object.freeze({
-  baseSpeedKmH: 25,
-  classSpeedFactors: Object.freeze({
-    motorway: 2.4,
-    motorway_link: 1.6,
-    trunk: 2.0,
-    trunk_link: 1.4,
-    primary: 1.6,
-    primary_link: 1.2,
-    secondary: 1.4,
-    secondary_link: 1.2,
-    tertiary: 1.2,
-    tertiary_link: 1.0,
-    unclassified: 1.0,
-    residential: 1.0,
-    service: 0.6,
-    living_street: 0.4,
+  classSpeedsKmH: Object.freeze({
+    motorway: 60,
+    motorway_link: 40,
+    trunk: 50,
+    trunk_link: 35,
+    primary: 40,
+    primary_link: 30,
+    secondary: 35,
+    secondary_link: 30,
+    tertiary: 30,
+    tertiary_link: 25,
+    unclassified: 25,
+    residential: 25,
+    service: 15,
+    living_street: 10,
   }),
+  otherRoadSpeedKmH: 25,
   turnPenaltySeconds: 7.5,
   turnBias: 1.075,
   oncomingTurnSeconds: 2.0,
@@ -77,6 +85,9 @@ export const DEFAULT_TIME_COSTS: TimeCosts = Object.freeze({
   signalSeconds: 15,
   signalClusterMeters: 30,
   signalForgetMeters: 60,
+  protectionTurnAngleDegrees: U_TURN_MIN_ANGLE,
+  protectionTurnMeters: U_TURN_PENALTY_METERS,
+  protectionNoMotorVehicleMeters: NO_MOTOR_VEHICLE_PENALTY_METERS,
 });
 
 export interface TimeAwareAStarOptions {
@@ -192,7 +203,7 @@ const clusterSignals = (graph: RoadGraph, signals: ReadonlySet<NodeId>, clusterM
   return { clusterOf, centroids: sums.map((s) => ({ lat: s.lat / s.n, lng: s.lng / s.n })) };
 };
 
-const speedMps = (highway: string | undefined, costs: TimeCosts): number => (costs.baseSpeedKmH * (costs.classSpeedFactors[highway ?? ""] ?? 1) * 1000) / 3600;
+const speedMps = (highway: string | undefined, costs: TimeCosts): number => ((costs.classSpeedsKmH[highway ?? ""] ?? costs.otherRoadSpeedKmH) * 1000) / 3600;
 
 interface Step {
   /** Segundos reais do passo (entram na duracao e nas parcelas). */
@@ -338,7 +349,7 @@ const searchFrom = (
 ): Map<NodeId, Arrival[]> => {
   const { coords, adj } = graph;
   const { junctions, clusterOf, centroids } = context;
-  const maxSpeed = (costs.baseSpeedKmH * Math.max(1, ...Object.values(costs.classSpeedFactors)) * 1000) / 3600;
+  const maxSpeed = (Math.max(costs.otherRoadSpeedKmH, ...Object.values(costs.classSpeedsKmH)) * 1000) / 3600;
   const heuristic = (id: NodeId): number => {
     if (!heuristicGoal) return 0;
     const c = coords.get(id);
@@ -376,12 +387,12 @@ const searchFrom = (
     const metersToSearchSeconds = 1 / speedMps(undefined, costs);
     let searchPenalty = 0;
     let protections = 0;
-    if (fromCoord && curCoord && nextCoord && !edge.isRoundabout && turnAngle(fromCoord, curCoord, nextCoord) > U_TURN_MIN_ANGLE) {
-      searchPenalty += U_TURN_PENALTY_METERS * metersToSearchSeconds;
+    if (fromCoord && curCoord && nextCoord && !edge.isRoundabout && turnAngle(fromCoord, curCoord, nextCoord) > costs.protectionTurnAngleDegrees) {
+      searchPenalty += costs.protectionTurnMeters * metersToSearchSeconds;
       protections++;
     }
     if (edge.noMotorVehicle) {
-      searchPenalty += NO_MOTOR_VEHICLE_PENALTY_METERS * metersToSearchSeconds;
+      searchPenalty += costs.protectionNoMotorVehicleMeters * metersToSearchSeconds;
       protections++;
     }
     return { seconds, searchPenalty, meters: edge.weight, travelSeconds, turn, signalCharged, nextCluster, protections };

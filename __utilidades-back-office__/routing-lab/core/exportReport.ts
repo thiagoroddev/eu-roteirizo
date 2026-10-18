@@ -27,7 +27,7 @@ import { formatDuration } from "./formatDuration";
 import { buildComparisonMatrix, COMPARISON_SECTIONS, type ComparisonMatrix, type ComparisonRuler } from "./comparisonColumns";
 import { summarizeDeliveryService, type DeliveryServiceSummary } from "./evaluateGrouped";
 import { parcelsSeconds, signalsLoadedOf, sumTimeBreakdown, timeBreakdownLines, VALHALLA_PARCELS_SUM_NOTE } from "./timeAudit";
-import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
+import { TIME_COST_GROUP_LABELS, TIME_COST_SETTINGS, changedTimeCostKeys, getTimeCostValue, resolveTimeCosts, timeCostsId } from "../providers/timeCostSettings";
 import { describeGroupingStrategy } from "../grouping/strategies";
 
 export interface LabReportParams {
@@ -911,19 +911,21 @@ export function generateFullLabReport(params: LabReportParams): string {
   }
   lines.push(`- **Política de Roteamento**: Tolerância a descontinuidades urbanas com fallback haversine calibrado (1.35x).`);
   if (effectiveEngine === "local-time") {
-    // Tabela que o A* por tempo usou (TASK-RF-091); valores estimados, sem calibracao com tempo real.
-    const c = DEFAULT_TIME_COSTS;
-    lines.push("", "#### Tabela de Custos do A* por Tempo (estimativas)", "", "| Item | Valor |", "|---|---|");
-    lines.push(`| Velocidade da via residencial | ${c.baseSpeedKmH} km/h (independe da velocidade da bancada) |`);
-    lines.push(
-      `| Fatores por classe de via | ${Object.entries(c.classSpeedFactors)
-        .map(([k, v]) => `${k} ${(c.baseSpeedKmH * v).toFixed(0)} km/h`)
-        .join(", ")} |`
-    );
-    lines.push(`| Conversão (teto da sigmoide do OSRM) | ${c.turnPenaltySeconds} s; cruzar o fluxo +${c.oncomingTurnSeconds} s |`);
-    lines.push(`| Retorno | ${c.uTurnSeconds} s |`);
-    lines.push(`| Semáforo (espera média) | ${c.signalSeconds} s; semáforos a menos de ${c.signalClusterMeters} m contam um |`);
-    lines.push(`| Proteção (curva acima de 110°, via fechada para carro) | só na escolha do caminho, fora do tempo |`);
+    // Custos que o A* por tempo usou nesta rodada (TASK-RF-091, TASK-RF-101); estimativas, sem calibracao com tempo real.
+    const costs = resolveTimeCosts(assumptions?.timeCosts);
+    const changed = changedTimeCostKeys(assumptions?.timeCosts);
+    const withUnit = (value: number, unit: string) => `${Number(value.toFixed(3))}${unit === "" ? "" : unit === "°" ? "°" : ` ${unit}`}`;
+    lines.push("", "#### Tabela de Custos do A* por Tempo (estimativas)", "");
+    lines.push(`- Custos alterados: ${changed.length === 0 ? "nenhum (todos no padrão)" : `${changed.length} (${changed.join(", ")})`}`);
+    lines.push(`- Identificador dos custos: \`${timeCostsId(costs)}\` (vai no perfil de cada trecho; custos diferentes não dividem matriz)`);
+    lines.push("- A velocidade média do carro da bancada não entra: cada tipo de via tem a sua. As proteções só pesam na escolha do caminho, fora do tempo.");
+    lines.push("", "| Grupo | Item | Valor da rodada | Padrão |", "|---|---|---|---|");
+    for (const setting of TIME_COST_SETTINGS) {
+      const value = getTimeCostValue(costs, setting.key);
+      const item = setting.osmTag ? `${setting.label} (\`${setting.osmTag}\`)` : setting.label;
+      const shown = value === setting.defaultValue ? withUnit(value, setting.unit) : `**${withUnit(value, setting.unit)}** · alterado`;
+      lines.push(`| ${TIME_COST_GROUP_LABELS[setting.group]} | ${item} | ${shown} | ${withUnit(setting.defaultValue, setting.unit)} |`);
+    }
   }
   lines.push("");
 
@@ -978,7 +980,11 @@ export function generateFullLabReport(params: LabReportParams): string {
   const stopOverhead = assumptions?.stopOverheadSeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.stopOverheadSeconds;
 
   lines.push("### 2.5 Premissas Operacionais da Vida Real (Calibração do Tempo)");
-  lines.push(`- **Velocidade Média do Veículo**: **${vehSpeed.toFixed(1)} km/h**`);
+  lines.push(
+    effectiveEngine === "local-time"
+      ? `- **Velocidade Média do Veículo**: não usada pelo A* por tempo (${vehSpeed.toFixed(1)} km/h configurada; o motor usa a velocidade de cada tipo de via, seção 2.2)`
+      : `- **Velocidade Média do Veículo**: **${vehSpeed.toFixed(1)} km/h**`
+  );
   lines.push(`- **Velocidade de Caminhada Pedestre**: **${walkSpeedKmH} km/h** (${walkSpeedMps.toFixed(2)} m/s)`);
   lines.push(`- **Tempo Base de Atendimento (1ª Entrega)**: **${baseDelivery.toFixed(0)} s**`);
   lines.push(`- **Tempo Adicional por Pacote**: **${extraPackage.toFixed(0)} s** por pacote extra no mesmo local`);

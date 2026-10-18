@@ -1,0 +1,426 @@
+{
+  "id": "TASK-RF-101",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Laboratório: todos os custos do motor A* por tempo (TimeCosts em providers/timeAwareAStar.ts: velocidade em km/h de cada tipo de via, conversão, cruzar o fluxo, retorno e ângulos, semáforo e agrupamento de semáforos) ajustáveis em Ajustes do Motor, com valor padrão e restaurar; hoje o modal não conhece esse motor (LaboratoryPage.tsx passa 'local'), mostra a velocidade do carro que ele ignora e diz que semáforo e curva só existem no Valhalla; os custos escolhidos chegam à rodada na tela e no CLI, entram no perfil e na impressão digital (rodadas com custos diferentes não se comparam) e aparecem no dossiê; a velocidade a pé segue no modal. Calibração com o Google fica fora",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-70",
+  "requisitos": [
+    "RF-70"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "17/10/26 19:00",
+  "iniciada_em": "17/10/26 19:00",
+  "commit_base": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+  "concluida_em": "18/10/26 01:41",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts - TimeCosts passa a ter velocidade em km/h por tipo de via (classSpeedsKmH) e uma para tipo sem classe (otherRoadSpeedKmH) no lugar de base × fator, e as três proteções (ângulo e metros do retorno, metros da via fechada para carro) com padrão nas constantes do app; padrões iguais aos de hoje",
+      "__utilidades-back-office__/routing-lab/providers/timeCostSettings.ts - [NOVO] catálogo único de todos os custos (rótulo, unidade, faixa, passo, grupo, ajuda), resolver custos parciais sobre os padrões, validar, dizer quais diferem do padrão e gerar o identificador curto dos custos",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts - profileId com o identificador de todos os custos (a chave do cache da matriz deixa de servir matriz de outros custos); estimativa sem malha usa otherRoadSpeedKmH",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.ts - passa assumptions.timeCosts ao TimeAwareRoadProvider (tela e CLI pelo mesmo código)",
+      "__utilidades-back-office__/routing-lab/core/types.ts - OperationalAssumptions.timeCosts?: custos parciais do A* por tempo",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts - aceita e valida assumptions.timeCosts pelo catálogo (chave desconhecida, número inválido, faixa)",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - tabela de custos do dossiê com os custos efetivos da rodada, marcando os alterados; seção 2.5 diz que a velocidade do carro não é usada pelo A* por tempo",
+      "__utilidades-back-office__/routing-lab/browser/components/TimeCostsPanel.tsx - [NOVO] controles do A* por tempo: um por tipo de via (km/h), conversões, retorno, semáforos e proteções (avançado), cada um com valor, padrão, marca de alterado e ajuda",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx - conhece o motor local-time: aba do A* por tempo com o painel e a velocidade a pé, sem o controle da velocidade do carro; salvar e restaurar incluem os custos; corrige o texto que diz que semáforo e curva só existem no Valhalla",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - passa o motor real ao modal; a malha salva leva os custos efetivos no perfil; remove o comentário que diz que o A* por tempo usa a velocidade do A* local",
+      "__utilidades-back-office__/routing-lab/node/run.ts - opção --time-costs <arquivo.json> com custos parciais, validada pelo mesmo catálogo",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts - velocidade por tipo, proteções configuráveis, padrões sem mudança",
+      "__utilidades-back-office__/routing-lab/providers/timeCostSettings.test.ts - [NOVO] catálogo cobre todas as chaves, resolver, validar, identificador",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts - profileId muda com qualquer custo",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts - custos da configuração chegam ao motor",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts - timeCosts aceito e recusado",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - tabela com custos efetivos e alterados",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx - modo A* por tempo: controles, salvar e restaurar",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts - --time-costs"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com os custos padrão, o A* por tempo dá os mesmos tempos, parcelas e caminhos de antes da mudança (os testes atuais do motor e do provedor passam sem alteração de valor esperado)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > custos padrão em km/h por tipo reproduzem base × fator"
+      },
+      {
+        "texto": "Cada tipo de via tem velocidade própria em km/h: mudar a velocidade de um tipo muda só o deslocamento nas arestas desse tipo; tipo sem classe conhecida usa a velocidade de outras vias",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > velocidade de um tipo de via altera só as arestas desse tipo"
+      },
+      {
+        "texto": "Semáforo, conversão, cruzar o fluxo, retorno, ângulos, agrupamento de semáforos e as três proteções são lidos da configuração (nenhuma constante fixa no caminho de cálculo)",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts > proteções e ângulos vêm dos custos"
+      },
+      {
+        "texto": "O catálogo cobre exatamente as chaves de TimeCosts e os tipos de via de DEFAULT_TIME_COSTS; valor fora da faixa, não numérico ou chave desconhecida é recusado com a chave no erro",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeCostSettings.test.ts > catálogo cobre todas as chaves e recusa valor inválido"
+      },
+      {
+        "texto": "Dois conjuntos de custos diferentes geram profileId diferentes, e a matriz de uma rodada não é reaproveitada para outra com custos diferentes",
+        "teste": "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts > profileId muda com qualquer custo"
+      },
+      {
+        "texto": "Os custos de assumptions.timeCosts chegam ao motor na tela (worker) e no CLI pelo mesmo prepareLabRun; --time-costs <arquivo.json> aplica e valida",
+        "teste": "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts > custos da configuração chegam ao A* por tempo; node/run.test.ts > --time-costs"
+      },
+      {
+        "texto": "Ajustes do Motor com o A* por tempo ativo: um controle por tipo de via e por custo, com valor padrão e marca de alterado; velocidade a pé presente; velocidade do carro ausente; Salvar grava os custos nas premissas; Restaurar Padrões volta todos",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx > A* por tempo mostra um controle por custo e salva os custos"
+      },
+      {
+        "texto": "Dossiê de rodada A* por tempo mostra a tabela com os custos efetivos (alterados marcados) e diz que a velocidade do carro não entrou",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > dossiê do A* por tempo com custos personalizados"
+      },
+      {
+        "texto": "Validação manual: na tela, mudar a velocidade da rua residencial e a espera do semáforo muda o tempo do veículo da rodada e o dossiê mostra os novos valores",
+        "teste": "nao se aplica: validação manual (roteiro na narrativa)"
+      }
+    ],
+    "pedido_original": "o motor A* tempo deve ter todas as variaveis disponeivei pra editar em ajustes, o que tem no codigo que é ajudavel deve-se poder ajustar no modal, mesmo não tempo valocidade fixa geral, tem velocidade fixa por tipo de via, é só ter um botão de ajusta pra cada tipo. Pode iniciar a tarefa disso pra poder planejar conforme processo do mentor. Calibração com o google fica pra outra hora",
+    "solucao_sugerida": "Um controle de ajuste no modal Ajustes do Motor para cada variável do A* por tempo, inclusive um por tipo de via para a velocidade",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Perfil de custo em arquivo (como o car.lua do OSRM ou um JSON de costing do Valhalla) carregado no laboratório, sem controles na tela",
+        "pegaria_o_caso": "Em parte: todos os valores ficam ajustáveis e versionáveis, mas o operador teria de editar JSON fora da tela, o oposto do pedido",
+        "custo": "Baixo (leitura de arquivo e validação); a parte de arquivo entra aqui como --time-costs no CLI"
+      },
+      {
+        "pratica": "Formulário gerado de um esquema (JSON Schema com react-jsonschema-form)",
+        "pegaria_o_caso": "Sim: um campo por custo sai do esquema",
+        "custo": "Dependência nova e pesada, visual fora do Tailwind do modal; o catálogo tipado próprio dá o mesmo ponto único sem a biblioteca"
+      },
+      {
+        "pratica": "Modelo de custo por tipo de via à moda do custom model do GraphHopper (velocidade por classe aplicada na consulta)",
+        "pegaria_o_caso": "Sim, é a forma da velocidade por tipo de via que esta tarefa adota: km/h por classe em vez de base × fator",
+        "custo": "Só a troca do formato de TimeCosts; o motor do GraphHopper não é adotado"
+      }
+    ],
+    "problema_canonico": "Parametrização do perfil de custo do roteador (routing profile / costing model; custom model no GraphHopper)",
+    "discordancia": {
+      "o_que_faria_diferente": "Deixaria os parâmetros que não são tempo físico (viés da sigmoide, ângulos, distância para esquecer o semáforo e as três proteções) num grupo Avançado recolhido e com aviso, e os principais (velocidades por tipo, conversão, retorno, semáforo) abertos. O plano já faz assim; não proponho deixá-los fora da tela, porque o pedido é tudo ajustável.",
+      "o_que_preocupa": "Sem calibração, 27 controles convidam a ajustar no olho até o número parecer certo. Proteção com valor baixo pode deixar a busca preferir conversão proibida ou via fechada para carro. Rodadas com custos diferentes ficam lado a lado no histórico: por isso o identificador dos custos vai no perfil de cada trecho e no dossiê.",
+      "o_que_existe_pronto_80_porcento": "Nenhuma biblioteca resolve: o custo é do motor próprio do laboratório. A forma (velocidade por classe, sigmoide de conversão) já vem do OSRM e do GraphHopper."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "OSRM car.lua (BSD-2): tabela de velocidade por highway, turn_penalty, turn_bias, u_turn_penalty, traffic_signal_penalty; perfil em Lua recompilado",
+        "Valhalla costing options (MIT): opções por requisição (maneuver_penalty, top_speed, ...); 3.9 ignora semáforo e travessia (TASK-BG-063)",
+        "GraphHopper custom model (Apache-2.0): regras JSON por road_class (multiply_by, limit_to) aplicadas na consulta"
+      ],
+      "motivo_descarte": "São motores inteiros, não componentes: o laboratório já tem o A* por tempo próprio, que segue o modelo de conversão do OSRM. Adotar um deles é trocar de motor, fora do pedido. Da prática do GraphHopper vem a velocidade por classe em km/h.",
+      "o_que_resta_construir": "Catálogo e validação dos custos, o caminho da configuração até o motor (tela, worker, CLI), a tela de ajuste e a tabela do dossiê."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Nada que se encaixe no motor próprio; os motores prontos já têm a sua forma de configurar.",
+      "custo_estimado": "Zero em licença; trocar de motor não é o pedido.",
+      "dependencias_ou_infra": "Nenhuma nova.",
+      "tempo_substituido": "Nenhum: não há pronto que substitua esta tarefa."
+    },
+    "impacto": "Laboratório apenas (__utilidades-back-office__/routing-lab): motor A* por tempo, configuração da rodada, CLI, dossiê e modal Ajustes do Motor. O app (src/) não muda; as constantes de proteção do A* do app só são lidas como padrão. Rodadas antigas continuam válidas: com custos padrão os tempos são os mesmos.",
+    "riscos": [
+      "Troca de base × fator por km/h por tipo mudar algum tempo por arredondamento: mitigado com padrões que reproduzem exatamente os valores atuais e com os testes atuais do motor sem mudar o esperado",
+      "Heurística do A* deixar de ser admissível se a maior velocidade não considerar todos os tipos: maxSpeed passa a ser o máximo de todas as velocidades configuradas, com teste de otimalidade contra Dijkstra",
+      "Proteção com valor baixo liberar conversão proibida ou via fechada: grupo Avançado com aviso e faixa mínima no catálogo",
+      "Cache da matriz servir custos antigos: profileId com o identificador de todos os custos",
+      "Premissa salva no navegador com custos inválidos ou de versão antiga: resolver sobre os padrões e validar na configuração da rodada, com erro que nomeia a chave"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram um controle para cada variável do A* por tempo, com velocidade por tipo de via. Proponho um catálogo único (providers/timeCostSettings.ts) que alimenta a tela, a validação, o CLI e o dossiê, e um painel novo para não inflar o modal de 592 linhas. É do tamanho do pedido porque, sem o catálogo, os 27 valores seriam repetidos em quatro lugares; o painel é a tela pedida. O --time-costs no CLI é uma linha de leitura de arquivo, para a rodada sem navegador usar os mesmos custos (contrato tela = CLI do laboratório). A impressão digital da malha não muda: os custos vão no perfil dos trechos e no manifesto, o que já basta para não comparar custos diferentes sem saber (ajuste do que o título dizia).",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "Validação manual no laboratório (UI e cálculo): roteiro na narrativa",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "decisao": "ADR-012 (sizing e divisão de tarefas)",
+        "como_cumpre": "G: 11 arquivos de código mais 8 de teste; coesa (o painel sem o caminho até o motor não faz nada, e vice-versa) e validada junto na tela; sem divisão"
+      },
+      {
+        "decisao": "ADR-013 (testes automatizados não usam rede real)",
+        "como_cumpre": "Testes com malhas sintéticas e semáforos injetados; nenhum acesso a Overpass ou Valhalla"
+      },
+      {
+        "decisao": "Laboratório não altera o produto (processos/laboratorio.md)",
+        "como_cumpre": "Tudo em __utilidades-back-office__/routing-lab; src/utils/routing/aStar.ts só é lido (padrões das proteções)"
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts: já aceita costs: Partial<TimeCosts> e mescla com os padrões; falta só ligar a configuração",
+        "__utilidades-back-office__/routing-lab/core/types.ts OperationalAssumptions.valhallaAdvanced e a validação em core/executionConfiguration.ts: mesmo padrão para timeCosts",
+        "__utilidades-back-office__/routing-lab/browser/storage.ts loadLabAssumptions/saveLabAssumptions: já guardam qualquer campo das premissas (...parsed); sem mudança",
+        "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx: padrão dos controles (range com valor, OptionHelp, Restaurar Padrões, abas)",
+        "__utilidades-back-office__/routing-lab/core/exportReport.ts: tabela de custos do A* por tempo já existe; passa a ler os efetivos",
+        "__utilidades-back-office__/routing-lab/browser/graphSnapshot.ts: perfil já tem timeCosts",
+        "docs-mentor/padroes-de-stack/react.md, typescript.md, vitest.md, tailwind.md"
+      ],
+      "novos": [
+        "__utilidades-back-office__/routing-lab/providers/timeCostSettings.ts: catálogo e validação junto do motor que consome os custos; usado por tela, configuração, CLI e dossiê",
+        "__utilidades-back-office__/routing-lab/browser/components/TimeCostsPanel.tsx: 27 controles agrupados; separado para o modal não crescer de 592 para mais de 900 linhas"
+      ]
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "obrigatória em planejamento individual",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "camadas do laboratório (motor, preparo, configuração, dossiê) e contrato tela = CLI",
+          "origem": "docs-mentor/skills"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "solvers-de-roteirizacao",
+          "motivo": "motor A* por tempo, perfil, cache da matriz e dossiê",
+          "origem": "docs-mentor/skills"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "painel de 27 controles em grupos, estados (padrão, alterado, inválido) e acessibilidade dos rótulos",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "testes discriminatórios: um tipo de via muda só as suas arestas; catálogo igual às chaves do tipo",
+          "origem": ".mentor/skills"
+        },
+        {
+          "nome": "contratos-de-api",
+          "motivo": "contrato de assumptions.timeCosts entre tela, worker, CLI e manifesto",
+          "origem": ".mentor/skills"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Achar todos os lugares por onde a configuração passa (tela, worker, CLI, cache da matriz, dossiê, malha salva)",
+        "perfil": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "G",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "Troca de formato de TimeCosts que precisa manter os tempos idênticos, mais a mesma configuração em cinco leitores e uma tela de 27 controles; testes determinísticos",
+        "perfil": "geral",
+        "effort": "medio"
+      }
+    }
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "17/10/26 23:53",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-101\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1817033) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 00:08",
+      "commit_execucao": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+      "arvore_hash": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-101-testes-1792292910018.log",
+      "chave_cache": "2079461a03851eb0b4362ca041065c46e19b7180fdf96d201f83d436633ff0ab",
+      "digest_insumos": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "18/10/26 00:07",
+      "commit_execucao": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+      "arvore_hash": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-101-tipos-1792292842676.log",
+      "chave_cache": "312c07d13f9625e0ff79d7e1ba6bb8983746ce575154b41f749e62ff9d94d36c",
+      "digest_insumos": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "18/10/26 00:07",
+      "commit_execucao": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+      "arvore_hash": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-101-lint-1792292868611.log",
+      "chave_cache": "c3c5f0627cdbd0fd1f36659f5ba2bcb80c73210fa0080a7a94a7fa8f2b389a89",
+      "digest_insumos": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "18/10/26 00:08",
+      "commit_execucao": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+      "arvore_hash": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-101-build-1792292926899.log",
+      "chave_cache": "9ee5541b860c30224be46b8487e76f6402097a65e109e71c3a99d3a4970af745",
+      "digest_insumos": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Mantenedor confirmou 'validado' em 18/10/26 após o roteiro da narrativa: A* por tempo em Ajustes do Motor, residencial 20 km/h e semáforo 25 s mudando o tempo do veículo e o dossiê, Restaurar Padrões e abas do Local A* e do Valhalla.",
+      "executado_em": "18/10/26 01:39",
+      "commit_execucao": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+      "arvore_hash": "9b1f731e6aac660bd5bfd7c1bf2da28a9b159aaa",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "18/10/26 01:39",
+  "validacao_motivo": "Mantenedor confirmou 'validado' em 18/10/26 após o roteiro da narrativa: A* por tempo em Ajustes do Motor, residencial 20 km/h e semáforo 25 s mudando o tempo do veículo e o dossiê, Restaurar Padrões e abas do Local A* e do Valhalla.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-18--01h41--TASK-RF-101--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "18/10/26 00:07",
+    "commit_base": "f12ff17710c365dd06f1323ee3939a2b9cda134d",
+    "digest_do_codigo": "bc0daf2f09da349fb4131712b62297e78b03ee2b9bef0405ddbe9bbc0b30d9bb",
+    "duracao_ms": 5825,
+    "linhas_adicionadas": 926,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/TimeCostsPanel.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ValhallaConfigModal.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.test.ts",
+      "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts",
+      "__utilidades-back-office__/routing-lab/core/types.ts",
+      "__utilidades-back-office__/routing-lab/node/run.test.ts",
+      "__utilidades-back-office__/routing-lab/node/run.ts",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/prepareLabRun.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareAStar.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeAwareRoadProvider.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeCostSettings.test.ts",
+      "__utilidades-back-office__/routing-lab/providers/timeCostSettings.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "habilidade:contratos-de-api",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Diff inteiro desde f12ff17 nos 11 arquivos de código e 8 de teste: formato de TimeCosts e busca (timeAwareAStar.ts), catálogo, validação e identificador (timeCostSettings.ts), perfil e cache (timeAwareRoadProvider.ts), caminho até o motor (prepareLabRun.ts, executionConfiguration.ts, types.ts, run.ts, LaboratoryPage.tsx), dossiê (exportReport.ts) e tela (TimeCostsPanel.tsx, ValhallaConfigModal.tsx). Conferidos reuso (padrão do (?) do GroupingControls, sha256/canonicalJsonStringify do manifesto, OptionHelp para a caminhada), coesão (um catálogo para tela, configuração, CLI e dossiê), bordas (premissa salva antiga ou inválida, chave desconhecida, coerência de ângulos e distâncias, cache da matriz com outros custos, heurística com tipo mais rápido, digitação no campo numérico), RNF-20 (só chaves e números de custo; nenhum dado de pessoa) e RNF-21 (leitura do arquivo de custos e custos aplicados registrados no console no padrão do CLI e da tela). Conferido também na tela, com o servidor do worktree na porta 5197 (árvore de acessibilidade; capturas pretas com o painel oculto), e de ponta a ponta pelo prepareLabRun. Não verificado: largura de celular do modal.",
+    "achados": [
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/TimeCostsPanel.tsx",
+        "linha": 36,
+        "problema": "O campo numérico limitava o valor a cada tecla: digitar 120 no ângulo mínimo de retorno (mínimo 90) virava 90 no primeiro '1' e depois 180.",
+        "sugestao": "Rascunho local enquanto digita; aplicar só valor dentro da faixa e limitar ao sair do campo.",
+        "destino": "corrigir",
+        "motivo": "Corrigido, com teste vermelho antes: ValhallaConfigModal.test.tsx > campo numérico não corta o valor no meio da digitação e limita ao sair."
+      },
+      {
+        "nivel": "recomendacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/node/run.ts",
+        "linha": 179,
+        "problema": "RNF-21: a rodada passou a depender de custos lidos de arquivo (CLI) ou das premissas (tela), mas nada registrava quais custos foram aplicados.",
+        "sugestao": "Registrar os custos alterados no início da rodada, no padrão de console.info com prefixo já usado pelo CLI e pela tela.",
+        "destino": "corrigir",
+        "motivo": "Corrigido em node/run.ts:179 e browser/LaboratoryPage.tsx:912; o laboratório não usa pino."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/browser/components/TimeCostsPanel.tsx",
+        "linha": 59,
+        "problema": "A ajuda de cada custo fica no atributo title (e em texto para leitor de tela): não aparece no toque do celular.",
+        "sugestao": "Trocar por um tooltip acessível junto com o card de agrupamento e o editor de variantes.",
+        "destino": "descartar",
+        "motivo": "Mesmo padrão do card de agrupamento e do editor de variantes (TASK-BG-092); mudar só aqui quebraria a consistência, e mudar nos três sai do escopo."
+      },
+      {
+        "nivel": "observacao",
+        "arquivo": "__utilidades-back-office__/routing-lab/core/executionConfiguration.ts",
+        "linha": 185,
+        "problema": "Premissa salva no navegador com um custo fora da faixa (catálogo que mudou depois) faz a rodada falhar, em vez de ignorar o valor.",
+        "sugestao": "Manter a falha: o erro nomeia a chave e Restaurar Padrões resolve.",
+        "destino": "descartar",
+        "motivo": "Ignorar em silêncio rodaria com custo diferente do que a tela mostra; falhar com a chave é o comportamento previsto no plano (risco 5)."
+      }
+    ]
+  },
+  "memoria_operacional": {
+    "resultado": "Os 27 custos do A* por tempo (velocidade em km/h por tipo de via, conversões, retorno, semáforos e proteções) ficam ajustáveis em Ajustes do Motor, chegam à rodada na tela e no CLI (--time-costs), entram no profileId (chave do cache da matriz) e aparecem no dossiê com os alterados marcados; com os padrões, os tempos são idênticos aos de antes.",
+    "aprendizados": [
+      "O cache da matriz usa providerId:profileId; parâmetro de motor fora do profileId faz a rodada reaproveitar matriz de outra configuração.",
+      "O --scenario do CLI espera o JSON de cenário, não o romaneio exportado do app; converter com parseScenarioJson."
+    ],
+    "limites_conhecidos": [
+      "Valores padrão continuam estimativas sem calibração.",
+      "A impressão digital da malha não carrega os custos; a identidade dos custos está no profileId de cada trecho e nas premissas do manifesto."
+    ]
+  }
+}

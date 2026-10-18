@@ -4,6 +4,8 @@
  * Consolida todas as configurações operacionais e físicas em um único painel de Ajustes:
  * - Se Valhalla ativo: abas de custos viários (top_speed, semáforos, manobras), pedestres e atendimento/paradas.
  * - Se Local (A*) ativo: abas de velocidades médias constantes (carro/caminhada) e atendimento/paradas.
+ * - Se A* por tempo ativo: custos do motor (velocidade por tipo de via, conversões, retorno, semáforos,
+ *   proteções; TASK-RF-101), velocidade a pé e atendimento/paradas. A velocidade do carro não se aplica.
  */
 
 import { useState, useEffect, useId, type ReactNode } from "react";
@@ -17,6 +19,8 @@ import {
   DEFAULT_VALHALLA_ADVANCED_OPTIONS,
   DEFAULT_OPERATIONAL_ASSUMPTIONS,
 } from "../../core/types";
+import type { TimeCostsInput } from "../../providers/timeCostSettings";
+import { TimeCostsPanel } from "./TimeCostsPanel";
 
 function OptionHelp({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
@@ -45,7 +49,7 @@ function OptionHelp({ label, children }: { readonly label: string; readonly chil
 
 export interface ValhallaConfigModalProps {
   readonly isOpen: boolean;
-  readonly routingEngine?: "local" | "valhalla";
+  readonly routingEngine?: "local" | "local-time" | "valhalla";
   readonly assumptions?: OperationalAssumptions;
   readonly options?: ValhallaAdvancedOptions;
   readonly onClose: () => void;
@@ -54,6 +58,7 @@ export interface ValhallaConfigModalProps {
 
 export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assumptions: initialAssumptions, options: initialOptions, onClose, onSave }: ValhallaConfigModalProps) {
   const isValhalla = routingEngine === "valhalla";
+  const isTimeAware = routingEngine === "local-time";
   const [activeTab, setActiveTab] = useState<"auto" | "pedestrian" | "local_travel" | "service">(() => (isValhalla ? "auto" : "local_travel"));
 
   const baseAssumptions = initialAssumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS;
@@ -75,6 +80,9 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
   // Estado Deslocamento Local (A*)
   const [localVehicleSpeedKmH, setLocalVehicleSpeedKmH] = useState<number>(baseAssumptions.vehicleSpeedKmH ?? 25);
   const [localWalkingSpeedKmH, setLocalWalkingSpeedKmH] = useState<number>(Number(((baseAssumptions.walkingSpeedMps ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps) * 3.6).toFixed(1)));
+
+  // Custos do A* por tempo: só os que diferem do padrão (TASK-RF-101)
+  const [timeCosts, setTimeCosts] = useState<TimeCostsInput | undefined>(baseAssumptions.timeCosts);
 
   // Estado Atendimento e Paradas (Comum a ambos)
   const [baseDeliverySeconds, setBaseDeliverySeconds] = useState<number>(baseAssumptions.baseDeliverySeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.baseDeliverySeconds);
@@ -100,6 +108,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
 
       setLocalVehicleSpeedKmH(activeBase.vehicleSpeedKmH ?? 25);
       setLocalWalkingSpeedKmH(Number(((activeBase.walkingSpeedMps ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps) * 3.6).toFixed(1)));
+      setTimeCosts(activeBase.timeCosts);
 
       setBaseDeliverySeconds(activeBase.baseDeliverySeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.baseDeliverySeconds);
       setAdditionalPackageSeconds(activeBase.additionalPackageSeconds ?? DEFAULT_OPERATIONAL_ASSUMPTIONS.additionalPackageSeconds);
@@ -107,7 +116,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
 
       if (routingEngine === "valhalla") {
         setActiveTab((current) => (current === "local_travel" ? "auto" : current));
-      } else if (routingEngine === "local") {
+      } else {
         setActiveTab((current) => (current === "auto" || current === "pedestrian" ? "local_travel" : current));
       }
     }
@@ -131,6 +140,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
 
     setLocalVehicleSpeedKmH(defBase.vehicleSpeedKmH ?? 25);
     setLocalWalkingSpeedKmH(Number((defBase.walkingSpeedMps * 3.6).toFixed(1)));
+    setTimeCosts(undefined);
 
     setBaseDeliverySeconds(defBase.baseDeliverySeconds);
     setAdditionalPackageSeconds(defBase.additionalPackageSeconds);
@@ -168,8 +178,12 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
         ? Number((Math.max(1.0, Math.min(15.0, localWalkingSpeedKmH)) / 3.6).toFixed(2))
         : (initialAssumptions?.walkingSpeedMps ?? 1.0);
 
+    // Sem custo alterado, a chave sai das premissas (o salvo anterior não volta pelo espalhamento).
+    const previousAssumptions: OperationalAssumptions = { ...(initialAssumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS) };
+    delete (previousAssumptions as { timeCosts?: TimeCostsInput }).timeCosts;
     const updatedAssumptions: OperationalAssumptions = {
-      ...(initialAssumptions ?? DEFAULT_OPERATIONAL_ASSUMPTIONS),
+      ...previousAssumptions,
+      ...(timeCosts ? { timeCosts } : {}),
       vehicleSpeedKmH: safeVehSpeed,
       walkingSpeedMps: safeWalkSpeed,
       baseDeliverySeconds: Math.max(10, Math.min(1800, baseDeliverySeconds)),
@@ -182,6 +196,29 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
     onClose();
   };
 
+  // A caminhada vale nos dois motores locais (Local A* e A* por tempo).
+  const walkingSpeedControl = (
+    <div className="space-y-1.5 rounded-lg border border-border p-3 bg-card/60">
+      <div className="flex items-center justify-between">
+        <label htmlFor="local-walk-speed" className="text-xs font-semibold text-foreground">
+          Velocidade da Caminhada a Pé (km/h)
+        </label>
+        <span className="text-xs font-mono font-bold text-primary">{localWalkingSpeedKmH.toFixed(1)} km/h</span>
+      </div>
+      <input
+        id="local-walk-speed"
+        type="range"
+        min={1.5}
+        max={8.0}
+        step={0.1}
+        value={localWalkingSpeedKmH}
+        onChange={(e) => setLocalWalkingSpeedKmH(Number(e.target.value))}
+        className="w-full accent-primary"
+      />
+      <OptionHelp label="Velocidade de Caminhada">Velocidade média do entregador a pé nos circuitos de atendimento e trechos de acesso porta a porta.</OptionHelp>
+    </div>
+  );
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
@@ -192,7 +229,9 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
         <DialogDescription className="text-xs text-muted-foreground">
           {isValhalla
             ? "Calibre os fatores de física urbana e penalidades operacionais do motor Valhalla e os tempos de atendimento."
-            : "Calibre as velocidades médias de deslocamento do motor Local (A*) e os tempos de atendimento físico."}
+            : isTimeAware
+              ? "Ajuste os custos do motor A* por tempo (velocidade por tipo de via, conversões, retorno e semáforos), a caminhada e os tempos de atendimento."
+              : "Calibre as velocidades médias de deslocamento do motor Local (A*) e os tempos de atendimento físico."}
         </DialogDescription>
 
         {/* Seletor de Abas Conforme o Motor Ativo */}
@@ -229,7 +268,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
               }`}
             >
               <Car className="h-3.5 w-3.5" />
-              Deslocamento (Local A*)
+              {isTimeAware ? "Deslocamento (A* por tempo)" : "Deslocamento (Local A*)"}
             </button>
           )}
 
@@ -424,16 +463,36 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
           </div>
         )}
 
+        {/* Conteúdo: A* por tempo (TASK-RF-101) */}
+        {isTimeAware && activeTab === "local_travel" && (
+          <div className="space-y-4 py-2">
+            <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+              <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-foreground mb-0.5">Custos do motor por tempo</p>
+                <p>
+                  Este motor não usa a velocidade média do carro: cada tipo de via tem a sua, e conversões, retornos e semáforos somam tempo. Os valores padrão são estimativas, sem calibração com
+                  tempo real.
+                </p>
+              </div>
+            </div>
+
+            <TimeCostsPanel value={timeCosts} onChange={setTimeCosts} />
+
+            {walkingSpeedControl}
+          </div>
+        )}
+
         {/* Conteúdo: Local A* Deslocamento */}
-        {!isValhalla && activeTab === "local_travel" && (
+        {!isValhalla && !isTimeAware && activeTab === "local_travel" && (
           <div className="space-y-4 py-2">
             <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
               <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-foreground mb-0.5">Modelo Cinemático Simplificado (A*)</p>
                 <p>
-                  No motor Local (A*), o tempo de deslocamento veicular e a pé é calculado com base nas velocidades médias configuradas abaixo. Penalidades finas de semáforos, curvas e relevo estão
-                  disponíveis ao alternar para o motor Valhalla.
+                  No motor Local (A*), o tempo do veículo e a pé sai das velocidades médias abaixo, sem semáforos nem conversões. Para cobrar semáforos e conversões, use o motor A* por tempo (o
+                  Valhalla 3.9 cobra conversões, mas ignora semáforos).
                 </p>
               </div>
             </div>
@@ -458,25 +517,7 @@ export function ValhallaConfigModal({ isOpen, routingEngine = "valhalla", assump
               <OptionHelp label="Velocidade Média do Carro">Velocidade média constante assumida para trajetos de veículos nas ruas pelo motor Local (A*).</OptionHelp>
             </div>
 
-            <div className="space-y-1.5 rounded-lg border border-border p-3 bg-card/60">
-              <div className="flex items-center justify-between">
-                <label htmlFor="local-walk-speed" className="text-xs font-semibold text-foreground">
-                  Velocidade da Caminhada a Pé (km/h)
-                </label>
-                <span className="text-xs font-mono font-bold text-primary">{localWalkingSpeedKmH.toFixed(1)} km/h</span>
-              </div>
-              <input
-                id="local-walk-speed"
-                type="range"
-                min={1.5}
-                max={8.0}
-                step={0.1}
-                value={localWalkingSpeedKmH}
-                onChange={(e) => setLocalWalkingSpeedKmH(Number(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <OptionHelp label="Velocidade de Caminhada">Velocidade média do entregador a pé nos circuitos de atendimento e trechos de acesso porta a porta.</OptionHelp>
-            </div>
+            {walkingSpeedControl}
           </div>
         )}
 

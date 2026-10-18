@@ -100,6 +100,42 @@ describe("providers/prepareLabRun", () => {
     expect(localTime.roadGraphFingerprint).toBe(`${local.roadGraphFingerprint}:time`);
   });
 
+  it("custos da configuração chegam ao A* por tempo", async () => {
+    const scenario = createIndividualScenario({
+      id: "provider-prep-time-costs",
+      title: "Custos do A* por tempo",
+      deliveries: [
+        { pointId: "p1", coordinate: { lat: -22.95, lng: -43.19 } },
+        { pointId: "p2", coordinate: { lat: -22.951, lng: -43.19 } },
+      ],
+    });
+    const graph: RoadGraph = {
+      coords: new Map([
+        [1, { lat: -22.95, lng: -43.19 }],
+        [2, { lat: -22.951, lng: -43.19 }],
+      ]),
+      adj: new Map([
+        [1, [{ to: 2, weight: 111, wayName: "Rua A", highway: "residential" }]],
+        [2, [{ to: 1, weight: 111, wayName: "Rua A", highway: "residential" }]],
+      ]),
+    };
+    const prepare = async (timeCosts?: Record<string, unknown>) =>
+      prepareLabRun({
+        scenario,
+        roadGraph: graph,
+        trafficSignals: new Set(),
+        configuration: resolveExecutionConfiguration({ recipeIds: ["imported-order-individual"], routingEngine: "local-time", assumptions: timeCosts ? { timeCosts } : undefined }),
+      });
+    const [from, to] = scenario.deliveries.map((d) => d.coordinate);
+
+    const standard = await prepare();
+    const slower = await prepare({ classSpeedsKmH: { residential: 12.5 } });
+
+    expect(slower.roadProvider.profileId).not.toBe(standard.roadProvider.profileId);
+    expect(slower.roadProvider.findRoute(from, to).durationSeconds).toBeCloseTo(2 * standard.roadProvider.findRoute(from, to).durationSeconds, 6);
+    await expect(prepare({ classSpeedsKmH: { residential: -1 } })).rejects.toThrow(/classSpeedsKmH\.residential/);
+  });
+
   it("calcula o retângulo de uma malha grande sem exceder o limite de argumentos", async () => {
     const coords = new Map<number, { lat: number; lng: number }>();
     for (let index = 0; index < 150_000; index++) {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { aStar } from "../../../src/utils/routing/aStar";
 import { buildGraph, type NodeId, type OsmElement, type RoadGraph } from "../../../src/utils/routing/graph";
-import { timeAwareAStar, timeAwareOneToMany, timeAwareSequence, DEFAULT_TIME_COSTS, type TimeAwareAStarResult } from "./timeAwareAStar";
+import { timeAwareAStar, timeAwareOneToMany, timeAwareSequence, DEFAULT_TIME_COSTS, type TimeAwareAStarResult, type TimeCosts } from "./timeAwareAStar";
 import { CROSSING_WAYS, MEDIAN_WAYS, restriction } from "../../../src/__tests__/utils/routing/__fixtures__/turnRestrictionGraphs";
 
 /**
@@ -389,5 +389,97 @@ describe("providers/timeAwareAStar.ts - sequencia com a direcao de chegada (TASK
     expect(legs.map((l) => l.durationSeconds > 0)).toEqual([true, false, true]);
     expect(timeAwareSequence(graph, [1, 999], opts())).toBeNull();
     expect(timeAwareSequence(graph, [2], opts())).toEqual([]);
+  });
+});
+
+describe("providers/timeAwareAStar.ts - custos configuraveis (TASK-RF-101)", () => {
+  /** Reta de 100 m residencial (1 -> 2), 100 m primary (2 -> 3) e 100 m de classe sem velocidade propria (3 -> 4). */
+  const mixed = (): RoadGraph =>
+    graphOf({ 1: [0, 0], 2: [100, 0], 3: [200, 0], 4: [300, 0] }, [
+      [[1, 2], { highway: "residential" }],
+      [[2, 3], { highway: "primary" }],
+      [[3, 4], { highway: "road" }],
+    ]);
+  const travel = (r: TimeAwareAStarResult): number => r.breakdown.travel.seconds;
+  const withCosts = (costs: Partial<TimeCosts>) => ({ signals: new Set<NodeId>(), costs: { ...DEFAULT_TIME_COSTS, ...costs } });
+
+  it("custos padrão em km/h por tipo reproduzem base × fator", () => {
+    expect(DEFAULT_TIME_COSTS.classSpeedsKmH).toEqual({
+      motorway: 60,
+      motorway_link: 40,
+      trunk: 50,
+      trunk_link: 35,
+      primary: 40,
+      primary_link: 30,
+      secondary: 35,
+      secondary_link: 30,
+      tertiary: 30,
+      tertiary_link: 25,
+      unclassified: 25,
+      residential: 25,
+      service: 15,
+      living_street: 10,
+    });
+    expect(DEFAULT_TIME_COSTS.otherRoadSpeedKmH).toBe(25);
+    expect(DEFAULT_TIME_COSTS.protectionTurnAngleDegrees).toBe(110);
+    expect(DEFAULT_TIME_COSTS.protectionTurnMeters).toBe(1500);
+    expect(DEFAULT_TIME_COSTS.protectionNoMotorVehicleMeters).toBe(1500);
+
+    const result = timeAwareAStar(mixed(), 1, 4, opts());
+    const edgeSeconds = (meters: number, kmh: number) => meters / ((kmh * 1000) / 3600);
+    const meters = (from: number, to: number) =>
+      mixed()
+        .adj.get(from)!
+        .find((e) => e.to === to)!.weight;
+
+    expect(travel(result)).toBeCloseTo(edgeSeconds(meters(1, 2), 25) + edgeSeconds(meters(2, 3), 40) + edgeSeconds(meters(3, 4), 25), 9);
+  });
+
+  it("velocidade de um tipo de via altera só as arestas desse tipo", () => {
+    const graph = mixed();
+    const base = timeAwareAStar(graph, 1, 4, opts());
+    const residentialSeconds = (graph.adj.get(1)!.find((e) => e.to === 2)!.weight * 3600) / 1000;
+
+    const fasterResidential = timeAwareAStar(graph, 1, 4, withCosts({ classSpeedsKmH: { ...DEFAULT_TIME_COSTS.classSpeedsKmH, residential: 50 } }));
+    const fasterOther = timeAwareAStar(graph, 1, 4, withCosts({ otherRoadSpeedKmH: 50 }));
+
+    expect(travel(base) - travel(fasterResidential)).toBeCloseTo(residentialSeconds / 25 - residentialSeconds / 50, 9);
+    const otherSeconds = (graph.adj.get(3)!.find((e) => e.to === 4)!.weight * 3600) / 1000;
+    expect(travel(base) - travel(fasterOther)).toBeCloseTo(otherSeconds / 25 - otherSeconds / 50, 9);
+  });
+
+  it("espera do semáforo vem dos custos", () => {
+    const graph = graphOf(SIGNALS_PTS, [[[1, 2, 3, 4, 9]]]);
+
+    const result = timeAwareAStar(graph, 1, 9, { signals: new Set<NodeId>([3]), costs: { ...DEFAULT_TIME_COSTS, signalSeconds: 40 } });
+
+    expect(result.breakdown.signals).toEqual({ count: 1, seconds: 40 });
+  });
+
+  it("proteções e ângulos vêm dos custos", () => {
+    const far = graphOf({ 1: [0, 0], 2: [100, 0], 3: [50, -5], 4: [100, -200], 5: [50, -200], 7: [150, 0] }, [[[1, 2], { oneway: "yes" }], [[2, 7]], [[2, 3]], [[2, 4, 5, 3]]]);
+    expect(timeAwareAStar(far, 1, 3, opts()).path).toEqual([1, 2, 4, 5, 3]);
+
+    // Sem peso na curva protegida, o retorno de 20 s vence o contorno de ~400 m.
+    expect(timeAwareAStar(far, 1, 3, withCosts({ protectionTurnMeters: 0 })).path).toEqual([1, 2, 3]);
+    // Com o angulo da protecao acima do retorno (~174 graus), a curva deixa de ser protegida.
+    expect(timeAwareAStar(far, 1, 3, withCosts({ protectionTurnAngleDegrees: 179 })).path).toEqual([1, 2, 3]);
+
+    const closed = graphOf({ 1: [0, 0], 2: [100, 0], 3: [0, 200], 4: [100, 200] }, [[[1, 2], { motor_vehicle: "no" }], [[1, 3, 4, 2]]]);
+    expect(timeAwareAStar(closed, 1, 2, opts()).path).toEqual([1, 3, 4, 2]);
+    expect(timeAwareAStar(closed, 1, 2, withCosts({ protectionNoMotorVehicleMeters: 0 })).path).toEqual([1, 2]);
+  });
+
+  it("heurística continua admissível com um tipo de via mais rápido que os padrões", () => {
+    const rand = seeded(11);
+    const costs = { ...DEFAULT_TIME_COSTS, classSpeedsKmH: { ...DEFAULT_TIME_COSTS.classSpeedsKmH, service: 120 } };
+    for (let trial = 0; trial < 8; trial++) {
+      const { graph, signals, size } = randomGrid(rand);
+      const options = { signals: new Set<NodeId>(signals), costs };
+      const to = 1 + Math.floor(rand() * size);
+      const withHeuristic = timeAwareAStar(graph, 1, to, options);
+      const dijkstra = timeAwareAStar(graph, 1, to, { ...options, heuristic: false });
+      expect(withHeuristic.durationSeconds).toBeCloseTo(dijkstra.durationSeconds, 9);
+    }
   });
 });

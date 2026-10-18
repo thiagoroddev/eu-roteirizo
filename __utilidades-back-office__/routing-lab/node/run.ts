@@ -16,6 +16,7 @@ import { createSyntheticScenario, loadScenarioFromJson } from "./corpusAdapter";
 import { loadRoadGraphFromJson } from "./snapshotAdapter";
 import type { LabRunManifest } from "../core/manifest";
 import type { ExportedRouteReference, OperationalAssumptions, RoutingEngineId, Scenario } from "../core/types";
+import { changedTimeCostKeys, validateTimeCosts } from "../providers/timeCostSettings";
 import type { FormulaDefinition } from "../formulas/definition";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import { prepareLabRun } from "../providers/prepareLabRun";
@@ -173,6 +174,10 @@ export async function runLabCli(options: LabCliOptions = {}, writeEventBytes: La
     scenario = prepared.scenario;
     prepared.anchorDiagnostics.forEach((message) => console.info(`[routing-lab/cli] ${message}`));
     if (prepared.trafficSignals?.source === "unavailable") console.warn(`[routing-lab/cli] A* por tempo sem semaforos: ${prepared.trafficSignals.error}`);
+    if (engine === "local-time") {
+      const changed = changedTimeCostKeys(config.assumptions.timeCosts);
+      console.info(`[routing-lab/cli] A* por tempo: ${changed.length === 0 ? "custos padrao" : `${changed.length} custo(s) alterado(s): ${changed.join(", ")}`}.`);
+    }
     const { roadProvider, walkingProvider, roadGraphFingerprint, timeProviderStats } = prepared;
 
     const effectiveAssumptions: Partial<OperationalAssumptions> = {
@@ -326,6 +331,7 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
     "--crossing-penalty",
     "--seed",
     "--recipes",
+    "--time-costs",
   ]);
   const seen = new Set<string>();
   for (let i = 0; i < args.length; i += 2) {
@@ -391,6 +397,18 @@ export function parseCliArgs(args: readonly string[]): LabCliOptions {
       if (!ass.valhallaAdvanced) ass.valhallaAdvanced = { auto: {}, pedestrian: {} };
       if (!ass.valhallaAdvanced.auto) ass.valhallaAdvanced.auto = {};
       ass.valhallaAdvanced.auto.maneuver_penalty = val;
+    } else if (arg === "--time-costs" && args[i + 1]) {
+      // Custos parciais do A* por tempo (TASK-RF-101), no formato das premissas da tela.
+      const file = args[++i];
+      let timeCosts: unknown;
+      try {
+        timeCosts = JSON.parse(readFileSync(file, "utf8"));
+      } catch (error) {
+        throw new Error(`--time-costs: não foi possível ler ${file} como JSON (${error instanceof Error ? error.message : String(error)})`);
+      }
+      validateTimeCosts(timeCosts);
+      if (!options.assumptions) options.assumptions = {};
+      (options.assumptions as { timeCosts?: unknown }).timeCosts = timeCosts;
     } else if (arg === "--crossing-penalty" && args[i + 1]) {
       const val = Number(args[++i]);
       if (!options.assumptions) options.assumptions = {};

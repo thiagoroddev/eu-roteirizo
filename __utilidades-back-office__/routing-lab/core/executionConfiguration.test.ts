@@ -34,6 +34,12 @@ describe("shared execution configuration", () => {
     expect(resolved.routingEngine).toBe("valhalla");
     expect(resolved.assumptions.routingEngine).toBe("valhalla");
   });
+  it("aceita os custos parciais do A* por tempo e os guarda como vieram (TASK-RF-101)", () => {
+    const timeCosts = { signalSeconds: 25, classSpeedsKmH: { residential: 20 } };
+    const resolved = resolveExecutionConfiguration({ ...input, routingEngine: "local-time", assumptions: { timeCosts } });
+    expect(resolved.assumptions.timeCosts).toEqual(timeCosts);
+    expect(resolved.assumptions.timeCosts).not.toBe(timeCosts);
+  });
   it("keeps inputs and registry isolated from mutation of resolved data", () => {
     const custom = { ...variant, parameters: { nested: { n: 5 } } };
     const resolved = resolveExecutionConfiguration({ customRecipes: [custom], formula: PRESET_VEHICLE_DISTANCE });
@@ -78,6 +84,10 @@ describe("shared execution configuration", () => {
     { groupingConfig: { enabled: true, maxWalkingRadiusMeters: 0, walkingSpeedMetersPerSecond: 0 } },
     { assumptions: { valhallaAdvanced: { auto: { typographical_penalty: 1 } } } },
     { assumptions: { valhallaAdvanced: null } },
+    { assumptions: { timeCosts: null } },
+    { assumptions: { timeCosts: { semaforo: 10 } } },
+    { assumptions: { timeCosts: { signalSeconds: -1 } } },
+    { assumptions: { timeCosts: { classSpeedsKmH: { residential: 0 } } } },
     { budget: { abortSignal: null } },
     { formula: null },
     { routingEngine: null },

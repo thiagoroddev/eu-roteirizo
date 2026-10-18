@@ -7,6 +7,7 @@ import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { LocalRoadProvider, type RoadRoutingProvider } from "./localRoadProvider";
 import { buildDirectedDistanceMatrix } from "./matrix";
 import { TimeAwareRoadProvider } from "./timeAwareRoadProvider";
+import { TIME_COST_SETTINGS, resolveTimeCosts, setTimeCostValue } from "./timeCostSettings";
 import { buildTrafficSignalsQuery, fetchTrafficSignals } from "./trafficSignals";
 
 /**
@@ -84,6 +85,30 @@ describe("providers/timeAwareRoadProvider.ts - auditoria (TASK-RF-091)", () => {
     const provider = new TimeAwareRoadProvider(graph, { signals: new Set(), vehicleSpeedKmH: 45 } as unknown as ConstructorParameters<typeof TimeAwareRoadProvider>[1]);
 
     expect(provider.profileId).toContain("speed=25");
+  });
+
+  it("profileId muda com qualquer custo", () => {
+    const base = new TimeAwareRoadProvider(graph, { signals: new Set([2, 3, 4]) });
+    const points = [START, at(300, 0), at(0, 400)];
+    const cache = new Map();
+    const matrixOf = (provider: TimeAwareRoadProvider) =>
+      buildDirectedDistanceMatrix(
+        points.map((coordinate, i) => ({ id: `p${i}`, coordinate })),
+        provider,
+        cache
+      );
+
+    for (const setting of TIME_COST_SETTINGS) {
+      const value = setting.defaultValue === setting.max ? setting.min : setting.max;
+      const other = new TimeAwareRoadProvider(graph, { signals: new Set([2, 3, 4]), costs: resolveTimeCosts(setTimeCostValue(undefined, setting.key, value)) });
+      expect(other.profileId, setting.key).not.toBe(base.profileId);
+    }
+    expect(new TimeAwareRoadProvider(graph, { signals: new Set([2, 3, 4]), costs: resolveTimeCosts({}) }).profileId).toBe(base.profileId);
+
+    // A mesma cache de matriz nao devolve o tempo de outros custos (a chave e o profileId).
+    const before = matrixOf(base).getEntry("p0", "p1").durationSeconds;
+    const slowerSignal = matrixOf(new TimeAwareRoadProvider(graph, { signals: new Set([2, 3, 4]), costs: { signalSeconds: 30 } })).getEntry("p0", "p1").durationSeconds;
+    expect(slowerSignal - before).toBeCloseTo(45, 0);
   });
 
   it("trechos da receita carregam parcelas e eventos", () => {

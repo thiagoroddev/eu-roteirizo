@@ -2,6 +2,7 @@
 import { LabRegistry } from "./registry";
 import { cloneRecipe, type Recipe, type RecipeSnapshot } from "./recipe";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type OperationalAssumptions, type RoutingEngineId, type ScenarioEndpoints } from "./types";
+import { validateTimeCosts } from "../providers/timeCostSettings";
 import type { BudgetOptions } from "./budget";
 import type { GroupingConfig } from "./grouping";
 import { HIERARCHICAL_GROUPING_ID, SEQUENTIAL_GROUPING_ID, PRE_CATALOG_STRATEGY_VALUES } from "./grouping";
@@ -145,6 +146,7 @@ export function resolveExecutionConfiguration(input: ExecutionConfigurationInput
         "additionalPackageSeconds",
         "accessPolicy",
         "valhallaAdvanced",
+        "timeCosts",
       ],
       "Premissas"
     );
@@ -179,6 +181,8 @@ export function resolveExecutionConfiguration(input: ExecutionConfigurationInput
       }
     }
   }
+  // Custos do A* por tempo (TASK-RF-101): mesmo catálogo da tela e do CLI.
+  if (assumptions.timeCosts !== undefined) validateTimeCosts(assumptions.timeCosts);
   if (input.budget !== undefined) {
     record(input.budget, "Orçamento");
     keys(input.budget, ["maxOperations", "maxSteps", "timeoutMs", "abortSignal"], "Orçamento");

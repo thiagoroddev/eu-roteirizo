@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll, vi } from "vitest";
 import { parseCliArgs, runLabCli } from "./run";
-import { mkdtempSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeSync } from "node:fs";
+import { mkdtempSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createIndividualScenario } from "../core/scenario";
@@ -425,6 +425,21 @@ describe("node/run.ts - Executor de Linha de Comando (CLI)", () => {
     expect(parsed.assumptions?.valhallaAdvanced?.auto?.traffic_signal_penalty).toBe(22);
     expect(parsed.assumptions?.valhallaAdvanced?.auto?.maneuver_penalty).toBe(12);
     expect(parsed.assumptions?.valhallaAdvanced?.pedestrian?.crossing_penalty).toBe(18);
+  });
+
+  it("--time-costs lê custos parciais do A* por tempo de um arquivo JSON (TASK-RF-101)", () => {
+    const file = join(tempDir, "custos.json");
+    writeFileSync(file, JSON.stringify({ signalSeconds: 25, classSpeedsKmH: { residential: 20 } }));
+    const parsed = parseCliArgs(["--motor", "local-time", "--time-costs", file, "--top-speed", "70"]);
+    expect(parsed.assumptions?.timeCosts).toEqual({ signalSeconds: 25, classSpeedsKmH: { residential: 20 } });
+    expect(parsed.assumptions?.valhallaAdvanced?.auto?.top_speed).toBe(70);
+
+    const broken = join(tempDir, "custos-quebrado.json");
+    writeFileSync(broken, "{ nao e json");
+    expect(() => parseCliArgs(["--time-costs", broken])).toThrow(/--time-costs/);
+    expect(() => parseCliArgs(["--time-costs", join(tempDir, "nao-existe.json")])).toThrow(/--time-costs/);
+    writeFileSync(broken, JSON.stringify({ semaforo: 1 }));
+    expect(() => parseCliArgs(["--time-costs", broken])).toThrow(/semaforo/);
   });
 
   // Critério C6: executor CLI suporta flag --motor valhalla

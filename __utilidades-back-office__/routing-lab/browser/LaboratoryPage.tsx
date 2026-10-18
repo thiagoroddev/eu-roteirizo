@@ -33,7 +33,7 @@ import { bboxFromPoints } from "../../../src/utils/routing/osm";
 import { CACHE_COVERAGE_MARGIN_METERS, getCachedGraph, loadRoadGraph, putCachedGraph } from "../../../src/services/graphCache";
 import { countPointsOutsideGraph, parseGraphSnapshot, toGraphSnapshot } from "./graphSnapshot";
 import { getStoredTrafficSignals, putStoredTrafficSignals } from "./trafficSignalsStore";
-import { DEFAULT_TIME_COSTS } from "../providers/timeAwareAStar";
+import { changedTimeCostKeys, resolveTimeCosts } from "../providers/timeCostSettings";
 import { computeRoadGraphFingerprint } from "../core/manifest";
 import { FileText, Download, Copy, Check, AlertCircle } from "lucide-react";
 import { generateFullLabReport } from "../core/exportReport";
@@ -410,7 +410,7 @@ export const LaboratoryPage = () => {
     const snapshot = toGraphSnapshot(roadGraph, {
       routingEngine,
       assumptions,
-      timeCosts: DEFAULT_TIME_COSTS,
+      timeCosts: resolveTimeCosts(assumptions.timeCosts),
       ...(signalIds ? { trafficSignals: { source: "stored", ids: signalIds } } : {}),
     });
     downloadFile(`malha-${new Date().toISOString().replace(/[:.]/g, "-")}.json`, JSON.stringify(snapshot), "application/json");
@@ -905,6 +905,11 @@ export const LaboratoryPage = () => {
       console.info(`[routing-lab] Rodada com malha viária OSM (${currentGraph.coords.size} nós). Fingerprint: ${fingerprint.slice(0, 8)}...`);
     } else {
       console.info("[routing-lab] Nenhuma malha viária OSM disponível. O executor utilizará o provedor sintético/geodésico estimado.");
+    }
+
+    if (routingEngine === "local-time") {
+      const changed = changedTimeCostKeys(assumptions.timeCosts);
+      console.info(`[routing-lab] A* por tempo: ${changed.length === 0 ? "custos padrão" : `${changed.length} custo(s) alterado(s): ${changed.join(", ")}`}.`);
     }
 
     labRunner.startRun({
@@ -1899,8 +1904,8 @@ export const LaboratoryPage = () => {
 
       <ValhallaConfigModal
         isOpen={isValhallaConfigOpen}
-        // O A* por tempo usa a velocidade do A* local como velocidade da via residencial (TASK-SPIKE-006).
-        routingEngine={routingEngine === "valhalla" ? "valhalla" : "local"}
+        // Cada motor tem a sua aba; o A* por tempo ignora a velocidade do carro (TASK-RF-091, TASK-RF-101).
+        routingEngine={routingEngine}
         assumptions={assumptions}
         onClose={() => setIsValhallaConfigOpen(false)}
         onSave={(nextAssumptions) => {

@@ -5,6 +5,7 @@
  */
 
 import type { DeliveryPoint, PlannedRoute } from "../../../src/types/routing";
+import type { TimeCostsInput } from "../providers/timeCostSettings";
 
 export interface Coordinate {
   readonly lat: number;
@@ -262,6 +263,8 @@ export interface OperationalAssumptions {
   readonly additionalPackageSeconds: number;
   readonly accessPolicy: "round_trip" | "one_way";
   readonly valhallaAdvanced?: ValhallaAdvancedOptions;
+  /** Custos do A* por tempo que diferem do padrao (TASK-RF-101); catalogo em providers/timeCostSettings.ts. */
+  readonly timeCosts?: TimeCostsInput;
 }
 
 export const DEFAULT_OPERATIONAL_ASSUMPTIONS: OperationalAssumptions = {

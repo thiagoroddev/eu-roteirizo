@@ -13,7 +13,8 @@ import { matchToGraph } from "../../../src/utils/routing/match";
 import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate } from "../core/types";
 import type { RoadRouteSegment, RoadRoutingProvider } from "./localRoadProvider";
-import { DEFAULT_TIME_COSTS, prepareTimeSearch, timeAwareAStar, timeAwareOneToMany, timeAwareSequence, type TimeAwareAStarResult, type TimeCosts, type TimeSearchContext } from "./timeAwareAStar";
+import { prepareTimeSearch, timeAwareAStar, timeAwareOneToMany, timeAwareSequence, type TimeAwareAStarResult, type TimeCosts, type TimeSearchContext } from "./timeAwareAStar";
+import { resolveTimeCosts, timeCostsId, type TimeCostsInput } from "./timeCostSettings";
 
 /** Chave de coordenada para o cache da matriz preparada (~1 cm). */
 const coordKey = (c: Coordinate): string => `${c.lat.toFixed(7)},${c.lng.toFixed(7)}`;
@@ -21,7 +22,8 @@ const coordKey = (c: Coordinate): string => `${c.lat.toFixed(7)},${c.lng.toFixed
 export interface TimeAwareRoadProviderOptions {
   /** Ids OSM dos nos com semaforo. Vazio: o motor roda sem semaforos (e diz isso no profileId). */
   readonly signals?: ReadonlySet<NodeId>;
-  readonly costs?: Partial<TimeCosts>;
+  /** Custos parciais sobre os padroes (premissas da rodada, TASK-RF-101). */
+  readonly costs?: TimeCostsInput;
   /** Se verdadeiro, usa estimativa urbana finita quando o par e inacessivel no grafo OSM. */
   readonly fallbackOnUnreachable?: boolean;
 }
@@ -43,11 +45,12 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
     this.graph = graph;
     this.signals = options?.signals ?? new Set();
     // A velocidade da bancada (A* normal) nao entra: com 45 km/h a avenida ia a 72 km/h (TASK-RF-091).
-    this.costs = { ...DEFAULT_TIME_COSTS, ...options?.costs };
+    this.costs = resolveTimeCosts(options?.costs);
     this.context = graph ? prepareTimeSearch(graph, this.signals, this.costs) : { junctions: new Set(), clusterOf: new Map(), centroids: [] };
     this.fallbackOnUnreachable = options?.fallbackOnUnreachable ?? false;
     const c = this.costs;
-    this.profileId = `time:speed=${c.baseSpeedKmH}:turn=${c.turnPenaltySeconds}:uturn=${c.uTurnSeconds}:oncoming=${c.oncomingTurnSeconds}:signal=${c.signalSeconds}:signals=${this.signals.size}:fallback=${this.fallbackOnUnreachable}`;
+    // costs= identifica todos os custos (chave do cache da matriz); os outros campos sao para leitura humana.
+    this.profileId = `time:costs=${timeCostsId(c)}:speed=${c.classSpeedsKmH.residential ?? c.otherRoadSpeedKmH}:turn=${c.turnPenaltySeconds}:uturn=${c.uTurnSeconds}:signal=${c.signalSeconds}:signals=${this.signals.size}:fallback=${this.fallbackOnUnreachable}`;
   }
 
   private fallback(from: Coordinate, to: Coordinate): RoadRouteSegment {
@@ -70,7 +73,7 @@ export class TimeAwareRoadProvider implements RoadRoutingProvider {
       };
     }
     const distanceMeters = Math.max(10, Math.round(haversine(from as LatLng, to as LatLng) * 1.35));
-    const durationSeconds = Math.max(2, Math.round(distanceMeters / ((this.costs.baseSpeedKmH * 1000) / 3600)));
+    const durationSeconds = Math.max(2, Math.round(distanceMeters / ((this.costs.otherRoadSpeedKmH * 1000) / 3600)));
     return {
       distanceMeters,
       durationSeconds,

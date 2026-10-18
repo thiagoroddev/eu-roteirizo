@@ -110,7 +110,8 @@ export async function prepareLabRun(options: PrepareLabRunOptions): Promise<Prep
     const fetchedSignals = options.trafficSignals ? undefined : await fetchTrafficSignals({ south, west, north, east }, { signal });
     const signalIds = options.trafficSignals ?? fetchedSignals?.ids ?? new Set<number>();
     // Sem estimativa: par sem caminho na malha volta como sem caminho e a receita falha com o motivo (TASK-BG-093).
-    const timeProvider = new TimeAwareRoadProvider(roadGraph!, { signals: signalIds });
+    // Custos do A* por tempo das premissas (TASK-RF-101); validados em resolveExecutionConfiguration.
+    const timeProvider = new TimeAwareRoadProvider(roadGraph!, { signals: signalIds, costs: assumptions.timeCosts });
     timeProvider.preparar(collectScenarioPoints(scenario, configuration.endpoints, options.reference));
     return {
       scenario,
