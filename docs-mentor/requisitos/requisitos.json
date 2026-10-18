@@ -1094,5 +1094,25 @@
     "criado_em": "06/10/26 15:21",
     "implementado_em": null,
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-72",
+    "tipo": "RF",
+    "enunciado": "Medir em tempo real a distância em linha reta entre o último ponto criado e o cursor no mapa durante a criação do romaneio",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Com a régua ativada e ao menos um ponto criado, exibir a distância geodésica do último ponto criado até o cursor",
+      "Identificar explicitamente a medida como distância em linha reta, distinta da distância viária",
+      "Ao criar outro ponto, usar esse ponto como nova origem da régua",
+      "Desativar a régua ou limpar/cancelar a criação remove a prévia",
+      "A movimentação do cursor não solicita roteamento nem altera paradas"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "18/10/26 04:25",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]
