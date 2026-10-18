@@ -30,5 +30,20 @@
     "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
     "secao": null,
     "registrado_em": "16/10/26"
+  },
+  {
+    "id": "PLAN-2026-10-18--calibracao-de-temp",
+    "titulo": "Épico: Referência temporal medida para calibrar solvers no Laboratório",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio",
+    "sha256": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+    "secao": null,
+    "registrado_em": "18/10/26",
+    "manifesto": {
+      "README.md": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+      "fatias/README.md": "80aa9a7149702540aeddfbfcf4bb9df7ac1dacce4c4863e2e3b3c98f1217658d",
+      "fatias/a-regua-de-distancia.md": "77390bfc880359569b700fe662563dd37e19f544fcdbd74c6bc38c81740e3e68",
+      "fatias/b-registro-de-tempo-medido.md": "917dc9b11917d0c15e0042ab915b2885151a44a5f9c75481fb446119cbff8378",
+      "fatias/c-comparacao-de-calibracao.md": "2598ce4ff1e31b2dc8ed10c97b35e614fbbac1a2eb5f3d04ab072dae68a9de60"
+    }
   }
 ]
