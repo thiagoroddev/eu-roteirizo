@@ -9,4 +9,4 @@
 
 | # | ID | Titulo | Fatia | Valor | Urgencia | Esforco H/IA | Bloqueada por | Origem |
 |--:|---|---|---|---|---|---|---|---|
-| 1 | `TASK-RF-105` | Calcular referência cinemática e equivalências no inspetor do Lab | - | importante | normal | M/G | - | RF-75 |
+| | | Nenhuma tarefa na fila | | | | | | |

@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Calcular referência cinemática e equivalências no inspetor do Lab",
   "fatia_de": null,
-  "estado": "em-execucao",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -27,7 +27,7 @@
   "criada_em": "18/10/26 11:07",
   "iniciada_em": "18/10/26 11:08",
   "commit_base": "6e61bc8549f1598952a118c7ea01b7a1da15f289",
-  "concluida_em": null,
+  "concluida_em": "18/10/26 13:44",
   "plano": {
     "muda": [
       "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts - modelo puro de movimento com limite de velocidade, aceleração, cruzeiro e frenagem",
@@ -319,7 +319,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-18--13h44--TASK-RF-105--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md",
     "sha256": "40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64",
@@ -375,5 +375,18 @@
     },
     "escopo_examinado": "Revisão leve da própria sessão: oito arquivos de produção/testes da TASK-RF-105 desde 6e61bc8. Conferidos fórmulas trapezoidal/triangular, unidades, domínio numérico, exclusão de esperas das velocidades, soma única do breakdown sem protections/timeEvents, ausência de mutação de custos, reuso de Dialog e persistência/callbacks existentes, estados de erro e reset por geometria, testes discriminatórios e integração IndexedDB. RNF: função pura sem I/O novo; gravações permanecem no serviço existente, sem novas exposições de dados. Tipos, lint, 2299 testes e build passaram. Conferência de navegador com cenário sintético; não mede fidelidade física nem substitui validação humana. Nenhum achado concreto; não é revisão independente.",
     "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Referência cinemática automática e duas velocidades equivalentes no inspetor; registros manuais restritos ao modal. Quatro gates aprovados; entrega validada pelo usuário e aberta aguardando autorização de fechamento.",
+    "aprendizados": [
+      "O tempo de movimento vem de timeBreakdown.travel.seconds, sem subtrair o total arredondado.",
+      "Modal torna o fundo inerte; testes de histórico devem fechá-lo antes de interagir com a bancada.",
+      "A validação visual sintética confere valores e persistência, sem medir precisão física."
+    ],
+    "limites_conhecidos": [
+      "Perfil assumido 40 km/h, a=2 m/s², b=4 m/s²; saída/chegada paradas.",
+      "Não simula frenagem e retomada em cada evento; usa penalidades atuais do motor.",
+      "Equivalência de velocidade é específica do trecho; validação humana recebida; fechamento ainda não autorizado."
+    ]
   }
 }

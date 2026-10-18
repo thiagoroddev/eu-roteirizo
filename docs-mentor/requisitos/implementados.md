@@ -35,3 +35,4 @@
 | `RF-72` | RF | Medir em tempo real a distância em linha reta entre o último ponto criado e o cursor no mapa durante a criação do romaneio | importante | TASK-RF-102 |
 | `RF-73` | RF | Registrar tempos observados de percursos veiculares no Laboratório | importante | TASK-RF-103 |
 | `RF-74` | RF | Comparar previsões do Laboratório com tempos observados | importante | TASK-RF-104 |
+| `RF-75` | RF | Calcular referência cinemática e velocidades equivalentes no inspetor do Laboratório | importante | TASK-RF-105 |

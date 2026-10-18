@@ -1166,17 +1166,19 @@
     "enunciado": "Calcular referência cinemática e velocidades equivalentes no inspetor do Laboratório",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Calcular o movimento de cada trecho com aceleração, cruzeiro e frenagem sob hipóteses explícitas",
       "Somar uma única vez as parcelas temporais de eventos do motor e excluir proteções fora do tempo",
       "Mostrar velocidades constantes equivalentes usando somente tempos de movimento do motor e do modelo cinemático",
       "Exibir o cálculo automaticamente e manter registros observados apenas no modal acionado no cabeçalho"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-105"
+    ],
     "adr": null,
     "criado_em": "18/10/26 11:06",
-    "implementado_em": null,
+    "implementado_em": "18/10/26 13:44",
     "pendente_de_validacao": false
   }
 ]
