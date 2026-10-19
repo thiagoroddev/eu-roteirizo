@@ -12,6 +12,9 @@ import { haversine } from "../../../src/utils/routing/geo";
 import type { Coordinate } from "../core/types";
 import type { RoadRoutingProvider, RoadRouteSegment } from "./localRoadProvider";
 
+/** Fator de desvio urbano padrão; a rodada do laboratório sem malha usa este, e o dossiê o lê daqui (TASK-BG-094). */
+export const DEFAULT_SYNTHETIC_DETOUR_FACTOR = 1.25;
+
 export interface SyntheticRoadProviderOptions {
   /** Fator de desvio viário urbano sobre a distância geodésica reta (padrão: 1.25). */
   readonly detourFactor?: number;
@@ -26,7 +29,7 @@ export class SyntheticRoadProvider implements RoadRoutingProvider {
   private readonly speedMetersPerSec: number;
 
   constructor(options?: SyntheticRoadProviderOptions) {
-    this.detourFactor = options?.detourFactor ?? 1.25;
+    this.detourFactor = options?.detourFactor ?? DEFAULT_SYNTHETIC_DETOUR_FACTOR;
     const speedKmH = options?.vehicleSpeedKmH ?? 25;
     this.speedMetersPerSec = (speedKmH * 1000) / 3600;
     this.profileId = `speed=${speedKmH}:detour=${this.detourFactor}`;

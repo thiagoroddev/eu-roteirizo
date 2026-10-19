@@ -10,6 +10,7 @@ import { fixtureCandidate, fixtureReferenceAttempt, fixtureScenario } from "../b
 import { PRESET_MODELED_TIME } from "../formulas/presets";
 import { addObservedTravelSample } from "./observedTravelTime";
 import { HIERARCHICAL_GROUPING_ID, getGroupingStrategy } from "../grouping/strategies";
+import { DEFAULT_SYNTHETIC_DETOUR_FACTOR } from "../providers/syntheticRoadProvider";
 
 describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () => {
   it("seção de referência avaliada", () => {
@@ -1270,6 +1271,79 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(dossie).toContain("Sem efeito no Valhalla 3.9 (medido em 08/10/26: semáforo não soma tempo nem custo)");
     expect(dossie).toContain("Só na escolha do caminho (custo); não entra no tempo.");
     expect(dossie).toContain("1 (0 s no Valhalla)");
+  });
+  describe("política de roteamento e status dos trechos dizem o que a rodada usou (TASK-BG-094)", () => {
+    const linhaDaPolitica = (report: string) => report.split("\n").find((linha) => linha.startsWith("- **Política de Roteamento**")) ?? "";
+
+    it("política de roteamento com malha ou Valhalla: sem estimativa (TASK-BG-094)", () => {
+      for (const routingEngine of ["local", "local-time", "valhalla"] as const) {
+        const report = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine, attempts: [] });
+        const politica = linhaDaPolitica(report);
+        expect(politica, routingEngine).toContain("par sem caminho na malha não é estimado");
+        expect(politica, routingEngine).toContain("a tentativa falha e diz o motivo");
+        expect(report, routingEngine).not.toContain("fallback haversine");
+        expect(report, routingEngine).not.toContain("1.35");
+      }
+    });
+
+    it("política de roteamento sem malha: tudo estimado pelo fator do provedor sintético (TASK-BG-094)", () => {
+      expect(DEFAULT_SYNTHETIC_DETOUR_FACTOR).toBe(1.25);
+      const reference = fixtureReferenceAttempt();
+      const manifest = {
+        runId: "run_sintetico",
+        createdAt: "2026-10-19T10:00:00.000Z",
+        scenarioFingerprint: "s",
+        scenarioName: fixtureScenario.title,
+        deliveryCount: 3,
+        packageCount: 3,
+        roadGraphFingerprint: "synthetic_geodesic_v1",
+        endpoints: fixtureScenario.endpoints,
+        formula: PRESET_MODELED_TIME,
+        status: "completed",
+        commonPreparationMs: 1,
+        totalDurationMs: 1,
+        attempts: [reference],
+      } as unknown as LabRunManifest;
+      const report = generateFullLabReport({ manifest, scenario: fixtureScenario, formula: PRESET_MODELED_TIME, attempts: manifest.attempts });
+      const politica = linhaDaPolitica(report);
+      expect(politica).toContain("sem malha, todo trecho é estimado");
+      expect(politica).toContain("veículo pela linha reta × 1.25");
+      expect(politica).toContain("caminhada pela linha reta");
+      expect(report).toContain("fator urbano 1.25x");
+      expect(report).not.toContain("1.35");
+    });
+
+    it("status viário da seção 6 pela evidência do trecho (TASK-BG-094)", () => {
+      // Caso real: dossiê de 19/10/26 08:10, trechos 1 e 33 da referência sem caminho, marcados "Estimado".
+      const [base] = mockAttempts;
+      const [primeiro, segundo] = base!.legs!;
+      const semCaminho: RouteLeg = {
+        ...primeiro!,
+        vehicleDistanceMeters: Infinity,
+        vehicleDurationSeconds: Infinity,
+        vehiclePathCoordinates: [],
+        streetNames: [],
+        status: "missing",
+        evidence: { source: "unavailable", category: "unavailable", providerId: "local-road-time", reason: "unreachable-no-network-path", isNetworkProven: false, isCoincident: false },
+      };
+      const estimado: RouteLeg = {
+        ...segundo!,
+        evidence: { source: "fallback", category: "estimated", providerId: "local-road", reason: "unreachable-fallback-urban-estimate", isNetworkProven: false, isCoincident: false },
+      };
+      const report = generateFullLabReport({
+        scenario: mockScenario,
+        formula: PRESET_MODELED_TIME,
+        routingEngine: "local",
+        attempts: [{ ...base!, legs: [semCaminho, estimado] }],
+      });
+      const linha = (n: number) => report.split("\n").find((l) => l.startsWith(`| ${n} | \``)) ?? "";
+      expect(linha(1)).toContain("| Sem caminho |");
+      expect(linha(1)).not.toContain("Estimado");
+      expect(linha(2)).toContain("| Estimado |");
+
+      const conectado = generateFullLabReport({ scenario: mockScenario, formula: PRESET_MODELED_TIME, routingEngine: "local", attempts: mockAttempts });
+      expect(conectado.split("\n").find((l) => l.startsWith("| 1 | `")) ?? "").toContain("| Conectado |");
+    });
   });
 });
 

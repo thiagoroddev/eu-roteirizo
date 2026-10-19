@@ -902,3 +902,49 @@ describe("LegInspector - referência cinemática automática", () => {
     expect(within(reference).getByText("27,75 s")).toBeDefined();
   });
 });
+
+describe("LegInspector - trecho sem caminho na malha (TASK-BG-094)", () => {
+  const semCaminho: RouteLeg = {
+    fromDeliveryId: "del_1",
+    toDeliveryId: "del_2",
+    vehiclePathCoordinates: [
+      { lat: -23.55, lng: -46.63 },
+      { lat: -23.56, lng: -46.64 },
+    ],
+    vehicleDistanceMeters: Infinity,
+    vehicleDurationSeconds: Infinity,
+    walkDistanceMeters: 0,
+    status: "missing",
+    streetNames: [],
+    evidence: {
+      source: "unavailable",
+      category: "unavailable",
+      providerId: "local-road-time",
+      reason: "unreachable-no-network-path",
+      isNetworkProven: false,
+      isCoincident: false,
+    },
+  };
+
+  it("barra e detalhes dizem sem caminho, nunca Infinity km nem linha reta", () => {
+    render(<LegInspector leg={semCaminho} legIndex={0} totalLegs={33} onPrevLeg={() => {}} onNextLeg={() => {}} />);
+    expect(screen.getByText("sem caminho")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+    expect(screen.queryByText(/Infinity/)).toBeNull();
+    expect(screen.queryByText(/linha reta/i)).toBeNull();
+    expect(screen.getByText("Sem caminho na malha")).toBeDefined();
+  });
+
+  it("aviso do trecho sem caminho manda carregar malha maior, sem falar em conexão direta", () => {
+    render(<LegInspector leg={{ ...semCaminho, vehiclePathCoordinates: [] }} legIndex={0} totalLegs={33} onPrevLeg={() => {}} onNextLeg={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Detalhes/i }));
+    expect(screen.queryByText(/conexão direta/i)).toBeNull();
+    expect(screen.getByText("A malha carregada não liga estes dois pontos. Carregue uma malha que cubra os dois.")).toBeDefined();
+  });
+
+  it("trecho curto conectado continua em km na barra", () => {
+    render(<LegInspector leg={{ ...semCaminho, vehicleDistanceMeters: 113, vehicleDurationSeconds: 30, status: "connected", evidence: undefined }} legIndex={0} totalLegs={33} />);
+    expect(screen.getByText("0.11 km")).toBeDefined();
+  });
+});

@@ -141,6 +141,8 @@ const toTitleCase = (text: string): string => {
  */
 export const formatDist = (meters?: number): string => {
   if (meters === undefined || isNaN(meters)) return "—";
+  // Distância infinita é o trecho que a malha não alcança (TASK-BG-094), não um número.
+  if (!Number.isFinite(meters)) return "sem caminho";
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
 };
 

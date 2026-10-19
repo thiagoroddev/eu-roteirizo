@@ -4,6 +4,8 @@
  */
 
 import { resolveRunRoutingEngine, type LabRunAttempt, type LabRunManifest } from "./manifest";
+import { DEFAULT_SYNTHETIC_DETOUR_FACTOR } from "../providers/syntheticRoadProvider";
+import { situacaoDoTrecho } from "./legSituation";
 import type { FormulaDefinition } from "../formulas/definition";
 import {
   DEFAULT_OPERATIONAL_ASSUMPTIONS,
@@ -71,6 +73,12 @@ function fmtDist(meters?: number | null): string {
 
 /** Duração: o formatador único do laboratório (TASK-BG-066). Alias local para manter os pontos de uso. */
 const fmtDur = formatDuration;
+
+/** Status viário de um trecho na seção 6, pela mesma regra do mapa (core/legSituation.ts, TASK-BG-094). */
+function statusViarioDoTrecho(leg: RouteLeg): string {
+  const situacao = situacaoDoTrecho(leg);
+  return situacao === "sem-caminho" ? "Sem caminho" : situacao === "estimado" ? "Estimado" : "Conectado";
+}
 
 /**
  * Mapa id -> "Parada #N" (posicao na rota) para unificar a numeracao no dossie inteiro (TASK-BG-065).
@@ -805,7 +813,7 @@ export function generateFullLabReport(params: LabReportParams): string {
         ? "**Local (A*)** (motor interno TypeScript sobre malha viária OSM)"
         : effectiveEngine === "local-time"
           ? "**A* por tempo (protótipo)** (malha viária OSM; tempo com classe da via, conversões e semáforos estimados, TASK-SPIKE-006)"
-          : "**Geodésico (Sintético)** (distâncias em linha reta com fator urbano 1.35x)";
+          : `**Geodésico (Sintético)** (distâncias em linha reta com fator urbano ${DEFAULT_SYNTHETIC_DETOUR_FACTOR}x)`;
   lines.push(`- **Motor de Roteamento**: ${engineLabel}`);
   lines.push(`- **Cenário / Romaneio**: **${scenario.title}** (ID: \`${scenario.id}\`)`);
   if (scenario.sourceFileName) {
@@ -971,9 +979,14 @@ export function generateFullLabReport(params: LabReportParams): string {
       lines.push(`- **Fingerprint SHA-256 do Grafo**: \`${params.manifest.roadGraphFingerprint}\``);
     }
   } else {
-    lines.push(`- **Provedor**: Sintético / Geodésico Estimado (Haversine com fator de desvio urbano)`);
+    lines.push(`- **Provedor**: Sintético / Geodésico Estimado (Haversine com fator de desvio urbano ${DEFAULT_SYNTHETIC_DETOUR_FACTOR}x)`);
   }
-  lines.push(`- **Política de Roteamento**: Tolerância a descontinuidades urbanas com fallback haversine calibrado (1.35x).`);
+  // O que a rodada fez com par sem caminho, pelo motor dela (TASK-BG-093, TASK-BG-094): com malha ou Valhalla, nada é estimado.
+  lines.push(
+    effectiveEngine === "synthetic"
+      ? `- **Política de Roteamento**: sem malha, todo trecho é estimado: veículo pela linha reta × ${DEFAULT_SYNTHETIC_DETOUR_FACTOR} (fator do provedor sintético) e caminhada pela linha reta.`
+      : `- **Política de Roteamento**: par sem caminho na malha não é estimado; a tentativa falha e diz o motivo.`
+  );
   if (effectiveEngine === "local-time") {
     // Custos que o A* por tempo usou nesta rodada (TASK-RF-091, TASK-RF-101); estimativas, sem calibracao com tempo real.
     const costs = resolveTimeCosts(assumptions?.timeCosts);
@@ -1123,7 +1136,7 @@ export function generateFullLabReport(params: LabReportParams): string {
         const distStr = fmtDist(leg.vehicleDistanceMeters + (leg.walkDistanceMeters || 0));
         const durStr = fmtDur(leg.vehicleDurationSeconds);
         const polyPoints = leg.vehiclePathCoordinates.length;
-        const statusStr = leg.status === "connected" ? "Conectado" : "Estimado";
+        const statusStr = statusViarioDoTrecho(leg);
         const viasStr = leg.streetNames && leg.streetNames.length > 0 ? leg.streetNames.join(" ➔ ") : "-";
 
         const b = leg.timeBreakdown;

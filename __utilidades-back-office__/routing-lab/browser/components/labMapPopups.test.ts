@@ -23,6 +23,10 @@ describe("labMapPopups", () => {
       expect(formatDist(0)).toBe("0 m");
     });
 
+    it("formatDist sem caminho (TASK-BG-094): distância infinita não sai Infinity km", () => {
+      expect(formatDist(Infinity)).toBe("sem caminho");
+    });
+
     it("formats meters above or equal to 1000 in km with two decimals", () => {
       expect(formatDist(1250)).toBe("1.25 km");
       expect(formatDist(1000)).toBe("1.00 km");

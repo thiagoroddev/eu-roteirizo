@@ -12,6 +12,7 @@ import { Layers, X } from "lucide-react";
 import { Button } from "../../../../src/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Scenario, ScenarioEndpoints, RouteLeg, Coordinate, NormalizedDelivery, LabStop, OperationalAssumptions } from "../../core/types";
+import { situacaoDoTrecho } from "../../core/legSituation";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../../core/types";
 import { computeDeliveryServiceSeconds } from "../../core/evaluateGrouped";
 import type { LabRunAttempt } from "../../core/manifest";
@@ -1748,7 +1749,7 @@ export const LaboratoryMap = ({
             onSelectLeg?.(leg, legIdx);
           });
 
-          const legText = `<strong>Trecho ${legIdx + 1}/${legs.length}</strong><br/>Distância de veículo: <strong>${formatDist(leg.vehicleDistanceMeters)}</strong><br/>Tempo de veículo: <strong>${formatDuration(leg.vehicleDurationSeconds)}</strong><br/>${isDashed ? "Estimativa geodésica" : "Malha viária"}${leg.streetNames?.length ? `<br/>Vias: ${escapeHtml(leg.streetNames.join(" ➔ "))}` : ""}`;
+          const legText = `<strong>Trecho ${legIdx + 1}/${legs.length}</strong><br/>Distância de veículo: <strong>${formatDist(leg.vehicleDistanceMeters)}</strong><br/>Tempo de veículo: <strong>${formatDuration(leg.vehicleDurationSeconds)}</strong><br/>${situacaoDoTrecho(leg) === "sem-caminho" ? "Sem caminho na malha" : isDashed ? "Estimativa geodésica" : "Malha viária"}${leg.streetNames?.length ? `<br/>Vias: ${escapeHtml(leg.streetNames.join(" ➔ "))}` : ""}`;
           polyline.bindTooltip(legText, { sticky: true });
           if (typeof polyline.bindPopup === "function") polyline.bindPopup(legText);
           layers.addLayer(polyline);

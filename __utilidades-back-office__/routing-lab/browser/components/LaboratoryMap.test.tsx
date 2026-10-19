@@ -708,6 +708,71 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     expect(resGroupHtml).toContain("background-color: #00C86E");
   });
 
+  it("balão do trecho sem caminho (TASK-BG-094): diz Sem caminho na malha, não Estimativa geodésica", () => {
+    // Caso real: Lab em 19/10/26 10:41, trecho 33/33 do romaneio de 15-12-2025, com "Infinity km" e "Estimativa geodésica".
+    vi.mocked(L.polyline).mockClear();
+    const attempt = {
+      attemptId: "att_sem_caminho",
+      recipeId: "rec_sem_caminho",
+      recipeName: "Teste sem caminho",
+      recipeVersion: "1",
+      status: "completed" as const,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 1,
+      legs: [
+        {
+          fromDeliveryId: "del_1",
+          toDeliveryId: "del_2",
+          vehicleDistanceMeters: Infinity,
+          vehicleDurationSeconds: Infinity,
+          walkDistanceMeters: 0,
+          status: "missing" as const,
+          vehiclePathCoordinates: [],
+          streetNames: [],
+          evidence: {
+            source: "unavailable" as const,
+            category: "unavailable" as const,
+            providerId: "local-road-time",
+            reason: "unreachable-no-network-path",
+            isNetworkProven: false,
+            isCoincident: false,
+          },
+        },
+        {
+          fromDeliveryId: "del_2",
+          toDeliveryId: "del_3",
+          vehicleDistanceMeters: 300,
+          vehicleDurationSeconds: 40,
+          walkDistanceMeters: 0,
+          status: "connected" as const,
+          vehiclePathCoordinates: [
+            { lat: -22.981, lng: -43.201 },
+            { lat: -22.982, lng: -43.202 },
+          ],
+          streetNames: ["Conexão Urbana Estimada"],
+          evidence: {
+            source: "fallback" as const,
+            category: "estimated" as const,
+            providerId: "local-road",
+            reason: "unreachable-fallback-urban-estimate",
+            isNetworkProven: false,
+            isCoincident: false,
+          },
+        },
+      ],
+    };
+    render(<LaboratoryMap scenario={mockScenario} attempts={[attempt]} selectedAttemptId="att_sem_caminho" showFullRoute />);
+    const baloes = vi.mocked(L.polyline).mock.results.flatMap((r) => r.value.bindTooltip.mock.calls.map(([html]: [string]) => html));
+    const semCaminho = baloes.find((html) => html.includes("Trecho 1/2")) ?? "";
+    const estimado = baloes.find((html) => html.includes("Trecho 2/2")) ?? "";
+    expect(semCaminho).toContain("Sem caminho na malha");
+    expect(semCaminho).toContain("sem caminho");
+    expect(semCaminho).not.toContain("Estimativa geodésica");
+    expect(semCaminho).not.toContain("Infinity");
+    expect(estimado).toContain("Estimativa geodésica");
+  });
+
   it("respeita flags de visibilidade de camadas (showFullRoute, showStepRoute)", () => {
     const attemptWithLeg = {
       attemptId: "att_vis_test",

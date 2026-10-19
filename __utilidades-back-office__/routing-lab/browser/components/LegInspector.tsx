@@ -15,9 +15,10 @@ import { formatDuration } from "../../core/formatDuration";
 import { fingerprintObservedTravelPath, isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
 import { compareKinematicLeg, REFERENCE_MOTORCYCLE_PROFILE } from "../../core/kinematicTravelTime";
 import { ObservedTravelDialog } from "./ObservedTravelDialog";
+import { situacaoDoTrecho } from "../../core/legSituation";
 import { copyToClipboard } from "../exportUtils";
 import { LAB_LABELS } from "../labels";
-import { formatFriendlyAddress } from "./labMapPopups";
+import { formatDist, formatFriendlyAddress } from "./labMapPopups";
 import { TIME_EVENT_LABELS, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "../../core/timeAudit";
 
 export interface StopInspectionInfo {
@@ -74,11 +75,6 @@ export interface LegInspectorProps {
   readonly onSaveObservedTravelSample?: (sample: ObservedTravelSampleInput) => void | Promise<void>;
   readonly onDeleteObservedTravelSample?: (measurementId: string) => void | Promise<void>;
 }
-
-const formatDist = (meters?: number): string => {
-  if (meters === undefined || isNaN(meters)) return "—";
-  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
-};
 
 const formatEstimatedMinutes = (seconds?: number): string => {
   if (seconds === undefined || isNaN(seconds) || !Number.isFinite(seconds)) return "—";
@@ -342,6 +338,7 @@ export const LegInspector = ({
   const fromLabel = fromLabelOverride ?? (leg.fromDeliveryId ? formatNodeLabel(leg.fromDeliveryId) : "Partida 🚗");
   const toLabel = toLabelOverride ?? (leg.toDeliveryId ? formatNodeLabel(leg.toDeliveryId) : "Retorno 🏁");
   const isEstimated = leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected";
+  const semCaminho = situacaoDoTrecho(leg) === "sem-caminho";
   const vehicleFromCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[0] : undefined;
   const vehicleToCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1] : undefined;
   const canShowObservedTime = isObservedTravelLegEligible(leg);
@@ -376,7 +373,7 @@ export const LegInspector = ({
           </div>
         </div>
         <div className="flex flex-col justify-center text-[10px] text-foreground font-semibold border-l border-border pl-1.5 leading-tight whitespace-nowrap shrink-0">
-          <span>{(leg.vehicleDistanceMeters / 1000).toFixed(2)} km</span>
+          <span>{semCaminho ? formatDist(leg.vehicleDistanceMeters) : `${(leg.vehicleDistanceMeters / 1000).toFixed(2)} km`}</span>
           <span className="text-muted-foreground font-normal">({formatEstimatedMinutes(leg.vehicleDurationSeconds)})</span>
         </div>
 
@@ -531,9 +528,9 @@ export const LegInspector = ({
         {/* Grid de Métricas Principais */}
         <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
           <div>
-            <span>Distância de veículo ({isEstimated ? "linha reta/aérea" : "malha viária"}):</span>{" "}
+            <span>Distância de veículo{semCaminho ? "" : ` (${isEstimated ? "linha reta/aérea" : "malha viária"})`}:</span>{" "}
             <strong className="text-foreground font-mono">
-              {(leg.vehicleDistanceMeters / 1000).toFixed(2)} km ({leg.vehicleDistanceMeters.toFixed(0)}m)
+              {semCaminho ? formatDist(leg.vehicleDistanceMeters) : `${(leg.vehicleDistanceMeters / 1000).toFixed(2)} km (${leg.vehicleDistanceMeters.toFixed(0)}m)`}
             </strong>
           </div>
           <div>
@@ -558,7 +555,13 @@ export const LegInspector = ({
           <div>
             <span>Status:</span>{" "}
             <strong className={isEstimated ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}>
-              {leg.streetNames?.includes("Conexão Geodésica Estimada") ? "Estimativa Geodésica (Linha Reta)" : leg.status === "connected" ? "Conectado à via" : "Estimado"}
+              {semCaminho
+                ? "Sem caminho na malha"
+                : leg.streetNames?.includes("Conexão Geodésica Estimada")
+                  ? "Estimativa Geodésica (Linha Reta)"
+                  : leg.status === "connected"
+                    ? "Conectado à via"
+                    : "Estimado"}
             </strong>
           </div>
         </div>
@@ -661,10 +664,14 @@ export const LegInspector = ({
           </div>
         )}
 
-        {leg.vehiclePathCoordinates.length <= 1 && (
+        {(semCaminho || leg.vehiclePathCoordinates.length <= 1) && (
           <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-[11px] flex items-start gap-1.5">
             <AlertTriangle className="h-3.5 w-3.5 mt-0.5 text-amber-600 shrink-0" />
-            <span>Trecho sem geometria detalhada na malha (conexão direta entre os pontos de entrega).</span>
+            <span>
+              {semCaminho
+                ? "A malha carregada não liga estes dois pontos. Carregue uma malha que cubra os dois."
+                : "Trecho sem geometria detalhada na malha (conexão direta entre os pontos de entrega)."}
+            </span>
           </div>
         )}
       </div>
