@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### O finalizar e a revisão de task mediam a tarefa desde o commit_base depois de trazer a main (TASK-BG-095)
+
+- **Estado:** aplicada aqui em 18/10/26 na TASK-BG-095, sobre o pacote v0.17.0.
+- **Caso real:** em 18/10/26 a TASK-CHORE-076 só atualizava o mentor-agent para a 0.17.0. O `finalizar` trouxe a `main` com a TASK-RF-105 e passou a cobrar validação manual, o gate de testes do produto e o vermelho do TDD: contou como desta tarefa a UI do Lab que veio no merge. A tarefa fechou com as duas dispensas e com o gate rodado à parte.
+- **O que mudou:** `baseDoEscopoDaTarefa` (TASK-RF-091) foi do `cmd-tarefa.ts` para o `cobertura-incremental.ts`, onde o `cmd-revisar.ts` também a alcança; o `cmd-tarefa.ts` a reexporta. No `finalizar`, a decisão de melhoria do Mentor, a política da tarefa e a cobertura da revisão incremental medem desde essa base. No `task revisar`, o `montarPacote` e o `estadoDaRevisao` recortam o escopo desde ela, com o ramo principal do contexto. Revisão registrada antes da correção pode vencer, porque o escopo muda.
+- **Arquivos:** `.mentor/scripts/cobertura-incremental.ts`, `.mentor/scripts/cmd-tarefa.ts`, `.mentor/scripts/cmd-revisar.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** C095-1 e C095-2 em `docs-mentor/melhorias-do-pacote.test.ts`, com git temporário. A tarefa mexe só em `.mentor/`, e a `main` avança com o código de outra tarefa e entra no ramo. O C095-1 confere que a tarefa continua sendo melhoria do Mentor, que o escopo da revisão não contém o código da outra e que a revisão registrada sobre esse escopo segue atual (sem a correção, sai `vencida`). O C095-2 confere que, sem merge e na pasta principal, a base continua sendo o `commit_base`.
+- **No pacote:** levar os três scripts e o teste C095 no próximo lote. Decisão do mantenedor (18/10/26): correções ficam aqui e vão ao pacote só em lote, quando houver correções grandes; a atualização de lá para cá também.
+
 ### Merge que nem começa parava em silêncio no fechamento (TASK-CHORE-073)
 
 - **Estado:** incorporada no mentor-agent v0.17.0 em 18/10/26 (aplicada aqui em 16/10/26 na TASK-CHORE-073). Teste local retirado na TASK-CHORE-076; os testes vivem no pacote.
@@ -565,4 +574,4 @@ As versões 0.4.0 a 0.12.0 do mentor aplicaram as melhorias sugeridas por este a
 
 - **08/10/26 22:34** · Ao registrar um patch para um arquivo de .mentor/ que já tem mais de uma entrada histórica, registrarPatch substitui a primeira ocorrência do arquivo; a verificação usa a última ocorrência, então o novo digest não fica ativo e o verificar ainda acusa a entrada anterior. Em 08/10/26, na TASK-CHORE-058, preservei os registros históricos e anexei os quatro registros atuais ao fim do arquivo. Ajustar registrarPatch para substituir a última ocorrência ou anexar a revisão nova, e cobrir a ordem com teste.
 
-- **18/10/26 16:45** · Depois que o finalizar traz a main para o ramo da tarefa (TASK-CHORE-069), a decisao de melhoria exclusiva do Mentor (cmd-tarefa.ts nomesAlteradosLocais com commit_base, linhas 1296, 1306 e 1780) e o escopo da revisao de task (cmd-revisar.ts escopoDaTarefa com commit_base, linhas 356 e 479) ainda medem desde o commit_base, nao desde o merge-base (baseDoEscopoDaTarefa, TASK-RF-091). Caso real em 18/10/26, TASK-CHORE-076: a atualizacao do mentor-agent para 0.17.0 trouxe a main com a TASK-RF-105 e o finalizar contou a UI do Lab da RF-105 como desta tarefa, pedindo validacao manual e o gate de testes do produto. Vale para o piloto e para o pacote 0.17.0.
+- **18/10/26 16:45** · *(resolvida na TASK-BG-095)* Depois que o finalizar traz a main para o ramo da tarefa (TASK-CHORE-069), a decisao de melhoria exclusiva do Mentor (cmd-tarefa.ts nomesAlteradosLocais com commit_base, linhas 1296, 1306 e 1780) e o escopo da revisao de task (cmd-revisar.ts escopoDaTarefa com commit_base, linhas 356 e 479) ainda medem desde o commit_base, nao desde o merge-base (baseDoEscopoDaTarefa, TASK-RF-091). Caso real em 18/10/26, TASK-CHORE-076: a atualizacao do mentor-agent para 0.17.0 trouxe a main com a TASK-RF-105 e o finalizar contou a UI do Lab da RF-105 como desta tarefa, pedindo validacao manual e o gate de testes do produto. Vale para o piloto e para o pacote 0.17.0.

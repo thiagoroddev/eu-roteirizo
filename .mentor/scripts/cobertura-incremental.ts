@@ -310,6 +310,23 @@ export function verificarCobertura(tarefa: Tarefa, fonte: FonteDeCobertura, cami
   return ultimo
 }
 
+/**
+ * Base do escopo Git da tarefa. Num ramo de tarefa que integrou o ramo principal depois do inicio,
+ * o diff desde `commit_base` traz as mudancas de outras tarefas que vieram no merge. A base passa a
+ * ser o merge-base com o ramo principal, desde que descenda do inicio. No proprio ramo principal (ou
+ * sem merge-base util) continua `commit_base`. Vale para tudo que mede a tarefa: escopo do plano,
+ * melhoria do Mentor, politica, cobertura e revisao de task (TASK-RF-091, TASK-BG-095).
+ */
+export function baseDoEscopoDaTarefa(raiz: string, commitBase: string, ramoPrincipal: string): string {
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: raiz, encoding: 'utf8' })
+  const ramoAtual = git('rev-parse', '--abbrev-ref', 'HEAD').stdout?.trim()
+  if (!ramoAtual || ramoAtual === ramoPrincipal || ramoAtual === 'HEAD') return commitBase
+  const r = git('merge-base', 'HEAD', ramoPrincipal)
+  const mergeBase = r.status === 0 ? r.stdout.trim() : ''
+  if (!mergeBase) return commitBase
+  return git('merge-base', '--is-ancestor', commitBase, mergeBase).status === 0 ? mergeBase : commitBase
+}
+
 export function nomesAlteradosLocais(raiz: string, base: string): string[] {
   const diff = git(raiz, ['diff', '--name-only', '-z', base, '--'])
   const novos = git(raiz, ['ls-files', '--others', '--exclude-standard', '-z'])

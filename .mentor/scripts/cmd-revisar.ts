@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { agora, caminhoCorrespondeDeclaracao, caminhos, escreverJson, lerJson } from './arquivos.ts'
 import { arquivoEhCodigo } from './cmd-hooks.ts'
+import { baseDoEscopoDaTarefa } from './cobertura-incremental.ts'
 import { HABILIDADES_DE_REVISAO, hashSha256 } from './revisao-incremental.ts'
 import type { PerfilDeProcesso } from './politica-rigor.ts'
 import { carregarContexto, carregarRequisitos, carregarTarefas } from './vistas.ts'
@@ -353,8 +354,10 @@ export function montarPacote(raiz: string, tarefa: Tarefa, ctx: Contexto, requis
   if (!tarefa.commit_base) throw new Error(`${tarefa.id} nao tem commit_base: a revisao recorta o diff a partir do inicio da tarefa (task iniciar).`)
   const inicio = Date.now()
   const config = ((ctx as unknown as Record<string, unknown>)['revisao_de_task'] ?? {}) as ConfiguracaoDaRevisao
-  const escopo = escopoDaTarefa(raiz, tarefa.commit_base)
-  const base = tarefa.commit_base.slice(0, 7)
+  const ramoPrincipal = (ctx['versionamento'] as { ramo_principal?: string } | undefined)?.ramo_principal ?? 'main'
+  const baseDaTarefa = baseDoEscopoDaTarefa(raiz, tarefa.commit_base, ramoPrincipal)
+  const escopo = escopoDaTarefa(raiz, baseDaTarefa)
+  const base = baseDaTarefa.slice(0, 7)
   const saida: string[] = [`# Revisao de task · ${tarefa.id}`, '', `Escopo: codigo criado e alterado desde ${base}, sem docs-mentor/ e sem .md.`, '']
   const mecanica: RevisaoDeTask['mecanica'] = { declarada: Boolean(config.lint_json), violacoes: 0, nao_conferidos: [], erro: null }
   if (!escopo.length) {
@@ -475,8 +478,9 @@ export interface EstadoDaRevisao {
   bloqueantes: AchadoDaRevisao[]
 }
 
-export function estadoDaRevisao(raiz: string, tarefa: Tarefa): EstadoDaRevisao {
-  const escopo = tarefa.commit_base ? escopoDaTarefa(raiz, tarefa.commit_base) : []
+/** Mesma base do pacote da revisao: o merge-base com o ramo principal depois de traze-lo (TASK-BG-095). */
+export function estadoDaRevisao(raiz: string, tarefa: Tarefa, ramoPrincipal = 'main'): EstadoDaRevisao {
+  const escopo = tarefa.commit_base ? escopoDaTarefa(raiz, baseDoEscopoDaTarefa(raiz, tarefa.commit_base, ramoPrincipal)) : []
   if (!escopo.length) return { situacao: 'sem-codigo', bloqueantes: [] }
   const revisao = tarefa.revisao_de_task
   if (!revisao) return { situacao: 'ausente', bloqueantes: [] }

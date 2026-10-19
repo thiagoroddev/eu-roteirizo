@@ -1,4 +1,32 @@
 {
   "versao_pacote": "0.17.0",
-  "patches": []
+  "patches": [
+    {
+      "arquivo": "scripts/cmd-revisar.ts",
+      "versao_base": "0.17.0",
+      "digest_base": "4cc79ad9d418edcc",
+      "digest_local": "d134711adbc3e2b7",
+      "tarefa_ref": "TASK-BG-095",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1 e C095-2",
+      "registrado_em": "18/10/26 17:55"
+    },
+    {
+      "arquivo": "scripts/cmd-tarefa.ts",
+      "versao_base": "0.17.0",
+      "digest_base": "84654a55fd40238f",
+      "digest_local": "c407824196fb34f4",
+      "tarefa_ref": "TASK-BG-095",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1 e C095-2",
+      "registrado_em": "18/10/26 17:55"
+    },
+    {
+      "arquivo": "scripts/cobertura-incremental.ts",
+      "versao_base": "0.17.0",
+      "digest_base": "316df63b5570732e",
+      "digest_local": "94a44a1b7457e3d0",
+      "tarefa_ref": "TASK-BG-095",
+      "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1 e C095-2",
+      "registrado_em": "18/10/26 17:55"
+    }
+  ]
 }

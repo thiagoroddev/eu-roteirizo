@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 19/10/26 04:38 | [`TASK-BG-095`](./2026-10-19--04h38--TASK-BG-095--estudo-humano.md) | BG | Mentor: finalizar mede a tarefa desde o commit_base depois de trazer a main e conta codigo de outras tarefas | - | concluida | nao_requer |
 | 18/10/26 16:53 | [`TASK-CHORE-076`](./2026-10-18--16h53--TASK-CHORE-076--estudo-humano.md) | CHORE | Atualizar mentor-agent para v0.17.0 e retirar as correcoes locais que a versao trouxe | - | concluida | dispensado |
 | 18/10/26 13:44 | [`TASK-RF-105`](./2026-10-18--13h44--TASK-RF-105--estudo-humano.md) | RF | Calcular referência cinemática e equivalências no inspetor do Lab | - | concluida | aprovado |
 | 18/10/26 11:05 | [`TASK-RF-104`](./2026-10-18--11h05--TASK-RF-104--estudo-humano.md) | RF | Comparar previsões do Laboratório com tempos observados | - | concluida | aprovado |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 06/10/26 18:57 | [`TASK-BG-057`](./2026-10-06--18h57--TASK-BG-057--estudo-humano.md) | BG | F4b da BG-049: pacotes sem localizacao nunca somem calados: a importacao de rota unica deixa de descartar as linhas sem coordenada, o aviso aparece no Original e no laboratorio, e o fim do Sumario lista cada pacote com Ordem, Parada e motivo; a lista detalhada no mapa fica na reserva (TASK-BG-059) | 6/7 de TASK-BG-049 | concluida | aprovado |
 | 06/10/26 17:13 | [`TASK-BG-056`](./2026-10-06--17h13--TASK-BG-056--estudo-humano.md) | BG | F4a da BG-049: Original conserva as paradas da planilha, endereco expandido no pino da ocorrencia com aviso de divergencia e escopos de pacotes por parada e por endereco | 5/7 de TASK-BG-049 | concluida | aprovado |
 | 06/10/26 14:40 | [`TASK-BG-055`](./2026-10-06--14h40--TASK-BG-055--estudo-humano.md) | BG | F3 da BG-049: laboratorio e referencia humana importam os mesmos enderecos canonicos do app | 4/7 de TASK-BG-049 | concluida | aprovado |
-| 06/10/26 02:09 | [`TASK-BG-054`](./2026-10-06--02h09--TASK-BG-054--estudo-humano.md) | BG | F2b da BG-049: ativar a identidade de endereco no roteiro do app (mapa, Sumario, exportacao JSON v1 e atendimento) com migracao antes de hidratar | 3/7 de TASK-BG-049 | concluida | aprovado |
