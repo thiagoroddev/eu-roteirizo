@@ -1,0 +1,134 @@
+{
+  "id": "TASK-BG-095",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Mentor: finalizar mede a tarefa desde o commit_base depois de trazer a main e conta codigo de outras tarefas",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [],
+  "sem_requisito_motivo": null,
+  "criada_em": "18/10/26 17:06",
+  "iniciada_em": "18/10/26 17:06",
+  "commit_base": "2db0df2070fc7b303fefec6f8b12b741032e7834",
+  "concluida_em": "19/10/26 04:38",
+  "plano": {
+    "muda": [
+      ".mentor/scripts/cobertura-incremental.ts - recebe baseDoEscopoDaTarefa (movida do cmd-tarefa, sem mudar o corpo) para o cmd-revisar usar sem import circular",
+      ".mentor/scripts/cmd-tarefa.ts - reexporta baseDoEscopoDaTarefa; no finalizar, a decisao de melhoria do Mentor, a politica da tarefa e a cobertura da revisao incremental medem desde essa base (linhas 1296, 1306 e 1780 hoje usam commit_base)",
+      ".mentor/scripts/cmd-revisar.ts - montarPacote e estadoDaRevisao recortam o escopo desde a mesma base, com o ramo principal do contexto",
+      "docs-mentor/melhorias-do-pacote.test.ts - teste com repositorio git temporario: tarefa que so mexe em .mentor/, main avanca com codigo de outra tarefa e entra no ramo; a base da tarefa e o merge-base e o escopo nao contem o codigo da outra",
+      "docs-mentor/melhorias-do-pacote.md - entrada em Corrigidas aqui (aplicada aqui sobre a v0.17.0) e a anotacao de 18/10/26 16:45 marcada como resolvida",
+      "docs-mentor/patches-do-pacote.json - patch registrar dos tres scripts"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Depois de trazer a main, a tarefa so de .mentor/ continua melhoria do Mentor e a revisao de task nao ve o codigo da outra tarefa",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1"
+      },
+      {
+        "texto": "Sem merge da main, ou na pasta principal, a base continua o commit_base",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-2"
+      },
+      {
+        "texto": "patch listar reconhece os tres scripts com teste e verificar aprova",
+        "teste": "docs-mentor/melhorias-do-pacote.test.ts > integridade do mentor-agent no projeto piloto"
+      }
+    ],
+    "pedido_original": "corrigir apenas aqui",
+    "solucao_sugerida": null,
+    "alternativas_profissionais": [],
+    "problema_canonico": "diff de ramo contra o merge-base (three-dot diff, git diff main...HEAD)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "A correcao fica so no piloto ate o proximo lote ao pacote (decisao do mantenedor: lote so com correcoes grandes)",
+      "o_que_existe_pronto_80_porcento": "baseDoEscopoDaTarefa, que ja existe desde a TASK-RF-091 e so e usada no escopo do plano.muda"
+    },
+    "impacto": "so o Mentor: finalizar e task revisar",
+    "riscos": [
+      "Revisao de task registrada antes da correcao fica vencida (digest de outro escopo): quem estiver com tarefa aberta registra de novo"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram corrigir aqui; proponho reaproveitar a funcao que ja calcula a base certa nos cinco pontos que nao a usam, mais um teste. Nenhum artefato novo alem do teste.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "18/10/26 17:53",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-BG-095\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:22715) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 17:57",
+      "commit_execucao": "2db0df2070fc7b303fefec6f8b12b741032e7834",
+      "arvore_hash": "84dc562de0ff4c93867dcf08d4e572190293db6f",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-095-testes-1792357026217.log",
+      "chave_cache": "cdf149567104a727394b065e8b55e022f95694ee2b5ec8db9257905a3e211f14",
+      "digest_insumos": "84dc562de0ff4c93867dcf08d4e572190293db6f",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Melhoria exclusiva do Mentor; validação pelo uso natural.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-19--04h38--TASK-BG-095--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "18/10/26 17:57",
+    "commit_base": "2db0df2070fc7b303fefec6f8b12b741032e7834",
+    "digest_do_codigo": "63c58d2412594f7e45f5087ecbb621fbd879f0846805c7dc2d529bfdfb7134a9",
+    "duracao_ms": 1201,
+    "linhas_adicionadas": 39,
+    "arquivos": [
+      ".mentor/scripts/cmd-revisar.ts",
+      ".mentor/scripts/cmd-tarefa.ts",
+      ".mentor/scripts/cobertura-incremental.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "padrao:TypeScript"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [
+        ".mentor/scripts/cmd-revisar.ts",
+        ".mentor/scripts/cmd-tarefa.ts",
+        ".mentor/scripts/cobertura-incremental.ts"
+      ],
+      "erro": null
+    },
+    "escopo_examinado": "Os tres scripts: baseDoEscopoDaTarefa movida sem mudar o corpo e reexportada; finalizar (melhoria do Mentor, politica, cobertura incremental) e task revisar (montarPacote, estadoDaRevisao) usam a mesma base. Tipos conferidos com tsc sobre os scripts.",
+    "achados": []
+  }
+}

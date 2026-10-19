@@ -19,6 +19,8 @@ export interface TarefaAberta {
   readonly worktree: string | null
   readonly ultimoCommit: string
   readonly motivo: string | null
+  /** Epico de que a tarefa e' fatia: fatias do mesmo epico ocupam uma vaga so' no repositorio. */
+  readonly epico?: string | null
 }
 
 export interface Panorama {
@@ -74,12 +76,12 @@ export function lerPanorama(raiz: string, ramoPrincipal: string, docs = 'docs-me
       if (!id || vistas.has(id)) continue
       if (arquivo.includes('/tarefas/concluidas/')) {
         if (!naPrincipal.has(arquivo.replace(/^.*\//, '')) && !arquivo.endsWith('--ABSORVIDA.json')) {
-          abertas.push({ id, situacao: 'concluida-fora-da-main', motivo: null, ...base })
+          abertas.push({ id, situacao: 'concluida-fora-da-main', motivo: null, epico: null, ...base })
           vistas.add(id)
         }
         continue
       }
-      let tarefa: { estado?: string; pausas?: Array<{ motivo?: string }> }
+      let tarefa: { estado?: string; fatia_de?: string | null; pausas?: Array<{ motivo?: string }> }
       try {
         tarefa = JSON.parse(git(raiz, 'show', `${ramo}:${arquivo}`))
       } catch {
@@ -87,7 +89,7 @@ export function lerPanorama(raiz: string, ramoPrincipal: string, docs = 'docs-me
       }
       if (tarefa.estado !== 'em-execucao' && tarefa.estado !== 'pausada') continue
       const motivo = tarefa.estado === 'pausada' ? (tarefa.pausas?.at(-1)?.motivo ?? null) : null
-      abertas.push({ id, situacao: tarefa.estado, motivo, ...base })
+      abertas.push({ id, situacao: tarefa.estado, motivo, epico: tarefa.fatia_de ?? null, ...base })
       vistas.add(id)
     }
   }
@@ -112,8 +114,17 @@ export function textoDoPanorama(p: Panorama): string[] {
 
 const outras = (p: Panorama, id: string) => p.abertas.filter((t) => t.id !== id)
 
+/**
+ * O teto do repositorio conta unidades: o epico, para as fatias dele, ou a propria tarefa. A unidade
+ * de quem abre nao conta, porque a fatia nova entra na vaga que o epico ja ocupa.
+ */
+function unidadesAlemDe(tarefas: readonly TarefaAberta[], id: string, epico: string | null): string[] {
+  const propria = epico ?? id
+  return [...new Set(tarefas.map((t) => t.epico ?? t.id))].filter((u) => u !== propria)
+}
+
 /** O que impede abrir (iniciar ou retomar) uma tarefa. A propria tarefa nao conta. */
-export function bloqueiosParaAbrir(p: Panorama, id: string, worktreeAtual: string, operacao: 'iniciar' | 'retomar', limites: LimitesDeAbertas): string[] {
+export function bloqueiosParaAbrir(p: Panorama, id: string, worktreeAtual: string, operacao: 'iniciar' | 'retomar', limites: LimitesDeAbertas, epico: string | null = null): string[] {
   const resto = outras(p, id)
   const bloqueios: string[] = []
   const fora = resto.filter((t) => t.situacao === 'concluida-fora-da-main')
@@ -123,12 +134,13 @@ export function bloqueiosParaAbrir(p: Panorama, id: string, worktreeAtual: strin
   if (p.possesOrfas.length) bloqueios.push(`posse órfã de ${p.possesOrfas.join(', ')}: libere com node mentor.mjs posse liberar <ID> --motivo "..."`)
   if (!p.temRemoto) bloqueios.push('o repositório não tem remoto (origin): o trabalho daqui não chegaria ao GitHub. Trabalhe no repositório principal.')
   const emExecucao = resto.filter((t) => t.situacao === 'em-execucao')
-  if (emExecucao.length >= limites.emExecucaoNoRepositorio) {
-    bloqueios.push(`já há ${emExecucao.length} tarefa(s) em execução no repositório (limite ${limites.emExecucaoNoRepositorio}): feche ou pause uma antes.`)
+  const unidadesEmExecucao = unidadesAlemDe(emExecucao, id, epico)
+  if (unidadesEmExecucao.length >= limites.emExecucaoNoRepositorio) {
+    bloqueios.push(`já há ${unidadesEmExecucao.length} tarefa(s) em execução no repositório (limite ${limites.emExecucaoNoRepositorio}; fatias do mesmo épico contam como uma): feche ou pause uma antes.`)
   }
-  const pausadas = resto.filter((t) => t.situacao === 'pausada')
+  const pausadas = unidadesAlemDe(resto.filter((t) => t.situacao === 'pausada'), id, epico)
   if (operacao === 'iniciar' && pausadas.length >= limites.pausadasNoRepositorio) {
-    bloqueios.push(`já há ${pausadas.length} tarefa(s) pausada(s) no repositório (limite ${limites.pausadasNoRepositorio}): retome, feche ou cancele uma antes de começar outra.`)
+    bloqueios.push(`já há ${pausadas.length} tarefa(s) pausada(s) no repositório (limite ${limites.pausadasNoRepositorio}; fatias do mesmo épico contam como uma): retome, feche ou cancele uma antes de começar outra.`)
   }
   const noWorktree = emExecucao.filter((t) => t.worktree === worktreeAtual)
   if (noWorktree.length >= limites.emExecucaoPorWorktree) {
@@ -138,11 +150,12 @@ export function bloqueiosParaAbrir(p: Panorama, id: string, worktreeAtual: strin
 }
 
 /** O que impede pausar: pausadas demais no repositorio ou outra pausada neste worktree. */
-export function bloqueiosParaPausar(p: Panorama, id: string, worktreeAtual: string, limites: LimitesDeAbertas): string[] {
+export function bloqueiosParaPausar(p: Panorama, id: string, worktreeAtual: string, limites: LimitesDeAbertas, epico: string | null = null): string[] {
   const pausadas = outras(p, id).filter((t) => t.situacao === 'pausada')
   const bloqueios: string[] = []
-  if (pausadas.length >= limites.pausadasNoRepositorio) {
-    bloqueios.push(`já há ${pausadas.length} tarefa(s) pausada(s) no repositório (limite ${limites.pausadasNoRepositorio}): feche esta ou retome e feche outra.`)
+  const unidadesPausadas = unidadesAlemDe(pausadas, id, epico)
+  if (unidadesPausadas.length >= limites.pausadasNoRepositorio) {
+    bloqueios.push(`já há ${unidadesPausadas.length} tarefa(s) pausada(s) no repositório (limite ${limites.pausadasNoRepositorio}; fatias do mesmo épico contam como uma): feche esta ou retome e feche outra.`)
   }
   const noWorktree = pausadas.filter((t) => t.worktree === worktreeAtual)
   if (noWorktree.length >= limites.pausadasPorWorktree) {

@@ -200,4 +200,74 @@ describe("ScenarioCreatorCard", () => {
     fireEvent.click(clearAllBtn);
     expect(onClearAll).toHaveBeenCalledTimes(1);
   });
+
+  it("shows live ruler toggle and labels distance as straight-line", () => {
+    const onToggleRuler = vi.fn();
+    const { rerender } = render(
+      <ScenarioCreatorCard
+        points={[]}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={false}
+        rulerDistanceMeters={null}
+        onToggleRuler={onToggleRuler}
+      />
+    );
+
+    const toggle = screen.getByRole("button", { name: /Medir trecho/i });
+    expect(toggle).toBeDisabled();
+    expect(screen.queryByText(/Distância em linha reta/i)).toBeNull();
+
+    rerender(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={true}
+        rulerDistanceMeters={123}
+        onToggleRuler={onToggleRuler}
+      />
+    );
+
+    const enabledToggle = screen.getByRole("button", { name: /Medir trecho/i });
+    expect(enabledToggle).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/Distância em linha reta/i)).toBeDefined();
+    expect(screen.getByText(/123 m/i)).toBeDefined();
+
+    rerender(
+      <ScenarioCreatorCard
+        points={dummyPoints}
+        selectedIndex={0}
+        scenarioTitle="Meu Romaneio Criado"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={true}
+        rulerDistanceMeters={null}
+        onToggleRuler={onToggleRuler}
+      />
+    );
+
+    expect(screen.getByText("Segure o botão direito e arraste", { exact: true })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    expect(onToggleRuler).toHaveBeenCalledWith(false);
+  });
 });

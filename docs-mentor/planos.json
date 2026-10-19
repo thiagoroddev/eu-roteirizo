@@ -30,5 +30,41 @@
     "sha256": "7f6acd1e9350864e94aa4d520ae881c49da63a044466dd88cdf4b4d6340f24b7",
     "secao": null,
     "registrado_em": "16/10/26"
+  },
+  {
+    "id": "PLAN-2026-10-18--calibracao-de-temp",
+    "titulo": "Épico: Referência temporal medida para calibrar solvers no Laboratório",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio",
+    "sha256": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+    "secao": null,
+    "registrado_em": "18/10/26",
+    "manifesto": {
+      "README.md": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+      "fatias/README.md": "1afd294caa109d091f2c8f4addba2d82a36e5a558289bdb793908bc41efa04ef",
+      "fatias/a-regua-de-distancia.md": "f3faadf007eface378881f65cc83893d092f2ff2b0ca0b0e2731888841e19302",
+      "fatias/b-registro-de-tempo-medido.contrato.json": "997d478bf6361e786707f348387d680fd9aa6e7f415eb668252d3762ca3f3851",
+      "fatias/b-registro-de-tempo-medido.md": "1a6292131249df69d7f33990afddf04b87a92108a9091db133a41887e1f607c7",
+      "fatias/c-comparacao-de-calibracao.contrato.json": "f48d1012252455aeb1ac2e89b14ae331883797e23749623b6df8b3518c4c51bd",
+      "fatias/c-comparacao-de-calibracao.md": "f62793c13d1a95cfbe4d01be5ccd2373ab4218d65183e00d151c623f2d66921b"
+    }
+  },
+  {
+    "id": "PLAN-2026-10-18--calib-cinematica-d",
+    "titulo": "Épico: Referência temporal medida para calibrar solvers no Laboratório — revisão D",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d",
+    "sha256": "2365ca780d9979cfa3e2d3963ce3936a79ed123dcd321cdf7d80ff8e422f14ed",
+    "secao": null,
+    "registrado_em": "18/10/26",
+    "manifesto": {
+      "README.md": "2365ca780d9979cfa3e2d3963ce3936a79ed123dcd321cdf7d80ff8e422f14ed",
+      "fatias/README.md": "d4c970e1627e13354177642a4eff9e63526a6f2c180f8b554bf09110f356df05",
+      "fatias/a-regua-de-distancia.md": "f3faadf007eface378881f65cc83893d092f2ff2b0ca0b0e2731888841e19302",
+      "fatias/b-registro-de-tempo-medido.contrato.json": "997d478bf6361e786707f348387d680fd9aa6e7f415eb668252d3762ca3f3851",
+      "fatias/b-registro-de-tempo-medido.md": "1a6292131249df69d7f33990afddf04b87a92108a9091db133a41887e1f607c7",
+      "fatias/c-comparacao-de-calibracao.contrato.json": "f48d1012252455aeb1ac2e89b14ae331883797e23749623b6df8b3518c4c51bd",
+      "fatias/c-comparacao-de-calibracao.md": "f62793c13d1a95cfbe4d01be5ccd2373ab4218d65183e00d151c623f2d66921b",
+      "fatias/d-modelo-cinematico.contrato.json": "36eac892f79823b7f823b847d17cb0e6a724724f0fed147580516ac656d12b86",
+      "fatias/d-modelo-cinematico.md": "40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64"
+    }
   }
 ]

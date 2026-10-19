@@ -9,6 +9,7 @@
 
 import { canonicalJsonStringify, sha256, type LabRunManifest } from "../core/manifest";
 import type { LabStop, Scenario } from "../core/types";
+import { validateObservedTravelPaths } from "../core/observedTravelTime";
 
 export const LAB_EXPERIMENT_PACKAGE_V1_FORMAT = "eu-roteirizo/lab-experiment/v1" as const;
 export const LAB_EXPERIMENT_PACKAGE_V2_FORMAT = "eu-roteirizo/lab-experiment/v2" as const;
@@ -133,6 +134,8 @@ function validateStructuralIntegrity(manifest: LabRunManifest, scenario: Scenari
       }
     }
   }
+
+  validateObservedTravelPaths(scenario);
 }
 
 /**

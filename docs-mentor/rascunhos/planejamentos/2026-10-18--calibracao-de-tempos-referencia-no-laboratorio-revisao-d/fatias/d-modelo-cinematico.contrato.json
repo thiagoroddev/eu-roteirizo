@@ -1,0 +1,193 @@
+{
+  "versao": 2,
+  "muda": [
+    "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts - modelo puro de movimento com limite de velocidade, aceleração, cruzeiro e frenagem",
+    "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts - limites, valores numéricos, entradas inválidas e trecho sem cruzeiro",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - cálculo automático, três saídas e botão de registro no cabeçalho",
+    "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - comparação com breakdown, ausência de duplicidade e corpo sem observações",
+    "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx - cadastro e consulta de observações exclusivamente em modal",
+    "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx - acessibilidade básica, escopo visual do modal e persistência/reabertura",
+    "__utilidades-back-office__/routing-lab/browser/labels.ts - rótulos dos cálculos e hipóteses",
+    "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx - adaptar o fluxo integrado de IndexedDB/histórico para abrir e fechar o modal"
+  ],
+  "criterios_aceite": [
+    {
+      "texto": "Para 100 m e parâmetros padrão, calcula aproximadamente 13,17 s de movimento.",
+      "teste": "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts > calcula aceleração, cruzeiro e frenagem em 100 m"
+    },
+    {
+      "texto": "Para 200 m e parâmetros padrão, calcula aproximadamente 22,17 s de movimento.",
+      "teste": "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts > calcula movimento em 200 m"
+    },
+    {
+      "texto": "No trecho de 262 m, 19 s de movimento do motor e 15 s de eventos, produz 49,64 km/h, 42,75 s e 33,99 km/h para os itens 1, 2 e 3.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > mostra equivalências de movimento e total com penalidade"
+    },
+    {
+      "texto": "Equivalências usam somente tempo de movimento; o total dinâmico soma as parcelas temporais de evento uma vez, exclui protections e não duplica timeEvents.",
+      "teste": "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts > mantém parcelas de movimento e eventos separadas"
+    },
+    {
+      "texto": "Trecho curto usa pico abaixo do limite, sem cruzeiro; fronteira, zero, entradas inválidas e parcelas ausentes têm estados explícitos sem NaN/Infinity.",
+      "teste": "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.test.ts > trata trecho curto, fronteira e entradas inválidas"
+    },
+    {
+      "texto": "O corpo do inspetor mostra automaticamente o cálculo do trecho selecionado e não mostra formulário nem amostras observadas.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > mantém registros fora do corpo do card"
+    },
+    {
+      "texto": "O botão ao lado de Copiar abre o modal; formulário e registros aparecem somente dentro do modal e a persistência existente sobrevive ao fechar/reabrir.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.test.tsx e browser/LaboratoryPage.test.tsx > registro fica no modal e sobrevive ao histórico"
+    },
+    {
+      "texto": "A atualização do cálculo não reexecuta receita, não altera tentativa, ranking, previsões ou persistência de observações.",
+      "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > atualiza somente o cálculo derivado ao trocar o trecho"
+    },
+    {
+      "texto": "Conferência manual valida o exemplo com breakdown conhecido e modal de registro sem conteúdo de observação no card.",
+      "teste": "validacao manual no navegador documentada no fechamento"
+    }
+  ],
+  "pedido_original": "No card Inspeção de trecho, calcular automaticamente o tempo de A a B com aceleração e frenagem, adicionar as mesmas penalidades temporais do motor, comparar os equivalentes em km/h e deixar registro observado somente em modal.",
+  "solucao_sugerida": null,
+  "problema_canonico": "Comparar uma estimativa de tempo de viagem com cinemática de aceleração/frenagem contra o motor atual, mantendo movimento e penalidades separáveis para calibração.",
+  "discordancia": {
+    "o_que_faria_diferente": "Manteria os parâmetros cinemáticos explícitos e configuráveis no núcleo matemático, mas começaria a interface com um perfil de referência fixo e rotulado; evidência de medições decide calibração posterior.",
+    "o_que_preocupa": "A soma de espera do motor sem desaceleração e reaceleração em cada evento pode subestimar trechos urbanos com paradas; uma CG160 e piloto de 70 kg não determinam aceleração sem condições adicionais.",
+    "o_que_existe_pronto_80_porcento": "RouteLeg, TimeBreakdown, timeAudit, inspeção, persistência observada e primitivas Dialog/Input/Button já cobrem integração e registro; resta modelo cinemático e UI de comparação."
+  },
+  "estado_da_arte": {
+    "implementacoes_consolidadas": [
+      "Equações cinemáticas de aceleração constante, velocidade máxima, trecho de cruzeiro e distância de frenagem; suficientes para esta primeira referência didática.",
+      "O motor atual expõe decomposição temporal por movimento e penalidades no TimeBreakdown."
+    ],
+    "motivo_descarte": "Um simulador de veículo ou biblioteca de física adicionaria parâmetros e dependência sem medições que demonstrem necessidade; o modelo cinemático fechado é determinístico e fácil de comparar.",
+    "o_que_resta_construir": "Função pura de tempo stop-to-stop, união com parcelas temporais já reportadas, três saídas de comparação e modal para separar registros observados do corpo do card."
+  },
+  "custo_de_oportunidade": {
+    "o_que_existe_pronto": "RouteLeg/timeBreakdown, timeAudit, card Inspeção e persistência de amostras observadas.",
+    "custo_estimado": "Até sete arquivos mantidos; sem dependências ou serviço externo.",
+    "dependencias_ou_infra": "Nenhuma.",
+    "tempo_substituido": "Reutiliza o Lab e seus callbacks; não cria simulador, engine de física nem armazenamento paralelo."
+  },
+  "impacto": "Mudança aditiva restrita ao routing-lab. Não altera solvers, tempos, custos, ranking, score ou persistência; move a UI de observações para modal sem alterar seu contrato.",
+  "riscos": [
+    "a e b são hipóteses; a velocidade equivalente pode ser tomada como verdade física sem dados de campo.",
+    "Penalidades são as que o motor já reporta; cobertura ausente não pode ser interpretada como zero.",
+    "Eventos somam espera sem representar parada e reaceleração na via, podendo subestimar tempo urbano.",
+    "Edição de LegInspector depende da integração de TASK-RF-104/C para manter uma tarefa por worktree."
+  ],
+  "dependencias_novas": [],
+  "proporcionalidade": "Quatro arquivos de produção e quatro testes mantidos, oito no total: carga G. O teste integrado existente de IndexedDB/histórico precisa acompanhar a mudança autorizada do registro para modal; não há alteração adicional de produto.",
+  "decisoes_aplicaveis": [
+    {
+      "adr": "ADR-012",
+      "aplicacao": "Sete arquivos mantidos ficam na faixa G; a fatia é coesa porque os três valores e o modal compõem o mesmo inspetor de comparação.",
+      "excecoes": null
+    },
+    {
+      "adr": "ADR-013",
+      "aplicacao": "Testes são puros ou usam mocks locais; nenhuma rede externa.",
+      "excecoes": null
+    }
+  ],
+  "reuso": {
+    "existentes": [
+      "core/types.ts: RouteLeg, TimeBreakdown e breakdown de eventos",
+      "core/timeAudit.ts: decomposição, semântica de protections e rótulos existentes",
+      "browser/components/LegInspector.tsx: card e fluxo de observações atual",
+      "persistência/callbacks de observedTravelPaths implementados em C",
+      "primitivas Dialog, Button e Input existentes",
+      "formatador de duração, browser/labels.ts e suíte Vitest"
+    ],
+    "novos": [
+      {
+        "artefato": "Função pura de tempo cinemático",
+        "local": "__utilidades-back-office__/routing-lab/core/kinematicTravelTime.ts",
+        "motivo": "Separar matemática, validação e valores intermediários testáveis da UI."
+      },
+      {
+        "artefato": "Modal de medições observadas",
+        "local": "__utilidades-back-office__/routing-lab/browser/components/ObservedTravelDialog.tsx",
+        "motivo": "Restringir dados e ações de observação ao modal como solicitado sem alterar persistência."
+      }
+    ]
+  },
+  "habilidades": {
+    "planejamento": [
+      {
+        "nome": "planejamento",
+        "motivo": "Preservar plano geral e individual, contratos de reuso e execução em ondas.",
+        "origem": ".mentor/skills/planejamento/SKILL.md"
+      },
+      {
+        "nome": "solvers-de-roteirizacao",
+        "motivo": "Preservar separação entre previsão do motor, referência cinemática e ranking.",
+        "origem": "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md"
+      },
+      {
+        "nome": "test-design",
+        "motivo": "Definir oráculos, fronteira de cruzeiro, dados ausentes e proteção contra soma dupla.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      },
+      {
+        "nome": "ui-design",
+        "motivo": "Especificar os estados do cálculo e o fluxo acessível do modal.",
+        "origem": ".mentor/skills/ui-design/SKILL.md"
+      }
+    ],
+    "execucao": [
+      {
+        "nome": "solvers-de-roteirizacao",
+        "motivo": "Manter o cálculo derivado fora do motor e auditar a semântica das parcelas.",
+        "origem": "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md"
+      },
+      {
+        "nome": "test-design",
+        "motivo": "Validar equações com oráculos numéricos e casos discriminatórios.",
+        "origem": ".mentor/skills/test-design/SKILL.md"
+      },
+      {
+        "nome": "ui-design",
+        "motivo": "Manter acessibilidade e observações dentro do modal.",
+        "origem": ".mentor/skills/ui-design/SKILL.md"
+      }
+    ]
+  },
+  "avaliacao": {
+    "planejamento": {
+      "complexidade": "media",
+      "dimensao_dominante": "incerteza",
+      "justificativa": "As interfaces de parcela existem; a maior hipótese está em quão representativas são a aceleração e frenagem assumidas.",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "execucao": {
+      "complexidade": "alta",
+      "dimensao_dominante": "validacao_discriminatoria",
+      "justificativa": "É preciso provar separação de movimento/eventos, semântica de equivalência e ausência de contaminação do motor.",
+      "perfil_modelo": "avancado",
+      "effort": "alto"
+    }
+  },
+  "documentos_herdados": [
+    "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio-revisao-d/fatias/d-modelo-cinematico.md",
+    "docs-mentor/arquitetura/ADR/ADR-012.md",
+    "docs-mentor/arquitetura/ADR/ADR-013.md",
+    "docs-mentor/skills/solvers-de-roteirizacao/SKILL.md",
+    ".mentor/skills/test-design/SKILL.md",
+    ".mentor/skills/ui-design/SKILL.md",
+    "docs-mentor/padroes-de-stack/react.md",
+    "docs-mentor/padroes-de-stack/tailwind.md",
+    "docs-mentor/padroes-de-stack/vitest.md",
+    ".mentor/skills/planejamento/SKILL.md",
+    ".mentor/processos/planejamento.md"
+  ],
+  "meio_de_validacao": {
+    "tipo": "Testes determinísticos de fórmula e smoke manual no Laboratório",
+    "meio": "tabela-de-casos",
+    "o_teste_cobre": "Equações, entradas inválidas, separação das parcelas, equivalências, atualização por trecho e restrição do registro ao modal.",
+    "porque_nao_automatizado": "A pessoa precisa confirmar que o card e o modal são compreensíveis no mapa real e que a medição manual continua recuperável.",
+    "roteiro": "Selecionar trecho de 262 m com breakdown 19 s + 15 s; conferir os três valores; abrir/fechar modal; registrar ou consultar uma observação e confirmar que o corpo mostra somente o cálculo."
+  }
+}

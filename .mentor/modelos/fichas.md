@@ -91,6 +91,7 @@ ID | Data | Status: proposta | aceita | substituída por <ID>
 Contexto: o problema e as restrições
 Alternativas: opção | prós | contras
 Decisão | Consequências: o que fica mais fácil, mais difícil, irreversível
+Restrições consolidadas: o texto exato de cada restrição que a ADR resolve (libera a 3ª reconfirmação)
 ```
 
 ## Ficha de entidade e relacionamentos *(portão N)*

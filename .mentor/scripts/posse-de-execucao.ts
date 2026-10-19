@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
-import { isAbsolute, join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import { agora } from './arquivos.ts'
 import { descobrirWorktrees } from './worktrees.ts'
 
@@ -16,7 +16,9 @@ import { descobrirWorktrees } from './worktrees.ts'
  * - Uma reserva por tarefa, criada com `wx` (criacao exclusiva, a mesma tecnica do index.lock).
  * - Ler, contar e criar acontecem dentro de uma trava curta por `mkdir` atomico.
  * - Nada expira sozinho: reserva orfa ou de operacao interrompida so' sai por liberacao explicita.
- * - Registro ausente nao e' "tudo livre": sem `posse migrar`, iniciar e retomar recusam.
+ * - Registro ausente nao e' "tudo livre": iniciar e retomar migram antes de conferir, e o caso ambiguo recusa.
+ * - Um registro por projeto: projeto numa subpasta do repositorio (monorepo, exemplos de teste) tem
+ *   o seu, e o da raiz continua em `mentor/posse/`.
  */
 
 export type OperacaoDePosse = 'iniciar' | 'retomar' | 'migrar'
@@ -29,6 +31,8 @@ export interface Reserva {
   ramo: string | null
   desde: string
   operacao: OperacaoDePosse
+  /** Epico de que a tarefa e' fatia: no limite do repositorio, as fatias dele contam como uma. */
+  epico?: string | null
 }
 
 export interface IdentidadeDoWorktree {
@@ -38,6 +42,8 @@ export interface IdentidadeDoWorktree {
   ramo: string | null
   /** A arvore principal (git-dir igual ao comum), onde as tarefas nascem e se integram. */
   integracao: boolean
+  /** Pasta do projeto relativa a raiz do worktree, com `/`; vazia quando o projeto e' a raiz. */
+  projeto: string
 }
 
 export interface DiagnosticoDePosse {
@@ -75,11 +81,14 @@ export function identidadeDoWorktree(raiz: string): IdentidadeDoWorktree | null 
   if (!gitDir || !comumBruto || !caminho) return null
   const comum = real(isAbsolute(comumBruto) ? comumBruto : join(raiz, comumBruto))
   const ramo = git(raiz, ['branch', '--show-current']) || null
-  return { gitDir: real(gitDir), comum, caminho: real(caminho), ramo, integracao: real(gitDir) === comum }
+  const projeto = relative(real(caminho), real(raiz)).replace(/\\/g, '/')
+  return { gitDir: real(gitDir), comum, caminho: real(caminho), ramo, integracao: real(gitDir) === comum, projeto }
 }
 
+/** O mesmo projeto tem a mesma pasta em todos os worktrees: a subpasta e' igual em cada um. */
 export function pastaDePosse(id: IdentidadeDoWorktree): string {
-  return join(id.comum, 'mentor', 'posse')
+  const raizDoRegistro = join(id.comum, 'mentor', 'posse')
+  return id.projeto ? join(raizDoRegistro, 'projetos', id.projeto.replace(/\//g, '__')) : raizDoRegistro
 }
 
 const marcaDeInicio = (pasta: string) => join(pasta, '.iniciado')
@@ -167,6 +176,7 @@ export interface OpcoesDeReserva {
   /** Limite contado so' entre as reservas do proprio worktree (contexto.versionamento.worktree_por_tarefa). */
   porWorktree: boolean
   operacao: OperacaoDePosse
+  epico?: string | null
 }
 
 function descreverDono(r: Reserva): string {
@@ -182,9 +192,19 @@ function exigirIniciado(pasta: string): void {
   }
 }
 
-/** Conferencia somente-leitura, para falhar cedo antes do trabalho do iniciar. */
+/**
+ * Conferencia somente-leitura, para falhar cedo antes do trabalho do iniciar. Sem registro, migra
+ * antes: projeto novo ou recem-atualizado nao depende de alguem lembrar do `posse migrar`, e o caso
+ * ambiguo continua recusando com --dono.
+ */
 export function conferirVaga(id: IdentidadeDoWorktree, tarefa: string, opcoes: OpcoesDeReserva): void {
   const pasta = pastaDePosse(id)
+  if (!registroIniciado(pasta)) {
+    const { reservadas } = migrar(join(id.caminho, id.projeto))
+    console.log(
+      `Registro de posse iniciado agora (posse migrar): ${reservadas.length ? reservadas.map((r) => `${r.tarefa} em ${r.caminho}`).join(', ') : 'nenhuma tarefa em execucao'}.`,
+    )
+  }
   exigirIniciado(pasta)
   impedimentoDaReserva(listarReservas(pasta), id, tarefa, opcoes)
 }
@@ -196,10 +216,14 @@ function impedimentoDaReserva(reservas: Reserva[], id: IdentidadeDoWorktree, tar
     throw new Error(`${tarefa} ja tem dono: ${descreverDono(propria)}. Uma tarefa tem um dono so.`)
   }
   const ocupadas = reservas.filter((r) => !opcoes.porWorktree || r.worktree === id.gitDir)
-  if (ocupadas.length >= opcoes.limite) {
+  // No repositorio, fatias do mesmo epico ocupam uma vaga; a fatia nova entra na do epico dela.
+  const unidade = (r: { tarefa: string; epico?: string | null }) => r.epico ?? r.tarefa
+  const unidadePropria = opcoes.epico ?? tarefa
+  const contadas = opcoes.porWorktree ? ocupadas.length : new Set(ocupadas.map(unidade).filter((u) => u !== unidadePropria)).size
+  if (contadas >= opcoes.limite) {
     const onde = opcoes.porWorktree ? 'neste worktree' : 'no repositorio'
     throw new Error(
-      `Ja ha ${ocupadas.length} tarefa(s) em execucao ${onde} (limite ${opcoes.limite}): ` +
+      `Ja ha ${contadas} tarefa(s) em execucao ${onde} (limite ${opcoes.limite}${opcoes.porWorktree ? '' : '; fatias do mesmo epico contam como uma'}): ` +
       `${ocupadas.map((r) => `${r.tarefa} em ${descreverDono(r)}`).join('; ')}. Feche ou pause antes de abrir outra.`,
     )
   }
@@ -218,7 +242,7 @@ export function reservar(raiz: string, tarefa: string, opcoes: OpcoesDeReserva):
     exigirIniciado(pasta)
     const existente = impedimentoDaReserva(listarReservas(pasta), id, tarefa, opcoes)
     if (existente) return { reserva: existente, reaproveitada: true }
-    const reserva: Reserva = { tarefa, worktree: id.gitDir, caminho: id.caminho, ramo: id.ramo, desde: agora().log, operacao: opcoes.operacao }
+    const reserva: Reserva = { tarefa, worktree: id.gitDir, caminho: id.caminho, ramo: id.ramo, desde: agora().log, operacao: opcoes.operacao, epico: opcoes.epico ?? null }
     writeFileSync(arquivoDaReserva(pasta, tarefa), JSON.stringify(reserva, null, 2) + '\n', { flag: 'wx' })
     return { reserva, reaproveitada: false }
   })
@@ -361,7 +385,7 @@ export function migrar(raiz: string, donos: Record<string, string> = {}): Result
 /** Linhas de recuperacao, usadas pelo `posse listar` e pelo doctor. */
 export function problemasDaPosse(d: DiagnosticoDePosse): string[] {
   const linhas: string[] = []
-  if (!d.iniciado) linhas.push('registro de posse nao migrado: iniciar e retomar recusam ate rodar node mentor.mjs posse migrar')
+  if (!d.iniciado) linhas.push('registro de posse nao migrado: o proximo iniciar ou retomar migra; para escolher os donos antes, rode node mentor.mjs posse migrar')
   for (const r of d.orfas) linhas.push(`posse orfa de ${r.tarefa}: o worktree ${r.caminho} nao existe mais. Libere com node mentor.mjs posse liberar ${r.tarefa} --motivo "..."`)
   for (const r of d.interrompidas) linhas.push(`posse de ${r.tarefa} sem execucao em ${r.caminho}: operacao interrompida. Rode o iniciar/retomar de novo la, ou node mentor.mjs posse liberar ${r.tarefa} --motivo "..."`)
   for (const c of d.copiasAntigas) linhas.push(`copia antiga: ${c.tarefa} aparece em execucao em ${c.caminhos.join(', ')} sem a posse; nao ocupa vaga`)

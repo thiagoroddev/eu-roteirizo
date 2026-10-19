@@ -6,13 +6,17 @@
  */
 
 import { useState, useEffect } from "react";
-import type { RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
+import type { ObservedTravelPath, ObservedTravelSample, RouteLeg, LabStop, NormalizedDelivery, WalkLegBreakdown, Coordinate } from "../../core/types";
 import type { WalkTotals } from "../../core/walkBreakdown";
 import { Info, X, AlertTriangle, Copy, Check, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { generateLegInspectionReport } from "../../core/exportReport";
 import { formatDuration } from "../../core/formatDuration";
+import { fingerprintObservedTravelPath, isObservedTravelLegEligible, type ObservedTravelSampleInput } from "../../core/observedTravelTime";
+import { compareKinematicLeg, REFERENCE_MOTORCYCLE_PROFILE } from "../../core/kinematicTravelTime";
+import { ObservedTravelDialog } from "./ObservedTravelDialog";
 import { copyToClipboard } from "../exportUtils";
+import { LAB_LABELS } from "../labels";
 import { formatFriendlyAddress } from "./labMapPopups";
 import { TIME_EVENT_LABELS, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "../../core/timeAudit";
 
@@ -65,6 +69,10 @@ export interface LegInspectorProps {
   readonly isStopExpanded?: boolean;
   readonly fromLabelOverride?: string;
   readonly toLabelOverride?: string;
+  readonly observedTravelSamples?: readonly ObservedTravelSample[];
+  readonly observedTravelPaths?: readonly ObservedTravelPath[];
+  readonly onSaveObservedTravelSample?: (sample: ObservedTravelSampleInput) => void | Promise<void>;
+  readonly onDeleteObservedTravelSample?: (measurementId: string) => void | Promise<void>;
 }
 
 const formatDist = (meters?: number): string => {
@@ -80,6 +88,9 @@ const formatEstimatedMinutes = (seconds?: number): string => {
   }
   return `${mins} min`;
 };
+
+const kinematicNumber = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const formatKinematicValue = (value: number | null, unit: string): string => (value === null ? "—" : kinematicNumber.format(value) + " " + unit);
 
 const googleMapsDirectionsUrl = (origin: Coordinate, destination: Coordinate, travelMode: "walking" | "driving"): string => {
   const params = new URLSearchParams({
@@ -118,10 +129,13 @@ export const LegInspector = ({
   isStopExpanded = false,
   fromLabelOverride,
   toLabelOverride,
+  observedTravelSamples = [],
+  observedTravelPaths = [],
+  onSaveObservedTravelSample,
+  onDeleteObservedTravelSample,
 }: LegInspectorProps) => {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
-
   useEffect(() => {
     setIsExpanded(initialExpanded);
   }, [initialExpanded]);
@@ -330,6 +344,8 @@ export const LegInspector = ({
   const isEstimated = leg.streetNames?.includes("Conexão Geodésica Estimada") || leg.status !== "connected";
   const vehicleFromCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[0] : undefined;
   const vehicleToCoordinate = leg.vehiclePathCoordinates.length > 1 ? leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1] : undefined;
+  const canShowObservedTime = isObservedTravelLegEligible(leg);
+  const kinematic = compareKinematicLeg(leg);
 
   // 1. Modo Contraído: Pílula compacta para navegação rápida sobre o mapa
   if (!isExpanded) {
@@ -404,7 +420,7 @@ export const LegInspector = ({
   return (
     <div className="h-[460px] p-3 rounded-lg border border-border bg-card shadow-2xl flex flex-col text-xs max-w-lg w-full animate-in fade-in duration-150">
       {/* Cabeçalho com Navegação Integrada e Ações */}
-      <div className="flex items-center justify-between border-b border-border pb-2 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 shrink-0">
         <div className="flex items-center gap-1.5 font-semibold text-foreground">
           <Info className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
           <div className="flex items-center gap-1">
@@ -439,6 +455,17 @@ export const LegInspector = ({
             {isCopied ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
             <span>{isCopied ? "Copiado!" : "Copiar"}</span>
           </Button>
+
+          {canShowObservedTime && (
+            <ObservedTravelDialog
+              key={JSON.stringify([leg.fromDeliveryId, leg.toDeliveryId, fingerprintObservedTravelPath(leg.vehiclePathCoordinates)])}
+              leg={leg}
+              samples={observedTravelSamples}
+              paths={observedTravelPaths}
+              onSave={onSaveObservedTravelSample}
+              onDelete={onDeleteObservedTravelSample}
+            />
+          )}
 
           <Button
             type="button"
@@ -535,6 +562,67 @@ export const LegInspector = ({
             </strong>
           </div>
         </div>
+
+        <section aria-labelledby="kinematic-travel-heading" className="rounded-lg border border-primary/30 bg-primary/5 p-2.5 flex flex-col gap-2">
+          <h4 id="kinematic-travel-heading" className="font-semibold text-foreground">
+            {LAB_LABELS.KINEMATIC_TRAVEL.TITLE}
+          </h4>
+          <p className="text-[10px] text-muted-foreground">
+            {LAB_LABELS.KINEMATIC_TRAVEL.ASSUMPTIONS(
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.maxSpeedKmh),
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.accelerationMps2),
+              kinematicNumber.format(REFERENCE_MOTORCYCLE_PROFILE.brakingMps2)
+            )}
+          </p>
+          {kinematic ? (
+            <>
+              <div className="rounded border border-border/50 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_EQUIVALENT}</h5>
+                <strong className="font-mono text-sm">{formatKinematicValue(kinematic.motorEquivalentSpeedKmh, "km/h")}</strong>
+                <p className="text-[10px] text-muted-foreground">
+                  {LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_MOVEMENT} {formatKinematicValue(kinematic.motorMovementSeconds, "s")}
+                </p>
+                {kinematic.motorEquivalentSpeedKmh === null && <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.MOTOR_UNAVAILABLE}</p>}
+              </div>
+              <div className="rounded border border-border/50 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.DYNAMIC_TIME}</h5>
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+                  <dt className="text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.MOVEMENT}</dt>
+                  <dd className="font-mono text-right">{formatKinematicValue(kinematic.movement.movementSeconds, "s")}</dd>
+                  <dt className="text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.PENALTIES}</dt>
+                  <dd className="font-mono text-right">{formatKinematicValue(kinematic.eventPenaltySeconds, "s")}</dd>
+                  <dt className="font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.TOTAL}</dt>
+                  <dd className="font-mono font-semibold text-right text-primary">{formatKinematicValue(kinematic.totalSeconds, "s")}</dd>
+                </dl>
+                {kinematic.eventPenaltySeconds === null && <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.EVENTS_UNAVAILABLE}</p>}
+                <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-border/40 pt-1 text-[10px] text-muted-foreground">
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.ACCELERATION}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.acceleration.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.acceleration.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.CRUISE}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.cruise.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.cruise.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.BRAKING}</dt>
+                  <dd className="text-right">
+                    {formatKinematicValue(kinematic.movement.braking.durationSeconds, "s")} · {formatKinematicValue(kinematic.movement.braking.distanceMeters, "m")}
+                  </dd>
+                  <dt>{LAB_LABELS.KINEMATIC_TRAVEL.PEAK_SPEED}</dt>
+                  <dd className="text-right">{formatKinematicValue(kinematic.movement.peakSpeedKmh, "km/h")}</dd>
+                </dl>
+              </div>
+              <div className="rounded border border-primary/20 bg-background/60 p-2 flex flex-col gap-1">
+                <h5 className="text-[11px] font-semibold">{LAB_LABELS.KINEMATIC_TRAVEL.DYNAMIC_EQUIVALENT}</h5>
+                <strong className="font-mono text-sm text-primary">{formatKinematicValue(kinematic.equivalentSpeedKmh, "km/h")}</strong>
+                <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.EQUIVALENCE_NOTE}</p>
+              </div>
+              <p className="text-[10px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.LIMITS}</p>
+            </>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.UNAVAILABLE}</p>
+          )}
+        </section>
 
         {/* Parcelas e linha do tempo do trecho: A* por tempo (TASK-RF-091) ou Valhalla, lidas do trace_attributes (TASK-BG-063) */}
         {leg.timeBreakdown && (

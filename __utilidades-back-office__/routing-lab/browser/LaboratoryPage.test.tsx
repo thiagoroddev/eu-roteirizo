@@ -1,20 +1,23 @@
 import { generateScenario, GENERATOR_CONFIG_FORMAT } from "../core/scenarioGenerator";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
 import "fake-indexeddb/auto";
 import { LaboratoryPage } from "./LaboratoryPage";
-import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions } from "./storage";
+import L from "leaflet";
+import { clearActiveLabSession, saveActiveLabSession, loadLabAssumptions, saveLabAssumptions, getScenario, saveLabRun } from "./storage";
 import { PRESET_MODELED_TIME } from "../formulas/presets";
+import { createIndividualScenario } from "../core/scenario";
 import { generateSyntheticScenario } from "./syntheticScenarios";
 import { DEFAULT_DEMO_SCENARIO } from "./demoScenario";
 import { parseScenarioJson } from "./scenarioImport";
-import type { LabRunAttempt, LabRunManifest } from "../core/manifest";
+import { computeScenarioFingerprint, createLabRunManifest, type LabRunAttempt, type LabRunManifest } from "../core/manifest";
+import { exportExperimentPackage, importExperimentPackage } from "./importExport";
 import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
 import { getCachedGraph, loadRoadGraph } from "../../../src/services/graphCache";
 import { fixtureCandidate, fixtureHumanStart, fixtureHumanStops, fixtureReference, fixtureReferenceAttempt, fixtureScenario } from "./__fixtures__/referenceAttempt";
 import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
-import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
+import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type RouteLeg } from "../core/types";
 import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
 
 const mapMethods = {
@@ -22,6 +25,7 @@ const mapMethods = {
   fitBounds: vi.fn().mockReturnThis(),
   panTo: vi.fn().mockReturnThis(),
   remove: vi.fn(),
+  mouseEventToLatLng: vi.fn((event: MouseEvent) => ({ lat: event.clientY, lng: event.clientX })),
   on: vi.fn().mockReturnThis(),
   off: vi.fn().mockReturnThis(),
   invalidateSize: vi.fn().mockReturnThis(),
@@ -56,7 +60,9 @@ vi.mock("leaflet", () => ({
     })),
     divIcon: vi.fn(() => ({})),
     polyline: vi.fn(() => ({
-      addTo: vi.fn(),
+      addTo: vi.fn().mockReturnThis(),
+      setLatLngs: vi.fn().mockReturnThis(),
+      remove: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
       bindTooltip: vi.fn().mockReturnThis(),
       bindPopup: vi.fn().mockReturnThis(),
@@ -65,6 +71,15 @@ vi.mock("leaflet", () => ({
 }));
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
+
+const findLatestRulerPolylineCallIndex = () => {
+  const calls = vi.mocked(L.polyline).mock.calls;
+  for (let index = calls.length - 1; index >= 0; index -= 1) {
+    const options = calls[index]?.[1];
+    if (options?.color === "#f97316" && options.dashArray === "6 6") return index;
+  }
+  return -1;
+};
 
 vi.mock("../../../src/services/graphCache", () => ({
   CACHE_COVERAGE_MARGIN_METERS: 150,
@@ -1284,5 +1299,191 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     expect(screen.getByText(/Parada #1 — Rua Maria Quitéria/i)).toBeDefined();
     expect(screen.getByText(/Parada #2 — Rua Visconde de Pirajá/i)).toBeDefined();
     expect(screen.queryByText(/Parada #44/i)).toBeNull();
+  });
+
+  it("salva observação sem invalidar ou reexecutar a tentativa e mantém exportações corrente e histórica separadas", async () => {
+    const scenario = createIndividualScenario({
+      id: "scenario-observed-page",
+      title: "Cenário observado",
+      deliveries: [
+        { pointId: "a", coordinate: { lat: -22.98, lng: -43.2 } },
+        { pointId: "b", coordinate: { lat: -22.979, lng: -43.199 } },
+      ],
+    });
+    const eligibleLeg: RouteLeg = {
+      fromDeliveryId: null,
+      toDeliveryId: scenario.deliveries[0].id,
+      vehiclePathCoordinates: [
+        { lat: -22.981, lng: -43.201 },
+        { lat: -22.98, lng: -43.2 },
+      ],
+      vehicleDistanceMeters: 160,
+      vehicleDurationSeconds: 24,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua de teste"],
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const attempt = {
+      attemptId: "attempt-observed-page",
+      recipeId: "nearest-neighbor-road-v1",
+      recipeName: "Vizinho Mais Próximo",
+      recipeVersion: "1.0.0",
+      status: "completed",
+      validity: "valid",
+      routeSequence: scenario.importedOrder,
+      legs: [eligibleLeg],
+      score: 100,
+      operationsUsed: 1,
+      stepsUsed: 1,
+      durationMs: 10,
+    } as LabRunAttempt;
+    const manifest = createLabRunManifest({
+      runId: "run-observed-page",
+      scenario,
+      roadGraphFingerprint: "graph-observed-page",
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      status: "completed",
+      attempts: [attempt],
+    });
+    const startRun = vi.fn();
+    const reevaluateRun = vi.fn();
+    const initialFingerprint = computeScenarioFingerprint(scenario);
+
+    mockLabRunnerOverride = { status: "completed", manifest, startRun, reevaluateRun, setManifest: vi.fn() };
+    await saveLabRun(manifest);
+    saveActiveLabSession({
+      scenario,
+      endpoints: { start: { kind: "free" }, end: { kind: "free" } },
+      formula: PRESET_MODELED_TIME,
+      selectedRecipeIds: [],
+      manifest: null,
+    });
+    render(<LaboratoryPage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /detalhes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /registrar tempo observado/i }));
+    fireEvent.change(screen.getByLabelText(/duração observada \(segundos\)/i), { target: { value: "29.5" } });
+    fireEvent.click(screen.getByLabelText(/confirmei que segui o caminho exibido/i));
+    fireEvent.click(screen.getByRole("button", { name: /salvar tempo observado/i }));
+
+    await waitFor(async () => {
+      expect((await getScenario(scenario.id))?.observedTravelPaths?.[0].samples[0].durationSeconds).toBe(29.5);
+    });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByText("29,5 s")).toBeNull();
+    const currentScenario = await getScenario(scenario.id);
+    expect(currentScenario).toBeDefined();
+    expect(computeScenarioFingerprint(currentScenario!)).toBe(initialFingerprint);
+    expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
+    expect(startRun).not.toHaveBeenCalled();
+    expect(reevaluateRun).not.toHaveBeenCalled();
+    expect(manifest.attempts[0]?.score).toBe(100);
+    expect(screen.getByRole("region", { name: /calibração com tempos observados/i })).toBeDefined();
+    expect(screen.getByText(/1 \/ 1 trechos com correspondência/)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Baixar Dossiê \(\.md\)/i }));
+    const [, reportContent] = downloadFileMock.mock.calls.at(-1) as [string, string];
+    expect(reportContent).toContain("Observações atuais da sessão");
+    expect(reportContent).toContain("29,5 s");
+    expect(manifest.scenario?.observedTravelPaths).toBeUndefined();
+
+    const currentExport = importExperimentPackage(exportExperimentPackage(manifest, currentScenario!));
+    const historicalExport = importExperimentPackage(exportExperimentPackage(manifest, manifest.scenario!));
+    expect(currentExport.scenario.observedTravelPaths).toEqual(currentScenario?.observedTravelPaths);
+    expect(historicalExport.scenario.observedTravelPaths).toBeUndefined();
+
+    fireEvent.click(screen.getByText("Histórico"));
+    const historyCard = await screen.findByTestId("history-card-run-observed-page");
+    fireEvent.click(within(historyCard).getByTitle("Carregar para a bancada"));
+    await waitFor(() => expect(screen.getByText(/1 \/ 1 trechos com correspondência/)).toBeDefined());
+    expect(screen.queryByText("29,5 s")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar tempo observado" }));
+    await waitFor(() => expect(within(screen.getByRole("dialog")).getAllByText("29,5 s")).toHaveLength(2));
+  });
+
+  it("uses latest created point regardless of selection and advances origin after adding", () => {
+    render(<LaboratoryPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+
+    const addPointAt = (lat: number, lng: number) => {
+      const clickCalls = vi.mocked(mapMethods.on).mock.calls.filter(([event]) => event === "click");
+      const onMapClick = clickCalls.at(-1)?.[1] as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined;
+      expect(onMapClick).toBeDefined();
+      act(() => onMapClick!({ latlng: { lat, lng } }));
+    };
+
+    addPointAt(-22.9701, -43.1901);
+    addPointAt(-22.9801, -43.2001);
+    fireEvent.click(screen.getByLabelText("Ponto anterior"));
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    const cursor = { lat: -22.975, lng: -43.195 };
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+
+    const firstRulerIndex = findLatestRulerPolylineCallIndex();
+    expect(firstRulerIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[firstRulerIndex]?.[0]).toEqual([
+      [-22.9801, -43.2001],
+      [cursor.lat, cursor.lng],
+    ]);
+
+    addPointAt(-22.9851, -43.2051);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 121, clientY: 81 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 121, clientY: 81 }));
+
+    const latestRulerIndex = findLatestRulerPolylineCallIndex();
+    expect(latestRulerIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[latestRulerIndex]?.[0]).toEqual([
+      [-22.9851, -43.2051],
+      [cursor.lat, cursor.lng],
+    ]);
+  });
+
+  it("clears ruler on disable, clear, cancel, and last point removal", () => {
+    render(<LaboratoryPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+
+    const addPointAt = (lat: number, lng: number) => {
+      const clickCalls = vi.mocked(mapMethods.on).mock.calls.filter(([event]) => event === "click");
+      const onMapClick = clickCalls.at(-1)?.[1] as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined;
+      expect(onMapClick).toBeDefined();
+      act(() => onMapClick!({ latlng: { lat, lng } }));
+    };
+
+    addPointAt(-22.9701, -43.1901);
+    addPointAt(-22.9801, -43.2001);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue({ lat: -22.975, lng: -43.195 } as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    expect(screen.getByRole("status", { name: /Distância em linha reta/i })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Limpar todos/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeDisabled();
+
+    addPointAt(-22.9701, -43.1901);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    fireEvent.click(screen.getByRole("button", { name: /Remover este ponto da criação/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+
+    addPointAt(-22.9701, -43.1901);
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    act(() => fireEvent.pointerDown(mapRegion, { button: 2, buttons: 2, clientX: 120, clientY: 80 }));
+    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    fireEvent.click(screen.getByRole("button", { name: /Cancelar Criação/i }));
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+    expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeDisabled();
+    expect(screen.queryByRole("status", { name: /Distância em linha reta/i })).toBeNull();
   });
 });

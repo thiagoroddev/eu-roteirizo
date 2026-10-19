@@ -1094,5 +1094,91 @@
     "criado_em": "06/10/26 15:21",
     "implementado_em": null,
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-72",
+    "tipo": "RF",
+    "enunciado": "Medir em tempo real a distância em linha reta entre o último ponto criado e o cursor no mapa durante a criação do romaneio",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Com a régua ativada e ao menos um ponto criado, exibir a distância geodésica do último ponto criado até o cursor",
+      "Identificar explicitamente a medida como distância em linha reta, distinta da distância viária",
+      "Ao criar outro ponto, usar esse ponto como nova origem da régua",
+      "Desativar a régua ou limpar/cancelar a criação remove a prévia",
+      "A movimentação do cursor não solicita roteamento nem altera paradas"
+    ],
+    "tarefas": [
+      "TASK-RF-102"
+    ],
+    "adr": null,
+    "criado_em": "18/10/26 04:25",
+    "implementado_em": "18/10/26 05:42",
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-73",
+    "tipo": "RF",
+    "enunciado": "Registrar tempos observados de percursos veiculares no Laboratório",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Permitir registrar manualmente uma duração medida externamente para um trecho viário inspecionado, em segundos, com contexto mínimo da observação",
+      "Vincular cada observação à geometria dirigida identificável do percurso, à procedência e ao perfil/condições declarados, distinguindo rotas diferentes entre os mesmos extremos",
+      "Persistir observações localmente e preservá-las no pacote exportado/importado do Laboratório; pacotes antigos sem observações continuam válidos",
+      "Exibir medições separadas das previsões e impedir que alterem custos, score, elegibilidade, ranking ou cálculo de rotas",
+      "Aceitar apenas duração finita e positiva e percurso confirmado; não tratar como comparável uma medição sem identidade de caminho suficiente"
+    ],
+    "tarefas": [
+      "TASK-RF-103"
+    ],
+    "adr": null,
+    "criado_em": "18/10/26 06:07",
+    "implementado_em": "18/10/26 08:41",
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-74",
+    "tipo": "RF",
+    "enunciado": "Comparar previsões do Laboratório com tempos observados",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Comparar uma previsão somente quando o trecho veicular for conectado, comprovado pela rede e coincidir com a observação por fingerprint geométrico dirigido e IDs de origem/destino",
+      "Exibir previsão, resumo das amostras observadas, erro com sinal em segundos e percentual, quantidade e faixa das amostras, separando perfis e condições declaradas diferentes",
+      "Apresentar cobertura e indicadores de erro por tentativa em área separada do ranking, e omitir resumo agregado quando houver menos de duas geometrias observadas distintas no mesmo contexto",
+      "Incluir a comparação e seus limites no relatório de inspeção/rodada sem alterar os snapshots históricos, custos, score, elegibilidade, ranking ou rotas"
+    ],
+    "tarefas": [
+      "TASK-RF-104"
+    ],
+    "adr": null,
+    "criado_em": "18/10/26 08:48",
+    "implementado_em": "18/10/26 11:05",
+    "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-75",
+    "tipo": "RF",
+    "enunciado": "Calcular referência cinemática e velocidades equivalentes no inspetor do Laboratório",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "implementado",
+    "criterios_aceite": [
+      "Calcular o movimento de cada trecho com aceleração, cruzeiro e frenagem sob hipóteses explícitas",
+      "Somar uma única vez as parcelas temporais de eventos do motor e excluir proteções fora do tempo",
+      "Mostrar velocidades constantes equivalentes usando somente tempos de movimento do motor e do modelo cinemático",
+      "Exibir o cálculo automaticamente e manter registros observados apenas no modal acionado no cabeçalho"
+    ],
+    "tarefas": [
+      "TASK-RF-105"
+    ],
+    "adr": null,
+    "criado_em": "18/10/26 11:06",
+    "implementado_em": "18/10/26 13:44",
+    "pendente_de_validacao": false
   }
 ]

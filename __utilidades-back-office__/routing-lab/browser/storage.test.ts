@@ -25,6 +25,8 @@ import {
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS } from "../core/types";
 import { createIndividualScenario } from "../core/scenario";
 import { createLabRunManifest, type LabRunManifest } from "../core/manifest";
+import { addObservedTravelSample } from "../core/observedTravelTime";
+import type { RouteLeg } from "../core/types";
 import { PRESET_VEHICLE_DISTANCE } from "../formulas/presets";
 import { openDB } from "idb";
 
@@ -81,6 +83,70 @@ describe("browser/storage.ts - Persistência Isolada em IndexedDB", () => {
     resetQuotaStatus();
     expect(isStorageQuotaExceeded()).toBe(false);
     await clearLabDatabase();
+  });
+
+  it("persiste e recupera amostras observadas no cenário", async () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: null,
+      toDeliveryId: scenario.deliveries[0].id,
+      vehiclePathCoordinates: [
+        { lat: -22.95, lng: -43.19 },
+        { lat: -22.951, lng: -43.191 },
+      ],
+      vehicleDistanceMeters: 150,
+      vehicleDurationSeconds: 25,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua Local"],
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const observedScenario = {
+      ...scenario,
+      observedTravelPaths: addObservedTravelSample([], leg, {
+        measurementId: "storage-measurement",
+        durationSeconds: 28.25,
+        observedAt: "2026-10-18T12:00:00.000Z",
+        followedDisplayedPath: true,
+      }),
+    };
+
+    await saveScenario(observedScenario);
+
+    expect(await getScenario(scenario.id)).toEqual(observedScenario);
+    const database = await openLabDatabase();
+    expect([...database.objectStoreNames].sort()).toEqual(Object.values(LAB_STORES).sort());
+    database.close();
+  });
+
+  it("preserva tempos observados ao salvar uma rodada posterior do mesmo cenário", async () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: null,
+      toDeliveryId: scenario.deliveries[0].id,
+      vehiclePathCoordinates: [
+        { lat: -22.95, lng: -43.19 },
+        { lat: -22.951, lng: -43.191 },
+      ],
+      vehicleDistanceMeters: 150,
+      vehicleDurationSeconds: 25,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua Local"],
+      evidence: { source: "network", category: "network", providerId: "test-network", isNetworkProven: true, isCoincident: false },
+    };
+    const observedScenario = {
+      ...scenario,
+      observedTravelPaths: addObservedTravelSample([], leg, {
+        measurementId: "preserve-measurement",
+        durationSeconds: 31,
+        observedAt: "2026-10-18T12:00:00.000Z",
+        followedDisplayedPath: true,
+      }),
+    };
+
+    await saveScenario(observedScenario);
+    await saveLabRun(manifest);
+
+    expect((await getScenario(scenario.id))?.observedTravelPaths).toEqual(observedScenario.observedTravelPaths);
   });
 
   it("salva, recupera, lista e deleta uma rodada experimental no banco do laboratório", async () => {

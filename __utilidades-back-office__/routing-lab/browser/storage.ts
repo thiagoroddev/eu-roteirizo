@@ -88,9 +88,25 @@ export async function saveLabRun(manifest: LabRunManifest): Promise<void> {
   }
   try {
     const db = await openLabDatabase();
-    await db.put(LAB_STORES.RUNS, manifest);
-    if (manifest.scenario) {
-      await db.put(LAB_STORES.SCENARIOS, manifest.scenario);
+    const stores = manifest.scenario ? [LAB_STORES.RUNS, LAB_STORES.SCENARIOS] : [LAB_STORES.RUNS];
+    const tx = db.transaction(stores, "readwrite");
+    try {
+      await tx.objectStore(LAB_STORES.RUNS).put(manifest);
+      if (manifest.scenario) {
+        const scenarios = tx.objectStore(LAB_STORES.SCENARIOS);
+        const storedScenario = await scenarios.get(manifest.scenario.id);
+        const scenarioToSave = storedScenario?.observedTravelPaths?.length ? { ...manifest.scenario, observedTravelPaths: storedScenario.observedTravelPaths } : manifest.scenario;
+        await scenarios.put(scenarioToSave);
+      }
+      await tx.done;
+    } catch (err: unknown) {
+      try {
+        tx.abort();
+      } catch {
+        // A transação pode já ter sido encerrada automaticamente pelo IndexedDB.
+      }
+      await tx.done.catch(() => undefined);
+      throw err;
     }
     inMemoryFallbackRuns.delete(manifest.runId);
   } catch (err: unknown) {

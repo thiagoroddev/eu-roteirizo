@@ -389,10 +389,11 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const EXIGE_VERSIONAMENTO: Fase[] = ['construcao', 'pre-lancamento', 'producao', 'manutencao']
   if (fase && EXIGE_VERSIONAMENTO.includes(fase)) {
     const v = ctx['versionamento'] as Record<string, unknown> | undefined
-    const nulos = v
-      ? Object.entries(v).filter(([k, x]) => !k.startsWith('_') && k !== 'esteira_barra' && x === null).map(([k]) => k)
-      : []
-    if (!v || nulos.length === Object.keys(v ?? {}).length - 1) {
+    // Chaves com padrao no esquema (opcoes, nao declaracao) nao contam: com elas, nada seria "nao declarado".
+    const COM_PADRAO = ['esteira_barra', 'worktree_por_tarefa', 'fechar_inclui_push']
+    const declaraveis = Object.entries(v ?? {}).filter(([k]) => !k.startsWith('_') && !COM_PADRAO.includes(k))
+    const nulos = declaraveis.filter(([, x]) => x === null).map(([k]) => k)
+    if (!v || nulos.length === declaraveis.length) {
       linhas.push({ estado: 'bloqueio', texto: `versionamento nao declarado, e a fase "${fase}" ja exige (processos/entrega.md)` })
     } else if (nulos.length) {
       linhas.push({ estado: 'atencao', texto: `versionamento incompleto: ${nulos.join(', ')}` })
@@ -493,8 +494,13 @@ function processo(ctx: Contexto, tarefas: Tarefa[]): Linha[] {
   const restricoesReconf = coletarRestricoesReconfirmadas(tarefas)
   const pastaAdrs = relativo(c.adr)
   for (const r of restricoesReconf) {
-    // Restricao resolvida por ADR da pasta nao conta mais para a regra M3 (TASK-CHORE-071).
-    if (adrQueResolve(c, r.restricao)) continue
+    // Restricao resolvida por ADR da pasta nao conta mais para a regra M3 (TASK-CHORE-071): sem
+    // aviso, mas com a linha que diz qual ADR resolveu.
+    const resolvidaPor = adrQueResolve(c, r.restricao)
+    if (resolvidaPor) {
+      if (r.contagem >= 2) linhas.push({ estado: 'ok', texto: `restricao "${r.restricao}" com ${r.contagem} reconfirmacoes possui ADR vinculada (${resolvidaPor})` })
+      continue
+    }
     if (r.contagem === 2) {
       linhas.push({
         estado: 'atencao',

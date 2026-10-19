@@ -135,6 +135,26 @@ export interface RouteLeg {
   readonly timeEvents?: readonly TimeEvent[];
 }
 
+/** A manually entered field measurement tied to a specific displayed vehicle path. */
+export interface ObservedTravelSample {
+  readonly measurementId: string;
+  readonly durationSeconds: number;
+  readonly observedAt: string;
+  readonly followedDisplayedPath: true;
+  readonly vehicleProfile?: string;
+  readonly conditionsNotes?: string;
+}
+
+/** A directed route geometry and its independent observed travel samples. */
+export interface ObservedTravelPath {
+  readonly schemaVersion: 1;
+  readonly fingerprint: string;
+  readonly fromDeliveryId: string | null;
+  readonly toDeliveryId: string | null;
+  readonly coordinates: readonly Coordinate[];
+  readonly samples: readonly ObservedTravelSample[];
+}
+
 /** Quantidade e segundos de um tipo de parcela do tempo do veiculo (motor A* por tempo). */
 export interface TimeComponent {
   count: number;
@@ -401,6 +421,8 @@ export interface Scenario {
   readonly importOrigin?: "raw-manifest" | "configured-route" | "lab-experiment" | "synthetic";
   /** Packages of the import without a usable coordinate, kept out of the deliveries (TASK-BG-057). Absent = none. */
   readonly unlocatedPackageCount?: number;
+  /** Local field measurements, kept separate from solver estimates and operational inputs. */
+  readonly observedTravelPaths?: readonly ObservedTravelPath[];
 }
 
 export interface RunManifest {

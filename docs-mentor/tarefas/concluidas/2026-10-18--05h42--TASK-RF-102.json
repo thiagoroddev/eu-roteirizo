@@ -1,0 +1,349 @@
+{
+  "id": "TASK-RF-102",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Régua geodésica interativa no criador de romaneios do Lab",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "G"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-72",
+  "requisitos": [
+    "RF-72"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "18/10/26 04:26",
+  "iniciada_em": "18/10/26 04:27",
+  "commit_base": "8849b30ce205c683baf3dfeec7a61b654b649400",
+  "concluida_em": "18/10/26 05:42",
+  "plano": {
+    "versao": 2,
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com a régua ativada e ao menos um ponto criado, pressionar e arrastar o botão direito atualiza em metros a distância geodésica até o último ponto criado em ordem de criação.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > uses right-button drag to measure and prevents the browser context menu"
+      },
+      {
+        "texto": "Identificar claramente a medida como linha reta e oferecer controle acessível para ativar e desativar a régua; sem ponto criado, não mostrar distância.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx > shows live ruler toggle and labels distance as straight-line"
+      },
+      {
+        "texto": "Selecionar um ponto antigo não altera a origem; adicionar um novo ponto cria apenas uma parada e passa a usá-lo como nova origem.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > uses latest created point regardless of selection and advances origin after adding"
+      },
+      {
+        "texto": "Desativar a régua, remover o último ponto, limpar os pontos ou cancelar a criação remove a linha e a leitura anteriores.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > clears ruler on disable, clear, cancel, and last point removal"
+      },
+      {
+        "texto": "O arrasto de medição atualiza somente a prévia: não cria paradas, não pede rota/A* e não faz chamadas de rede.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > pointermove updates preview without adding points or invoking routing/network"
+      },
+      {
+        "texto": "Atualizações da distância e ativação/desativação da régua preservam o enquadramento manual; o mapa só reenquadra quando os pontos criados mudam.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > preserves the user's map zoom when the ruler distance updates"
+      }
+    ],
+    "pedido_original": "precisaria incrementar, colocar uma funcionalidade que eu pressione e mostra a distância do último ponto criado em tempo real.",
+    "solucao_sugerida": "Adicionar ao criador de romaneios um controle de régua que, quando ativado, mostra a distância do último ponto criado até o cursor do mapa em tempo real.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Reutilizar eventos e polilinha do Leaflet com a função Haversine já existente no projeto.",
+        "pegaria_o_caso": "Sim. Produz uma distância geodésica local e uma prévia visual sem consulta a roteamento; só resta integrar controle, estado e ciclo de vida dos eventos.",
+        "custo": "Sem dependência ou licença nova; requer uma pequena camada de interação e testes no Lab."
+      },
+      {
+        "pratica": "Usar @turf/distance (MIT) para a distância geodésica e Turf para a geometria da linha.",
+        "pegaria_o_caso": "Sim para o cálculo, mas não para o controle da régua, os eventos Leaflet, a linha temporária nem a limpeza do estado.",
+        "custo": "Adiciona dependência e implementação de interface sem vantagem sobre o helper Haversine já disponível."
+      },
+      {
+        "pratica": "Consultar um serviço de rotas como OSRM a cada movimento para medir a distância pela rua.",
+        "pegaria_o_caso": "Não para esta régua: responde distância de rede, que é diferente da medida em linha reta solicitada, e depende de consultas assíncronas.",
+        "custo": "Exige serviço/rede, debounce/cache e tratamento de respostas obsoletas; aumenta latência e custo operacional."
+      }
+    ],
+    "problema_canonico": "sem nome canonico",
+    "discordancia": {
+      "o_que_faria_diferente": "Consideraria um modo posterior de fixar uma distância-alvo e posicionar o próximo ponto nessa distância; ele resolve diretamente o controle de espaçamento, mas pede uma interação de arraste/orientação diferente. Para esta fatia, manter a leitura ao cursor é menor e já permite calibrar o espaçamento.",
+      "o_que_preocupa": "A distância geodésica pode ser confundida com o caminho de rua, e handlers de ponteiro podem conflitar com pan/zoom ou deixar uma prévia obsoleta ao cancelar. Rótulo explícito, camada temporária isolada, limpeza do handler e teste manual em toque reduzem esses riscos.",
+      "o_que_existe_pronto_80_porcento": "Leaflet já fornece eventos de mapa e polilinhas, e src/utils/routing/geo.ts já fornece Haversine; @turf/distance também oferece cálculo geodésico, mas não agrega à fórmula existente."
+    },
+    "estado_da_arte": {
+      "implementacoes_consolidadas": [
+        "Leaflet 1.x (BSD-2-Clause; licença oficial: https://github.com/Leaflet/Leaflet/blob/main/LICENSE): eventos de mapa e polilinhas; já integrado no Lab.",
+        "@turf/distance (MIT; licença oficial: https://github.com/Turfjs/turf/blob/master/LICENSE): distância geodésica modular; não cobre a interação Leaflet.",
+        "OSRM backend (BSD-2-Clause; https://github.com/Project-OSRM/osrm-backend) e API de rota (https://github.com/Project-OSRM/osrm-backend/blob/master/docs/http.md): distância viária por rota, exige infraestrutura ou endpoint e não serve à prévia geodésica local."
+      ],
+      "motivo_descarte": "Adota-se Leaflet porque já é o mapa do Lab. Turf é descartado por duplicar o helper Haversine já existente. OSRM é descartado porque mede caminho pela rede, exige rede e seria inadequado a atualizações por movimento do cursor.",
+      "o_que_resta_construir": "Controle acessível, derivação da origem pelo último ponto em ordem de criação, handler pointermove com limpeza, linha temporária isolada, leitura arredondada em metros, integração de estado e testes de componente/página."
+    },
+    "custo_de_oportunidade": {
+      "o_que_existe_pronto": "Leaflet, seus eventos/polilinhas e a função Haversine existente no projeto.",
+      "custo_estimado": "Sem custo de licença ou serviço adicional; as bibliotecas consideradas são permissivas e nenhuma dependência será adicionada.",
+      "dependencias_ou_infra": "Nenhuma nova. Turf seria uma dependência redundante; OSRM exigiria chamadas/infraestrutura que esta interação não precisa.",
+      "tempo_substituido": "Estimativa grosseira de 0,5 a 1 semana de desenvolvimento poupada por reutilizar o mapa, a linha e o cálculo geodésico em vez de montar essa base do zero; a integração e validação específicas continuam necessárias."
+    },
+    "impacto": "Mudança aditiva no criador de romaneios do routing-lab. Estado e linha são temporários; coordenadas persistidas, distâncias viárias, cálculo de rotas, custos e resultados dos solvers permanecem nos fluxos existentes.",
+    "riscos": [
+      "Operador interpretar distância em linha reta como distância viária; mitigar com rótulo persistente e visual distinto.",
+      "Atualizações frequentes causarem rerender excessivo; limitar atualização visual a requestAnimationFrame e mudança no metro exibido.",
+      "Movimento interferir em pan/zoom/toque ou manter handler/camada após desativar/cancelar; validar em navegador e tela touch e limpar recursos no ciclo de vida.",
+      "Confundir o ponto selecionado com o último criado; derivar a origem de creationPoints[creationPoints.length - 1]."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "O pedido é controlar a distância entre pontos do romaneio. A prévia geodésica em linha reta, com Haversine e Leaflet já existentes, atende esse controle em sete arquivos mantidos entre UI e testes. Calcular rota a cada movimento seria mais caro e mudaria a medida; animação e simulador não são necessários para esta fatia.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "meio": "testes_automatizados",
+      "o_teste_cobre": "Origem, atualização da linha/valor, alternância, limpeza de estado, um único ponto por clique e ausência de chamadas de roteamento/rede.",
+      "por_que_nao_basta": "Testes DOM não comprovam gestos reais de pan/zoom nem o comportamento de toque na tela do mapa.",
+      "porque_nao_automatizado": null,
+      "roteiro": "Após os gates automatizados, abrir o modo Lab no navegador e no dispositivo/tamanho touch disponível; ativar a régua, criar pontos em sequência, mover/arrastar o ponteiro, selecionar um ponto antigo, confirmar outro ponto, desativar, remover, limpar e cancelar. Conferir pan/zoom, origem da linha, leitura em metros, ausência de parada extra e separação visual da distância viária na Inspeção de trecho.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": {
+      "o_que_esta_fatia_ensinou_sobre_o_epico": "A régua controla a separação geodésica entre pontos, mas não mede o percurso viário nem o tempo real. A calibração continuará precisando de observações em trechos e da comparação dessas medições com os valores dos solvers; esta fatia não fornece evidência que justifique um simulador.",
+      "o_que_esta_fatia_entrega": "No criador de romaneios, um controle acessível mostra em metros a distância em linha reta entre o último ponto criado e o cursor, com linha temporária no Leaflet e sem roteamento ou chamadas de rede por movimento.",
+      "a_direcao_se_mantem": true,
+      "porque": "A régua é a primeira referência espacial para montar instâncias de calibração no Lab. Ela completa a preparação dos pontos; as fatias seguintes ainda são necessárias para registrar tempos observados e comparar esses tempos com as estimativas dos solvers. O plano geral continua adequado."
+    },
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-013",
+        "diretriz": ".mentor/processos/laboratorio.md; docs-mentor/padroes-de-stack/leaflet.md",
+        "aplicacao": "Manter esta implementação no routing-lab, reutilizar Leaflet e manter testes sem rede externa; pointermove não aciona roteamento."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "Leaflet map.on/map.off e camada de marcadores em browser/components/LaboratoryMap.tsx",
+        "src/utils/routing/geo.ts > haversine(a, b), retorna metros",
+        "browser/components/ScenarioCreatorCard.tsx e LAB_LABELS em browser/labels.ts",
+        "browser/LaboratoryPage.tsx já centraliza creationPoints, selectedCreationIndex e onAddCreationPoint",
+        "browser/components/LaboratoryMap.test.tsx, ScenarioCreatorCard.test.tsx e browser/LaboratoryPage.test.tsx"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Obrigatória para registrar escopo, alternativas e critérios de aceitação.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Controle e leitura acessíveis sobre uma interface de mapa.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Distinguir movimento de ponteiro de clique, roteamento e atualização correta da origem.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "P",
+        "complexidade": "media",
+        "dimensao_dominante": "acoplamento",
+        "justificativa": "A investigação precisa separar eventos Leaflet, estado do criador e cálculo de rota já existente.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "media",
+        "dimensao_dominante": "validacao_discriminatoria",
+        "justificativa": "O principal risco é provar que a régua acompanha o último ponto, não conflita com gestos e se limpa em todos os encerramentos.",
+        "perfil_modelo": "geral",
+        "effort": "medio"
+      }
+    },
+    "documentos_herdados": [
+      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/fatias/a-regua-de-distancia.md"
+    ]
+  },
+  "gates": {
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": "18/10/26 05:18",
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-102\n\n\n... [10 linhas omitidas] ...\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2032217) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "executado_em": "18/10/26 05:20",
+      "commit_execucao": "8849b30ce205c683baf3dfeec7a61b654b649400",
+      "arvore_hash": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-102-testes-1792311623240.log",
+      "chave_cache": "eb4035cf544055282eaf52f0391ee08d69d3727abbf3efa0d46f3fe651e74d51",
+      "digest_insumos": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "vermelho_dispensado": null
+    },
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "18/10/26 05:19",
+      "commit_execucao": "8849b30ce205c683baf3dfeec7a61b654b649400",
+      "arvore_hash": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-102-tipos-1792311549213.log",
+      "chave_cache": "67f7410276b95f0bd65ad0fbf13b538af1af3b3468d45b1f9318e084585077b7",
+      "digest_insumos": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "18/10/26 05:19",
+      "commit_execucao": "8849b30ce205c683baf3dfeec7a61b654b649400",
+      "arvore_hash": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-102-lint-1792311577213.log",
+      "chave_cache": "1145855b21fb8040d5e5639b03808c871561e87d68b0c55df0f2566d6ca58717",
+      "digest_insumos": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "18/10/26 05:20",
+      "commit_execucao": "8849b30ce205c683baf3dfeec7a61b654b649400",
+      "arvore_hash": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-102-build-1792311641367.log",
+      "chave_cache": "dafd4fd51407b02df656a65fedfeddec2ea9f36f6789ee009b345f773448a51a",
+      "digest_insumos": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Usuário confirmou a validação manual da régua: arrasto com botão direito, distância atualizada, menu de contexto suprimido no mapa e zoom preservado.",
+      "executado_em": "18/10/26 05:41",
+      "commit_execucao": "8849b30ce205c683baf3dfeec7a61b654b649400",
+      "arvore_hash": "064bdffebe4f9d0851b1d87aa54fb57a4300f687",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "18/10/26 05:41",
+  "validacao_motivo": "Usuário confirmou a validação manual da régua: arrasto com botão direito, distância atualizada, menu de contexto suprimido no mapa e zoom preservado.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-18--05h42--TASK-RF-102--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio",
+    "sha256": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/README.md": "92a9de4be04a6f2171b5efcdbee294277bf0c28433f41e244f4e547251bd20fd",
+      "docs-mentor/rascunhos/planejamentos/2026-10-18--calibracao-de-tempos-referencia-no-laboratorio/fatias/a-regua-de-distancia.md": "f3faadf007eface378881f65cc83893d092f2ff2b0ca0b0e2731888841e19302"
+    }
+  },
+  "revisao_de_task": {
+    "em": "18/10/26 05:21",
+    "commit_base": "8849b30ce205c683baf3dfeec7a61b654b649400",
+    "digest_do_codigo": "147966e956527af0c955362870ecb219268a5379890be672073005f535744f62",
+    "duracao_ms": 6499,
+    "linhas_adicionadas": 545,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:idb",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Revisados os sete arquivos de código e teste listados pelo Mentor para TASK-RF-102: integração do estado da régua na LaboratoryPage, desenho geodésico e eventos de botão direito no LaboratoryMap, enquadramento baseado em mudanças reais dos pontos, controles e mensagens acessíveis do ScenarioCreatorCard, e testes unitários e integrados. Conferidos reuso, coesão, acoplamento, bordas, dados locais e RNFs. Gates finais de tipos, lint, testes e build aprovados; revisão manual no navegador confirmou leitura ao clicar com botão direito e ausência do menu de contexto. O arrasto físico contínuo aguarda validação do usuário.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "A régua geodésica da TASK-RF-102 foi implementada e validada no Laboratório: arrasto com botão direito mede desde o último ponto criado, suprime o menu de contexto, mantém a leitura ao soltar e preserva o zoom manual.",
+    "aprendizados": [
+      "Atualizações de interação no mapa não devem reenquadrar os pontos em todo rerender; o fitBounds precisa depender de mudanças reais na geometria criada.",
+      "A distância em linha reta é útil para posicionar amostras controladas, mas deve permanecer identificada separadamente da distância viária e do tempo calculado pela rota.",
+      "A validação manual do usuário confirmou a interação e o comportamento do zoom depois dos gates automatizados e da inspeção local no navegador."
+    ],
+    "limites_conhecidos": [
+      "A régua mede distância geodésica, não o percurso na malha viária; a distância de rua continua disponível após o cálculo normal da rota.",
+      "Esta fatia não grava tempos observados nem calibra a fórmula temporal dos solvers; essa suficiência depende das próximas medições planejadas no épico.",
+      "A linha visual atualiza em pointermove sem requestAnimationFrame; não se observou lentidão na validação realizada, mas dispositivos menos capazes podem justificar nova avaliação."
+    ]
+  }
+}
