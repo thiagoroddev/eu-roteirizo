@@ -1,0 +1,218 @@
+{
+  "id": "TASK-RF-111",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Comparativo pedestre com badge amarelo e overhead de parada na inspecao de trecho",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-76",
+  "requisitos": [
+    "RF-76"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "21/10/26 16:04",
+  "iniciada_em": "21/10/26 16:06",
+  "commit_base": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+  "concluida_em": "21/10/26 17:16",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx - Implementar card de comparativo pedestre com badge amarelo e detalhar tempo de transito + overhead de parada no grid veicular",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - Repassar stopOverheadSeconds e walkingSpeedMps das premissas para o LegInspector",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts - Adicionar constantes para comparativo pedestre e overhead em LAB_LABELS",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts - Incluir linha de comparativo pedestre consultivo no relatorio Markdown do trecho",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx - Testar exibicao do badge amarelo, metricas a pe continuas/ida-e-volta e overhead de parada",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts - Testar presenca da linha de comparativo a pe no relatorio de inspecao de trecho"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O card LegInspector exibe o bloco Caminhada Pedestre de Referencia contendo o badge amarelo Apenas Comparativo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > deve exibir o card de comparativo pedestre com badge amarelo e tempos calculados"
+      },
+      {
+        "texto": "O bloco exibe distancia a pe em metros, tempo continuo a pe e tempo de ida e volta ao veiculo",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > deve exibir o card de comparativo pedestre com badge amarelo e tempos calculados"
+      },
+      {
+        "texto": "O grid do veiculo detalha o tempo de transito somado ao overhead de parada veicular no destino",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > deve exibir o overhead de parada veicular somado ao tempo de transito viario"
+      },
+      {
+        "texto": "O relatorio Markdown copiado pelo botao Copiar inclui a linha de comparativo a pe consultivo",
+        "teste": "__utilidades-back-office__/routing-lab/core/exportReport.test.ts > deve incluir comparativo a pe consultivo no relatorio de inspecao de trecho"
+      },
+      {
+        "texto": "O bloco exibe feedback rapido comparativo indicando se a pe ida e volta seria mais rapido ou mais lento em relacao ao veiculo total",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx > deve exibir feedback rápido indicando que a pé seria mais rápido quando o veículo tem overhead de parada"
+      },
+      {
+        "texto": "100% de aprovacao na suite de testes do routing-lab e nos gates do Mentor",
+        "teste": "task gates TASK-RF-111"
+      }
+    ],
+    "pedido_original": "tem que ficar descataco em badg amaredo o que é apenas pra comparação, que não foi usado nos calculos. iguao card interno 'referencia com aceleração equivalente', sei que o que está alé é só pra consulta e comparação.",
+    "solucao_sugerida": "Destacar com badge amarelo que o comparativo e apenas para consulta e nao foi usado nos calculos, similar ao card interno de aceleracao equivalente.",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Tooltip ou texto discreto em rodape",
+        "pegaria_o_caso": "Resolveria a explicacao textual, mas nao daria a visibilidade imediata que o operador necessita para distinguir calculos reais de hipoteses de bancada.",
+        "custo": "Baixo, porem com alta taxa de ambiguidade cognitiva para o usuario."
+      },
+      {
+        "pratica": "Card destacado com border e badge tematico de alerta/informativo (Amber/Yellow)",
+        "pegaria_o_caso": "Resolve perfeitamente, estabelecendo um padrao visual consistente com o bloco de aceleracao cinematica de referencia ja existente.",
+        "custo": "Baixo e sem risco de regressao nos motores de roteamento."
+      }
+    ],
+    "problema_canonico": "Visual Differentiation of Calculated vs Reference Data (Information Design / UI Badging)",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "Componentes Badge e Card do Tailwind/shadcn ja presentes no projeto"
+    },
+    "impacto": "Modulo routing-lab (LegInspector, LaboratoryPage, labels, exportReport e respectivos testes)",
+    "riscos": [
+      "Risco nulo para os motores de roteirizacao, pois se trata de calculo puramente cosmetico na camada de apresentacao/inspeção."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram destaque visual amarelo para dados comparativos que nao foram usados nos calculos e explicitacao do overhead de parada na inspecao de trecho. Propoe-se um card de referencia pedestre em LegInspector com badge amarelo e repasse dos parametros operacionais existentes, mantendo os motores intactos e garantindo transparencia.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "21/10/26 16:59",
+      "commit_execucao": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+      "arvore_hash": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-111-tipos-1792612746578.log",
+      "chave_cache": "b22bf555d97f33fcd2dbf0a4b6e6b1812851e96e38081de07cf975d714fd3c5f",
+      "digest_insumos": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "21/10/26 16:59",
+      "commit_execucao": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+      "arvore_hash": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-111-lint-1792612782565.log",
+      "chave_cache": "daa9ffc5e2324ba65cc11893b5e53625805d8f7a2fb402fa9ccb8b55f45d0e9b",
+      "digest_insumos": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-111\n\nstdout | src/__tests__/pages/RoutesPage.test.tsx > RoutesPage > acende o chip das rotas com roteiro salvo (RN-21)\n... [4357 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-111/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-111/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-111/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "21/10/26 17:00",
+      "commit_execucao": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+      "arvore_hash": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-111-testes-1792612836491.log",
+      "chave_cache": "63129d19587ee5dea3d041d2171244f5631cb0a12f2df08a3e33c2ac6235e76f",
+      "digest_insumos": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "21/10/26 17:01",
+      "commit_execucao": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+      "arvore_hash": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-111-build-1792612860011.log",
+      "chave_cache": "5133ec1eeab4d495ac30997bfbe04db932b5668de0662f7d8d8dba9d64975491",
+      "digest_insumos": "5514510eec3d7e0da40c52ff4b71da8494d91f1b",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-21--17h16--TASK-RF-111--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "21/10/26 17:02",
+    "commit_base": "aea32aa6b7f8fbff09fb63e952fb774d0618fcfb",
+    "digest_do_codigo": "eb9c205adf046a4a70635733feb8eabd4f95d2a06966041081b067185ff47c3d",
+    "duracao_ms": 7199,
+    "linhas_adicionadas": 234,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LegInspector.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/exportReport.test.ts",
+      "__utilidades-back-office__/routing-lab/core/exportReport.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Comparativo pedestre com badge amarelo e overhead de parada na inspecao de trecho (LegInspector.tsx, LaboratoryPage.tsx, labels.ts, exportReport.ts e testes correspondentes)",
+    "achados": []
+  }
+}

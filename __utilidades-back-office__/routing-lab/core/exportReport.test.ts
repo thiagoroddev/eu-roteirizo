@@ -330,6 +330,31 @@ describe("core/exportReport.ts - Geração de Dossiê Analítico para IA", () =>
     expect(report).toContain("600 m");
     expect(report).toContain("Rua Visconde de Pirajá ➔ Rua Garcia D'Ávila");
     expect(report).toContain("2 coordenadas");
+    expect(report).toContain("- **Comparativo a Pé (Apenas Consulta)**:");
+  });
+
+  it("deve incluir comparativo a pe consultivo no relatorio de inspecao de trecho", () => {
+    const leg: RouteLeg = {
+      fromDeliveryId: "del_1",
+      toDeliveryId: "del_2",
+      vehiclePathCoordinates: [
+        { lat: -22.982227, lng: -43.206975 },
+        { lat: -22.9824, lng: -43.2072 },
+      ],
+      vehicleDistanceMeters: 31,
+      vehicleDurationSeconds: 4,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua Barão da Torre"],
+    };
+
+    const report = generateLegInspectionReport(leg, 1, { walkingSpeedMps: 1.0, stopOverheadSeconds: 60 });
+    expect(report).toContain("### Inspeção do Trecho #2");
+    expect(report).toContain("- **Comparativo a Pé (Apenas Consulta)**:");
+    expect(report).toContain("contínuo");
+    expect(report).toContain("ida e volta");
+    expect(report).toContain("a pé seria 4 s mais rápido");
+    expect(report).toContain("- **Tempo de Trânsito do Veículo**: 4 s (+60 s de parada veicular = Total 1min 4s)");
   });
 
   it("generateFullLabReport consolida todas as variáveis do experimento em um documento único", () => {

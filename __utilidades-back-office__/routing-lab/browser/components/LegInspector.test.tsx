@@ -947,4 +947,85 @@ describe("LegInspector - trecho sem caminho na malha (TASK-BG-094)", () => {
     render(<LegInspector leg={{ ...semCaminho, vehicleDistanceMeters: 113, vehicleDurationSeconds: 30, status: "connected", evidence: undefined }} legIndex={0} totalLegs={33} />);
     expect(screen.getByText("0.11 km")).toBeDefined();
   });
+
+  describe("TASK-RF-111: Comparativo pedestre com badge amarelo e overhead de parada", () => {
+    const legCurto: RouteLeg = {
+      fromDeliveryId: "del_1",
+      toDeliveryId: "del_2",
+      vehiclePathCoordinates: [
+        { lat: -22.982227, lng: -43.206975 },
+        { lat: -22.9824, lng: -43.2072 },
+      ],
+      vehicleDistanceMeters: 31,
+      vehicleDurationSeconds: 4,
+      walkDistanceMeters: 0,
+      status: "connected",
+      streetNames: ["Rua Barão da Torre"],
+    };
+
+    it("deve exibir o card de comparativo pedestre com badge amarelo e tempos calculados", () => {
+      render(<LegInspector leg={legCurto} legIndex={0} totalLegs={2} initialExpanded walkingSpeedMps={1.0} />);
+
+      // Título da seção
+      expect(screen.getByText("Caminhada Pedestre de Referência")).toBeDefined();
+
+      // Badge amarelo de alerta/informativo
+      const badge = screen.getByText("Apenas Comparativo");
+      expect(badge).toBeDefined();
+      expect(badge.className).toContain("bg-amber-500/15");
+      expect(badge.className).toContain("text-amber-600");
+
+      // Nota explicativa
+      expect(screen.getByText(/Não utilizada nos cálculos do motor de roteirização/i)).toBeDefined();
+
+      // Rótulos de métricas
+      expect(screen.getByText("Distância a pé (geodésica):")).toBeDefined();
+      expect(screen.getByText("Tempo a pé contínuo:")).toBeDefined();
+      expect(screen.getByText("Tempo a pé (ida e volta):")).toBeDefined();
+
+      // Velocidade adotada no rodapé
+      expect(screen.getByText(/Velocidade adotada: 1.0 m\/s \(3.6 km\/h\) · ida e volta/i)).toBeDefined();
+    });
+
+    it("deve exibir mensagem de indisponibilidade quando não houver coordenadas de traçado suficientes", () => {
+      render(<LegInspector leg={{ ...legCurto, vehiclePathCoordinates: [{ lat: -22.98, lng: -43.2 }] }} legIndex={0} totalLegs={2} initialExpanded />);
+
+      expect(screen.getByText("Coordenadas de origem e destino indisponíveis para calcular a referência a pé deste trecho.")).toBeDefined();
+    });
+
+    it("deve exibir o overhead de parada veicular somado ao tempo de transito viario", () => {
+      render(<LegInspector leg={legCurto} legIndex={0} totalLegs={2} initialExpanded stopOverheadSeconds={60} />);
+
+      const overheadEl = screen.getByTestId("leg-stop-overhead");
+      expect(overheadEl).toBeDefined();
+      expect(within(overheadEl).getByText("+60 s parada veicular")).toBeDefined();
+      // 4s trânsito + 60s overhead = 1min 4s
+      expect(within(overheadEl).getByText("1min 4s")).toBeDefined();
+    });
+
+    it("deve exibir feedback rápido indicando que a pé seria mais rápido quando o veículo tem overhead de parada", () => {
+      render(<LegInspector leg={legCurto} legIndex={0} totalLegs={2} initialExpanded stopOverheadSeconds={60} walkingSpeedMps={1.0} />);
+
+      const verdictEl = screen.getByTestId("walking-verdict");
+      expect(verdictEl).toBeDefined();
+      expect(within(verdictEl).getByText("Feedback rápido:")).toBeDefined();
+      // A pé: ~60s (ida e volta). Veículo: 4s + 60s = 64s. A pé economiza 4s.
+      expect(within(verdictEl).getByText("A pé seria 4 s mais rápido")).toBeDefined();
+    });
+
+    it("deve exibir feedback rápido indicando que a pé seria mais lento quando o veículo não tem overhead", () => {
+      render(<LegInspector leg={legCurto} legIndex={0} totalLegs={2} initialExpanded stopOverheadSeconds={0} walkingSpeedMps={1.0} />);
+
+      const verdictEl = screen.getByTestId("walking-verdict");
+      expect(verdictEl).toBeDefined();
+      // A pé: ~60s (ida e volta). Veículo: 4s. A pé é 56s mais lento.
+      expect(within(verdictEl).getByText("A pé seria 56 s mais lento")).toBeDefined();
+    });
+
+    it("não exibe linha de overhead quando stopOverheadSeconds for 0 ou indefinido", () => {
+      render(<LegInspector leg={legCurto} legIndex={0} totalLegs={2} initialExpanded />);
+
+      expect(screen.queryByTestId("leg-stop-overhead")).toBeNull();
+    });
+  });
 });

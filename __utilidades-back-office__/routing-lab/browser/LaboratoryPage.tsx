@@ -1898,6 +1898,8 @@ export const LaboratoryPage = () => {
                   observedTravelPaths={baseScenario.observedTravelPaths}
                   onSaveObservedTravelSample={handleSaveObservedTravelSample}
                   onDeleteObservedTravelSample={handleDeleteObservedTravelSample}
+                  stopOverheadSeconds={assumptions.stopOverheadSeconds}
+                  walkingSpeedMps={assumptions.walkingSpeedMps}
                   onClose={() => setIsInspectorDismissed(true)}
                 />
               </div>

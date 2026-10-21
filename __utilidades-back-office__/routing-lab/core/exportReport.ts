@@ -6,7 +6,9 @@
 import { resolveRunRoutingEngine, type LabRunAttempt, type LabRunManifest } from "./manifest";
 import { DEFAULT_SYNTHETIC_DETOUR_FACTOR } from "../providers/syntheticRoadProvider";
 import { situacaoDoTrecho } from "./legSituation";
+import { haversine } from "../../../src/utils/routing/geo";
 import type { FormulaDefinition } from "../formulas/definition";
+
 import {
   DEFAULT_OPERATIONAL_ASSUMPTIONS,
   DEFAULT_VALHALLA_ADVANCED_OPTIONS,
@@ -630,10 +632,15 @@ export function generateStepTraceReport(traces?: readonly StepDecisionTrace[], r
   return lines.join("\n");
 }
 
+export interface LegInspectionReportOptions {
+  readonly walkingSpeedMps?: number;
+  readonly stopOverheadSeconds?: number;
+}
+
 /**
  * Gera os dados de inspeção de um trecho viário específico (Markdown).
  */
-export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): string {
+export function generateLegInspectionReport(leg: RouteLeg, legIndex: number, options?: LegInspectionReportOptions): string {
   const lines: string[] = [];
   lines.push(`### Inspeção do Trecho #${legIndex + 1}`);
   lines.push("");
@@ -643,9 +650,30 @@ export function generateLegInspectionReport(leg: RouteLeg, legIndex: number): st
   if (leg.walkDistanceMeters) {
     lines.push(`- **Distância de Caminhada (malha viária)**: ${fmtDist(leg.walkDistanceMeters)}`);
   }
-  lines.push(`- **Tempo Estimado**: ${fmtDur(leg.vehicleDurationSeconds)}`);
+  if (options?.stopOverheadSeconds !== undefined && options.stopOverheadSeconds > 0 && leg.toDeliveryId) {
+    lines.push(
+      `- **Tempo de Trânsito do Veículo**: ${fmtDur(leg.vehicleDurationSeconds)} (+${options.stopOverheadSeconds} s de parada veicular = Total ${fmtDur(leg.vehicleDurationSeconds + options.stopOverheadSeconds)})`
+    );
+  } else {
+    lines.push(`- **Tempo Estimado**: ${fmtDur(leg.vehicleDurationSeconds)}`);
+  }
   lines.push(`- **Vértices Viários no Traçado (Polilinha Leaflet)**: ${leg.vehiclePathCoordinates.length} coordenadas`);
   lines.push(`- **Status da Conectividade Viária**: \`${leg.status}\``);
+
+  if (leg.vehiclePathCoordinates.length > 1) {
+    const fromCoord = leg.vehiclePathCoordinates[0];
+    const toCoord = leg.vehiclePathCoordinates[leg.vehiclePathCoordinates.length - 1];
+    if (fromCoord && toCoord) {
+      const walkDist = haversine(fromCoord, toCoord);
+      const speed = options?.walkingSpeedMps ?? 1.0;
+      const walkSec = walkDist / speed;
+      const roundTripSec = (walkDist * 2) / speed;
+      const totalVehicleSec = leg.vehicleDurationSeconds + (options?.stopOverheadSeconds !== undefined && options.stopOverheadSeconds > 0 && leg.toDeliveryId ? options.stopOverheadSeconds : 0);
+      const diffSec = Math.round(roundTripSec - totalVehicleSec);
+      const feedback = diffSec > 0 ? `a pé seria ${fmtDur(diffSec)} mais lento` : diffSec < 0 ? `a pé seria ${fmtDur(Math.abs(diffSec))} mais rápido` : "tempos equivalentes";
+      lines.push(`- **Comparativo a Pé (Apenas Consulta)**: ${fmtDist(walkDist)} (~${fmtDur(walkSec)} contínuo · ~${fmtDur(roundTripSec)} ida e volta · ${feedback})`);
+    }
+  }
 
   if (leg.streetNames && leg.streetNames.length > 0) {
     lines.push(`- **Vias Percorridas**: ${leg.streetNames.join(" ➔ ")}`);

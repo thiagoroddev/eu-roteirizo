@@ -17,7 +17,9 @@ import { compareKinematicLeg, REFERENCE_MOTORCYCLE_PROFILE } from "../../core/ki
 import { ObservedTravelDialog } from "./ObservedTravelDialog";
 import { situacaoDoTrecho } from "../../core/legSituation";
 import { copyToClipboard } from "../exportUtils";
+import { haversine } from "../../../../src/utils/routing/geo";
 import { LAB_LABELS } from "../labels";
+
 import { formatDist, formatFriendlyAddress } from "./labMapPopups";
 import { TIME_EVENT_LABELS, timeBreakdownLines, VALHALLA_SIGNALS_NOTE } from "../../core/timeAudit";
 
@@ -74,6 +76,8 @@ export interface LegInspectorProps {
   readonly observedTravelPaths?: readonly ObservedTravelPath[];
   readonly onSaveObservedTravelSample?: (sample: ObservedTravelSampleInput) => void | Promise<void>;
   readonly onDeleteObservedTravelSample?: (measurementId: string) => void | Promise<void>;
+  readonly stopOverheadSeconds?: number;
+  readonly walkingSpeedMps?: number;
 }
 
 const formatEstimatedMinutes = (seconds?: number): string => {
@@ -129,6 +133,8 @@ export const LegInspector = ({
   observedTravelPaths = [],
   onSaveObservedTravelSample,
   onDeleteObservedTravelSample,
+  stopOverheadSeconds,
+  walkingSpeedMps,
 }: LegInspectorProps) => {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const [isCopied, setIsCopied] = useState(false);
@@ -439,8 +445,9 @@ export const LegInspector = ({
             variant="outline"
             size="sm"
             onClick={async () => {
-              const text = generateLegInspectionReport(leg, legIndex);
+              const text = generateLegInspectionReport(leg, legIndex, { walkingSpeedMps, stopOverheadSeconds });
               const ok = await copyToClipboard(text);
+
               if (ok) {
                 setIsCopied(true);
                 setTimeout(() => setIsCopied(false), 2000);
@@ -534,7 +541,16 @@ export const LegInspector = ({
             </strong>
           </div>
           <div>
-            <span>Tempo estimado:</span> <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
+            <span>Tempo estimado{stopOverheadSeconds !== undefined && stopOverheadSeconds > 0 && leg.toDeliveryId ? " (trânsito)" : ""}:</span>{" "}
+            <strong className="text-foreground font-mono">{formatEstimatedMinutes(leg.vehicleDurationSeconds)}</strong>
+            {stopOverheadSeconds !== undefined && stopOverheadSeconds > 0 && leg.toDeliveryId && (
+              <div className="text-[10px] text-muted-foreground mt-0.5" data-testid="leg-stop-overhead">
+                <span>+{stopOverheadSeconds} s parada veicular</span>{" "}
+                <span>
+                  (Total: <strong className="text-foreground font-mono">{formatDuration(leg.vehicleDurationSeconds + stopOverheadSeconds)}</strong>)
+                </span>
+              </div>
+            )}
           </div>
           {leg.toDeliveryId && leg.walkDistanceMeters + (leg.accessWalkMeters ?? 0) > 0 && (
             // O veículo para na via (âncora); o trecho a pé até o pino é caminhada, não veículo: rede até o ponto em
@@ -624,6 +640,68 @@ export const LegInspector = ({
             </>
           ) : (
             <p className="text-[11px] text-muted-foreground">{LAB_LABELS.KINEMATIC_TRAVEL.UNAVAILABLE}</p>
+          )}
+        </section>
+
+        <section aria-labelledby="walking-comparison-heading" className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-1.5">
+            <h4 id="walking-comparison-heading" className="font-semibold text-foreground">
+              {LAB_LABELS.WALKING_COMPARISON.TITLE}
+            </h4>
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              {LAB_LABELS.WALKING_COMPARISON.BADGE}
+            </span>
+          </div>
+          <p className="text-[10px] text-muted-foreground">{LAB_LABELS.WALKING_COMPARISON.NOTE}</p>
+          {vehicleFromCoordinate && vehicleToCoordinate ? (
+            (() => {
+              const straightMeters = haversine(vehicleFromCoordinate, vehicleToCoordinate);
+              const speedMps = walkingSpeedMps ?? 1.0;
+              const continuousSeconds = straightMeters / speedMps;
+              const roundTripSeconds = (straightMeters * 2) / speedMps;
+              const totalVehicleSeconds = leg.vehicleDurationSeconds + (stopOverheadSeconds !== undefined && stopOverheadSeconds > 0 && leg.toDeliveryId ? stopOverheadSeconds : 0);
+              const diffSeconds = Math.round(roundTripSeconds - totalVehicleSeconds);
+              const verdictText =
+                diffSeconds > 0
+                  ? LAB_LABELS.WALKING_COMPARISON.VERDICT_WALK_SLOWER(formatDuration(diffSeconds))
+                  : diffSeconds < 0
+                    ? LAB_LABELS.WALKING_COMPARISON.VERDICT_WALK_FASTER(formatDuration(Math.abs(diffSeconds)))
+                    : LAB_LABELS.WALKING_COMPARISON.VERDICT_TIED;
+              return (
+                <div className="rounded border border-border/50 bg-background/60 p-2 flex flex-col gap-1.5">
+                  <dl className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+                    <dt className="text-muted-foreground">{LAB_LABELS.WALKING_COMPARISON.DISTANCE}</dt>
+                    <dd className="font-mono text-right font-medium text-foreground">{formatDist(straightMeters)}</dd>
+                    <dt className="text-muted-foreground">{LAB_LABELS.WALKING_COMPARISON.CONTINUOUS_TIME}</dt>
+                    <dd className="font-mono text-right font-medium text-foreground">{formatDuration(continuousSeconds)}</dd>
+                    <dt className="text-muted-foreground">{LAB_LABELS.WALKING_COMPARISON.ROUND_TRIP_TIME}</dt>
+                    <dd className="font-mono text-right font-medium text-foreground">{formatDuration(roundTripSeconds)}</dd>
+                  </dl>
+
+                  {/* Feedback rápido comparativo: a pé (ida e volta) vs veículo total */}
+                  <div data-testid="walking-verdict" className="rounded border border-amber-500/25 bg-amber-500/10 dark:bg-amber-950/30 p-1.5 px-2 flex items-center justify-between gap-1 text-[11px]">
+                    <span className="text-muted-foreground font-medium">{LAB_LABELS.WALKING_COMPARISON.VERDICT_LABEL}</span>
+                    <strong
+                      className={
+                        diffSeconds > 0
+                          ? "text-amber-700 dark:text-amber-300 font-semibold"
+                          : diffSeconds < 0
+                            ? "text-emerald-700 dark:text-emerald-300 font-semibold"
+                            : "text-foreground font-semibold"
+                      }
+                    >
+                      {verdictText}
+                    </strong>
+                  </div>
+
+                  <p className="text-[10px] text-muted-foreground border-t border-border/40 pt-1 mt-0.5">
+                    {LAB_LABELS.WALKING_COMPARISON.SPEED_NOTE(speedMps)} · {LAB_LABELS.WALKING_COMPARISON.VERDICT_HINT}
+                  </p>
+                </div>
+              );
+            })()
+          ) : (
+            <p className="text-[11px] text-muted-foreground">{LAB_LABELS.WALKING_COMPARISON.UNAVAILABLE}</p>
           )}
         </section>
 

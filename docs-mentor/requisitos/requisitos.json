@@ -1192,17 +1192,19 @@
     "enunciado": "Exibir comparativo pedestre de referencia e overhead veicular na inspecao de trechos",
     "historia": null,
     "prioridade": "importante",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Exibir bloco de caminhada de referencia com badge amarelo destacando carater consultivo",
       "Calcular distancia geodesica, tempo continuo e tempo de ida e volta",
       "Explicitar tempo de transito e overhead da parada veicular no grid principal",
       "Incluir comparativo pedestre no relatorio Markdown exportado"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-111"
+    ],
     "adr": null,
     "criado_em": "21/10/26 16:04",
-    "implementado_em": null,
+    "implementado_em": "21/10/26 17:16",
     "pendente_de_validacao": false
   }
 ]

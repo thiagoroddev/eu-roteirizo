@@ -497,4 +497,20 @@ export const LAB_LABELS = {
     EMPTY_CONTEXT: "Em branco",
     MANUAL_CONTEXT_NOTE: "Perfil e condições anotados manualmente; não comprovam GPS.",
   },
+
+  WALKING_COMPARISON: {
+    BADGE: "Apenas Comparativo",
+    TITLE: "Caminhada Pedestre de Referência",
+    NOTE: "Estimativa geodésica entre os extremos para referência consultiva. Não utilizada nos cálculos do motor de roteirização.",
+    DISTANCE: "Distância a pé (geodésica):",
+    CONTINUOUS_TIME: "Tempo a pé contínuo:",
+    ROUND_TRIP_TIME: "Tempo a pé (ida e volta):",
+    SPEED_NOTE: (speedMps: number) => `Velocidade adotada: ${speedMps.toFixed(1)} m/s (${(speedMps * 3.6).toFixed(1)} km/h) · ida e volta caso o veículo aguarde no ponto de origem.`,
+    UNAVAILABLE: "Coordenadas de origem e destino indisponíveis para calcular a referência a pé deste trecho.",
+    VERDICT_LABEL: "Feedback rápido:",
+    VERDICT_WALK_SLOWER: (time: string) => `A pé seria ${time} mais lento`,
+    VERDICT_WALK_FASTER: (time: string) => `A pé seria ${time} mais rápido`,
+    VERDICT_TIED: "Tempos equivalentes entre a pé e veículo",
+    VERDICT_HINT: "Comparando caminhada ida e volta com veículo (trânsito + conversões/sinais + parada veicular).",
+  },
 } as const;
