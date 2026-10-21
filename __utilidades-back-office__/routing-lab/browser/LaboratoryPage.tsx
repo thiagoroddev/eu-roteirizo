@@ -48,7 +48,7 @@ import { projectExecutableScenario } from "../core/scenario";
 import { createScenarioFromPoints } from "../core/scenarioCreation";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
-import { computeRulerBreakdown } from "../core/rulerBreakdown";
+import { computeRulerBreakdown, DEFAULT_RULER_CALIBRATION, type RulerCalibrationConfig } from "../core/rulerBreakdown";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -199,11 +199,14 @@ export const LaboratoryPage = () => {
   const [roadGraphStatus, setRoadGraphStatus] = useState<"idle" | "loading" | "ready" | "fallback">("idle");
   const [roadGraphInfo, setRoadGraphInfo] = useState<string | null>(null);
 
-  // Decomposição temporal e espacial reativa da régua multitrecho (TASK-RF-108)
+  // 1.1.1 Calibração de Parâmetros Operacionais da Régua (TASK-RF-109)
+  const [rulerCalibration, setRulerCalibration] = useState<RulerCalibrationConfig>(() => DEFAULT_RULER_CALIBRATION);
+
+  // Decomposição temporal e espacial reativa da régua multitrecho (TASK-RF-108, TASK-RF-109)
   const rulerBreakdown = useMemo(() => {
     if (!isRulerEnabled || rulerPoints.length < 2) return null;
-    return computeRulerBreakdown(rulerPoints, roadGraph);
-  }, [isRulerEnabled, rulerPoints, roadGraph]);
+    return computeRulerBreakdown(rulerPoints, roadGraph, rulerCalibration);
+  }, [isRulerEnabled, rulerPoints, roadGraph, rulerCalibration]);
 
   // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
   const [routingEngine, setRoutingEngine] = useState<RoutingEngineId>("local");
@@ -1815,6 +1818,8 @@ export const LaboratoryPage = () => {
                   rulerDistanceMeters={rulerDistanceMeters}
                   rulerSegmentsCount={rulerSegmentsCount}
                   rulerBreakdown={rulerBreakdown}
+                  rulerCalibration={rulerCalibration}
+                  onChangeRulerCalibration={setRulerCalibration}
                   onToggleRuler={handleToggleRuler}
                   onClearRuler={handleClearRuler}
                 />

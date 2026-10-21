@@ -289,6 +289,9 @@ describe("ScenarioCreatorCard", () => {
       totalVehicleSeconds: 42,
       advantage: "walk" as const,
       timeDifferenceSeconds: 43,
+      includeReturnToStart: false,
+      returnDistanceMeters: 0,
+      returnWalkSeconds: 0,
       segments: [
         {
           fromLabel: "A",
@@ -331,5 +334,139 @@ describe("ScenarioCreatorCard", () => {
     expect(screen.getByText(/Total veículo \(\+30s\):/i)).toBeDefined();
     expect(screen.getByText("42s")).toBeDefined();
     expect(screen.getByText("A pé economiza 43s")).toBeDefined();
+  });
+
+  it("opens calibration panel, adjusts speed/stop sliders, toggles return to start and resets defaults", () => {
+    const onChangeCalibration = vi.fn();
+
+    const { rerender } = render(
+      <ScenarioCreatorCard
+        points={[]}
+        selectedIndex={0}
+        scenarioTitle="Romaneio Teste"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={true}
+        rulerDistanceMeters={100}
+        rulerSegmentsCount={1}
+        rulerCalibration={{
+          walkingSpeedMps: 1.0,
+          stopOverheadSeconds: 30,
+          includeReturnToStart: false,
+        }}
+        onChangeRulerCalibration={onChangeCalibration}
+      />
+    );
+
+    // O painel de calibração começa fechado
+    expect(screen.queryByRole("region", { name: /Calibração Operacional/i })).toBeNull();
+
+    // Clica no botão de calibração
+    const toggleBtn = screen.getByRole("button", { name: /Calibração e hipóteses/i });
+    fireEvent.click(toggleBtn);
+
+    // Painel deve estar visível agora
+    expect(screen.getByRole("region", { name: /Calibração Operacional/i })).toBeDefined();
+    expect(screen.getByText(/Velocidade a pé: 1\.0 m\/s \(3\.6 km\/h\)/i)).toBeDefined();
+    expect(screen.getByText(/Parada veicular: 30s/i)).toBeDefined();
+
+    // 1. Altera velocidade de caminhada para 1.5 m/s
+    const speedSlider = screen.getByLabelText(/Ajustar velocidade de caminhada a pé/i);
+    fireEvent.change(speedSlider, { target: { value: "1.5" } });
+    expect(onChangeCalibration).toHaveBeenCalledWith({
+      walkingSpeedMps: 1.5,
+      stopOverheadSeconds: 30,
+      includeReturnToStart: false,
+    });
+
+    // 2. Altera tempo de parada veicular para 45s
+    const stopSlider = screen.getByLabelText(/Ajustar tempo de parada do veículo/i);
+    fireEvent.change(stopSlider, { target: { value: "45" } });
+    expect(onChangeCalibration).toHaveBeenCalledWith({
+      walkingSpeedMps: 1.0,
+      stopOverheadSeconds: 45,
+      includeReturnToStart: false,
+    });
+
+    // 3. Marca checkbox de retorno ao ponto A
+    const returnCheckbox = screen.getByRole("checkbox");
+    expect(returnCheckbox).not.toBeChecked();
+    fireEvent.click(returnCheckbox);
+    expect(onChangeCalibration).toHaveBeenCalledWith({
+      walkingSpeedMps: 1.0,
+      stopOverheadSeconds: 30,
+      includeReturnToStart: true,
+    });
+
+    // 4. Clica em "Padrões"
+    const resetBtn = screen.getByRole("button", { name: /Padrões/i });
+    fireEvent.click(resetBtn);
+    expect(onChangeCalibration).toHaveBeenCalledWith({
+      walkingSpeedMps: 1.0,
+      stopOverheadSeconds: 30,
+      includeReturnToStart: false,
+    });
+
+    // Rerender com retorno ativo e breakdown populado
+    const mockReturnBreakdown = {
+      totalDistanceMeters: 100,
+      totalWalkSeconds: 200,
+      totalVehicleDriveSeconds: 15,
+      stopOverheadSeconds: 30,
+      totalVehicleSeconds: 45,
+      advantage: "vehicle" as const,
+      timeDifferenceSeconds: 155,
+      includeReturnToStart: true,
+      returnDistanceMeters: 100,
+      returnWalkSeconds: 100,
+      segments: [
+        {
+          fromLabel: "A",
+          toLabel: "B",
+          distanceMeters: 100,
+          streetName: "Rua do Ouvidor",
+          highwayClass: "pedestrian",
+          vehicleSpeedKmH: 15,
+          vehicleDriveSeconds: 15,
+          walkSeconds: 100,
+        },
+      ],
+    };
+
+    rerender(
+      <ScenarioCreatorCard
+        points={[]}
+        selectedIndex={0}
+        scenarioTitle="Romaneio Teste"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={true}
+        rulerDistanceMeters={100}
+        rulerSegmentsCount={1}
+        rulerBreakdown={mockReturnBreakdown}
+        rulerCalibration={{
+          walkingSpeedMps: 1.0,
+          stopOverheadSeconds: 30,
+          includeReturnToStart: true,
+        }}
+        onChangeRulerCalibration={onChangeCalibration}
+      />
+    );
+
+    // Deve exibir o badge de retorno ao ponto A no breakdown e no total
+    expect(screen.getByText(/Retorno ao ponto A \(100 m\)/i)).toBeDefined();
+    expect(screen.getAllByText(/\+100s/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Total a pé \(1\.0 m\/s \+ volta\):/i)).toBeDefined();
+    expect(screen.getByText(/Veículo economiza 155s/i)).toBeDefined();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeRulerBreakdown } from "./rulerBreakdown";
+import { computeRulerBreakdown, DEFAULT_RULER_CALIBRATION } from "./rulerBreakdown";
 import type { RoadGraph } from "../../../src/utils/routing/graph";
 import type { Coordinate } from "./types";
 
@@ -167,5 +167,66 @@ describe("computeRulerBreakdown", () => {
     // Menos de 2 pontos retorna null
     expect(computeRulerBreakdown([], null)).toBeNull();
     expect(computeRulerBreakdown([points[0]], null)).toBeNull();
+  });
+
+  it("exports DEFAULT_RULER_CALIBRATION with canonical operational values", () => {
+    expect(DEFAULT_RULER_CALIBRATION).toEqual({
+      walkingSpeedMps: 1.0,
+      stopOverheadSeconds: 30,
+      includeReturnToStart: false,
+    });
+  });
+
+  it("computes walk return to start point A when includeReturnToStart is true", () => {
+    // 2 pontos alinhados: A e B distantes ~100m
+    const points: Coordinate[] = [
+      { lat: -22.98, lng: -43.2 },
+      { lat: -22.9809, lng: -43.2 },
+    ];
+
+    // Sem retorno:
+    const withoutReturn = computeRulerBreakdown(points, null, {
+      walkingSpeedMps: 1.0,
+      includeReturnToStart: false,
+    });
+    expect(withoutReturn).not.toBeNull();
+    expect(withoutReturn!.includeReturnToStart).toBe(false);
+    expect(withoutReturn!.returnDistanceMeters).toBe(0);
+    expect(withoutReturn!.returnWalkSeconds).toBe(0);
+    expect(withoutReturn!.totalWalkSeconds).toBe(100);
+
+    // Com retorno: volta B -> A = 100m a 1m/s = 100s adicionais
+    const withReturn = computeRulerBreakdown(points, null, {
+      walkingSpeedMps: 1.0,
+      includeReturnToStart: true,
+    });
+    expect(withReturn).not.toBeNull();
+    expect(withReturn!.includeReturnToStart).toBe(true);
+    expect(withReturn!.returnDistanceMeters).toBe(100);
+    expect(withReturn!.returnWalkSeconds).toBe(100);
+    expect(withReturn!.totalWalkSeconds).toBe(200); // 100s ida + 100s volta
+    expect(withReturn!.totalDistanceMeters).toBe(100); // distância medida do percurso
+  });
+
+  it("calibrates walk speed and stop overhead dynamically", () => {
+    const points: Coordinate[] = [
+      { lat: -22.98, lng: -43.2 },
+      { lat: -22.9809, lng: -43.2 }, // 100m
+    ];
+
+    // A 2.0 m/s (caminhada rápida/trote), 100m leva 50s
+    // Com stopOverhead de 60s, veículo leva 10s deslocamento + 60s parada = 70s
+    const calibrated = computeRulerBreakdown(points, null, {
+      walkingSpeedMps: 2.0,
+      stopOverheadSeconds: 60,
+      classSpeedsKmH: { residential: 36 }, // 10 m/s
+    });
+
+    expect(calibrated).not.toBeNull();
+    expect(calibrated!.totalWalkSeconds).toBe(50);
+    expect(calibrated!.stopOverheadSeconds).toBe(60);
+    expect(calibrated!.totalVehicleSeconds).toBe(70);
+    expect(calibrated!.advantage).toBe("walk");
+    expect(calibrated!.timeDifferenceSeconds).toBe(20); // 70s - 50s
   });
 });

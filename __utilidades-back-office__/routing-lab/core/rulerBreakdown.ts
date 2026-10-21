@@ -15,6 +15,18 @@ export interface RulerSegmentBreakdown {
   readonly walkSeconds: number;
 }
 
+export interface RulerCalibrationConfig {
+  readonly walkingSpeedMps: number;
+  readonly stopOverheadSeconds: number;
+  readonly includeReturnToStart: boolean;
+}
+
+export const DEFAULT_RULER_CALIBRATION: RulerCalibrationConfig = {
+  walkingSpeedMps: DEFAULT_OPERATIONAL_ASSUMPTIONS.walkingSpeedMps,
+  stopOverheadSeconds: DEFAULT_OPERATIONAL_ASSUMPTIONS.stopOverheadSeconds,
+  includeReturnToStart: false,
+};
+
 export interface RulerTotalBreakdown {
   readonly totalDistanceMeters: number;
   readonly totalWalkSeconds: number;
@@ -24,6 +36,9 @@ export interface RulerTotalBreakdown {
   readonly segments: readonly RulerSegmentBreakdown[];
   readonly advantage: "walk" | "vehicle" | "tied";
   readonly timeDifferenceSeconds: number;
+  readonly includeReturnToStart: boolean;
+  readonly returnDistanceMeters: number;
+  readonly returnWalkSeconds: number;
 }
 
 export interface ComputeRulerBreakdownOptions {
@@ -31,6 +46,7 @@ export interface ComputeRulerBreakdownOptions {
   readonly stopOverheadSeconds?: number;
   readonly classSpeedsKmH?: Partial<Record<string, number>>;
   readonly otherRoadSpeedKmH?: number;
+  readonly includeReturnToStart?: boolean;
 }
 
 const getRulerLabel = (index: number): string => {
@@ -41,7 +57,8 @@ const getRulerLabel = (index: number): string => {
 /**
  * Computa a decomposição temporal e espacial dos trechos da régua multitrecho.
  * Para cada segmento, identifica a rua e a classe viária OSM, calculando os tempos
- * a pé (padrão 1,0 m/s) e em veículo, com a inclusão de parada de 30s no total.
+ * a pé e em veículo, com acréscimo de parada operacional e suporte opcional ao
+ * retorno ao veículo no nó inicial A.
  */
 export const computeRulerBreakdown = (points: readonly Coordinate[], roadGraph: RoadGraph | null, options?: ComputeRulerBreakdownOptions): RulerTotalBreakdown | null => {
   if (points.length < 2) return null;
@@ -111,7 +128,18 @@ export const computeRulerBreakdown = (points: readonly Coordinate[], roadGraph: 
     });
   }
 
-  const roundedTotalWalkSeconds = Math.round(totalWalkSeconds);
+  const includeReturnToStart = Boolean(options?.includeReturnToStart);
+  let returnDistanceMeters = 0;
+  let returnWalkSeconds = 0;
+
+  if (includeReturnToStart && points.length >= 2) {
+    const lastPoint = points[points.length - 1];
+    const startPoint = points[0];
+    returnDistanceMeters = Math.round(haversine(lastPoint, startPoint));
+    returnWalkSeconds = Math.round(walkingSpeedMps > 0 ? returnDistanceMeters / walkingSpeedMps : 0);
+  }
+
+  const roundedTotalWalkSeconds = Math.round(totalWalkSeconds) + returnWalkSeconds;
   const roundedTotalDriveSeconds = Math.round(totalVehicleDriveSeconds);
   const totalVehicleSeconds = roundedTotalDriveSeconds + stopOverheadSeconds;
 
@@ -133,5 +161,8 @@ export const computeRulerBreakdown = (points: readonly Coordinate[], roadGraph: 
     segments,
     advantage,
     timeDifferenceSeconds,
+    includeReturnToStart,
+    returnDistanceMeters,
+    returnWalkSeconds,
   };
 };

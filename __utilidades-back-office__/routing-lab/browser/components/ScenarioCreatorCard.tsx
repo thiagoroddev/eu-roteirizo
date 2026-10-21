@@ -2,11 +2,12 @@
  * browser/components/ScenarioCreatorCard.tsx - Card flutuante sobre o mapa para criação interativa de romaneio do zero.
  */
 
+import { useState } from "react";
 import { LAB_LABELS } from "../labels";
-import type { RulerTotalBreakdown } from "../../core/rulerBreakdown";
+import { DEFAULT_RULER_CALIBRATION, type RulerCalibrationConfig, type RulerTotalBreakdown } from "../../core/rulerBreakdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, X, ChevronLeft, ChevronRight, Trash2, Home, Store, Check, AlertTriangle, Loader2, Ruler } from "lucide-react";
+import { MapPin, X, ChevronLeft, ChevronRight, Trash2, Home, Store, Check, AlertTriangle, Loader2, Ruler, SlidersHorizontal, RotateCcw } from "lucide-react";
 
 export interface DraftDeliveryPoint {
   id: string;
@@ -33,6 +34,8 @@ export interface ScenarioCreatorCardProps {
   readonly rulerDistanceMeters?: number | null;
   readonly rulerSegmentsCount?: number;
   readonly rulerBreakdown?: RulerTotalBreakdown | null;
+  readonly rulerCalibration?: RulerCalibrationConfig;
+  readonly onChangeRulerCalibration?: (calibration: RulerCalibrationConfig) => void;
   readonly onToggleRuler?: (enabled: boolean) => void;
   readonly onClearRuler?: () => void;
 }
@@ -54,9 +57,21 @@ export const ScenarioCreatorCard = ({
   rulerDistanceMeters = null,
   rulerSegmentsCount = 0,
   rulerBreakdown = null,
+  rulerCalibration,
+  onChangeRulerCalibration,
   onToggleRuler = () => undefined,
   onClearRuler,
 }: ScenarioCreatorCardProps) => {
+  const [isCalibrationOpen, setIsCalibrationOpen] = useState(false);
+  const activeCalibration = rulerCalibration ?? DEFAULT_RULER_CALIBRATION;
+
+  const updateCalibration = (partial: Partial<RulerCalibrationConfig>) => {
+    onChangeRulerCalibration?.({
+      ...activeCalibration,
+      ...partial,
+    });
+  };
+
   const totalPoints = points.length;
   const safeIndex = Math.max(0, Math.min(selectedIndex, totalPoints - 1));
   const currentPoint = totalPoints > 0 ? points[safeIndex] : null;
@@ -157,6 +172,21 @@ export const ScenarioCreatorCard = ({
             </span>
           </div>
 
+          {isRulerEnabled && (
+            <Button
+              type="button"
+              variant={isCalibrationOpen ? "secondary" : "ghost"}
+              size="icon"
+              onClick={() => setIsCalibrationOpen(!isCalibrationOpen)}
+              className="h-6 w-6 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer shrink-0"
+              title="Calibração operacional e retorno ao veículo"
+              aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_CALIBRATION_TOGGLE}
+              aria-pressed={isCalibrationOpen}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+            </Button>
+          )}
+
           {isRulerEnabled && rulerDistanceMeters !== null && onClearRuler && (
             <Button
               type="button"
@@ -173,6 +203,91 @@ export const ScenarioCreatorCard = ({
         </div>
 
         {isRulerEnabled && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
+
+        {/* Painel de Calibração Interativa da Régua (TASK-RF-109) */}
+        {isRulerEnabled && isCalibrationOpen && (
+          <div
+            role="region"
+            aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_CALIBRATION_TITLE}
+            className="rounded-lg border border-border/80 bg-background/80 p-2.5 flex flex-col gap-2.5 text-xs shadow-xs animate-in fade-in duration-100"
+          >
+            <div className="flex items-center justify-between border-b border-border/50 pb-1.5">
+              <span className="font-semibold text-foreground flex items-center gap-1.5">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
+                {LAB_LABELS.SCENARIO_CREATOR.RULER_CALIBRATION_TITLE}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onChangeRulerCalibration?.(DEFAULT_RULER_CALIBRATION)}
+                className="h-5 px-1.5 text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Restaurar parâmetros padrão"
+              >
+                <RotateCcw className="h-3 w-3 mr-1" />
+                {LAB_LABELS.SCENARIO_CREATOR.RULER_RESET_CALIBRATION_BUTTON}
+              </Button>
+            </div>
+
+            {/* Slider: Velocidade a pé */}
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-muted-foreground font-medium">{LAB_LABELS.SCENARIO_CREATOR.RULER_WALKING_SPEED_LABEL(activeCalibration.walkingSpeedMps)}</span>
+              </div>
+              <input
+                type="range"
+                min={0.5}
+                max={2.5}
+                step={0.1}
+                value={activeCalibration.walkingSpeedMps}
+                onChange={(e) => updateCalibration({ walkingSpeedMps: parseFloat(e.target.value) })}
+                className="w-full accent-primary h-1.5 cursor-pointer bg-muted rounded-lg"
+                aria-label="Ajustar velocidade de caminhada a pé"
+              />
+              <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
+                <span>0.5 m/s</span>
+                <span>1.0 m/s (padrão)</span>
+                <span>2.5 m/s</span>
+              </div>
+            </div>
+
+            {/* Slider: Tempo de parada veicular */}
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-muted-foreground font-medium">{LAB_LABELS.SCENARIO_CREATOR.RULER_STOP_OVERHEAD_LABEL_DYNAMIC(activeCalibration.stopOverheadSeconds)}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={120}
+                step={5}
+                value={activeCalibration.stopOverheadSeconds}
+                onChange={(e) => updateCalibration({ stopOverheadSeconds: parseInt(e.target.value, 10) })}
+                className="w-full accent-primary h-1.5 cursor-pointer bg-muted rounded-lg"
+                aria-label="Ajustar tempo de parada do veículo"
+              />
+              <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
+                <span>0s (sem parada)</span>
+                <span>30s (padrão)</span>
+                <span>120s</span>
+              </div>
+            </div>
+
+            {/* Checkbox: Retorno ao ponto A */}
+            <label className="flex items-start gap-2 pt-1 border-t border-border/40 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={activeCalibration.includeReturnToStart}
+                onChange={(e) => updateCalibration({ includeReturnToStart: e.target.checked })}
+                className="mt-0.5 rounded border-input text-primary accent-primary cursor-pointer"
+              />
+              <div className="flex flex-col">
+                <span className="text-[11px] font-medium text-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_RETURN_TO_START_LABEL}</span>
+                <span className="text-[9px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_RETURN_TO_START_HINT}</span>
+              </div>
+            </label>
+          </div>
+        )}
 
         {/* Bloco de Decomposição Temporal e Trade-off da Régua */}
         {isRulerEnabled && rulerBreakdown && rulerBreakdown.segments.length > 0 && (
@@ -206,16 +321,34 @@ export const ScenarioCreatorCard = ({
               ))}
             </div>
 
+            {/* Linha de retorno a pé ao ponto A quando ativado */}
+            {rulerBreakdown.includeReturnToStart && rulerBreakdown.returnDistanceMeters > 0 && (
+              <div className="flex items-center justify-between rounded border border-dashed border-amber-500/40 bg-amber-500/5 p-1.5 text-[11px]">
+                <span className="font-semibold text-amber-700 dark:text-amber-300">Retorno ao ponto A ({rulerBreakdown.returnDistanceMeters} m)</span>
+                <span className="text-muted-foreground">
+                  A pé: <strong className="text-foreground font-semibold">+{rulerBreakdown.returnWalkSeconds}s</strong>
+                </span>
+              </div>
+            )}
+
             {/* Totais comparados */}
             <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-border/60 text-[11px]">
               <div className="flex flex-col rounded bg-background/50 p-1.5 border border-border/40">
-                <span className="text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_TOTAL_WALK_LABEL}</span>
+                <span className="text-[10px] text-muted-foreground">
+                  {LAB_LABELS.SCENARIO_CREATOR.RULER_TOTAL_WALK_LABEL_DYNAMIC(
+                    activeCalibration.walkingSpeedMps,
+                    Boolean(rulerBreakdown.includeReturnToStart && rulerBreakdown.returnDistanceMeters > 0)
+                  )}
+                </span>
                 <span className="text-xs font-bold text-foreground tabular-nums">{rulerBreakdown.totalWalkSeconds}s</span>
-                <span className="text-[9px] text-muted-foreground">1,0 m/s contínuo</span>
+                <span className="text-[9px] text-muted-foreground">
+                  {activeCalibration.walkingSpeedMps.toFixed(1)} m/s
+                  {rulerBreakdown.includeReturnToStart && rulerBreakdown.returnDistanceMeters > 0 ? ` (+${rulerBreakdown.returnWalkSeconds}s volta)` : " contínuo"}
+                </span>
               </div>
 
               <div className="flex flex-col rounded bg-background/50 p-1.5 border border-border/40">
-                <span className="text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_TOTAL_VEHICLE_LABEL}</span>
+                <span className="text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_TOTAL_VEHICLE_LABEL_DYNAMIC(rulerBreakdown.stopOverheadSeconds)}</span>
                 <span className="text-xs font-bold text-foreground tabular-nums">{rulerBreakdown.totalVehicleSeconds}s</span>
                 <span className="text-[9px] text-muted-foreground">
                   {rulerBreakdown.totalVehicleDriveSeconds}s trânsito + {rulerBreakdown.stopOverheadSeconds}s parada

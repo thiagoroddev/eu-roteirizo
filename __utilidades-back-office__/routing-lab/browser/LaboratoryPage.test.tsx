@@ -1528,7 +1528,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
 
     expect(screen.getByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeDefined();
     expect(screen.getByText(/A → B/i)).toBeDefined();
-    expect(screen.getByText(/Total a pé:/i)).toBeDefined();
+    expect(screen.getByText(/Total a pé/i)).toBeDefined();
     expect(screen.getByText(/Total veículo \(\+30s\):/i)).toBeDefined();
 
     // 3º Nó: C -> Forma trecho B -> C (2 trechos acumulados)
@@ -1537,6 +1537,16 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
 
     expect(screen.getAllByText(/2 trechos/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/B → C/i)).toBeDefined();
+
+    // Abre painel de calibração interativa e marca retorno ao ponto A (TASK-RF-109)
+    const calibToggleBtn = screen.getByRole("button", { name: /Calibração e hipóteses/i });
+    fireEvent.click(calibToggleBtn);
+    const calibRegion = screen.getByRole("region", { name: /Calibração Operacional/i });
+    expect(calibRegion).toBeDefined();
+
+    const returnCheckbox = within(calibRegion).getByRole("checkbox");
+    fireEvent.click(returnCheckbox);
+    expect(screen.getByText(/Retorno ao ponto A/i)).toBeDefined();
 
     // Limpar régua remove a decomposição
     const clearRulerBtn = screen.getByRole("button", { name: /Limpar régua/i });
