@@ -66,5 +66,13 @@
       "fatias/d-modelo-cinematico.contrato.json": "36eac892f79823b7f823b847d17cb0e6a724724f0fed147580516ac656d12b86",
       "fatias/d-modelo-cinematico.md": "40b636b2671a6d0c0f56ff500e8556c454e798c44d4fa8a05afc399f4bcbca64"
     }
+  },
+  {
+    "id": "PLAN-README-md",
+    "titulo": "Épico: Régua Multitrecho e Calibrador de Trade-off (A Pé vs. Veículo) no Criador de Romaneios",
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-21--regua-multitreccho-calibrador-tradeoff/README.md",
+    "sha256": "4dd66ce54faed1249885391e571806829e2c0ca48cb32588ddbdcc922984a078",
+    "secao": null,
+    "registrado_em": "21/10/26"
   }
 ]
