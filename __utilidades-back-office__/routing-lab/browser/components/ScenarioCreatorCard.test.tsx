@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ScenarioCreatorCard, type DraftDeliveryPoint } from "./ScenarioCreatorCard";
+import { LAB_LABELS } from "../labels";
 
 describe("ScenarioCreatorCard", () => {
   const dummyPoints: DraftDeliveryPoint[] = [
@@ -274,8 +275,8 @@ describe("ScenarioCreatorCard", () => {
       />
     );
 
-    expect(screen.getByText("Clique no mapa para marcar nós", { exact: true })).toBeDefined();
-    expect(screen.getByText(/Botão esquerdo adiciona nós \(A, B\.\.\.\)\. 1º clique direito encerra traçado; 2º limpa o traçado\./i)).toBeDefined();
+    expect(screen.getByText(LAB_LABELS.SCENARIO_CREATOR.RULER_WAITING, { exact: true })).toBeDefined();
+    expect(screen.getByText(LAB_LABELS.SCENARIO_CREATOR.RULER_HINT)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(onToggleRuler).toHaveBeenCalledWith(false);
   });
@@ -464,7 +465,7 @@ describe("ScenarioCreatorCard", () => {
     );
 
     // Deve exibir o badge de retorno ao ponto A no breakdown e no total
-    expect(screen.getByText(/Retorno ao ponto A \(100 m\)/i)).toBeDefined();
+    expect(screen.getByText(/Retorno à partida \(A\) \(100 m\)/i)).toBeDefined();
     expect(screen.getAllByText(/\+100s/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/Total a pé \(1\.0 m\/s \+ volta\):/i)).toBeDefined();
     expect(screen.getByText(/Veículo economiza 155s/i)).toBeDefined();

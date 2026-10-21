@@ -229,4 +229,23 @@ describe("computeRulerBreakdown", () => {
     expect(calibrated!.advantage).toBe("walk");
     expect(calibrated!.timeDifferenceSeconds).toBe(20); // 70s - 50s
   });
+
+  it("supports custom point labels such as delivery sequence numbers (#1, #2...)", () => {
+    const points: Coordinate[] = [
+      { lat: -22.98, lng: -43.2 },
+      { lat: -22.9809, lng: -43.2 },
+      { lat: -22.9818, lng: -43.2 },
+    ];
+
+    const breakdown = computeRulerBreakdown(points, null, {
+      pointLabels: ["#1", "#2", "#3"],
+    });
+
+    expect(breakdown).not.toBeNull();
+    expect(breakdown!.segments).toHaveLength(2);
+    expect(breakdown!.segments[0].fromLabel).toBe("#1");
+    expect(breakdown!.segments[0].toLabel).toBe("#2");
+    expect(breakdown!.segments[1].fromLabel).toBe("#2");
+    expect(breakdown!.segments[1].toLabel).toBe("#3");
+  });
 });

@@ -99,6 +99,7 @@ export const LaboratoryPage = () => {
   const [rulerDistanceMeters, setRulerDistanceMeters] = useState<number | null>(null);
   const [rulerSegmentsCount, setRulerSegmentsCount] = useState(0);
   const [rulerPoints, setRulerPoints] = useState<Coordinate[]>([]);
+  const [rulerPointLabels, setRulerPointLabels] = useState<string[]>([]);
   const [rulerResetKey, setRulerResetKey] = useState(0);
   const [creationScenarioTitle, setCreationScenarioTitle] = useState("Romaneio Criado no Mapa");
   const [isValidatingRoadNetwork, setIsValidatingRoadNetwork] = useState(false);
@@ -202,11 +203,14 @@ export const LaboratoryPage = () => {
   // 1.1.1 Calibração de Parâmetros Operacionais da Régua (TASK-RF-109)
   const [rulerCalibration, setRulerCalibration] = useState<RulerCalibrationConfig>(() => DEFAULT_RULER_CALIBRATION);
 
-  // Decomposição temporal e espacial reativa da régua multitrecho (TASK-RF-108, TASK-RF-109)
+  // Decomposição temporal e espacial reativa da régua multitrecho sobre pinos de entrega selecionados (TASK-RF-108, TASK-RF-109, TASK-RF-110)
   const rulerBreakdown = useMemo(() => {
     if (!isRulerEnabled || rulerPoints.length < 2) return null;
-    return computeRulerBreakdown(rulerPoints, roadGraph, rulerCalibration);
-  }, [isRulerEnabled, rulerPoints, roadGraph, rulerCalibration]);
+    return computeRulerBreakdown(rulerPoints, roadGraph, {
+      ...rulerCalibration,
+      pointLabels: rulerPointLabels.length === rulerPoints.length ? rulerPointLabels : undefined,
+    });
+  }, [isRulerEnabled, rulerPoints, rulerPointLabels, roadGraph, rulerCalibration]);
 
   // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
   const [routingEngine, setRoutingEngine] = useState<RoutingEngineId>("local");
@@ -799,6 +803,7 @@ export const LaboratoryPage = () => {
     setRulerDistanceMeters(null);
     setRulerSegmentsCount(0);
     setRulerPoints([]);
+    setRulerPointLabels([]);
     setNetworkValidationWarning(null);
     setIsValidatingRoadNetwork(false);
   }, []);
@@ -809,6 +814,7 @@ export const LaboratoryPage = () => {
       setRulerDistanceMeters(null);
       setRulerSegmentsCount(0);
       setRulerPoints([]);
+      setRulerPointLabels([]);
     }
   }, []);
 
@@ -816,6 +822,7 @@ export const LaboratoryPage = () => {
     setRulerDistanceMeters(null);
     setRulerSegmentsCount(0);
     setRulerPoints([]);
+    setRulerPointLabels([]);
     setRulerResetKey((prev) => prev + 1);
   }, []);
 
@@ -878,6 +885,20 @@ export const LaboratoryPage = () => {
     setIsRulerEnabled(false);
     setRulerDistanceMeters(null);
     setNetworkValidationWarning(null);
+  }, []);
+
+  const handleUpdateCreationPointCoordinate = useCallback((index: number, coordinate: Coordinate) => {
+    setCreationPoints((prev) => {
+      if (index < 0 || index >= prev.length) return prev;
+      const updated = [...prev];
+      const current = updated[index];
+      updated[index] = {
+        ...current,
+        lat: coordinate.lat,
+        lng: coordinate.lng,
+      };
+      return updated;
+    });
   }, []);
 
   const handleSaveCreatedScenario = useCallback(async () => {
@@ -1791,10 +1812,13 @@ export const LaboratoryPage = () => {
               selectedCreationIndex={selectedCreationIndex}
               onAddCreationPoint={handleAddCreationPoint}
               onSelectCreationIndex={setSelectedCreationIndex}
+              onUpdateCreationPointCoordinate={handleUpdateCreationPointCoordinate}
               isRulerEnabled={isRulerEnabled}
               onRulerDistanceChange={handleRulerDistanceChange}
               onRulerSegmentsChange={setRulerSegmentsCount}
               onRulerPointsChange={setRulerPoints}
+              onRulerPointLabelsChange={setRulerPointLabels}
+              onToggleRuler={handleToggleRuler}
               rulerResetKey={rulerResetKey}
             />
 

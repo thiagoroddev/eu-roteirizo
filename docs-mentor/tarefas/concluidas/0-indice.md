@@ -8,6 +8,7 @@ As 100 mais recentes, da mais nova para a mais antiga.
 
 | Encerrada em | ID | Tipo | Titulo | Fatia | Desfecho | Validacao |
 |---|---|---|---|---|---|---|
+| 21/10/26 14:38 | [`TASK-RF-110`](./2026-10-21--14h38--TASK-RF-110--estudo-humano.md) | RF | Unificacao da regua nos pinos de entrega e reposicionamento com botao direito | - | concluida | aprovado |
 | 21/10/26 09:31 | [`TASK-RF-109`](./2026-10-21--09h31--TASK-RF-109--estudo-humano.md) | RF | Painel de calibração interativa e retorno ao veículo na régua | - | concluida | nao_requer |
 | 21/10/26 08:42 | [`TASK-RF-108`](./2026-10-21--08h42--TASK-RF-108--estudo-humano.md) | RF | Decomposição temporal e detecção de via na régua do criador de romaneios | - | concluida | nao_requer |
 | 21/10/26 03:46 | [`TASK-RF-107`](./2026-10-21--03h46--TASK-RF-107--estudo-humano.md) | RF | Régua multitrecho com nós A e B no mapa do criador de romaneios | - | concluida | nao_requer |
@@ -107,4 +108,3 @@ As 100 mais recentes, da mais nova para a mais antiga.
 | 06/10/26 22:44 | [`TASK-CHORE-051`](./2026-10-06--22h44--TASK-CHORE-051--estudo-humano.md) | CHORE | Revisao de task, registro e trava: task revisar --registrar grava ate 5 achados com o digest do diff como evidencia, e o finalizar avisa em prototipo e barra em estrito sem revisao ou com revisao vencida | 4/5 de TASK-CHORE-047 | concluida | nao_requer |
 | 06/10/26 22:24 | [`TASK-CHORE-050`](./2026-10-06--22h24--TASK-CHORE-050--estudo-humano.md) | CHORE | Revisao de task, comando e pacote: task revisar com escopo no diff da tarefa, camada mecanica so nas linhas adicionadas e carregamento das habilidades do mentor e dos padroes de stack das areas e ferramentas que a tarefa tocou | 3/5 de TASK-CHORE-047 | concluida | aprovado |
 | 06/10/26 21:55 | [`TASK-CHORE-049`](./2026-10-06--21h55--TASK-CHORE-049--estudo-humano.md) | CHORE | Posse do slot de execucao fora dos arquivos versionados: reserva local atomica por tarefa e por worktree no diretorio git comum, liberada na pausa sem commit, com migracao e recuperacao explicitas | 2/5 de TASK-CHORE-047 | concluida | aprovado |
-| 06/10/26 21:14 | [`TASK-CHORE-048`](./2026-10-06--21h14--TASK-CHORE-048--estudo-humano.md) | CHORE | Dever de ponderar tudo: reescrever o principio 8 do nucleo (antes O dever de contrariar) e a frase de hipotese do paragrafo 2, com avaliacao obrigatoria desde pedidos curtos e exposicao proporcional ao risco | 1/5 de TASK-CHORE-047 | concluida | nao_requer |

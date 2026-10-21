@@ -321,10 +321,12 @@ export const ScenarioCreatorCard = ({
               ))}
             </div>
 
-            {/* Linha de retorno a pé ao ponto A quando ativado */}
+            {/* Linha de retorno a pé ao ponto de partida quando ativado */}
             {rulerBreakdown.includeReturnToStart && rulerBreakdown.returnDistanceMeters > 0 && (
               <div className="flex items-center justify-between rounded border border-dashed border-amber-500/40 bg-amber-500/5 p-1.5 text-[11px]">
-                <span className="font-semibold text-amber-700 dark:text-amber-300">Retorno ao ponto A ({rulerBreakdown.returnDistanceMeters} m)</span>
+                <span className="font-semibold text-amber-700 dark:text-amber-300">
+                  Retorno à partida ({rulerBreakdown.segments[0]?.fromLabel ?? "#1"}) ({rulerBreakdown.returnDistanceMeters} m)
+                </span>
                 <span className="text-muted-foreground">
                   A pé: <strong className="text-foreground font-semibold">+{rulerBreakdown.returnWalkSeconds}s</strong>
                 </span>

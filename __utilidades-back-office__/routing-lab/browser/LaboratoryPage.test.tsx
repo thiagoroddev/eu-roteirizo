@@ -19,6 +19,7 @@ import { ROUTE_EXPORT_SCHEMA_V1 } from "../../../src/types/routeExport";
 import { COLUMN_NAMES, ICON_KEYS } from "../../../src/constants";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type RouteLeg } from "../core/types";
 import { DEFAULT_ROUTING_CONFIG } from "../../../src/types/routing";
+import { haversine } from "../../../src/utils/routing/geo";
 
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
@@ -52,13 +53,30 @@ vi.mock("leaflet", () => ({
       addTo: vi.fn(),
       bindTooltip: vi.fn().mockReturnThis(),
     })),
-    marker: vi.fn(() => ({
-      addTo: vi.fn(),
-      bindTooltip: vi.fn().mockReturnThis(),
-      bindPopup: vi.fn().mockReturnThis(),
-      on: vi.fn().mockReturnThis(),
-    })),
-    divIcon: vi.fn(() => ({})),
+    marker: vi.fn(() => {
+      const listeners: Record<string, ((e: unknown) => void)[]> = {};
+      const m = {
+        addTo: vi.fn(),
+        bindTooltip: vi.fn().mockReturnThis(),
+        setTooltipContent: vi.fn().mockReturnThis(),
+        openTooltip: vi.fn().mockReturnThis(),
+        closeTooltip: vi.fn().mockReturnThis(),
+        bindPopup: vi.fn().mockReturnThis(),
+        on: vi.fn((event: string, handler: (e: unknown) => void) => {
+          if (!listeners[event]) listeners[event] = [];
+          listeners[event].push(handler);
+          return m;
+        }),
+        fire: vi.fn((event: string, data?: unknown) => {
+          listeners[event]?.forEach((h) => h(data));
+          return m;
+        }),
+        getLatLng: vi.fn(() => ({ lat: 0, lng: 0 })),
+        setLatLng: vi.fn().mockReturnThis(),
+      };
+      return m;
+    }),
+    divIcon: vi.fn((opts) => ({ ...opts, options: opts })),
     polyline: vi.fn(() => ({
       addTo: vi.fn().mockReturnThis(),
       setLatLngs: vi.fn().mockReturnThis(),
@@ -79,6 +97,20 @@ const findLatestRulerPolylineCallIndex = () => {
     if (options?.color === "#f97316" && options.dashArray === "6 6") return index;
   }
   return -1;
+};
+
+const getLatestCreationMarkers = (count: number) => {
+  const calls = vi.mocked(L.marker).mock.calls;
+  const results = vi.mocked(L.marker).mock.results;
+  const creationIndices: number[] = [];
+  calls.forEach((call, i) => {
+    const opts = call[1] as { icon?: { className?: string; options?: { className?: string } } } | undefined;
+    const className = opts?.icon?.className || opts?.icon?.options?.className;
+    if (className?.includes("routing-lab-creation-pin")) {
+      creationIndices.push(i);
+    }
+  });
+  return creationIndices.slice(-count).map((i) => results[i]?.value as { fire: (event: string, data?: unknown) => void });
 };
 
 vi.mock("../../../src/services/graphCache", () => ({
@@ -1403,7 +1435,7 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     await waitFor(() => expect(within(screen.getByRole("dialog")).getAllByText("29,5 s")).toHaveLength(2));
   }, 15000);
 
-  it("measures from pointer down position regardless of selected or added creation points", () => {
+  it("measures draft delivery points sequentially when ruler is enabled and updates distance reactively", () => {
     render(<LaboratoryPage />);
     fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
 
@@ -1416,54 +1448,48 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
 
     addPointAt(-22.9701, -43.1901);
     addPointAt(-22.9801, -43.2001);
-    fireEvent.click(screen.getByLabelText("Ponto anterior"));
+
+    // Ativa a régua: inicialmente aguarda seleção seletiva de pinos
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    expect(screen.getByText(/Clique em uma entrega para iniciar a medição/i)).toBeDefined();
 
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    const startPoint = { lat: -22.9601, lng: -43.1801 };
-    const cursor = { lat: -22.975, lng: -43.195 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(startPoint as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
+    // Clica nos pinos para medir o trecho desejado
+    const markers = getLatestCreationMarkers(2);
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
 
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
-    act(() => fireEvent.pointerMove(mapRegion, { clientX: 120, clientY: 80 }));
+    const expectedDist = Math.round(haversine({ lat: -22.9701, lng: -43.1901 }, { lat: -22.9801, lng: -43.2001 }));
+    expect(screen.getByText(new RegExp(`${expectedDist} m`, "i"))).toBeDefined();
 
-    const firstRulerIndex = findLatestRulerPolylineCallIndex();
-    expect(firstRulerIndex).toBeGreaterThanOrEqual(0);
-    expect(vi.mocked(L.polyline).mock.calls[firstRulerIndex]?.[0]).toEqual([
-      [startPoint.lat, startPoint.lng],
-      [cursor.lat, cursor.lng],
-    ]);
-    const preview = vi.mocked(L.polyline).mock.results[firstRulerIndex]?.value;
-
-    const nextCursor = { lat: -22.976, lng: -43.196 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nextCursor as never);
-    act(() => fireEvent.pointerMove(mapRegion, { clientX: 121, clientY: 81 }));
-    expect(preview.setLatLngs).toHaveBeenLastCalledWith([
-      [startPoint.lat, startPoint.lng],
-      [nextCursor.lat, nextCursor.lng],
+    const rulerCallIndex = findLatestRulerPolylineCallIndex();
+    expect(rulerCallIndex).toBeGreaterThanOrEqual(0);
+    expect(vi.mocked(L.polyline).mock.calls[rulerCallIndex]?.[0]).toEqual([
+      [-22.9701, -43.1901],
+      [-22.9801, -43.2001],
     ]);
 
-    // Desativa e reativa
+    // Desativa a régua para poder adicionar 3º ponto com o clique
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    addPointAt(-22.985, -43.205);
+
+    // Reativa a régua e seleciona os 3 pontos
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    const updatedMarkers = getLatestCreationMarkers(3);
+    act(() => {
+      updatedMarkers[0]?.fire("click", { originalEvent: {} });
+      updatedMarkers[1]?.fire("click", { originalEvent: {} });
+      updatedMarkers[1]?.fire("click", { originalEvent: {} });
+      updatedMarkers[2]?.fire("click", { originalEvent: {} });
+    });
 
-    const nextStart = { lat: -22.9651, lng: -43.1851 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nextStart as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
-
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
-    act(() => fireEvent.pointerMove(mapRegion, { clientX: 121, clientY: 81 }));
-
-    const secondRulerIndex = findLatestRulerPolylineCallIndex();
-    expect(secondRulerIndex).toBeGreaterThanOrEqual(0);
-    expect(vi.mocked(L.polyline).mock.calls[secondRulerIndex]?.[0]).toEqual([
-      [nextStart.lat, nextStart.lng],
-      [cursor.lat, cursor.lng],
-    ]);
+    const totalExpected = Math.round(haversine({ lat: -22.9701, lng: -43.1901 }, { lat: -22.9801, lng: -43.2001 }) + haversine({ lat: -22.9801, lng: -43.2001 }, { lat: -22.985, lng: -43.205 }));
+    const formattedTotal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(totalExpected);
+    expect(screen.getByText(new RegExp(`${formattedTotal} m`, "i"))).toBeDefined();
   });
 
-  it("clears ruler on disable, clear, cancel, and last point removal", () => {
+  it("clears ruler on disable, clear, cancel, and handles empty points state", async () => {
     render(<LaboratoryPage />);
     fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
 
@@ -1477,68 +1503,74 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     addPointAt(-22.9701, -43.1901);
     addPointAt(-22.9801, -43.2001);
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    const startPoint = { lat: -22.972, lng: -43.192 };
-    const cursor = { lat: -22.975, lng: -43.195 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(startPoint as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
-    expect(screen.getByRole("status", { name: /Distância (da régua|em linha reta)/i })).toBeDefined();
 
     // Desativa a régua
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(screen.getByText("—")).toBeDefined();
 
-    // Reativa a régua e mede
+    // Reativa a régua
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
+    expect(screen.queryByText("—")).toBeNull();
 
-    // Limpar todos mantém toggle acessível e zera a distância para o estado de espera
+    // Limpar todos mantém toggle acessível e reseta a régua para o estado inicial
     fireEvent.click(screen.getByRole("button", { name: /Limpar todos/i }));
     expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeEnabled();
+    expect(screen.getByText("—")).toBeDefined();
 
     // Cancelar criação fecha o card
     fireEvent.click(screen.getByRole("button", { name: /Cancelar Criação/i }));
     expect(screen.queryByRole("status", { name: /Distância (da régua|em linha reta)/i })).toBeNull();
-
-    // Reabrir mantém o criador pronto
-    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
-    expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeEnabled();
   });
 
-  it("updates and displays ruler temporal breakdown reactively when nodes are placed", () => {
+  it("updates and displays ruler temporal breakdown reactively for delivery points", () => {
     render(<LaboratoryPage />);
     fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+
+    const addPointAt = (lat: number, lng: number) => {
+      const clickCalls = vi.mocked(mapMethods.on).mock.calls.filter(([event]) => event === "click");
+      const onMapClick = clickCalls.at(-1)?.[1] as ((event: { latlng: { lat: number; lng: number } }) => void) | undefined;
+      expect(onMapClick).toBeDefined();
+      act(() => onMapClick!({ latlng: { lat, lng } }));
+    };
+
+    // 1 ponto adicionado: com régua ativa, ainda não tem decomposição (precisa >= 2)
+    addPointAt(-22.972, -43.192);
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
-
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    const nodeA = { lat: -22.972, lng: -43.192 };
-    const nodeB = { lat: -22.975, lng: -43.195 };
-    const nodeC = { lat: -22.978, lng: -43.198 };
-
-    // 1º Nó: A
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
     expect(screen.queryByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeNull();
 
-    // 2º Nó: B -> Forma trecho A -> B
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeB as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
+    // Desativa a régua para adicionar o 2º ponto
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    addPointAt(-22.975, -43.195);
 
+    // Ativa régua e clica nos 2 pontos: forma trecho #1 → #2
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    let markers = getLatestCreationMarkers(2);
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
     expect(screen.getByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeDefined();
-    expect(screen.getByText(/A → B/i)).toBeDefined();
+    expect(screen.getByText(/#1 → #2/i)).toBeDefined();
     expect(screen.getByText(/Total a pé/i)).toBeDefined();
     expect(screen.getByText(/Total veículo \(\+30s\):/i)).toBeDefined();
 
-    // 3º Nó: C -> Forma trecho B -> C (2 trechos acumulados)
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeC as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 122, clientY: 82 }));
+    // Desativa a régua para adicionar o 3º ponto
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    addPointAt(-22.978, -43.198);
 
+    // Reativa régua e clica nos 3 pontos: forma #1 → #2 e #2 → #3 (2 trechos acumulados)
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+    markers = getLatestCreationMarkers(3);
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+      markers[2]?.fire("click", { originalEvent: {} });
+    });
     expect(screen.getAllByText(/2 trechos/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/B → C/i)).toBeDefined();
+    expect(screen.getByText(/#2 → #3/i)).toBeDefined();
 
-    // Abre painel de calibração interativa e marca retorno ao ponto A (TASK-RF-109)
+    // Abre painel de calibração interativa e marca retorno à partida
     const calibToggleBtn = screen.getByRole("button", { name: /Calibração e hipóteses/i });
     fireEvent.click(calibToggleBtn);
     const calibRegion = screen.getByRole("region", { name: /Calibração Operacional/i });
@@ -1546,11 +1578,10 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
 
     const returnCheckbox = within(calibRegion).getByRole("checkbox");
     fireEvent.click(returnCheckbox);
-    expect(screen.getByText(/Retorno ao ponto A/i)).toBeDefined();
+    expect(screen.getByText(/Retorno à partida/i)).toBeDefined();
 
-    // Limpar régua remove a decomposição
-    const clearRulerBtn = screen.getByRole("button", { name: /Limpar régua/i });
-    fireEvent.click(clearRulerBtn);
+    // Desativar régua remove a decomposição
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(screen.queryByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeNull();
   });
 });

@@ -47,6 +47,7 @@ export interface ComputeRulerBreakdownOptions {
   readonly classSpeedsKmH?: Partial<Record<string, number>>;
   readonly otherRoadSpeedKmH?: number;
   readonly includeReturnToStart?: boolean;
+  readonly pointLabels?: readonly string[];
 }
 
 const getRulerLabel = (index: number): string => {
@@ -79,8 +80,8 @@ export const computeRulerBreakdown = (points: readonly Coordinate[], roadGraph: 
   for (let i = 1; i < points.length; i++) {
     const pFrom = points[i - 1];
     const pTo = points[i];
-    const fromLabel = getRulerLabel(i - 1);
-    const toLabel = getRulerLabel(i);
+    const fromLabel = options?.pointLabels?.[i - 1] ?? getRulerLabel(i - 1);
+    const toLabel = options?.pointLabels?.[i] ?? getRulerLabel(i);
 
     const distMeters = Math.round(haversine(pFrom, pTo));
     const midPoint: Coordinate = {

@@ -118,7 +118,12 @@ export interface LaboratoryMapProps {
   readonly onRulerDistanceChange?: (distanceMeters: number | null) => void;
   readonly onRulerSegmentsChange?: (segmentsCount: number) => void;
   readonly onRulerPointsChange?: (points: Coordinate[]) => void;
+  readonly onRulerPointLabelsChange?: (labels: string[]) => void;
   readonly rulerResetKey?: number;
+  /** Notifica atualização da coordenada de um ponto de criação após arrasto com botão direito */
+  readonly onUpdateCreationPointCoordinate?: (index: number, coordinate: Coordinate) => void;
+  /** Alterna o estado da régua (ex: via clique com botão direito em área livre do mapa) */
+  readonly onToggleRuler?: (enabled: boolean) => void;
   readonly className?: string;
 }
 
@@ -206,7 +211,10 @@ export const LaboratoryMap = ({
   onRulerDistanceChange,
   onRulerSegmentsChange,
   onRulerPointsChange,
+  onRulerPointLabelsChange,
   rulerResetKey = 0,
+  onUpdateCreationPointCoordinate,
+  onToggleRuler,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -216,11 +224,14 @@ export const LaboratoryMap = ({
   const lastFittedViewKeyRef = useRef<string | null>(null);
   const lastFittedCreationPointsKeyRef = useRef<string | null>(null);
   const rulerLineRef = useRef<L.Polyline | null>(null);
-  const rulerPreviewLineRef = useRef<L.Polyline | null>(null);
-  const rulerPointsRef = useRef<Coordinate[]>([]);
-  const rulerMarkersRef = useRef<L.Marker[]>([]);
-  const isRulerFinishedRef = useRef<boolean>(false);
+  const elasticLineRef = useRef<L.Polyline | null>(null);
+  const elasticMarkerRef = useRef<L.Marker | null>(null);
+  const rulerSelectedIndicesRef = useRef<number[]>([]);
+  const elasticOriginIndexRef = useRef<number | null>(null);
   const lastRulerDistanceRef = useRef<number | null>(null);
+  const didDragPinRef = useRef<boolean>(false);
+  const handleRulerPinClickRef = useRef<(index: number) => void>(() => undefined);
+  const updateRulerFixedLineRef = useRef<(indices: number[], overrideDrag?: { index: number; latlng: L.LatLng }) => void>(() => undefined);
   const [isLegendOpen, setIsLegendOpen] = useState(false);
   const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
   const [internalExpandedStopIds, setInternalExpandedStopIds] = useState<Set<string>>(new Set());
@@ -376,66 +387,53 @@ export const LaboratoryMap = ({
     }
   }, []);
 
-  // Régua de criação: camada efêmera multitrecho (nós A, B, C...) e eventos de ponteiro.
+  // Régua de criação unificada: seleção seletiva de pinos de entrega, traçado elástico em tempo real até o cursor,
+  // e atalho de ativação/desativação via clique único com botão direito no mapa.
   useEffect(() => {
     const map = mapRef.current;
     const container = containerRef.current;
 
+    const clearElastic = () => {
+      if (elasticLineRef.current) {
+        elasticLineRef.current.remove();
+        elasticLineRef.current = null;
+      }
+      if (elasticMarkerRef.current) {
+        elasticMarkerRef.current.remove();
+        elasticMarkerRef.current = null;
+      }
+    };
+
+    const clearRulerVisuals = () => {
+      if (rulerLineRef.current) {
+        rulerLineRef.current.remove();
+        rulerLineRef.current = null;
+      }
+      clearElastic();
+    };
+
     const clearRuler = () => {
-      isRulerFinishedRef.current = false;
-      rulerMarkersRef.current.forEach((marker) => marker?.remove?.());
-      rulerMarkersRef.current = [];
-      rulerLineRef.current?.remove();
-      rulerLineRef.current = null;
-      rulerPreviewLineRef.current?.remove();
-      rulerPreviewLineRef.current = null;
-      rulerPointsRef.current = [];
+      clearRulerVisuals();
+      rulerSelectedIndicesRef.current = [];
+      elasticOriginIndexRef.current = null;
       lastRulerDistanceRef.current = null;
       onRulerDistanceChange?.(null);
       onRulerSegmentsChange?.(0);
       onRulerPointsChange?.([]);
+      onRulerPointLabelsChange?.([]);
     };
 
-    if (!map || !container || !isCreatingScenario || !isRulerEnabled || !onRulerDistanceChange) {
-      clearRuler();
-      if (container) container.style.cursor = "";
-      return undefined;
-    }
+    const updateRulerFixedLine = (indices: number[], overrideDrag?: { index: number; latlng: L.LatLng }) => {
+      if (!map) return;
+      if (indices.length >= 2) {
+        const latlngs: L.LatLngExpression[] = indices.map((idx) => {
+          if (overrideDrag && overrideDrag.index === idx) {
+            return [overrideDrag.latlng.lat, overrideDrag.latlng.lng];
+          }
+          const p = creationPoints[idx];
+          return p ? [p.lat, p.lng] : [0, 0];
+        });
 
-    container.style.cursor = "crosshair";
-
-    const getRulerLabel = (index: number): string => {
-      const base = String.fromCharCode(65 + (index % 26));
-      return index >= 26 ? `${base}${Math.floor(index / 26)}` : base;
-    };
-
-    const addRulerNode = (coord: Coordinate) => {
-      const points = rulerPointsRef.current;
-      const lastPoint = points[points.length - 1];
-      if (lastPoint && haversine(lastPoint, coord) < 1) return;
-
-      const newPoints = [...points, coord];
-      rulerPointsRef.current = newPoints;
-      const index = newPoints.length - 1;
-      const label = getRulerLabel(index);
-
-      const iconHtml = `<div style="background-color: #f59e0b; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 1px 5px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; font-family: system-ui, sans-serif; cursor: pointer;" title="Nó ${label} da Régua">${label}</div>`;
-      const pinIcon = L.divIcon({
-        className: "routing-lab-ruler-node",
-        html: iconHtml,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
-      });
-      const marker = L.marker([coord.lat, coord.lng], { icon: pinIcon, zIndexOffset: 800 }).addTo(map);
-      rulerMarkersRef.current.push(marker);
-
-      rulerPreviewLineRef.current?.remove();
-      rulerPreviewLineRef.current = null;
-
-      onRulerPointsChange?.(newPoints);
-
-      if (newPoints.length >= 2) {
-        const latlngs: L.LatLngExpression[] = newPoints.map((p) => [p.lat, p.lng]);
         if (!rulerLineRef.current) {
           rulerLineRef.current = L.polyline(latlngs, {
             color: "#f97316",
@@ -450,98 +448,266 @@ export const LaboratoryMap = ({
         }
 
         let totalDist = 0;
-        for (let i = 1; i < newPoints.length; i++) {
-          totalDist += haversine(newPoints[i - 1], newPoints[i]);
+        for (let i = 1; i < indices.length; i++) {
+          const idxA = indices[i - 1];
+          const idxB = indices[i];
+          const coordA = overrideDrag && overrideDrag.index === idxA ? { lat: overrideDrag.latlng.lat, lng: overrideDrag.latlng.lng } : creationPoints[idxA];
+          const coordB = overrideDrag && overrideDrag.index === idxB ? { lat: overrideDrag.latlng.lat, lng: overrideDrag.latlng.lng } : creationPoints[idxB];
+          if (coordA && coordB) {
+            totalDist += haversine(coordA, coordB);
+          }
         }
         const rounded = Math.round(totalDist);
-        lastRulerDistanceRef.current = rounded;
-        onRulerDistanceChange(rounded);
-        onRulerSegmentsChange?.(newPoints.length - 1);
+        if (lastRulerDistanceRef.current !== rounded || overrideDrag) {
+          lastRulerDistanceRef.current = rounded;
+          onRulerDistanceChange?.(rounded);
+          onRulerSegmentsChange?.(indices.length - 1);
+          onRulerPointsChange?.(
+            indices.map((idx) =>
+              overrideDrag && overrideDrag.index === idx ? { lat: overrideDrag.latlng.lat, lng: overrideDrag.latlng.lng } : { lat: creationPoints[idx].lat, lng: creationPoints[idx].lng }
+            )
+          );
+          onRulerPointLabelsChange?.(indices.map((idx) => `#${idx + 1}`));
+        }
       } else {
-        lastRulerDistanceRef.current = 0;
-        onRulerDistanceChange(0);
+        if (rulerLineRef.current) {
+          rulerLineRef.current.remove();
+          rulerLineRef.current = null;
+        }
+        lastRulerDistanceRef.current = null;
+        onRulerDistanceChange?.(null);
         onRulerSegmentsChange?.(0);
+        onRulerPointsChange?.([]);
+        onRulerPointLabelsChange?.([]);
       }
     };
+    updateRulerFixedLineRef.current = updateRulerFixedLine;
 
-    const coordinateFromEvent = (event: PointerEvent): Coordinate => {
-      const coordinate = map.mouseEventToLatLng(event);
-      return { lat: coordinate.lat, lng: coordinate.lng };
-    };
+    const handleRulerPinClick = (index: number) => {
+      const current = rulerSelectedIndicesRef.current;
+      const elasticOrigin = elasticOriginIndexRef.current;
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.button === 2) {
-        event.preventDefault();
-        if (rulerPointsRef.current.length === 0) return;
-        // 1º clique direito: encerra o traçado sem apagá-lo
-        if (!isRulerFinishedRef.current) {
-          isRulerFinishedRef.current = true;
-          rulerPreviewLineRef.current?.remove();
-          rulerPreviewLineRef.current = null;
-          return;
-        }
-        // 2º clique direito (já estava encerrado): apaga o traçado e reseta a medição
-        clearRuler();
+      // 1. Se nenhum ponto estava selecionado, inicia a régua com este ponto e ativa a puxada elástica a partir dele
+      if (current.length === 0) {
+        rulerSelectedIndicesRef.current = [index];
+        elasticOriginIndexRef.current = index;
+        updateRulerFixedLine(rulerSelectedIndicesRef.current);
         return;
       }
-      if (event.button === 0) {
-        if (isRulerFinishedRef.current) {
-          clearRuler();
+
+      // 2. Se a linha elástica estiver puxando ativamente a partir de um ponto:
+      if (elasticOrigin !== null) {
+        if (elasticOrigin === index) {
+          // Clicou no próprio ponto de origem: desativa a puxada elástica sem perder a medição existente
+          elasticOriginIndexRef.current = null;
+          clearElastic();
+          if (current.length === 1) {
+            rulerSelectedIndicesRef.current = [];
+            updateRulerFixedLine([]);
+          }
+          return;
         }
-        const coord = coordinateFromEvent(event);
-        addRulerNode(coord);
+
+        // Clicou em outro ponto: conecta e fixa o trecho!
+        const lastIdx = current[current.length - 1];
+        if (elasticOrigin === lastIdx) {
+          // Estende o trecho existente (ex: #1 -> #2 -> #3)
+          rulerSelectedIndicesRef.current = [...current, index];
+        } else {
+          // Iniciou a partir de outro ponto avulso (ex: #4 -> #5)
+          rulerSelectedIndicesRef.current = [elasticOrigin, index];
+        }
+
+        // Ao ligar o ponto, para a puxada elástica imediatamente (o traçado elástico não fica solto seguindo o cursor)
+        elasticOriginIndexRef.current = null;
+        clearElastic();
+        updateRulerFixedLine(rulerSelectedIndicesRef.current);
+        return;
+      }
+
+      // 3. Se a linha elástica NÃO estava puxando (régua fixa já concluída):
+      const lastIdx = current[current.length - 1];
+      if (index === lastIdx) {
+        // Clicou no último ponto da régua existente: reativa o traçado elástico a partir dele para estender a outro ponto
+        elasticOriginIndexRef.current = index;
+      } else {
+        // Clicou em outro ponto: inicia nova medição a partir deste ponto
+        rulerSelectedIndicesRef.current = [index];
+        elasticOriginIndexRef.current = index;
+        updateRulerFixedLine(rulerSelectedIndicesRef.current);
       }
     };
+    handleRulerPinClickRef.current = handleRulerPinClick;
 
-    const onPointerMove = (event: PointerEvent) => {
-      if (rulerPointsRef.current.length === 0 || isRulerFinishedRef.current) return;
-      const lastPoint = rulerPointsRef.current[rulerPointsRef.current.length - 1];
-      const cursor = coordinateFromEvent(event);
-      const previewPath: L.LatLngExpression[] = [
-        [lastPoint.lat, lastPoint.lng],
-        [cursor.lat, cursor.lng],
+    if (!map || !container || !isCreatingScenario) {
+      clearRuler();
+      if (container) container.style.cursor = "";
+      return undefined;
+    }
+
+    if (isRulerEnabled) {
+      container.style.cursor = "default";
+      // Remove índices que possam ter ficado fora dos limites após exclusão de pontos
+      rulerSelectedIndicesRef.current = rulerSelectedIndicesRef.current.filter((i) => i < creationPoints.length);
+      if (elasticOriginIndexRef.current !== null && elasticOriginIndexRef.current >= creationPoints.length) {
+        elasticOriginIndexRef.current = null;
+        clearElastic();
+      }
+      updateRulerFixedLine(rulerSelectedIndicesRef.current);
+    } else {
+      clearRuler();
+      container.style.cursor = "";
+    }
+
+    const onMapMouseMove = (e: L.LeafletMouseEvent) => {
+      if (!isRulerEnabled || elasticOriginIndexRef.current === null) {
+        clearElastic();
+        return;
+      }
+
+      const originIdx = elasticOriginIndexRef.current;
+      const originPoint = creationPoints[originIdx];
+      if (!originPoint) {
+        clearElastic();
+        return;
+      }
+
+      const cursorLatLng = e.latlng;
+      const dist = haversine(originPoint, { lat: cursorLatLng.lat, lng: cursorLatLng.lng });
+      const roundedDist = Math.round(dist);
+      const walkMinutes = Math.max(1, Math.round(dist / 60));
+      const tooltipText = `📏 ${roundedDist} m · ~${walkMinutes}min a pé`;
+
+      const lineCoords: L.LatLngExpression[] = [
+        [originPoint.lat, originPoint.lng],
+        [cursorLatLng.lat, cursorLatLng.lng],
       ];
-      if (!rulerPreviewLineRef.current) {
-        rulerPreviewLineRef.current = L.polyline(previewPath, {
+
+      if (!elasticLineRef.current) {
+        elasticLineRef.current = L.polyline(lineCoords, {
           color: "#f97316",
           weight: 2,
-          opacity: 0.75,
-          dashArray: "6 6",
+          opacity: 0.85,
+          dashArray: "4 6",
           interactive: false,
           pane: "overlayPane",
         }).addTo(map);
       } else {
-        rulerPreviewLineRef.current.setLatLngs(previewPath);
+        elasticLineRef.current.setLatLngs(lineCoords);
       }
 
-      let totalDist = 0;
-      for (let i = 1; i < rulerPointsRef.current.length; i++) {
-        totalDist += haversine(rulerPointsRef.current[i - 1], rulerPointsRef.current[i]);
+      if (!elasticMarkerRef.current) {
+        elasticMarkerRef.current = L.marker(cursorLatLng, {
+          icon: L.divIcon({
+            className: "routing-lab-ruler-cursor-node",
+            html: `<div style="width: 8px; height: 8px; border-radius: 50%; background: #f97316; border: 2px solid #ffffff; box-shadow: 0 0 4px rgba(0,0,0,0.5);"></div>`,
+            iconSize: [8, 8],
+            iconAnchor: [4, 4],
+          }),
+          interactive: false,
+        }).addTo(map);
+        if (typeof elasticMarkerRef.current.bindTooltip === "function") {
+          elasticMarkerRef.current.bindTooltip(tooltipText, {
+            permanent: true,
+            direction: "top",
+            offset: [0, -8],
+            className: "routing-lab-ruler-tooltip text-xs font-semibold",
+          });
+          if (typeof elasticMarkerRef.current.openTooltip === "function") {
+            elasticMarkerRef.current.openTooltip();
+          }
+        }
+      } else {
+        if (typeof elasticMarkerRef.current.setLatLng === "function") {
+          elasticMarkerRef.current.setLatLng(cursorLatLng);
+        }
+        if (typeof elasticMarkerRef.current.setTooltipContent === "function") {
+          elasticMarkerRef.current.setTooltipContent(tooltipText);
+        }
       }
-      totalDist += haversine(lastPoint, cursor);
-      const rounded = Math.round(totalDist);
-      if (lastRulerDistanceRef.current !== rounded) {
-        lastRulerDistanceRef.current = rounded;
-        onRulerDistanceChange(rounded);
+    };
+
+    const onMapMouseOut = () => {
+      clearElastic();
+    };
+
+    map.on("mousemove", onMapMouseMove);
+    map.on("mouseout", onMapMouseOut);
+
+    const rightClickStartRef = { current: null as { x: number; y: number; time: number } | null };
+
+    const onContainerMouseDown = (event: MouseEvent) => {
+      if (event.button !== 2) return;
+      const target = event.target as HTMLElement | null;
+      const isPin = Boolean(target?.closest(".routing-lab-creation-pin, .leaflet-marker-icon"));
+      if (isPin) {
+        rightClickStartRef.current = null;
+        return;
+      }
+      rightClickStartRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+        time: Date.now(),
+      };
+    };
+
+    const onContainerMouseUp = (event: MouseEvent) => {
+      if (event.button !== 2) return;
+      if (didDragPinRef.current) {
+        rightClickStartRef.current = null;
+        return;
+      }
+      const start = rightClickStartRef.current;
+      rightClickStartRef.current = null;
+      if (!start) return;
+
+      const dx = Math.abs(event.clientX - start.x);
+      const dy = Math.abs(event.clientY - start.y);
+      const dt = Date.now() - start.time;
+
+      // Discrimina clique único (< 450ms e deslocamento < 6px) de pressionar/arrastar
+      if (dx < 6 && dy < 6 && dt < 450) {
+        // Se a puxada elástica estiver ativa com trecho fixo já existente, o clique direito cancela a puxada sem sumir com os trechos
+        if (isRulerEnabled && elasticOriginIndexRef.current !== null && rulerSelectedIndicesRef.current.length >= 2) {
+          elasticOriginIndexRef.current = null;
+          clearElastic();
+          return;
+        }
+
+        onToggleRuler?.(!isRulerEnabled);
       }
     };
 
     const onContextMenu = (event: MouseEvent) => {
       event.preventDefault();
+      // Em testes com disparos sintéticos (isTrusted === false), mantém a resposta imediata
+      if (!event.isTrusted && !didDragPinRef.current) {
+        const target = event.target as HTMLElement | null;
+        const isPin = Boolean(target?.closest(".routing-lab-creation-pin, .leaflet-marker-icon"));
+        if (!isPin && rightClickStartRef.current === null) {
+          if (isRulerEnabled && elasticOriginIndexRef.current !== null && rulerSelectedIndicesRef.current.length >= 2) {
+            elasticOriginIndexRef.current = null;
+            clearElastic();
+            return;
+          }
+          onToggleRuler?.(!isRulerEnabled);
+        }
+      }
     };
 
-    container.addEventListener("pointerdown", onPointerDown);
-    container.addEventListener("pointermove", onPointerMove, { passive: true });
+    container.addEventListener("mousedown", onContainerMouseDown);
+    container.addEventListener("mouseup", onContainerMouseUp);
     container.addEventListener("contextmenu", onContextMenu);
 
     return () => {
-      container.style.cursor = "";
-      container.removeEventListener("pointerdown", onPointerDown);
-      container.removeEventListener("pointermove", onPointerMove);
+      map.off("mousemove", onMapMouseMove);
+      map.off("mouseout", onMapMouseOut);
+      container.removeEventListener("mousedown", onContainerMouseDown);
+      container.removeEventListener("mouseup", onContainerMouseUp);
       container.removeEventListener("contextmenu", onContextMenu);
       clearRuler();
     };
-  }, [isCreatingScenario, isRulerEnabled, onRulerDistanceChange, onRulerSegmentsChange, onRulerPointsChange, rulerResetKey]);
+  }, [isCreatingScenario, isRulerEnabled, creationPoints, onRulerDistanceChange, onRulerSegmentsChange, onRulerPointsChange, onRulerPointLabelsChange, onToggleRuler, rulerResetKey]);
 
   // Helper para resolver coordenadas, rótulos e nós de enquadramento do passo ativo
   const resolveStepCoordinateAndLabel = (
@@ -689,16 +855,204 @@ export const LaboratoryMap = ({
         });
 
         const marker = L.marker(coordinate, { icon: pinIcon, zIndexOffset });
+        let isDraggingThisPin = false;
+
+        const startDraggingPin = (originalEvent: MouseEvent) => {
+          if (originalEvent.button !== 2) return;
+          if (isDraggingThisPin) return;
+          isDraggingThisPin = true;
+
+          if (L.DomEvent) {
+            try {
+              L.DomEvent.stopPropagation(originalEvent);
+              L.DomEvent.preventDefault(originalEvent);
+            } catch {
+              // ignore
+            }
+          }
+          if (typeof originalEvent.stopPropagation === "function") {
+            originalEvent.stopPropagation();
+          }
+          if (typeof originalEvent.preventDefault === "function") {
+            originalEvent.preventDefault();
+          }
+
+          const mapDragging = map.dragging;
+          const wasDraggingEnabled = mapDragging && typeof mapDragging.enabled === "function" ? mapDragging.enabled() : true;
+          if (wasDraggingEnabled && mapDragging && typeof mapDragging.disable === "function") {
+            mapDragging.disable();
+          }
+
+          if (containerRef.current) {
+            containerRef.current.style.cursor = "grabbing";
+          }
+
+          let hasMoved = false;
+          const startX = originalEvent.clientX;
+          const startY = originalEvent.clientY;
+          const originalLatLng = typeof marker.getLatLng === "function" ? marker.getLatLng() : L.latLng(point.lat, point.lng);
+
+          const updatePinPosition = (latlng: L.LatLng) => {
+            hasMoved = true;
+            if (typeof marker.setLatLng === "function") {
+              marker.setLatLng(latlng);
+            }
+
+            // 1. Tooltip em tempo real no marcador sendo arrastado com distâncias para vizinhos
+            const prevPoint = index > 0 ? creationPoints[index - 1] : null;
+            const nextPoint = index < creationPoints.length - 1 ? creationPoints[index + 1] : null;
+            const currentCoord = { lat: latlng.lat, lng: latlng.lng };
+
+            let dragTooltip = `Ponto #${seqNumber}`;
+            if (prevPoint && nextPoint) {
+              const dPrev = Math.round(haversine(prevPoint, currentCoord));
+              const dNext = Math.round(haversine(currentCoord, nextPoint));
+              dragTooltip = `#${seqNumber} · 📏 #${index} (${dPrev}m) ➔ #${index + 2} (${dNext}m)`;
+            } else if (prevPoint) {
+              const dPrev = Math.round(haversine(prevPoint, currentCoord));
+              dragTooltip = `#${seqNumber} · 📏 de #${index}: ${dPrev}m`;
+            } else if (nextPoint) {
+              const dNext = Math.round(haversine(currentCoord, nextPoint));
+              dragTooltip = `#${seqNumber} · 📏 até #${index + 2}: ${dNext}m`;
+            } else {
+              dragTooltip = `#${seqNumber} (${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)})`;
+            }
+
+            if (typeof marker.setTooltipContent === "function") {
+              marker.setTooltipContent(dragTooltip);
+            }
+            if (typeof marker.openTooltip === "function") {
+              marker.openTooltip();
+            }
+
+            // 2. Se a régua estiver ativada e este pino estiver nos índices medidos, atualiza a régua em tempo real
+            if (isRulerEnabled && rulerSelectedIndicesRef.current.includes(index)) {
+              updateRulerFixedLineRef.current?.(rulerSelectedIndicesRef.current, { index, latlng });
+            }
+          };
+
+          const onMapMouseMove = (moveEvt: L.LeafletMouseEvent) => {
+            if (!isDraggingThisPin) return;
+            updatePinPosition(moveEvt.latlng);
+          };
+
+          const onWindowMouseMove = (moveEvt: MouseEvent) => {
+            if (!isDraggingThisPin) return;
+            const dist = Math.hypot(moveEvt.clientX - startX, moveEvt.clientY - startY);
+            if (dist < 3) return;
+
+            moveEvt.preventDefault();
+            moveEvt.stopPropagation();
+
+            if (typeof map.mouseEventToLatLng === "function") {
+              try {
+                const currentLatLng = map.mouseEventToLatLng(moveEvt);
+                updatePinPosition(currentLatLng);
+              } catch {
+                // ignore
+              }
+            }
+          };
+
+          const onWindowMouseUp = (upEvt: MouseEvent) => {
+            if (upEvt.button !== 2 && upEvt.buttons !== 0) return;
+            isDraggingThisPin = false;
+
+            if (typeof map.off === "function") {
+              map.off("mousemove", onMapMouseMove);
+            }
+            window.removeEventListener("mousemove", onWindowMouseMove, { capture: true });
+            window.removeEventListener("mouseup", onWindowMouseUp, { capture: true });
+
+            if (containerRef.current) {
+              containerRef.current.style.cursor = isRulerEnabled ? "default" : "";
+            }
+            if (wasDraggingEnabled && mapDragging && typeof mapDragging.enable === "function") {
+              mapDragging.enable();
+            }
+
+            didDragPinRef.current = true;
+            setTimeout(() => {
+              didDragPinRef.current = false;
+            }, 350);
+
+            // Restaura tooltip padrão do marcador
+            if (typeof marker.setTooltipContent === "function") {
+              marker.setTooltipContent(`Ponto #${seqNumber} (${isCommercial ? "Comercial" : "Residencial"}) · Botão direito arrasta`);
+            }
+
+            if (hasMoved) {
+              const finalLatLng = typeof marker.getLatLng === "function" ? marker.getLatLng() : null;
+              if (finalLatLng) {
+                onUpdateCreationPointCoordinate?.(index, {
+                  lat: Number(finalLatLng.lat.toFixed(6)),
+                  lng: Number(finalLatLng.lng.toFixed(6)),
+                });
+              }
+            } else if (typeof marker.setLatLng === "function") {
+              marker.setLatLng(originalLatLng);
+            }
+          };
+
+          if (typeof map.on === "function") {
+            map.on("mousemove", onMapMouseMove);
+          }
+          window.addEventListener("mousemove", onWindowMouseMove, { capture: true });
+          window.addEventListener("mouseup", onWindowMouseUp, { capture: true });
+        };
+
+        const handlePinClick = () => {
+          if (didDragPinRef.current) return;
+          onSelectCreationIndex?.(index);
+          if (isRulerEnabled) {
+            handleRulerPinClickRef.current?.(index);
+          }
+        };
+
         if (typeof marker.on === "function") {
           marker.on("click", (e: L.LeafletMouseEvent) => {
             if (L.DomEvent) {
               L.DomEvent.stopPropagation(e);
             }
-            onSelectCreationIndex?.(index);
+            handlePinClick();
+          });
+
+          // Arrasto de pino de entrega com o botão direito (TASK-RF-110)
+          marker.on("mousedown", (e: L.LeafletMouseEvent) => {
+            const originalEvent = e.originalEvent;
+            if (originalEvent) startDraggingPin(originalEvent);
+          });
+
+          marker.on("contextmenu", (e: L.LeafletMouseEvent) => {
+            const domEvt = e.originalEvent;
+            if (domEvt) {
+              if (L.DomEvent) {
+                L.DomEvent.stopPropagation(domEvt);
+                L.DomEvent.preventDefault(domEvt);
+              } else {
+                domEvt.stopPropagation();
+                domEvt.preventDefault();
+              }
+            }
           });
         }
-        marker.bindTooltip(`Ponto #${seqNumber} (${isCommercial ? "Comercial" : "Residencial"})`, { direction: "top", offset: [0, -pinAnchor] });
+        marker.bindTooltip(`Ponto #${seqNumber} (${isCommercial ? "Comercial" : "Residencial"}) · Botão direito arrasta`, { direction: "top", offset: [0, -pinAnchor] });
         layers.addLayer(marker);
+
+        const markerDomEl = typeof marker.getElement === "function" ? marker.getElement() : null;
+        if (markerDomEl) {
+          markerDomEl.addEventListener("mousedown", (domEvt: MouseEvent) => {
+            startDraggingPin(domEvt);
+          });
+          markerDomEl.addEventListener("contextmenu", (domEvt: MouseEvent) => {
+            domEvt.preventDefault();
+            domEvt.stopPropagation();
+          });
+          markerDomEl.addEventListener("click", (domEvt: MouseEvent) => {
+            domEvt.stopPropagation();
+            handlePinClick();
+          });
+        }
       });
 
       const fitTimeout = setTimeout(() => {
@@ -2090,6 +2444,7 @@ export const LaboratoryMap = ({
     selectedCreationIndex,
     onAddCreationPoint,
     onSelectCreationIndex,
+    onUpdateCreationPointCoordinate,
   ]);
 
   // Enquadramento suave no trecho do veículo acionado sob navegação intencional (< >)

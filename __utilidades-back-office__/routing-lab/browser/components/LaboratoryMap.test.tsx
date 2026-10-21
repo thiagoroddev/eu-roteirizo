@@ -9,6 +9,7 @@ import L from "leaflet";
 import { fixtureReferenceAttempt, fixtureScenario } from "../__fixtures__/referenceAttempt";
 import { haversine } from "../../../../src/utils/routing/geo";
 
+const mapListeners: Record<string, ((e: unknown) => void)[]> = {};
 const mapMethods = {
   setView: vi.fn().mockReturnThis(),
   fitBounds: vi.fn().mockReturnThis(),
@@ -16,10 +17,24 @@ const mapMethods = {
   panTo: vi.fn().mockReturnThis(),
   remove: vi.fn().mockReturnThis(),
   mouseEventToLatLng: vi.fn((event: MouseEvent) => ({ lat: event.clientY, lng: event.clientX })),
-  on: vi.fn().mockReturnThis(),
-  off: vi.fn().mockReturnThis(),
+  on: vi.fn((event: string, handler: (e: unknown) => void) => {
+    if (!mapListeners[event]) mapListeners[event] = [];
+    mapListeners[event].push(handler);
+    return mapMethods;
+  }),
+  off: vi.fn((event: string, handler: (e: unknown) => void) => {
+    if (mapListeners[event]) {
+      mapListeners[event] = mapListeners[event].filter((h) => h !== handler);
+    }
+    return mapMethods;
+  }),
+  fire: vi.fn((event: string, data: unknown) => {
+    mapListeners[event]?.forEach((h) => h(data));
+    return mapMethods;
+  }),
   createPane: vi.fn(() => ({ style: {} })),
   getPane: vi.fn(() => undefined),
+  _listeners: mapListeners,
 };
 
 const layerGroupMethods = {
@@ -27,6 +42,45 @@ const layerGroupMethods = {
   clearLayers: vi.fn().mockReturnThis(),
   addLayer: vi.fn().mockReturnThis(),
   removeLayer: vi.fn().mockReturnThis(),
+};
+
+const createDefaultMarkerMock = (latlng?: L.LatLngExpression) => {
+  let currentLatLng = { lat: 0, lng: 0 };
+  if (Array.isArray(latlng)) {
+    currentLatLng = { lat: latlng[0], lng: latlng[1] };
+  } else if (latlng && typeof latlng === "object" && "lat" in latlng && "lng" in latlng) {
+    currentLatLng = { lat: (latlng as { lat: number }).lat, lng: (latlng as { lng: number }).lng };
+  }
+  const markerListeners: Record<string, ((e: unknown) => void)[]> = {};
+  const m = {
+    addTo: vi.fn().mockReturnThis(),
+    bindTooltip: vi.fn().mockReturnThis(),
+    setTooltipContent: vi.fn().mockReturnThis(),
+    openTooltip: vi.fn().mockReturnThis(),
+    closeTooltip: vi.fn().mockReturnThis(),
+    bindPopup: vi.fn().mockReturnThis(),
+    on: vi.fn((event: string, handler: (e: unknown) => void) => {
+      if (!markerListeners[event]) markerListeners[event] = [];
+      markerListeners[event].push(handler);
+      return m;
+    }),
+    fire: vi.fn((event: string, data: unknown) => {
+      markerListeners[event]?.forEach((h) => h(data));
+      return m;
+    }),
+    remove: vi.fn().mockReturnThis(),
+    getLatLng: vi.fn(() => currentLatLng),
+    setLatLng: vi.fn((newLl: L.LatLngExpression) => {
+      if (Array.isArray(newLl)) {
+        currentLatLng = { lat: newLl[0], lng: newLl[1] };
+      } else if (newLl && typeof newLl === "object" && "lat" in newLl && "lng" in newLl) {
+        currentLatLng = { lat: (newLl as { lat: number }).lat, lng: (newLl as { lng: number }).lng };
+      }
+      return m;
+    }),
+    _listeners: markerListeners,
+  };
+  return m;
 };
 
 vi.mock("leaflet", () => ({
@@ -43,13 +97,7 @@ vi.mock("leaflet", () => ({
       addTo: vi.fn(),
       bindTooltip: vi.fn().mockReturnThis(),
     })),
-    marker: vi.fn(() => ({
-      addTo: vi.fn(),
-      bindTooltip: vi.fn().mockReturnThis(),
-      bindPopup: vi.fn().mockReturnThis(),
-      on: vi.fn().mockReturnThis(),
-      remove: vi.fn().mockReturnThis(),
-    })),
+    marker: vi.fn((latlng) => createDefaultMarkerMock(latlng)),
     divIcon: vi.fn((opts) => opts),
     polyline: vi.fn(() => ({
       addTo: vi.fn().mockReturnThis(),
@@ -63,6 +111,11 @@ vi.mock("leaflet", () => ({
 }));
 
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
+
+const restoreDefaultMarkerMock = () => {
+  vi.mocked(L.marker).mockReset();
+  vi.mocked(L.marker).mockImplementation((latlng) => createDefaultMarkerMock(latlng) as unknown as L.Marker);
+};
 
 const restoreDefaultPolylineMock = () => {
   vi.mocked(L.polyline).mockReset();
@@ -78,6 +131,12 @@ const restoreDefaultPolylineMock = () => {
       }) as unknown as L.Polyline
   );
 };
+
+beforeEach(() => {
+  Object.keys(mapListeners).forEach((k) => delete mapListeners[k]);
+  restoreDefaultMarkerMock();
+  restoreDefaultPolylineMock();
+});
 
 const createMockDelivery = (id: string, lat: number, lng: number, importedSequence: number): NormalizedDelivery => ({
   id,
@@ -1925,7 +1984,7 @@ describe("browser/components/LaboratoryMap.tsx - Numeração Dinâmica e Mapa", 
     const clickHandler = mapMethods.on.mock.calls.find(([event]) => event === "click")?.[1];
     expect(clickHandler).toBeDefined();
 
-    clickHandler({ latlng: { lat: -22.971234, lng: -43.185678 } });
+    clickHandler!({ latlng: { lat: -22.971234, lng: -43.185678 } });
     expect(onAddCreationPoint).toHaveBeenCalledWith({
       lat: -22.971234,
       lng: -43.185678,
@@ -2626,22 +2685,19 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     });
   });
 
-  it("creates nodes A and B with left-click in ruler mode and calculates distance", () => {
-    const nodeA = { lat: -22.98, lng: -43.2 };
-    const nodeB = { lat: -22.975, lng: -43.195 };
-    const points = [{ id: "draft-1", lat: -22.99, lng: -43.21, locationType: "RESIDENTIAL" as const, address: "Origem" }];
+  it("connects delivery points with ruler line and accumulates distance when ruler is enabled", () => {
+    const p1 = { id: "p1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Rua 1" };
+    const p2 = { id: "p2", lat: -22.975, lng: -43.195, locationType: "RESIDENTIAL" as const, address: "Rua 2" };
+    const p3 = { id: "p3", lat: -22.972, lng: -43.192, locationType: "COMMERCIAL" as const, address: "Rua 3" };
     const onRulerDistanceChange = vi.fn();
     const onRulerSegmentsChange = vi.fn();
     const onRulerPointsChange = vi.fn();
-    const onAddCreationPoint = vi.fn();
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
 
     render(
       <LaboratoryMap
         scenario={mockScenario}
         isCreatingScenario
-        creationPoints={points}
-        onAddCreationPoint={onAddCreationPoint}
+        creationPoints={[p1, p2, p3]}
         isRulerEnabled
         onRulerDistanceChange={onRulerDistanceChange}
         onRulerSegmentsChange={onRulerSegmentsChange}
@@ -2649,108 +2705,173 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
       />
     );
 
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    // Inicialmente com régua ativa, não mede automaticamente para não poluir o card
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(null);
 
-    // 1º Clique esquerdo: Adiciona Nó A
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(0);
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(0);
-    expect(onRulerPointsChange).toHaveBeenLastCalledWith([nodeA]);
-    expect(onAddCreationPoint).not.toHaveBeenCalled();
+    // Clica no pino 1 e depois no pino 2 para medir seletivamente o primeiro trecho
+    const markers = vi.mocked(L.marker).mock.results.map((r) => r.value as { fire: (event: string, data?: unknown) => void });
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
 
-    // 2º Clique esquerdo: Adiciona Nó B
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeB as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
-
-    const distAB = Math.round(haversine(nodeA, nodeB));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(distAB);
+    const expectedFirstLeg = Math.round(haversine(p1, p2));
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedFirstLeg);
     expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(1);
-    expect(onRulerPointsChange).toHaveBeenLastCalledWith([nodeA, nodeB]);
-    expect(onAddCreationPoint).not.toHaveBeenCalled();
 
-    // Polyline criada conectando A e B
+    // Clica no pino 2 para reativar o traçado elástico e depois no pino 3 para estender a medição
+    act(() => {
+      markers[1]?.fire("click", { originalEvent: {} });
+      markers[2]?.fire("click", { originalEvent: {} });
+    });
+
+    const expectedTotal = Math.round(haversine(p1, p2) + haversine(p2, p3));
+    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedTotal);
+    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(2);
+    expect(onRulerPointsChange).toHaveBeenLastCalledWith([
+      { lat: p1.lat, lng: p1.lng },
+      { lat: p2.lat, lng: p2.lng },
+      { lat: p3.lat, lng: p3.lng },
+    ]);
+
     const rulerCallIndex = vi.mocked(L.polyline).mock.calls.findIndex(([, options]) => options?.color === "#f97316" && options?.dashArray === "6 6");
     expect(rulerCallIndex).toBeGreaterThanOrEqual(0);
-    expect(vi.mocked(L.polyline).mock.calls[rulerCallIndex]?.[0]).toEqual([
-      [nodeA.lat, nodeA.lng],
-      [nodeB.lat, nodeB.lng],
+    const rulerPolylineInstance = vi.mocked(L.polyline).mock.results[rulerCallIndex]?.value;
+    expect(rulerPolylineInstance.setLatLngs).toHaveBeenCalledWith([
+      [p1.lat, p1.lng],
+      [p2.lat, p2.lng],
+      [p3.lat, p3.lng],
     ]);
   });
 
-  it("extends ruler to node C forming two segments and accumulating total distance", () => {
-    const nodeA = { lat: -22.98, lng: -43.2 };
-    const nodeB = { lat: -22.975, lng: -43.195 };
-    const nodeC = { lat: -22.972, lng: -43.192 };
-    const onRulerDistanceChange = vi.fn();
-    const onRulerSegmentsChange = vi.fn();
-
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
-    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[]} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} onRulerSegmentsChange={onRulerSegmentsChange} />);
+  it("toggles ruler on right-click in open area of the map", () => {
+    const onToggleRuler = vi.fn();
+    const { rerender, unmount } = render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[]} isRulerEnabled={false} onToggleRuler={onToggleRuler} />);
 
     const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
-
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeB as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
-
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeC as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 122, clientY: 82 }));
-
-    const expectedTotal = Math.round(haversine(nodeA, nodeB) + haversine(nodeB, nodeC));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedTotal);
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(2);
-  });
-
-  it("finishes ruler on first right-click and clears on second right-click without context menu", () => {
-    const nodeA = { lat: -22.98, lng: -43.2 };
-    const nodeB = { lat: -22.975, lng: -43.195 };
-    const onRulerDistanceChange = vi.fn();
-    const onRulerSegmentsChange = vi.fn();
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
-
-    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[]} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} onRulerSegmentsChange={onRulerSegmentsChange} />);
-
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
-
-    // Tentativa de clique duplicado no mesmo ponto (distância < 1m) não cria novo nó
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(0);
-
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeB as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
-
-    const expectedDistance = Math.round(haversine(nodeA, nodeB));
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(1);
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedDistance);
-
-    // Context menu prevented
     const contextMenuEvent = createEvent.contextMenu(mapRegion);
     fireEvent(mapRegion, contextMenuEvent);
+
     expect(contextMenuEvent.defaultPrevented).toBe(true);
+    expect(onToggleRuler).toHaveBeenCalledWith(true);
 
-    // 1º clique direito: encerra o traçado sem apagá-lo
-    act(() => fireEvent.pointerDown(mapRegion, { button: 2, clientX: 121, clientY: 81 }));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedDistance);
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(1);
+    // Quando já ativado, novo clique direito desativa a régua
+    rerender(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[]} isRulerEnabled={true} onToggleRuler={onToggleRuler} />);
 
-    // Mover o mouse após encerrar não altera a distância nem recria preview
-    const cursor = { lat: -22.97, lng: -43.19 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
-    act(() => fireEvent.pointerMove(mapRegion, { clientX: 125, clientY: 85 }));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(expectedDistance);
+    const secondEvent = createEvent.contextMenu(mapRegion);
+    fireEvent(mapRegion, secondEvent);
+    expect(secondEvent.defaultPrevented).toBe(true);
+    expect(onToggleRuler).toHaveBeenCalledWith(false);
+    unmount();
+  });
 
-    // 2º clique direito: apaga o traçado e reseta
-    act(() => fireEvent.pointerDown(mapRegion, { button: 2, clientX: 121, clientY: 81 }));
-    expect(onRulerDistanceChange).toHaveBeenLastCalledWith(null);
-    expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(0);
+  it("drags delivery pin with right-click and updates coordinate on mouseup without toggling ruler", () => {
+    const p1 = { id: "p1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Rua 1" };
+    const p2 = { id: "p2", lat: -22.975, lng: -43.195, locationType: "RESIDENTIAL" as const, address: "Rua 2" };
+    const onUpdateCreationPointCoordinate = vi.fn();
+    const onToggleRuler = vi.fn();
+
+    vi.mocked(L.marker).mockClear();
+    const { unmount } = render(
+      <LaboratoryMap
+        scenario={mockScenario}
+        isCreatingScenario
+        creationPoints={[p1, p2]}
+        isRulerEnabled={false}
+        onUpdateCreationPointCoordinate={onUpdateCreationPointCoordinate}
+        onToggleRuler={onToggleRuler}
+      />
+    );
+
+    const markerResults = vi.mocked(L.marker).mock.results;
+    expect(markerResults.length).toBeGreaterThanOrEqual(2);
+    const marker1 = markerResults[0].value;
+
+    // Dispara mousedown com botão direito (button: 2) no marcador
+    const mousedownListeners = marker1._listeners?.mousedown ?? [];
+    expect(mousedownListeners.length).toBeGreaterThan(0);
+
+    const fakeMouseDownEvent = {
+      originalEvent: { button: 2 },
+      latlng: { lat: p1.lat, lng: p1.lng },
+    };
+    act(() => {
+      mousedownListeners.forEach((h: (e: unknown) => void) => h(fakeMouseDownEvent));
+    });
+
+    // Simula arrasto no mapa via mousemove
+    const newCoord = { lat: -22.982, lng: -43.205 };
+    act(() => {
+      mapMethods.fire("mousemove", { latlng: newCoord });
+    });
+
+    // Solta o botão direito no window (mouseup)
+    act(() => {
+      window.dispatchEvent(new MouseEvent("mouseup", { button: 2 }));
+    });
+
+    expect(onUpdateCreationPointCoordinate).toHaveBeenCalledWith(0, {
+      lat: Number(newCoord.lat.toFixed(6)),
+      lng: Number(newCoord.lng.toFixed(6)),
+    });
+
+    // Dispara contextmenu logo em seguida e confirma que o toggle foi ignorado
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    fireEvent.contextMenu(mapRegion);
+    expect(onToggleRuler).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it("discriminates right-click single click from dragging or long press on empty map", () => {
+    vi.useFakeTimers();
+    const onToggleRuler = vi.fn();
+    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[]} isRulerEnabled={false} onToggleRuler={onToggleRuler} />);
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+
+    // 1. Clique único limpo (mousedown + mouseup no mesmo local em < 450ms) -> Alterna régua
+    fireEvent.mouseDown(mapRegion, { button: 2, clientX: 100, clientY: 100 });
+    vi.advanceTimersByTime(100);
+    fireEvent.mouseUp(mapRegion, { button: 2, clientX: 101, clientY: 100 });
+    expect(onToggleRuler).toHaveBeenCalledTimes(1);
+    expect(onToggleRuler).toHaveBeenCalledWith(true);
+
+    // 2. Pressionar e arrastar (deslocamento >= 6px) -> NÃO alterna régua
+    onToggleRuler.mockClear();
+    fireEvent.mouseDown(mapRegion, { button: 2, clientX: 100, clientY: 100 });
+    vi.advanceTimersByTime(100);
+    fireEvent.mouseUp(mapRegion, { button: 2, clientX: 130, clientY: 100 });
+    expect(onToggleRuler).not.toHaveBeenCalled();
+
+    // 3. Pressionar e segurar por muito tempo (long press >= 450ms) -> NÃO alterna régua
+    onToggleRuler.mockClear();
+    fireEvent.mouseDown(mapRegion, { button: 2, clientX: 100, clientY: 100 });
+    vi.advanceTimersByTime(600);
+    fireEvent.mouseUp(mapRegion, { button: 2, clientX: 100, clientY: 100 });
+    expect(onToggleRuler).not.toHaveBeenCalled();
+
+    vi.useRealTimers();
+  });
+
+  it("never toggles ruler when right-clicking directly on a pin element", () => {
+    const onToggleRuler = vi.fn();
+    const p1 = { id: "p1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Rua 1" };
+    const { container } = render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[p1]} isRulerEnabled={false} onToggleRuler={onToggleRuler} />);
+
+    const pinEl = document.createElement("div");
+    pinEl.className = "routing-lab-creation-pin";
+    container.querySelector(".routing-lab-map-container")?.appendChild(pinEl);
+
+    fireEvent.mouseDown(pinEl, { button: 2, clientX: 50, clientY: 50 });
+    fireEvent.mouseUp(pinEl, { button: 2, clientX: 50, clientY: 50 });
+    fireEvent.contextMenu(pinEl);
+
+    expect(onToggleRuler).not.toHaveBeenCalled();
   });
 
   it("preserves the user's map zoom when the ruler distance updates", () => {
     vi.useFakeTimers();
     const origin = { lat: -22.98, lng: -43.2 };
-    const cursor = { lat: -22.975, lng: -43.195 };
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
 
     const RulerHarness = ({ enabled }: { enabled: boolean }) => {
       const [, setDistance] = useState<number | null>(null);
@@ -2770,8 +2891,6 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     act(() => vi.advanceTimersByTime(100));
     mapMethods.fitBounds.mockClear();
 
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
     rerender(<RulerHarness enabled={false} />);
     act(() => vi.advanceTimersByTime(100));
 
@@ -2779,27 +2898,135 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     vi.useRealTimers();
   });
 
-  it("clears the temporary ruler line and markers when measurement is disabled", () => {
-    const origin = { lat: -22.98, lng: -43.2 };
-    const cursor = { lat: -22.975, lng: -43.195 };
+  it("clears ruler polyline when measurement is disabled or points drop below 2", () => {
+    const p1 = { id: "draft-1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Origem" };
+    const p2 = { id: "draft-2", lat: -22.975, lng: -43.195, locationType: "RESIDENTIAL" as const, address: "Destino" };
     const onRulerDistanceChange = vi.fn();
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(origin as never);
-    const points = [{ id: "draft-1", ...origin, locationType: "RESIDENTIAL" as const, address: "Origem" }];
 
-    const { rerender } = render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} />);
-    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
+    const { rerender } = render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[p1, p2]} isRulerEnabled onRulerDistanceChange={onRulerDistanceChange} />);
 
-    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(cursor as never);
-    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
+    // Clica nos pinos para medir o trecho
+    const markers = vi.mocked(L.marker).mock.results.map((r) => r.value as { fire: (event: string, data?: unknown) => void });
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
 
     const rulerCallIndex = vi.mocked(L.polyline).mock.calls.findIndex(([, options]) => options?.color === "#f97316" && options?.dashArray === "6 6");
     const preview = vi.mocked(L.polyline).mock.results[rulerCallIndex]?.value;
     expect(preview).toBeDefined();
 
-    rerender(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={points} isRulerEnabled={false} onRulerDistanceChange={onRulerDistanceChange} />);
+    rerender(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[p1, p2]} isRulerEnabled={false} onRulerDistanceChange={onRulerDistanceChange} />);
 
-    expect(preview.remove).toHaveBeenCalledTimes(1);
+    expect(preview.remove).toHaveBeenCalled();
     expect(onRulerDistanceChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("desenha traçado elástico com tooltip flutuante até o cursor ao mover o mouse após selecionar ponto inicial e interrompe ao fixar trecho", () => {
+    const p1 = { id: "p1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Rua 1" };
+    const p2 = { id: "p2", lat: -22.975, lng: -43.195, locationType: "RESIDENTIAL" as const, address: "Rua 2" };
+
+    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[p1, p2]} isRulerEnabled />);
+
+    const markers = vi.mocked(L.marker).mock.results.map((r) => r.value as { fire: (event: string, data?: unknown) => void });
+    // Clica no pino inicial
+    act(() => {
+      markers[0]?.fire("click", { originalEvent: {} });
+    });
+
+    // Mover o mouse pelo mapa deve disparar o traçado elástico e criar/atualizar o marcador do cursor
+    const mouseMoveTarget = { lat: -22.978, lng: -43.198 };
+    act(() => {
+      mapMethods.fire("mousemove", { latlng: mouseMoveTarget });
+    });
+
+    // Verifica que a polyline elástica (com dashArray 4 6) foi instanciada
+    const elasticLineCallIndex = vi.mocked(L.polyline).mock.calls.findIndex(([, options]) => options?.dashArray === "4 6");
+    expect(elasticLineCallIndex).toBeGreaterThanOrEqual(0);
+    const elasticLineInstance = vi.mocked(L.polyline).mock.results[elasticLineCallIndex]?.value;
+
+    // Clica no pino 2 para fixar o trecho p1 -> p2: o traçado elástico DEVE ser removido imediatamente
+    act(() => {
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
+    expect(elasticLineInstance.remove).toHaveBeenCalled();
+
+    // Mover o mouse novamente NÃO deve reativar o traçado elástico
+    elasticLineInstance.setLatLngs.mockClear();
+    act(() => {
+      mapMethods.fire("mousemove", { latlng: { lat: -22.977, lng: -43.197 } });
+    });
+    expect(elasticLineInstance.setLatLngs).not.toHaveBeenCalled();
+
+    // Clicar no pino 2 reativa a puxada elástica a partir dele
+    act(() => {
+      markers[1]?.fire("click", { originalEvent: {} });
+    });
+    act(() => {
+      mapMethods.fire("mousemove", { latlng: { lat: -22.976, lng: -43.196 } });
+    });
+    // Agora uma nova polyline elástica foi criada para acompanhar o cursor
+    const elasticCalls = vi.mocked(L.polyline).mock.calls.filter(([, options]) => options?.dashArray === "4 6");
+    expect(elasticCalls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("exibe distâncias para os vizinhos em tempo real no tooltip do marcador durante o arrasto com botão direito", () => {
+    const p1 = { id: "p1", lat: -22.98, lng: -43.2, locationType: "RESIDENTIAL" as const, address: "Rua 1" };
+    const p2 = { id: "p2", lat: -22.975, lng: -43.195, locationType: "RESIDENTIAL" as const, address: "Rua 2" };
+    const p3 = { id: "p3", lat: -22.97, lng: -43.19, locationType: "COMMERCIAL" as const, address: "Rua 3" };
+    const onUpdateCoordinate = vi.fn();
+
+    render(<LaboratoryMap scenario={mockScenario} isCreatingScenario creationPoints={[p1, p2, p3]} onUpdateCreationPointCoordinate={onUpdateCoordinate} />);
+
+    const markers = vi.mocked(L.marker).mock.results.map(
+      (r) =>
+        r.value as unknown as {
+          _listeners: Record<string, ((e: unknown) => void)[]>;
+          setTooltipContent: ReturnType<typeof vi.fn>;
+          openTooltip: ReturnType<typeof vi.fn>;
+        }
+    );
+
+    const p2Marker = markers[1];
+    expect(p2Marker).toBeDefined();
+
+    // Inicia arrasto com botão direito no pino #2
+    act(() => {
+      p2Marker._listeners["mousedown"]?.[0]?.({
+        originalEvent: {
+          button: 2,
+          clientX: 100,
+          clientY: 100,
+          stopPropagation: vi.fn(),
+          preventDefault: vi.fn(),
+        },
+      });
+    });
+
+    // Move o cursor pela janela
+    const newCoord = { lat: -22.974, lng: -43.194 };
+    mapMethods.mouseEventToLatLng.mockReturnValueOnce(newCoord);
+
+    act(() => {
+      window.dispatchEvent(
+        new MouseEvent("mousemove", {
+          clientX: 200,
+          clientY: 200,
+        })
+      );
+    });
+
+    // Verifica que o tooltip do marcador foi atualizado com métricas em tempo real e aberto
+    expect(p2Marker.setTooltipContent).toHaveBeenCalledWith(expect.stringMatching(/#2 · 📏 #1 \(\d+m\) ➔ #3 \(\d+m\)/));
+    expect(p2Marker.openTooltip).toHaveBeenCalled();
+
+    // Solta o botão direito
+    act(() => {
+      window.dispatchEvent(new MouseEvent("mouseup", { button: 2 }));
+    });
+
+    // Verifica que o tooltip original foi restaurado e a coordenada persistida
+    expect(p2Marker.setTooltipContent).toHaveBeenLastCalledWith(expect.stringContaining("Botão direito arrasta"));
+    expect(onUpdateCoordinate).toHaveBeenCalledWith(1, { lat: newCoord.lat, lng: newCoord.lng });
   });
 });
