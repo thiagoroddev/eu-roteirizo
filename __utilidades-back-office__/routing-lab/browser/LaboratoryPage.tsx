@@ -96,6 +96,8 @@ export const LaboratoryPage = () => {
   const [selectedCreationIndex, setSelectedCreationIndex] = useState(0);
   const [isRulerEnabled, setIsRulerEnabled] = useState(false);
   const [rulerDistanceMeters, setRulerDistanceMeters] = useState<number | null>(null);
+  const [rulerSegmentsCount, setRulerSegmentsCount] = useState(0);
+  const [rulerResetKey, setRulerResetKey] = useState(0);
   const [creationScenarioTitle, setCreationScenarioTitle] = useState("Romaneio Criado no Mapa");
   const [isValidatingRoadNetwork, setIsValidatingRoadNetwork] = useState(false);
   const [networkValidationWarning, setNetworkValidationWarning] = useState<string | null>(null);
@@ -790,7 +792,16 @@ export const LaboratoryPage = () => {
 
   const handleToggleRuler = useCallback((enabled: boolean) => {
     setIsRulerEnabled(enabled);
-    if (!enabled) setRulerDistanceMeters(null);
+    if (!enabled) {
+      setRulerDistanceMeters(null);
+      setRulerSegmentsCount(0);
+    }
+  }, []);
+
+  const handleClearRuler = useCallback(() => {
+    setRulerDistanceMeters(null);
+    setRulerSegmentsCount(0);
+    setRulerResetKey((prev) => prev + 1);
   }, []);
 
   const handleRulerDistanceChange = useCallback((distanceMeters: number | null) => {
@@ -1767,6 +1778,8 @@ export const LaboratoryPage = () => {
               onSelectCreationIndex={setSelectedCreationIndex}
               isRulerEnabled={isRulerEnabled}
               onRulerDistanceChange={handleRulerDistanceChange}
+              onRulerSegmentsChange={setRulerSegmentsCount}
+              rulerResetKey={rulerResetKey}
             />
 
             {/* Criador de Romaneio Flutuante Sobre o Mapa (TASK-RF-082) */}
@@ -1787,7 +1800,9 @@ export const LaboratoryPage = () => {
                   networkValidationWarning={networkValidationWarning}
                   isRulerEnabled={isRulerEnabled}
                   rulerDistanceMeters={rulerDistanceMeters}
+                  rulerSegmentsCount={rulerSegmentsCount}
                   onToggleRuler={handleToggleRuler}
+                  onClearRuler={handleClearRuler}
                 />
               </div>
             )}

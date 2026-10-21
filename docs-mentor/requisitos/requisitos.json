@@ -1111,11 +1111,12 @@
     ],
     "tarefas": [
       "TASK-RF-102",
-      "TASK-RF-106"
+      "TASK-RF-106",
+      "TASK-RF-107"
     ],
     "adr": null,
     "criado_em": "18/10/26 04:25",
-    "implementado_em": "21/10/26 01:08",
+    "implementado_em": "21/10/26 03:46",
     "pendente_de_validacao": false
   },
   {

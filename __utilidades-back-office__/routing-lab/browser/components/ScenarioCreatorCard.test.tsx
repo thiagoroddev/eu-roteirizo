@@ -201,8 +201,9 @@ describe("ScenarioCreatorCard", () => {
     expect(onClearAll).toHaveBeenCalledTimes(1);
   });
 
-  it("shows live ruler toggle and labels distance as straight-line", () => {
+  it("shows live ruler toggle and labels distance for multitrecho", () => {
     const onToggleRuler = vi.fn();
+    const onClearRuler = vi.fn();
     const { rerender } = render(
       <ScenarioCreatorCard
         points={[]}
@@ -223,7 +224,7 @@ describe("ScenarioCreatorCard", () => {
 
     const toggle = screen.getByRole("button", { name: /Medir trecho/i });
     expect(toggle).toBeEnabled();
-    expect(screen.getByText(/Distância em linha reta/i)).toBeDefined();
+    expect(screen.getByText(/Distância da régua/i)).toBeDefined();
     expect(screen.getByText("—")).toBeDefined();
 
     rerender(
@@ -240,14 +241,20 @@ describe("ScenarioCreatorCard", () => {
         onSave={vi.fn()}
         isRulerEnabled={true}
         rulerDistanceMeters={123}
+        rulerSegmentsCount={2}
         onToggleRuler={onToggleRuler}
+        onClearRuler={onClearRuler}
       />
     );
 
     const enabledToggle = screen.getByRole("button", { name: /Medir trecho/i });
     expect(enabledToggle).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/Distância em linha reta/i)).toBeDefined();
-    expect(screen.getByText(/123 m/i)).toBeDefined();
+    expect(screen.getByText(/Distância da régua/i)).toBeDefined();
+    expect(screen.getByText(/123 m \(2 trechos\)/i)).toBeDefined();
+
+    const clearRulerBtn = screen.getByRole("button", { name: /Limpar régua/i });
+    fireEvent.click(clearRulerBtn);
+    expect(onClearRuler).toHaveBeenCalledTimes(1);
 
     rerender(
       <ScenarioCreatorCard
@@ -267,8 +274,8 @@ describe("ScenarioCreatorCard", () => {
       />
     );
 
-    expect(screen.getByText("Segure o botão direito e arraste", { exact: true })).toBeDefined();
-    expect(screen.getByText(/Segure o botão direito e arraste no mapa para medir a distância em linha reta entre dois pontos\./i)).toBeDefined();
+    expect(screen.getByText("Clique no mapa para marcar nós", { exact: true })).toBeDefined();
+    expect(screen.getByText(/Botão esquerdo adiciona nós \(A, B\.\.\.\)\. 1º clique direito encerra traçado; 2º limpa o traçado\./i)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(onToggleRuler).toHaveBeenCalledWith(false);
   });

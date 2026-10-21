@@ -1,0 +1,266 @@
+{
+  "id": "TASK-RF-107",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Régua multitrecho com nós A e B no mapa do criador de romaneios",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": "compacto",
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-72",
+  "requisitos": [
+    "RF-72"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "21/10/26 02:19",
+  "iniciada_em": "21/10/26 02:21",
+  "commit_base": "4609ef944ea7b14c410409e40c60a9e73e050113",
+  "concluida_em": "21/10/26 03:46",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Com a régua ativada (isRulerEnabled = true), cliques com botão esquerdo operam sobre os nós da régua e não adicionam pontos de entrega ao romaneio.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > creates nodes A and B with left-click in ruler mode and calculates distance"
+      },
+      {
+        "texto": "O 1º clique posiciona o nó A com marcador âmbar; o 2º clique posiciona o nó B e traça o segmento A-B com cálculo de distância.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > creates nodes A and B with left-click in ruler mode and calculates distance"
+      },
+      {
+        "texto": "Cliques subsequentes com a régua ativada estendem para nós adicionais (C, D...), formando polilinha multitrecho com distâncias parciais e contornando curvas.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > extends ruler to node C forming two segments and accumulating total distance"
+      },
+      {
+        "texto": "Clique com botão direito sobre o mapa com régua ativada encerra o traçado ativo sem apagar no 1º clique, e apaga no 2º clique.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx > finishes ruler on first right-click and clears on second right-click without context menu"
+      },
+      {
+        "texto": "ScenarioCreatorCard exibe a distância acumulada e a quantidade de trechos quando houver medição ativa, com hint explicativo.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx > shows live ruler toggle and labels distance for multitrecho"
+      },
+      {
+        "texto": "Desativar a régua ou cancelar a criação limpa a régua do mapa e restaura o clique esquerdo para adição normal de pontos de romaneio.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > clears ruler on disable, clear, cancel, and last point removal"
+      },
+      {
+        "texto": "Testes automatizados cobrem nós A, B, C, exclusão com botão direito, alternância de modo e isolamento do criador.",
+        "teste": "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx > measures from pointer down position regardless of selected or added creation points"
+      }
+    ],
+    "impacto": "Melhora a usabilidade da régua no criador de cenários do Lab, permitindo medições multitrecho com nós visíveis e exclusão rápida.",
+    "riscos": [
+      "Conflito entre clique da régua e adição de entregas (mitigado isolando clique à régua quando ativa)",
+      "Poluição visual no mapa (mitigado usando letras A, B, C e estilo âmbar distinto dos pinos)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram uma régua multitrecho no criador de romaneios para contornar curvas e esquinas, com nós A, B, C... pelo botão esquerdo e limpeza pelo botão direito. Propõe-se gerenciar os nós da régua diretamente no LaboratoryMap e ScenarioCreatorCard em 4 arquivos de UI e 3 arquivos de teste, sendo estritamente do tamanho da demanda sem dependências novas.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": "No Lab, abrir o criador de romaneio, ativar a régua e clicar no mapa com botão esquerdo para criar nó A e B. Verificar as bolinhas com letras A e B e o traçado conectando-os. Clicar novamente para criar nó C contornando a esquina. Clicar com botão direito e verificar que o traçado é apagado.",
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null,
+    "decisoes_aplicaveis": [
+      {
+        "adr": "ADR-013",
+        "diretriz": ".mentor/processos/laboratorio.md; docs-mentor/padroes-de-stack/leaflet.md",
+        "aplicacao": "Manter isolamento no routing-lab, cálculo geodésico local com haversine sem consultas de rede, e Leaflet com marcadores e polilinhas efêmeras."
+      }
+    ],
+    "reuso": {
+      "existentes": [
+        "Leaflet map.mouseEventToLatLng, L.divIcon e L.polyline em __utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+        "src/utils/routing/geo.ts > haversine(a, b)",
+        "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+        "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+        "__utilidades-back-office__/routing-lab/browser/labels.ts"
+      ],
+      "novos": [],
+      "motivo_sem_reuso": null
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Obrigatória para formalizar escopo, proporcionalidade e mérito técnico da tarefa.",
+          "origem": ".mentor/skills/planejamento"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Preservação de estados e acessibilidade na interface do mapa e painel de criação.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Validação discriminatória dos eventos de clique de nós A, B, C e exclusão com botão direito.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "complexidade": {
+        "dominio": "baixa",
+        "arquitetura": "baixa",
+        "acoplamento": "baixo",
+        "testabilidade": "alta"
+      },
+      "perfil": "compacto",
+      "esforco": {
+        "humano": "P",
+        "ia": "M"
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "21/10/26 03:35",
+      "commit_execucao": "4609ef944ea7b14c410409e40c60a9e73e050113",
+      "arvore_hash": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-107-tipos-1792564550389.log",
+      "chave_cache": "569cd0cbeec27863195df925cd9ece24a24241c5c5041a65eb72923e8c9214f2",
+      "digest_insumos": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "21/10/26 03:36",
+      "commit_execucao": "4609ef944ea7b14c410409e40c60a9e73e050113",
+      "arvore_hash": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-107-lint-1792564582128.log",
+      "chave_cache": "56741256d5c57fd08937096e937aa9e03f3e00dc0320818f78cf4b68cd26991f",
+      "digest_insumos": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-107\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx (14 tests) 3129ms\n... [4332 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-107/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-107/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-TASK-RF-107/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "21/10/26 03:37",
+      "commit_execucao": "4609ef944ea7b14c410409e40c60a9e73e050113",
+      "arvore_hash": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-107-testes-1792564659458.log",
+      "chave_cache": "5fe14d722e53d976a3a8d7a18e2dd6c3388e441ecf8a16176215aeda37df2aa8",
+      "digest_insumos": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "21/10/26 03:36",
+      "commit_execucao": "4609ef944ea7b14c410409e40c60a9e73e050113",
+      "arvore_hash": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-107-build-1792564602858.log",
+      "chave_cache": "5eef27a87c1a0fca0ca8ab307edd3cd79fed6fdbaede39b2fe3301fd4f6634f2",
+      "digest_insumos": "4312ad86da76a9ffcf7c45661bc3eeede5e199b9",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-21--03h46--TASK-RF-107--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-21--regua-multitreccho-calibrador-tradeoff/README.md",
+    "sha256": "4dd66ce54faed1249885391e571806829e2c0ca48cb32588ddbdcc922984a078",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-21--regua-multitreccho-calibrador-tradeoff/README.md": "4dd66ce54faed1249885391e571806829e2c0ca48cb32588ddbdcc922984a078"
+    }
+  },
+  "revisao_de_task": {
+    "em": "21/10/26 03:45",
+    "commit_base": "4609ef944ea7b14c410409e40c60a9e73e050113",
+    "digest_do_codigo": "54d22dac7b34fc5f295524e5f21bb31db5050c1c4b2793c8208c6b086f680a90",
+    "duracao_ms": 7757,
+    "linhas_adicionadas": 302,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/LaboratoryMap.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/ScenarioCreatorCard.tsx",
+      "__utilidades-back-office__/routing-lab/browser/labels.ts",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:idb",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Camada de mapa, painel de criação e integração na página do Lab para medição multitrecho com nós A, B, C, encerramento no 1º clique direito e limpeza sincronizada via rulerResetKey.",
+    "achados": []
+  }
+}

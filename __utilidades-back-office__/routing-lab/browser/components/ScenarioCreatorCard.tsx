@@ -30,7 +30,9 @@ export interface ScenarioCreatorCardProps {
   readonly networkValidationWarning?: string | null;
   readonly isRulerEnabled?: boolean;
   readonly rulerDistanceMeters?: number | null;
+  readonly rulerSegmentsCount?: number;
   readonly onToggleRuler?: (enabled: boolean) => void;
+  readonly onClearRuler?: () => void;
 }
 
 export const ScenarioCreatorCard = ({
@@ -48,7 +50,9 @@ export const ScenarioCreatorCard = ({
   networkValidationWarning = null,
   isRulerEnabled = false,
   rulerDistanceMeters = null,
+  rulerSegmentsCount = 0,
   onToggleRuler = () => undefined,
+  onClearRuler,
 }: ScenarioCreatorCardProps) => {
   const totalPoints = points.length;
   const safeIndex = Math.max(0, Math.min(selectedIndex, totalPoints - 1));
@@ -141,13 +145,29 @@ export const ScenarioCreatorCard = ({
             {isRulerEnabled
               ? rulerDistanceMeters === null
                 ? LAB_LABELS.SCENARIO_CREATOR.RULER_WAITING
-                : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(Math.round(rulerDistanceMeters))} m`
+                : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(Math.round(rulerDistanceMeters))} m${
+                    rulerSegmentsCount > 1 ? ` (${LAB_LABELS.SCENARIO_CREATOR.RULER_SEGMENTS_COUNT(rulerSegmentsCount)})` : ""
+                  }`
               : "—"}
           </span>
         </div>
+
+        {isRulerEnabled && rulerDistanceMeters !== null && onClearRuler && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onClearRuler}
+            className="h-6 w-6 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer shrink-0"
+            title="Limpar régua (ou botão direito no mapa)"
+            aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_CLEAR}
+          >
+            <X className="h-3.5 w-3.5" />
+          </Button>
+        )}
       </div>
 
-      {isRulerEnabled && rulerDistanceMeters === null && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
+      {isRulerEnabled && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
 
       {/* Corpo: Quando NÃO há pontos ainda */}
       {totalPoints === 0 && (
