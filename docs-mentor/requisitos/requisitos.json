@@ -1185,5 +1185,24 @@
     "criado_em": "18/10/26 11:06",
     "implementado_em": "18/10/26 13:44",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-76",
+    "tipo": "RF",
+    "enunciado": "Exibir comparativo pedestre de referencia e overhead veicular na inspecao de trechos",
+    "historia": null,
+    "prioridade": "importante",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Exibir bloco de caminhada de referencia com badge amarelo destacando carater consultivo",
+      "Calcular distancia geodesica, tempo continuo e tempo de ida e volta",
+      "Explicitar tempo de transito e overhead da parada veicular no grid principal",
+      "Incluir comparativo pedestre no relatorio Markdown exportado"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "21/10/26 16:04",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]
