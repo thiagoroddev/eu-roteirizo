@@ -279,4 +279,57 @@ describe("ScenarioCreatorCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(onToggleRuler).toHaveBeenCalledWith(false);
   });
+
+  it("displays ruler breakdown with segments, street names, times and trade-off verdict", () => {
+    const mockBreakdown = {
+      totalDistanceMeters: 85,
+      totalWalkSeconds: 85,
+      totalVehicleDriveSeconds: 12,
+      stopOverheadSeconds: 30,
+      totalVehicleSeconds: 42,
+      advantage: "walk" as const,
+      timeDifferenceSeconds: 43,
+      segments: [
+        {
+          fromLabel: "A",
+          toLabel: "B",
+          distanceMeters: 85,
+          streetName: "Rua Visconde de Pirajá",
+          highwayClass: "primary",
+          vehicleSpeedKmH: 40,
+          vehicleDriveSeconds: 12,
+          walkSeconds: 85,
+        },
+      ],
+    };
+
+    render(
+      <ScenarioCreatorCard
+        points={[]}
+        selectedIndex={0}
+        scenarioTitle="Romaneio Teste"
+        onTitleChange={vi.fn()}
+        onSelectIndex={vi.fn()}
+        onToggleType={vi.fn()}
+        onRemovePoint={vi.fn()}
+        onClearAll={vi.fn()}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        isRulerEnabled={true}
+        rulerDistanceMeters={85}
+        rulerSegmentsCount={1}
+        rulerBreakdown={mockBreakdown}
+      />
+    );
+
+    expect(screen.getByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeDefined();
+    expect(screen.getByText(/A → B \(85 m\)/i)).toBeDefined();
+    expect(screen.getByText("Rua Visconde de Pirajá")).toBeDefined();
+    expect(screen.getByText(/Veículo \(40 km\/h\):/i)).toBeDefined();
+    expect(screen.getByText("85s", { selector: "strong" })).toBeDefined();
+    expect(screen.getByText("12s", { selector: "strong" })).toBeDefined();
+    expect(screen.getByText(/Total veículo \(\+30s\):/i)).toBeDefined();
+    expect(screen.getByText("42s")).toBeDefined();
+    expect(screen.getByText("A pé economiza 43s")).toBeDefined();
+  });
 });

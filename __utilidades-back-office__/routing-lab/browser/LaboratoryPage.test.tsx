@@ -1506,4 +1506,41 @@ describe("browser/LaboratoryPage.tsx - referência avaliada como tentativa (TASK
     fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
     expect(screen.getByRole("button", { name: /Medir trecho/i })).toBeEnabled();
   });
+
+  it("updates and displays ruler temporal breakdown reactively when nodes are placed", () => {
+    render(<LaboratoryPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Criar Romaneio/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
+
+    const mapRegion = screen.getByRole("region", { name: /Mapa do Laboratório de Roteirização/i });
+    const nodeA = { lat: -22.972, lng: -43.192 };
+    const nodeB = { lat: -22.975, lng: -43.195 };
+    const nodeC = { lat: -22.978, lng: -43.198 };
+
+    // 1º Nó: A
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
+    expect(screen.queryByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeNull();
+
+    // 2º Nó: B -> Forma trecho A -> B
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeB as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 121, clientY: 81 }));
+
+    expect(screen.getByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeDefined();
+    expect(screen.getByText(/A → B/i)).toBeDefined();
+    expect(screen.getByText(/Total a pé:/i)).toBeDefined();
+    expect(screen.getByText(/Total veículo \(\+30s\):/i)).toBeDefined();
+
+    // 3º Nó: C -> Forma trecho B -> C (2 trechos acumulados)
+    vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeC as never);
+    act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 122, clientY: 82 }));
+
+    expect(screen.getAllByText(/2 trechos/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/B → C/i)).toBeDefined();
+
+    // Limpar régua remove a decomposição
+    const clearRulerBtn = screen.getByRole("button", { name: /Limpar régua/i });
+    fireEvent.click(clearRulerBtn);
+    expect(screen.queryByRole("region", { name: /Decomposição Temporal & Vias/i })).toBeNull();
+  });
 });

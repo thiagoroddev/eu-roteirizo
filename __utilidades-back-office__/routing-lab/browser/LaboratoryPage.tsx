@@ -48,6 +48,7 @@ import { projectExecutableScenario } from "../core/scenario";
 import { createScenarioFromPoints } from "../core/scenarioCreation";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
+import { computeRulerBreakdown } from "../core/rulerBreakdown";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -97,6 +98,7 @@ export const LaboratoryPage = () => {
   const [isRulerEnabled, setIsRulerEnabled] = useState(false);
   const [rulerDistanceMeters, setRulerDistanceMeters] = useState<number | null>(null);
   const [rulerSegmentsCount, setRulerSegmentsCount] = useState(0);
+  const [rulerPoints, setRulerPoints] = useState<Coordinate[]>([]);
   const [rulerResetKey, setRulerResetKey] = useState(0);
   const [creationScenarioTitle, setCreationScenarioTitle] = useState("Romaneio Criado no Mapa");
   const [isValidatingRoadNetwork, setIsValidatingRoadNetwork] = useState(false);
@@ -196,6 +198,12 @@ export const LaboratoryPage = () => {
   const [roadGraph, setRoadGraph] = useState<RoadGraph | null>(null);
   const [roadGraphStatus, setRoadGraphStatus] = useState<"idle" | "loading" | "ready" | "fallback">("idle");
   const [roadGraphInfo, setRoadGraphInfo] = useState<string | null>(null);
+
+  // Decomposição temporal e espacial reativa da régua multitrecho (TASK-RF-108)
+  const rulerBreakdown = useMemo(() => {
+    if (!isRulerEnabled || rulerPoints.length < 2) return null;
+    return computeRulerBreakdown(rulerPoints, roadGraph);
+  }, [isRulerEnabled, rulerPoints, roadGraph]);
 
   // 1.2 Estado do Motor de Rotas e Valhalla (TASK-RF-084)
   const [routingEngine, setRoutingEngine] = useState<RoutingEngineId>("local");
@@ -786,6 +794,8 @@ export const LaboratoryPage = () => {
     setSelectedCreationIndex(0);
     setIsRulerEnabled(false);
     setRulerDistanceMeters(null);
+    setRulerSegmentsCount(0);
+    setRulerPoints([]);
     setNetworkValidationWarning(null);
     setIsValidatingRoadNetwork(false);
   }, []);
@@ -795,12 +805,14 @@ export const LaboratoryPage = () => {
     if (!enabled) {
       setRulerDistanceMeters(null);
       setRulerSegmentsCount(0);
+      setRulerPoints([]);
     }
   }, []);
 
   const handleClearRuler = useCallback(() => {
     setRulerDistanceMeters(null);
     setRulerSegmentsCount(0);
+    setRulerPoints([]);
     setRulerResetKey((prev) => prev + 1);
   }, []);
 
@@ -1779,12 +1791,13 @@ export const LaboratoryPage = () => {
               isRulerEnabled={isRulerEnabled}
               onRulerDistanceChange={handleRulerDistanceChange}
               onRulerSegmentsChange={setRulerSegmentsCount}
+              onRulerPointsChange={setRulerPoints}
               rulerResetKey={rulerResetKey}
             />
 
             {/* Criador de Romaneio Flutuante Sobre o Mapa (TASK-RF-082) */}
             {isCreatingScenario && (
-              <div className="absolute bottom-4 left-4 z-400 max-w-md shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-4 left-4 z-400 max-w-md max-h-[calc(100%-2rem)] flex flex-col shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <ScenarioCreatorCard
                   points={creationPoints}
                   selectedIndex={selectedCreationIndex}
@@ -1801,6 +1814,7 @@ export const LaboratoryPage = () => {
                   isRulerEnabled={isRulerEnabled}
                   rulerDistanceMeters={rulerDistanceMeters}
                   rulerSegmentsCount={rulerSegmentsCount}
+                  rulerBreakdown={rulerBreakdown}
                   onToggleRuler={handleToggleRuler}
                   onClearRuler={handleClearRuler}
                 />

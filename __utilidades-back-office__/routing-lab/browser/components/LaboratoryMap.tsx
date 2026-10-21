@@ -117,6 +117,7 @@ export interface LaboratoryMapProps {
   readonly isRulerEnabled?: boolean;
   readonly onRulerDistanceChange?: (distanceMeters: number | null) => void;
   readonly onRulerSegmentsChange?: (segmentsCount: number) => void;
+  readonly onRulerPointsChange?: (points: Coordinate[]) => void;
   readonly rulerResetKey?: number;
   readonly className?: string;
 }
@@ -204,6 +205,7 @@ export const LaboratoryMap = ({
   isRulerEnabled = false,
   onRulerDistanceChange,
   onRulerSegmentsChange,
+  onRulerPointsChange,
   rulerResetKey = 0,
   className = "w-full rounded-lg border border-border overflow-hidden",
 }: LaboratoryMapProps) => {
@@ -391,6 +393,7 @@ export const LaboratoryMap = ({
       lastRulerDistanceRef.current = null;
       onRulerDistanceChange?.(null);
       onRulerSegmentsChange?.(0);
+      onRulerPointsChange?.([]);
     };
 
     if (!map || !container || !isCreatingScenario || !isRulerEnabled || !onRulerDistanceChange) {
@@ -428,6 +431,8 @@ export const LaboratoryMap = ({
 
       rulerPreviewLineRef.current?.remove();
       rulerPreviewLineRef.current = null;
+
+      onRulerPointsChange?.(newPoints);
 
       if (newPoints.length >= 2) {
         const latlngs: L.LatLngExpression[] = newPoints.map((p) => [p.lat, p.lng]);
@@ -536,7 +541,7 @@ export const LaboratoryMap = ({
       container.removeEventListener("contextmenu", onContextMenu);
       clearRuler();
     };
-  }, [isCreatingScenario, isRulerEnabled, onRulerDistanceChange, onRulerSegmentsChange, rulerResetKey]);
+  }, [isCreatingScenario, isRulerEnabled, onRulerDistanceChange, onRulerSegmentsChange, onRulerPointsChange, rulerResetKey]);
 
   // Helper para resolver coordenadas, rótulos e nós de enquadramento do passo ativo
   const resolveStepCoordinateAndLabel = (

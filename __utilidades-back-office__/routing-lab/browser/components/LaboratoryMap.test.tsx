@@ -2632,6 +2632,7 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     const points = [{ id: "draft-1", lat: -22.99, lng: -43.21, locationType: "RESIDENTIAL" as const, address: "Origem" }];
     const onRulerDistanceChange = vi.fn();
     const onRulerSegmentsChange = vi.fn();
+    const onRulerPointsChange = vi.fn();
     const onAddCreationPoint = vi.fn();
     vi.mocked(mapMethods.mouseEventToLatLng).mockReturnValue(nodeA as never);
 
@@ -2644,6 +2645,7 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
         isRulerEnabled
         onRulerDistanceChange={onRulerDistanceChange}
         onRulerSegmentsChange={onRulerSegmentsChange}
+        onRulerPointsChange={onRulerPointsChange}
       />
     );
 
@@ -2653,6 +2655,7 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     act(() => fireEvent.pointerDown(mapRegion, { button: 0, clientX: 120, clientY: 80 }));
     expect(onRulerDistanceChange).toHaveBeenLastCalledWith(0);
     expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(0);
+    expect(onRulerPointsChange).toHaveBeenLastCalledWith([nodeA]);
     expect(onAddCreationPoint).not.toHaveBeenCalled();
 
     // 2º Clique esquerdo: Adiciona Nó B
@@ -2662,6 +2665,7 @@ describe("browser/components/LaboratoryMap.tsx - âncora do veículo na via (TAS
     const distAB = Math.round(haversine(nodeA, nodeB));
     expect(onRulerDistanceChange).toHaveBeenLastCalledWith(distAB);
     expect(onRulerSegmentsChange).toHaveBeenLastCalledWith(1);
+    expect(onRulerPointsChange).toHaveBeenLastCalledWith([nodeA, nodeB]);
     expect(onAddCreationPoint).not.toHaveBeenCalled();
 
     // Polyline criada conectando A e B
