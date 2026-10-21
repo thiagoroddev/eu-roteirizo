@@ -1206,5 +1206,23 @@
     "criado_em": "21/10/26 16:04",
     "implementado_em": "21/10/26 17:16",
     "pendente_de_validacao": false
+  },
+  {
+    "id": "RF-77",
+    "tipo": "RF",
+    "enunciado": "Copiar comando CLI de malha local na interface do laboratório",
+    "historia": null,
+    "prioridade": "desejavel",
+    "status": "pendente",
+    "criterios_aceite": [
+      "Botão de cópia do comando CLI visível nos controles de malha do laboratório",
+      "Comando gerado inclui romaneio atual ou coordenadas de bbox da área",
+      "Feedback visual de copiado com sucesso"
+    ],
+    "tarefas": [],
+    "adr": null,
+    "criado_em": "21/10/26 18:25",
+    "implementado_em": null,
+    "pendente_de_validacao": false
   }
 ]
