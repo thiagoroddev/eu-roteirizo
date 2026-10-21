@@ -1765,7 +1765,7 @@ export const LaboratoryPage = () => {
               selectedCreationIndex={selectedCreationIndex}
               onAddCreationPoint={handleAddCreationPoint}
               onSelectCreationIndex={setSelectedCreationIndex}
-              isRulerEnabled={isRulerEnabled && creationPoints.length > 0}
+              isRulerEnabled={isRulerEnabled}
               onRulerDistanceChange={handleRulerDistanceChange}
             />
 
@@ -1785,7 +1785,7 @@ export const LaboratoryPage = () => {
                   onSave={handleSaveCreatedScenario}
                   isValidatingNetwork={isValidatingRoadNetwork}
                   networkValidationWarning={networkValidationWarning}
-                  isRulerEnabled={isRulerEnabled && creationPoints.length > 0}
+                  isRulerEnabled={isRulerEnabled}
                   rulerDistanceMeters={rulerDistanceMeters}
                   onToggleRuler={handleToggleRuler}
                 />

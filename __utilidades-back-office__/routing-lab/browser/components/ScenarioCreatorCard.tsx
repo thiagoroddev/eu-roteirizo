@@ -127,7 +127,7 @@ export const ScenarioCreatorCard = ({
           variant={isRulerEnabled ? "secondary" : "outline"}
           size="sm"
           aria-pressed={isRulerEnabled}
-          disabled={totalPoints === 0 || isValidatingNetwork}
+          disabled={isValidatingNetwork}
           onClick={() => onToggleRuler(!isRulerEnabled)}
           className="h-8 shrink-0 text-xs font-semibold"
         >
@@ -135,21 +135,19 @@ export const ScenarioCreatorCard = ({
           <span>{LAB_LABELS.SCENARIO_CREATOR.RULER_TOGGLE}</span>
         </Button>
 
-        {totalPoints > 0 && (
-          <div role="status" aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE} aria-live="polite" className="min-w-0 flex-1 text-right">
-            <span className="block text-[10px] font-medium text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE}</span>
-            <span className="block truncate text-xs font-semibold tabular-nums text-foreground">
-              {isRulerEnabled
-                ? rulerDistanceMeters === null
-                  ? LAB_LABELS.SCENARIO_CREATOR.RULER_WAITING
-                  : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(Math.round(rulerDistanceMeters))} m`
-                : "—"}
-            </span>
-          </div>
-        )}
+        <div role="status" aria-label={LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE} aria-live="polite" className="min-w-0 flex-1 text-right">
+          <span className="block text-[10px] font-medium text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_DISTANCE}</span>
+          <span className="block truncate text-xs font-semibold tabular-nums text-foreground">
+            {isRulerEnabled
+              ? rulerDistanceMeters === null
+                ? LAB_LABELS.SCENARIO_CREATOR.RULER_WAITING
+                : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(Math.round(rulerDistanceMeters))} m`
+              : "—"}
+          </span>
+        </div>
       </div>
 
-      {isRulerEnabled && totalPoints > 0 && rulerDistanceMeters === null && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
+      {isRulerEnabled && rulerDistanceMeters === null && <p className="-mt-2 text-[10px] text-muted-foreground">{LAB_LABELS.SCENARIO_CREATOR.RULER_HINT}</p>}
 
       {/* Corpo: Quando NÃO há pontos ainda */}
       {totalPoints === 0 && (

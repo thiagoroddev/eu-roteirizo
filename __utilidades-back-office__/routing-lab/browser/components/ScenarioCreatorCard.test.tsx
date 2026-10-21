@@ -222,8 +222,9 @@ describe("ScenarioCreatorCard", () => {
     );
 
     const toggle = screen.getByRole("button", { name: /Medir trecho/i });
-    expect(toggle).toBeDisabled();
-    expect(screen.queryByText(/Distância em linha reta/i)).toBeNull();
+    expect(toggle).toBeEnabled();
+    expect(screen.getByText(/Distância em linha reta/i)).toBeDefined();
+    expect(screen.getByText("—")).toBeDefined();
 
     rerender(
       <ScenarioCreatorCard
@@ -250,7 +251,7 @@ describe("ScenarioCreatorCard", () => {
 
     rerender(
       <ScenarioCreatorCard
-        points={dummyPoints}
+        points={[]}
         selectedIndex={0}
         scenarioTitle="Meu Romaneio Criado"
         onTitleChange={vi.fn()}
@@ -267,6 +268,7 @@ describe("ScenarioCreatorCard", () => {
     );
 
     expect(screen.getByText("Segure o botão direito e arraste", { exact: true })).toBeDefined();
+    expect(screen.getByText(/Segure o botão direito e arraste no mapa para medir a distância em linha reta entre dois pontos\./i)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /Medir trecho/i }));
     expect(onToggleRuler).toHaveBeenCalledWith(false);
   });

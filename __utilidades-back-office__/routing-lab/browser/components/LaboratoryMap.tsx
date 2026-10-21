@@ -212,6 +212,7 @@ export const LaboratoryMap = ({
   const rulerLineRef = useRef<L.Polyline | null>(null);
   const isMeasuringRef = useRef(false);
   const lastRulerDistanceRef = useRef<number | null>(null);
+  const rulerOriginRef = useRef<Coordinate | null>(null);
   const [isLegendOpen, setIsLegendOpen] = useState(false);
   const [internalPinMode, setInternalPinMode] = useState<"route" | "original">("route");
   const [internalExpandedStopIds, setInternalExpandedStopIds] = useState<Set<string>>(new Set());
@@ -368,8 +369,6 @@ export const LaboratoryMap = ({
   }, []);
 
   // Régua de criação: camada efêmera e eventos de ponteiro independentes do redesenho das rotas.
-  const rulerOriginLat = creationPoints[creationPoints.length - 1]?.lat;
-  const rulerOriginLng = creationPoints[creationPoints.length - 1]?.lng;
   useEffect(() => {
     const map = mapRef.current;
     const container = containerRef.current;
@@ -378,16 +377,16 @@ export const LaboratoryMap = ({
       rulerLineRef.current = null;
     };
 
-    if (!map || !container || !isCreatingScenario || !isRulerEnabled || rulerOriginLat == null || rulerOriginLng == null || !onRulerDistanceChange) {
+    if (!map || !container || !isCreatingScenario || !isRulerEnabled || !onRulerDistanceChange) {
       removeRulerLine();
+      rulerOriginRef.current = null;
       isMeasuringRef.current = false;
       lastRulerDistanceRef.current = null;
       onRulerDistanceChange?.(null);
       return undefined;
     }
 
-    const origin: Coordinate = { lat: rulerOriginLat, lng: rulerOriginLng };
-    const drawPreview = (cursor: Coordinate) => {
+    const drawPreview = (origin: Coordinate, cursor: Coordinate) => {
       const path: L.LatLngExpression[] = [
         [origin.lat, origin.lng],
         [cursor.lat, cursor.lng],
@@ -419,13 +418,15 @@ export const LaboratoryMap = ({
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 2) return;
+      const origin = coordinateFromEvent(event);
+      rulerOriginRef.current = origin;
       isMeasuringRef.current = true;
-      drawPreview(coordinateFromEvent(event));
+      drawPreview(origin, origin);
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!isMeasuringRef.current) return;
-      drawPreview(coordinateFromEvent(event));
+      if (!isMeasuringRef.current || !rulerOriginRef.current) return;
+      drawPreview(rulerOriginRef.current, coordinateFromEvent(event));
     };
 
     const onPointerUp = (event: PointerEvent) => {
@@ -448,6 +449,7 @@ export const LaboratoryMap = ({
 
     return () => {
       isMeasuringRef.current = false;
+      rulerOriginRef.current = null;
       container.removeEventListener("pointerdown", onPointerDown);
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerup", onPointerUp);
@@ -456,7 +458,7 @@ export const LaboratoryMap = ({
       removeRulerLine();
       lastRulerDistanceRef.current = null;
     };
-  }, [isCreatingScenario, isRulerEnabled, rulerOriginLat, rulerOriginLng, onRulerDistanceChange]);
+  }, [isCreatingScenario, isRulerEnabled, onRulerDistanceChange]);
 
   // Helper para resolver coordenadas, rótulos e nós de enquadramento do passo ativo
   const resolveStepCoordinateAndLabel = (

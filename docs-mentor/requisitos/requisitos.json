@@ -1110,11 +1110,12 @@
       "A movimentação do cursor não solicita roteamento nem altera paradas"
     ],
     "tarefas": [
-      "TASK-RF-102"
+      "TASK-RF-102",
+      "TASK-RF-106"
     ],
     "adr": null,
     "criado_em": "18/10/26 04:25",
-    "implementado_em": "18/10/26 05:42",
+    "implementado_em": "21/10/26 01:08",
     "pendente_de_validacao": false
   },
   {

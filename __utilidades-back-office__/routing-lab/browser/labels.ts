@@ -407,7 +407,7 @@ export const LAB_LABELS = {
     RULER_TOGGLE: "Medir trecho",
     RULER_DISTANCE: "Distância em linha reta",
     RULER_WAITING: "Segure o botão direito e arraste",
-    RULER_HINT: "Segure o botão direito e arraste no mapa. A medida parte do último ponto criado; a distância da rua aparece no trecho calculado.",
+    RULER_HINT: "Segure o botão direito e arraste no mapa para medir a distância em linha reta entre dois pontos.",
     POINTS_COUNT: (count: number) => `${count} entrega${count === 1 ? "" : "s"} criada${count === 1 ? "" : "s"}`,
     SCENARIO_NAME_PLACEHOLDER: "Nome do romaneio",
     RESIDENTIAL: "Residencial",
