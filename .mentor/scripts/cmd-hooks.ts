@@ -42,7 +42,11 @@ const EXTENSOES_NAO_CODIGO = [
 ]
 
 export function arquivoEhCodigo(arquivo: string): boolean {
-  const norm = arquivo.replace(/\\/g, '/')
+  let norm = arquivo.trim()
+  if (norm.startsWith('"') && norm.endsWith('"')) {
+    norm = norm.slice(1, -1)
+  }
+  norm = norm.replace(/\\/g, '/')
   // Testes sob qualquer pasta (inclusive docs-mentor/) sao codigo
   if (
     norm.endsWith('.test.ts') ||

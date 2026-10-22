@@ -41,10 +41,10 @@
       "arquivo": "scripts/cmd-hooks.ts",
       "versao_base": "0.17.0",
       "digest_base": "2637ed1aa77f8f3e",
-      "digest_local": "fe2cc82e3c2710ef",
+      "digest_local": "16aa008b4b402bb8",
       "tarefa_ref": "TASK-BG-097",
       "evidencia_teste": null,
-      "registrado_em": "22/10/26 17:12"
+      "registrado_em": "22/10/26 19:17"
     }
   ]
 }
