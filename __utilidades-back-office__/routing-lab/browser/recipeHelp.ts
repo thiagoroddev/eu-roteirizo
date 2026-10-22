@@ -182,7 +182,16 @@ const PARAMETER_HELP: Readonly<Record<string, Readonly<Record<string, RecipePara
     },
     maxCrossStreetJunctions: {
       label: "Cruzamentos que a caminhada pode atravessar",
-      help: "Com a parada em outra rua (a esquina), a caminhada pode atravessar até este número de cruzamentos; na mesma rua, um a menos (com 1, nenhum: a pé só até a próxima esquina). Aumentar: atende a pé mais para dentro da transversal e junta endereços de quarteirões diferentes.",
+      help: "Com a parada em outra rua (a esquina), a caminhada pode atravessar até este número de cruzamentos. Na mesma rua, aplica-se a tolerância de travessia em distância curta (maxSameStreetCrossingWalkMeters e maxSameStreetJunctions).",
+    },
+    maxSameStreetCrossingWalkMeters: {
+      label: "Caminhada máxima com cruzamento na mesma via",
+      unit: "m",
+      help: "Distância máxima a pé na mesma rua para autorizar a travessia de até maxSameStreetJunctions cruzamentos (ex.: becos sem saída, garagens ou esquinas curtas). Caminhadas maiores na mesma via continuam proibidas de cruzar esquinas para preservar a segurança operacional.",
+    },
+    maxSameStreetJunctions: {
+      label: "Cruzamentos na mesma via em distância curta",
+      help: "Quantos cruzamentos ou bifurcações a caminhada pode atravessar na mesma rua quando a distância for de até maxSameStreetCrossingWalkMeters metros (padrão: 1, permitindo agrupar entregas muito próximas separadas por becos ou esquinas curtas).",
     },
     maxWalkOptionsPerDelivery: {
       label: "Paradas a pé por endereço",

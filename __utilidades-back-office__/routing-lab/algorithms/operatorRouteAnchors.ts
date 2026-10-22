@@ -42,6 +42,10 @@ export interface OperatorRouteAnchorsParameters {
   readonly junctionClearanceMeters?: number;
   /** R2: cruzamentos que a caminhada pode atravessar quando a âncora está em outra rua (a esquina). */
   readonly maxCrossStreetJunctions?: number;
+  /** R2: distância máxima a pé na mesma rua para autorizar a travessia de cruzamento (TASK-BG-096). */
+  readonly maxSameStreetCrossingWalkMeters?: number;
+  /** R2: cruzamentos que a caminhada pode atravessar na mesma rua dentro da distância curta (TASK-BG-096). */
+  readonly maxSameStreetJunctions?: number;
   /** Âncoras a pé por endereço que entram na busca, além da padrão. */
   readonly maxWalkOptionsPerDelivery?: number;
   /** Avaliações de solução da busca local. */
@@ -55,6 +59,8 @@ export const DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS: Required<OperatorRouteAn
   sampleStepMeters: 5,
   junctionClearanceMeters: 8,
   maxCrossStreetJunctions: 1,
+  maxSameStreetCrossingWalkMeters: 40,
+  maxSameStreetJunctions: 1,
   maxWalkOptionsPerDelivery: 3,
   maxMoveEvaluations: 200_000,
   perturbationRounds: 60,
@@ -283,7 +289,11 @@ const walkFromAnchor = (anchor: { position: Coordinate; edge: StreetEdge | null;
   }
   if (!best || best.meters > params.maxWalkFromStopMeters + EPSILON) return null;
   const sameStreet = anchor.streetName === walks.frontEdge.streetName;
-  const allowed = sameStreet ? Math.max(0, params.maxCrossStreetJunctions - 1) : params.maxCrossStreetJunctions;
+  let allowed = params.maxCrossStreetJunctions;
+  if (sameStreet) {
+    const isShortWalk = best.meters <= params.maxSameStreetCrossingWalkMeters + EPSILON;
+    allowed = isShortWalk ? params.maxSameStreetJunctions : 0;
+  }
   return best.crossings <= allowed ? best : null;
 };
 
@@ -737,7 +747,7 @@ export const runOperatorRouteAnchors = async (input: OperatorRouteAnchorsInput):
 
   const junctionText = (meters: number): string => (Number.isFinite(meters) ? `a ${meters.toFixed(0)} m do cruzamento` : "longe de cruzamento");
   const diagnostics = [
-    `Candidatas: ${anchors.length} âncora(s) para ${deliveries.length} endereço(s); folga do cruzamento ${params.junctionClearanceMeters} m, caminhada até ${params.maxWalkFromStopMeters} m e ${params.maxCrossStreetJunctions} cruzamento(s) na transversal.`,
+    `Candidatas: ${anchors.length} âncora(s) para ${deliveries.length} endereço(s); folga do cruzamento ${params.junctionClearanceMeters} m, caminhada até ${params.maxWalkFromStopMeters} m, ${params.maxCrossStreetJunctions} cruzamento(s) na transversal e até ${params.maxSameStreetJunctions} cruzamento(s) na mesma rua (até ${params.maxSameStreetCrossingWalkMeters} m).`,
     ...candidates.diagnostics,
     ...(discarded.size > 0 ? [`Paradas candidatas sem caminho na malha descartadas antes da busca: ${discarded.size} de ${anchors.length} (detalhes nos avisos).`] : []),
     `Busca local: ${evaluations} avaliação(ões), ${improvements} melhoria(s), ${rounds} perturbação(ões); tempo veículo + caminhada + paradas ${current.toFixed(1)} s.`,

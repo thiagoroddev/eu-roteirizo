@@ -137,7 +137,9 @@ Os diagnósticos listam as candidatas, a busca (avaliações, melhorias, perturb
 | `maxWalkFromStopMeters` | 60 | caminhada máxima pela malha da âncora até a frente, sem o trecho final até o pino (a "Distância Máxima a Pé desde a Parada" do card); até a TASK-BG-092 se chamava `searchRadiusMeters`, nome que as variantes antigas ainda trazem e a receita ainda aceita |
 | `sampleStepMeters` | 5 | passo da amostragem nas vias |
 | `junctionClearanceMeters` | 8 | folga mínima até o nó de cruzamento (R6); **estimativa**, sem número do operador |
-| `maxCrossStreetJunctions` | 1 | cruzamentos que a caminhada pode atravessar a partir de outra rua (R2); na mesma rua, um a menos |
+| `maxCrossStreetJunctions` | 1 | cruzamentos que a caminhada pode atravessar a partir de outra rua (R2); na mesma rua, aplica-se a tolerância em distância curta |
+| `maxSameStreetCrossingWalkMeters` | 40 | distância máxima a pé na mesma rua para autorizar a travessia de cruzamento (TASK-BG-096) |
+| `maxSameStreetJunctions` | 1 | cruzamentos que a caminhada pode atravessar na mesma rua dentro da distância curta (TASK-BG-096) |
 | `maxWalkOptionsPerDelivery` | 3 | vias a pé por endereço que entram na busca |
 | `maxMoveEvaluations` | 200.000 | teto de avaliações da busca |
 | `perturbationRounds` | 60 | rodadas de perturbação |

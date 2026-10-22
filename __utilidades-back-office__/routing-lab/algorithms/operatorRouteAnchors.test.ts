@@ -221,6 +221,120 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     expect(barao({ ...wide, maxCrossStreetJunctions: 2 })).toBe(true);
   });
 
+  it("permite agrupamento a pé na mesma rua com travessia de cruzamento em distância curta e bloqueia quando longa (TASK-BG-096)", async () => {
+    // Rua reta com uma transversal (cruzamento viário) no meio (x=100)
+    const { graph } = graphOf([
+      {
+        name: "Rua Principal",
+        points: [
+          [0, 0],
+          [100, 0],
+          [200, 0],
+        ],
+      },
+      {
+        name: "Rua Transversal",
+        points: [
+          [100, 0],
+          [100, 80],
+        ],
+      },
+    ]);
+    const endpoints: ScenarioEndpoints = { start: { kind: "externalCoordinate", externalCoordinate: at(0, 0) }, end: { kind: "free" } };
+    const realisticInput = (scenario: Scenario, overrides: Partial<OperatorRouteAnchorsInput> = {}) =>
+      inputOf(graph, scenario, {
+        assumptions: { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, stopOverheadSeconds: 60, walkingSpeedMps: 1.39 },
+        walkingProvider: new LocalWalkingProvider(graph, { walkingSpeedMps: 1.39 }),
+        ...overrides,
+      });
+
+    // Caso 1: entregas curtas (d1 em x=85, d2 em x=115 -> 30 m a pé através do cruzamento em x=100)
+    const scenarioCurto = scenarioOf(graph, [delivery("d1", 85, -2, 1), delivery("d2", 115, -2, 2)], endpoints);
+    const resCurto = await runOperatorRouteAnchors(realisticInput(scenarioCurto));
+    expect(resCurto.stops).toHaveLength(1);
+    expect(resCurto.stops[0].kind).toBe("grouped");
+    expect([...resCurto.stops[0].deliveryIds].sort()).toEqual(["d1", "d2"]);
+
+    // Discriminação 1: sem autorização na mesma rua (maxSameStreetCrossingWalkMeters: 0), separa em 2 paradas
+    const resCurtoSemRegra = await runOperatorRouteAnchors(realisticInput(scenarioCurto, { parameters: { maxSameStreetCrossingWalkMeters: 0 } }));
+    expect(resCurtoSemRegra.stops).toHaveLength(2);
+
+    // Discriminação 2: caminhada longa na mesma via cruzando a transversal (d1 em x=70, d3 em x=135 -> 65 m > 40 m) não agrupa
+    const scenarioLongo = scenarioOf(graph, [delivery("d1", 70, -2, 1), delivery("d3", 135, -2, 2)], endpoints);
+    const resLongo = await runOperatorRouteAnchors(realisticInput(scenarioLongo));
+    expect(resLongo.stops).toHaveLength(2);
+  });
+
+  it("reproduz agrupamento a pé dos casos reais dos dossiês (Prudente de Morais e Fonte da Saudade, TASK-BG-096)", async () => {
+    // Caso 1: Prudente de Morais (1620 vs 1597) separados por acesso residencial / vila de 7,4 m que vira nó viário
+    const { graph: graphPrudente } = graphOf([
+      {
+        name: "Rua Prudente de Morais",
+        points: [
+          [0, 0],
+          [50, 0],
+          [100, 0],
+        ],
+      },
+      {
+        name: "Acesso Residencial",
+        points: [
+          [50, 0],
+          [50, 8],
+        ],
+      },
+    ]);
+    const endpointsPrudente: ScenarioEndpoints = { start: { kind: "externalCoordinate", externalCoordinate: at(0, 0) }, end: { kind: "free" } };
+    // 1620 em x=44, 1597 em x=57 (13 m de distância viária)
+    const scenarioPrudente = scenarioOf(graphPrudente, [delivery("p1620", 44, -2, 1), delivery("p1597", 57, -2, 2)], endpointsPrudente);
+    const resPrudente = await runOperatorRouteAnchors(inputOf(graphPrudente, scenarioPrudente));
+    expect(resPrudente.stops).toHaveLength(1);
+    expect(resPrudente.stops[0].kind).toBe("grouped");
+    expect([...resPrudente.stops[0].deliveryIds].sort()).toEqual(["p1597", "p1620"]);
+
+    // Discriminação: com regra legada (sem tolerância na mesma rua), gerava 2 paradas veiculares de 13 m
+    const resPrudenteLegado = await runOperatorRouteAnchors(inputOf(graphPrudente, scenarioPrudente, { parameters: { maxSameStreetCrossingWalkMeters: 0 } }));
+    expect(resPrudenteLegado.stops).toHaveLength(2);
+
+    // Caso 2: Fonte da Saudade (170 vs 204) separados por esquina com Rua Carvalho Azevedo (20 m de distância)
+    // No dossiê da rodada: stopOverheadSeconds=60s e walkingSpeedMps=1.39 m/s. Carvalho Azevedo deságua na Fonte (mão única).
+    const { graph: graphFonte } = graphOf([
+      {
+        name: "Rua Fonte da Saudade",
+        points: [
+          [0, 0],
+          [50, 0],
+          [100, 0],
+        ],
+      },
+      {
+        name: "Rua Carvalho Azevedo",
+        oneway: true,
+        points: [
+          [50, 50],
+          [50, 0],
+        ],
+      },
+    ]);
+    const endpointsFonte: ScenarioEndpoints = { start: { kind: "externalCoordinate", externalCoordinate: at(0, 0) }, end: { kind: "free" } };
+    // 170 em x=40, 204 em x=60 (20 m de distância viária)
+    const scenarioFonte = scenarioOf(graphFonte, [delivery("fs170", 40, -2, 1), delivery("fs204", 60, -2, 2)], endpointsFonte);
+    const inputFonte = (overrides: Partial<OperatorRouteAnchorsInput> = {}) =>
+      inputOf(graphFonte, scenarioFonte, {
+        assumptions: { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, stopOverheadSeconds: 60, walkingSpeedMps: 1.39 },
+        walkingProvider: new LocalWalkingProvider(graphFonte, { walkingSpeedMps: 1.39 }),
+        ...overrides,
+      });
+    const resFonte = await runOperatorRouteAnchors(inputFonte());
+    expect(resFonte.stops).toHaveLength(1);
+    expect(resFonte.stops[0].kind).toBe("grouped");
+    expect([...resFonte.stops[0].deliveryIds].sort()).toEqual(["fs170", "fs204"]);
+
+    // Discriminação: com regra legada, gerava 2 paradas veiculares de 20 m
+    const resFonteLegado = await runOperatorRouteAnchors(inputFonte({ parameters: { maxSameStreetCrossingWalkMeters: 0 } }));
+    expect(resFonteLegado.stops).toHaveLength(2);
+  });
+
   it("chave antiga searchRadiusMeters continua valendo (TASK-BG-092)", () => {
     // Variantes salvas antes da TASK-BG-092 guardam a caminhada máxima com o nome antigo.
     expect(normalizeOperatorRouteAnchorsParameters({ searchRadiusMeters: 90, sampleStepMeters: 15 })).toEqual({ maxWalkFromStopMeters: 90, sampleStepMeters: 15 });
@@ -317,8 +431,8 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     const byId = new Map(result.stops.map((s) => [s.id, s]));
     const route = result.sequence.map((id) => [...byId.get(id)!.deliveryIds].sort().join("+"));
 
-    // A 1,0 m/s e 30 s por parada, a3 e a6 (15 m) empatam e ficam separados; a4+a5 vão a pé da Barão.
-    expect(route).toEqual(["a3", "a6", "a4+a5", "a1", "a2"]);
+    // Reproduz o resultado do operador (analise-raciocinio-A-E.md): P1 (a3+a6), P2 (a4+a5), P3 (a1), P4 (a2).
+    expect(route).toEqual(["a3+a6", "a4+a5", "a1", "a2"]);
     const anchor = result.stops.find((s) => s.deliveryIds.includes("a5"))!.anchor.position;
     expect(Math.abs(yOf(anchor))).toBeLessThan(1);
     expect(nearestJunctionMeters(graph, [nodeAt(200, 0)], anchor)).toBeGreaterThanOrEqual(8);

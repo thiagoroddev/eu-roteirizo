@@ -123,5 +123,5 @@ Para resolver de forma equilibrada o agrupamento a pé em calçadas sem liberar 
 
 ## Destino
 
-(ainda em aberto)
+- Implementado e resolvido pela tarefa [`TASK-BG-096`](../../tarefas/abertas/TASK-BG-096.md) com a introdução dos parâmetros `maxSameStreetCrossingWalkMeters` (40 m) e `maxSameStreetJunctions` (1) na receita Âncoras na Rota do Operador.
 

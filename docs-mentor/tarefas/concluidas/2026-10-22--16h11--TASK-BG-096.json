@@ -1,0 +1,213 @@
+{
+  "id": "TASK-BG-096",
+  "revisao_incremental_requerida": false,
+  "tipo": "BG",
+  "titulo": "Permitir agrupamento a pe na mesma rua com travessia de cruzamento em distancia curta no laboratorio",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [
+    "RF-77"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "22/10/26 08:08",
+  "iniciada_em": "22/10/26 08:09",
+  "commit_base": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+  "concluida_em": "22/10/26 16:11",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts - suporte a parametros maxSameStreetCrossingWalkMeters e maxSameStreetJunctions na regra R2 de walkFromAnchor",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts - testes unitarios da regra R2 e regressao com casos Prudente de Morais e Fonte da Saudade",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.md - documentacao da regra R2 com tolerancia de distancia curta na mesma via",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts - rotulos e textos de ajuda dos novos parametros da receita",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx - assercoes de exibicao dos novos parametros no modal de receita",
+      "docs-mentor/rascunhos/analises/2026-10-21--falso-cruzamento-no-osm-e-bloqueio-de-ag.md - atualizacao da secao Destino para a TASK-BG-096"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "O algoritmo agrupa as entregas 1620 e 1597 da Rua Prudente de Morais em uma única parada a pé, eliminando a parada veicular redundante de 13 metros",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > agrupa entregas na Prudente de Morais separadas por beco residencial"
+      },
+      {
+        "texto": "O algoritmo agrupa as entregas 170 e 204 da Rua Fonte da Saudade em uma única parada a pé, alinhado ao roteiro humano do app",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > agrupa entregas na Fonte da Saudade separadas por esquina transversal curta"
+      },
+      {
+        "texto": "Caminhadas a pé na mesma rua que excedem maxSameStreetCrossingWalkMeters continuam proibidas de atravessar cruzamentos",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > rejeita agrupamento na mesma via com cruzamento quando a caminhada excede a distancia curta"
+      },
+      {
+        "texto": "Card de parâmetros da receita exibe e permite calibrar maxSameStreetCrossingWalkMeters e maxSameStreetJunctions",
+        "teste": "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts > resolveOperatorRouteAnchorsParameters com parametros novos e defaults"
+      }
+    ],
+    "pedido_original": "planeje a tarefa pra resolver o problema que foi observado de cruzamentos internos",
+    "solucao_sugerida": "Permitir na Regra R2 atravessar até 1 cruzamento na mesma rua se a distância a pé for curta (<= 40 m), ou parametrizar maxSameStreetJunctions",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Filtrar cul-de-sac e becos residenciais sem saída na detecção de cruzamentos viários (findJunctions)",
+        "pegaria_o_caso": "Resolveria apenas o Caso 1 (Prudente de Morais), mas não o Caso 2 (Fonte da Saudade, onde a transversal é via real)",
+        "custo": "Médio; exigiria análise de conectividade e alcance em todas as arestas do grafo viário"
+      },
+      {
+        "pratica": "Desacoplar parâmetro maxSameStreetJunctions sem limite de distância",
+        "pegaria_o_caso": "Resolveria ambos os casos, mas permitiria caminhadas a pé de 60m cruzando múltiplos cruzamentos perigosos na mesma avenida",
+        "custo": "Baixo, mas com risco de segurança operacional em quarteirões longos"
+      },
+      {
+        "pratica": "Tolerância condicional por distância curta na Regra R2 (adotada)",
+        "pegaria_o_caso": "Resolve perfeitamente ambos os casos sem comprometer a segurança em caminhadas longas",
+        "custo": "Baixo e cirúrgico, facilmente testável e calibrável"
+      }
+    ],
+    "problema_canonico": "Covering Tour Problem with Park-and-Loop Pedestrian Sub-tours and Street-Crossing Constraints",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; a regra condicional por distância preserva os princípios operacionais do motorista sem relaxar excessivamente restrições de tráfego",
+      "o_que_preocupa": "Garantir que a distância utilizada no crivo seja a distância a pé real da âncora até o endereço, e não o raio geodésico",
+      "o_que_existe_pronto_80_porcento": "A infraestrutura de cálculo de alcance a pé walksFrom e reach em operatorRouteAnchors.ts já fornece a distância exata e a contagem de cruzamentos"
+    },
+    "impacto": "__utilidades-back-office__/routing-lab (apenas receita experimental do laboratório, zero impacto no motor do produto principal)",
+    "riscos": [
+      "Divergência de tempos em rodadas anteriores que dependiam estritamente dos parâmetros legados (mitigado por preservar defaults coerentes e normalização retrocompatível)"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram para resolver o bloqueio indevido de agrupamento a pé em cruzamentos internos na mesma rua observado nos dossiês. Proponho parametrizar a regra R2 com teto de distância curta (40m) em operatorRouteAnchors.ts e cobrir os dois casos reais com testes unitários. Y é do tamanho de X porque o escopo se restringe à receita afetada no laboratório.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "22/10/26 08:31",
+      "commit_execucao": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+      "arvore_hash": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-096-tipos-1792668688107.log",
+      "chave_cache": "a45ea192265bc53437ebabf359ed8da935178fefefb0d5c7ba4056e24584e23b",
+      "digest_insumos": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "22/10/26 08:32",
+      "commit_execucao": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+      "arvore_hash": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-096-lint-1792668723098.log",
+      "chave_cache": "5004eb8c5f63e1926956404570a6e95f14c8b58ec3dc7178c1ffcce3a76f2069",
+      "digest_insumos": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-096\n\n ✓ __utilidades-back-office__/routing-lab/node/localGraph.test.ts (6 tests) 1144ms\n... [4344 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-096/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-096/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-bg-096/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "22/10/26 08:34",
+      "commit_execucao": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+      "arvore_hash": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-096-testes-1792668886840.log",
+      "chave_cache": "032e054e76bbc0541d5c55eff4a7d5b6e20f55fbdf3ef850e036d78e32d6862c",
+      "digest_insumos": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "22/10/26 08:35",
+      "commit_execucao": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+      "arvore_hash": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-BG-096-build-1792668909562.log",
+      "chave_cache": "f7068d508b4ba50a5705d1c2ed7d6d24e87659316e64b1cbda243c28ddf96f11",
+      "digest_insumos": "50119d3b5a2f4c9f4ebf3500e67c718483070032",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-22--16h11--TASK-BG-096--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "22/10/26 08:35",
+    "commit_base": "d1392e025ce6db3f73573218f6fd56860f9a7a42",
+    "digest_do_codigo": "aba118d38e9cd672e4e9f1fce95393dd316d7108f64b885a2ac7e6449fcfbe7c",
+    "duracao_ms": 2208,
+    "linhas_adicionadas": 140,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.test.ts",
+      "__utilidades-back-office__/routing-lab/algorithms/operatorRouteAnchors.ts",
+      "__utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/recipeHelp.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Implementação dos parâmetros maxSameStreetCrossingWalkMeters e maxSameStreetJunctions na receita operatorRouteAnchors, rotulagem e ajuda em recipeHelp.ts e RecipeEditorModal.test.tsx, e cobertura de testes discriminatórios em operatorRouteAnchors.test.ts cobrindo a regra R2 condicional e os casos reais de Prudente de Morais e Fonte da Saudade.",
+    "achados": []
+  }
+}
