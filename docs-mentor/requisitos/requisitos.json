@@ -1213,16 +1213,18 @@
     "enunciado": "Copiar comando CLI de malha local na interface do laboratório",
     "historia": null,
     "prioridade": "desejavel",
-    "status": "pendente",
+    "status": "implementado",
     "criterios_aceite": [
       "Botão de cópia do comando CLI visível nos controles de malha do laboratório",
       "Comando gerado inclui romaneio atual ou coordenadas de bbox da área",
       "Feedback visual de copiado com sucesso"
     ],
-    "tarefas": [],
+    "tarefas": [
+      "TASK-RF-112"
+    ],
     "adr": null,
     "criado_em": "21/10/26 18:25",
-    "implementado_em": null,
+    "implementado_em": "21/10/26 21:32",
     "pendente_de_validacao": false
   }
 ]

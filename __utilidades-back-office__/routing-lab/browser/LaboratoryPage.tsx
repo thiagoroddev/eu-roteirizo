@@ -49,6 +49,7 @@ import { createScenarioFromPoints } from "../core/scenarioCreation";
 import { isReferenceAttempt, mapAppRoutingConfigToAssumptions } from "../core/referenceEvaluation";
 import { exportScenarioToRawSpreadsheet, getExportSpreadsheetFileName, isScenarioExportable } from "./exportSpreadsheet";
 import { computeRulerBreakdown, DEFAULT_RULER_CALIBRATION, type RulerCalibrationConfig } from "../core/rulerBreakdown";
+import { buildLocalGraphCliCommand } from "../core/localGraphCommand";
 
 // Componentes da Bancada
 import { ExperimentHeader } from "./components/ExperimentHeader";
@@ -254,6 +255,8 @@ export const LaboratoryPage = () => {
       }).isCompatible;
     });
   }, [selectedRecipeIds, allRecipes, requestedMode, formula]);
+
+  const localGraphCommand = useMemo(() => buildLocalGraphCliCommand(scenario), [scenario]);
 
   // 3. Modais e Seleções Interativas
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -1727,6 +1730,7 @@ export const LaboratoryPage = () => {
               onDownloadRoadGraph={() => void loadGraphForScenario(scenario, true)}
               onSaveRoadGraph={() => void handleSaveRoadGraph()}
               onLoadRoadGraphFile={(file) => void handleLoadRoadGraphFile(file)}
+              localGraphCommand={localGraphCommand}
               onRun={handleStartRun}
               onCancel={labRunner.cancelRun}
               onOpenFormulaEditor={() => setIsFormulaEditorOpen(true)}

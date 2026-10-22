@@ -1,0 +1,206 @@
+{
+  "id": "TASK-RF-112",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Copiar comando CLI de malha local na interface do laboratório",
+  "fatia_de": null,
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "P",
+    "ia": "P"
+  },
+  "depende_de": [],
+  "ordem_motivo": null,
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "titulo-autossuficiente",
+  "requisitos": [
+    "RF-77"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "21/10/26 18:26",
+  "iniciada_em": "21/10/26 18:27",
+  "commit_base": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+  "concluida_em": "21/10/26 21:32",
+  "plano": {
+    "muda": [
+      "__utilidades-back-office__/routing-lab/core/localGraphCommand.ts - gerador do comando CLI de malha local a partir do cenario ou bbox",
+      "__utilidades-back-office__/routing-lab/core/localGraphCommand.test.ts - testes unitarios da geracao do comando CLI com arquivo e bbox",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx - botao de copiar comando CLI da malha com feedback visual",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx - testes do botao de copia do comando nos controles de malha",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx - integracao fornecendo o comando gerado para o RunControls",
+      ".mentor/nucleo.md - inclusao da regra padrao de envio de comando pronto para teste manual em worktree",
+      "AGENTS.md - sincronizacao da regra padrao no nucleo e diretrizes do projeto"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Botão de cópia do comando CLI visível nos controles de malha do laboratório quando em modo fallback ou sem malha",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx > exibe botão de copiar comando de malha local quando comando é fornecido"
+      },
+      {
+        "texto": "Comando gerado inclui romaneio atual ou coordenadas de bbox da área com margem de 600m",
+        "teste": "__utilidades-back-office__/routing-lab/core/localGraphCommand.test.ts > gera comando com arquivo de romaneio ou com bbox"
+      },
+      {
+        "texto": "Feedback visual de copiado com sucesso e escrita no clipboard",
+        "teste": "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx > copia comando para o clipboard com feedback visual temporário"
+      }
+    ],
+    "pedido_original": "Cenário: Roteiro: Minha rota (49 entregas) 19-11-2025.xlsx AT: AT202511198JQJE deu erro de malha Já tem malha local, mas tem comando chato que não lembro tinha que ter uma forma facil de obter o comando me de o comando / faça isso",
+    "solucao_sugerida": "Colocar na interface do laboratório um botão para copiar o comando CLI de gerar malha local preenchido com os parâmetros do cenário/romaneio carregado",
+    "alternativas_profissionais": [
+      {
+        "pratica": "Executar extração automática via backend local HTTP ao falhar Overpass",
+        "pegaria_o_caso": "Sim, mas exigiria servidor Node/Python rodando em background acoplado ao app",
+        "custo": "Alto, quebra a premissa de protótipo estático do laboratório"
+      },
+      {
+        "pratica": "Botão de cópia rápida do comando CLI preenchido para a área/romaneio atual",
+        "pegaria_o_caso": "Sim, dá ao operador o comando pronto para rodar sem precisar memorizar sintaxe ou caminhos",
+        "custo": "Baixo, puramente em TypeScript/React no cliente"
+      }
+    ],
+    "problema_canonico": "Clipboard integration for CLI workflow / developer ergonomics",
+    "discordancia": {
+      "o_que_faria_diferente": "Nada a objetar; a solução é direta e elimina atrito operacional imediato.",
+      "o_que_preocupa": "Nada a objetar",
+      "o_que_existe_pronto_80_porcento": "navigator.clipboard.writeText"
+    },
+    "impacto": "UI e utilidades do Routing Lab (__utilidades-back-office__/routing-lab/)",
+    "riscos": [
+      "Permissões de clipboard no navegador; tratar com fallback gracioso caso navigator.clipboard esteja inacessível"
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Pediram forma fácil de obter o comando CLI de malha local; proponho uma função utilitária pura de montagem do comando e um botão com feedback de cópia em RunControls.tsx, e a solução é desse tamanho porque atende exatamente a necessidade sem introduzir dependências ou complexidade de backend.",
+    "restricoes_reavaliadas": [],
+    "meio_de_validacao": {
+      "tipo": "testes_automatizados",
+      "porque_nao_automatizado": null,
+      "roteiro": null,
+      "artefato": null,
+      "casos": null
+    },
+    "composicao": null
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 typecheck\nnpm notice run tsc -b",
+      "executado_em": "21/10/26 21:29",
+      "commit_execucao": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+      "arvore_hash": "082436000b4cd407be360b54652fe4129afee5fe",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-112-tipos-1792628980882.log",
+      "chave_cache": "c451b6060585bb78134241b593e08057ae5489f4e826d59e267a2ba6fef5de80",
+      "digest_insumos": "082436000b4cd407be360b54652fe4129afee5fe",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "npm notice run eu-roteirizo@0.1.0 lint\nnpm notice run eslint .",
+      "executado_em": "21/10/26 21:30",
+      "commit_execucao": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+      "arvore_hash": "082436000b4cd407be360b54652fe4129afee5fe",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-112-lint-1792629015843.log",
+      "chave_cache": "d24751342806ee08de1b19cc1acfcc14cebfb474548f293d02e2b043df40e828",
+      "digest_insumos": "082436000b4cd407be360b54652fe4129afee5fe",
+      "vermelho_dispensado": null
+    },
+    "testes": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run test",
+      "codigo_saida": 0,
+      "saida": "RUN  v4.1.11 /run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-wt/task-rf-112\n\n ✓ __utilidades-back-office__/routing-lab/browser/components/RecipeEditorModal.test.tsx (14 tests) 3404ms\n... [4353 linhas omitidas] ...\n    at Routes (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7195:3)\n    at Router (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7134:13)\n    at MemoryRouter (file:///run/media/th/SSD-Sandisk/ubuntu/repositorios/eu-roteirizo-ubuntu/node_modules/react-router/dist/development/chunk-OB3PAWPO.mjs:7044:3)",
+      "executado_em": "21/10/26 21:31",
+      "commit_execucao": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+      "arvore_hash": "082436000b4cd407be360b54652fe4129afee5fe",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-112-testes-1792629065557.log",
+      "chave_cache": "ae2cc8a57dc2fa3fd6d5ac7cc4a9afa97a4fa42d35cd75a4c40e89639c01bb82",
+      "digest_insumos": "082436000b4cd407be360b54652fe4129afee5fe",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "vite v7.3.6 building client environment for production...\ntransforming...\n✓ 2006 modules transformed.\n... [21 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "21/10/26 21:31",
+      "commit_execucao": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+      "arvore_hash": "082436000b4cd407be360b54652fe4129afee5fe",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-112-build-1792629086752.log",
+      "chave_cache": "33d99e284c209a5fdb81fdd26c3cbfc181b461b5bd1073252908890b2ac03347",
+      "digest_insumos": "082436000b4cd407be360b54652fe4129afee5fe",
+      "vermelho_dispensado": null
+    }
+  },
+  "achados": [],
+  "validacao": "nao_requer",
+  "validado_em": null,
+  "validacao_motivo": "Perfil enxuto: validação manual aconselhada, sem bloqueio para esta mudança.",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-21--21h32--TASK-RF-112--estudo-humano.md",
+  "revisao_de_task": {
+    "em": "21/10/26 18:45",
+    "commit_base": "62444f7b06354ceeb1c6b816cff31c6a922ad281",
+    "digest_do_codigo": "5776ed01c0e282b0d696964b55db915108fc48c1073df50eb21632006b02de23",
+    "duracao_ms": 5979,
+    "linhas_adicionadas": 234,
+    "arquivos": [
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.test.tsx",
+      "__utilidades-back-office__/routing-lab/browser/components/RunControls.tsx",
+      "__utilidades-back-office__/routing-lab/browser/LaboratoryPage.tsx",
+      "__utilidades-back-office__/routing-lab/core/localGraphCommand.test.ts",
+      "__utilidades-back-office__/routing-lab/core/localGraphCommand.ts"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:solvers-de-roteirizacao",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Cópia do comando CLI de malha local (localGraphCommand.ts, localGraphCommand.test.ts, RunControls.tsx, RunControls.test.tsx e LaboratoryPage.tsx)",
+    "achados": []
+  }
+}

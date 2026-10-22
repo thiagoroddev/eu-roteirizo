@@ -105,5 +105,35 @@ describe("browser/components/RunControls.tsx", () => {
       expect(screen.queryByRole("button", { name: "Salvar malha em arquivo" })).not.toBeInTheDocument();
       expect(screen.queryByLabelText("Carregar malha de arquivo")).not.toBeInTheDocument();
     });
+
+    it("exibe botão de copiar comando de malha local quando comando é fornecido em modo fallback", () => {
+      render(
+        <RunControls
+          {...baseProps}
+          roadGraphStatus="fallback"
+          roadGraphInfo="Sem malha OSM. Modo sintético ativo."
+          localGraphCommand="npm run lab:malha-local -- --pbf test.pbf --romaneio test.xlsx"
+        />
+      );
+
+      expect(screen.getByRole("button", { name: /Copiar comando CLI da malha/ })).toBeInTheDocument();
+    });
+
+    it("copia comando para o clipboard com feedback visual temporário", async () => {
+      const writeTextMock = vi.fn().mockResolvedValue(undefined);
+      Object.assign(navigator, {
+        clipboard: {
+          writeText: writeTextMock,
+        },
+      });
+
+      render(<RunControls {...baseProps} roadGraphStatus="fallback" roadGraphInfo="Sem malha OSM. Modo sintético ativo." localGraphCommand="npm run lab:malha-local -- --pbf test.pbf" />);
+
+      const copyBtn = screen.getByRole("button", { name: /Copiar comando CLI da malha/ });
+      fireEvent.click(copyBtn);
+
+      expect(writeTextMock).toHaveBeenCalledWith("npm run lab:malha-local -- --pbf test.pbf");
+      expect(await screen.findByRole("button", { name: /Comando copiado!/ })).toBeInTheDocument();
+    });
   });
 });

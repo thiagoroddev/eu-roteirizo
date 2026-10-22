@@ -2,12 +2,13 @@
  * browser/components/RunControls.tsx - Painel de controle de execução e progresso em tempo real.
  */
 
+import { useState } from "react";
 import type { LabRunnerStatus } from "../hooks/useLabRunner";
 import type { LabAttemptProgress } from "../../core/runner";
 import type { FormulaDefinition } from "../../formulas/definition";
 import type { RoutingEngineId } from "../../core/types";
 import { LAB_LABELS } from "../labels";
-import { Play, Square, Sliders, Loader2, Globe, AlertTriangle, Settings } from "lucide-react";
+import { Play, Square, Sliders, Loader2, Globe, AlertTriangle, Settings, Copy, Check } from "lucide-react";
 
 export interface RunControlsProps {
   readonly status: LabRunnerStatus;
@@ -26,6 +27,8 @@ export interface RunControlsProps {
   readonly onSaveRoadGraph?: () => void;
   /** Carrega uma malha salva, para calcular sem a Overpass (TASK-BG-089). */
   readonly onLoadRoadGraphFile?: (file: File) => void;
+  /** Comando CLI para gerar malha local quando em modo fallback ou sob demanda (TASK-RF-112). */
+  readonly localGraphCommand?: string | null;
   readonly onRun: () => void;
   readonly onCancel: () => void;
   readonly onOpenFormulaEditor: () => void;
@@ -46,11 +49,24 @@ export const RunControls = ({
   onDownloadRoadGraph,
   onSaveRoadGraph,
   onLoadRoadGraphFile,
+  localGraphCommand,
   onRun,
   onCancel,
   onOpenFormulaEditor,
 }: RunControlsProps) => {
   const isRunning = status === "running";
+  const [copiedCommand, setCopiedCommand] = useState(false);
+
+  const handleCopyCommand = async () => {
+    if (!localGraphCommand) return;
+    try {
+      await navigator.clipboard.writeText(localGraphCommand);
+      setCopiedCommand(true);
+      setTimeout(() => setCopiedCommand(false), 2000);
+    } catch (err) {
+      console.warn("[routing-lab] Falha ao copiar comando CLI de malha local:", err);
+    }
+  };
 
   return (
     <div className="p-4 rounded-lg border border-border bg-card space-y-4">
@@ -82,6 +98,30 @@ export const RunControls = ({
                   className="text-xs text-primary font-semibold hover:underline bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded transition-colors"
                 >
                   Baixar Malha OSM
+                </button>
+              )}
+              {roadGraphStatus === "fallback" && localGraphCommand && (
+                <button
+                  type="button"
+                  onClick={handleCopyCommand}
+                  title="Copia o comando CLI para gerar a malha local deste romaneio a partir do PBF"
+                  className={`text-xs font-semibold px-2.5 py-1 rounded transition-colors inline-flex items-center gap-1.5 ${
+                    copiedCommand
+                      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                      : "text-amber-700 dark:text-amber-300 hover:underline bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20"
+                  }`}
+                >
+                  {copiedCommand ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      Comando copiado!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                      Copiar comando CLI da malha
+                    </>
+                  )}
                 </button>
               )}
               {roadGraphStatus === "ready" && onSaveRoadGraph && (

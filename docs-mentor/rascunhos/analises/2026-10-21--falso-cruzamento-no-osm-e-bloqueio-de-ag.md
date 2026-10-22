@@ -75,19 +75,53 @@ Executou-se o algoritmo `runOperatorRouteAnchors` isoladamente sobre os dados ex
 
 ---
 
+## Caso 2: Rua Fonte da Saudade, 170 vs 204 (Trecho #36 · 19-11-2025, AT202511198JQJE)
+
+Na auditoria do romaneio de 49 entregas (`19-11-2025.xlsx`, código AT `AT202511198JQJE`) com o motor **A* por tempo** e receita **Âncoras na Rota do Operador (v2)**, identificou-se idêntico comportamento no **Trecho #36**:
+
+- **Origem (Parada #35)**: `Rua Fonte da Saudade, 170` (`del_addr:fonte da saudade|170`) — 1 pacote. Coordenadas: `-22.964042, -43.202862`.
+- **Destino (Parada #36)**: `Rua Fonte da Saudade, 204` (`del_addr:fonte da saudade|204`) — 1 pacote. Coordenadas: `-22.964224, -43.202839`.
+- **Distância de Veículo**: 20 metros (3 s em trânsito + 60 s de sobretaxa de parada = **1min 3s**).
+- **Distância a Pé**: 20,3 metros (~15 s contínuo · ~29 s ida e volta a 1,39 m/s).
+- **Comparativo**: Ir a pé seria **33 segundos mais rápido** do que mover o veículo por 20 metros.
+- **Referência Humana no App (Roteiro Real do Motorista)**:
+  - Na exportação do app, os dois endereços estão **agrupados em uma única parada a pé**:
+    - Parada `Stop 33`: `id: "stop_pt_-22.96422,-43.20280"`, tipo `kind: "grouped"`, raio 30 metros, com 2 pacotes atendendo conjuntamente o número 170 e o número 204.
+  - O operador humano parou a moto/carro uma única vez e atendeu ambos a pé.
+
+### Causa raiz no Caso 2
+
+1. **Topologia Viária**:
+   - O número 170 está na aresta `153851982 -> 1209142796` (Rua Fonte da Saudade).
+   - O número 204 está na aresta `1209142796 -> 6378160201` (Rua Fonte da Saudade).
+   - Entre as duas arestas fica o nó **`1209142796`** (`lat: -22.9641216, lng: -43.2028519`), que conecta a Rua Fonte da Saudade à **Rua Carvalho Azevedo**.
+   - Por conectar duas vias, o nó `1209142796` é classificado como `isJunc: true`.
+2. **Fórmula R2**:
+   - Ambas as entregas estão na mesma rua (`sameStreet = true`).
+   - Com `maxCrossStreetJunctions = 1`, o cálculo impõe:
+     $$\text{allowed} = \max(0, 1 - 1) = 0$$
+   - A caminhada de 20 metros pela calçada da Fonte da Saudade atravessa o nó da Carvalho Azevedo (`crossings = 1`).
+   - Como `crossings (1) > allowed (0)`, a regra R2 invalida o alcance a pé entre as duas posições.
+3. **Conclusão Sistêmica**:
+   - O Caso 1 mostrou que **becos e garagens sem saída** de 7 metros bloqueavam o agrupamento porque viravam `junction` indevidamente.
+   - O Caso 2 demonstra que **mesmo em esquinas reais com vias transversais normais**, quando a distância entre os números é pequena (20 metros), proibir qualquer cruzamento (`allowed = 0`) para a mesma rua impede o agrupamento mais econômico e natural, gerando uma parada veicular redundante de 20 metros.
+
+---
+
 ## O que falta decidir
 
-Para evitar que pequenas vilas, becos sem saída ou entradas de garagem no OpenStreetMap gerem cruzamentos artificiais que bloqueiem caminhadas óbvias na mesma calçada, avaliam-se três alternativas técnicas:
+Para resolver de forma equilibrada o agrupamento a pé em calçadas sem liberar caminhadas perigosas em cruzamentos complexos, avaliam-se três propostas:
 
-1. **Refinamento na detecção de cruzamentos viários (`findJunctions` / `buildStreetNetwork`)**:
-   - Vias sem saída curtas (`cul-de-sac`), acessos privados ou vias com tag `highway: service` / `residential` sem continuidade (extensão $< 20\text{--}30\text{ m}$) não deveriam transformar um nó de rua principal em "cruzamento" para fins de pedestre.
-2. **Tolerância por distância na Regra R2**:
-   - Se a distância total a pé entre o ponto de parada e o endereço for muito curta (ex.: $\le 30\text{ m}$ ou $\le 50\text{ m}$), permitir a travessia de até 1 interseção na mesma via, diferenciando pequenos acessos de grandes cruzamentos com semáforos ou avenidas.
-3. **Desacoplamento de parâmetros**:
-   - Criar o parâmetro explícito `maxSameStreetJunctions` em vez de derivar rigidamente `maxCrossStreetJunctions - 1`.
+1. **Tolerância por distância curta na Regra R2 (Recomendada)**:
+   - Se a distância total a pé entre o ponto de parada e o endereço for curta ($\le 30\text{ m}$ ou $\le 50\text{ m}$), permitir a travessia de até 1 interseção na mesma via (`allowed = 1`), cobrindo tanto esquinas transversais curtas (Caso 2) quanto pequenas entradas/becos (Caso 1).
+2. **Refinamento na detecção de cruzamentos viários (`findJunctions`)**:
+   - Excluir de `junctions` vias sem saída curtas (`cul-de-sac`, acessos residenciais/serviço $< 30\text{ m}$), resolvendo o caso de vilas e garagens (Caso 1).
+3. **Parâmetro explícito `maxSameStreetJunctions`**:
+   - Substituir a derivação rígida `maxCrossStreetJunctions - 1` por um parâmetro configurável independente, permitindo calibrar no card do laboratório o limite de cruzamentos na mesma via (default = 1).
 
 ---
 
 ## Destino
 
 (ainda em aberto)
+

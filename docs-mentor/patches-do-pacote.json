@@ -27,6 +27,15 @@
       "tarefa_ref": "TASK-BG-095",
       "evidencia_teste": "docs-mentor/melhorias-do-pacote.test.ts > TASK-BG-095 C095-1 e C095-2",
       "registrado_em": "18/10/26 17:55"
+    },
+    {
+      "arquivo": "nucleo.md",
+      "versao_base": "0.17.0",
+      "digest_base": "6c54e4262e76e08c",
+      "digest_local": "f32119cadac709c5",
+      "tarefa_ref": "TASK-RF-112",
+      "evidencia_teste": null,
+      "registrado_em": "21/10/26 20:44"
     }
   ]
 }
