@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildGraph, type NodeId, type OsmElement, type RoadGraph } from "../../../src/utils/routing/graph";
 import { haversine } from "../../../src/utils/routing/geo";
+import { pedestrianGraph } from "../../../src/utils/routing/pedestrian";
 import { BudgetExhaustedError } from "../core/budget";
 import { assignVehicleAnchors } from "../core/vehicleAnchor";
 import { DEFAULT_OPERATIONAL_ASSUMPTIONS, type Coordinate, type NormalizedDelivery, type OperationalAssumptions, type Scenario, type ScenarioEndpoints } from "../core/types";
@@ -333,6 +334,71 @@ describe("algorithms/operatorRouteAnchors.ts - receita com as regras do operador
     // Discriminação: com regra legada, gerava 2 paradas veiculares de 20 m
     const resFonteLegado = await runOperatorRouteAnchors(inputFonte({ parameters: { maxSameStreetCrossingWalkMeters: 0 } }));
     expect(resFonteLegado.stops).toHaveLength(2);
+  });
+
+  it("agrupa entregas em pistas opostas com canteiro central (Fonte da Saudade 137, 156 e 165, TASK-BG-097)", async () => {
+    // Topologia do Trecho #35 da Fonte da Saudade (malha real OSM):
+    // Duas pistas paralelas de mão única (dual carriageway) separadas por 20 m de canteiro central.
+    // Pista Leste (sentido norte): aresta contínua de y=0 a y=200 em x=10 (SEM nó intermediário no meio da rua, como o OSM).
+    // Pista Oeste (sentido sul): de y=200 a y=0 em x=-10, com nó defasado em y=100.
+    // Retorno veicular ligando a pista leste à oeste em y=300 (laço de mais de 300 m).
+    const { graph } = graphOf([
+      {
+        name: "Rua Fonte da Saudade",
+        oneway: true,
+        points: [
+          [10, 0],
+          [10, 200],
+        ],
+      },
+      {
+        name: "Rua Fonte da Saudade",
+        oneway: true,
+        points: [
+          [-10, 200],
+          [-10, 100],
+          [-10, 0],
+        ],
+      },
+      {
+        name: "Retorno Viário",
+        oneway: true,
+        points: [
+          [10, 200],
+          [10, 300],
+          [-10, 300],
+          [-10, 200],
+        ],
+      },
+    ]);
+
+    const endpoints: ScenarioEndpoints = { start: { kind: "externalCoordinate", externalCoordinate: at(10, 0) }, end: { kind: "free" } };
+    // 137 e 165 na pista Leste (x=10, y=95 e y=105). 156 na pista Oeste (x=-10, y=100).
+    const scenario = scenarioOf(graph, [delivery("fs137", 10, 95, 1), delivery("fs156", -10, 100, 2), delivery("fs165", 10, 105, 3)], endpoints);
+
+    const input = (overrides: Partial<OperatorRouteAnchorsInput> = {}) =>
+      inputOf(graph, scenario, {
+        assumptions: { ...DEFAULT_OPERATIONAL_ASSUMPTIONS, stopOverheadSeconds: 60, walkingSpeedMps: 1.39 },
+        walkingProvider: new LocalWalkingProvider(graph, { walkingSpeedMps: 1.39 }),
+        ...overrides,
+      });
+
+    // Com a síntese de canteiro central (padrão maxMedianCrossingMeters: 30):
+    // As 3 entregas são atendidas conjuntamente em uma única parada física (agrupada a pé)
+    const result = await runOperatorRouteAnchors(input());
+    expect(result.stops).toHaveLength(1);
+    expect(result.stops[0].kind).toBe("grouped");
+    expect([...result.stops[0].deliveryIds].sort()).toEqual(["fs137", "fs156", "fs165"]);
+
+    // Discriminação 1: se desativar a travessia de canteiro (maxMedianCrossingMeters: 0),
+    // a âncora na pista leste não alcança a pista oeste a pé, gerando 2 paradas físicas e forçando o contorno veicular.
+    const resultSemCanteiro = await runOperatorRouteAnchors(
+      input({
+        parameters: { maxMedianCrossingMeters: 0 },
+        walkingProvider: new LocalWalkingProvider(pedestrianGraph(graph, { maxMedianCrossingMeters: 0 }), { walkingSpeedMps: 1.39 }),
+      })
+    );
+    expect(resultSemCanteiro.stops).toHaveLength(2);
   });
 
   it("chave antiga searchRadiusMeters continua valendo (TASK-BG-092)", () => {

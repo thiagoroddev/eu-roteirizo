@@ -35,6 +35,10 @@ const EXTENSOES_NAO_CODIGO = [
   '.webm',
   '.mp3',
   '.wav',
+  '.xlsx',
+  '.xls',
+  '.csv',
+  '.ods',
 ]
 
 export function arquivoEhCodigo(arquivo: string): boolean {

@@ -70,8 +70,8 @@ Depois, cada via dirigível próxima é amostrada a cada 5 m. Um ponto vira cand
 
 1. está a **8 m ou mais** do nó de cruzamento mais próximo (R6; índice em grade para não medir contra todos);
 2. a caminhada até a frente cabe em **60 m**;
-3. atravessa **no máximo 1 cruzamento** quando a via é outra (a esquina) e **nenhum** quando é a mesma via
-   (R2).
+3. atravessa **no máximo 1 cruzamento** quando a via é outra (a esquina); na mesma via, autoriza até 1 cruzamento se a caminhada for curta (`maxSameStreetCrossingWalkMeters: 40 m`, TASK-BG-096);
+4. em vias com canteiro central (*dual carriageway*), pistas paralelas do mesmo logradouro são conectadas para travessia a pé dentro de `maxMedianCrossingMeters: 30 m` (TASK-BG-097), permitindo atender ambos os lados da via em uma única parada física sem contornar retornos veiculares desnecessários.
 
 De cada via fica só o melhor ponto, e por endereço entram as **3 melhores** vias. Isso dá naturalmente um
 ponto antes e um depois de cada esquina. A âncora padrão entra sempre que estiver fora do cruzamento: é a

@@ -32,6 +32,15 @@ Problema visto e ainda não corrigido continua indo para "Anotadas", pelo `mento
 
 ## Corrigidas aqui
 
+### Pre-push barrava planilhas e dados como arquivos de código não commitados (TASK-BG-097)
+
+- **Estado:** aplicada aqui em 22/10/26 na TASK-BG-097, sobre o pacote v0.17.0.
+- **Caso real:** em 21/10/26 e 22/10/26, o `finalizar` tentou enviar commits e foi barrado com "Envio barrado: working tree possui alteracoes nao commitadas em arquivos de codigo: __utilidades-back-office__/romaneios/13-10-2026 THIAGO SILVA RODRIGUES.xlsx". A lista `EXTENSOES_NAO_CODIGO` em `cmd-hooks.ts` listava imagens, vídeos, áudios e PDFs, mas omitia planilhas (`.xlsx`, `.xls`, `.csv`, `.ods`). Como resultado, arquivos de dados ou romaneios colocados pelo usuário para testes eram considerados arquivos de código fonte modificados.
+- **O que mudou:** `EXTENSOES_NAO_CODIGO` em `.mentor/scripts/cmd-hooks.ts` passou a incluir `.xlsx`, `.xls`, `.csv`, `.ods`. `arquivoEhCodigo` retorna `false` para esses arquivos, permitindo o push mesmo quando há planilhas de teste na working tree.
+- **Arquivos:** `.mentor/scripts/cmd-hooks.ts`, `docs-mentor/patches-do-pacote.json`.
+- **Testes:** validado por asserção direta de `arquivoEhCodigo` e execução do hook `pre-push`.
+- **No pacote:** levar `.xlsx`, `.xls`, `.csv`, `.ods` para a lista de extensões não-código em `cmd-hooks.ts`.
+
 ### O finalizar e a revisão de task mediam a tarefa desde o commit_base depois de trazer a main (TASK-BG-095)
 
 - **Estado:** aplicada aqui em 18/10/26 na TASK-BG-095, sobre o pacote v0.17.0.

@@ -68,4 +68,5 @@ No roteiro executado pelo motorista no aplicativo (`Minha rota` / romaneio impor
 
 ## 5. Destino
 
-(em aberto · aguarda priorização de investigação e planejamento)
+- Planejado e em execução na tarefa `TASK-BG-097` (`docs-mentor/tarefas/abertas/TASK-BG-097.json` e `docs-mentor/tarefas/abertas/TASK-BG-097.md`) com a síntese de faixas virtuais de pedestres (*Virtual Crosswalks*) e parâmetro `maxMedianCrossingMeters: 30` na receita Âncoras na Rota do Operador.
+

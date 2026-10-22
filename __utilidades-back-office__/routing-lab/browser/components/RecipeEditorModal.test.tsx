@@ -501,6 +501,7 @@ describe("RecipeEditorModal", () => {
       expect(screen.getByLabelText("Cruzamentos que a caminhada pode atravessar")).toHaveValue(1);
       expect(screen.getByLabelText("Caminhada máxima com cruzamento na mesma via (m)")).toHaveValue(40);
       expect(screen.getByLabelText("Cruzamentos na mesma via em distância curta")).toHaveValue(1);
+      expect(screen.getByLabelText("Travessia de canteiro central (m)")).toHaveValue(30);
       expect(screen.getByLabelText("Paradas a pé por endereço")).toHaveValue(3);
       expect(screen.getByLabelText("Passo entre paradas testadas (m)")).toHaveValue(5);
       expect(screen.getByLabelText("Limite de avaliações da busca")).toHaveValue(200000);

@@ -193,6 +193,11 @@ const PARAMETER_HELP: Readonly<Record<string, Readonly<Record<string, RecipePara
       label: "Cruzamentos na mesma via em distância curta",
       help: "Quantos cruzamentos ou bifurcações a caminhada pode atravessar na mesma rua quando a distância for de até maxSameStreetCrossingWalkMeters metros (padrão: 1, permitindo agrupar entregas muito próximas separadas por becos ou esquinas curtas).",
     },
+    maxMedianCrossingMeters: {
+      label: "Travessia de canteiro central",
+      unit: "m",
+      help: "Distância transversal máxima para autorizar a travessia a pé entre pistas paralelas do mesmo logradouro (pistas com canteiro central / dual carriageway). Permite ao entregador atender ambos os lados da via em uma única parada a pé sem obrigar o veículo a percorrer retornos veiculares desnecessários.",
+    },
     maxWalkOptionsPerDelivery: {
       label: "Paradas a pé por endereço",
       help: "Além da parada em frente ao endereço, quantas paradas a pé (as de menor caminhada, uma por trecho de rua) cada endereço leva para a busca. Aumentar: mais combinações; rodada mais lenta.",

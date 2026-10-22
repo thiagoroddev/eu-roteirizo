@@ -21,6 +21,7 @@
 import type { NodeId, RoadGraph } from "../../../src/utils/routing/graph";
 import { haversine } from "../../../src/utils/routing/geo";
 import { nearestEdge } from "../../../src/utils/routing/match";
+import { connectDividedRoadWalkways } from "../../../src/utils/routing/pedestrian";
 import { BudgetExhaustedError } from "../core/budget";
 import type { Coordinate, LabStop, NormalizedDelivery, OperationalAssumptions, Scenario, ScenarioEndpoints } from "../core/types";
 import { walkTarget } from "../core/vehicleAnchor";
@@ -46,6 +47,8 @@ export interface OperatorRouteAnchorsParameters {
   readonly maxSameStreetCrossingWalkMeters?: number;
   /** R2: cruzamentos que a caminhada pode atravessar na mesma rua dentro da distância curta (TASK-BG-096). */
   readonly maxSameStreetJunctions?: number;
+  /** Distância máxima para travessia a pé de canteiro central em pistas paralelas do mesmo logradouro (TASK-BG-097). */
+  readonly maxMedianCrossingMeters?: number;
   /** Âncoras a pé por endereço que entram na busca, além da padrão. */
   readonly maxWalkOptionsPerDelivery?: number;
   /** Avaliações de solução da busca local. */
@@ -61,6 +64,7 @@ export const DEFAULT_OPERATOR_ROUTE_ANCHORS_PARAMETERS: Required<OperatorRouteAn
   maxCrossStreetJunctions: 1,
   maxSameStreetCrossingWalkMeters: 40,
   maxSameStreetJunctions: 1,
+  maxMedianCrossingMeters: 30,
   maxWalkOptionsPerDelivery: 3,
   maxMoveEvaluations: 200_000,
   perturbationRounds: 60,
@@ -166,7 +170,8 @@ interface StreetNetwork {
 }
 
 /** Arestas sem sentido (uma por par de nós) e cruzamentos indexados numa grade, para medir a folga da R6. */
-const buildStreetNetwork = (graph: RoadGraph): StreetNetwork => {
+const buildStreetNetwork = (graph: RoadGraph, maxMedianCrossingMeters = 30): StreetNetwork => {
+  const walkingGraph = maxMedianCrossingMeters > 0 ? connectDividedRoadWalkways(graph, maxMedianCrossingMeters) : graph;
   const edges = new Map<string, StreetEdge>();
   const neighbors = new Map<NodeId, { node: NodeId; meters: number }[]>();
   const link = (from: NodeId, to: NodeId, meters: number): void => {
@@ -174,11 +179,11 @@ const buildStreetNetwork = (graph: RoadGraph): StreetNetwork => {
     if (!list.some((n) => n.node === to)) list.push({ node: to, meters });
     neighbors.set(from, list);
   };
-  for (const [from, list] of graph.adj) {
-    const a = graph.coords.get(from);
+  for (const [from, list] of walkingGraph.adj) {
+    const a = walkingGraph.coords.get(from);
     if (!a) continue;
     for (const edge of list) {
-      const b = graph.coords.get(edge.to);
+      const b = walkingGraph.coords.get(edge.to);
       if (!b || from === edge.to) continue;
       link(from, edge.to, edge.weight);
       link(edge.to, from, edge.weight);
@@ -190,7 +195,7 @@ const buildStreetNetwork = (graph: RoadGraph): StreetNetwork => {
         if (drivable && !existing.drivable) edges.set(id, { ...existing, drivable: true });
         continue;
       }
-      edges.set(id, { u, v, a: graph.coords.get(u)!, b: graph.coords.get(v)!, lengthMeters: haversine(a, b), streetName: edge.wayName, drivable });
+      edges.set(id, { u, v, a: walkingGraph.coords.get(u)!, b: walkingGraph.coords.get(v)!, lengthMeters: haversine(a, b), streetName: edge.wayName, drivable });
     }
   }
 
@@ -286,6 +291,12 @@ const walkFromAnchor = (anchor: { position: Coordinate; edge: StreetEdge | null;
       const meters = haversine(anchor.position, end) + r.meters;
       if (!best || meters < best.meters - EPSILON || (Math.abs(meters - best.meters) <= EPSILON && r.crossings < best.crossings)) best = { meters, crossings: r.crossings };
     }
+    if (anchor.streetName && walks.frontEdge.streetName && anchor.streetName === walks.frontEdge.streetName) {
+      const directMeters = haversine(anchor.position, walks.front);
+      if (directMeters <= params.maxMedianCrossingMeters && (!best || directMeters < best.meters - EPSILON)) {
+        best = { meters: directMeters, crossings: 0 };
+      }
+    }
   }
   if (!best || best.meters > params.maxWalkFromStopMeters + EPSILON) return null;
   const sameStreet = anchor.streetName === walks.frontEdge.streetName;
@@ -306,7 +317,7 @@ interface CandidateSet {
 }
 
 const collectCandidates = (graph: RoadGraph, scenario: Scenario, params: Required<OperatorRouteAnchorsParameters>): CandidateSet => {
-  const network = buildStreetNetwork(graph);
+  const network = buildStreetNetwork(graph, params.maxMedianCrossingMeters);
   const walks = new Map<string, DeliveryWalks>();
   const perDelivery = new Map<string, AnchorCandidate[]>();
   const anchors = new Map<string, GlobalAnchor>();
