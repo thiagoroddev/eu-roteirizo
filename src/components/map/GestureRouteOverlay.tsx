@@ -21,7 +21,7 @@ import { type CapturedGroup, captureGroupsAlongRail } from "../../utils/routing/
 import { nearestEdge } from "../../utils/routing/match";
 import { UI_LABELS } from "../../constants/uiLabels";
 import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
-import { Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
+import { Hand, Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
 
 const GROUP_COLORS = [
   { stroke: "#06B6D4", fill: "rgba(6, 182, 212, 0.14)", dot: "#06B6D4" }, // Cyan
@@ -32,6 +32,8 @@ const GROUP_COLORS = [
   { stroke: "#10B981", fill: "rgba(16, 185, 129, 0.14)", dot: "#10B981" }, // Emerald
 ];
 
+export type GestureSubMode = "pan" | "lasso" | "rail";
+
 export interface GestureRouteOverlayProps {
   map: L.Map;
   roadGraph: RoadGraph;
@@ -39,12 +41,24 @@ export interface GestureRouteOverlayProps {
   stops: RouteStop[];
   onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[]) => void;
   onClose: () => void;
+  subMode?: GestureSubMode;
+  onSubModeChange?: (mode: GestureSubMode) => void;
 }
 
-export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, onApplyStops, onClose }) => {
+export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, roadGraph, points, stops, onApplyStops, onClose, subMode: subModeProp, onSubModeChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [subMode, setSubMode] = useState<"lasso" | "rail">("lasso");
+  const [internalSubMode, setInternalSubMode] = useState<GestureSubMode>(subModeProp ?? "lasso");
+  const subMode = subModeProp ?? internalSubMode;
+
+  const handleSubModeChange = useCallback(
+    (newMode: GestureSubMode) => {
+      setInternalSubMode(newMode);
+      onSubModeChange?.(newMode);
+    },
+    [onSubModeChange]
+  );
+
   const [lassoGroups, setLassoGroups] = useState<LassoGroup[]>([]);
   const [railState, setRailState] = useState<RailCursorState | null>(null);
   const [capturedGroups, setCapturedGroups] = useState<CapturedGroup[]>([]);
@@ -139,6 +153,30 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         setBlockingBanner(null);
     }
   }, [railState, triggerHaptic]);
+
+  // Control Leaflet dragging and zoom based on subMode (freeze during drawing, free during pan)
+  useEffect(() => {
+    if (!map) return;
+    if (subMode === "pan") {
+      map.dragging?.enable();
+      map.touchZoom?.enable();
+      map.scrollWheelZoom?.enable();
+      map.doubleClickZoom?.enable();
+    } else {
+      map.dragging?.disable();
+      map.touchZoom?.disable();
+      map.scrollWheelZoom?.disable();
+      map.doubleClickZoom?.disable();
+    }
+
+    return () => {
+      // Ensure Leaflet controls are re-enabled when unmounting
+      map.dragging?.enable();
+      map.touchZoom?.enable();
+      map.scrollWheelZoom?.enable();
+      map.doubleClickZoom?.enable();
+    };
+  }, [map, subMode]);
 
   // Auto-adjust initial zoom if zoomed out too far for comfortable street drawing
   useEffect(() => {
@@ -417,20 +455,55 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
           ctx.stroke();
         }
 
-        // Center centroid badge: circle with count of addresses (NO NUMBER of stop!)
-        ctx.fillStyle = "#0F172A";
+        // Center centroid badge: capsule with addresses (📍) and packages (📦)
+        const addressCount = group.pointIds.length;
+        let packageCount = 0;
+        for (const pid of group.pointIds) {
+          packageCount += pointsById.get(pid)?.packageCount ?? 1;
+        }
+
+        const addrLabel = `📍 ${addressCount}`;
+        const pkgLabel = `📦 ${packageCount}`;
+
+        ctx.font = "bold 11px sans-serif";
+        const addrWidth = ctx.measureText(addrLabel).width;
+        const pkgWidth = ctx.measureText(pkgLabel).width;
+        const badgeWidth = Math.max(76, addrWidth + pkgWidth + 24);
+        const badgeHeight = 24;
+        const bx = centerPt.x - badgeWidth / 2;
+        const by = centerPt.y - badgeHeight / 2;
+
         ctx.beginPath();
-        ctx.arc(centerPt.x, centerPt.y, 13, 0, Math.PI * 2);
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(bx, by, badgeWidth, badgeHeight, 12);
+        } else {
+          ctx.rect(bx, by, badgeWidth, badgeHeight);
+        }
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
         ctx.fill();
         ctx.strokeStyle = color.stroke;
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = color.dot;
+        // Divider
+        ctx.beginPath();
+        ctx.moveTo(centerPt.x, by + 4);
+        ctx.lineTo(centerPt.x, by + badgeHeight - 4);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Address count
+        ctx.fillStyle = "#FFFFFF";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`${group.pointIds.length}`, centerPt.x, centerPt.y);
+        const leftCenterX = bx + badgeWidth / 2 / 2;
+        ctx.fillText(addrLabel, leftCenterX, centerPt.y);
+
+        // Package count
+        const rightCenterX = centerPt.x + badgeWidth / 2 / 2;
+        ctx.fillText(pkgLabel, rightCenterX, centerPt.y);
       });
 
       // 2. Draw active lasso stroke in progress
@@ -673,11 +746,11 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
       <canvas
         ref={canvasRef}
         data-testid="gesture-canvas"
-        className="absolute inset-0 w-full h-full pointer-events-auto touch-none cursor-crosshair"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
+        className={`absolute inset-0 w-full h-full ${subMode === "pan" ? "pointer-events-none cursor-default" : "pointer-events-auto touch-none cursor-crosshair"}`}
+        onPointerDown={subMode !== "pan" ? handlePointerDown : undefined}
+        onPointerMove={subMode !== "pan" ? handlePointerMove : undefined}
+        onPointerUp={subMode !== "pan" ? handlePointerUp : undefined}
+        onPointerCancel={subMode !== "pan" ? handlePointerCancel : undefined}
       />
 
       {/* Photoshop-style Lateral Floating Toolbar */}
@@ -686,12 +759,30 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         role="toolbar"
         aria-label="Ferramentas de roteirização por gestos"
       >
+        {/* Mode 0: Navegar e Selecionar (Mãozinha) */}
+        <Button
+          size="icon"
+          variant={subMode === "pan" ? "default" : "ghost"}
+          data-state={subMode === "pan" ? "active" : "inactive"}
+          onClick={() => handleSubModeChange("pan")}
+          className="h-9 w-9 p-0 rounded-xl relative group"
+          aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_PAN}
+        >
+          <Hand className="h-4 w-4" />
+          <span
+            data-state={subMode === "pan" ? "active" : "inactive"}
+            className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-popover text-popover-foreground text-xs font-medium shadow-md border border-border whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-1400"
+          >
+            {UI_LABELS.GESTURE_ROUTING.SUBMODE_PAN}
+          </span>
+        </Button>
+
         {/* Mode 1: Laço */}
         <Button
           size="icon"
           variant={subMode === "lasso" ? "default" : "ghost"}
           data-state={subMode === "lasso" ? "active" : "inactive"}
-          onClick={() => setSubMode("lasso")}
+          onClick={() => handleSubModeChange("lasso")}
           className="h-9 w-9 p-0 rounded-xl relative group"
           aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_LASSO}
         >
@@ -709,7 +800,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
           size="icon"
           variant={subMode === "rail" ? "default" : "ghost"}
           data-state={subMode === "rail" ? "active" : "inactive"}
-          onClick={() => setSubMode("rail")}
+          onClick={() => handleSubModeChange("rail")}
           className="h-9 w-9 p-0 rounded-xl relative group"
           aria-label={UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL}
         >
@@ -729,7 +820,7 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
           size="icon"
           variant="ghost"
           onClick={handleUndo}
-          disabled={subMode === "lasso" ? lassoGroups.length === 0 : !railState}
+          disabled={subMode === "lasso" ? lassoGroups.length === 0 : subMode === "rail" ? !railState : lassoGroups.length === 0 && !railState}
           className="h-9 w-9 p-0 rounded-xl relative group text-muted-foreground hover:text-foreground"
           aria-label={UI_LABELS.GESTURE_ROUTING.UNDO}
         >
@@ -795,11 +886,18 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         </div>
       </div>
 
+      {/* Contextual instruction hint at top */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-full bg-card/90 border border-border px-4 py-1.5 text-xs font-medium shadow-md backdrop-blur pointer-events-none text-foreground/85">
+        {subMode === "pan" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_PAN}
+        {subMode === "lasso" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_LASSO}
+        {subMode === "rail" && UI_LABELS.GESTURE_ROUTING.INSTRUCTION_RAIL}
+      </div>
+
       {/* Floating blocking alert banner */}
       {blockingBanner && (
         <div
           role="alert"
-          className="absolute top-4 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-xl bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold shadow-xl animate-bounce pointer-events-auto"
+          className="absolute top-14 left-1/2 -translate-x-1/2 z-1300 flex items-center gap-2 rounded-xl bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold shadow-xl animate-bounce pointer-events-auto"
         >
           <AlertTriangle className="h-4 w-4" />
           {blockingBanner}
@@ -826,11 +924,15 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         <div className="absolute bottom-6 left-16 z-1300 flex flex-wrap gap-1.5 pointer-events-auto">
           {lassoGroups.map((g, i) => {
             const col = GROUP_COLORS[i % GROUP_COLORS.length]!;
+            let pkgCount = 0;
+            for (const pid of g.pointIds) {
+              pkgCount += pointsById.get(pid)?.packageCount ?? 1;
+            }
             return (
               <Badge key={g.id} variant="secondary" className="px-2.5 py-1 text-xs flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: col.dot }} />
                 <span>
-                  Grupo {i + 1}: {g.pointIds.length} end.
+                  Grupo {i + 1}: 📍 {g.pointIds.length} • 📦 {pkgCount}
                 </span>
               </Badge>
             );

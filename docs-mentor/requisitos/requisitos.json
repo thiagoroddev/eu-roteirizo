@@ -1288,11 +1288,12 @@
       "Preservação de múltiplos grupos neutros não sequenciados no redutor sem geração de paradas P0"
     ],
     "tarefas": [
-      "TASK-RF-122"
+      "TASK-RF-122",
+      "TASK-RF-123"
     ],
     "adr": null,
     "criado_em": "25/10/26 18:15",
-    "implementado_em": "25/10/26 19:20",
+    "implementado_em": "25/10/26 20:45",
     "pendente_de_validacao": false
   }
 ]

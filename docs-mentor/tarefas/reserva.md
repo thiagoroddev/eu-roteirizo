@@ -40,8 +40,7 @@
 | `TASK-RF-034` | Integrar o motor em worker e preservar o roteiro editavel | 5/6 de TASK-RF-029 | RF | importante | M/G | RF-34 |
 | `TASK-RF-080` | Registrar observações hipóteses e resultados de estudos do laboratório | - | RF | importante | M/G | RF-64 |
 | `TASK-RF-081` | Identificar a troca de fórmula e desenhar o raio das paradas no mapa do laboratório | - | RF | importante | P/P | RF-68 |
-| `TASK-RF-121` | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | epico, 2 fatias | RF | importante | G/G | RF-80 |
-| `TASK-RF-123` | Navegação de câmera e badges com ícones no modo de gestos | 2/3 de TASK-RF-121 | RF | importante | M/M | RF-80 |
+| `TASK-RF-121` | Configuração persistida de modo, navegação de câmera e completude na roteirização por gestos | epico, 1 fatias | RF | importante | G/G | RF-80 |
 | `TASK-RF-124` | Captura magnética de endereços avulsos pelo trilho e integridade de grupos neutros | 3/3 de TASK-RF-121 | RF | importante | M/M | RF-80 |
 | `TASK-RNF-001` | Logs estruturados com pino (RNF-21): ADR da adocao (confirmar redact no build de navegador, uso no Worker do Cloudflare e peso no PWA), modulo src/utils/logger.ts com categorias e serializadores sem dado pessoal, ESLint no-console com catraca, migracao dos fluxos de importacao, armazenamento, migracao de endereco e laboratorio, e fim do log do nome do arquivo do romaneio (useRouteUploader) | - | RNF | importante | M/G | RNF-21 |
 | `TASK-TEST-002` | Testar zoom minimo do mapa para detalhe de rua a pe | - | TEST | importante | P/M | RNF-15 |

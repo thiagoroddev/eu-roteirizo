@@ -215,3 +215,50 @@ export function captureAlongRail(
 Rascunho de planejamento pronto para cadastro do novo Requisito Funcional (`RF-80`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- **Ferramenta de Navegar e Selecionar (`subMode: "pan"`):**
+  - Adicionado o botão de **Mãozinha (`Hand`)** na barra lateral de ferramentas de `GestureRouteOverlay.tsx`, com rótulo acessível e tooltip (`UI_LABELS.GESTURE_ROUTING.SUBMODE_PAN`).
+  - Ao selecionar a Mãozinha, o Canvas 2D assume `pointer-events-none`, liberando os eventos de ponteiro para o mapa e para os marcadores do Leaflet.
+  - O Leaflet reativa arraste (`dragging`) e zoom por toque/roda (`touchZoom`, `scrollWheelZoom`, `doubleClickZoom`), permitindo navegar e reenquadrar a câmera sem restrições.
+  - Ao alternar para Laço ou Trilho, a câmera do Leaflet é congelada para garantir desenho tátil firme com 1 dedo sem movimentação involuntária da tela.
+- **Acesso ao Painel e Edição de Âncoras no Modo de Gestos:**
+  - Em `MapPage.tsx`, o painel inferior `src/components/map/panel/MapPanel.tsx` agora fica visível no snap `collapsed` sempre que o usuário estiver na ferramenta de Mãozinha (`pan`), concedendo acesso imediato à lista de paradas, timeline, resumo e ações de edição.
+  - Ao selecionar Laço ou Trilho, o painel é recolhido para liberar 100% da área útil da tela para os traçados.
+  - Os marcadores e âncoras viárias na via tornam-se interativos em modo `pan`: o entregador pode tocar para selecionar paradas/endereços e arrastar a âncora do veículo (`onAnchorDragEnd`) diretamente pelo mapa ou via "Editar parada".
+- **Badges de Centroide Enriquecidos no Canvas 2D:**
+  - Redesenhados os badges de cada grupo desenhado: renderiza cápsula em formato de pílula (`roundRect`) com acabamento escuro de alto contraste, borda na cor do grupo e divisor sutil.
+  - Exibe claramente a contagem de endereços com ícone (`📍 X`) e a soma acumulada de pacotes com ícone (`📦 Y`), atendendo à necessidade do entregador de distinguir volume de carga e paradas.
+  - A pílula inferior de resumo de grupos também foi enriquecida com a notação `Grupo N: 📍 X • 📦 Y`.
+- **Banner de Instrução Contextual:**
+  - Adicionado cabeçalho flutuante sutil no topo do mapa indicando o modo atual: navegar/mover câmera, desenhar laço ou traçar trilho.
+- **Suíte de Testes Automatizados:**
+  - Adicionados testes de alternância de ferramentas, liberação de Leaflet e pointerEvents, congelamento de câmera nos modos de traçado e renderização de badges com ícones de endereço e pacote.
+  - Todos os 9 testes de `GestureRouteOverlay.test.tsx` e todos os 81 testes de `MapPage.test.tsx` aprovados sem regressões.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Preservação dos Invariantes de Âncora do Modo Clássico (RF-006.16):** No modo clássico, quando uma parada firmada está agrupada, o marcador quadrado já indica a posição da âncora, sendo o ícone do veículo ocultado para evitar duplicação visual. A exibição do carro da âncora foi condicionada a `(gestureModeActive && gestureSubMode === "pan" && selectedStop !== null)` ou `draft !== null` ou parada desagrupada, preservando os 81 testes de `MapPage.test.tsx` e o comportamento esperado de cada modo.
+- **Ciclo de Renderização do Canvas em Testes com RAF:** No ambiente de teste, o laço de animação de 60fps do Canvas roda via `requestAnimationFrame`. Asserções sobre `ctx.fillText` requerem `await vi.waitFor(...)` para sincronizar após o ciclo de atualização do React.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .`).
+- `build`: Aprovado (`tsc -b && vite build`).
+- `criterios`: Todos os 3 critérios de aceite evidenciados com código de saída 0 via `node mentor.mjs task criterio`.
+- `revisao`: Registrada com 0 achados bloqueantes.
+
+```json mentor:memoria
+{
+  "resultado": "Fatia 2 concluída com sucesso: ferramenta Mãozinha (Navegar e Selecionar) implementada na barra lateral flutuante de gestos, liberação de câmera e interações Leaflet em modo pan, acesso controlado ao MapPanel e badges ricos com contagem de endereços (📍) e pacotes (📦).",
+  "aprendizados": [
+    "A ferramenta Mãozinha atua como a camada base de manipulação do mapa, separando de forma limpa o desenho livre (que exige tela congelada e painel oculto) da inspeção de rotas e ajuste de âncoras.",
+    "A exibição simultânea de endereços e pacotes nos badges de centroide resolve a ambiguidade visual de volume de entregas durante o agrupamento."
+  ],
+  "limites_conhecidos": [
+    "A captura magnética de endereços avulsos livres pelo trilho e a resolução das paradas 'P0' para grupos neutros não sequenciados pertencem à Fatia 3 (TASK-RF-124)."
+  ]
+}
+```
+

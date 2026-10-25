@@ -1,0 +1,280 @@
+{
+  "id": "TASK-RF-123",
+  "revisao_incremental_requerida": false,
+  "tipo": "RF",
+  "titulo": "Navegação de câmera e badges com ícones no modo de gestos",
+  "fatia_de": "TASK-RF-121",
+  "estado": "concluida",
+  "cerimonia": "Standard",
+  "perfil": null,
+  "valor": "importante",
+  "urgencia": "normal",
+  "esforco": {
+    "humano": "M",
+    "ia": "M"
+  },
+  "depende_de": [
+    "TASK-RF-122"
+  ],
+  "ordem_motivo": "A persistência de modo e remoção do toggle estabelecem a arquitetura estável da tela; a navegação de câmera e badges ricos consolidam a usabilidade visual; a captura de endereços avulsos e integridade de grupos no redutor fecham a lógica de roteirização sem regressões.",
+  "fila": "ciclo",
+  "ordem": null,
+  "origem": "RF-80",
+  "requisitos": [
+    "RF-80"
+  ],
+  "sem_requisito_motivo": null,
+  "criada_em": "25/10/26 18:16",
+  "iniciada_em": "25/10/26 19:20",
+  "commit_base": "32bf0589e96053284668e6e4afc07b5b92868245",
+  "concluida_em": "25/10/26 20:45",
+  "plano": {
+    "muda": [
+      "src/constants/uiLabels.ts",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/pages/MapPage.tsx",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "GestureRouteOverlay inclui ferramenta Mãozinha (Navegar e Selecionar) na barra lateral, alternando entre pan, laço e trilho e liberando pointerEvents.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · navegação de câmera e ferramentas > alterna para ferramenta Navegar e Selecionar liberando o Leaflet e pointerEvents",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'alterna para ferramenta Navegar e Selecionar liberando o Leaflet e pointerEvents'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-123\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (9 tests | 8 skipped) 54ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 8 skipped (9)\n   Start at  19:53:52\n   Duration  915ms (transform 157ms, setup 114ms, import 261ms, tests 54ms, environment 362ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-criterio-0-1792968833202.log",
+          "executado_em": "25/10/26 19:53"
+        }
+      },
+      {
+        "texto": "Nos modos de desenho (laço e trilho), a câmera do Leaflet é congelada para evitar movimentação involuntária, e o MapPanel fica recolhido.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · navegação de câmera e ferramentas > congela a câmera do Leaflet nos modos laço e trilho",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'congela a câmera do Leaflet nos modos laço e trilho'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-123\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (9 tests | 8 skipped) 52ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 8 skipped (9)\n   Start at  19:53:59\n   Duration  896ms (transform 167ms, setup 112ms, import 266ms, tests 52ms, environment 345ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-criterio-1-1792968840898.log",
+          "executado_em": "25/10/26 19:54"
+        }
+      },
+      {
+        "texto": "Centroide dos grupos desenha badge rico no Canvas com contagens distintas de endereços e pacotes.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · badges com ícones > renderiza badge com contagem de endereços e pacotes no Canvas",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'renderiza badge com contagem de endereços e pacotes no Canvas'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-123\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (9 tests | 8 skipped) 126ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 8 skipped (9)\n   Start at  19:54:07\n   Duration  1.00s (transform 172ms, setup 124ms, import 264ms, tests 126ms, environment 365ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-criterio-2-1792968848740.log",
+          "executado_em": "25/10/26 19:54"
+        }
+      }
+    ],
+    "impacto": "O modo de gestos passa a contar com movimentação livre de câmera (pan/zoom), inspeção de paradas e edição de âncoras através do botão de Mãozinha, além de badges enriquecidos com contagem de endereços e pacotes.",
+    "riscos": [
+      "Concorrência de eventos de toque entre Leaflet e Canvas resolvida de forma determinística pelo subMode e pointerEvents: none no modo pan."
+    ],
+    "dependencias_novas": [],
+    "proporcionalidade": "Utiliza o ícone Hand já existente em lucide-react e primitivas nativas de Canvas 2D e Leaflet sem nenhuma nova biblioteca externa.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Ferramenta de Navegar e Selecionar (Mãozinha) na barra lateral de gestos, liberação de câmera e âncoras em modo pan, controle de exibição do MapPanel e badges enriquecidos com endereços e pacotes no Canvas.",
+      "porque": "Permite ao operador navegar pela malha viária, alterar zoom e inspecionar ou ajustar âncoras na rua sem precisar alternar para o modo clássico."
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001 (novos rótulos e descrições em uiLabels.ts)",
+      "ADR-004 (componentes Tailwind e Radix)",
+      "ADR-009 (modelo de dados unificado DeliveryPoint/RouteStop)"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/map/GestureRouteOverlay.tsx",
+        "src/pages/MapPage.tsx",
+        "src/components/map/panel/MapPanel.tsx",
+        "src/constants/uiLabels.ts"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Modelagem ergonômica da barra de ferramentas e estados de interação.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "ui-design",
+          "motivo": "Composição acessível e ergonômica de ferramentas de desenho e controle de câmera.",
+          "origem": ".mentor/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Integração de estados de componentes React com Leaflet e Canvas 2D.",
+          "origem": "docs-mentor/skills/referencia-para-react/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes unitários e de interação com Vitest e Testing Library.",
+          "origem": ".mentor/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "planejamento": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Coordenação entre Canvas 2D, controles de mapa do Leaflet e MapPanel."
+      },
+      "execucao": {
+        "tamanho": "M",
+        "complexidade": "Moderada",
+        "dimensao_dominante": "acoplamento",
+        "perfil": "geral",
+        "effort": "medio",
+        "justificativa": "Renderização no Canvas 2D com badges ricos, controle de ponteiros e testes de regressão."
+      }
+    }
+  },
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 19:54",
+      "commit_execucao": "32bf0589e96053284668e6e4afc07b5b92868245",
+      "arvore_hash": "0781ec0944956ce0468b4bb5497b8d8215aa32b5",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-tipos-1792968870487.log",
+      "chave_cache": "ca899fe38b16bff68180dbb332949f5c27bbdcfde61c140226946bf3336877c2",
+      "digest_insumos": "0781ec0944956ce0468b4bb5497b8d8215aa32b5",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 19:56",
+      "commit_execucao": "32bf0589e96053284668e6e4afc07b5b92868245",
+      "arvore_hash": "b5b24d7b1e1e30c656cac2145cfd3a67515486e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-lint-1792968992083.log",
+      "chave_cache": "1d463941a774f61d55f9d6a2fd44d53085cec2724f414f74e5df3425faf85168",
+      "digest_insumos": "b5b24d7b1e1e30c656cac2145cfd3a67515486e8",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 19:57",
+      "commit_execucao": "32bf0589e96053284668e6e4afc07b5b92868245",
+      "arvore_hash": "b5b24d7b1e1e30c656cac2145cfd3a67515486e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-123-build-1792969025645.log",
+      "chave_cache": "fcd186a6708a4b2ba03177cc159106bf09df2288f801f54c5fa4b4a9c4304cf7",
+      "digest_insumos": "b5b24d7b1e1e30c656cac2145cfd3a67515486e8",
+      "vermelho_dispensado": null
+    },
+    "validacao_manual": {
+      "rotulo": "APROVADO",
+      "comando": null,
+      "codigo_saida": null,
+      "saida": "Validado pelo operador no navegador: modo Mãozinha com pan/zoom livre, edição de âncoras e badges com 📍 e 📦 funcionando",
+      "executado_em": "25/10/26 20:44",
+      "commit_execucao": "32bf0589e96053284668e6e4afc07b5b92868245",
+      "arvore_hash": "b5b24d7b1e1e30c656cac2145cfd3a67515486e8",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "vermelho_em": null
+    }
+  },
+  "achados": [],
+  "validacao": "aprovado",
+  "validado_em": "25/10/26 20:44",
+  "validacao_motivo": "Validado pelo operador no navegador: modo Mãozinha com pan/zoom livre, edição de âncoras e badges com 📍 e 📦 funcionando",
+  "tarefas_geradas": [],
+  "adrs": [],
+  "divida_tecnica": [],
+  "riscos_aceitos": [],
+  "absorvida_por": null,
+  "cancelamento_motivo": null,
+  "narrativa": "2026-10-25--20h45--TASK-RF-123--estudo-humano.md",
+  "plano_ref": {
+    "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md",
+    "sha256": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5",
+    "secao": null,
+    "manifesto": {
+      "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-experiencia-completa-e-configuracao-de-gestos.md": "ab1474259915ffeb431056e5bd8e84635e3b5e1ee1087fbdc0d6e4d3ee86e6e5"
+    }
+  },
+  "plano_do_epico": null,
+  "revisao_de_task": {
+    "em": "25/10/26 19:58",
+    "commit_base": "32bf0589e96053284668e6e4afc07b5b92868245",
+    "digest_do_codigo": "c409672217eb3cb1b334dbe5db941892584ddba0e2e22e79e23b02456ed8c895",
+    "duracao_ms": 2744,
+    "linhas_adicionadas": 271,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:referencia-para-react",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "Implementação do submodo pan (Mãozinha / Navegar e Selecionar) em GestureRouteOverlay, controle de câmera do Leaflet e visibilidade do MapPanel em MapPage, e badges enriquecidos com endereços (📍) e pacotes (📦) no Canvas 2D.",
+    "achados": []
+  },
+  "memoria_operacional": {
+    "resultado": "Fatia 2 concluída com sucesso: ferramenta Mãozinha (Navegar e Selecionar) implementada na barra lateral flutuante de gestos, liberação de câmera e interações Leaflet em modo pan, acesso controlado ao MapPanel e badges ricos com contagem de endereços (📍) e pacotes (📦).",
+    "aprendizados": [
+      "A ferramenta Mãozinha atua como a camada base de manipulação do mapa, separando de forma limpa o desenho livre (que exige tela congelada e painel oculto) da inspeção de rotas e ajuste de âncoras.",
+      "A exibição simultânea de endereços e pacotes nos badges de centroide resolve a ambiguidade visual de volume de entregas durante o agrupamento."
+    ],
+    "limites_conhecidos": [
+      "A captura magnética de endereços avulsos livres pelo trilho e a resolução das paradas 'P0' para grupos neutros não sequenciados pertencem à Fatia 3 (TASK-RF-124)."
+    ]
+  }
+}

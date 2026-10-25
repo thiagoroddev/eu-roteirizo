@@ -226,3 +226,107 @@ describe("GestureRouteOverlay · checkpoint continuity", () => {
     expect(onApply).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("GestureRouteOverlay · navegação de câmera e ferramentas", () => {
+  it("alterna para ferramenta Navegar e Selecionar liberando o Leaflet e pointerEvents", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+    const onSubModeChange = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} onSubModeChange={onSubModeChange} />);
+
+    const panBtn = screen.getByLabelText(UI_LABELS.GESTURE_ROUTING.SUBMODE_PAN);
+    expect(panBtn).toBeInTheDocument();
+
+    // Ativa o submodo pan (Mãozinha)
+    fireEvent.click(panBtn);
+    expect(panBtn).toHaveAttribute("data-state", "active");
+    expect(onSubModeChange).toHaveBeenCalledWith("pan");
+
+    // Canvas fica transparente para eventos (pointer-events-none)
+    const canvas = screen.getByTestId("gesture-canvas");
+    expect(canvas).toHaveClass("pointer-events-none");
+
+    // Leaflet tem movimentação e zoom habilitados
+    expect(mockMap.dragging.enable).toHaveBeenCalled();
+    expect(mockMap.touchZoom.enable).toHaveBeenCalled();
+  });
+
+  it("congela a câmera do Leaflet nos modos laço e trilho", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    const { rerender } = render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="pan" />);
+
+    // No modo pan, dragging está habilitado
+    expect(mockMap.dragging.enable).toHaveBeenCalled();
+
+    // Alterna para laço
+    rerender(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="lasso" />);
+
+    // No modo laço, dragging é desabilitado para traçado estável
+    expect(mockMap.dragging.disable).toHaveBeenCalled();
+    const canvas = screen.getByTestId("gesture-canvas");
+    expect(canvas).toHaveClass("pointer-events-auto");
+
+    // Alterna para trilho
+    rerender(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="rail" />);
+
+    expect(mockMap.dragging.disable).toHaveBeenCalled();
+    expect(canvas).toHaveClass("pointer-events-auto");
+  });
+});
+
+describe("GestureRouteOverlay · badges com ícones", () => {
+  it("renderiza badge com contagem de endereços e pacotes no Canvas", async () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    const multiPkgPoints: DeliveryPoint[] = [
+      { id: "p1", lat: 0.0001, lng: 0.0005, address: "P1", packageCount: 3, packages: [] },
+      { id: "p2", lat: 0.0002, lng: 0.0005, address: "P2", packageCount: 2, packages: [] },
+    ];
+
+    const fillTextMock = vi.fn();
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      closePath: vi.fn(),
+      setLineDash: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillText: fillTextMock,
+      strokeText: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 30 }),
+      roundRect: vi.fn(),
+      rect: vi.fn(),
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={multiPkgPoints} stops={stops} onApplyStops={onApply} onClose={onClose} subMode="lasso" />);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Circula p1 e p2
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 130, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 240 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 130, clientY: 240 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+
+    // Verifica que o badge inferior exibe endereços e pacotes
+    expect(await screen.findByText(/Grupo 1: 📍 2 • 📦 5/i)).toBeInTheDocument();
+
+    // Verifica que no Canvas 2D fillText desenhou com os ícones 📍 2 e 📦 5
+    await vi.waitFor(() => {
+      const calls = fillTextMock.mock.calls.map((c) => c[0]);
+      expect(calls).toContain("📍 2");
+      expect(calls).toContain("📦 5");
+    });
+  });
+});

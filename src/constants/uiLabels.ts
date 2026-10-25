@@ -597,6 +597,7 @@ export const UI_LABELS = {
   GESTURE_ROUTING: {
     ENTER_MODE: "Desenhar por gestos",
     EXIT_MODE: "Sair dos gestos",
+    SUBMODE_PAN: "Navegar e selecionar",
     SUBMODE_LASSO: "1. Laço (Agrupar)",
     SUBMODE_RAIL: "2. Trilho (Traçar rota)",
     REMAINING_POINTS: (count: number) => `Faltam ${count} endereços`,
@@ -607,6 +608,7 @@ export const UI_LABELS = {
     BLOCKED_TURN: "Conversão proibida",
     BLOCKED_NO_MOTOR_VEHICLE: "Acesso fechado a veículos",
     BLOCKED_CURB: "Fora da via / calçada",
+    INSTRUCTION_PAN: "Mova o mapa, aproxime o zoom e toque ou arraste âncoras na via",
     INSTRUCTION_LASSO: "Circule os endereços com o dedo para formar grupos",
     INSTRUCTION_RAIL: "Puxe a linha pelas ruas para conectar os grupos",
   },

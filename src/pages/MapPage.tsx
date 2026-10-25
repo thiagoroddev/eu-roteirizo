@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import type L from "leaflet";
 
 import { RouteMap } from "../components/RouteMap";
-import { GestureRouteOverlay } from "../components/map/GestureRouteOverlay";
+import { GestureRouteOverlay, type GestureSubMode } from "../components/map/GestureRouteOverlay";
 import { MapToast } from "../components/map/MapToast";
 import { Button } from "../components/ui/button";
 import { MapModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode } from "../components/map/MapModeToggle";
@@ -397,6 +397,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [redefining, setRedefining] = useState(false);
   const routingMethod = deliverySettings.routingMethod ?? "classic";
   const gestureModeActive = mode === "roteiro" && routingMethod === "gestures";
+  const [gestureSubMode, setGestureSubMode] = useState<GestureSubMode>("lasso");
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   const resetStartUi = useCallback(() => {
@@ -901,29 +902,46 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
           : selectedPoint
             ? { center: { lat: selectedPoint.lat, lng: selectedPoint.lng }, meters: previewRadiusMeters }
             : null,
-      // The car shows for the draft OR an expanded firmed stop (RF-006.16); it
-      // only DRAGS in the draft (editing is the only place the anchor moves).
-      anchor: draft?.vehicleStop ?? expandedStop?.vehicleStop ?? null,
-      anchorDraggable: draft !== null,
+      // The car shows for the draft OR an expanded firmed stop (RF-006.16) OR selected stop in gesture pan mode;
+      // it drags in the draft or directly when selected in gesture pan mode.
+      anchor: draft?.vehicleStop ?? expandedStop?.vehicleStop ?? (gestureModeActive && gestureSubMode === "pan" ? selectedStop?.vehicleStop : null) ?? null,
+      anchorDraggable: draft !== null || (gestureModeActive && gestureSubMode === "pan" && (selectedStop !== null || expandedStop !== null)),
     }),
-    [builderState.startPoint, previewRadiusMeters, suggestion, draft, draftSeed, selectedPoint, expandedStop, vehicleLegs, vehicleRouteHighlight, footCircuit]
+    [
+      builderState.startPoint,
+      previewRadiusMeters,
+      suggestion,
+      draft,
+      draftSeed,
+      selectedPoint,
+      expandedStop,
+      selectedStop,
+      vehicleLegs,
+      vehicleRouteHighlight,
+      footCircuit,
+      gestureModeActive,
+      gestureSubMode,
+    ]
   );
 
   /** Anchor drag (RF-006.5): street-project the dropped point (map matching
       lives OUTSIDE the reducer — nearestEdge via suggestVehicleStop; raw point
-      without a graph) and move the DRAFT's anchor. Anchor editing lives only in
-      the draft now (RF-006.15) — a firmed stop's car isn't draggable. */
+      without a graph) and move the anchor. In draft moves draft anchor; in gesture pan
+      mode reopens and repositions the selected stop's anchor. */
   const handleAnchorDragEnd = (latlng: LatLng) => {
-    if (!draft) return;
+    const targetStop = draft ?? selectedStop ?? expandedStop;
+    if (!targetStop) return;
     const position = suggestVehicleStop(graph, latlng);
-    // Moving the vehicle RE-SWEEPS (nearest-first — RF-006.17); if the order
-    // actually changed, flag it so the user isn't surprised. Projected here with
-    // the SAME function the reducer uses, so the notice matches the outcome.
-    const members = draft.pointIds.map((id) => pointsById.get(id)).filter((p): p is DeliveryPoint => p !== undefined);
-    const reordered = nearestFirstOrder(position, members, draft.reversed);
-    dispatch({ type: "MOVE_VEHICLE_STOP", position });
-    if (draft.pointIds.length === reordered.length && draft.pointIds.some((id, i) => id !== reordered[i])) {
-      showReorderNotice(UI_LABELS.MAP_PANEL.REORDERED_NOTICE);
+    if (draft) {
+      const members = draft.pointIds.map((id) => pointsById.get(id)).filter((p): p is DeliveryPoint => p !== undefined);
+      const reordered = nearestFirstOrder(position, members, draft.reversed);
+      dispatch({ type: "MOVE_VEHICLE_STOP", position });
+      if (draft.pointIds.length === reordered.length && draft.pointIds.some((id, i) => id !== reordered[i])) {
+        showReorderNotice(UI_LABELS.MAP_PANEL.REORDERED_NOTICE);
+      }
+    } else if (selectedStop) {
+      dispatch({ type: "REOPEN_STOP", stopId: selectedStop.id });
+      dispatch({ type: "MOVE_VEHICLE_STOP", position });
     }
   };
   /** The vehicle anchor icon on the map selects the 1st delivery point (RF-53 / TASK-RF-038). */
@@ -1499,12 +1517,12 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         // WHAT to frame and HOW CLOSE, by selection context (RF-006.4.20).
         focusBounds={mode === "roteiro" && roteiroFocus ? roteiroFocus.bounds : undefined}
         focusMaxZoom={mode === "roteiro" && roteiroFocus ? roteiroFocus.maxZoom : undefined}
-        onMapTap={mode === "roteiro" && !gestureModeActive ? handleMapTap : undefined}
-        onModelTap={mode === "roteiro" && !gestureModeActive ? handleModelTap : undefined}
-        onModelExpand={mode === "roteiro" && !gestureModeActive ? handleModelExpand : undefined}
-        onStartTap={mode === "roteiro" && !gestureModeActive ? handleStartTap : undefined}
-        onAnchorDragEnd={mode === "roteiro" && !gestureModeActive ? handleAnchorDragEnd : undefined}
-        onAnchorTap={mode === "roteiro" && !gestureModeActive ? handleAnchorTap : undefined}
+        onMapTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleMapTap : undefined}
+        onModelTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleModelTap : undefined}
+        onModelExpand={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleModelExpand : undefined}
+        onStartTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleStartTap : undefined}
+        onAnchorDragEnd={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleAnchorDragEnd : undefined}
+        onAnchorTap={mode === "roteiro" && (!gestureModeActive || gestureSubMode === "pan") ? handleAnchorTap : undefined}
         roteiroOverlay={mode === "roteiro" ? roteiroOverlay : undefined}
         onMapReady={setMapInstance}
       >
@@ -1514,6 +1532,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             roadGraph={graph}
             points={builderState.points}
             stops={builderState.stops}
+            subMode={gestureSubMode}
+            onSubModeChange={setGestureSubMode}
             onApplyStops={(capturedGroups, neutralGroups) => {
               if (neutralGroups && neutralGroups.length > 0) {
                 dispatch({
@@ -1572,8 +1592,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         </div>
       )}
 
-      {/* Persistent bottom panel. Hidden in gesture mode to grant full-screen canvas. */}
-      {!gestureModeActive && (
+      {/* Persistent bottom panel. Hidden during active gesture drawing (lasso/rail) to grant full-screen canvas. */}
+      {(!gestureModeActive || gestureSubMode === "pan") && (
         <MapPanel
           snap={panelSnap}
           onSnapChange={handleSnapChange}
