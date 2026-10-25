@@ -190,3 +190,38 @@ A função `evaluateIntersectionCandidates` passa a calcular a concordância de 
 Rascunho de planejamento pronto para registro oficial (`mentor plano registrar`) e cadastramento do novo Requisito Funcional (`RF-79`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas do Épico
+- **Fatia 1 (`TASK-RF-118`):**
+  - Implementado motor de inferência angular por quadrante em esquinas no `gestureRail.ts`, reduzindo bloqueios precoces de calçada (`BLOCKED_CURB`) e facilitando a entrada em vias transversais permitidas.
+  - Adicionado suporte a histórico de percurso e inicialização de trilho a partir de checkpoints.
+- **Fatia 2 (`TASK-RF-119`):**
+  - Estendido o modelo de paradas com `pendingSequence: true` e `colorIndex` (0..5).
+  - Implementadas ações `SET_NEUTRAL_GESTURE_GROUPS`, `CAPTURE_GESTURE_STOP`, `UNCAPTURE_GESTURE_STOP` e `SYNC_GESTURE_CAPTURES` no `routeBuilderReducer`, desacoplando o agrupamento regional da numeração veicular.
+  - Blindagem de estimativas e pernas do veículo para ignorar grupos neutros ainda não capturados pelo trilho.
+- **Fatia 3 (`TASK-RF-120`):**
+  - Adicionado seletor de modo exclusivo no mapa e isolamento de eventos de marcadores durante o modo de gestos.
+  - Ocultação do `MapPanel` para visualização em tela cheia e barra lateral de ferramentas de desenho.
+  - Canvas 2D renderizando grupos com cores neon vibrantes, badges com contagem de entregas no centroide, conectores tracejados com a via e retomada do cursor pelo último checkpoint de parada.
+- **Validação Prática pelo Operador e Transição:**
+  - O teste no dispositivo validou os conceitos fundamentais (trilho e grupos coloridos), mas revelou limitações operacionais na UX de alternância: o modo reseta ao confirmar se for mantido como estado temporário de tela, faltou ferramenta de movimentação/zoom de câmera (pan) na barra lateral, e o redutor precisa aceitar endereços não agrupados pelo laço e preservar múltiplos grupos neutros sem gerar P0.
+  - Conforme solicitação do operador, este épico (`TASK-RF-117`) é concluído e essas melhorias serão estruturadas em um novo épico dedicado.
+
+### 2. Desfecho dos Gates
+- Todas as 3 fatias cumpriram os gates obrigatórios (`tipos`, `lint`, `build`), evidenciaram seus critérios e foram integradas e commitadas na `main`.
+
+```json mentor:memoria
+{
+  "resultado": "Épico concluído com sucesso em 3 fatias: motor de inferência em curvas (Fatia 1), modelo e redutor para agrupamento neutro e captura magnética (Fatia 2) e interface com modo exclusivo e Canvas 2D (Fatia 3).",
+  "aprendizados": [
+    "A separação estrita de modos deve ser uma preferência persistida nas configurações gerais do aplicativo (deliverySettings) e não um botão volátil no mapa que pode resetar de forma inesperada.",
+    "O modo de desenho em tela cheia exige controle explícito de navegação de câmera (pan/zoom) acessível pelo menu de ferramentas."
+  ],
+  "limites_conhecidos": [
+    "Necessidade de suporte a múltiplos grupos neutros simultâneos e endereços avulsos no redutor, transferida para o próximo épico."
+  ]
+}
+```
+
