@@ -190,3 +190,55 @@ A função `evaluateIntersectionCandidates` passa a calcular a concordância de 
 Rascunho de planejamento pronto para registro oficial (`mentor plano registrar`) e cadastramento do novo Requisito Funcional (`RF-79`) e Épico Coordenador quando autorizado pelo operador humano.
 
 <!-- mentor:plano:fim -->
+
+## Desfecho e Validação Real
+
+### 1. Comportamento Observado e Entregas
+- **Seletor de Modo Exclusivo no Mapa (`MapModeToggle.tsx` e `uiLabels.ts`):**
+  - Implementado o componente `RoutingModeToggle` com alternância estrita entre modo "Clássico" (Manual) e modo "Gestos" (Desenho) no cabeçalho da visualização de *Meu Roteiro*.
+  - Acessibilidade completa com `role="tablist"` e `role="tab"`, navegação por teclado e tooltips autoexplicativos.
+- **Isolamento de Interações e Espaço Imersivo no Mapa (`MapPage.tsx`):**
+  - Derivação reativa de `gestureModeActive = mode === "roteiro" && routingMethod === "gestures"`.
+  - No modo Gestos, todos os eventos de toque avulso e cliques em marcadores do Leaflet (`onAnchorTap`, `onModelTap`, `onMapTap`, etc.) são desativados no `RouteMap`, eliminando atrito e conflito de ponteiro.
+  - O painel lateral expansível `MapPanel` é ocultado quando o modo Gestos está ativo, liberando a tela inteira para o Canvas 2D e barra lateral de ferramentas (estilo Photoshop).
+  - Integração da finalização de desenho com `onApplyStops(capturedGroups, neutralGroups)`, atualizando o redutor atômico com grupos sequenciados e neutros.
+- **Camada Visual Canvas 2D Aprimorada (`GestureRouteOverlay.tsx`):**
+  - Paleta cromática vibrante de 6 cores (Cyan `#00f3ff`, Violeta `#a855f7`, Rosa `#f43f5e`, Âmbar `#f59e0b`, Azul `#3b82f6`, Esmeralda `#10b981`).
+  - Renderização no centroide do grupo de um badge circular escuro com contagem de entregas (`group.pointIds.length`), sem numeração prematura de paradas.
+  - Conector tracejado projetado até o leito viário da rua mais próxima (`nearestEdge`) indicando a âncora `vehicleStop`.
+  - Retomada automática a partir do último checkpoint confirmado (`lastStop.vehicleStop`), mantendo a continuidade do traçado quarteirão por quarteirão.
+- **Suíte de Testes Automatizados:**
+  - 10 testes dedicados em `MapModeToggle.test.tsx` e `GestureRouteOverlay.test.tsx` (100% aprovados).
+  - 172 testes de componentes em 20 arquivos aprovados sem regressões.
+- **Validação Manual em Tela Real (Feedback do Operador):**
+  - O operador validou a tela e apontou que a escolha do modo deve ser persistida nas configurações da aplicação (`deliverySettings`), e não por um botão de troca fácil no mapa que reseta ao confirmar.
+  - O modo de gestos necessita de ferramenta de movimentação/zoom de câmera na barra lateral para permitir navegação livre no mapa.
+  - O badge no centroide do grupo deve conter ícones representativos de endereços e pacotes.
+  - O redutor deve suportar endereços não agrupados capturados pelo traçado e manter múltiplos grupos neutros sem gerar P0 nem descartar grupos.
+  - Essas demandas foram isoladas para um novo épico dedicado de consolidação do fluxo de gestos.
+
+### 2. Armadilhas Técnicas e Aprendizados
+- **Isolamento de Ponteiro no Leaflet:** No modo Gestos, manter os listeners de clique nos marcadores do Leaflet causava conflito de interação ao tentar desenhar o laço próximo a um pino. Ao derivar `gestureModeActive` e desativar condicionalmente os handlers no `RouteMap`, o overlay Canvas ganha controle total dos eventos de arrasto sem falsos cliques.
+- **Formatação JSX e Prettier:** O encadeamento de condicionais complexas com o `MapPanel` exigiu formatação estrita do Prettier para manter a conformidade com as regras do ESLint.
+- **Projeção de Âncora Viária com `nearestEdge`:** Ao fechar o laço livre, projetar a âncora veicular na aresta mais próxima do grafo viário (`nearestEdge`) garante que a conexão tracejada do grupo aponte para um ponto real navegável na rua, facilitando a captura subsequente pelo trilho do veículo.
+
+### 3. Desfecho dos Gates e Critérios
+- `tipos`: Aprovado (`tsc -b`).
+- `lint`: Aprovado (`eslint .`).
+- `build`: Aprovado (`tsc -b && vite build`).
+- `criterios`: Todos os 3 critérios de aceite automatizados evidenciados com código de saída 0 via `node mentor.mjs task criterio`.
+- `revisao`: Registrada com 0 achados bloqueantes.
+
+```json mentor:memoria
+{
+  "resultado": "Fatia 3 concluída com sucesso: seletor de modo exclusivo no mapa, isolamento de cliques manuais e ocultação do painel no modo de gestos, renderização de grupos neutros com cores vibrantes e contagem, e continuidade do trilho por checkpoints.",
+  "aprendizados": [
+    "A alternância estrita entre modo Clássico e Gestos elimina a sobrecarga cognitiva do usuário e previne a disputa de eventos de toque entre marcadores do Leaflet e o Canvas.",
+    "Projetar a âncora veicular na aresta mais próxima com nearestEdge ao fechar o laço dá retorno visual imediato de onde o caminhão vai parar."
+  ],
+  "limites_conhecidos": [
+    "O traçado do trilho utiliza a malha viária local carregada no cache OSM; em áreas sem grafo viário carregado, opera em fallback euclidiano."
+  ]
+}
+```
+

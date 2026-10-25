@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { MapPin, Lasso } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type L from "leaflet";
 
 import { RouteMap } from "../components/RouteMap";
 import { GestureRouteOverlay } from "../components/map/GestureRouteOverlay";
 import { MapToast } from "../components/map/MapToast";
 import { Button } from "../components/ui/button";
-import { MapModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode } from "../components/map/MapModeToggle";
+import { MapModeToggle, RoutingModeToggle, MODE_QUERY_PARAM, MODE_QUERY_ROTEIRO, type MapMode, type RoutingMethod } from "../components/map/MapModeToggle";
 import { MapPanel, PANEL_COLLAPSED_PX, type PanelSnap } from "../components/map/panel/MapPanel";
 import { ORIGINAL_PANEL_SIZING, ROTEIRO_PANEL_SIZING } from "../components/map/panel/panelSizing";
 import { PanelModeBar } from "../components/map/panel/PanelModeBar";
@@ -394,7 +394,8 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
   const [gpsBusy, setGpsBusy] = useState(false);
   const [startNotice, setStartNotice] = useState<string | null>(null);
   const [redefining, setRedefining] = useState(false);
-  const [gestureModeActive, setGestureModeActive] = useState(false);
+  const [routingMethod, setRoutingMethod] = useState<RoutingMethod>("classic");
+  const gestureModeActive = mode === "roteiro" && routingMethod === "gestures";
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   const resetStartUi = useCallback(() => {
@@ -1497,12 +1498,12 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         // WHAT to frame and HOW CLOSE, by selection context (RF-006.4.20).
         focusBounds={mode === "roteiro" && roteiroFocus ? roteiroFocus.bounds : undefined}
         focusMaxZoom={mode === "roteiro" && roteiroFocus ? roteiroFocus.maxZoom : undefined}
-        onMapTap={mode === "roteiro" ? handleMapTap : undefined}
-        onModelTap={mode === "roteiro" ? handleModelTap : undefined}
-        onModelExpand={mode === "roteiro" ? handleModelExpand : undefined}
-        onStartTap={mode === "roteiro" ? handleStartTap : undefined}
-        onAnchorDragEnd={mode === "roteiro" ? handleAnchorDragEnd : undefined}
-        onAnchorTap={mode === "roteiro" ? handleAnchorTap : undefined}
+        onMapTap={mode === "roteiro" && !gestureModeActive ? handleMapTap : undefined}
+        onModelTap={mode === "roteiro" && !gestureModeActive ? handleModelTap : undefined}
+        onModelExpand={mode === "roteiro" && !gestureModeActive ? handleModelExpand : undefined}
+        onStartTap={mode === "roteiro" && !gestureModeActive ? handleStartTap : undefined}
+        onAnchorDragEnd={mode === "roteiro" && !gestureModeActive ? handleAnchorDragEnd : undefined}
+        onAnchorTap={mode === "roteiro" && !gestureModeActive ? handleAnchorTap : undefined}
         roteiroOverlay={mode === "roteiro" ? roteiroOverlay : undefined}
         onMapReady={setMapInstance}
       >
@@ -1512,11 +1513,24 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
             roadGraph={graph}
             points={builderState.points}
             stops={builderState.stops}
-            onApplyStops={(capturedGroups) => {
-              dispatch({ type: "APPLY_GESTURE_STOPS", capturedGroups });
-              setGestureModeActive(false);
+            onApplyStops={(capturedGroups, neutralGroups) => {
+              if (neutralGroups && neutralGroups.length > 0) {
+                dispatch({
+                  type: "SET_NEUTRAL_GESTURE_GROUPS",
+                  groups: neutralGroups.map((g) => ({
+                    groupId: g.id,
+                    pointIds: g.pointIds,
+                    vehicleStop: g.vehicleStop ?? g.center,
+                    colorIndex: g.colorIndex,
+                  })),
+                });
+              }
+              if (capturedGroups.length > 0) {
+                dispatch({ type: "APPLY_GESTURE_STOPS", capturedGroups });
+              }
+              setRoutingMethod("classic");
             }}
-            onClose={() => setGestureModeActive(false)}
+            onClose={() => setRoutingMethod("classic")}
           />
         )}
       </RouteMap>
@@ -1525,17 +1539,7 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
           no dedicated bar). z-index above Leaflet's panes/controls (~1000). */}
       <div className="absolute left-1/2 top-3 z-1100 flex -translate-x-1/2 items-center gap-2">
         <MapModeToggle mode={mode} onModeChange={handleModeChange} roteiroEnabled={roteiroAvailable} originalEnabled={rows.length > 0} />
-        {mode === "roteiro" && graph && !gestureModeActive && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setGestureModeActive(true)}
-            className="h-8 gap-1.5 rounded-full border border-border bg-card/90 px-3 text-xs font-semibold shadow-md backdrop-blur-md hover:bg-accent"
-          >
-            <Lasso className="h-3.5 w-3.5 text-emerald-500" />
-            {UI_LABELS.GESTURE_ROUTING.ENTER_MODE}
-          </Button>
-        )}
+        {mode === "roteiro" && graph && <RoutingModeToggle method={routingMethod} onMethodChange={setRoutingMethod} />}
       </div>
 
       {/* Reorder aviso (RF-006.17): floats under the toggle, auto-dismisses. */}
@@ -1569,259 +1573,258 @@ function MapScreen({ rows, manifestId, routeName, manifestMeta }: { rows: RowDat
         </div>
       )}
 
-      {/* Persistent bottom panel. Original: TWO views (rev. 07/07). Roteiro:
-          three contexts (RF-006.4/.4.1) — start-flow (.3), point-selected
-          (tela 8, the Original's own card) and drafting (tela 9, CTAs in the
-          header — the footer slot is only visible at the full snap). */}
-      <MapPanel
-        snap={panelSnap}
-        onSnapChange={handleSnapChange}
-        // Each mode fills the header differently, so each gets its own snap
-        // heights (⚙️ tune them in panelSizing.ts).
-        sizing={mode === "roteiro" ? ROTEIRO_PANEL_SIZING : ORIGINAL_PANEL_SIZING}
-        header={
-          mode === "roteiro" ? (
-            roteiroContext === "drafting" && draft ? (
-              <div>
-                <RoteiroDraftHeader
-                  stopNumber={builderState.stops.length + 1}
-                  metrics={draftMetrics}
-                  addresses={chosenPoints.length}
-                  radiusMeters={draft.radiusMeters}
-                  onRadiusChange={(meters) => dispatch({ type: "SET_DRAFT_RADIUS", radiusMeters: meters })}
-                  candidateCount={candidatePoints.length}
-                  farWarning={farIds.length > 0}
-                  canSave={draft.pointIds.length > 0}
-                  onSave={handleSaveStop}
-                  onCancel={handleCancelDraft}
-                />
-                {/* A FREE point tapped on the map gets the header pick with
+      {/* Persistent bottom panel. Hidden in gesture mode to grant full-screen canvas. */}
+      {!gestureModeActive && (
+        <MapPanel
+          snap={panelSnap}
+          onSnapChange={handleSnapChange}
+          // Each mode fills the header differently, so each gets its own snap
+          // heights (⚙️ tune them in panelSizing.ts).
+          sizing={mode === "roteiro" ? ROTEIRO_PANEL_SIZING : ORIGINAL_PANEL_SIZING}
+          header={
+            mode === "roteiro" ? (
+              roteiroContext === "drafting" && draft ? (
+                <div>
+                  <RoteiroDraftHeader
+                    stopNumber={builderState.stops.length + 1}
+                    metrics={draftMetrics}
+                    addresses={chosenPoints.length}
+                    radiusMeters={draft.radiusMeters}
+                    onRadiusChange={(meters) => dispatch({ type: "SET_DRAFT_RADIUS", radiusMeters: meters })}
+                    candidateCount={candidatePoints.length}
+                    farWarning={farIds.length > 0}
+                    canSave={draft.pointIds.length > 0}
+                    onSave={handleSaveStop}
+                    onCancel={handleCancelDraft}
+                  />
+                  {/* A FREE point tapped on the map gets the header pick with
                     "Adicionar" (RF-006.4.24). A MEMBER tapped instead SELECTS it
                     (RF-006.19) — highlighted in the "Endereços da parada" list
                     below, where its "Tornar âncora"/"Remover" already live (no
                     duplicate pick). */}
-                {draftSelectedPoint && !draftSelectedIsMember && (
-                  <RoteiroDraftPick
-                    item={pointToStopItemData(draftSelectedPoint)}
-                    actions={
-                      <Button type="button" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={handleAddSelectedToDraft}>
-                        {UI_LABELS.MAP_PANEL.ROTEIRO_DRAFT.ADD_TO_STOP}
-                      </Button>
-                    }
+                  {draftSelectedPoint && !draftSelectedIsMember && (
+                    <RoteiroDraftPick
+                      item={pointToStopItemData(draftSelectedPoint)}
+                      actions={
+                        <Button type="button" size="sm" className="h-7 px-2 text-xs" data-vaul-no-drag onClick={handleAddSelectedToDraft}>
+                          {UI_LABELS.MAP_PANEL.ROTEIRO_DRAFT.ADD_TO_STOP}
+                        </Button>
+                      }
+                    />
+                  )}
+                </div>
+              ) : panelView === "overview" ? (
+                // "Ver detalhes" = a DEDICATED clean state (RF-006.11): only the
+                // concise header, whatever was selected — the body carries the
+                // whole study panel. Hiding it returns to the untouched context.
+                <div>
+                  <RoteiroPanelHeader
+                    progress={progress.ratio}
+                    modeLabel={roteiroModeLabel}
+                    graphStatus={graphStatus}
+                    detailsOpen
+                    onToggleDetails={handleHideOverview}
+                    stopsCount={builderState.stops.length}
+                    onResetRoute={handleResetRoute}
+                    {...roteiroStepper}
                   />
-                )}
-              </div>
-            ) : panelView === "overview" ? (
-              // "Ver detalhes" = a DEDICATED clean state (RF-006.11): only the
-              // concise header, whatever was selected — the body carries the
-              // whole study panel. Hiding it returns to the untouched context.
-              <div>
-                <RoteiroPanelHeader
-                  progress={progress.ratio}
-                  modeLabel={roteiroModeLabel}
-                  graphStatus={graphStatus}
-                  detailsOpen
-                  onToggleDetails={handleHideOverview}
-                  stopsCount={builderState.stops.length}
-                  onResetRoute={handleResetRoute}
-                  {...roteiroStepper}
-                />
-              </div>
-            ) : startSelected && overviewStart ? (
-              // The START selected on the map (RF-006.11): "parada 0" + redefine.
-              <div>
-                <RoteiroPanelHeader
-                  progress={progress.ratio}
-                  modeLabel={roteiroModeLabel}
-                  graphStatus={graphStatus}
-                  detailsOpen={false}
-                  onToggleDetails={handleShowOverview}
-                  stopsCount={builderState.stops.length}
-                  onResetRoute={handleResetRoute}
-                  {...roteiroStepper}
-                />
-                <PanelSection label={UI_LABELS.MAP_PANEL.ROTEIRO_OVERVIEW.SECTION_START}>
-                  <StartRow start={overviewStart} onDelete={handleDeleteStart} onReposition={handleRepositionStart} />
-                </PanelSection>
-              </div>
-            ) : roteiroContext === "stop-selected" && selectedStop ? (
-              <div>
-                {/* detailsOpen is impossible here: the overview branch above
+                </div>
+              ) : startSelected && overviewStart ? (
+                // The START selected on the map (RF-006.11): "parada 0" + redefine.
+                <div>
+                  <RoteiroPanelHeader
+                    progress={progress.ratio}
+                    modeLabel={roteiroModeLabel}
+                    graphStatus={graphStatus}
+                    detailsOpen={false}
+                    onToggleDetails={handleShowOverview}
+                    stopsCount={builderState.stops.length}
+                    onResetRoute={handleResetRoute}
+                    {...roteiroStepper}
+                  />
+                  <PanelSection label={UI_LABELS.MAP_PANEL.ROTEIRO_OVERVIEW.SECTION_START}>
+                    <StartRow start={overviewStart} onDelete={handleDeleteStart} onReposition={handleRepositionStart} />
+                  </PanelSection>
+                </div>
+              ) : roteiroContext === "stop-selected" && selectedStop ? (
+                <div>
+                  {/* detailsOpen is impossible here: the overview branch above
                     owns panelView === "overview" (RF-006.11). */}
-                <RoteiroPanelHeader
-                  progress={progress.ratio}
-                  modeLabel={roteiroModeLabel}
-                  graphStatus={graphStatus}
-                  detailsOpen={false}
-                  onToggleDetails={handleShowOverview}
-                  stopsCount={builderState.stops.length}
-                  onResetRoute={handleResetRoute}
-                  {...roteiroStepper}
-                />
-                <RoteiroStopSection
-                  stopOrder={selectedStop.order}
-                  neighborhoods={stopPlace.neighborhoods}
-                  zipcodes={stopPlace.zipcodes}
-                  metrics={stopMetrics}
-                  selectedItem={stopSelectedItem}
-                  selectedKind={stopSelectedKind}
-                  expanded={cardExpanded}
-                  onTapCard={handleRoteiroCardTap}
-                  onEdit={handleEditStop}
-                  onDissolve={handleDissolveStop}
-                  listOpen={panelView === "list"}
-                  onToggleList={panelView === "list" ? handleHideRoteiroList : handleShowRoteiroList}
-                  titleOverride={stopTitle}
-                  subtitleOverride={stopSubtitle}
-                  isExpanded={expandedRoteiroStopId === selectedStop.id}
-                  stopColor={selectedStopColor}
-                  isIgnored={stopSelectedItem ? builderState.ignoredPointIds.includes(stopSelectedItem.addressKey) : false}
-                  onToggleIgnore={stopSelectedItem ? () => handleToggleIgnorePoint(stopSelectedItem.addressKey) : undefined}
-                />
-              </div>
-            ) : roteiroContext === "point-selected" && selectedPointItem ? (
-              <div>
-                <RoteiroPanelHeader
-                  progress={progress.ratio}
-                  modeLabel={roteiroModeLabel}
-                  graphStatus={graphStatus}
-                  detailsOpen={false}
-                  onToggleDetails={handleShowOverview}
-                  stopsCount={builderState.stops.length}
-                  onResetRoute={handleResetRoute}
-                  {...roteiroStepper}
-                />
-                <RoteiroPointSection
-                  key={selectedPointItem.addressKey} // key-reset: the select re-anchors per point
-                  item={selectedPointItem}
-                  expanded={cardExpanded}
-                  onTapCard={handleRoteiroCardTap}
-                  suggestedOrder={suggestedOrder}
-                  totalStops={builderState.stops.length}
-                  suggestedPlace={suggestedPlace}
-                  suggestedMetrics={suggestedMetrics}
-                  vehicleDistanceLabel={vehicleDistanceLabel}
-                  radiusMeters={previewRadiusMeters}
-                  onRadiusChange={setPreviewRadiusMeters}
-                  stopOptions={stopOptions}
-                  defaultStopId={defaultStopId}
-                  onCreateStop={handleCreateStop}
-                  onIncorporate={handleIncorporate}
-                  isStart={startAddressPoint !== null && selectedPoint?.id === startAddressPoint.id}
-                  onDeleteStart={handleDeleteStart}
-                  onRepositionStart={handleRepositionStart}
-                  isIgnored={selectedPoint ? builderState.ignoredPointIds.includes(selectedPoint.id) : false}
-                  onToggleIgnore={selectedPoint ? () => handleToggleIgnorePoint(selectedPoint.id) : undefined}
-                />
-              </div>
-            ) : (
-              <div>
-                <RoteiroPanelHeader
-                  progress={progress.ratio}
-                  modeLabel={roteiroModeLabel}
-                  statusHint={roteiroStatusHint}
-                  graphStatus={graphStatus}
-                  detailsOpen={false}
-                  onToggleDetails={handleShowOverview}
-                  stopsCount={builderState.stops.length}
-                  onResetRoute={handleResetRoute}
-                  {...roteiroStepper}
-                />
-                {/* The definition FLOW only (RF-006.11): the settled "Início
+                  <RoteiroPanelHeader
+                    progress={progress.ratio}
+                    modeLabel={roteiroModeLabel}
+                    graphStatus={graphStatus}
+                    detailsOpen={false}
+                    onToggleDetails={handleShowOverview}
+                    stopsCount={builderState.stops.length}
+                    onResetRoute={handleResetRoute}
+                    {...roteiroStepper}
+                  />
+                  <RoteiroStopSection
+                    stopOrder={selectedStop.order}
+                    neighborhoods={stopPlace.neighborhoods}
+                    zipcodes={stopPlace.zipcodes}
+                    metrics={stopMetrics}
+                    selectedItem={stopSelectedItem}
+                    selectedKind={stopSelectedKind}
+                    expanded={cardExpanded}
+                    onTapCard={handleRoteiroCardTap}
+                    onEdit={handleEditStop}
+                    onDissolve={handleDissolveStop}
+                    listOpen={panelView === "list"}
+                    onToggleList={panelView === "list" ? handleHideRoteiroList : handleShowRoteiroList}
+                    titleOverride={stopTitle}
+                    subtitleOverride={stopSubtitle}
+                    isExpanded={expandedRoteiroStopId === selectedStop.id}
+                    stopColor={selectedStopColor}
+                    isIgnored={stopSelectedItem ? builderState.ignoredPointIds.includes(stopSelectedItem.addressKey) : false}
+                    onToggleIgnore={stopSelectedItem ? () => handleToggleIgnorePoint(stopSelectedItem.addressKey) : undefined}
+                  />
+                </div>
+              ) : roteiroContext === "point-selected" && selectedPointItem ? (
+                <div>
+                  <RoteiroPanelHeader
+                    progress={progress.ratio}
+                    modeLabel={roteiroModeLabel}
+                    graphStatus={graphStatus}
+                    detailsOpen={false}
+                    onToggleDetails={handleShowOverview}
+                    stopsCount={builderState.stops.length}
+                    onResetRoute={handleResetRoute}
+                    {...roteiroStepper}
+                  />
+                  <RoteiroPointSection
+                    key={selectedPointItem.addressKey} // key-reset: the select re-anchors per point
+                    item={selectedPointItem}
+                    expanded={cardExpanded}
+                    onTapCard={handleRoteiroCardTap}
+                    suggestedOrder={suggestedOrder}
+                    totalStops={builderState.stops.length}
+                    suggestedPlace={suggestedPlace}
+                    suggestedMetrics={suggestedMetrics}
+                    vehicleDistanceLabel={vehicleDistanceLabel}
+                    radiusMeters={previewRadiusMeters}
+                    onRadiusChange={setPreviewRadiusMeters}
+                    stopOptions={stopOptions}
+                    defaultStopId={defaultStopId}
+                    onCreateStop={handleCreateStop}
+                    onIncorporate={handleIncorporate}
+                    isStart={startAddressPoint !== null && selectedPoint?.id === startAddressPoint.id}
+                    onDeleteStart={handleDeleteStart}
+                    onRepositionStart={handleRepositionStart}
+                    isIgnored={selectedPoint ? builderState.ignoredPointIds.includes(selectedPoint.id) : false}
+                    onToggleIgnore={selectedPoint ? () => handleToggleIgnorePoint(selectedPoint.id) : undefined}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <RoteiroPanelHeader
+                    progress={progress.ratio}
+                    modeLabel={roteiroModeLabel}
+                    statusHint={roteiroStatusHint}
+                    graphStatus={graphStatus}
+                    detailsOpen={false}
+                    onToggleDetails={handleShowOverview}
+                    stopsCount={builderState.stops.length}
+                    onResetRoute={handleResetRoute}
+                    {...roteiroStepper}
+                  />
+                  {/* The definition FLOW only (RF-006.11): the settled "Início
                     definido | Redefinir" row left the idle header — the start
                     now lives as "parada 0" (details) and on its map marker. */}
-                {startPhase !== "has-start" && (
-                  <RoteiroStartSection
-                    phase={startPhase}
-                    notice={startNotice}
-                    pendingAddress={pendingPoint?.address}
-                    onUseGps={handleUseGps}
-                    onArmMapTap={() => {
-                      setArmedMapTap(true);
-                      setPendingPointId(null);
-                      setStartNotice(null);
-                    }}
-                    onConfirmPoint={handleConfirmPoint}
-                    onCancel={handleCancelStartAction}
-                  />
-                )}
-              </div>
+                  {startPhase !== "has-start" && (
+                    <RoteiroStartSection
+                      phase={startPhase}
+                      notice={startNotice}
+                      pendingAddress={pendingPoint?.address}
+                      onUseGps={handleUseGps}
+                      onArmMapTap={() => {
+                        setArmedMapTap(true);
+                        setPendingPointId(null);
+                        setStartNotice(null);
+                      }}
+                      onConfirmPoint={handleConfirmPoint}
+                      onCancel={handleCancelStartAction}
+                    />
+                  )}
+                </div>
+              )
+            ) : (
+              originalHeader
             )
-          ) : (
-            originalHeader
-          )
-        }
-      >
-        {mode === "roteiro" ? (
-          roteiroContext === "drafting" && draft ? (
-            <RoteiroDraftBody
-              chosen={chosenItems}
-              candidates={candidateItems}
-              onTogglePoint={(pointId) => dispatch({ type: "TOGGLE_DRAFT_POINT", pointId })}
-              anchorItem={draftAnchorItem}
-              onResetAnchor={handleResetDraftAnchor}
-              onReverseOrder={handleReverseDraftOrder}
-              onMakeAnchor={handleMakeDraftAnchor}
-              anchorMoved={!draft.vehicleStopIsDefault}
-              selectedMemberKey={draftSelectedIsMember ? draftSelectedPointId : null}
-            />
-          ) : panelView === "overview" ? (
-            // "Ver detalhes" — the DEDICATED study panel (RF-006.8/.11): the
-            // same three sections from any context, nothing else.
-            <RoteiroOverviewSection
-              progress={progress}
-              totals={overviewTotals}
-              totalsViaStreets={overviewViaStreets}
-              commercialPackages={overviewCommercialPackages}
-              start={overviewStart}
-              onDeleteStart={handleDeleteStart}
-              onRepositionStart={handleRepositionStart}
-              stops={overviewStops}
-              startKey={startAddressPoint?.id ?? null}
-              suggestion={overviewSuggestionView}
-              onShowStopOnMap={handleShowRoteiroStopOnMap}
-              onShowSuggestedOnMap={handleShowSuggestedOnMap}
-              onCreateSuggested={handleCreateSuggested}
-              onExportRoute={handleExportRoute}
-              ignoredItems={overviewIgnoredItems}
-              onShowPointOnMap={handleFocusIgnoredPointOnMap}
-              onUnignorePoint={handleToggleIgnorePoint}
-            />
-          ) : roteiroContext === "start-flow" && !startSelected ? (
-            // Idle (RF-006.11): ONLY the suggested-next-stop card — the lean
-            // panel the empty-map tap lands on. Null before a start exists.
-            overviewSuggestionView ? (
-              <SuggestedStopSection suggestion={overviewSuggestionView} onShowOnMap={handleShowSuggestedOnMap} onCreate={handleCreateSuggested} />
+          }
+        >
+          {mode === "roteiro" ? (
+            roteiroContext === "drafting" && draft ? (
+              <RoteiroDraftBody
+                chosen={chosenItems}
+                candidates={candidateItems}
+                onTogglePoint={(pointId) => dispatch({ type: "TOGGLE_DRAFT_POINT", pointId })}
+                anchorItem={draftAnchorItem}
+                onResetAnchor={handleResetDraftAnchor}
+                onReverseOrder={handleReverseDraftOrder}
+                onMakeAnchor={handleMakeDraftAnchor}
+                anchorMoved={!draft.vehicleStopIsDefault}
+                selectedMemberKey={draftSelectedIsMember ? draftSelectedPointId : null}
+              />
+            ) : panelView === "overview" ? (
+              // "Ver detalhes" — the DEDICATED study panel (RF-006.8/.11): the
+              // same three sections from any context, nothing else.
+              <RoteiroOverviewSection
+                progress={progress}
+                totals={overviewTotals}
+                totalsViaStreets={overviewViaStreets}
+                commercialPackages={overviewCommercialPackages}
+                start={overviewStart}
+                onDeleteStart={handleDeleteStart}
+                onRepositionStart={handleRepositionStart}
+                stops={overviewStops}
+                startKey={startAddressPoint?.id ?? null}
+                suggestion={overviewSuggestionView}
+                onShowStopOnMap={handleShowRoteiroStopOnMap}
+                onShowSuggestedOnMap={handleShowSuggestedOnMap}
+                onCreateSuggested={handleCreateSuggested}
+                onExportRoute={handleExportRoute}
+                ignoredItems={overviewIgnoredItems}
+                onShowPointOnMap={handleFocusIgnoredPointOnMap}
+                onUnignorePoint={handleToggleIgnorePoint}
+              />
+            ) : roteiroContext === "start-flow" && !startSelected ? (
+              // Idle (RF-006.11): ONLY the suggested-next-stop card — the lean
+              // panel the empty-map tap lands on. Null before a start exists.
+              overviewSuggestionView ? (
+                <SuggestedStopSection suggestion={overviewSuggestionView} onShowOnMap={handleShowSuggestedOnMap} onCreate={handleCreateSuggested} />
+              ) : null
+            ) : roteiroContext === "stop-selected" && panelView === "list" ? (
+              // "Ver parada" (RF-006.4.7): the stop's addresses by visit order; the
+              // 1st (where the vehicle parks — RF-006.18) carries the "Parada do
+              // veículo" badge.
+              <StopItemList items={stopListItems} selectedKey={null} scrollSignal={scrollSignal} neon startKey={startAddressPoint?.id ?? null} vehicleStopKey={vehicleDeliveryPoint?.id ?? null} />
             ) : null
-          ) : roteiroContext === "stop-selected" && panelView === "list" ? (
-            // "Ver parada" (RF-006.4.7): the stop's addresses by visit order; the
-            // 1st (where the vehicle parks — RF-006.18) carries the "Parada do
-            // veículo" badge.
-            <StopItemList items={stopListItems} selectedKey={null} scrollSignal={scrollSignal} neon startKey={startAddressPoint?.id ?? null} vehicleStopKey={vehicleDeliveryPoint?.id ?? null} />
-          ) : null
-        ) : panelView === "list" ? (
-          <StopItemList
-            items={panelItems}
-            selectedKey={interaction.selectedAddressKey}
-            scrollSignal={scrollSignal}
-            itemTrailing={(item) => (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                data-vaul-no-drag
-                aria-label={UI_LABELS.MAP_PANEL.VIEW_ON_MAP}
-                title={UI_LABELS.MAP_PANEL.VIEW_ON_MAP}
-                onClick={() => handleShowOnMap(item.addressKey)}
-              >
-                <MapPin aria-hidden />
-              </Button>
-            )}
-          />
-        ) : (
-          cardExpanded && selectedItem && <StopItemDetail item={selectedItem} />
-        )}
-      </MapPanel>
+          ) : panelView === "list" ? (
+            <StopItemList
+              items={panelItems}
+              selectedKey={interaction.selectedAddressKey}
+              scrollSignal={scrollSignal}
+              itemTrailing={(item) => (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  data-vaul-no-drag
+                  aria-label={UI_LABELS.MAP_PANEL.VIEW_ON_MAP}
+                  title={UI_LABELS.MAP_PANEL.VIEW_ON_MAP}
+                  onClick={() => handleShowOnMap(item.addressKey)}
+                >
+                  <MapPin aria-hidden />
+                </Button>
+              )}
+            />
+          ) : (
+            cardExpanded && selectedItem && <StopItemDetail item={selectedItem} />
+          )}
+        </MapPanel>
+      )}
     </>
   );
 }

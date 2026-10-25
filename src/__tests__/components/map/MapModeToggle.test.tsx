@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { MapModeToggle } from "../../../components/map/MapModeToggle";
+import { MapModeToggle, RoutingModeToggle } from "../../../components/map/MapModeToggle";
 import { UI_LABELS } from "../../../constants/uiLabels";
 
 describe("MapModeToggle (TASK-RF-013 / RF-20 modo standalone)", () => {
@@ -30,5 +30,26 @@ describe("MapModeToggle (TASK-RF-013 / RF-20 modo standalone)", () => {
     const originalBtn = screen.getByRole("button", { name: UI_LABELS.MAP_MODE.ORIGINAL });
     fireEvent.click(originalBtn);
     expect(onModeChange).toHaveBeenCalledWith("original");
+  });
+});
+
+describe("MapModeToggle · exclusive routing mode selector", () => {
+  it("toggles cleanly between manual and gesture modes", () => {
+    const onMethodChange = vi.fn();
+    const { rerender } = render(<RoutingModeToggle method="classic" onMethodChange={onMethodChange} />);
+
+    const classicBtn = screen.getByRole("button", { name: UI_LABELS.MAP_MODE.METHOD_CLASSIC });
+    const gesturesBtn = screen.getByRole("button", { name: UI_LABELS.MAP_MODE.METHOD_GESTURES });
+
+    expect(classicBtn).toHaveAttribute("aria-pressed", "true");
+    expect(gesturesBtn).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(gesturesBtn);
+    expect(onMethodChange).toHaveBeenCalledWith("gestures");
+
+    rerender(<RoutingModeToggle method="gestures" onMethodChange={onMethodChange} />);
+
+    expect(classicBtn).toHaveAttribute("aria-pressed", "false");
+    expect(gesturesBtn).toHaveAttribute("aria-pressed", "true");
   });
 });

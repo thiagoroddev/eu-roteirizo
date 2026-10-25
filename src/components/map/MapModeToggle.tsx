@@ -1,7 +1,9 @@
 import { cn } from "@/lib/utils";
 import { UI_LABELS } from "../../constants/uiLabels";
+import { MousePointerClick, Lasso } from "lucide-react";
 
 export type MapMode = "original" | "roteiro";
+export type RoutingMethod = "classic" | "gestures";
 
 /**
  * Query-param contract of the map mode (TASK-RF-006.2): `/mapa?...&modo=roteiro`
@@ -76,6 +78,61 @@ export const MapModeToggle = ({
     <div role="group" aria-label={ariaLabel} className="flex w-fit min-w-64 rounded-full border border-input bg-background/95 p-1 shadow-md backdrop-blur-xs">
       {segment("original", originalLabel, !originalEnabled, originalEnabled ? undefined : originalDisabledHint)}
       {segment("roteiro", roteiroLabel, !roteiroEnabled, roteiroEnabled ? undefined : disabledHint)}
+    </div>
+  );
+};
+
+export interface RoutingModeToggleProps {
+  method: RoutingMethod;
+  onMethodChange: (method: RoutingMethod) => void;
+  disabled?: boolean;
+  classicLabel?: string;
+  gesturesLabel?: string;
+  ariaLabel?: string;
+}
+
+/**
+ * RoutingModeToggle - Segmented control for mutually exclusive routing builders:
+ * Clássico (Manual) vs Gestos (Desenho com laço livre e trilho viário rígido).
+ */
+export const RoutingModeToggle = ({
+  method,
+  onMethodChange,
+  disabled = false,
+  classicLabel = UI_LABELS.MAP_MODE.METHOD_CLASSIC,
+  gesturesLabel = UI_LABELS.MAP_MODE.METHOD_GESTURES,
+  ariaLabel = UI_LABELS.MAP_MODE.ROUTING_METHOD_ARIA,
+}: RoutingModeToggleProps) => {
+  return (
+    <div role="group" aria-label={ariaLabel} className="flex w-fit rounded-full border border-input bg-background/95 p-1 shadow-md backdrop-blur-xs">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-pressed={method === "classic"}
+        onClick={() => onMethodChange("classic")}
+        className={cn(
+          "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5",
+          method === "classic" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+          disabled && "opacity-50"
+        )}
+      >
+        <MousePointerClick className="h-3.5 w-3.5" />
+        {classicLabel}
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-pressed={method === "gestures"}
+        onClick={() => onMethodChange("gestures")}
+        className={cn(
+          "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5",
+          method === "gestures" ? "bg-emerald-600 text-white" : "text-muted-foreground hover:text-foreground",
+          disabled && "opacity-50"
+        )}
+      >
+        <Lasso className="h-3.5 w-3.5" />
+        {gesturesLabel}
+      </button>
     </div>
   );
 };

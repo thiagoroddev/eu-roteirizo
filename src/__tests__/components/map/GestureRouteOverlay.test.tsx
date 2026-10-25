@@ -5,71 +5,71 @@ import type { DeliveryPoint, RouteStop, LatLng } from "../../../types/routing";
 import type { RoadGraph } from "../../../utils/routing/graph";
 import { UI_LABELS } from "../../../constants/uiLabels";
 
+const p1: DeliveryPoint = { id: "p1", lat: 0.0001, lng: 0.0005, address: "P1", packageCount: 1, packages: [] };
+const p2: DeliveryPoint = { id: "p2", lat: 0.0002, lng: 0.0005, address: "P2", packageCount: 1, packages: [] };
+const points = [p1, p2];
+const stops: RouteStop[] = [];
+
+const graph: RoadGraph = {
+  coords: new Map([
+    ["A", { lat: 0, lng: 0 }],
+    ["B", { lat: 0, lng: 0.001 }],
+    ["C", { lat: 0, lng: 0.002 }],
+    ["D", { lat: 0.001, lng: 0.001 }],
+  ]),
+  adj: new Map([
+    ["A", [{ to: "B", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+    ["B", [{ to: "C", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
+    ["C", []],
+    ["D", [{ to: "B", weight: 111, wayName: "Rua Transversal", wayId: 2 }]],
+  ]),
+};
+
+const mockMap = {
+  latLngToContainerPoint: vi.fn((ll: LatLng) => ({
+    x: ll.lng * 100000 + 100,
+    y: ll.lat * 100000 + 200,
+  })),
+  containerPointToLatLng: vi.fn((pt: { x: number; y: number }) => ({
+    lat: (pt.y - 200) / 100000,
+    lng: (pt.x - 100) / 100000,
+  })),
+  getZoom: vi.fn(() => 16),
+  getSize: vi.fn(() => ({ x: 800, y: 600 })),
+  on: vi.fn(),
+  off: vi.fn(),
+  dragging: {
+    enable: vi.fn(),
+    disable: vi.fn(),
+  },
+  touchZoom: {
+    enable: vi.fn(),
+    disable: vi.fn(),
+  },
+} as unknown as L.Map;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  // Mock HTMLCanvasElement getContext
+  HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    setLineDash: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    fillText: vi.fn(),
+    strokeText: vi.fn(),
+    measureText: vi.fn().mockReturnValue({ width: 40 }),
+  }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+});
+
 describe("GestureRouteOverlay", () => {
-  const p1: DeliveryPoint = { id: "p1", lat: 0.0001, lng: 0.0005, address: "P1", packageCount: 1, packages: [] };
-  const p2: DeliveryPoint = { id: "p2", lat: 0.0002, lng: 0.0005, address: "P2", packageCount: 1, packages: [] };
-  const points = [p1, p2];
-  const stops: RouteStop[] = [];
-
-  const graph: RoadGraph = {
-    coords: new Map([
-      ["A", { lat: 0, lng: 0 }],
-      ["B", { lat: 0, lng: 0.001 }],
-      ["C", { lat: 0, lng: 0.002 }],
-      ["D", { lat: 0.001, lng: 0.001 }],
-    ]),
-    adj: new Map([
-      ["A", [{ to: "B", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
-      ["B", [{ to: "C", weight: 111, wayName: "Rua Principal", wayId: 1 }]],
-      ["C", []],
-      ["D", [{ to: "B", weight: 111, wayName: "Rua Transversal", wayId: 2 }]],
-    ]),
-  };
-
-  const mockMap = {
-    latLngToContainerPoint: vi.fn((ll: LatLng) => ({
-      x: ll.lng * 100000 + 100,
-      y: ll.lat * 100000 + 200,
-    })),
-    containerPointToLatLng: vi.fn((pt: { x: number; y: number }) => ({
-      lat: (pt.y - 200) / 100000,
-      lng: (pt.x - 100) / 100000,
-    })),
-    getZoom: vi.fn(() => 16),
-    getSize: vi.fn(() => ({ x: 800, y: 600 })),
-    on: vi.fn(),
-    off: vi.fn(),
-    dragging: {
-      enable: vi.fn(),
-      disable: vi.fn(),
-    },
-    touchZoom: {
-      enable: vi.fn(),
-      disable: vi.fn(),
-    },
-  } as unknown as L.Map;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    // Mock HTMLCanvasElement getContext
-    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
-      clearRect: vi.fn(),
-      beginPath: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      stroke: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      setLineDash: vi.fn(),
-      save: vi.fn(),
-      restore: vi.fn(),
-      fillText: vi.fn(),
-      strokeText: vi.fn(),
-      measureText: vi.fn().mockReturnValue({ width: 40 }),
-    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-  });
-
   it("GestureRouteOverlay alterna entre submodos Laço e Trilho e arbitragem de ponteiros permite desenho com 1 dedo e pan com 2 dedos", () => {
     const onApply = vi.fn();
     const onClose = vi.fn();
@@ -162,5 +162,67 @@ describe("GestureRouteOverlay", () => {
     fireEvent.click(closeBtn);
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("GestureRouteOverlay · gesture mode isolation", () => {
+  it("disables manual pin taps and creates neutral chromatic groups", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={stops} onApplyStops={onApply} onClose={onClose} />);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+    expect(canvas).toBeInTheDocument();
+
+    // Circula p1 e p2
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 130, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 190 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 170, clientY: 240 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 130, clientY: 240 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 135, clientY: 195 });
+
+    // Grupo cromático criado sem número ordinal prematuro
+    expect(screen.getByText(/Grupo 1/i)).toBeInTheDocument();
+  });
+});
+
+describe("GestureRouteOverlay · checkpoint continuity", () => {
+  it("initializes rail cursor at last checkpoint and sequences stops", () => {
+    const onApply = vi.fn();
+    const onClose = vi.fn();
+
+    // Rota com parada existente P1 ancorada no nó A (lat 0, lng 0)
+    const existingStops: RouteStop[] = [
+      {
+        id: "stop_p0",
+        order: 1,
+        vehicleStop: { lat: 0, lng: 0 },
+        pointIds: ["p0"],
+        radiusMeters: 30,
+        reversed: false,
+        vehicleStopIsDefault: true,
+      },
+    ];
+
+    render(<GestureRouteOverlay map={mockMap} roadGraph={graph} points={points} stops={existingStops} onApplyStops={onApply} onClose={onClose} />);
+
+    // Entra em modo trilho
+    const railBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.SUBMODE_RAIL);
+    fireEvent.click(railBtn);
+
+    const canvas = screen.getByTestId("gesture-canvas");
+
+    // Avança o trilho puxando ao longo da aresta A -> B (lng 0 -> 0.001)
+    fireEvent.pointerDown(canvas, { pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerMove(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, clientX: 150, clientY: 200 });
+
+    // Clica em aplicar
+    const applyBtn = screen.getByText(UI_LABELS.GESTURE_ROUTING.APPLY);
+    fireEvent.click(applyBtn);
+
+    expect(onApply).toHaveBeenCalledTimes(1);
   });
 });

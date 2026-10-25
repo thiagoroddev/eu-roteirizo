@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Seletor de modo exclusivo no mapa e experiência de desenho integrada",
   "fatia_de": "TASK-RF-117",
-  "estado": "aberta",
+  "estado": "em-execucao",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -17,7 +17,7 @@
     "TASK-RF-119"
   ],
   "ordem_motivo": "Sequência técnica: núcleo de curvas no grafo viário > modelo e redutor de grupos neutros > interface e seletor de modos",
-  "fila": "reserva",
+  "fila": "ciclo",
   "ordem": null,
   "origem": "RF-79",
   "requisitos": [
@@ -25,20 +25,184 @@
   ],
   "sem_requisito_motivo": null,
   "criada_em": "25/10/26 16:21",
-  "iniciada_em": null,
-  "commit_base": null,
+  "iniciada_em": "25/10/26 17:11",
+  "commit_base": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
   "concluida_em": null,
   "plano": {
-    "muda": [],
-    "criterios_aceite": [],
-    "impacto": null,
-    "riscos": [],
+    "muda": [
+      "src/constants/uiLabels.ts",
+      "src/components/map/MapModeToggle.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/pages/MapPage.tsx",
+      "src/__tests__/components/map/MapModeToggle.test.tsx",
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx"
+    ],
+    "criterios_aceite": [
+      {
+        "texto": "Alternância exclusiva entre Modo Clássico (Manual) e Modo Gestos (Desenho) sem sobreposição ambígua.",
+        "teste": "src/__tests__/components/map/MapModeToggle.test.tsx > MapModeToggle · exclusive routing mode selector > toggles cleanly between manual and gesture modes",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/MapModeToggle.test.tsx -t 'toggles cleanly between manual and gesture modes'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-120\n\n ✓ src/__tests__/components/map/MapModeToggle.test.tsx (4 tests | 3 skipped) 197ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  17:36:52\n   Duration  926ms (transform 84ms, setup 116ms, import 146ms, tests 197ms, environment 352ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-criterio-0-1792960613226.log",
+          "executado_em": "25/10/26 17:36"
+        }
+      },
+      {
+        "texto": "No Modo Gestos, toques manuais em pinos são desativados e o laço desenha grupos cromáticos neutros com âncoras viárias.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · gesture mode isolation > disables manual pin taps and creates neutral chromatic groups",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'disables manual pin taps and creates neutral chromatic groups'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-120\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (6 tests | 5 skipped) 70ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  17:36:57\n   Duration  895ms (transform 157ms, setup 114ms, import 240ms, tests 70ms, environment 354ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-criterio-1-1792960618485.log",
+          "executado_em": "25/10/26 17:36"
+        }
+      },
+      {
+        "texto": "Trilho inicia do último checkpoint consolidado e captura magnética numera paradas P1, P2... sequencialmente.",
+        "teste": "src/__tests__/components/map/GestureRouteOverlay.test.tsx > GestureRouteOverlay · checkpoint continuity > initializes rail cursor at last checkpoint and sequences stops",
+        "evidencia": {
+          "comando": "npx vitest run src/__tests__/components/map/GestureRouteOverlay.test.tsx -t 'initializes rail cursor at last checkpoint and sequences stops'",
+          "codigo_saida": 0,
+          "saida": "RUN  v4.1.11 /home/thiagorod/repositorios/meus/eu-roteirizo-wt/TASK-RF-120\n\n ✓ src/__tests__/components/map/GestureRouteOverlay.test.tsx (6 tests | 5 skipped) 62ms\n\n Test Files  1 passed (1)\n      Tests  1 passed | 5 skipped (6)\n   Start at  17:37:02\n   Duration  911ms (transform 168ms, setup 117ms, import 252ms, tests 62ms, environment 356ms)",
+          "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-criterio-2-1792960623289.log",
+          "executado_em": "25/10/26 17:37"
+        }
+      }
+    ],
+    "impacto": "Entrega ao usuário a interface definitiva de roteirização por gestos com isolamento estrito de modos, barra lateral ergonômica de ferramentas e feedback visual 60fps no mapa.",
+    "riscos": [
+      "Conflito de eventos de ponteiro entre o Canvas do overlay e os controles do Leaflet (mitigado desativando arraste do mapa no desenho e reativando com 2 dedos ou ao desativar o modo)."
+    ],
     "dependencias_novas": [],
-    "proporcionalidade": null
+    "proporcionalidade": "Pediram isolar a roteirização por gestos em um modo dedicado sem misturar com o clássico, barra lateral tipo photoshop com ícones e tooltips, mapa acompanhando a âncora e grupos coloridos sem números prematuros; propõe-se integrar o seletor de modo exclusivo em MapModeToggle / MapPage e refinar GestureRouteOverlay com testes em Vitest, sem novas bibliotecas externas.",
+    "composicao": {
+      "a_direcao_se_mantem": true,
+      "o_que_esta_fatia_entrega": "Seletor de modo exclusivo no topo do mapa, isolamento de toques manuais em modo gestos, renderização de círculos cromáticos no Canvas e continuidade a partir de checkpoints",
+      "porque": "Conclui o épico RF-79 unindo o motor de curvas da Fatia 1 e o modelo neutro da Fatia 2 em uma experiência de usuário polida e pronta para uso em tela real"
+    },
+    "decisoes_aplicaveis": [
+      "ADR-001 (inglês no código, português na UI via uiLabels)",
+      "ADR-004 (design system com shadcn/ui e Tailwind)",
+      "ADR-006 (identidade visual Neon Flux no mapa)",
+      "ADR-013 (testes unitários determinísticos sem rede)"
+    ],
+    "reuso": {
+      "existentes": [
+        "src/components/map/MapModeToggle.tsx",
+        "src/components/map/GestureRouteOverlay.tsx",
+        "src/pages/MapPage.tsx",
+        "src/constants/uiLabels.ts",
+        "src/utils/routing/gestureRail.ts",
+        "src/utils/routing/gestureCapture.ts",
+        "src/utils/routing/gestureLasso.ts"
+      ],
+      "novos": []
+    },
+    "habilidades": {
+      "planejamento": [
+        {
+          "nome": "planejamento",
+          "motivo": "Estruturação em ondas e formalização do plano técnico.",
+          "origem": ".mentor/skills/planejamento/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Decomposição de controles, barra lateral e preservação de ergonomia tátil.",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        }
+      ],
+      "execucao": [
+        {
+          "nome": "referencia-para-react",
+          "motivo": "Implementação de componentes React, TypeScript, Tailwind e shadcn/ui.",
+          "origem": ".agents/skills/referencia-para-react/SKILL.md"
+        },
+        {
+          "nome": "ui-design",
+          "motivo": "Ergonomia da barra lateral flutuante e estados dos botões.",
+          "origem": ".agents/skills/ui-design/SKILL.md"
+        },
+        {
+          "nome": "test-design",
+          "motivo": "Testes automatizados de componentes React com Testing Library e Vitest.",
+          "origem": ".agents/skills/test-design/SKILL.md"
+        }
+      ]
+    },
+    "avaliacao": {
+      "tamanho": "M",
+      "complexidade": "Moderada",
+      "dimensao_dominante": "acoplamento",
+      "perfil_modelo": "geral",
+      "effort": "medio"
+    },
+    "meio_de_validacao": {
+      "tipo": "misto",
+      "porque_nao_automatizado": "Interação gestual tátil e fidelidade visual da barra flutuante no mapa exigem verificação no navegador pelo usuário.",
+      "roteiro": "1. Executar testes automatizados no Vitest em MapModeToggle.test.tsx e GestureRouteOverlay.test.tsx. 2. Abrir o app no navegador, alternar para o Modo Gestos no seletor do topo, circular entregas com o laço livre para verificar os grupos cromáticos e âncoras na rua, traçar o trilho viário para numerar as paradas e confirmar que toques manuais avulsos não interferem."
+    }
   },
-  "gates": {},
+  "gates": {
+    "tipos": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run typecheck",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 typecheck\n> tsc -b",
+      "executado_em": "25/10/26 17:35",
+      "commit_execucao": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
+      "arvore_hash": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-tipos-1792960544977.log",
+      "chave_cache": "82e19d3eafd0ed89cd57d7a26c5c80117e47b4e5f96b805c48fb5e4e4780207c",
+      "digest_insumos": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "vermelho_dispensado": null
+    },
+    "lint": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run lint",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 lint\n> eslint .",
+      "executado_em": "25/10/26 17:36",
+      "commit_execucao": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
+      "arvore_hash": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-lint-1792960580411.log",
+      "chave_cache": "7df8cbe7c12df7006f7c9ec9e904aed0bbec0e8552fccb1cee6dd90a34dc2669",
+      "digest_insumos": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "vermelho_dispensado": null
+    },
+    "build": {
+      "rotulo": "APROVADO",
+      "vermelho_em": null,
+      "comando": "npm run build",
+      "codigo_saida": 0,
+      "saida": "> eu-roteirizo@0.1.0 build\n> tsc -b && vite build\n\n... [22 linhas omitidas] ...\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "executado_em": "25/10/26 17:36",
+      "commit_execucao": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
+      "arvore_hash": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "arvore_sem_documentos": true,
+      "evidencia_url": null,
+      "motivo": null,
+      "ressalva": null,
+      "log_ref": "docs-mentor/.evidencias/logs/TASK-RF-120-build-1792960603827.log",
+      "chave_cache": "18cda2e9fa46e91e6a4b5188f4fd3c6c44de35d228e5e6aa7e765dd272ea0040",
+      "digest_insumos": "e7d36edb8be634024fb1cf40613002d06777f343",
+      "vermelho_dispensado": null
+    }
+  },
   "achados": [],
-  "validacao": "nao_requer",
+  "validacao": "pendente",
   "validado_em": null,
   "validacao_motivo": null,
   "tarefas_geradas": [],
@@ -56,5 +220,39 @@
       "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d"
     }
   },
-  "plano_do_epico": null
+  "plano_do_epico": null,
+  "revisao_de_task": {
+    "em": "25/10/26 17:37",
+    "commit_base": "514cd03e01cb08958fd9e266403b7d8e7bbd1c1e",
+    "digest_do_codigo": "e7c3b667fbae7d2a2aa85f20b77ae1641986abe1084cba4892a991134e2049c4",
+    "duracao_ms": 2449,
+    "linhas_adicionadas": 535,
+    "arquivos": [
+      "src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+      "src/__tests__/components/map/MapModeToggle.test.tsx",
+      "src/components/map/GestureRouteOverlay.tsx",
+      "src/components/map/MapModeToggle.tsx",
+      "src/constants/uiLabels.ts",
+      "src/pages/MapPage.tsx"
+    ],
+    "carregado": [
+      "habilidade:revisao",
+      "habilidade:ui-design",
+      "habilidade:test-design",
+      "habilidade:referencia-para-react",
+      "padrao:React",
+      "padrao:TypeScript",
+      "padrao:Tailwind + shadcn/Radix",
+      "padrao:Leaflet/react-leaflet",
+      "padrao:Vitest + Testing Library"
+    ],
+    "mecanica": {
+      "declarada": true,
+      "violacoes": 0,
+      "nao_conferidos": [],
+      "erro": null
+    },
+    "escopo_examinado": "src/components/map/MapModeToggle.tsx, src/components/map/GestureRouteOverlay.tsx, src/pages/MapPage.tsx, src/constants/uiLabels.ts, src/__tests__/components/map/MapModeToggle.test.tsx, src/__tests__/components/map/GestureRouteOverlay.test.tsx",
+    "achados": []
+  }
 }

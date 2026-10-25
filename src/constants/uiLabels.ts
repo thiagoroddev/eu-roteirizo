@@ -378,6 +378,9 @@ export const UI_LABELS = {
     ARIA: "Modo do mapa",
     ORIGINAL: "Original",
     MY_ROTEIRO: "Meu roteiro",
+    ROUTING_METHOD_ARIA: "Método de roteirização",
+    METHOD_CLASSIC: "Clássico",
+    METHOD_GESTURES: "Gestos",
     // Only shown while the side is disabled — since TASK-RF-006.2 that means "no plottable points".
     MY_ROTEIRO_SOON: "Indisponível — nenhum endereço com coordenada válida",
     ORIGINAL_DISABLED_STANDALONE: "Modo Original indisponível em roteiro importado sem romaneio",

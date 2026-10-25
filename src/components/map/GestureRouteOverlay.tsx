@@ -18,6 +18,7 @@ import type { RoadGraph } from "../../utils/routing/graph";
 import { type LassoGroup, type ScreenPoint, simplifyLassoPolygon, isLassoClosed, isPointInPolygon } from "../../utils/routing/gestureLasso";
 import { type RailCursorState, createRailGraphIndex, initRailCursor, stepRailCursor, evaluateIntersectionCandidates } from "../../utils/routing/gestureRail";
 import { type CapturedGroup, captureGroupsAlongRail } from "../../utils/routing/gestureCapture";
+import { nearestEdge } from "../../utils/routing/match";
 import { UI_LABELS } from "../../constants/uiLabels";
 import { assignedPointIds, indexPointsById } from "../../utils/routing/selectors";
 import { Lasso, Route, Undo2, RotateCcw, Check, X, AlertTriangle } from "lucide-react";
@@ -36,7 +37,7 @@ export interface GestureRouteOverlayProps {
   roadGraph: RoadGraph;
   points: DeliveryPoint[];
   stops: RouteStop[];
-  onApplyStops: (capturedGroups: CapturedGroup[]) => void;
+  onApplyStops: (capturedGroups: CapturedGroup[], neutralGroups?: LassoGroup[]) => void;
   onClose: () => void;
 }
 
@@ -150,13 +151,16 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
     }
   }, [map]);
 
-  // Auto-initialize rail cursor from last stop checkpoint if available
+  // Auto-initialize rail cursor from last confirmed stop checkpoint if available
   useEffect(() => {
-    if (subMode === "rail" && !railState && stops.length > 0) {
-      const lastStop = stops[stops.length - 1]!;
-      const init = initRailCursor(lastStop.vehicleStop, roadGraph);
-      if (init.activeEdge) {
-        setRailState(init);
+    if (subMode === "rail" && !railState) {
+      const confirmedStops = stops.filter((s) => !s.pendingSequence && s.order > 0);
+      const lastStop = confirmedStops.length > 0 ? confirmedStops[confirmedStops.length - 1]! : null;
+      if (lastStop) {
+        const init = initRailCursor(lastStop.vehicleStop, roadGraph, { startAnchor: lastStop.vehicleStop });
+        if (init.activeEdge) {
+          setRailState(init);
+        }
       }
     }
   }, [subMode, railState, stops, roadGraph]);
@@ -251,14 +255,20 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
         }
 
         if (enclosedIds.length > 0) {
+          const center = {
+            lat: sumLat / enclosedIds.length,
+            lng: sumLng / enclosedIds.length,
+          };
+          const match = nearestEdge(roadGraph, center);
+          const vehicleStop = match ? match.point : center;
+
           const newGroup: LassoGroup = {
             id: `g_${Date.now()}_${lassoGroups.length + 1}`,
             pointIds: enclosedIds,
             polygon: polygonLatLng,
-            center: {
-              lat: sumLat / enclosedIds.length,
-              lng: sumLng / enclosedIds.length,
-            },
+            center,
+            colorIndex: lassoGroups.length % GROUP_COLORS.length,
+            vehicleStop,
           };
 
           setLassoGroups((prev) => [...prev, newGroup]);
@@ -292,7 +302,9 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
 
   // Apply action
   const handleApply = () => {
-    onApplyStops(capturedGroups);
+    const capturedIds = new Set(capturedGroups.map((c) => c.groupId));
+    const neutralGroups = lassoGroups.filter((g) => !capturedIds.has(g.id));
+    onApplyStops(capturedGroups, neutralGroups);
   };
 
   // 60fps canvas render loop
@@ -359,6 +371,8 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
 
       // 1. Draw lasso groups
       lassoGroups.forEach((group, index) => {
+        const color = GROUP_COLORS[(group.colorIndex ?? index) % GROUP_COLORS.length]!;
+
         if (group.polygon.length >= 3) {
           ctx.beginPath();
           const p0 = latLngToScreen(group.polygon[0]!);
@@ -369,7 +383,6 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
           }
           ctx.closePath();
 
-          const color = GROUP_COLORS[index % GROUP_COLORS.length]!;
           ctx.fillStyle = color.fill;
           ctx.fill();
 
@@ -378,22 +391,46 @@ export const GestureRouteOverlay: React.FC<GestureRouteOverlayProps> = ({ map, r
           ctx.setLineDash([4, 4]);
           ctx.stroke();
           ctx.setLineDash([]);
+        }
 
-          // Center anchor marker: clean colored dot, NO NUMBER!
-          const centerPt = latLngToScreen(group.center);
-          ctx.fillStyle = "#0F172A";
+        const centerPt = latLngToScreen(group.center);
+        const anchorPt = latLngToScreen(group.vehicleStop ?? group.center);
+
+        // Dashed line from centroid to street anchor
+        if (group.vehicleStop) {
           ctx.beginPath();
-          ctx.arc(centerPt.x, centerPt.y, 11, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(centerPt.x, centerPt.y);
+          ctx.lineTo(anchorPt.x, anchorPt.y);
           ctx.strokeStyle = color.stroke;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
           ctx.stroke();
+          ctx.setLineDash([]);
 
+          // Street anchor dot
           ctx.fillStyle = color.dot;
           ctx.beginPath();
-          ctx.arc(centerPt.x, centerPt.y, 5, 0, Math.PI * 2);
+          ctx.arc(anchorPt.x, anchorPt.y, 6, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.stroke();
         }
+
+        // Center centroid badge: circle with count of addresses (NO NUMBER of stop!)
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath();
+        ctx.arc(centerPt.x, centerPt.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = color.stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = color.dot;
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${group.pointIds.length}`, centerPt.x, centerPt.y);
       });
 
       // 2. Draw active lasso stroke in progress
