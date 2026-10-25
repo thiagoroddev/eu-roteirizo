@@ -4,7 +4,7 @@
   "tipo": "RF",
   "titulo": "Modo exclusivo de roteirização por gestos e fluidez em interseções",
   "fatia_de": null,
-  "estado": "aberta",
+  "estado": "concluida",
   "cerimonia": "Standard",
   "perfil": null,
   "valor": "importante",
@@ -25,7 +25,7 @@
   "criada_em": "25/10/26 16:20",
   "iniciada_em": null,
   "commit_base": null,
-  "concluida_em": null,
+  "concluida_em": "25/10/26 18:12",
   "plano": {
     "muda": [],
     "criterios_aceite": [],
@@ -45,7 +45,7 @@
   "riscos_aceitos": [],
   "absorvida_por": null,
   "cancelamento_motivo": null,
-  "narrativa": null,
+  "narrativa": "2026-10-25--18h12--TASK-RF-117--estudo-humano.md",
   "plano_ref": {
     "arquivo": "docs-mentor/rascunhos/planejamentos/2026-10-25--epico-modo-exclusivo-roteirizacao-por-gestos.md",
     "sha256": "4f04fcd03ba0f4ed0f6bc5bd213874bee62b62943f2964c23a8597e92216a38d",
@@ -68,5 +68,15 @@
     },
     "restricoes_reavaliadas": [],
     "revisoes": []
+  },
+  "memoria_operacional": {
+    "resultado": "Épico concluído com sucesso em 3 fatias: motor de inferência em curvas (Fatia 1), modelo e redutor para agrupamento neutro e captura magnética (Fatia 2) e interface com modo exclusivo e Canvas 2D (Fatia 3).",
+    "aprendizados": [
+      "A separação estrita de modos deve ser uma preferência persistida nas configurações gerais do aplicativo (deliverySettings) e não um botão volátil no mapa que pode resetar de forma inesperada.",
+      "O modo de desenho em tela cheia exige controle explícito de navegação de câmera (pan/zoom) acessível pelo menu de ferramentas."
+    ],
+    "limites_conhecidos": [
+      "Necessidade de suporte a múltiplos grupos neutros simultâneos e endereços avulsos no redutor, transferida para o próximo épico."
+    ]
   }
 }
